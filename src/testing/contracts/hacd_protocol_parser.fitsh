@@ -1,0 +1,691 @@
+pragma fitsh 1.0.0
+
+contract HacdProtocolParser {
+    const ERR_OK = 0
+    const ERR_PROTOCOL_FORMAT = 1001
+    const ERR_PAIR_FORMAT = 1002
+    const ERR_IDENTIFIER_REQUIRED = 1003
+    const ERR_PROTOCOL_TYPE = 1004
+    const ERR_KEY_FORMAT = 1005
+    const ERR_NUMBER_FORMAT = 1006
+    const ERR_NUMBER_OVERFLOW = 1007
+    const ERR_HEX_FORMAT = 1008
+    const ERR_ADDRESS_FORMAT = 1009
+    const ERR_DIAMOND_NAME_FORMAT = 1010
+    const ERR_DIAMOND_INDEX_OVERFLOW = 1011
+
+    const U128_MAX = 340282366920938463463374607431768211455
+    const U128_MAX_DIV10 = 34028236692093846346337460743176821145
+    const DEPLOY_FEE_UNIT = ":244"
+    const DIAMOND_CHARSET = "WTYUIAHXVMEKBSZN"
+
+    const SLOT_IGNORE = 0
+    const SLOT_PROTOCOL = 1
+    const SLOT_IDENTIFIER = 2
+    const SLOT_TICKET = 3
+    const SLOT_MAXIMUM = 4
+    const SLOT_QUOTA = 5
+    const SLOT_DEPLOY = 6
+    const SLOT_FEE = 7
+    const SLOT_OPERAND = 8
+    const SLOT_SERIAL = 9
+    const SLOT_BATCH = 10
+    const SLOT_HASH = 11
+
+    function external ircode parse_protocol(inscription: bytes) -> map {
+        return self::parse_protocol_text(inscription)
+    }
+
+    function external ircode parse_diamond_protocol(diamond: bytes, insc_index: u64) -> map {
+        return self:parse_diamond_protocol_text(diamond, insc_index)
+    }
+
+    function external ircode selftest_parse_compact_ok() -> u64 {
+        var doc = self::parse_protocol_text("{p:hnft,t:DISK,m:21k,b:120,n:12345,i:floppydisk,op:mint}")
+        assert doc["errno"] == 0u64
+        return 0
+    }
+
+    function external ircode selftest_parse_full_ok() -> u64 {
+        var doc = self::parse_protocol_text("{ p:HNFT, t:disk, m:21k, q:7, d:1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9, f:12, b:120, n:12345, i:FloppyDisk, h:A0FF, op:Mint }")
+        assert doc["errno"] == 0u64
+        assert doc["identifier"] == "floppydisk"
+        return 0
+    }
+
+    function external ircode selftest_parse_no_identifier_err() -> u64 {
+        var doc = self::parse_protocol_text("{p:hnft,t:DISK,m:21k,op:mint}")
+        assert doc["errno"] == 1003u64
+        return 0
+    }
+
+    function external ircode selftest_parse_bad_number_err() -> u64 {
+        var doc = self::parse_protocol_text("{p:hnft,t:DISK,m:21x,i:floppydisk,op:mint}")
+        assert doc["errno"] == 1006u64
+        return 0
+    }
+
+    function external ircode selftest_parse_bad_hex_err() -> u64 {
+        var doc = self::parse_protocol_text("{p:hnft,t:DISK,h:abc,i:floppydisk,op:mint}")
+        assert doc["errno"] == 1008u64
+        return 0
+    }
+
+    function external ircode selftest_parse_bad_address_err() -> u64 {
+        var doc = self::parse_protocol_text("{p:hnft,d:9bf5c2,i:floppydisk,op:mint}")
+        assert doc["errno"] == 1009u64
+        return 0
+    }
+
+    function external ircode selftest_parse_diamond_ok(diamond: bytes, insc_index: u64) -> u64 {
+        var doc = self:parse_diamond_protocol_text(diamond, insc_index)
+        assert doc["errno"] == 0u64
+        return 0
+    }
+
+    function external ircode selftest_parse_diamond_overflow(diamond: bytes, insc_index: u64) -> u64 {
+        var doc = self:parse_diamond_protocol_text(diamond, insc_index)
+        assert doc["errno"] == 1011u64
+        return 0
+    }
+
+    function parse_diamond_protocol_text(diamond: bytes, insc_index: u64) -> map {
+        if !self::is_diamond_name(diamond) {
+            return self::error_doc(ERR_DIAMOND_NAME_FORMAT)
+        }
+        var inscription_count = hacd_insc_num(diamond)
+        if insc_index >= (inscription_count as u64) {
+            return self::error_doc(ERR_DIAMOND_INDEX_OVERFLOW)
+        }
+        var inscription = hacd_insc_get(diamond, insc_index as u8)
+        return self::parse_protocol_text(inscription)
+    }
+
+    function parse_protocol_text(inscription: bytes) -> map {
+        var text = self::trim_spaces(inscription)
+        var text_size = size(text) as u64
+        if text_size < 2 {
+            return self::error_doc(ERR_PROTOCOL_FORMAT)
+        }
+        if byte(text, 0) != 123 {
+            return self::error_doc(ERR_PROTOCOL_FORMAT)
+        }
+        var last_idx = text_size - 1
+        if byte(text, last_idx) != 125 {
+            return self::error_doc(ERR_PROTOCOL_FORMAT)
+        }
+
+        var body_slice = buf_cut(text, 1, text_size - 2)
+        var body = self::trim_spaces(body_slice)
+        if size(body) == 0 {
+            return self::error_doc(ERR_IDENTIFIER_REQUIRED)
+        }
+
+        var protocol = ""
+        var identifier = ""
+        var ticket = ""
+        var maximum = 0 as u128
+        var quota = 0 as u128
+        var deploy_addr = ""
+        var fee = ""
+        var operand = ""
+        var serial = 0 as u128
+        var batch = 0 as u128
+        var hash = ""
+
+        var start = 0 as u64
+        var body_size = size(body) as u64
+        while start < body_size {
+            var item_end = self::find_byte(body, start, 44)
+            var raw_item = buf_cut(body, start, item_end - start)
+            var item = self::trim_spaces(raw_item)
+            var field_res = self::parse_item(item)
+            var errno = field_res[0] as u64
+            if errno != ERR_OK {
+                return self::error_doc(errno)
+            }
+
+            var slot = field_res[1] as u8
+            if slot == SLOT_PROTOCOL {
+                protocol = field_res[2]
+            } else if slot == SLOT_IDENTIFIER {
+                identifier = field_res[2]
+            } else if slot == SLOT_TICKET {
+                ticket = field_res[2]
+            } else if slot == SLOT_MAXIMUM {
+                maximum = field_res[3] as u128
+            } else if slot == SLOT_QUOTA {
+                quota = field_res[3] as u128
+            } else if slot == SLOT_DEPLOY {
+                deploy_addr = field_res[2]
+            } else if slot == SLOT_FEE {
+                fee = field_res[2]
+            } else if slot == SLOT_OPERAND {
+                operand = field_res[2]
+            } else if slot == SLOT_SERIAL {
+                serial = field_res[3] as u128
+            } else if slot == SLOT_BATCH {
+                batch = field_res[3] as u128
+            } else if slot == SLOT_HASH {
+                hash = field_res[2]
+            }
+
+            if item_end >= body_size {
+                break
+            }
+            start = item_end + 1
+        }
+
+        if size(identifier) == 0 {
+            return self::error_doc(ERR_IDENTIFIER_REQUIRED)
+        }
+
+        return map {
+            "errno": ERR_OK,
+            "protocol": protocol,
+            "identifier": identifier,
+            "ticket": ticket,
+            "maximum": maximum,
+            "quota": quota,
+            "deploy": deploy_addr,
+            "fee": fee,
+            "operand": operand,
+            "serial": serial,
+            "batch": batch,
+            "hash": hash,
+            "row_id": 0 as u64,
+            "mint_count": 0 as u64
+        }
+    }
+
+    function new_doc() -> map {
+        return map {
+            "errno": ERR_OK,
+            "protocol": "",
+            "identifier": "",
+            "ticket": "",
+            "maximum": 0 as u128,
+            "quota": 0 as u128,
+            "deploy": "",
+            "fee": "",
+            "operand": "",
+            "serial": 0 as u128,
+            "batch": 0 as u128,
+            "hash": "",
+            "row_id": 0 as u64,
+            "mint_count": 0 as u64
+        }
+    }
+
+    function error_doc(errno: u64) -> map {
+        return map { "errno": errno }
+    }
+
+    function apply_field(doc: map, slot: u8, text: bytes, num: u128) -> map {
+        if slot == SLOT_PROTOCOL {
+            return insert(doc, "protocol", text)
+        } else if slot == SLOT_IDENTIFIER {
+            return insert(doc, "identifier", text)
+        } else if slot == SLOT_TICKET {
+            return insert(doc, "ticket", text)
+        } else if slot == SLOT_MAXIMUM {
+            return insert(doc, "maximum", num)
+        } else if slot == SLOT_QUOTA {
+            return insert(doc, "quota", num)
+        } else if slot == SLOT_DEPLOY {
+            return insert(doc, "deploy", text)
+        } else if slot == SLOT_FEE {
+            return insert(doc, "fee", text)
+        } else if slot == SLOT_OPERAND {
+            return insert(doc, "operand", text)
+        } else if slot == SLOT_SERIAL {
+            return insert(doc, "serial", num)
+        } else if slot == SLOT_BATCH {
+            return insert(doc, "batch", num)
+        } else if slot == SLOT_HASH {
+            return insert(doc, "hash", text)
+        }
+        return doc
+    }
+
+    function ensure_identifier(doc: map) -> map {
+        if size(doc["identifier"]) == 0 {
+            return self::error_doc(ERR_IDENTIFIER_REQUIRED)
+        }
+        return doc
+    }
+
+    function is_empty_or_dash(value: bytes) -> bool {
+        if size(value) == 0 || value == "-" {
+            return true
+        }
+        return false
+    }
+
+    function parse_item(item: bytes) -> tuple {
+        var pair = self::parse_pair(item)
+        var errno = pair[0] as u64
+        if errno != ERR_OK {
+            return tuple(errno, SLOT_IGNORE as u8, "", 0 as u128)
+        }
+        return self::parse_field_value(pair[1], pair[2])
+    }
+
+    function parse_field_value(key: bytes, value: bytes) -> tuple {
+        if key == "p" {
+            var p_res = self::parse_protocol_value(value)
+            return tuple(p_res[0] as u64, SLOT_PROTOCOL as u8, p_res[1], 0 as u128)
+        } else if key == "i" {
+            var i_res = self::parse_key_lower_value(value)
+            return tuple(i_res[0] as u64, SLOT_IDENTIFIER as u8, i_res[1], 0 as u128)
+        } else if key == "t" {
+            var t_res = self::parse_key_upper_value(value)
+            return tuple(t_res[0] as u64, SLOT_TICKET as u8, t_res[1], 0 as u128)
+        } else if key == "m" {
+            var m_res = self::parse_number_value(value)
+            return tuple(m_res[0] as u64, SLOT_MAXIMUM as u8, "", m_res[1] as u128)
+        } else if key == "q" {
+            var q_res = self::parse_number_value(value)
+            return tuple(q_res[0] as u64, SLOT_QUOTA as u8, "", q_res[1] as u128)
+        } else if key == "d" {
+            var d_res = self::parse_address_value(value)
+            return tuple(d_res[0] as u64, SLOT_DEPLOY as u8, d_res[1], 0 as u128)
+        } else if key == "f" {
+            var f_res = self::parse_fee_value(value)
+            return tuple(f_res[0] as u64, SLOT_FEE as u8, f_res[1], 0 as u128)
+        } else if key == "op" {
+            var op_res = self::parse_key_lower_value(value)
+            return tuple(op_res[0] as u64, SLOT_OPERAND as u8, op_res[1], 0 as u128)
+        } else if key == "s" || key == "n" {
+            var s_res = self::parse_number_value(value)
+            return tuple(s_res[0] as u64, SLOT_SERIAL as u8, "", s_res[1] as u128)
+        } else if key == "b" {
+            var b_res = self::parse_number_value(value)
+            return tuple(b_res[0] as u64, SLOT_BATCH as u8, "", b_res[1] as u128)
+        } else if key == "h" {
+            var h_res = self::parse_hex_value(value)
+            return tuple(h_res[0] as u64, SLOT_HASH as u8, h_res[1], 0 as u128)
+        }
+        return tuple(ERR_OK, SLOT_IGNORE as u8, "", 0 as u128)
+    }
+
+    function parse_pair(item: bytes) -> tuple {
+        var item_size = size(item) as u64
+        if item_size == 0 {
+            return tuple(ERR_PAIR_FORMAT, "", "")
+        }
+        var split = self::find_byte(item, 0 as u64, 58)
+        if split >= item_size {
+            return tuple(ERR_PAIR_FORMAT, "", "")
+        }
+        var next_split = self::find_byte(item, split + 1, 58)
+        if next_split < item_size {
+            return tuple(ERR_PAIR_FORMAT, "", "")
+        }
+
+        var raw_key = buf_cut(item, 0, split)
+        var raw_value = buf_cut(item, split + 1, item_size - split - 1)
+        var key = self::trim_spaces(raw_key)
+        key = self::to_lower_ascii(key)
+        var value = self::trim_spaces(raw_value)
+        return tuple(ERR_OK, key, value)
+    }
+
+    function parse_protocol_value(value: bytes) -> tuple {
+        var protocol = self::to_lower_ascii(value)
+        if self::is_empty_or_dash(protocol) {
+            return tuple(ERR_OK, "")
+        }
+        if protocol == "hnft" || protocol == "hart" || protocol == "hft" {
+            return tuple(ERR_OK, protocol)
+        }
+        return tuple(ERR_PROTOCOL_TYPE, "")
+    }
+
+    function parse_key_lower_value(value: bytes) -> tuple {
+        var key = self::to_lower_ascii(value)
+        if self::is_empty_or_dash(key) {
+            return tuple(ERR_OK, "")
+        }
+        var i = 0 as u64
+        var n = size(key) as u64
+        while i < n {
+            if !self::is_key_char(byte(key, i)) {
+                return tuple(ERR_KEY_FORMAT, "")
+            }
+            i += 1
+        }
+        return tuple(ERR_OK, key)
+    }
+
+    function parse_key_upper_value(value: bytes) -> tuple {
+        var key = value
+        if self::is_empty_or_dash(key) {
+            return tuple(ERR_OK, "")
+        }
+        var i = 0 as u64
+        var n = size(key) as u64
+        while i < n {
+            if !self::is_key_char(byte(key, i)) {
+                return tuple(ERR_KEY_FORMAT, "")
+            }
+            i += 1
+        }
+        return tuple(ERR_OK, self::to_upper_ascii(key))
+    }
+
+    function parse_number_value(value: bytes) -> tuple {
+        var raw = self::to_lower_ascii(value)
+        if self::is_empty_or_dash(raw) {
+            return tuple(ERR_OK, 0 as u128)
+        }
+
+        var has_digit = false
+        var num = 0 as u128
+        var mul = 1 as u128
+        var errno = 0 as u64
+        var acc = tuple(ERR_OK, 0 as u128)
+        var mul_res = tuple(ERR_OK, 0 as u128)
+        var i = 0 as u64
+        var n = size(raw) as u64
+        while i < n {
+            var ch = byte(raw, i)
+            if ch >= 48 && ch <= 57 {
+                has_digit = true
+                acc = self::safe_dec_acc(num, ch)
+                errno = acc[0] as u64
+                if errno != ERR_OK {
+                    return tuple(errno, 0 as u128)
+                }
+                num = acc[1] as u128
+            } else if ch == 104 {
+                mul_res = self::safe_mul(mul, 100 as u128)
+                errno = mul_res[0] as u64
+                if errno != ERR_OK {
+                    return tuple(errno, 0 as u128)
+                }
+                mul = mul_res[1] as u128
+            } else if ch == 107 {
+                mul_res = self::safe_mul(mul, 1000 as u128)
+                errno = mul_res[0] as u64
+                if errno != ERR_OK {
+                    return tuple(errno, 0 as u128)
+                }
+                mul = mul_res[1] as u128
+            } else if ch == 109 {
+                mul_res = self::safe_mul(mul, 1000000 as u128)
+                errno = mul_res[0] as u64
+                if errno != ERR_OK {
+                    return tuple(errno, 0 as u128)
+                }
+                mul = mul_res[1] as u128
+            } else if ch == 98 {
+                mul_res = self::safe_mul(mul, 1000000000 as u128)
+                errno = mul_res[0] as u64
+                if errno != ERR_OK {
+                    return tuple(errno, 0 as u128)
+                }
+                mul = mul_res[1] as u128
+            } else if ch == 116 {
+                mul_res = self::safe_mul(mul, 1000000000000 as u128)
+                errno = mul_res[0] as u64
+                if errno != ERR_OK {
+                    return tuple(errno, 0 as u128)
+                }
+                mul = mul_res[1] as u128
+            } else {
+                return tuple(ERR_NUMBER_FORMAT, 0 as u128)
+            }
+            i += 1
+        }
+
+        if !has_digit {
+            return tuple(ERR_NUMBER_FORMAT, 0 as u128)
+        }
+
+        var final_num = self::safe_mul(num, mul)
+        errno = final_num[0] as u64
+        if errno != ERR_OK {
+            return tuple(errno, 0 as u128)
+        }
+        return tuple(ERR_OK, final_num[1] as u128)
+    }
+
+    function parse_fee_value(value: bytes) -> tuple {
+        var fee_num = self::parse_number_value(value)
+        var errno = fee_num[0] as u64
+        if errno != ERR_OK {
+            return tuple(errno, "")
+        }
+        var amount = fee_num[1] as u128
+        if amount == 0 {
+            return tuple(ERR_OK, "")
+        }
+        var text = self::u128_to_dec(amount) ++ DEPLOY_FEE_UNIT
+        return tuple(ERR_OK, text)
+    }
+
+    function parse_hex_value(value: bytes) -> tuple {
+        var raw = self::to_lower_ascii(value)
+        if self::is_empty_or_dash(raw) {
+            return tuple(ERR_OK, "")
+        }
+        if size(raw) % 2 != 0 {
+            return tuple(ERR_HEX_FORMAT, "")
+        }
+        var i = 0 as u64
+        var n = size(raw) as u64
+        while i < n {
+            if !self::is_hex_char(byte(raw, i)) {
+                return tuple(ERR_HEX_FORMAT, "")
+            }
+            i += 1
+        }
+        return tuple(ERR_OK, raw)
+    }
+
+    function parse_address_value(value: bytes) -> tuple {
+        var n = size(value) as u64
+        if self::is_empty_or_dash(value) {
+            return tuple(ERR_OK, "")
+        }
+        if n < 26 || n > 36 {
+            return tuple(ERR_ADDRESS_FORMAT, "")
+        }
+        var i = 0 as u64
+        while i < n {
+            if !self::is_base58_char(byte(value, i)) {
+                return tuple(ERR_ADDRESS_FORMAT, "")
+            }
+            i += 1
+        }
+        return tuple(ERR_OK, value)
+    }
+
+    function is_diamond_name(name: bytes) -> bool {
+        if size(name) != 6 {
+            return false
+        }
+        var i = 0 as u64
+        while i < 6 {
+            if !self::has_char(DIAMOND_CHARSET, byte(name, i)) {
+                return false
+            }
+            i += 1
+        }
+        return true
+    }
+
+    function trim_spaces(value: bytes) -> bytes {
+        var start = 0 as u64
+        var finish = size(value) as u64
+        while start < finish {
+            if !self::is_space_char(byte(value, start)) {
+                break
+            }
+            start += 1
+        }
+        while finish > start {
+            var idx = finish - 1
+            if !self::is_space_char(byte(value, idx)) {
+                break
+            }
+            finish -= 1
+        }
+        return buf_cut(value, start, finish - start)
+    }
+
+    function to_lower_ascii(value: bytes) -> bytes {
+        var i = 0 as u64
+        var n = size(value) as u64
+        var out = ""
+        while i < n {
+            var ch = byte(value, i)
+            if ch >= 65 && ch <= 90 {
+                ch += 32
+            }
+            out = out ++ (ch as bytes)
+            i += 1
+        }
+        return out
+    }
+
+    function to_upper_ascii(value: bytes) -> bytes {
+        var i = 0 as u64
+        var n = size(value) as u64
+        var out = ""
+        while i < n {
+            var ch = byte(value, i)
+            if ch >= 97 && ch <= 122 {
+                ch -= 32
+            }
+            out = out ++ (ch as bytes)
+            i += 1
+        }
+        return out
+    }
+
+    function find_byte(value: bytes, start: u64, target: u8) -> u64 {
+        var i = start
+        var n = size(value) as u64
+        while i < n {
+            if byte(value, i) == target {
+                return i
+            }
+            i += 1
+        }
+        return n
+    }
+
+    function safe_mul(a: u128, b: u128) -> tuple {
+        if a == 0 || b == 0 {
+            return tuple(ERR_OK, 0 as u128)
+        }
+        if a > U128_MAX / b {
+            return tuple(ERR_NUMBER_OVERFLOW, 0 as u128)
+        }
+        return tuple(ERR_OK, a * b)
+    }
+
+    function safe_dec_acc(num: u128, ch: u8) -> tuple {
+        if ch < 48 || ch > 57 {
+            return tuple(ERR_NUMBER_FORMAT, 0 as u128)
+        }
+        if num > U128_MAX_DIV10 {
+            return tuple(ERR_NUMBER_OVERFLOW, 0 as u128)
+        }
+        var digit = ch - 48
+        if num == U128_MAX_DIV10 && digit > 5 {
+            return tuple(ERR_NUMBER_OVERFLOW, 0 as u128)
+        }
+        return tuple(ERR_OK, num * 10 + digit as u128)
+    }
+
+    function u128_to_dec(num: u128) -> bytes {
+        if num == 0 {
+            return "0"
+        }
+        var cur = num
+        var out = ""
+        while cur > 0 {
+            var digit = (cur % 10 as u128) as u8
+            out = self::dec_digit(digit) ++ out
+            cur = cur / 10 as u128
+        }
+        return out
+    }
+
+    function dec_digit(n: u8) -> bytes {
+        return (n + 48) as bytes
+    }
+
+    function has_char(set: bytes, ch: u8) -> bool {
+        var i = 0 as u64
+        var n = size(set) as u64
+        while i < n {
+            if byte(set, i) == ch {
+                return true
+            }
+            i += 1
+        }
+        return false
+    }
+
+    function is_space_char(ch: u8) -> bool {
+        if ch == 9 || ch == 10 || ch == 13 || ch == 32 {
+            return true
+        }
+        return false
+    }
+
+    function is_key_char(ch: u8) -> bool {
+        if ch >= 48 && ch <= 57 {
+            return true
+        }
+        if ch >= 65 && ch <= 90 {
+            return true
+        }
+        if ch >= 97 && ch <= 122 {
+            return true
+        }
+        if ch == 95 {
+            return true
+        }
+        return false
+    }
+
+    function is_hex_char(ch: u8) -> bool {
+        if ch >= 48 && ch <= 57 {
+            return true
+        }
+        if ch >= 97 && ch <= 102 {
+            return true
+        }
+        if ch >= 65 && ch <= 70 {
+            return true
+        }
+        return false
+    }
+
+    function is_base58_char(ch: u8) -> bool {
+        if ch >= 49 && ch <= 57 {
+            return true
+        }
+        if ch >= 65 && ch <= 72 {
+            return true
+        }
+        if ch >= 74 && ch <= 78 {
+            return true
+        }
+        if ch >= 80 && ch <= 90 {
+            return true
+        }
+        if ch >= 97 && ch <= 107 {
+            return true
+        }
+        if ch >= 109 && ch <= 122 {
+            return true
+        }
+        return false
+    }
+}

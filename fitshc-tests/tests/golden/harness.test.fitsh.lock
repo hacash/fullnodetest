@@ -1,0 +1,99 @@
+# fitshc test lock v2
+# fitshc 1.0.0  params mainnet d8bf7d160e305f3e  height 100000  kernels 
+
+[Harness::balances]
+hac bob = 7:240
+sat bob = 33
+asset bob = 36 5:240
+diamond bob = [WTYUIA, MEKBSZ]
+storage App 0x0102 = 0x0304
+result = ok
+
+[Harness::chain_clock]
+hac alice 99996877997:240 -> 100096877997:240
+hac alice 100096877997:240 -> 101096877997:240
+result = ok
+
+[Harness::envelope#1]
+gas = compute 137 resource 103 storage 12
+log App ping 1
+hac alice 99996877997:240 -> 9981981377681:238
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 3:240 -> 100000003:240
+result = ok
+
+[Harness::envelope#2]
+gas = compute 137 resource 103 storage 12
+log App ping 1
+hac alice 9981981377681:238 -> 9964274955662:238
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 100000003:240 -> 200000003:240
+result = ok
+
+[Harness::envelope#3]
+gas = compute 137 resource 103 storage 12
+log App ping 1
+hac alice 9964274955662:238 -> 9964262355562:238
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 200000003:240 -> 200000004:240
+result = ok
+
+[Harness::included_ok]
+result = ok
+
+[Harness::transfer_asset]
+asset alice = 36 5:240
+gas = compute 137 resource 103 storage 12
+log App ping 1
+hac alice 99996877997:240 -> 99996634996:240
+asset alice 36 5:240 -> 4:240
+asset bob 36 0:0 -> 1:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 3:240 -> 4:240
+result = ok
+
+[Harness::transfer_asset_post]
+asset alice = 36 5:240
+gas = compute 137 resource 103 storage 12
+log App ping 1
+hac alice 99996877997:240 -> 99996634996:240
+asset alice 36 5:240 -> 4:240
+asset bob 36 0:0 -> 1:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 3:240 -> 4:240
+result = ok
+
+[Harness::transfer_hac]
+hac bob = 0:0
+gas = compute 137 resource 103 storage 12
+log App ping 1
+hac alice 99996877997:240 -> 99996751995:240
+hac bob 0:0 -> 1:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 3:240 -> 4:240
+result = ok
+
+[Harness::transfer_post]
+hac bob = 0:0
+gas = compute 137 resource 103 storage 12
+log App ping 1
+hac alice 99996877997:240 -> 99996751995:240
+hac bob 0:0 -> 1:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 3:240 -> 4:240
+result = ok
+
+[Harness::transfer_sat]
+sat alice = 100
+sat bob = 0
+gas = compute 137 resource 103 storage 12
+log App ping 1
+hac alice 99996877997:240 -> 99996751996:240
+sat alice 100 -> 60
+sat bob 0 -> 40
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 3:240 -> 4:240
+result = ok
+
+[Harness::transfer_sat_post]
+sat alice = 100
+sat bob = 0
+gas = compute 137 resource 103 storage 12
+log App ping 1
+hac alice 99996877997:240 -> 99996751996:240
+sat alice 100 -> 60
+sat bob 0 -> 40
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 3:240 -> 4:240
+result = ok

@@ -1,0 +1,14 @@
+{
+  "height": 100000,
+  "author": "1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9",
+  "addr": {
+    "alice": { "pass": "wp10-alice-pass" },
+    "bob": { "pass": "wp10-bob-pass" }
+  },
+  "balances": {
+    "alice": { "hac": "1000:248", "sat": 1000, "assets": [{ "serial": 36, "amount": 100 }] },
+    "bob": { "hac": "10:248", "sat": 5 },
+    "caller": { "hac": "10:248" }
+  },
+  "storage": {}
+}

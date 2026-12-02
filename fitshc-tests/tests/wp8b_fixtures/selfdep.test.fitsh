@@ -1,0 +1,53 @@
+pragma fitsh 1.0.0
+
+// F8.11 fixture: the contract block lives in the ENTRY `.test.fitsh` itself
+// (no sibling SelfCounter.fitsh). `deploy SelfCounter` must resolve to this
+// file — the retired track's same-file deploy law.
+contract SelfCounter {
+    const RENT = 100
+
+    function external add(n: u64) -> u64 {
+        assert n > 0
+        var old = self:load_u64(0x01)
+        storage_edit(0x01, old + n)
+        return old + n
+    }
+
+    function load_u64(key: bytes) -> u64 {
+        var v = storage_load(key)
+        if v is nil { return 0 } else { return v }
+    }
+
+    abstract Construct(data: bytes) {
+        storage_new(0x01, 0, RENT)
+    }
+}
+
+debug selfdep {
+    lib main = 255
+    lib test = 254
+    account alice
+
+    // Prelude (setup) deploy of the entry file's own contract.
+    deploy SelfCounter = { by: alice, gas: 60, construct: 0x01 }
+
+    function add_tx() {
+        assert SelfCounter.add(7) == 7
+        assert SelfCounter:load_u64(0x01) == 7
+    }
+
+    function prelude_same_file_ok() {
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r = main.add_tx()
+        assert r[0]
+    }
+
+    // Runtime `test.deploy` of the same file's contract, too.
+    function runtime_same_file_ok() {
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r = test.deploy("SelfCounter", 0x01)
+        assert r[0]
+    }
+}

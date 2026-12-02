@@ -1,0 +1,10 @@
+pragma fitsh 1.0.0
+
+//
+//
+//
+contract Hooked {
+    abstract PayableHAC(from_addr: address, hacash: bytes) {
+        require 404, false
+    }
+}

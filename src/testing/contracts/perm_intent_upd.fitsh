@@ -1,0 +1,28 @@
+use pragma 0.1.0
+
+// ITX.6 — intent natives inside the Append update hook. The ContractUpdate
+// transaction (library_add) is the probe: the Append hook creates and uses
+// an intent before authorizing the update. Success means update hooks run
+// with full Edit-frame intent capabilities.
+
+contract PermIntentUpdGate {
+
+    library [
+        S: {{PermUpdateSpare}}
+    ]
+
+    abstract Change() {
+        return 0
+    }
+
+    abstract Append() {
+        var h = intent_new("upd_i")
+        intent_use(h)
+        intent_put("uk", 6 as u64)
+        return 0
+    }
+
+    function external marker() -> u64 {
+        return 5
+    }
+}

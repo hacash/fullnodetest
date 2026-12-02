@@ -1,0 +1,29 @@
+[package]
+name = "fitshc-runner"
+#
+#
+version = "1.0.0"
+edition = "2024"
+
+#
+#
+#
+#
+#
+# NOTE: not attached to the fullnodetest root package; this bin stays
+# independent and lightweight (the root package lib is already compatible
+# with the latest FN vm API; `cargo check -p fullnodetest` passes).
+[[bin]]
+name = "fitshc"
+path = "../../fullnode/fitshc/src/bin/fitshc/main.rs"
+
+[dependencies]
+fitshc = { path = "../../fullnode/fitshc" }
+sys = { path = "../../fullnode/sys" }
+field = { path = "../../fullnode/field" }
+base = { path = "../../fullnode/base" }
+protocol = { path = "../../fullnode/protocol" }
+hacash-params = { path = "../../fullnode/hacash-params" }
+vm = { path = "../../fullnode/vm" }
+serde_json = "1.0"
+hex = "0.4"

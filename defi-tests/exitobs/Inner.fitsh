@@ -1,0 +1,11 @@
+pragma fitsh 1.0.0
+
+//
+//
+//
+contract Inner {
+    function external need(n: u64) -> u64 {
+        require 404, n < 10
+        return n
+    }
+}

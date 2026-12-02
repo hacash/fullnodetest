@@ -1,0 +1,16 @@
+use pragma 0.1.0
+
+// Fitsh has no `handle` parameter type: a contract cannot even declare a
+// function that receives an intent handle, so the documented intent_use
+// exists-only design hole (cross-contract handle theft) is unreachable from
+// fitsh source. The runtime owner gates stay covered by the vm crate's own
+// unit tests (defer_current_rejects_an_inherited_foreign_scope).
+//
+// Compiling this contract must fail with the "unknown type" diagnostic.
+contract PermIntentForeign {
+    function external steal_put(h: handle) -> u64 {
+        intent_use(h)
+        intent_put("stolen", 1 as u64)
+        return 0
+    }
+}

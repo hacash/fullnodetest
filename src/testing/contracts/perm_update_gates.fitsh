@@ -1,0 +1,48 @@
+use pragma 0.1.0
+
+// ContractUpdate authorization fixtures (UPD.* advanced round).
+//
+// The update path (vm/src/action/contract_exec.rs contract_update_execute)
+// delegates authorization to the on-chain contract's Change / Append hook:
+// a nonzero return blocks the update. The hooks here are inert unless the
+// main call in the same transaction arms the deny flag in tx memory.
+
+contract PermUpdateGate {
+
+    library [
+        Spare: {{PermUpdateSpare}}
+    ]
+
+    abstract Change() {
+        var mode = storage_load("upd_deny")
+        if mode is nil { return 0 }
+        return 1
+    }
+
+    abstract Append() {
+        var mode = storage_load("upd_deny")
+        if mode is nil { return 0 }
+        return 1
+    }
+
+    function external arm_deny() -> u64 {
+        var __sv_u1_k = "upd_deny"
+        var __sv_u1_v = 1 as bytes
+        var __sv_u1_old = storage_load(__sv_u1_k)
+        if __sv_u1_old is nil {
+            storage_new(__sv_u1_k, __sv_u1_v, 100)
+        } else {
+            storage_edit(__sv_u1_k, __sv_u1_v)
+        }
+        return 0
+    }
+
+    function external disarm_deny() -> u64 {
+        storage_del("upd_deny")
+        return 0
+    }
+
+    function external marker() -> u64 {
+        return 900
+    }
+}

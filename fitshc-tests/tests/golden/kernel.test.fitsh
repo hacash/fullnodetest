@@ -1,0 +1,42 @@
+pragma fitsh 1.0.0
+
+// The kernel contract on the test chain: `deploy Calc` compiles Calc.fitsh
+// (which builds calc/double.rs and calc/checksum.rs through the real rust
+// cross-toolchain) and the txs call the rv64im functions. Standalone seventh
+// entry — not in any toml `[test] files` (the tomls ride the committed
+// target/*/*.build.json sources hashes); gated by golden_pack.rs, lock
+// committed here.
+debug Kernel {
+    lib main = 255
+    lib test = 254
+    account alice = "golden-alice"
+    account bob = "golden-bob"
+
+    deploy Calc = { by: alice, gas: 99 }
+
+    function tx_twice() {
+        var r = Calc.twice(0xabcd)
+        log('twice', r)
+    }
+
+    // CRC32("123456789") = 0xCBF43926 — the classic check value, computed by
+    // calc/checksum.rs's const-fn table. `crc` logs the 8 output bytes LE.
+    function tx_checksum() {
+        var r = Calc.csum(0x313233343536373839)
+        log('crc', r)
+    }
+
+    function rust_kernel_roundtrip() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_twice()
+        assert r[0]
+    }
+
+    function rust_checksum_roundtrip() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_checksum()
+        assert r[0]
+    }
+}

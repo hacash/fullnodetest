@@ -1,0 +1,32 @@
+pragma fitsh 1.0.0
+
+// Release-flavor half: run with `fitshc test release.test.fitsh --release`
+// (the lock lives in release.test.fitsh.release.lock). App.tag has a debug
+// variant (topic dbg) and a release variant (topic rel); this entry pins
+// the release one, so it must NOT join the pack's [test] files — the
+// default debug run deploys the debug artifact, strips the release variant
+// and misses the topic (golden_release.rs pins both properties).
+debug Release {
+    lib main = 255
+    lib test = 254
+    account alice = "golden-alice"
+    // state.json keys its balances by name, so every account the world
+    // layer carries must be registered here too, even the unused one.
+    account bob = "golden-bob"
+
+    deploy LibMath = { by: alice, gas: 99 }
+    deploy BaseVault = { by: alice, gas: 99 }
+    deploy App = { by: alice, gas: 99 }
+
+    function tx_tag() {
+        App.tag()
+    }
+
+    function release_tag() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_tag()
+        assert r[0]
+        test.expect_log("rel")
+    }
+}

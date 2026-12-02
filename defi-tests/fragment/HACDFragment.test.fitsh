@@ -1,0 +1,439 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//   cargo run --release -p fitshc --offline -- test \
+//     defi-tests/fragment/HACDFragment.test.fitsh \
+//     --state defi-tests/fragment/state.json [--bless | --locked]
+// ======================================================================
+
+debug fragment {
+
+    //
+    //
+    lib main = 255
+    lib test = 254
+    account alice
+    account bob
+
+    //
+    const SERIAL = 1028
+    const UNIT = 100000000
+    const TOTAL = 1677721600000000
+
+    //
+    //
+    //
+    deploy HacdsFragment = { src: "HACDFragment", by: alice, gas: 99, construct: 0x }
+
+    //
+
+    //
+    //
+    function construct_ok_tx() {
+        assert balance_asset(HacdsFragment, u64_to_fold64(1028)) == 1677721600000000
+        assert balance_fungible(HacdsFragment, u64_to_fold64(3)) == 0
+    }
+
+    //
+    //
+    function check_view_and_wire_tx() {
+        HacdsFragment:check()
+        assert check_hacd_wire(2, "VMMNZA" ++ "TUSETH")
+    }
+
+    //
+    //
+    function split_two_tx() {
+        transfer_hacd_to(HacdsFragment, 0x02 ++ "VMMNZA" ++ "TUSETH")
+        transfer_asset_from(HacdsFragment, pack_asset(SERIAL, 2 * UNIT))
+        assert balance_asset(alice, u64_to_fold64(SERIAL)) == 200000000
+        assert balance_asset(HacdsFragment, u64_to_fold64(SERIAL)) == TOTAL - 200000000
+        assert balance_fungible(HacdsFragment, u64_to_fold64(3)) == 2
+        assert balance_fungible(alice, u64_to_fold64(3)) == 0
+    }
+
+    //
+    function redeem_split() {
+        transfer_hacd_to(HacdsFragment, 0x02 ++ "VMMNZA" ++ "TUSETH")
+        transfer_asset_from(HacdsFragment, pack_asset(SERIAL, 2 * UNIT))
+        assert balance_asset(alice, u64_to_fold64(SERIAL)) == 200000000
+    }
+
+    //
+    //
+    function redeem_back_tx() {
+        transfer_asset_to(HacdsFragment, pack_asset(SERIAL, 2 * UNIT))
+        transfer_hacd_from(HacdsFragment, 0x02 ++ "VMMNZA" ++ "TUSETH")
+        assert balance_asset(alice, u64_to_fold64(SERIAL)) == 0
+        assert balance_asset(HacdsFragment, u64_to_fold64(SERIAL)) == TOTAL
+        assert balance_fungible(HacdsFragment, u64_to_fold64(3)) == 0
+        assert balance_fungible(alice, u64_to_fold64(3)) == 2
+    }
+
+    //
+    //
+    function split_one_bob_tx() {
+        transfer_hacd_to(HacdsFragment, 0x01 ++ "WTYUIA")
+        transfer_asset_from(HacdsFragment, pack_asset(SERIAL, UNIT))
+        assert balance_asset(bob, u64_to_fold64(SERIAL)) == 100000000
+        assert balance_fungible(HacdsFragment, u64_to_fold64(3)) == 1
+    }
+
+    //
+    //
+    function combined_two_ops_tx() {
+        transfer_hacd_to(HacdsFragment, 0x01 ++ "VMMNZA")
+        transfer_asset_from(HacdsFragment, pack_asset(SERIAL, UNIT))
+        transfer_asset_to(HacdsFragment, pack_asset(SERIAL, UNIT))
+        transfer_hacd_from(HacdsFragment, 0x01 ++ "VMMNZA")
+        assert balance_asset(HacdsFragment, u64_to_fold64(SERIAL)) == TOTAL
+        assert balance_fungible(HacdsFragment, u64_to_fold64(3)) == 0
+    }
+
+    //
+    //
+    function in_only_donation_tx() {
+        transfer_hacd_to(HacdsFragment, 0x01 ++ "VMMNZA")
+    }
+
+    //
+    function redeem_in_only_tx() {
+        transfer_asset_to(HacdsFragment, pack_asset(SERIAL, UNIT))
+    }
+
+    //
+    function split_underdraw_tx() {
+        transfer_hacd_to(HacdsFragment, 0x01 ++ "VMMNZA")
+        transfer_asset_from(HacdsFragment, pack_asset(SERIAL, UNIT - 1))
+    }
+
+    //
+    function split_overdraw_tx() {
+        transfer_hacd_to(HacdsFragment, 0x01 ++ "VMMNZA")
+        transfer_asset_from(HacdsFragment, pack_asset(SERIAL, UNIT + 1))
+    }
+
+    //
+    function out_only_steal_tx() {
+        transfer_asset_from(HacdsFragment, pack_asset(SERIAL, UNIT))
+    }
+
+    //
+    function hacd_out_split() {
+        transfer_hacd_to(HacdsFragment, 0x01 ++ "VMMNZA")
+        transfer_asset_from(HacdsFragment, pack_asset(SERIAL, UNIT))
+        assert balance_fungible(HacdsFragment, u64_to_fold64(3)) == 1
+    }
+
+    //
+    function hacd_out_alone() {
+        transfer_hacd_from(HacdsFragment, 0x01 ++ "VMMNZA")
+    }
+
+    //
+    //
+    function redeem_subcoin_tx() {
+        transfer_asset_to(HacdsFragment, pack_asset(SERIAL, UNIT + UNIT / 2))
+        transfer_hacd_from(HacdsFragment, 0x01 ++ "VMMNZA")
+    }
+
+    //
+    //
+    function serial_mismatch_payable_tx() {
+        transfer_asset_to(HacdsFragment, pack_asset(1029, 5))
+    }
+
+    //
+    //
+    function serial_mismatch_permit_tx() {
+        transfer_asset_from(HacdsFragment, pack_asset(1029, 5))
+    }
+
+    //
+    function hac_in_rejected_tx() {
+        transfer_hac_to(HacdsFragment, mei_to_hac(1))
+    }
+
+    //
+    function sat_in_rejected_tx() {
+        transfer_sat_to(HacdsFragment, 5)
+    }
+
+    //
+    //
+    function zero_amount_out() {
+        transfer_asset_from(HacdsFragment, pack_asset(SERIAL, 0))
+    }
+
+    //
+    //
+    function zero_count_in() {
+        transfer_hacd_to(HacdsFragment, 0x00)
+    }
+
+    //
+    //
+
+    //
+    function construct_ok() {
+        test.new_tx()
+        test.by(alice)
+        var r = main.construct_ok_tx()
+        assert r[0]
+    }
+
+    //
+    function check_view_and_wire() {
+        test.new_tx()
+        test.by(alice)
+        var r = main.check_view_and_wire_tx()
+        assert r[0]
+    }
+
+    //
+    function split_two() {
+        test.new_tx()
+        test.by(alice); test.gas(99)
+        var r = main.split_two_tx()
+        assert r[0]
+    }
+
+    //
+    function redeem_back() {
+        test.new_tx()
+        test.by(alice); test.gas(99)
+        var r = main.redeem_split()
+        assert r[0]
+        test.new_tx()
+        test.by(alice); test.gas(99)
+        var r2 = main.redeem_back_tx()
+        assert r2[0]
+    }
+
+    //
+    function split_one_bob() {
+        test.new_tx()
+        test.by(bob); test.gas(99)
+        var r = main.split_one_bob_tx()
+        assert r[0]
+    }
+
+    //
+    function combined_two_ops() {
+        test.new_tx()
+        test.by(alice); test.gas(99)
+        var r = main.combined_two_ops_tx()
+        assert r[0]
+    }
+
+    //
+    //
+    //
+    function in_only_donation() {
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r = main.in_only_donation_tx()
+        assert r[0] == false
+        assert test.fail_kind(r) == "require"
+        assert test.fail_code(r) == 150
+        assert test.fail_value(r) == 18
+    }
+
+    //
+    //
+    //
+    function redeem_in_only() {
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r = main.redeem_in_only_tx()
+        assert r[0] == false
+    }
+
+    //
+    //
+    function split_underdraw() {
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r = main.split_underdraw_tx()
+        assert r[0] == false
+        assert test.fail_kind(r) == "require"
+        assert test.fail_code(r) == 150
+        assert test.fail_value(r) == 18
+    }
+
+    //
+    function split_overdraw() {
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r = main.split_overdraw_tx()
+        assert r[0] == false
+        assert test.fail_kind(r) == "require"
+        assert test.fail_code(r) == 150
+        assert test.fail_value(r) == 18
+    }
+
+    //
+    function out_only_steal() {
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r = main.out_only_steal_tx()
+        assert r[0] == false
+        assert test.fail_kind(r) == "require"
+        assert test.fail_code(r) == 150
+        assert test.fail_value(r) == 18
+    }
+
+    //
+    //
+    function hacd_out_only() {
+        test.new_tx()
+        test.by(alice); test.gas(99)
+        var r = main.hacd_out_split()
+        assert r[0]
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r2 = main.hacd_out_alone()
+        assert r2[0] == false
+        assert test.fail_kind(r2) == "require"
+        assert test.fail_code(r2) == 150
+        assert test.fail_value(r2) == 18
+    }
+
+    //
+    //
+    //
+    function redeem_subcoin() {
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r = main.redeem_subcoin_tx()
+        assert r[0] == false
+    }
+
+    //
+    function serial_mismatch_payable() {
+        test.new_tx()
+        test.by(bob); test.gas(60)
+        var r = main.serial_mismatch_payable_tx()
+        assert r[0] == false
+        assert test.fail_kind(r) == "require"
+        assert test.fail_code(r) == 150
+        assert test.fail_value(r) == 30
+    }
+
+    //
+    //
+    //
+    function serial_mismatch_permit() {
+        test.set_asset(HacdsFragment, 1029, 100:248)
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r = main.serial_mismatch_permit_tx()
+        assert r[0] == false
+        assert test.fail_kind(r) == "require"
+        assert test.fail_code(r) == 150
+        assert test.fail_value(r) == 39
+    }
+
+    //
+    //
+    function hac_in_rejected() {
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r = main.hac_in_rejected_tx()
+        assert r[0] == false
+    }
+
+    //
+    function sat_in_rejected() {
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r = main.sat_in_rejected_tx()
+        assert r[0] == false
+    }
+
+    //
+    //
+    //
+    //
+    function construct_data_nonempty() {
+        test.new_tx()
+        test.by(bob); test.gas(60)
+        var r = test.deploy("HacdsFragment.src", 0x01)
+        assert r[0] == false
+        assert test.fail_kind(r) == "require"
+        assert test.fail_code(r) == 150
+        assert test.fail_value(r) == 46
+    }
+
+    //
+    //
+    function construct_issuer_mismatch() {
+        test.new_tx()
+        test.by(bob); test.gas(60)
+        var r = test.deploy("HacdsFragment.src", 0x)
+        assert r[0] == false
+        assert test.fail_kind(r) == "require"
+        assert test.fail_code(r) == 150
+        assert test.fail_value(r) == 48
+    }
+
+    //
+    //
+    function zero_amount_out_rejected_by_ledger() {
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r = main.zero_amount_out()
+        assert r[0] == false
+        assert r[1] == "ActCallError(95): asset sub amount cannot be empty"
+    }
+
+    //
+    function zero_count_rejected_by_ledger() {
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r = main.zero_count_in()
+        assert r[0] == false
+        assert r[1] == "ActCallError(95): diamonds quantity cannot be zero"
+    }
+}

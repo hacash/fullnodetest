@@ -1,0 +1,9 @@
+echo.bc: bytecode, 7 bytes
+pc map (bytecode):
+  #   pc  size  asm-line
+  0     0     2  1
+  1     2     1  2
+  2     3     2  3
+  3     5     1  4
+  4     6     1  5
+

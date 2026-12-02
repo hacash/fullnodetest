@@ -1,0 +1,87 @@
+pragma fitsh 1.0.0
+
+contract StableAssetMathLib {
+    function external min_u64(a: u64, b: u64) -> u64 {
+        if a < b {
+            return a
+        }
+        return b
+    }
+
+    // Balanced add in existing pool ratio.
+    function external quote_add_need_b(a_in: u64, reserve_a: u64, reserve_b: u64) -> u64 {
+        assert reserve_a > 0 && reserve_b > 0
+        return mul_div(a_in as u128, reserve_b, reserve_a) as u64
+    }
+
+    // LP mint amount for first add.
+    function external quote_lp_first(a_amt: u64, b_amt: u64) -> u64 {
+        return self.min_u64(a_amt, b_amt)
+    }
+
+    // LP mint by one-side reserve ratio.
+    function external quote_lp_by_reserve(in_amt: u64, total_lp: u64, reserve: u64) -> u64 {
+        assert total_lp > 0 && reserve > 0
+        return mul_div(in_amt as u128, total_lp, reserve) as u64
+    }
+
+    // Concentrated-like amplified quote for exact-input swap.
+    // out = f(in, reserve_in, reserve_out, fee_bps, amp)
+    function external quote_swap_out(
+        in_amt: u64,
+        reserve_in: u64,
+        reserve_out: u64,
+        fee_bps: u64,
+        amp: u64
+    ) -> u64 {
+        assert reserve_in > 0 && reserve_out > 0
+        assert fee_bps < 10000
+        assert amp > 0
+
+        var in_eff = mul_div(in_amt as u128, (10000 - fee_bps) as u128, 10000) as u64
+        var vin = (reserve_in as u128) * amp
+        var vout = (reserve_out as u128) * amp
+        var new_vin = vin + (in_eff as u128) * amp
+
+        assert new_vin > vin
+        var k = vin * vout
+        var new_vout = k / new_vin
+        assert vout > new_vout
+
+        var out_v = vout - new_vout
+        return (out_v / amp) as u64
+    }
+
+    // Concentrated-like amplified quote for exact-output swap.
+    // in = f(out, reserve_in, reserve_out, fee_bps, amp)
+    function external quote_swap_in(
+        out_amt: u64,
+        reserve_in: u64,
+        reserve_out: u64,
+        fee_bps: u64,
+        amp: u64
+    ) -> u64 {
+        assert reserve_in > 0 && reserve_out > out_amt
+        assert fee_bps < 10000
+        assert amp > 0
+
+        var vin = (reserve_in as u128) * amp
+        var vout = (reserve_out as u128) * amp
+        var out_v = (out_amt as u128) * amp
+        var new_vout = vout - out_v
+
+        var k = vin * vout
+        var new_vin = div_ceil(k, new_vout)
+        assert new_vin > vin
+
+        var in_eff_v = new_vin - vin
+        var in_eff = (in_eff_v / amp) as u64
+        var den = (10000 - fee_bps) as u128
+        return mul_div_ceil(in_eff as u128, 10000, den) as u64
+    }
+
+    function external quote_share_amount(shares: u64, total_shares: u64, reserve: u64) -> u64 {
+        assert total_shares > 0
+        return mul_div(shares as u128, reserve, total_shares) as u64
+    }
+}

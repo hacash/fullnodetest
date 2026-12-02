@@ -1,0 +1,101 @@
+pragma fitsh 1.0.0
+
+contract FlashLoan {
+    // Fee: 0.09% = 9 / 10000
+    const FEE_NUM = 9
+    const FEE_DEN = 10000
+
+    // PayableHAC hook: receive HAC and validate if it's a repayment
+    // If expected_repay_zhu is set in memory, validate as repayment
+    // Otherwise, allow as pool funding (no validation needed)
+    abstract PayableHAC(from_addr: address, hacash: bytes) {
+        var expected = memory_get("expected_repay_zhu")
+        if expected is nil {
+            // No active loan, this is pool funding - allow
+            return 0
+        }
+        // Active loan, validate repayment
+        var repay_zhu = hac_to_zhu(hacash) as u128
+        assert repay_zhu >= (expected as u128)
+        // Mark repaid in memory (validated within same tx)
+        memory_put("repaid_ok", 1)
+        memory_put("expected_repay_zhu", nil)
+        return 0
+    }
+
+    // PermitHAC hook: validate outgoing HAC transfer (lend to borrower)
+    // Only allows transfer when flash_loan is active
+    abstract PermitHAC(to_addr: address, hacash: bytes) {
+        var borrower = memory_get("flash_borrower")
+        assert borrower is not nil
+        assert borrower == to_addr
+        var out_hac = memory_get("out_hac")
+        assert out_hac is not nil
+        assert hac_to_zhu(hacash) > 0 && hacash == (out_hac as bytes)
+        memory_put("out_hac", nil)
+        return 0
+    }
+
+    // Flash loan: borrow + explicit verification
+    // 1. Sets out_hac for PermitHAC (pool -> borrower)
+    // 2. VM transfers HAC to borrower
+    // 3. Maincall does operations and repays
+    // 4. Maincall must call verify_repayment() to check repayment
+    function external flash_loan(amount_zhu: u64) -> list {
+        assert amount_zhu > 0
+        var existing = memory_get("flash_borrower")
+        assert existing is nil
+        // Clear previous state
+        storage_del("repaid")
+        // Record borrower
+        memory_put("flash_borrower", tx_main_addr())
+        // Set out_hac for PermitHAC transfer
+        var borrow_hac = zhu_to_hac(amount_zhu)
+        memory_put("out_hac", borrow_hac)
+        // Calculate expected repay (borrowed + fee)
+        var fee = (amount_zhu as u128 * FEE_NUM as u128) / FEE_DEN as u128
+        var total = amount_zhu as u128 + fee
+        memory_put("expected_repay_zhu", total as u64)
+        return [borrow_hac, total as u64]
+    }
+
+    // Verify repayment and persist to storage
+    // Call this AFTER repayment transfer in maincall
+    function external verify_repayment() -> u32 {
+        var ok = memory_get("repaid_ok")
+        if ok is not nil {
+            // Persist repaid status
+            var __sv_2_k = "repaid"
+            var __sv_2_v = 1 as bytes
+            var __sv_2_old = storage_load(__sv_2_k)
+            if __sv_2_old is nil {
+                storage_new(__sv_2_k, __sv_2_v, 100)
+            } else {
+                storage_edit(__sv_2_k, __sv_2_v)
+            }
+            memory_put("flash_borrower", nil)
+            memory_put("repaid_ok", nil)
+            return 0
+        }
+        return 1
+    }
+
+    // Check if last loan was repaid (persistent storage)
+    function external ircode check_repaid() -> u32 {
+        var repaid = storage_load("repaid")
+        if repaid is not nil {
+            return 0
+        }
+        return 1
+    }
+
+    // Get fee numerator
+    function external ircode fee_num() -> u64 {
+        return FEE_NUM as u64
+    }
+
+    // Get fee denominator
+    function external ircode fee_den() -> u64 {
+        return FEE_DEN as u64
+    }
+}

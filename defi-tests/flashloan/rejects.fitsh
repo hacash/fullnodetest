@@ -1,0 +1,75 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+//
+//
+//
+//
+//
+//
+//
+//
+// (ActCallError "asset serial 32 not found",flash-D4)。
+//
+// ============================================================================
+
+debug creject {
+
+    //
+    account deployer = "flash-deployer-pass"
+    account pooler   = "flash-pooler-pass"
+    account alice    = "flash-alice-pass"
+    account bob      = "flash-bob-pass"
+
+    // assert size(data) == 18
+    test len_17 {
+        deploy R1 = "FlashLoanBase.fitsh" by deployer gas 60 construct 0x0000000000000001000000000000001F1E expect_revert
+    }
+    test len_19 {
+        deploy R2 = "FlashLoanBase.fitsh" by deployer gas 60 construct 0x0000000000000001000000000000001F001E00 expect_revert
+    }
+
+    //
+    test asset_zero {
+        deploy R3 = "FlashLoanBase.fitsh" by deployer gas 60 construct 0x0000000000000000000000000000001F001E expect_revert
+    }
+    test asset_mid {
+        deploy R4 = "FlashLoanBase.fitsh" by deployer gas 60 construct 0x0000000000000005000000000000001F001E expect_revert
+    }
+    test asset_ten {
+        deploy R5 = "FlashLoanBase.fitsh" by deployer gas 60 construct 0x000000000000000A000000000000001F001E expect_revert
+    }
+
+    // assert lp > 10 && lp != a
+    test lp_ten {
+        deploy R6 = "FlashLoanBase.fitsh" by deployer gas 60 construct 0x0000000000000001000000000000000A001E expect_revert
+    }
+    test lp_eq_asset {
+        deploy R7 = "FlashLoanBase.fitsh" by deployer gas 60 construct 0x000000000000000B000000000000000B001E expect_revert
+    }
+
+    // assert fee < 10000
+    test fee_cap {
+        deploy R8 = "FlashLoanBase.fitsh" by deployer gas 60 construct 0x0000000000000001000000000000001F2710 expect_revert
+    }
+    test fee_max {
+        deploy R9 = "FlashLoanBase.fitsh" by deployer gas 60 construct 0x0000000000000001000000000000001FFFFF expect_revert
+    }
+
+    //
+    //
+    test shape_ok_issuer_mismatch {
+        deploy R10 = "FlashLoanBase.fitsh" by deployer gas 60 construct 0x0000000000000001000000000000001F001E expect_revert
+    }
+    test shape_a2_fee9999_issuer_mismatch {
+        deploy R11 = "FlashLoanBase.fitsh" by deployer gas 60 construct 0x0000000000000002000000000000001F270F expect_revert
+    }
+    test shape_a11_fee9999_issuer_mismatch {
+        deploy R12 = "FlashLoanBase.fitsh" by deployer gas 60 construct 0x000000000000000B000000000000001F270F expect_revert
+    }
+
+    //
+    test lp_serial_meta_missing {
+        deploy R13 = "FlashLoanBase.fitsh" by deployer gas 60 construct 0x00000000000000010000000000000020001E expect_revert
+    }
+}

@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fullnode Test - Test Detail</title>
+    <link href="/tests/static/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/tests/static/vendor/fontawesome/css/all.min.css" rel="stylesheet">
+    <link href="/tests/static/vendor/prism/cdnjs/prism-tomorrow.min.css" rel="stylesheet">
+    <style>
+__TEST_DETAIL_CSS__
+</style>
+</head>
+<body>
+<div class="page-wrap">
+    <div class="d-flex flex-wrap gap-2 align-items-center justify-content-between mb-4">
+        <h1 class="title" id="page-title">Loading Test Detail...</h1>
+        <a href="/tests" class="btn btn-outline-light">
+            <i class="fas fa-arrow-left me-2"></i>Back to Test List
+        </a>
+    </div>
+    <div id="detail-root" class="muted">Loading...</div>
+</div>
+
+<script>
+(function() {
+    function esc(text) {
+        if (text === null || text === undefined) return '';
+        return String(text)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    function renderFatal(message, detail) {
+        const root = document.getElementById('detail-root');
+        if (!root) return;
+        const detailLine = detail ? '<div class="mt-2"><code>' + esc(detail) + '</code></div>' : '';
+        root.className = '';
+        root.innerHTML = `
+            <div class="card-box text-danger">
+                <div><i class="fas fa-circle-exclamation me-2"></i>${esc(message)}</div>
+                ${detailLine}
+            </div>
+        `;
+    }
+
+    window.__detailBootState = 'init';
+    window.__renderDetailFatal = renderFatal;
+
+    window.addEventListener('error', function(evt) {
+        if (window.__detailBootState === 'ready') return;
+        const msg = (evt && evt.message) ? evt.message : 'unknown error';
+        renderFatal('Detail page initialization failed.', msg);
+    });
+
+    window.addEventListener('unhandledrejection', function(evt) {
+        if (window.__detailBootState === 'ready') return;
+        const reason = evt && evt.reason;
+        const msg = reason && reason.message ? reason.message : String(reason || 'unknown rejection');
+        renderFatal('Detail page initialization failed.', msg);
+    });
+})();
+</script>
+
+<script src="/tests/static/vendor/prism/cdnjs/prism.min.js"></script>
+<script src="/tests/static/vendor/prism/cdnjs/prism-json.min.js"></script>
+<script>
+window.__detailBootState = 'booting';
+__FITSH_HIGHLIGHT_JS__
+if (typeof window.__registerFitshPrismLanguage === 'function') {
+    window.__registerFitshPrismLanguage();
+}
+
+const TEST_ID = __TEST_ID__;
+
+function escapeHtml(text) {
+    if (text === null || text === undefined) return '';
+    return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+}
+
+function categoryName(category) {
+    const names = {
+        'Opcode': 'Opcode',
+        'CallLogic': 'Call Logic',
+        'Permission': 'Permission',
+        'Contract': 'Contract',
+        'Transfer': 'Transfer',
+        'EdgeCase': 'Edge Case',
+        'Resource': 'Resource Limit',
+        'Language': 'Language Feature'
+    };
+    return names[category] || category;
+}
+
+function stepType(step) {
+    if (step.DeployContract) return 'Deploy Contract';
+    if (step.SubmitTransaction) return 'Submit Transaction';
+    if (step.CallContract) return 'Call Contract';
+    if (step.CallContractFitsh) return 'Call Contract (Fitsh)';
+    if (step.MintBlock) return 'Mint Block';
+    if (step.MintBlockDrain) return 'Mint Block (Drain)';
+    if (step.SandboxQuery) return 'Sandbox Query';
+    if (step.SandboxCall) return 'Sandbox Call';
+    if (step.Verify) return 'Verify Assertion';
+    if (step.Wait) return 'Wait';
+    if (step.TransferHACD) return 'Transfer HACD';
+    if (step.RunComplexNestedScenario) return 'Complex Nested Scenario';
+    return Object.keys(step)[0] || 'Unknown';
+}
+
+function setCodeBlocksReadonly(root) {
+    root.querySelectorAll('pre, code').forEach((el) => {
+        el.setAttribute('contenteditable', 'false');
+        el.setAttribute('spellcheck', 'false');
+    });
+}
+
+function highlightDetailCode(root) {
+    if (typeof Prism === 'undefined') {
+        return;
+    }
+    try {
+        if (Prism.languages && Prism.languages.fitsh) {
+            root.querySelectorAll('code.language-fitsh').forEach((el) => {
+                const src = el.textContent || '';
+                el.innerHTML = Prism.highlight(src, Prism.languages.fitsh, 'fitsh');
+            });
+        }
+        if (Prism.languages && Prism.languages.json) {
+            root.querySelectorAll('code.language-json').forEach((el) => {
+                const src = el.textContent || '';
+                el.innerHTML = Prism.highlight(src, Prism.languages.json, 'json');
+            });
+        }
+    } catch (err) {
+        console.error('highlightDetailCode failed:', err);
+    }
+}
+
+function formatJsonForDisplay(value) {
+    if (value === null || value === undefined) {
+        return '';
+    }
+    const raw = typeof value === 'string' ? value : JSON.stringify(value);
+    try {
+        const parsed = typeof value === 'string' ? JSON.parse(value) : value;
+        return JSON.stringify(parsed, null, 2);
+    } catch (err) {
+        return raw;
+    }
+}
+
+function normalizeHex(rawHex) {
+    if (rawHex === null || rawHex === undefined) {
+        return '';
+    }
+    return String(rawHex)
+        .replace(/^0x/i, '')
+        .replace(/[^0-9a-fA-F]/g, '')
+        .toLowerCase();
+}
+
+function formatHexForDisplay(rawHex, lineLength = 96) {
+    const hex = normalizeHex(rawHex);
+    if (!hex) {
+        return '';
+    }
+    const lines = [];
+    for (let idx = 0; idx < hex.length; idx += lineLength) {
+        lines.push(hex.slice(idx, idx + lineLength));
+    }
+    return lines.join('\n');
+}
+
+function renderDeployHexDetail(stepResult) {
+    if (!stepResult || !stepResult.contract_hex) {
+        return '';
+    }
+    const formattedHex = formatHexForDisplay(stepResult.contract_hex, 96);
+    if (!formattedHex) {
+        return '';
+    }
+    const normalized = normalizeHex(stepResult.contract_hex);
+    const parsedSize = Number(stepResult.contract_size);
+    const size = Number.isFinite(parsedSize) && parsedSize >= 0
+        ? Math.floor(parsedSize)
+        : Math.ceil(normalized.length / 2);
+
+    return `
+        <div class="deploy-hex-extra mt-2">
+            <div class="deploy-hex-title"><i class="fas fa-microchip me-1"></i>Contract Hex</div>
+            <div class="deploy-hex-size">Size: ${escapeHtml(size)} bytes</div>
+            <pre class="contract-hex-pre" contenteditable="false"><code contenteditable="false">0x${escapeHtml(formattedHex)}</code></pre>
+        </div>
+    `;
+}
+
+function renderDetail(test, result) {
+    document.getElementById('page-title').textContent = `[${test.id}] ${test.name}`;
+
+    let html = `
+    <div class="row g-3 mb-3">
+        <div class="col-12 col-lg-6">
+            <div class="card-box h-100">
+                <div class="section-title"><i class="fas fa-info-circle me-2"></i>Basic Information</div>
+                <table class="table table-sm">
+                    <tr><th>ID</th><td class="font-monospace">${escapeHtml(test.id)}</td></tr>
+                    <tr><th>Name</th><td>${escapeHtml(test.name)}</td></tr>
+                    <tr><th>Description</th><td>${escapeHtml(test.description)}</td></tr>
+                    <tr><th>Category</th><td>${escapeHtml(categoryName(test.category))}</td></tr>
+                    <tr><th>Expected</th><td>${escapeHtml(test.expected)}</td></tr>
+                    <tr><th>Priority</th><td>${escapeHtml(test.priority)}</td></tr>
+                </table>
+            </div>
+        </div>
+        <div class="col-12 col-lg-6">
+            <div class="card-box h-100">
+                <div class="section-title"><i class="fas fa-play-circle me-2"></i>Execution Result</div>
+                ${result ? `
+                <table class="table table-sm">
+                    <tr><th>Status</th><td class="${result.success ? 'status-ok' : 'status-fail'}">${result.success ? 'PASS' : 'FAIL'}</td></tr>
+                    <tr><th>Actual Outcome</th><td>${escapeHtml(result.actual_outcome)}</td></tr>
+                    <tr><th>Execution Time</th><td>${escapeHtml(result.execution_time_ms)} ms</td></tr>
+                    <tr><th>Block Heights</th><td>${result.block_heights && result.block_heights.length ? escapeHtml(result.block_heights.join(', ')) : '-'}</td></tr>
+                    ${result.error_message ? `<tr><th>Error</th><td class="text-danger">${escapeHtml(result.error_message)}</td></tr>` : ''}
+                </table>
+                ` : `<div class="muted"><i class="fas fa-clock me-2"></i>No execution result yet.</div>`}
+            </div>
+        </div>
+    </div>
+    `;
+
+    if (test.contracts && test.contracts.length > 0) {
+        html += `<div class="card-box mb-3">
+            <div class="section-title"><i class="fas fa-file-code me-2"></i>Contract Code</div>`;
+        test.contracts.forEach(contract => {
+            html += `
+            <div class="mb-3">
+                <div class="mb-2 text-info fw-semibold">${escapeHtml(contract.name)}</div>
+                <pre class="fitsh-code language-fitsh" contenteditable="false"><code class="language-fitsh" contenteditable="false">${escapeHtml(contract.fitsh_code)}</code></pre>
+            </div>
+            `;
+        });
+        html += `</div>`;
+    }
+
+    if (test.steps && test.steps.length > 0) {
+        html += `<div class="card-box">
+            <div class="section-title"><i class="fas fa-list-ol me-2"></i>Execution Steps</div>`;
+        test.steps.forEach((s, idx) => {
+            const r = result && result.steps ? result.steps[idx] : null;
+            const statusCls = r ? (r.success ? 'ok' : 'fail') : '';
+            const statusText = r ? (r.success ? 'PASS' : 'FAIL') : 'N/A';
+            html += `
+            <div class="step-item ${statusCls}">
+                <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                    <div>
+                        <strong>${idx + 1}. ${escapeHtml(stepType(s))}</strong>
+                        <div class="muted mt-1">${escapeHtml(s.description || '')}</div>
+                    </div>
+                    <span class="${r ? (r.success ? 'status-ok' : 'status-fail') : 'muted'}">${statusText}</span>
+                </div>
+                ${r && r.vm_gas_used !== null && r.vm_gas_used !== undefined ? `<div class="mt-2 text-warning">VM Gas: ${escapeHtml(r.vm_gas_used)}</div>` : ''}
+                ${r && r.output ? `<pre class="mt-2" contenteditable="false"><code contenteditable="false">${escapeHtml(r.output)}</code></pre>` : ''}
+                ${r && r.tx_json ? `<pre class="mt-2 language-json" contenteditable="false"><code class="language-json" contenteditable="false">${escapeHtml(formatJsonForDisplay(r.tx_json))}</code></pre>` : ''}
+                ${r && r.tx_json ? renderDeployHexDetail(r) : ''}
+            </div>
+            `;
+        });
+        html += `</div>`;
+    }
+
+    const root = document.getElementById('detail-root');
+    root.innerHTML = html;
+    setCodeBlocksReadonly(root);
+    highlightDetailCode(root);
+}
+
+async function loadDetail() {
+    const root = document.getElementById('detail-root');
+    try {
+        const [detailResp, resultsResp] = await Promise.all([
+            fetch('/tests/api/detail?test_id=' + encodeURIComponent(TEST_ID)),
+            fetch('/tests/api/results'),
+        ]);
+
+        if (!detailResp.ok) {
+            throw new Error('detail api failed with status ' + detailResp.status);
+        }
+
+        const test = await detailResp.json();
+        if (!test) {
+            root.innerHTML = '<div class="card-box text-warning"><i class="fas fa-triangle-exclamation me-2"></i>Test not found: ' + escapeHtml(TEST_ID) + '</div>';
+            return;
+        }
+
+        let results = {};
+        if (resultsResp.ok) {
+            const payload = await resultsResp.json();
+            results = payload.data || payload;
+        }
+
+        renderDetail(test, results[TEST_ID] || null);
+        window.__detailBootState = 'ready';
+    } catch (error) {
+        if (typeof window.__renderDetailFatal === 'function') {
+            window.__renderDetailFatal('Failed to load test detail.', error && error.message ? error.message : String(error));
+        } else {
+            root.innerHTML = '<div class="card-box text-danger"><i class="fas fa-circle-exclamation me-2"></i>Failed to load test detail: ' + escapeHtml(error.message) + '</div>';
+        }
+    }
+}
+
+(async function bootstrapDetailPage() {
+    try {
+        await loadDetail();
+    } catch (error) {
+        if (typeof window.__renderDetailFatal === 'function') {
+            window.__renderDetailFatal('Failed to initialize detail page.', error && error.message ? error.message : String(error));
+        }
+    }
+})();
+</script>
+</body>
+</html>

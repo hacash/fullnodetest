@@ -1,0 +1,271 @@
+# fitshc test lock v2
+# fitshc 1.0.0  params mainnet d8bf7d160e305f3e  height 100000  kernels 
+
+[pool::construct_a11_boundary#1]
+gas = compute 627 resource 263 storage 896
+hac pooler 9998432349:240 -> 9996864698:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 3:240 -> 4:240
+height 100000
+result = ok
+
+[pool::construct_a11_boundary#2]
+gas = compute 627 resource 263 storage 896
+hac pooler 9996864698:240 -> 9995297047:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 4:240 -> 5:240
+height 100001
+result = ok
+
+[pool::construct_a2_boundary]
+gas = compute 627 resource 263 storage 896
+hac pooler 9998432349:240 -> 9996864698:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 3:240 -> 4:240
+height 100000
+result = ok
+
+[pool::construct_empty_argv]
+gas = compute 92 resource 141 storage 0
+hac pooler 9998432349:240 -> 9997641198:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 3:240 -> 4:240
+height 100000
+result = ok
+
+[pool::construct_issuer_mismatch]
+gas = compute 0 resource 0 storage 0
+revert = require failed: 91u8
+height 100000
+result = ok
+
+[pool::construct_lp_underfunded]
+gas = compute 0 resource 0 storage 0
+revert = require failed: 91u8
+height 100000
+result = ok
+
+[pool::dispatch_add_zero]
+gas = compute 0 resource 0 storage 0
+revert = require failed: 35u8
+result = ok
+
+[pool::dispatch_flash_zero]
+gas = compute 0 resource 0 storage 0
+revert = require failed: 62u8
+result = ok
+
+[pool::dispatch_remove_zero]
+gas = compute 0 resource 0 storage 0
+revert = require failed: 48u8
+result = ok
+
+[pool::dispatch_unknown_fn]
+gas = compute 0 resource 0 storage 0
+revert = CallNotExist(51):
+result = ok
+
+[pool::flow_add_bound]
+gas = compute 1206 resource 1083 storage 208
+hac alice 1:251 -> 99997656499:240
+asset alice 31 0:0 -> 1:246
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 3:240 -> 4:240
+hac FlashLoanPool 0:0 -> 1:246
+asset FlashLoanPool 31 1:252 -> 999999:246
+result = ok
+
+[pool::flow_add_ceil_up#1]
+gas = compute 1114 resource 841 storage 208
+hac alice 1:251 -> 99898825499:240
+asset alice 31 0:0 -> 1:248
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 3:240 -> 4:240
+hac FlashLoanPool 0:0 -> 1:248
+asset FlashLoanPool 31 1:252 -> 9999:248
+result = ok
+
+[pool::flow_add_ceil_up#2]
+gas = compute 1045 resource 565 storage 80
+hac alice 99898825499:240 -> 99897884498:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 4:240 -> 5:240
+hac FlashLoanPool 1:248 -> 100003:243
+result = ok
+
+[pool::flow_add_ceil_up#3]
+gas = compute 1192 resource 835 storage 208
+hac alice 99897884498:240 -> 99896673995:240
+asset alice 31 1:248 -> 100000001:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 5:240 -> 6:240
+hac FlashLoanPool 100003:243 -> 100003002:240
+asset FlashLoanPool 31 9999:248 -> 999899999999:240
+result = ok
+
+[pool::flow_add_dangling_intent]
+gas = compute 579 resource 342 storage 208
+hac alice 1:251 -> 99999435499:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 3:240 -> 4:240
+result = ok
+
+[pool::flow_add_first]
+gas = compute 1295 resource 895 storage 208
+hac alice 1:251 -> 99898707999:240
+asset alice 31 0:0 -> 1:248
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 3:240 -> 4:240
+hac FlashLoanPool 0:0 -> 1:248
+asset FlashLoanPool 31 1:252 -> 9999:248
+result = ok
+
+[pool::flow_add_missing_out_leg#1]
+gas = compute 798 resource 463 storage 208
+revert = require failed: 68u8
+result = ok
+
+[pool::flow_add_missing_out_leg#2]
+gas = compute 163 resource 32 storage 0
+hac alice 1:251 -> 99999902499:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 3:240 -> 4:240
+result = ok
+
+[pool::flow_add_proportional#1]
+gas = compute 1114 resource 841 storage 208
+hac alice 1:251 -> 99898825499:240
+asset alice 31 0:0 -> 1:248
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 3:240 -> 4:240
+hac FlashLoanPool 0:0 -> 1:248
+asset FlashLoanPool 31 1:252 -> 9999:248
+result = ok
+
+[pool::flow_add_proportional#2]
+gas = compute 1045 resource 565 storage 80
+hac alice 99898825499:240 -> 99897884498:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 4:240 -> 5:240
+hac FlashLoanPool 1:248 -> 100003:243
+result = ok
+
+[pool::flow_add_proportional#3]
+gas = compute 1253 resource 875 storage 208
+hac alice 99897884498:240 -> 99895623467:240
+asset alice 31 1:248 -> 101:246
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 5:240 -> 6:240
+hac FlashLoanPool 100003:243 -> 10100303:241
+asset FlashLoanPool 31 9999:248 -> 999899:246
+result = ok
+
+[pool::flow_bind_mismatch]
+gas = compute 0 resource 0 storage 0
+revert = ActCallError(95): UserAbort(150): require failed: 29u8
+result = ok
+
+[pool::flow_flash_fee_ceil_unit#1]
+gas = compute 1114 resource 841 storage 208
+hac alice 1:251 -> 99898825499:240
+asset alice 31 0:0 -> 1:248
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 3:240 -> 4:240
+hac FlashLoanPool 0:0 -> 1:248
+asset FlashLoanPool 31 1:252 -> 9999:248
+result = ok
+
+[pool::flow_flash_fee_ceil_unit#2]
+gas = compute 1107 resource 581 storage 80
+hac alice 99898825499:240 -> 99897848497:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 4:240 -> 5:240
+hac FlashLoanPool 1:248 -> 100000001:240
+result = ok
+
+[pool::flow_flash_no_repay#1]
+gas = compute 1114 resource 841 storage 208
+hac alice 1:251 -> 99898825499:240
+asset alice 31 0:0 -> 1:248
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 3:240 -> 4:240
+hac FlashLoanPool 0:0 -> 1:248
+asset FlashLoanPool 31 1:252 -> 9999:248
+result = ok
+
+[pool::flow_flash_no_repay#2]
+gas = compute 723 resource 439 storage 80
+revert = require failed: 68u8
+result = ok
+
+[pool::flow_flash_no_repay#3]
+gas = compute 165 resource 34 storage 0
+hac alice 99898825499:240 -> 99898725998:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 4:240 -> 5:240
+result = ok
+
+[pool::flow_flash_overborrow#1]
+gas = compute 1114 resource 841 storage 208
+hac alice 1:251 -> 99898825499:240
+asset alice 31 0:0 -> 1:248
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 3:240 -> 4:240
+hac FlashLoanPool 0:0 -> 1:248
+asset FlashLoanPool 31 1:252 -> 9999:248
+result = ok
+
+[pool::flow_flash_overborrow#2]
+gas = compute 0 resource 0 storage 0
+revert = require failed: 67u8
+result = ok
+
+[pool::flow_flash_repay#1]
+gas = compute 1114 resource 841 storage 208
+hac alice 1:251 -> 99898825499:240
+asset alice 31 0:0 -> 1:248
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 3:240 -> 4:240
+hac FlashLoanPool 0:0 -> 1:248
+asset FlashLoanPool 31 1:252 -> 9999:248
+result = ok
+
+[pool::flow_flash_repay#2]
+gas = compute 1110 resource 585 storage 80
+hac alice 99898825499:240 -> 99897841998:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 4:240 -> 5:240
+hac FlashLoanPool 1:248 -> 100003:243
+result = ok
+
+[pool::flow_remove_floor#1]
+gas = compute 1114 resource 841 storage 208
+hac alice 1:251 -> 99898825499:240
+asset alice 31 0:0 -> 1:248
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 3:240 -> 4:240
+hac FlashLoanPool 0:0 -> 1:248
+asset FlashLoanPool 31 1:252 -> 9999:248
+result = ok
+
+[pool::flow_remove_floor#2]
+gas = compute 1045 resource 565 storage 80
+hac alice 99898825499:240 -> 99897884498:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 4:240 -> 5:240
+hac FlashLoanPool 1:248 -> 100003:243
+result = ok
+
+[pool::flow_remove_floor#3]
+gas = compute 1141 resource 850 storage 208
+hac alice 99897884498:240 -> 99946693497:240
+asset alice 31 1:248 -> 5:247
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 5:240 -> 6:240
+hac FlashLoanPool 100003:243 -> 500015:242
+asset FlashLoanPool 31 9999:248 -> 99995:247
+result = ok
+
+[pool::flow_remove_floor#4]
+gas = compute 1196 resource 835 storage 208
+hac alice 99946693497:240 -> 99945480997:240
+asset alice 31 5:247 -> 49999999:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 6:240 -> 7:240
+hac FlashLoanPool 500015:242 -> 50001499:240
+asset FlashLoanPool 31 99995:247 -> 999950000001:240
+result = ok
+
+[pool::flow_remove_over_supply#1]
+gas = compute 1114 resource 841 storage 208
+hac alice 1:251 -> 99898825499:240
+asset alice 31 0:0 -> 1:248
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 3:240 -> 4:240
+hac FlashLoanPool 0:0 -> 1:248
+asset FlashLoanPool 31 1:252 -> 9999:248
+result = ok
+
+[pool::flow_remove_over_supply#2]
+gas = compute 0 resource 0 storage 0
+revert = require failed: 50u8
+result = ok
+
+[pool::hook_payable_no_intent]
+gas = compute 0 resource 0 storage 0
+revert = ActCallError(95): IntentError(153): intent_use_kind found no open intent of this kind
+result = ok

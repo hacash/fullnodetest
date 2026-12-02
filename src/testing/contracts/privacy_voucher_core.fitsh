@@ -1,0 +1,326 @@
+pragma fitsh 1.0.0
+
+contract PrivacyVoucherCore {
+    const KIND_HAC = 1
+    const KIND_SAT = 2
+    const KIND_ASSET = 3
+
+    abstract Construct(argv: bytes) {
+        status_put("issuer_admin", tx_main_addr())
+        status_put("pool_version", 1 as u64)
+        status_put("pool_hac_zhu", 0 as u64)
+        status_put("pool_sat", 0 as u64)
+        status_put("pool_asset", 0 as u64)
+        status_put("voucher_count", 0 as u64)
+        return 0
+    }
+
+    abstract PayableHAC(from_addr: address, hacash: bytes) {
+        var zhu = hac_to_zhu(hacash) as u64
+        assert zhu > 0
+        this.save_pool_hac_zhu(this.get_hac_pool_zhu() + zhu)
+        return 0
+    }
+
+    abstract PayableSAT(from_addr: address, satoshi: u64) {
+        assert satoshi > 0
+        this.save_pool_sat(this.get_sat_pool() + satoshi)
+        return 0
+    }
+
+    abstract PayableAsset(from_addr: address, serial: u64, amount: u64) {
+        assert serial > 0
+        assert amount > 0
+        this.save_asset_pool(serial, this.get_asset_pool(serial) + amount)
+        return 0
+    }
+
+    abstract PermitHAC(to_addr: address, hacash: bytes) {
+        var zhu = hac_to_zhu(hacash) as u64
+        assert zhu > 0
+        intent_require_eq("privacy_hac_zhu", zhu)
+        intent_consume_many(["privacy_hac_zhu"])
+        var pool = this.get_hac_pool_zhu()
+        assert pool >= zhu
+        this.save_pool_hac_zhu(pool - zhu)
+        return 0
+    }
+
+    abstract PermitSAT(to_addr: address, satoshi: u64) {
+        assert satoshi > 0
+        intent_require_eq("privacy_sat", satoshi)
+        intent_consume_many(["privacy_sat"])
+        var pool = this.get_sat_pool()
+        assert pool >= satoshi
+        this.save_pool_sat(pool - satoshi)
+        return 0
+    }
+
+    abstract PermitAsset(to_addr: address, serial: u64, amount: u64) {
+        assert serial > 0
+        assert amount > 0
+        intent_require_eq("privacy_asset_serial", serial)
+        intent_require_eq("privacy_asset_amount", amount)
+        intent_consume_many(["privacy_asset_serial", "privacy_asset_amount"])
+        var pool = this.get_asset_pool(serial)
+        assert pool >= amount
+        this.save_asset_pool(serial, pool - amount)
+        return 0
+    }
+
+    function cfg_asset_serial() -> u64 {
+        return 1001
+    }
+
+    function external cfg_pool_label() -> bytes {
+        return "PRIVACY-VOUCHER-CORE"
+    }
+
+    function external demo_issue_all() -> u32 {
+        var h = block_height()
+        this.issue_hac(0x76686163, sha3(0x766861632d736563726574 ++ 0x766861632d73616c74), 3000000, 1, h + 1000)
+        this.issue_sat(0x76736174, sha3(0x767361742d736563726574 ++ 0x767361742d73616c74), 2000, 1, h + 1000)
+        return this.issue_asset(0x76617374, sha3(0x766173742d736563726574 ++ 0x766173742d73616c74), this.cfg_asset_serial(), 120, 1, h + 1000)
+    }
+
+    function external demo_redeem_hac() -> u32 {
+        return this.redeem(0x76686163, 0x6e756c6c2d6861632d61, 0x766861632d736563726574, 0x766861632d73616c74)
+    }
+
+    function external demo_redeem_sat() -> u32 {
+        return this.redeem(0x76736174, 0x6e756c6c2d7361742d61, 0x767361742d736563726574, 0x767361742d73616c74)
+    }
+
+    function external demo_redeem_asset() -> u32 {
+        return this.redeem(0x76617374, 0x6e756c6c2d61737365742d61, 0x766173742d736563726574, 0x766173742d73616c74)
+    }
+
+    function external ircode demo_hac_nullifier_spent() -> u64 {
+        return this.is_nullifier_spent(0x6e756c6c2d6861632d61)
+    }
+
+    function external issue_hac(voucher_id: bytes, commitment: bytes, amount_zhu: u64, quota: u64, expiry: u64) -> u32 {
+        return this.issue_voucher(voucher_id, commitment, KIND_HAC, 0, amount_zhu, quota, expiry)
+    }
+
+    function external issue_sat(voucher_id: bytes, commitment: bytes, satoshi: u64, quota: u64, expiry: u64) -> u32 {
+        return this.issue_voucher(voucher_id, commitment, KIND_SAT, 0, satoshi, quota, expiry)
+    }
+
+    function external issue_asset(voucher_id: bytes, commitment: bytes, serial: u64, amount: u64, quota: u64, expiry: u64) -> u32 {
+        return this.issue_voucher(voucher_id, commitment, KIND_ASSET, serial, amount, quota, expiry)
+    }
+
+    function external redeem(voucher_id: bytes, nullifier: bytes, secret: bytes, salt: bytes) -> u32 {
+        assert this.load_u64(voucher_id ++ "_issued") == 1
+        assert block_height() <= this.load_u64(voucher_id ++ "_expiry")
+        assert this.load_u64(nullifier ++ "_spent") == 0
+        assert this.load_u64(voucher_id ++ "_redeemed") < this.load_u64(voucher_id ++ "_quota")
+        var opened_commitment = sha3(secret ++ salt)
+        assert opened_commitment == this.load_bytes(voucher_id ++ "_commitment")
+
+        var kind = this.load_u64(voucher_id ++ "_kind")
+        var amount = this.load_u64(voucher_id ++ "_amount")
+        var serial = this.load_u64(voucher_id ++ "_serial")
+        assert amount > 0
+
+        if kind == KIND_HAC {
+            intent_put("privacy_hac_zhu", amount)
+        } else {
+            if kind == KIND_SAT {
+                intent_put("privacy_sat", amount)
+            } else {
+                assert kind == KIND_ASSET
+                intent_put("privacy_asset_serial", serial)
+                intent_put("privacy_asset_amount", amount)
+            }
+        }
+
+        this.save_u64(nullifier ++ "_spent", 1)
+        this.save_bytes(nullifier ++ "_voucher", voucher_id)
+        this.save_address(nullifier ++ "_redeemer", tx_main_addr())
+        this.save_u64(voucher_id ++ "_redeemed", this.load_u64(voucher_id ++ "_redeemed") + 1)
+        return 0
+    }
+
+    function external pack_asset_amount(serial: u64, amount: u64) -> bytes {
+        return pack_asset(serial, amount)
+    }
+
+    function external open_intent(kind: bytes) {
+        return intent_new(kind)
+    }
+
+    function external ircode is_nullifier_spent(nullifier: bytes) -> u64 {
+        return this.load_u64(nullifier ++ "_spent")
+    }
+
+    function external ircode get_quota(voucher_id: bytes) -> u64 {
+        return this.load_u64(voucher_id ++ "_quota")
+    }
+
+    function external ircode get_redeemed(voucher_id: bytes) -> u64 {
+        return this.load_u64(voucher_id ++ "_redeemed")
+    }
+
+    function external ircode get_asset_kind(voucher_id: bytes) -> u64 {
+        return this.load_u64(voucher_id ++ "_kind")
+    }
+
+    function external ircode get_asset_serial(voucher_id: bytes) -> u64 {
+        return this.load_u64(voucher_id ++ "_serial")
+    }
+
+    function external ircode get_asset_amount(voucher_id: bytes) -> u64 {
+        return this.load_u64(voucher_id ++ "_amount")
+    }
+
+    function external ircode get_hac_pool_zhu() -> u64 {
+        return this.status_u64("pool_hac_zhu")
+    }
+
+    function external ircode get_sat_pool() -> u64 {
+        return this.status_u64("pool_sat")
+    }
+
+    function external ircode get_asset_pool(serial: u64) -> u64 {
+        if serial == this.cfg_asset_serial() {
+            return this.status_u64("pool_asset")
+        }
+        return this.load_u64(this.asset_pool_key(serial))
+    }
+
+    function external ircode get_voucher_count() -> u64 {
+        return this.status_u64("voucher_count")
+    }
+
+    function external ircode get_pool_version() -> u64 {
+        var v = this.status_u64("pool_version")
+        if v == 0 {
+            return 1
+        }
+        return v
+    }
+
+    function external ircode get_expiry(voucher_id: bytes) -> u64 {
+        return this.load_u64(voucher_id ++ "_expiry")
+    }
+
+    function external ircode get_commitment(voucher_id: bytes) -> bytes {
+        return this.load_bytes(voucher_id ++ "_commitment")
+    }
+
+    function issue_voucher(voucher_id: bytes, commitment: bytes, kind: u64, serial: u64, amount: u64, quota: u64, expiry: u64) -> u32 {
+        assert tx_main_addr() == this.status_address("issuer_admin")
+        assert size(voucher_id) > 0
+        assert size(commitment) > 0
+        assert kind == KIND_HAC || kind == KIND_SAT || kind == KIND_ASSET
+        assert amount > 0
+        assert quota > 0
+        assert expiry > block_height()
+        assert this.load_u64(voucher_id ++ "_issued") == 0
+        if kind == KIND_ASSET {
+            assert serial > 0
+        }
+
+        this.save_u64(voucher_id ++ "_issued", 1)
+        this.save_address(voucher_id ++ "_issuer", tx_main_addr())
+        this.save_bytes(voucher_id ++ "_commitment", commitment)
+        this.save_u64(voucher_id ++ "_kind", kind)
+        this.save_u64(voucher_id ++ "_serial", serial)
+        this.save_u64(voucher_id ++ "_amount", amount)
+        this.save_u64(voucher_id ++ "_quota", quota)
+        this.save_u64(voucher_id ++ "_redeemed", 0)
+        this.save_u64(voucher_id ++ "_expiry", expiry)
+        this.status_save_u64("voucher_count", this.get_voucher_count() + 1)
+        this.status_save_u64("pool_version", this.get_pool_version())
+        return 0
+    }
+
+    function save_pool_hac_zhu(value: u64) -> u32 {
+        this.status_save_u64("pool_hac_zhu", value)
+        return 0
+    }
+
+    function save_pool_sat(value: u64) -> u32 {
+        this.status_save_u64("pool_sat", value)
+        return 0
+    }
+
+    function save_asset_pool(serial: u64, value: u64) -> u32 {
+        if serial == this.cfg_asset_serial() {
+            this.status_save_u64("pool_asset", value)
+            return 0
+        }
+        return this.save_u64(this.asset_pool_key(serial), value)
+    }
+
+    function asset_pool_key(serial: u64) -> bytes {
+        return "pool_asset_" ++ serial
+    }
+
+    function status_u64(key: bytes) -> u64 {
+        var val = status_get(key)
+        if val is nil {
+            return 0
+        }
+        return val as u64
+    }
+
+    function status_address(key: bytes) -> address {
+        var val = status_get(key)
+        assert val is not nil
+        return val as address
+    }
+
+    function status_save_u64(key: bytes, value: u64) -> u32 {
+        status_put(key, value)
+        return 0
+    }
+
+    function load_bytes(key: bytes) -> bytes {
+        var val = storage_load(key)
+        if val is nil {
+            return ""
+        }
+        return val as bytes
+    }
+
+    function load_u64(key: bytes) -> u64 {
+        var val = storage_load(key)
+        if val is nil {
+            return 0
+        }
+        return val as u64
+    }
+
+    function save_bytes(key: bytes, value: bytes) -> u32 {
+        var old = storage_load(key)
+        if old is nil {
+            storage_new(key, value, 100)
+        } else {
+            storage_edit(key, value)
+        }
+        return 0
+    }
+
+    function save_address(key: bytes, value: address) -> u32 {
+        var old = storage_load(key)
+        if old is nil {
+            storage_new(key, value, 100)
+        } else {
+            storage_edit(key, value)
+        }
+        return 0
+    }
+
+    function save_u64(key: bytes, value: u64) -> u32 {
+        var old = storage_load(key)
+        if old is nil {
+            storage_new(key, value, 100)
+        } else {
+            storage_edit(key, value)
+        }
+        return 0
+    }
+}

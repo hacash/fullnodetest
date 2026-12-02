@@ -1,0 +1,1049 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//      swap_1m_only（swap_empty_reserve_revert == deferred_not_registered_ok#2）。
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//          = "CallNotExternal(62): contract RFpfVxKYBJxac35PgGBfbkLznhtjVk8Uw
+//
+//
+//          = "ActCallError(95): IntentError(153): intent_use_kind found no
+//
+//
+//          = "ActCallError(95): ThrowAbort(151): VM return failed: nil"
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//      `deploy PoolCore = { src: "../core/PoolCore", by: deployer, gas: 60 }`
+//
+//      { src: "PoolAssetPair", by: deployer, gas: 60, construct: … }`
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// PoolAssetPair.test.fitsh）。
+//
+//
+//   cargo run --release -p fitshc-runner --offline -- test \
+//     defi-tests/cpmm/PoolAssetPairCpmmBase.test.fitsh \
+//     --state defi-tests/cpmm/state.json [--bless | --locked]
+// ======================================================================
+
+debug cpmm {
+
+    //
+    //
+    //
+    //
+    lib main = 255
+    lib test = 254
+    account deployer
+    account alice
+    account bob
+
+    //
+    //
+    //
+    deploy PoolAssetPairCpmmBase = { by: deployer, gas: 60 }
+
+    //
+    //
+    //
+    deploy PoolCore = { src: "../core/PoolCore", by: deployer, gas: 60 }
+
+    //
+    //
+    //
+    //
+    deploy Pair = { src: "PoolAssetPair", by: deployer, gas: 60, construct: 0x000000000000000b000000000000000c0000000000000015001e }
+
+    //
+    //
+    deploy PairSat = { src: "PoolAssetPair", by: deployer, gas: 60, construct: 0x0000000000000002000000000000000b0000000000000017001e }
+
+    //
+
+    //
+    //
+    function construct_pool_lp_funded_tx() {
+        assert balance_fungible(Pair, u64_to_fold64(21)) == 10000:248
+        assert balance_fungible(PairSat, u64_to_fold64(23)) == 10000:248
+    }
+
+    //
+    // buf_cut(nil,..) = BytesHandle(91)
+    function codehost_seed() {
+        PoolAssetPairCpmmBase.seed(100, 100, 0x, 0x)
+    }
+
+    //
+    function codehost_swap() {
+        PoolAssetPairCpmmBase.swap(0, 1, 0x, 0x)
+    }
+
+    //
+    function codehost_add() {
+        PoolAssetPairCpmmBase.add(1, 0x, 0x)
+    }
+
+    //
+    function codehost_remove() {
+        PoolAssetPairCpmmBase.remove(1, 0x, 0x)
+    }
+
+    //
+    function seed_zero_a0() {
+        PoolAssetPairCpmmBase.seed(0, 100, 0x, 0x)
+    }
+
+    //
+    function seed_zero_a1() {
+        PoolAssetPairCpmmBase.seed(100, 0, 0x, 0x)
+    }
+
+    //
+    //
+    function swap_side_over() {
+        PoolAssetPairCpmmBase.swap(2, 1, 0x, 0x)
+    }
+
+    //
+    function add_zero_lp() {
+        PoolAssetPairCpmmBase.add(0, 0x, 0x)
+    }
+
+    //
+    function remove_zero_lp() {
+        PoolAssetPairCpmmBase.remove(0, 0x, 0x)
+    }
+
+    //
+    //
+    function open_not_external_tx() {
+        PoolAssetPairCpmmBase.open(0x, 0x, [])
+    }
+
+    //
+    //
+    function dispatch_swap_side_over() {
+        Pair.swap(2, 1, 0x, 0x)
+    }
+
+    //
+    //
+    //
+    function dispatch_swap_nil() {
+        Pair.swap(0, 1, 0x, 0x)
+    }
+
+    //
+    function dispatch_seed_zero() {
+        Pair.seed(0, 100, 0x, 0x)
+    }
+
+    //
+    //
+    function hook_asset_registered() {
+        transfer_asset_to(Pair, pack_asset(11, 1))
+    }
+
+    //
+    //
+    function hook_sat_registered() {
+        transfer_sat_to(Pair, 1 as u64)
+    }
+
+    //
+    function hook_hac_registered() {
+        transfer_hac_to(Pair, zhu_to_hac(1))
+    }
+
+    //
+    // seed(5000000,7000000) → lp = floor(sqrt(3.5e13)) = 5916079
+    function seed_ok_tx() {
+        var lp = Pair.seed(5000000, 7000000, 0x, 0x)
+        assert lp == 5916079
+        transfer_asset_to(Pair, pack_asset(11, 5000000))
+        transfer_asset_to(Pair, pack_asset(12, 7000000))
+        transfer_asset_from(Pair, pack_asset(21, 5916079))
+        assert balance_fungible(Pair, u64_to_fold64(11)) == 5000000
+        assert balance_fungible(Pair, u64_to_fold64(12)) == 7000000
+        assert balance_fungible(alice, u64_to_fold64(21)) == 1000000000 + 5916079
+    }
+
+    //
+    //  add_ok#1 == remove_ok#1 == remove_over_supply_revert#1 ==
+    //  deferred_unconsumed_revert#1 == deferred_not_registered_ok#1 ==
+    //  bind_from_swap_ok#1 == bind_from_mismatch_revert#1 == bind_to_swap_ok#1
+    //
+    //
+    function seed_pair_5m_7m() {
+        var lp = Pair.seed(5000000, 7000000, 0x, 0x)
+        transfer_asset_to(Pair, pack_asset(11, 5000000))
+        transfer_asset_to(Pair, pack_asset(12, 7000000))
+        transfer_asset_from(Pair, pack_asset(21, lp))
+    }
+
+    //
+    //
+    function seed_100_100() {
+        Pair.seed(100, 100, 0x, 0x)
+    }
+
+    //
+    //
+    //
+    function swap_side0_u128() {
+        var out = Pair.swap(0, 2000000000000000, 0x, 0x)
+        assert out == 6999999
+        transfer_asset_to(Pair, pack_asset(11, 2000000000000000))
+        transfer_asset_from(Pair, pack_asset(12, out))
+        assert balance_fungible(Pair, u64_to_fold64(12)) == 1
+    }
+
+    //
+    function swap_side1() {
+        var out = Pair.swap(1, 1000000, 0x, 0x)
+        assert out == 623358
+        transfer_asset_to(Pair, pack_asset(12, 1000000))
+        transfer_asset_from(Pair, pack_asset(11, out))
+        assert balance_fungible(Pair, u64_to_fold64(11)) == 5000000 - 623358
+    }
+
+    //
+    //
+    function swap_1m_bare() {
+        Pair.swap(0, 1000000, 0x, 0x)
+    }
+
+    //
+    //
+    //
+    //
+    function swap_1m_bound() {
+        var out = Pair.swap(0, 1000000, 0x, 0x)
+    }
+
+    //
+    // → lp = 2236
+    function seed_pair_5m_1() {
+        var lp = Pair.seed(5000000, 1, 0x, 0x)
+        assert lp == 2236
+        transfer_asset_to(Pair, pack_asset(11, 5000000))
+        transfer_asset_to(Pair, pack_asset(12, 1))
+        transfer_asset_from(Pair, pack_asset(21, lp))
+    }
+
+    //
+    //
+    function swap_dust() {
+        Pair.swap(0, 1, 0x, 0x)
+    }
+
+    //
+    //
+    function add_1000_assert() {
+        var req = Pair.add(1000, 0x, 0x)
+        assert req[0] == 846
+        assert req[1] == 1184
+        transfer_asset_to(Pair, pack_asset(11, 846))
+        transfer_asset_to(Pair, pack_asset(12, 1184))
+        transfer_asset_from(Pair, pack_asset(21, 1000))
+        assert balance_fungible(Pair, u64_to_fold64(11)) == 5000846
+    }
+
+    //
+    function add_1000_pay_req() {
+        var req = Pair.add(1000, 0x, 0x)
+        transfer_asset_to(Pair, pack_asset(11, req[0]))
+        transfer_asset_to(Pair, pack_asset(12, req[1]))
+        transfer_asset_from(Pair, pack_asset(21, 1000))
+    }
+
+    //
+    //
+    function remove_1000_assert() {
+        var out = Pair.remove(1000, 0x, 0x)
+        assert out[0] == 845
+        assert out[1] == 1183
+        transfer_asset_to(Pair, pack_asset(21, 1000))
+        transfer_asset_from(Pair, pack_asset(11, out[0]))
+        transfer_asset_from(Pair, pack_asset(12, out[1]))
+        assert balance_fungible(Pair, u64_to_fold64(11)) == 5000001
+    }
+
+    //
+    function remove_over_supply() {
+        Pair.remove(5916080, 0x, 0x)
+    }
+
+    //
+    function seed_pair_1_10k() {
+        var lp = Pair.seed(1, 10000, 0x, 0x)
+        assert lp == 100
+        transfer_asset_to(Pair, pack_asset(11, 1))
+        transfer_asset_to(Pair, pack_asset(12, 10000))
+        transfer_asset_from(Pair, pack_asset(21, lp))
+    }
+
+    //
+    function remove_99_o0() {
+        var out = Pair.remove(99, 0x, 0x)
+        assert out[0] == 0
+        assert out[1] == 9900
+        transfer_asset_to(Pair, pack_asset(21, 99))
+        transfer_asset_from(Pair, pack_asset(12, 9900))
+        assert balance_fungible(Pair, u64_to_fold64(11)) == 1
+    }
+
+    //
+    function seed_pair_10k_1() {
+        var lp = Pair.seed(10000, 1, 0x, 0x)
+        assert lp == 100
+        transfer_asset_to(Pair, pack_asset(11, 10000))
+        transfer_asset_to(Pair, pack_asset(12, 1))
+        transfer_asset_from(Pair, pack_asset(21, lp))
+    }
+
+    //
+    function remove_99_o1() {
+        var out = Pair.remove(99, 0x, 0x)
+        assert out[0] == 9900
+        assert out[1] == 0
+        transfer_asset_to(Pair, pack_asset(21, 99))
+        transfer_asset_from(Pair, pack_asset(11, 9900))
+        assert balance_fungible(Pair, u64_to_fold64(12)) == 1
+    }
+
+    //
+    //
+    //
+    function swap_1m_pay_i11() {
+        var out = Pair.swap(0, 1000000, 0x, 0x)
+        transfer_asset_to(Pair, pack_asset(11, 1000000))
+    }
+
+    //
+    //
+    function read_pair_11_12_5m_7m() {
+        assert balance_fungible(Pair, u64_to_fold64(11)) == 5000000
+        assert balance_fungible(Pair, u64_to_fold64(12)) == 7000000
+    }
+
+    //
+    //
+    function read_pair_11_5m() {
+        assert balance_fungible(Pair, u64_to_fold64(11)) == 5000000
+    }
+
+    //
+    //
+    function swap_bindfrom_bob() {
+        var out = Pair.swap(0, 1000000, bob as bytes, 0x)
+        assert out == 1163748
+        transfer_asset_to(Pair, pack_asset(11, 1000000))
+        transfer_asset_from(Pair, pack_asset(12, out))
+    }
+
+    //
+    //
+    function swap_bindfrom_bob_pay_i11() {
+        var out = Pair.swap(0, 1000000, bob as bytes, 0x)
+        transfer_asset_to(Pair, pack_asset(11, 1000000))
+    }
+
+    //
+    //
+    function swap_bindto_bob() {
+        var out = Pair.swap(0, 1000000, 0x, bob as bytes)
+        assert out == 1163748
+        transfer_asset_to(Pair, pack_asset(11, 1000000))
+        transfer_asset_from_to(Pair, bob, pack_asset(12, out))
+    }
+
+    //
+    function read_bob_12() {
+        assert balance_fungible(bob, u64_to_fold64(12)) == 1000000000000000000 + 1163748
+    }
+
+    //
+    function add_bind_bob() {
+        var req = Pair.add(1000, bob as bytes, bob as bytes)
+        assert req[0] == 846
+        assert req[1] == 1184
+        transfer_asset_to(Pair, pack_asset(11, req[0]))
+        transfer_asset_to(Pair, pack_asset(12, req[1]))
+        transfer_asset_from_to(Pair, bob, pack_asset(21, 1000))
+    }
+
+    //
+    function read_pair_21_post_bind_add() {
+        assert balance_fungible(Pair, u64_to_fold64(21)) == 1000000000000 - 5916079 - 1000
+    }
+
+    //
+    function remove_bindto_bob() {
+        var out = Pair.remove(1000, 0x, bob as bytes)
+        assert out[0] == 845
+        assert out[1] == 1183
+        transfer_asset_to(Pair, pack_asset(21, 1000))
+        transfer_asset_from_to(Pair, bob, pack_asset(11, out[0]))
+        transfer_asset_from_to(Pair, bob, pack_asset(12, out[1]))
+    }
+
+    //
+    function read_bob_11_12() {
+        assert balance_fungible(bob, u64_to_fold64(11)) == 1000000000000000000 + 845
+        assert balance_fungible(bob, u64_to_fold64(12)) == 1000000000000000000 + 1183
+    }
+
+    //
+    //
+    // = 316227
+    function seed_pairsat_1k_1e8() {
+        var lp = PairSat.seed(1000, 100000000, 0x, 0x)
+        assert lp == 316227
+        transfer_sat_to(PairSat, 1000 as u64)
+        transfer_asset_to(PairSat, pack_asset(11, 100000000))
+        transfer_asset_from(PairSat, pack_asset(23, lp))
+    }
+
+    //
+    //
+    //
+    function seed_pairsat_1k_1e8_pay() {
+        var lp = PairSat.seed(1000, 100000000, 0x, 0x)
+        transfer_sat_to(PairSat, 1000 as u64)
+        transfer_asset_to(PairSat, pack_asset(11, 100000000))
+        transfer_asset_from(PairSat, pack_asset(23, lp))
+    }
+
+    //
+    // out = floor(1e8*9970/(1e7+9970)) = 99600
+    function pairsat_swap01_assert() {
+        var out = PairSat.swap(0, 1, 0x, 0x)
+        assert out == 99600
+        transfer_sat_to(PairSat, 1 as u64)
+        transfer_asset_from(PairSat, pack_asset(11, out))
+        assert balance_fungible(PairSat, u64_to_fold64(2)) == 1001
+    }
+
+    //
+    //
+    function pairsat_swap01() {
+        var out = PairSat.swap(0, 1, 0x, 0x)
+        transfer_sat_to(PairSat, 1 as u64)
+        transfer_asset_from(PairSat, pack_asset(11, out))
+    }
+
+    //
+    // + PermitSAT）：r0=1001, r1=99900400 → out2 = 9
+    function pairsat_swap1_out2() {
+        var out2 = PairSat.swap(1, 1000000, 0x, 0x)
+        assert out2 == 9
+        transfer_asset_to(PairSat, pack_asset(11, 1000000))
+        transfer_sat_from_to(PairSat, alice, out2)
+        assert balance_fungible(PairSat, u64_to_fold64(2)) == 992
+    }
+
+    //
+    //
+    function pairsat_add100_assert() {
+        var req = PairSat.add(100, 0x, 0x)
+        assert req[0] == 1
+        assert req[1] == 31592
+        transfer_sat_to(PairSat, req[0])
+        transfer_asset_to(PairSat, pack_asset(11, req[1]))
+        transfer_asset_from(PairSat, pack_asset(23, 100))
+    }
+
+    //
+    function pairsat_add100_pay() {
+        var req = PairSat.add(100, 0x, 0x)
+        transfer_sat_to(PairSat, req[0])
+        transfer_asset_to(PairSat, pack_asset(11, req[1]))
+        transfer_asset_from(PairSat, pack_asset(23, 100))
+    }
+
+    //
+    //
+    function pairsat_remove_full() {
+        var out = PairSat.remove(316327, 0x, 0x)
+        assert out[0] == 1002
+        assert out[1] == 99931992
+        transfer_asset_to(PairSat, pack_asset(23, 316327))
+        transfer_sat_from_to(PairSat, alice, out[0])
+        transfer_asset_from_to(PairSat, alice, pack_asset(11, out[1]))
+    }
+
+    //
+    //
+    function read_pairsat_23_full() {
+        assert balance_fungible(PairSat, u64_to_fold64(23)) == 10000:248
+    }
+
+    //
+
+    //
+    //
+    function construct_pool_lp_funded() {
+        test.new_tx()
+        var r = main.construct_pool_lp_funded_tx()
+        assert r[0]
+    }
+
+    //
+
+    //
+    //
+    function codehost_seed_nil_status() {
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r = main.codehost_seed()
+        assert r[0] == false
+        assert r[1] == "BytesHandle(91):"
+    }
+
+    //
+    function codehost_swap_nil_status() {
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r = main.codehost_swap()
+        assert r[0] == false
+        assert r[1] == "BytesHandle(91):"
+    }
+
+    //
+    function codehost_add_nil_status() {
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r = main.codehost_add()
+        assert r[0] == false
+        assert r[1] == "BytesHandle(91):"
+    }
+
+    //
+    function codehost_remove_nil_status() {
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r = main.codehost_remove()
+        assert r[0] == false
+        assert r[1] == "BytesHandle(91):"
+    }
+
+    //
+    //
+    function seed_zero_amount0_revert() {
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r = main.seed_zero_a0()
+        assert r[0] == false
+        assert test.fail_kind(r) == "require"
+        assert test.fail_code(r) == 150
+        assert test.fail_value(r) == 58
+    }
+
+    //
+    function seed_zero_amount1_revert() {
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r = main.seed_zero_a1()
+        assert r[0] == false
+        assert test.fail_kind(r) == "require"
+        assert test.fail_code(r) == 150
+        assert test.fail_value(r) == 58
+    }
+
+    //
+    function swap_side_over_revert() {
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r = main.swap_side_over()
+        assert r[0] == false
+        assert test.fail_kind(r) == "require"
+        assert test.fail_code(r) == 150
+        assert test.fail_value(r) == 35
+    }
+
+    //
+    function add_zero_lp_revert() {
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r = main.add_zero_lp()
+        assert r[0] == false
+        assert test.fail_kind(r) == "require"
+        assert test.fail_code(r) == 150
+        assert test.fail_value(r) == 73
+    }
+
+    //
+    function remove_zero_lp_revert() {
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r = main.remove_zero_lp()
+        assert r[0] == false
+        assert test.fail_kind(r) == "require"
+        assert test.fail_code(r) == 150
+        assert test.fail_value(r) == 91
+    }
+
+    //
+    //
+    function open_not_external() {
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r = main.open_not_external_tx()
+        assert r[0] == false
+        assert r[1] == "CallNotExternal(62): contract RFpfVxKYBJxac35PgGBfbkLznhtjVk8Uw func sign e85fde5d"
+    }
+
+    //
+
+    //
+    function dispatch_swap_side_over_revert() {
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r = main.dispatch_swap_side_over()
+        assert r[0] == false
+        assert test.fail_kind(r) == "require"
+        assert test.fail_code(r) == 150
+        assert test.fail_value(r) == 35
+    }
+
+    //
+    //
+    function dispatch_swap_nil_status() {
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r = main.dispatch_swap_nil()
+        assert r[0] == false
+        assert test.fail_kind(r) == "require"
+        assert test.fail_code(r) == 150
+        assert test.fail_value(r) == 43
+    }
+
+    //
+    function dispatch_seed_zero_revert() {
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r = main.dispatch_seed_zero()
+        assert r[0] == false
+        assert test.fail_kind(r) == "require"
+        assert test.fail_code(r) == 150
+        assert test.fail_value(r) == 58
+    }
+
+    //
+    function hook_asset_registered_revert() {
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r = main.hook_asset_registered()
+        assert r[0] == false
+        assert r[1] == "ActCallError(95): IntentError(153): intent_use_kind found no open intent of this kind"
+    }
+
+    //
+    function hook_sat_registered_revert() {
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r = main.hook_sat_registered()
+        assert r[0] == false
+        assert r[1] == "ActCallError(95): IntentError(153): intent_use_kind found no open intent of this kind"
+    }
+
+    //
+    function hook_hac_registered_revert() {
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r = main.hook_hac_registered()
+        assert r[0] == false
+        assert r[1] == "ActCallError(95): IntentError(153): intent_use_kind found no open intent of this kind"
+    }
+
+    //
+
+    //
+    function seed_ok() {
+        test.new_tx()
+        test.by(alice); test.gas(99)
+        var r = main.seed_ok_tx()
+        assert r[0]
+    }
+
+    //
+    function seed_twice_revert() {
+        test.new_tx()
+        test.by(alice); test.gas(99)
+        var r = main.seed_pair_5m_7m()
+        assert r[0]
+        test.new_tx()
+        test.by(alice); test.gas(99)
+        var r2 = main.seed_100_100()
+        assert r2[0] == false
+        assert test.fail_kind(r2) == "require"
+        assert test.fail_code(r2) == 150
+        assert test.fail_value(r2) == 62
+    }
+
+    //
+    function swap_side0_u128_ok() {
+        test.new_tx()
+        test.by(alice); test.gas(99)
+        var r = main.seed_pair_5m_7m()
+        assert r[0]
+        test.new_tx()
+        test.by(alice); test.gas(99)
+        var r2 = main.swap_side0_u128()
+        assert r2[0]
+    }
+
+    //
+    function swap_side1_ok() {
+        test.new_tx()
+        test.by(alice); test.gas(99)
+        var r = main.seed_pair_5m_7m()
+        assert r[0]
+        test.new_tx()
+        test.by(alice); test.gas(99)
+        var r2 = main.swap_side1()
+        assert r2[0]
+    }
+
+    //
+    //
+    function swap_empty_reserve_revert() {
+        test.new_tx()
+        test.by(alice); test.gas(99)
+        var r = main.swap_1m_bare()
+        assert r[0] == false
+        assert test.fail_kind(r) == "require"
+        assert test.fail_code(r) == 150
+        assert test.fail_value(r) == 43
+    }
+
+    //
+    function swap_dust_out_revert() {
+        test.new_tx()
+        test.by(alice); test.gas(99)
+        var r = main.seed_pair_5m_1()
+        assert r[0]
+        test.new_tx()
+        test.by(alice); test.gas(99)
+        var r2 = main.swap_dust()
+        assert r2[0] == false
+        assert test.fail_kind(r2) == "require"
+        assert test.fail_code(r2) == 150
+        assert test.fail_value(r2) == 49
+    }
+
+    //
+    function add_ok() {
+        test.new_tx()
+        test.by(alice); test.gas(99)
+        var r = main.seed_pair_5m_7m()
+        assert r[0]
+        test.new_tx()
+        test.by(alice); test.gas(99)
+        var r2 = main.add_1000_assert()
+        assert r2[0]
+    }
+
+    //
+    function remove_ok() {
+        test.new_tx()
+        test.by(alice); test.gas(99)
+        var r = main.seed_pair_5m_7m()
+        assert r[0]
+        test.new_tx()
+        test.by(alice); test.gas(99)
+        var r2 = main.add_1000_pay_req()
+        assert r2[0]
+        test.new_tx()
+        test.by(alice); test.gas(99)
+        var r3 = main.remove_1000_assert()
+        assert r3[0]
+    }
+
+    //
+    //
+    function remove_over_supply_revert() {
+        test.new_tx()
+        test.by(alice); test.gas(99)
+        var r = main.seed_pair_5m_7m()
+        assert r[0]
+        test.new_tx()
+        test.by(alice); test.gas(99)
+        var r2 = main.remove_over_supply()
+        assert r2[0] == false
+        assert test.fail_kind(r2) == "require"
+        assert test.fail_code(r2) == 150
+        assert test.fail_value(r2) == 98
+    }
+
+    //
+    function remove_dust_o0_zero_ok() {
+        test.new_tx()
+        test.by(alice); test.gas(99)
+        var r = main.seed_pair_1_10k()
+        assert r[0]
+        test.new_tx()
+        test.by(alice); test.gas(99)
+        var r2 = main.remove_99_o0()
+        assert r2[0]
+    }
+
+    //
+    function remove_dust_o1_zero_ok() {
+        test.new_tx()
+        test.by(alice); test.gas(99)
+        var r = main.seed_pair_10k_1()
+        assert r[0]
+        test.new_tx()
+        test.by(alice); test.gas(99)
+        var r2 = main.remove_99_o1()
+        assert r2[0]
+    }
+
+    //
+    //
+    //
+    function deferred_unconsumed_revert() {
+        test.new_tx()
+        test.by(alice); test.gas(99)
+        var r = main.seed_pair_5m_7m()
+        assert r[0]
+        test.new_tx()
+        test.by(alice); test.gas(99)
+        var r2 = main.swap_1m_pay_i11()
+        assert r2[0] == false
+        assert test.fail_kind(r2) == "require"
+        assert test.fail_code(r2) == 150
+        assert test.fail_value(r2) == 68
+        test.new_tx()
+        var r3 = main.read_pair_11_12_5m_7m()
+        assert r3[0]
+    }
+
+    //
+    //
+    // deployer/17
+    function deferred_not_registered_ok() {
+        test.new_tx()
+        test.by(alice); test.gas(99)
+        var r = main.seed_pair_5m_7m()
+        assert r[0]
+        test.new_tx()
+        test.by(alice); test.gas(99)
+        var r2 = main.swap_1m_bound()
+        assert r2[0]
+        test.new_tx()
+        var r3 = main.read_pair_11_5m()
+        assert r3[0]
+    }
+
+    //
+
+    //
+    function bind_from_swap_ok() {
+        test.new_tx()
+        test.by(alice); test.gas(99)
+        var r = main.seed_pair_5m_7m()
+        assert r[0]
+        test.new_tx()
+        test.by(bob); test.gas(99)
+        var r2 = main.swap_bindfrom_bob()
+        assert r2[0]
+    }
+
+    //
+    //
+    function bind_from_mismatch_revert() {
+        test.new_tx()
+        test.by(alice); test.gas(99)
+        var r = main.seed_pair_5m_7m()
+        assert r[0]
+        test.new_tx()
+        test.by(alice); test.gas(99)
+        var r2 = main.swap_bindfrom_bob_pay_i11()
+        assert r2[0] == false
+        //
+        //
+        assert test.fail_kind(r2) == "require"
+        assert test.fail_code(r2) == 150
+        assert test.fail_value(r2) == 29
+    }
+
+    //
+    function bind_to_swap_ok() {
+        test.new_tx()
+        test.by(alice); test.gas(99)
+        var r = main.seed_pair_5m_7m()
+        assert r[0]
+        test.new_tx()
+        test.by(alice); test.gas(99)
+        var r2 = main.swap_bindto_bob()
+        assert r2[0]
+        test.new_tx()
+        test.by(bob)
+        var r3 = main.read_bob_12()
+        assert r3[0]
+    }
+
+    //
+    //
+    function bind_add_ok() {
+        test.new_tx()
+        test.by(alice); test.gas(99)
+        var r = main.seed_pair_5m_7m()
+        assert r[0]
+        test.new_tx()
+        test.by(bob); test.gas(99)
+        var r2 = main.add_bind_bob()
+        assert r2[0]
+        test.new_tx()
+        var r3 = main.read_pair_21_post_bind_add()
+        assert r3[0]
+    }
+
+    //
+    function bind_to_remove_ok() {
+        test.new_tx()
+        test.by(alice); test.gas(99)
+        var r = main.seed_pair_5m_7m()
+        assert r[0]
+        test.new_tx()
+        test.by(alice); test.gas(99)
+        var r2 = main.remove_bindto_bob()
+        assert r2[0]
+        test.new_tx()
+        test.by(bob)
+        var r3 = main.read_bob_11_12()
+        assert r3[0]
+    }
+
+    //
+
+    //
+    //
+    function sat_seed_swap_both_ok() {
+        test.new_tx()
+        test.by(alice); test.gas(99)
+        var r = main.seed_pairsat_1k_1e8()
+        assert r[0]
+        test.new_tx()
+        test.by(alice); test.gas(99)
+        var r2 = main.pairsat_swap01_assert()
+        assert r2[0]
+        test.new_tx()
+        test.by(alice); test.gas(99)
+        var r3 = main.pairsat_swap1_out2()
+        assert r3[0]
+    }
+
+    //
+    function sat_add_ok() {
+        test.new_tx()
+        test.by(alice); test.gas(99)
+        var r = main.seed_pairsat_1k_1e8_pay()
+        assert r[0]
+        test.new_tx()
+        test.by(alice); test.gas(99)
+        var r2 = main.pairsat_swap01()
+        assert r2[0]
+        test.new_tx()
+        test.by(alice); test.gas(99)
+        var r3 = main.pairsat_add100_assert()
+        assert r3[0]
+    }
+
+    //
+    //
+    function sat_remove_full_ok() {
+        test.new_tx()
+        test.by(alice); test.gas(99)
+        var r = main.seed_pairsat_1k_1e8_pay()
+        assert r[0]
+        test.new_tx()
+        test.by(alice); test.gas(99)
+        var r2 = main.pairsat_swap01()
+        assert r2[0]
+        test.new_tx()
+        test.by(alice); test.gas(99)
+        var r3 = main.pairsat_add100_pay()
+        assert r3[0]
+        test.new_tx()
+        test.by(alice); test.gas(99)
+        var r4 = main.pairsat_remove_full()
+        assert r4[0]
+        test.new_tx()
+        var r5 = main.read_pairsat_23_full()
+        assert r5[0]
+    }
+}

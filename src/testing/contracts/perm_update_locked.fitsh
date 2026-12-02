@@ -1,0 +1,9 @@
+use pragma 0.1.0
+
+// Update-locked target: no Change / Append hooks at all, so any update class
+// fails with the missing-abst diagnostic instead of authorizing silently.
+contract PermUpdateLocked {
+    function external marker() -> u64 {
+        return 902
+    }
+}

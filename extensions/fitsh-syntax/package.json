@@ -1,0 +1,28 @@
+{
+  "name": "fitsh-syntax",
+  "displayName": "Fitsh Language Support",
+  "description": "Syntax highlighting for Fitsh smart contract language (.fitsh)",
+  "version": "0.0.1",
+  "publisher": "fullnodetest",
+  "engines": {
+    "vscode": "^1.74.0"
+  },
+  "categories": ["Programming Languages"],
+  "contributes": {
+    "languages": [
+      {
+        "id": "fitsh",
+        "aliases": ["Fitsh", "fitsh"],
+        "extensions": [".fitsh"],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "fitsh",
+        "scopeName": "source.fitsh",
+        "path": "./syntaxes/fitsh.tmLanguage.json"
+      }
+    ]
+  }
+}

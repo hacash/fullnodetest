@@ -1,0 +1,49 @@
+pragma fitsh 1.0.0
+
+contract ShareManagedAssetAccount {
+    library [
+        Guard: {{ShareThresholdCodecallLib}}
+    ]
+
+    const MANAGER_COUNT = __MANAGER_COUNT__
+    const TOTAL_SHARES = 100
+    const THRESHOLD_SHARES = __THRESHOLD_SHARES__
+
+    abstract PayableHAC(from_addr: address, hacash: bytes) {
+        return 0
+    }
+
+    abstract PermitHAC(to_addr: address, hacash: bytes) {
+__PERMIT_LOCALS__        codecall Guard.permit_hac_weighted_guard
+        end
+    }
+
+    function external audit_permit_hac(to_addr: address, zhu_amount: u64) -> u32 {
+__PERMIT_LOCALS__        codecall Guard.permit_hac_weighted_guard
+        end
+    }
+
+    abstract PermitSAT(to_addr: address, satoshi: u64) {
+        return 1
+    }
+
+    abstract PermitHACD(to_addr: address, dianum: u32, diamonds: bytes) {
+        return 1
+    }
+
+    abstract PermitAsset(to_addr: address, serial: u64, amount: u64) {
+        return 1
+    }
+
+    function external manager_count() -> u64 {
+        return MANAGER_COUNT as u64
+    }
+
+    function external total_shares() -> u64 {
+        return TOTAL_SHARES as u64
+    }
+
+    function external threshold_percent() -> u64 {
+        return THRESHOLD_SHARES as u64
+    }
+}

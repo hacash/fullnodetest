@@ -1,0 +1,9 @@
+contract Pool
+inherit: (none)
+library: Qo9NqVzymnbkpEw2SwxEtmXbwrMYhbis9
+consts:
+  (none recorded)
+functions:
+  0x470884e9  calc               ircode
+  0x2c99ba74  echo               bytecode
+  0xbe63e29c  pair               bytecode

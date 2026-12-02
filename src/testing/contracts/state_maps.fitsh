@@ -1,0 +1,252 @@
+pragma fitsh 1.0.0
+
+contract StateMapsTest {
+    function external ircode mem_put_get_roundtrip() -> u64 {
+        memory_put("mk", "mv")
+        var v = memory_get("mk")
+        if v is nil {
+            return 0
+        }
+        if v == "mv" {
+            return 1
+        }
+        return 2
+    }
+
+    function external ircode mem_missing_key() -> u64 {
+        var v = memory_get("__no_such_mem_key__")
+        if v is nil {
+            return 1
+        }
+        return 0
+    }
+
+    function external ircode mem_overwrite() -> u64 {
+        memory_put("ow", "v1")
+        memory_put("ow", "v2")
+        var v = memory_get("ow")
+        if v == "v2" {
+            return 1
+        }
+        return 0
+    }
+
+    function external ircode mem_take_clears() -> u64 {
+        memory_put("take_k", "take_v")
+        var taken = memory_take("take_k")
+        if taken != "take_v" {
+            return 0
+        }
+        var v = memory_get("take_k")
+        if v is nil {
+            return 1
+        }
+        return 2
+    }
+
+    function external ircode global_put_get_u64() -> u64 {
+        global_put("gk", 42 as u64)
+        var v = global_get("gk")
+        if v is nil {
+            return 0
+        }
+        if v as u64 == 42 as u64 {
+            return 1
+        }
+        return 2
+    }
+
+    function external ircode global_put_get_bytes() -> u64 {
+        global_put("gb", "scalar_bytes")
+        var v = global_get("gb")
+        if v is nil {
+            return 0
+        }
+        if v == "scalar_bytes" {
+            return 1
+        }
+        return 2
+    }
+
+    function external ircode global_missing_key() -> u64 {
+        var v = global_get("__no_such_global__")
+        if v is nil {
+            return 1
+        }
+        return 0
+    }
+
+    function external ircode global_overwrite() -> u64 {
+        global_put("go", 1 as u64)
+        global_put("go", 2 as u64)
+        if global_get("go") as u64 == 2 as u64 {
+            return 1
+        }
+        return 0
+    }
+
+    function external ircode status_put_get_roundtrip() -> u64 {
+        status_put("sk", 7 as u64)
+        var v = status_get("sk")
+        if v is nil {
+            return 0
+        }
+        if v as u64 == 7 as u64 {
+            return 1
+        }
+        return 2
+    }
+
+    function external ircode status_missing_key() -> u64 {
+        var v = status_get("__no_such_status__")
+        if v is nil {
+            return 1
+        }
+        return 0
+    }
+
+    function external ircode status_overwrite() -> u64 {
+        status_put("so", 1 as u64)
+        status_put("so", 2 as u64)
+        if status_get("so") as u64 == 2 as u64 {
+            return 1
+        }
+        return 0
+    }
+
+    // uint 49 normalizes to 0x31, same bytes as ASCII "1"
+    function external ircode key_collision_u49_str1() -> u64 {
+        memory_put(49 as u64, "from_uint")
+        var v = memory_get("1")
+        if v is nil {
+            return 0
+        }
+        if v == "from_uint" {
+            return 1
+        }
+        return 2
+    }
+
+    // uint 1 -> 0x01, string "1" -> 0x31
+    function external ircode key_no_collision_u1_str1() -> u64 {
+        memory_put(1 as u64, "from_uint")
+        var v = memory_get("1")
+        if v is nil {
+            return 1
+        }
+        return 0
+    }
+
+    function external ircode key_collision_u1_byte01() -> u64 {
+        memory_put(1 as u64, "first")
+        memory_put(0x01 as bytes, "second")
+        var a = memory_get(1 as u64)
+        var b = memory_get(0x01 as bytes)
+        if a == "second" && b == "second" {
+            return 1
+        }
+        return 0
+    }
+
+    function external ircode global_key_collision_u49_str1() -> u64 {
+        global_put(49 as u64, 11 as u64)
+        var v = global_get("1")
+        if v is nil {
+            return 0
+        }
+        if v as u64 == 11 as u64 {
+            return 1
+        }
+        return 2
+    }
+
+    function external ircode namespace_isolation() -> u64 {
+        memory_put("iso", "mem")
+        global_put("iso", 100 as u64)
+        status_put("iso", 200 as u64)
+        var old = storage_load("iso")
+        if old is nil {
+            storage_new("iso", "sto", 100)
+        } else {
+            storage_edit("iso", "sto")
+        }
+        var m = memory_get("iso")
+        var g = global_get("iso")
+        var s = status_get("iso")
+        var st = storage_load("iso")
+        if m != "mem" {
+            return 0
+        }
+        if g as u64 != 100 as u64 {
+            return 1
+        }
+        if s as u64 != 200 as u64 {
+            return 2
+        }
+        if st is nil {
+            return 3
+        }
+        if st != "sto" {
+            return 4
+        }
+        return 5
+    }
+
+    function external ircode storage_key_byte01_vs_str1() -> u64 {
+        storage_new(1 as bytes, "from_byte01", 100)
+        var v_str = storage_load("1")
+        var v_byte = storage_load(1 as bytes)
+        if v_str is nil && v_byte == "from_byte01" {
+            return 1
+        }
+        return 0
+    }
+
+    function external ircode storage_missing_key() -> u64 {
+        var v = storage_load("__no_such_storage__")
+        if v is nil {
+            return 1
+        }
+        return 0
+    }
+
+    function external ircode storage_roundtrip() -> u64 {
+        var old = storage_load("stor_rt")
+        if old is nil {
+            storage_new("stor_rt", "payload", 100)
+        } else {
+            storage_edit("stor_rt", "payload")
+        }
+        var v = storage_load("stor_rt")
+        if v == "payload" {
+            return 1
+        }
+        return 0
+    }
+
+    function external ircode storage_del_missing() -> u64 {
+        storage_del("__no_such_storage_del__")
+        return 1
+    }
+
+    function external err_empty_key_memory() -> u64 {
+        memory_put("" as bytes, "bad")
+        return 1
+    }
+
+    function external err_empty_key_global() -> u64 {
+        global_put("" as bytes, 1 as u64)
+        return 1
+    }
+
+    function external err_empty_key_status() -> u64 {
+        status_put("" as bytes, 1 as u64)
+        return 1
+    }
+
+    function external err_list_value_memory() -> u64 {
+        var li = list { 1 }
+        memory_put("k", li)
+        return 1
+    }
+}

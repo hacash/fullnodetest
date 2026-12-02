@@ -1,0 +1,42 @@
+pragma fitsh 1.0.0
+
+// Timelock: schedule operation id to execute after a block height.
+contract Timelock {
+    function external schedule(eta: u64, op_id: u64) -> u32 {
+        assert eta > block_height()
+        var k = "tl_op_" ++ op_id
+        var __sv_1_k = k
+        var __sv_1_v = eta
+        var __sv_1_old = storage_load(__sv_1_k)
+        if __sv_1_old is nil {
+            storage_new(__sv_1_k, __sv_1_v, 100)
+        } else {
+            storage_edit(__sv_1_k, __sv_1_v)
+        }
+        return 0
+    }
+
+    function load_u64(key: bytes) -> u64 {
+        var v = storage_load(key)
+        if v is nil {
+            return 0
+        }
+        return v as u64
+    }
+
+    function external ircode ready(op_id: u64) -> u32 {
+        var k = "tl_op_" ++ op_id
+        var v = storage_load(k)
+        if v is nil {
+            return 0
+        }
+        if block_height() >= (v as u64) {
+            return 1
+        }
+        return 0
+    }
+
+    function external ircode eta_of(op_id: u64) -> u64 {
+        return self.load_u64("tl_op_" ++ op_id)
+    }
+}

@@ -1,0 +1,17 @@
+pragma fitsh 1.0.0
+
+// Same-file unit: Helper is only a header/signature source for Client.
+// `fitshc build --unit Client` emits Client; Helper's address is `[addr]`.
+contract Helper {
+    function h() -> u64 {
+        return 7
+    }
+}
+
+contract Client {
+    library [Helper]
+
+    function external get() -> u64 {
+        return Helper::h()
+    }
+}

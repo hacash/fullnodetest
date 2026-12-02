@@ -1,0 +1,34 @@
+pragma fitsh 1.0.0
+
+contract Asset1001HacPair {
+    inherit [
+        AssetHacPoolCore: {{AssetHacPoolCore}},
+        AssetHacRentMixin: {{AssetHacRentMixin}}
+    ]
+
+    function cfg_asset_serial() -> u64 {
+        return 1012
+    }
+
+    function cfg_min_asset_trade() -> u64 {
+        return 50000000
+    }
+
+    function cfg_min_hac_zhu_trade() -> u64 {
+        return 10000
+    }
+
+    function external market_label() -> bytes {
+        return "AST1012/HAC"
+    }
+
+    function external extend_all_rent(addr: address, min_left: u64, pool_amount: u64, user_amount: u64) -> u32 {
+        this.pool_touch_rent(min_left, pool_amount)
+        this.user_touch_rent(addr, min_left, user_amount)
+        return 0
+    }
+
+    function external derive_hint() -> bytes {
+        return "flattened deployable pair: direct inherit core + rent mixin"
+    }
+}

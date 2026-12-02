@@ -1,0 +1,68 @@
+pragma fitsh 1.0.0
+
+// TESTRT WP-H H1 fixture — the full grammar surface:
+//   productions (account declarations / bare imports / fused deploy tuple /
+//   const), inline helper, composed main-call, folded and
+//   runtime-argument run points.
+debug basic {
+
+    lib main = 255
+    lib test = 254
+    account alice = "h1-alice-pass"
+    account bob   = "h1-bob-pass"
+
+    deploy Counter = { src: "Counter", by: alice, gas: 99 }
+
+    // Bare import (§5.1): the world-layer anchor identity (the STATE_BASIC
+    // names node — the retired explicit-address library's account-version
+    // address, bound by the world layer and imported by name).
+    account Anchor
+
+    const MAGIC = 7
+
+    function inline mk(x: u64) -> u64 {
+        return x + 1
+    }
+
+    function tx_plain() {
+        var v = Counter.doubler(5)
+        assert v == 13
+    }
+
+    function tx_composed(n: u64, extra: u64) {
+        var base = mk(n)
+        var v = Counter.doubler(base)
+        assert v == 15 + extra
+    }
+
+    function root_zero_arg() {
+        test.gas(99)
+        var r = main.tx_plain()
+        assert r[0]
+    }
+
+    function root_folded() {
+        test.by(bob); test.gas(99)
+        var r = main.tx_composed(5, 0)
+        assert r[0]
+    }
+
+    function tx_pay_sat(who: address, sat: u64) {
+        transfer_sat_to(who, sat)
+    }
+
+    function root_runtime_arg() {
+        var n = MAGIC
+        test.gas(99)
+        var r = main.tx_composed(n, 0)
+        assert r[0]
+    }
+
+    // [core-D4] Folded integer width: `50` into a u64 parameter must run as
+    // `50 as u64` (action integer parameters decode at fixed widths).
+    function root_folded_width() {
+        test.by(alice); test.gas(99)
+        var r = main.tx_pay_sat(bob, 50)
+        assert r[0]
+    }
+}

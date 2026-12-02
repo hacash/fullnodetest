@@ -1,0 +1,11 @@
+function pair(a, b)
+  file:         pool.fitsh
+  lines:        10-10
+  selector:     0xbe63e29c
+  encoding:     bytecode
+  ir bytes:     - (bytecode-encoded body has no IR form)
+  code bytes:   6
+  params:       2
+  instructions: 5
+  slots:        3
+

@@ -1,0 +1,35 @@
+pragma fitsh 1.0.0
+
+contract AssetHacPairTemplate {
+    inherit [
+        AssetHacPoolCore: {{AssetHacPoolCore}},
+        AssetHacRentMixin: {{AssetHacRentMixin}}
+    ]
+
+    // Default template config. Derived contracts should override these values.
+    function cfg_asset_serial() -> u64 {
+        return 1001
+    }
+
+    function cfg_min_asset_trade() -> u64 {
+        return 100000000
+    }
+
+    function cfg_min_hac_zhu_trade() -> u64 {
+        return 10000
+    }
+
+    function external market_label() -> bytes {
+        return "TEMPLATE-ASSET/HAC"
+    }
+
+    function external extend_all_rent(addr: address, min_left: u64, pool_amount: u64, user_amount: u64) -> u32 {
+        this.pool_touch_rent(min_left, pool_amount)
+        this.user_touch_rent(addr, min_left, user_amount)
+        return 0
+    }
+
+    function external derive_hint() -> bytes {
+        return "inherit template and override cfg_asset_serial/min_trade"
+    }
+}

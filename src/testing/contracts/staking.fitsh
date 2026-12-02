@@ -1,0 +1,431 @@
+pragma fitsh 1.0.0
+
+// Staking - HACD staking/rewards contract
+// Supports staking HACD, lockup, reward accrual and claiming
+// Rewards are distributed by stake share and time weight
+contract Staking {
+    // ========== Constants ==========
+    const BLOCKS_PER_YEAR = 525600
+    const REWARD_PER_BLOCK = 10000          // Block reward 10000 zhu
+    const EARLY_WITHDRAW_PENALTY = 1000     // Early-withdraw penalty 10% (basis of 10000)
+    const MIN_LOCKUP_BLOCKS = 1440          // Min lockup 1 day (1440 blocks)
+    const PRECISION = 10000
+
+    // ========== Abstract functions ==========
+
+    // Receive staked HACD
+    abstract PayableHACD(from_addr: address, dianum: u32, diamonds: bytes) {
+        assert dianum > 0
+        var action = memory_get("stake_action")
+        assert action is not nil
+        if action == 1 {
+            // New stake
+            self.do_stake(from_addr, dianum as u64, diamonds)
+        } else {
+            if action == 2 {
+                // Add to stake
+                self.do_add_stake(from_addr, dianum as u64, diamonds)
+            }
+        }
+        memory_put("stake_action", nil)
+        return 0
+    }
+
+    // Validate HACD outbound (unstake + rewards)
+    abstract PermitHACD(to_addr: address, dianum: u32, diamonds: bytes) {
+        var out_num = memory_get("out_dianum")
+        assert out_num is not nil
+        assert dianum == (out_num as u32)
+        memory_put("out_dianum", nil)
+        return 0
+    }
+
+    // Receive HAC (refills the reward pool)
+    abstract PayableHAC(from_addr: address, hacash: bytes) {
+        var zhu = hac_to_zhu(hacash)
+        assert zhu > 0
+        var total_rewards = self.load_total_rewards()
+        self.save_total_rewards(total_rewards + zhu)
+        return 0
+    }
+
+    // Validate HAC outbound (claim HAC rewards)
+    abstract PermitHAC(to_addr: address, hacash: bytes) {
+        var out = memory_get("out_hac")
+        assert out is not nil
+        assert hacash == (out as bytes)
+        memory_put("out_hac", nil)
+        return 0
+    }
+
+    // ========== Public API ==========
+
+    // Prepare stake: set staking parameters
+    function external prepare_stake(lockup_blocks: u64) -> u32 {
+        assert lockup_blocks >= MIN_LOCKUP_BLOCKS
+        var addr = tx_main_addr()
+        // Check there is no existing stake
+        var existing = self.load_stake_amount(addr)
+        assert existing == 0
+        // Record lockup period
+        memory_put("stake_action", 1)
+        memory_put("lockup_blocks", lockup_blocks)
+        return 0
+    }
+
+    // Prepare adding to an existing stake
+    function external prepare_add_stake() -> u32 {
+        var addr = tx_main_addr()
+        var existing = self.load_stake_amount(addr)
+        assert existing > 0
+        memory_put("stake_action", 2)
+        return 0
+    }
+
+    // Unstake
+    function external unstake() -> u32 {
+        var addr = tx_main_addr()
+        var amount = self.load_stake_amount(addr)
+        assert amount > 0
+
+        // Update rewards
+        self.update_reward(addr)
+
+        // Check lockup period
+        var stake_block = self.load_stake_block(addr)
+        var lockup = self.load_lockup_blocks(addr)
+        var current_block = block_height()
+        var elapsed = current_block - stake_block
+
+        // Claim accrued rewards
+        var pending = self.load_pending_reward(addr)
+        if pending > 0 {
+            self.claim_reward(addr, pending)
+        }
+
+        // Compute actual refund (early exit incurs a penalty)
+        var return_amount = amount
+        if elapsed < lockup {
+            var penalty = amount * EARLY_WITHDRAW_PENALTY / PRECISION
+            return_amount = amount - penalty
+            // Penalty goes into the reward pool
+            var total_rewards = self.load_total_rewards()
+            self.save_total_rewards(total_rewards + penalty)
+        }
+
+        // Clear stake record
+        self.save_stake_amount(addr, 0)
+        self.save_stake_block(addr, 0)
+        self.save_lockup_blocks(addr, 0)
+        self.save_pending_reward(addr, 0)
+
+        // Update totals
+        var total_staked = self.load_total_staked()
+        assert total_staked >= amount
+        self.save_total_staked(total_staked - amount)
+
+        // Trigger HACD outbound
+        memory_put("out_dianum", return_amount as u32)
+        log("Unstake", addr, return_amount)
+
+        return 0
+    }
+
+    // Claim rewards
+    function external claim_rewards() -> u32 {
+        var addr = tx_main_addr()
+        self.update_reward(addr)
+        var pending = self.load_pending_reward(addr)
+        assert pending > 0
+        self.claim_reward(addr, pending)
+        return 0
+    }
+
+    // Extend lockup period
+    function external extend_lockup(extra_blocks: u64) -> u32 {
+        assert extra_blocks >= MIN_LOCKUP_BLOCKS
+        var addr = tx_main_addr()
+        var amount = self.load_stake_amount(addr)
+        assert amount > 0
+        var current_lockup = self.load_lockup_blocks(addr)
+        self.save_lockup_blocks(addr, current_lockup + extra_blocks)
+        return 0
+    }
+
+    // ========== View functions ==========
+
+    // Get staked amount
+    function external ircode get_stake(addr: address) -> u64 {
+        return self.load_stake_amount(addr)
+    }
+
+    // Get pending rewards
+    function external ircode get_pending_reward(addr: address) -> u64 {
+        self.update_reward(addr)
+        return self.load_pending_reward(addr)
+    }
+
+    // Get total staked
+    function external ircode get_total_staked() -> u64 {
+        return self.load_total_staked()
+    }
+
+    // Get blocks remaining in lockup
+    function external ircode get_lockup_remaining(addr: address) -> u64 {
+        var stake_block = self.load_stake_block(addr)
+        var lockup = self.load_lockup_blocks(addr)
+        var current = block_height()
+        var unlock_block = stake_block + lockup
+        if current >= unlock_block {
+            return 0
+        }
+        return unlock_block - current
+    }
+
+    // Get reward per block
+    function external ircode get_reward_per_block() -> u64 {
+        return REWARD_PER_BLOCK as u64
+    }
+
+    // Get reward pool balance
+    function external ircode get_reward_pool() -> u128 {
+        return self.load_total_rewards()
+    }
+
+    // ========== Internal functions ==========
+
+    function do_stake(addr: address, dianum: u64, diamonds: bytes) -> u32 {
+        var lockup = memory_get("lockup_blocks")
+        assert lockup is not nil
+
+        // Record the stake
+        self.save_stake_amount(addr, dianum)
+        self.save_stake_block(addr, block_height())
+        self.save_lockup_blocks(addr, lockup as u64)
+        self.save_pending_reward(addr, 0)
+
+        // Update totals
+        var total = self.load_total_staked()
+        self.save_total_staked(total + dianum)
+
+        log("Stake", addr, dianum)
+        return 0
+    }
+
+    function do_add_stake(addr: address, dianum: u64, diamonds: bytes) -> u32 {
+        // Settle rewards first
+        self.update_reward(addr)
+
+        // Increase stake
+        var existing = self.load_stake_amount(addr)
+        self.save_stake_amount(addr, existing + dianum)
+
+        // Update totals
+        var total = self.load_total_staked()
+        self.save_total_staked(total + dianum)
+
+        log("AddStake", addr, dianum)
+        return 0
+    }
+
+    function update_reward(addr: address) -> u32 {
+        var pending = self.load_pending_reward(addr)
+        var last_block = self.load_last_reward_block(addr)
+        var current_block = block_height()
+
+        if last_block == 0 {
+            self.save_last_reward_block(addr, current_block)
+            return 0
+        }
+
+        if current_block <= last_block {
+            return 0
+        }
+
+        var blocks = current_block - last_block
+        var user_stake = self.load_stake_amount(addr)
+        var total_staked = self.load_total_staked()
+
+        if user_stake > 0 && total_staked > 0 {
+            // Reward proportional to stake share
+            var reward = blocks * REWARD_PER_BLOCK as u64 * user_stake / total_staked
+            self.save_pending_reward(addr, pending + reward)
+        }
+
+        self.save_last_reward_block(addr, current_block)
+        return 0
+    }
+
+    function claim_reward(addr: address, amount: u64) -> u32 {
+        var pool = self.load_total_rewards()
+        assert pool >= (amount as u128)
+        self.save_total_rewards(pool - (amount as u128))
+        self.save_pending_reward(addr, 0)
+        // Trigger HAC outbound
+        memory_put("out_hac", zhu_to_hac(amount))
+        log("ClaimReward", addr, amount)
+        return 0
+    }
+
+    // ========== Storage helpers ==========
+
+    function load_stake_amount(addr: address) -> u64 {
+        var key = addr ++ "_stake"
+        var val = storage_load(key)
+        if val is nil { return 0 }
+        return val as u64
+    }
+
+    function save_stake_amount(addr: address, amount: u64) -> u32 {
+        var key = addr ++ "_stake"
+        if amount > 0 {
+            var __sv_1_k = key
+            var __sv_1_v = amount
+            var __sv_1_old = storage_load(__sv_1_k)
+            if __sv_1_old is nil {
+                storage_new(__sv_1_k, __sv_1_v, 100)
+            } else {
+                storage_edit(__sv_1_k, __sv_1_v)
+            }
+        } else {
+            storage_del(key)
+        }
+        return 0
+    }
+
+    function load_stake_block(addr: address) -> u64 {
+        var key = addr ++ "_stakeblk"
+        var val = storage_load(key)
+        if val is nil { return 0 }
+        return val as u64
+    }
+
+    function save_stake_block(addr: address, blk: u64) -> u32 {
+        var key = addr ++ "_stakeblk"
+        if blk > 0 {
+            var __sv_2_k = key
+            var __sv_2_v = blk
+            var __sv_2_old = storage_load(__sv_2_k)
+            if __sv_2_old is nil {
+                storage_new(__sv_2_k, __sv_2_v, 100)
+            } else {
+                storage_edit(__sv_2_k, __sv_2_v)
+            }
+        } else {
+            storage_del(key)
+        }
+        return 0
+    }
+
+    function load_lockup_blocks(addr: address) -> u64 {
+        var key = addr ++ "_lockup"
+        var val = storage_load(key)
+        if val is nil { return 0 }
+        return val as u64
+    }
+
+    function save_lockup_blocks(addr: address, blocks: u64) -> u32 {
+        var key = addr ++ "_lockup"
+        if blocks > 0 {
+            var __sv_3_k = key
+            var __sv_3_v = blocks
+            var __sv_3_old = storage_load(__sv_3_k)
+            if __sv_3_old is nil {
+                storage_new(__sv_3_k, __sv_3_v, 100)
+            } else {
+                storage_edit(__sv_3_k, __sv_3_v)
+            }
+        } else {
+            storage_del(key)
+        }
+        return 0
+    }
+
+    function load_pending_reward(addr: address) -> u64 {
+        var key = addr ++ "_reward"
+        var val = storage_load(key)
+        if val is nil { return 0 }
+        return val as u64
+    }
+
+    function save_pending_reward(addr: address, amount: u64) -> u32 {
+        var key = addr ++ "_reward"
+        if amount > 0 {
+            var __sv_4_k = key
+            var __sv_4_v = amount
+            var __sv_4_old = storage_load(__sv_4_k)
+            if __sv_4_old is nil {
+                storage_new(__sv_4_k, __sv_4_v, 100)
+            } else {
+                storage_edit(__sv_4_k, __sv_4_v)
+            }
+        } else {
+            storage_del(key)
+        }
+        return 0
+    }
+
+    function load_last_reward_block(addr: address) -> u64 {
+        var key = addr ++ "_lastblk"
+        var val = storage_load(key)
+        if val is nil { return 0 }
+        return val as u64
+    }
+
+    function save_last_reward_block(addr: address, blk: u64) -> u32 {
+        var key = addr ++ "_lastblk"
+        var __sv_5_k = key
+        var __sv_5_v = blk
+        var __sv_5_old = storage_load(__sv_5_k)
+        if __sv_5_old is nil {
+            storage_new(__sv_5_k, __sv_5_v, 100)
+        } else {
+            storage_edit(__sv_5_k, __sv_5_v)
+        }
+        return 0
+    }
+
+    function load_total_staked() -> u64 {
+        var val = storage_load("total_staked")
+        if val is nil { return 0 }
+        return val as u64
+    }
+
+    function save_total_staked(amount: u64) -> u32 {
+        if amount > 0 {
+            var __sv_6_k = "total_staked"
+            var __sv_6_v = amount
+            var __sv_6_old = storage_load(__sv_6_k)
+            if __sv_6_old is nil {
+                storage_new(__sv_6_k, __sv_6_v, 100)
+            } else {
+                storage_edit(__sv_6_k, __sv_6_v)
+            }
+        } else {
+            storage_del("total_staked")
+        }
+        return 0
+    }
+
+    function load_total_rewards() -> u128 {
+        var val = storage_load("total_rewards")
+        if val is nil { return 0 }
+        return val as u128
+    }
+
+    function save_total_rewards(amount: u128) -> u32 {
+        if amount > 0 {
+            var __sv_7_k = "total_rewards"
+            var __sv_7_v = amount as bytes
+            var __sv_7_old = storage_load(__sv_7_k)
+            if __sv_7_old is nil {
+                storage_new(__sv_7_k, __sv_7_v, 100)
+            } else {
+                storage_edit(__sv_7_k, __sv_7_v)
+            }
+        } else {
+            storage_del("total_rewards")
+        }
+        return 0
+    }
+}

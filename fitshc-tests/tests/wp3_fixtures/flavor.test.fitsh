@@ -1,0 +1,58 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// WP3 F3.5 fixture (C-12) — the two halves of the `function debug/release`
+// pair each take effect in their own mode:
+//   default (release artifact) : pair_release_half GREEN, the other two FAIL;
+//   --debug  (debug artifact)  : pair_debug_half + debug_only_root GREEN,
+//                                pair_release_half FAILED (exit stays 0).
+// The debug-only root proves the C-12 debug artifact carries debug-only
+// halves and `print`; in the default mode it fails honestly at the missing
+// function (WP3 ruling: no skip semantics — the old track's debug-only skip
+// never covered sibling-file halves, and the new track deploys sibling files
+// only).
+// ============================================================================
+
+debug flavor {
+
+    lib main = 255
+    lib test = 254
+    account alice = "wp3-flavor-alice"
+
+    deploy FlavorCounter = { src: "FlavorCounter", by: alice, gas: 99, construct: 0x01 }
+
+    function mc_bump_release() {
+        FlavorCounter.bump(5)
+        assert FlavorCounter.get() == 50
+    }
+
+    function mc_bump_debug() {
+        FlavorCounter.bump(5)
+        assert FlavorCounter.get() == 5
+    }
+
+    function mc_only_debug() {
+        FlavorCounter.only_debug()
+    }
+
+    function pair_release_half() {
+        test.new_tx()
+        test.by(alice); test.gas(99)
+        var r = main.mc_bump_release()
+        assert r[0]
+    }
+
+    function pair_debug_half() {
+        test.new_tx()
+        test.by(alice); test.gas(99)
+        var r = main.mc_bump_debug()
+        assert r[0]
+    }
+
+    function debug_only_root() {
+        test.new_tx()
+        test.by(alice); test.gas(99)
+        var r = main.mc_only_debug()
+        assert r[0]
+    }
+}

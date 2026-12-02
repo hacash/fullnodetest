@@ -1,0 +1,11 @@
+use pragma 0.1.0
+
+// Construct does not grant defer_auth (AbstCall::Construct = 0 < Deferred = 50):
+// deploying this contract must fail inside the Construct hook with the
+// defer_auth mismatch rejection, never reaching the chain state.
+contract PermDeferConstruct {
+    abstract Construct(argv: bytes) {
+        defer(nil)
+        return 0
+    }
+}

@@ -1,0 +1,56 @@
+use pragma 0.1.0
+
+// Host of the splice-context probe: binds local slots then splices the lib
+// code; the spliced return value becomes the host function's return. Slots
+// 20..23 are reserved for the splice ABI.
+
+contract PermSpliceHost {
+    library [
+        Lib: {{PermSpliceLib}}
+    ]
+
+    function external seed_slot(key: bytes, val: u64) -> u64 {
+        var __sv_h1_k = key
+        var __sv_h1_v = val as bytes
+        var __sv_h1_old = storage_load(__sv_h1_k)
+        if __sv_h1_old is nil {
+            storage_new(__sv_h1_k, __sv_h1_v, 100)
+        } else {
+            storage_edit(__sv_h1_k, __sv_h1_v)
+        }
+        return 0
+    }
+
+    function external read_own(key: bytes) -> u64 {
+        var v = storage_load(key)
+        if v is nil {
+            return 0
+        }
+        return v as u64
+    }
+
+    function external splice_read(key: bytes) -> u64 {
+        var slot_k $20 = key
+        var slot_out $21 = 0 as u64
+        codecall Lib.read_slot
+        end
+    }
+
+    function external splice_write(key: bytes, val: u64) -> u64 {
+        var slot_k $20 = key
+        var slot_v $22 = val
+        codecall Lib.write_slot
+        end
+    }
+
+    function external splice_ctx(expect: address) -> u64 {
+        var slot_expect $23 = expect
+        codecall Lib.ctx_is_host
+        end
+    }
+
+    function external splice_self_is_lib() -> u64 {
+        codecall Lib.self_is_lib
+        end
+    }
+}

@@ -1,0 +1,296 @@
+pragma fitsh 1.0.0
+
+// Governance - minimal governance contract for automation tests
+contract Governance {
+    const MIN_PROPOSAL_THRESHOLD = 1
+
+    // Lock HACD as voting power
+    abstract PayableHACD(from_addr: address, dianum: u32, diamonds: bytes) {
+        assert dianum > 0
+        var locked_amt = self.load_locked_hacd(from_addr)
+        self.save_locked_hacd(from_addr, locked_amt + (dianum as u64))
+
+        var total_locked_amt = self.load_total_locked()
+        self.save_total_locked(total_locked_amt + (dianum as u128))
+        return 0
+    }
+
+    // Unlock HACD transfer check
+    abstract PermitHACD(to_addr: address, dianum: u32, diamonds: bytes) {
+        var out_num = memory_get("out_dianum")
+        assert out_num is not nil
+        assert dianum == (out_num as u32)
+        memory_put("out_dianum", nil)
+        return 0
+    }
+
+    // Create proposal (requires locked HACD)
+    function external create_proposal(desc: bytes, target_addr: address, call_data: bytes) -> u64 {
+        var sender = tx_main_addr()
+        var locked_amt = self.load_locked_hacd(sender)
+        assert locked_amt >= MIN_PROPOSAL_THRESHOLD
+
+        var pid = self.load_proposal_count()
+        self.save_proposal_count(pid + 1)
+        self.save_proposal_status(pid, 1)
+        return pid
+    }
+
+    // Vote proposal (requires locked HACD)
+    function external vote(pid: u64, support_val: u32) -> u32 {
+        assert support_val <= 2
+
+        var sender = tx_main_addr()
+        var locked_amt = self.load_locked_hacd(sender)
+        assert locked_amt > 0
+
+        var st = self.load_proposal_status(pid)
+        assert st == 1
+
+        var voted = self.load_vote(pid, sender)
+        assert voted == 0
+
+        self.save_vote(pid, sender, (support_val as u64) + 1)
+
+        var total_votes_amt = self.load_total_votes(pid)
+        self.save_total_votes(pid, total_votes_amt + (locked_amt as u128))
+
+        if support_val == 1 {
+            var for_amt = self.load_for_votes(pid)
+            self.save_for_votes(pid, for_amt + (locked_amt as u128))
+        }
+        if support_val == 0 {
+            var against_amt = self.load_against_votes(pid)
+            self.save_against_votes(pid, against_amt + (locked_amt as u128))
+        }
+
+        return 0
+    }
+
+    // Queue/execute proposal
+    function external execute(pid: u64) -> u32 {
+        var st = self.load_proposal_status(pid)
+        assert st == 1
+        self.save_proposal_status(pid, 2)
+        return 0
+    }
+
+    // Finalize queued proposal
+    function external finalize(pid: u64) -> u32 {
+        var st = self.load_proposal_status(pid)
+        assert st == 2
+        self.save_proposal_status(pid, 3)
+        return 0
+    }
+
+    // Unlock HACD (test helper)
+    function external unlock() -> u32 {
+        var sender = tx_main_addr()
+        var locked_amt = self.load_locked_hacd(sender)
+        assert locked_amt > 0
+
+        self.save_locked_hacd(sender, 0)
+
+        var total_locked_amt = self.load_total_locked()
+        assert total_locked_amt >= (locked_amt as u128)
+        self.save_total_locked(total_locked_amt - (locked_amt as u128))
+
+        memory_put("out_dianum", locked_amt as u32)
+        return 0
+    }
+
+    function external ircode get_proposal_count() -> u64 {
+        return self.load_proposal_count()
+    }
+
+    function external ircode get_proposal_status(pid: u64) -> u64 {
+        return self.load_proposal_status(pid)
+    }
+
+    function external ircode get_for_votes(pid: u64) -> u128 {
+        return self.load_for_votes(pid)
+    }
+
+    function external ircode get_against_votes(pid: u64) -> u128 {
+        return self.load_against_votes(pid)
+    }
+
+    function external ircode get_total_votes(pid: u64) -> u128 {
+        return self.load_total_votes(pid)
+    }
+
+    function external ircode get_locked(addr: address) -> u64 {
+        return self.load_locked_hacd(addr)
+    }
+
+    function external ircode get_vote_of(pid: u64, voter_addr: address) -> u64 {
+        return self.load_vote(pid, voter_addr)
+    }
+
+    function load_proposal_count() -> u64 {
+        var val = storage_load("prop_count")
+        if val is nil { return 0 }
+        return val as u64
+    }
+
+    function save_proposal_count(count: u64) -> u32 {
+        var __sv_1_k = "prop_count"
+        var __sv_1_v = count
+        var __sv_1_old = storage_load(__sv_1_k)
+        if __sv_1_old is nil {
+            storage_new(__sv_1_k, __sv_1_v, 100)
+        } else {
+            storage_edit(__sv_1_k, __sv_1_v)
+        }
+        return 0
+    }
+
+    function load_proposal_status(pid: u64) -> u64 {
+        var val = storage_load("prop_" ++ pid ++ "_status")
+        if val is nil { return 0 }
+        return val as u64
+    }
+
+    function save_proposal_status(pid: u64, st: u64) -> u32 {
+        var __sv_2_k = "prop_" ++ pid ++ "_status"
+        var __sv_2_v = st
+        var __sv_2_old = storage_load(__sv_2_k)
+        if __sv_2_old is nil {
+            storage_new(__sv_2_k, __sv_2_v, 100)
+        } else {
+            storage_edit(__sv_2_k, __sv_2_v)
+        }
+        return 0
+    }
+
+    function load_vote(pid: u64, voter_addr: address) -> u64 {
+        var key = "vote_" ++ pid ++ "_" ++ voter_addr
+        var val = storage_load(key)
+        if val is nil { return 0 }
+        return val as u64
+    }
+
+    function save_vote(pid: u64, voter_addr: address, vote_val: u64) -> u32 {
+        var key = "vote_" ++ pid ++ "_" ++ voter_addr
+        var __sv_3_k = key
+        var __sv_3_v = vote_val
+        var __sv_3_old = storage_load(__sv_3_k)
+        if __sv_3_old is nil {
+            storage_new(__sv_3_k, __sv_3_v, 100)
+        } else {
+            storage_edit(__sv_3_k, __sv_3_v)
+        }
+        return 0
+    }
+
+    function load_for_votes(pid: u64) -> u128 {
+        var val = storage_load("prop_" ++ pid ++ "_for")
+        if val is nil { return 0 }
+        return val as u128
+    }
+
+    function save_for_votes(pid: u64, votes: u128) -> u32 {
+        if votes > 0 {
+            var __sv_4_k = "prop_" ++ pid ++ "_for"
+            var __sv_4_v = votes as bytes
+            var __sv_4_old = storage_load(__sv_4_k)
+            if __sv_4_old is nil {
+                storage_new(__sv_4_k, __sv_4_v, 100)
+            } else {
+                storage_edit(__sv_4_k, __sv_4_v)
+            }
+        } else {
+            storage_del("prop_" ++ pid ++ "_for")
+        }
+        return 0
+    }
+
+    function load_against_votes(pid: u64) -> u128 {
+        var val = storage_load("prop_" ++ pid ++ "_against")
+        if val is nil { return 0 }
+        return val as u128
+    }
+
+    function save_against_votes(pid: u64, votes: u128) -> u32 {
+        if votes > 0 {
+            var __sv_5_k = "prop_" ++ pid ++ "_against"
+            var __sv_5_v = votes as bytes
+            var __sv_5_old = storage_load(__sv_5_k)
+            if __sv_5_old is nil {
+                storage_new(__sv_5_k, __sv_5_v, 100)
+            } else {
+                storage_edit(__sv_5_k, __sv_5_v)
+            }
+        } else {
+            storage_del("prop_" ++ pid ++ "_against")
+        }
+        return 0
+    }
+
+    function load_total_votes(pid: u64) -> u128 {
+        var val = storage_load("prop_" ++ pid ++ "_total")
+        if val is nil { return 0 }
+        return val as u128
+    }
+
+    function save_total_votes(pid: u64, votes: u128) -> u32 {
+        if votes > 0 {
+            var __sv_6_k = "prop_" ++ pid ++ "_total"
+            var __sv_6_v = votes as bytes
+            var __sv_6_old = storage_load(__sv_6_k)
+            if __sv_6_old is nil {
+                storage_new(__sv_6_k, __sv_6_v, 100)
+            } else {
+                storage_edit(__sv_6_k, __sv_6_v)
+            }
+        } else {
+            storage_del("prop_" ++ pid ++ "_total")
+        }
+        return 0
+    }
+
+    function load_locked_hacd(addr: address) -> u64 {
+        var val = storage_load(addr ++ "_locked")
+        if val is nil { return 0 }
+        return val as u64
+    }
+
+    function save_locked_hacd(addr: address, amount: u64) -> u32 {
+        var key = addr ++ "_locked"
+        if amount > 0 {
+            var __sv_7_k = key
+            var __sv_7_v = amount
+            var __sv_7_old = storage_load(__sv_7_k)
+            if __sv_7_old is nil {
+                storage_new(__sv_7_k, __sv_7_v, 100)
+            } else {
+                storage_edit(__sv_7_k, __sv_7_v)
+            }
+        } else {
+            storage_del(key)
+        }
+        return 0
+    }
+
+    function load_total_locked() -> u128 {
+        var val = storage_load("total_locked")
+        if val is nil { return 0 }
+        return val as u128
+    }
+
+    function save_total_locked(amount: u128) -> u32 {
+        if amount > 0 {
+            var __sv_8_k = "total_locked"
+            var __sv_8_v = amount as bytes
+            var __sv_8_old = storage_load(__sv_8_k)
+            if __sv_8_old is nil {
+                storage_new(__sv_8_k, __sv_8_v, 100)
+            } else {
+                storage_edit(__sv_8_k, __sv_8_v)
+            }
+        } else {
+            storage_del("total_locked")
+        }
+        return 0
+    }
+}

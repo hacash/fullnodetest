@@ -1,0 +1,31 @@
+use pragma 0.1.0
+
+// Intent cross-frame isolation probes, callee side (ITX.*).
+// Every function is External so PermIntentCross can reach it with plain
+// CALLEXT (Edit frame): peek_bound/peek_pop answer the isolation questions,
+// peek_shadow creates a same-kind/same-key intent to detect a shared
+// registry (returns 1 when its own value survived untouched).
+
+contract PermIntentPeer {
+
+    function external peek_bound() -> u64 {
+        var b = intent_bound()
+        if b is nil { return 0 }
+        return 1
+    }
+
+    function external peek_pop() -> u64 {
+        intent_pop()
+        return 0
+    }
+
+    function external peek_shadow() -> u64 {
+        var h = intent_new("ia")
+        intent_use(h)
+        intent_put("iak", 7 as u64)
+        var g = intent_get("iak")
+        if g is nil { return 0 }
+        if (g as u64) == 7 { return 1 }
+        return 2
+    }
+}

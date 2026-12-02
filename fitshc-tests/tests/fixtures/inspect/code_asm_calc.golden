@@ -1,0 +1,25 @@
+# calc (0x470884e9)
+  local_alloc 3
+  roll_0
+  push_0
+  unpack
+  local_0
+  local_1
+  mul
+  local_put 2
+  local_2
+  push_u8 100
+  greater_than
+  branch_offset_long .L21
+  nop
+  jump_offset_long .L26
+.L21:
+  local_2
+  push_u8 100
+  sub
+  return
+.L26:
+  local_2
+  push_u8 10
+  add
+  return

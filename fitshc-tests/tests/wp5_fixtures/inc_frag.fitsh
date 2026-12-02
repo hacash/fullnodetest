@@ -1,0 +1,8 @@
+function inline probe(x: u64) -> u64 {
+    assert x > 100
+    return x
+}
+
+function root_inc() {
+    var out = probe(1)
+}

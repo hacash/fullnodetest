@@ -1,0 +1,5 @@
+out/release/Pool.code: 3 functions
+selector   name               encoding       ir     code  inst  slot
+0x470884e9 calc               ircode         29       31    22     4
+0x2c99ba74 echo               bytecode        -        7     5     2
+0xbe63e29c pair               bytecode        -        6     5     3

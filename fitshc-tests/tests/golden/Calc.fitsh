@@ -1,0 +1,20 @@
+pragma fitsh 1.0.0
+
+// rv64im kernel surface: declaration-only rust kernels resolved from the
+// `calc/` directory (resolution order 3) — one file per declaration, one
+// named entry per file, unlimited helper functions inside. Cross-contract
+// callers go through the `external` wrappers (twice / csum), mirroring the
+// App pattern `external run → self::kernel`.
+contract Calc {
+    function rv64im double(data: bytes) -> bytes
+
+    function rv64im checksum(data: bytes) -> bytes
+
+    function external twice(x: bytes) -> bytes {
+        return self::double(x)
+    }
+
+    function external csum(x: bytes) -> bytes {
+        return self::checksum(x)
+    }
+}

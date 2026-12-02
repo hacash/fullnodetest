@@ -1,0 +1,17 @@
+pragma fitsh 1.0.0
+
+contract RentGuardLib {
+    function external ensure_alive(expire_height: u64, now_height: u64) -> u32 {
+        if expire_height < now_height {
+            return 0
+        }
+        return 1
+    }
+
+    function external need_renew(expire_height: u64, now_height: u64, min_left: u64) -> u32 {
+        if expire_height <= now_height + min_left {
+            return 1
+        }
+        return 0
+    }
+}

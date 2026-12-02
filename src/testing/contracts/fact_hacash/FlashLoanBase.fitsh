@@ -1,0 +1,98 @@
+pragma fitsh 1.0.0
+
+// Immutable code host; instances inherit Core + this base.
+// Construct argv: empty for the code host, otherwise [asset u64][LP u64][fee u16].
+// Status is split by consumer: "c" = [asset][fee] feeds flash, "l" = [LP][cap]
+// feeds the liquidity ops. HVM arithmetic is checked (overflow aborts) and
+// r > 0 whenever supply > 0, so add's required amount is always >= 1.
+contract FlashLoanBase {
+    library [Core: {{PoolCore}}]
+
+    // Deploy-scope resolution target for the business functions' this.open: the
+    // standalone base has no inherit chain, so the call site must resolve inside
+    // this contract. In a pool (shell inherit [Core, base]) runtime dispatch finds
+    // Core.open first, so this tail-forward copy is shadowed there.
+    function bytecode open() {
+        code_call 0, 0xe85fde5d
+    }
+
+    define liquidity($a, $lp_serial, $balances, $supply) {
+        var c = status_get("c")
+        var $a = buf_cut(c, 0, 8) as u64
+        var l = status_get("l")
+        var $lp_serial = buf_cut(l, 0, 8) as u64
+        bind asset = u64_to_fold64($a)
+        bind lp_asset = u64_to_fold64($lp_serial)
+        bind assets = 0x02 ++ asset ++ lp_asset
+        var $balances = balance_fungible_batch(context_address(), assets)
+        bind lp_cap = buf_cut(l, 8, 8) as u64
+        bind lp_created = buf_cut($balances, 9, 8) as u64
+        var $supply = lp_cap - lp_created
+    }
+
+    function external add(lp_out: u64, bind_from: bytes, bind_to: bytes) -> u64 {
+        assert lp_out > 0
+        macro liquidity(a, lp_serial, balances, supply)
+        var amount = lp_out
+        bind reserve = buf_cut(balances, 1, 8) as u64
+        if supply > 0 { amount = mul_div_ceil(lp_out, reserve, supply) }
+        this.open(bind_from, bind_to, [
+            "i" ++ a, amount,
+            "o" ++ lp_serial, lp_out
+        ])
+        return amount
+    }
+
+    function external remove(lp_in: u64, bind_from: bytes, bind_to: bytes) -> u64 {
+        assert lp_in > 0
+        macro liquidity(a, lp_serial, balances, supply)
+        assert lp_in <= supply
+        bind reserve = buf_cut(balances, 1, 8) as u64
+        var out = mul_div_floor(lp_in, reserve, supply)
+        assert out > 0
+        this.open(bind_from, bind_to, [
+            "i" ++ lp_serial, lp_in,
+            "o" ++ a, out
+        ])
+        return out
+    }
+
+    function external flash(amount: u64, bind_from: bytes, bind_to: bytes) -> u64 {
+        assert amount > 0
+        var c = status_get("c")
+        var a = buf_cut(c, 0, 8) as u64
+        bind serial = u64_to_fold64(a)
+        var r = balance_fungible(context_address(), serial)
+        assert amount <= r
+        bind fee_bps = buf_cut(c, 8, 2) as u16 as u64
+        var repay = fee_add_bps_ceil(amount, fee_bps)
+        this.open(bind_from, bind_to, [
+            "o" ++ a, amount,
+            "i" ++ a, repay
+        ])
+        return repay
+    }
+
+    abstract Construct(data: bytes) {
+        if size(data) == 0 {
+            return 0
+        }
+        assert size(data) == 18
+        var a = buf_cut(data, 0, 8) as u64
+        var lp = buf_cut(data, 8, 8) as u64
+        assert a == 1 || a == 2 || a > 10
+        assert lp > 10 && lp != a
+        assert buf_cut(data, 16, 2) as u16 < 10000
+        bind lp_serial = u64_to_fold64(lp)
+        bind raw_meta = asset_meta(lp_serial)
+        var meta = asset_meta_fields(raw_meta)
+        var cap = meta[1] as u64
+        assert meta[2] == context_address()
+        bind lp_asset = pack_asset(lp, cap)
+        bind asset = pack_asset(a, 0)
+        bind assets = 0x02 ++ lp_asset ++ asset
+        assert balance_table_check(context_address(), assets)
+        status_put("c", buf_cut(data, 0, 8) ++ buf_cut(data, 16, 2))
+        status_put("l", buf_cut(data, 8, 8) ++ cap)
+    }
+}

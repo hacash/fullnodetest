@@ -1,0 +1,65 @@
+use pragma 0.1.0
+
+// Covers `intent_new_flat_kv`, the intent control row the fullnode VM added: it
+// creates an intent and fills it from one flat `[key, value, key, value, ...]`
+// list in a single call, which is the shape a contract already writes when it
+// stages a fixed set of keys (see the pool `prepare_*` entry points).
+//
+// The batch is validated before anything is written: an odd list length, a key
+// that cannot be an intent key, or the same key twice all revert the call rather
+// than leaving a half-filled intent behind.
+contract VmIntentFlat {
+    // The staged pairs are readable through the ordinary intent readers while the
+    // intent is open, including a value that is not a number.
+    function external flat_kv_roundtrip() -> u64 {
+        var h = intent_new_flat_kv("flat", [
+            "a", 1 as u64,
+            "b", 2 as u64,
+            "label", "pool"
+        ])
+        intent_use(h)
+        assert intent_bound()
+        assert intent_kind_is("flat")
+        assert (intent_len() as u64) == 3
+        assert intent_require("a") == 1
+        assert intent_require("b") == 2
+        assert intent_require("label") == "pool"
+        assert intent_has_all(["a", "b", "label"])
+        assert intent_has("missing") == false
+        return 1
+    }
+
+    // An existing key is updated by the batch, not duplicated.
+    function external flat_kv_overwrites_existing_key() -> u64 {
+        var h = intent_new("merge")
+        intent_use(h)
+        intent_put("a", 1 as u64)
+        intent_put_flat_kv(["a", 5 as u64, "b", 6 as u64])
+        assert (intent_len() as u64) == 2
+        assert intent_require("a") == 5
+        assert intent_require("b") == 6
+        return 1
+    }
+
+    // An odd list cannot be split into key/value pairs.
+    function external flat_kv_rejects_odd_list() -> u64 {
+        var h = intent_new_flat_kv("odd", ["a", 1 as u64, "b"])
+        intent_use(h)
+        return (intent_len() as u64)
+    }
+
+    // The same key twice in one batch is refused instead of the second write
+    // silently winning.
+    function external flat_kv_rejects_duplicate_key() -> u64 {
+        var h = intent_new_flat_kv("dup", ["a", 1 as u64, "a", 2 as u64])
+        intent_use(h)
+        return (intent_len() as u64)
+    }
+
+    // The pairs argument has to be a list.
+    function external flat_kv_rejects_non_list() -> u64 {
+        var h = intent_new_flat_kv("bad", 5 as u64)
+        intent_use(h)
+        return (intent_len() as u64)
+    }
+}

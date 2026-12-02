@@ -1,0 +1,53 @@
+{
+  "contract": "Calc",
+  "funcs": [
+    {
+      "funcs": [
+        {
+          "name": "double",
+          "sig": "f636877d"
+        }
+      ],
+      "lets": [
+        0
+      ],
+      "name": "twice",
+      "param_prelude_count": 1,
+      "param_types": [
+        "bytes"
+      ],
+      "params": [
+        "x"
+      ],
+      "slots": [
+        "x"
+      ],
+      "source": "Calc.fitsh"
+    },
+    {
+      "funcs": [
+        {
+          "name": "checksum",
+          "sig": "3faaf962"
+        }
+      ],
+      "lets": [
+        0
+      ],
+      "name": "csum",
+      "param_prelude_count": 1,
+      "param_types": [
+        "bytes"
+      ],
+      "params": [
+        "x"
+      ],
+      "slots": [
+        "x"
+      ],
+      "source": "Calc.fitsh"
+    }
+  ],
+  "inherits": [],
+  "libs": []
+}

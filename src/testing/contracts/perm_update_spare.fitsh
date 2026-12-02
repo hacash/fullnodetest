@@ -1,0 +1,9 @@
+use pragma 0.1.0
+
+// Spare library used by PermUpdateGate: a replace-at edit targets index 0
+// with a different contract so the edit classifies as Change.
+contract PermUpdateSpare {
+    function external marker() -> u64 {
+        return 901
+    }
+}

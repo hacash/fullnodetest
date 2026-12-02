@@ -1,0 +1,8 @@
+== calc ==
+param { a, b }
+let t = a * b
+if t > 100 {
+  return t - 100
+}
+return t + 10
+

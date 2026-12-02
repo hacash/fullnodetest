@@ -1,0 +1,8 @@
+# fitshc test lock v2
+# fitshc 1.0.0  params mainnet d8bf7d160e305f3e  height 100000  kernels 
+
+[negnegdia::construct_prefunded_diamond]
+gas = compute 0 resource 0 storage 0
+revert = require failed: 50u8
+height 100000
+result = ok

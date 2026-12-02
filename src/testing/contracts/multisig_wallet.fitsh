@@ -1,0 +1,414 @@
+pragma fitsh 1.0.0
+
+// MultiSigWallet - M-of-N multisig wallet contract
+// A transaction executes once N of M owners have confirmed it
+contract MultiSigWallet {
+    // ========== Constants ==========
+    const MAX_OWNERS = 21
+    const MAX_PENDING = 100
+
+    // ========== Abstract functions ==========
+
+    // Receive HAC
+    abstract PayableHAC(from_addr: address, hacash: bytes) {
+        return 0
+    }
+
+    // Validate HAC outbound
+    abstract PermitHAC(to_addr: address, hacash: bytes) {
+        var out = memory_get("out_hac")
+        assert out is not nil
+        assert hacash == (out as bytes)
+        memory_put("out_hac", nil)
+        return 0
+    }
+
+    // ========== Initialization ==========
+
+    // Initialize wallet
+    function external init(owners: list, required: u64) -> u32 {
+        var count = length(owners)
+        assert count > 0 && count <= MAX_OWNERS
+        assert required > 0 && required <= count
+
+        // Check whether already initialized
+        var initialized = storage_load("initialized")
+        assert initialized is nil
+
+        // Save owners
+        self.save_owner_count(count)
+        var i = 0
+        while i < count {
+            var owner = owners[i] as address
+            self.save_owner_at(i, owner)
+            self.save_owner_index(owner, i + 1)
+            i += 1
+        }
+        self.save_required(required)
+        var __sv_1_k = "initialized"
+        var __sv_1_v = 1
+        var __sv_1_old = storage_load(__sv_1_k)
+        if __sv_1_old is nil {
+            storage_new(__sv_1_k, __sv_1_v, 100)
+        } else {
+            storage_edit(__sv_1_k, __sv_1_v)
+        }
+        return 0
+    }
+
+    // ========== Transaction submission ==========
+
+    // Submit a transaction proposal
+    function external submit_tx(to: address, zhu: u64, data: bytes) -> u64 {
+        var addr = tx_main_addr()
+        assert self.is_owner(addr) == 1
+
+        var tx_id = self.load_tx_count()
+        assert tx_id < MAX_PENDING
+
+        self.save_pending_tx(tx_id, to, zhu, data, block_height())
+        self.save_tx_count(tx_id + 1)
+        self.save_confirm(tx_id, addr, 1)
+
+        log("TxSubmitted", addr, tx_id)
+        return tx_id
+    }
+
+    // Confirm a transaction
+    function external confirm_tx(tx_id: u64) -> u32 {
+        var addr = tx_main_addr()
+        assert self.is_owner(addr) == 1
+
+        // Check the transaction exists
+        var to = self.load_pending_to(tx_id)
+        assert to is not nil
+
+        // Check not already confirmed
+        var confirmed = self.load_confirm(tx_id, addr)
+        assert confirmed == 0
+
+        // Check not already executed
+        var executed = self.load_tx_executed(tx_id)
+        assert executed == 0
+
+        self.save_confirm(tx_id, addr, 1)
+
+        var confirm_count = self.load_confirm_count(tx_id)
+        self.save_confirm_count(tx_id, confirm_count + 1)
+
+        log("TxConfirmed", addr, tx_id, confirm_count + 1)
+        return 0
+    }
+
+    // Revoke confirmation
+    function external revoke_tx(tx_id: u64) -> u32 {
+        var addr = tx_main_addr()
+        assert self.is_owner(addr) == 1
+
+        var confirmed = self.load_confirm(tx_id, addr)
+        assert confirmed == 1
+
+        var executed = self.load_tx_executed(tx_id)
+        assert executed == 0
+
+        self.save_confirm(tx_id, addr, 0)
+
+        var confirm_count = self.load_confirm_count(tx_id)
+        self.save_confirm_count(tx_id, confirm_count - 1)
+
+        return 0
+    }
+
+    // Execute a transaction
+    function external execute_tx(tx_id: u64) -> u32 {
+        var addr = tx_main_addr()
+        assert self.is_owner(addr) == 1
+
+        var to = self.load_pending_to(tx_id)
+        assert to is not nil
+
+        var executed = self.load_tx_executed(tx_id)
+        assert executed == 0
+
+        var confirm_count = self.load_confirm_count(tx_id)
+        var required = self.load_required()
+        assert confirm_count >= required
+
+        // Mark as executed
+        self.save_tx_executed(tx_id, 1)
+
+        // If it is a HAC transfer
+        var zhu = self.load_pending_zhu(tx_id)
+        if zhu > 0 {
+            memory_put("out_hac", zhu_to_hac(zhu))
+        }
+
+        log("TxExecuted", tx_id, to)
+        return 0
+    }
+
+    // ========== View functions ==========
+
+    function external ircode get_owner_count() -> u64 {
+        return self.load_owner_count()
+    }
+
+    function external ircode get_owner(index: u64) -> address {
+        return self.load_owner_at(index)
+    }
+
+    function external ircode is_owner(addr: address) -> u32 {
+        var idx = self.load_owner_index(addr)
+        if idx > 0 { return 1 }
+        return 0
+    }
+
+    function external ircode get_required() -> u64 {
+        return self.load_required()
+    }
+
+    function external ircode get_tx_count() -> u64 {
+        return self.load_tx_count()
+    }
+
+    function external ircode get_confirm_count(tx_id: u64) -> u64 {
+        return self.load_confirm_count(tx_id)
+    }
+
+    function external ircode is_confirmed(tx_id: u64, owner: address) -> u32 {
+        return self.load_confirm(tx_id, owner)
+    }
+
+    function external ircode is_executed(tx_id: u64) -> u32 {
+        return self.load_tx_executed(tx_id)
+    }
+
+    function external ircode get_pending_to(tx_id: u64) -> address {
+        var to = self.load_pending_to(tx_id)
+        assert to is not nil
+        return to
+    }
+
+    function external ircode get_pending_zhu(tx_id: u64) -> u64 {
+        return self.load_pending_zhu(tx_id)
+    }
+
+    // ========== Storage helpers ==========
+
+    function load_owner_count() -> u64 {
+        var val = storage_load("owner_count")
+        if val is nil { return 0 }
+        return val as u64
+    }
+
+    function save_owner_count(count: u64) -> u32 {
+        var __sv_2_k = "owner_count"
+        var __sv_2_v = count
+        var __sv_2_old = storage_load(__sv_2_k)
+        if __sv_2_old is nil {
+            storage_new(__sv_2_k, __sv_2_v, 100)
+        } else {
+            storage_edit(__sv_2_k, __sv_2_v)
+        }
+        return 0
+    }
+
+    function load_owner_at(index: u64) -> address {
+        var key = "owner_" ++ index
+        var val = storage_load(key)
+        assert val is not nil
+        return val as address
+    }
+
+    function save_owner_at(index: u64, owner: address) -> u32 {
+        var key = "owner_" ++ index
+        var __sv_3_k = key
+        var __sv_3_v = owner
+        var __sv_3_old = storage_load(__sv_3_k)
+        if __sv_3_old is nil {
+            storage_new(__sv_3_k, __sv_3_v, 100)
+        } else {
+            storage_edit(__sv_3_k, __sv_3_v)
+        }
+        return 0
+    }
+
+    function load_owner_index(addr: address) -> u64 {
+        var key = "oidx_" ++ addr
+        var val = storage_load(key)
+        if val is nil { return 0 }
+        return val as u64
+    }
+
+    function save_owner_index(addr: address, index: u64) -> u32 {
+        var key = "oidx_" ++ addr
+        var __sv_4_k = key
+        var __sv_4_v = index
+        var __sv_4_old = storage_load(__sv_4_k)
+        if __sv_4_old is nil {
+            storage_new(__sv_4_k, __sv_4_v, 100)
+        } else {
+            storage_edit(__sv_4_k, __sv_4_v)
+        }
+        return 0
+    }
+
+    function load_required() -> u64 {
+        var val = storage_load("required")
+        assert val is not nil
+        return val as u64
+    }
+
+    function save_required(req: u64) -> u32 {
+        var __sv_5_k = "required"
+        var __sv_5_v = req
+        var __sv_5_old = storage_load(__sv_5_k)
+        if __sv_5_old is nil {
+            storage_new(__sv_5_k, __sv_5_v, 100)
+        } else {
+            storage_edit(__sv_5_k, __sv_5_v)
+        }
+        return 0
+    }
+
+    function load_tx_count() -> u64 {
+        var val = storage_load("tx_count")
+        if val is nil { return 0 }
+        return val as u64
+    }
+
+    function save_tx_count(count: u64) -> u32 {
+        var __sv_6_k = "tx_count"
+        var __sv_6_v = count
+        var __sv_6_old = storage_load(__sv_6_k)
+        if __sv_6_old is nil {
+            storage_new(__sv_6_k, __sv_6_v, 100)
+        } else {
+            storage_edit(__sv_6_k, __sv_6_v)
+        }
+        return 0
+    }
+
+    function save_pending_tx(id: u64, to: address, zhu: u64, data: bytes, blk: u64) -> u32 {
+        var key = "ptx_" ++ id
+        var __sv_7_k = key ++ "_to"
+        var __sv_7_v = to
+        var __sv_7_old = storage_load(__sv_7_k)
+        if __sv_7_old is nil {
+            storage_new(__sv_7_k, __sv_7_v, 100)
+        } else {
+            storage_edit(__sv_7_k, __sv_7_v)
+        }
+        var __sv_8_k = key ++ "_zhu"
+        var __sv_8_v = zhu
+        var __sv_8_old = storage_load(__sv_8_k)
+        if __sv_8_old is nil {
+            storage_new(__sv_8_k, __sv_8_v, 100)
+        } else {
+            storage_edit(__sv_8_k, __sv_8_v)
+        }
+        var __sv_9_k = key ++ "_data"
+        var __sv_9_v = data
+        var __sv_9_old = storage_load(__sv_9_k)
+        if __sv_9_old is nil {
+            storage_new(__sv_9_k, __sv_9_v, 100)
+        } else {
+            storage_edit(__sv_9_k, __sv_9_v)
+        }
+        var __sv_10_k = key ++ "_blk"
+        var __sv_10_v = blk
+        var __sv_10_old = storage_load(__sv_10_k)
+        if __sv_10_old is nil {
+            storage_new(__sv_10_k, __sv_10_v, 100)
+        } else {
+            storage_edit(__sv_10_k, __sv_10_v)
+        }
+        var __sv_11_k = key ++ "_exec"
+        var __sv_11_v = 0
+        var __sv_11_old = storage_load(__sv_11_k)
+        if __sv_11_old is nil {
+            storage_new(__sv_11_k, __sv_11_v, 100)
+        } else {
+            storage_edit(__sv_11_k, __sv_11_v)
+        }
+        return 0
+    }
+
+    function load_pending_to(id: u64) -> address {
+        var key = "ptx_" ++ id ++ "_to"
+        var val = storage_load(key)
+        if val is nil { return nil }
+        return val as address
+    }
+
+    function load_pending_zhu(id: u64) -> u64 {
+        var key = "ptx_" ++ id ++ "_zhu"
+        var val = storage_load(key)
+        if val is nil { return 0 }
+        return val as u64
+    }
+
+    function load_tx_executed(id: u64) -> u32 {
+        var key = "ptx_" ++ id ++ "_exec"
+        var val = storage_load(key)
+        if val is nil { return 0 }
+        return val as u32
+    }
+
+    function save_tx_executed(id: u64, exec: u32) -> u32 {
+        var key = "ptx_" ++ id ++ "_exec"
+        var __sv_12_k = key
+        var __sv_12_v = exec
+        var __sv_12_old = storage_load(__sv_12_k)
+        if __sv_12_old is nil {
+            storage_new(__sv_12_k, __sv_12_v, 100)
+        } else {
+            storage_edit(__sv_12_k, __sv_12_v)
+        }
+        return 0
+    }
+
+    function load_confirm(tx_id: u64, owner: address) -> u32 {
+        var key = "cfm_" ++ tx_id ++ "_" ++ owner
+        var val = storage_load(key)
+        if val is nil { return 0 }
+        return val as u32
+    }
+
+    function save_confirm(tx_id: u64, owner: address, confirmed: u32) -> u32 {
+        var key = "cfm_" ++ tx_id ++ "_" ++ owner
+        if confirmed > 0 {
+            var __sv_13_k = key
+            var __sv_13_v = confirmed
+            var __sv_13_old = storage_load(__sv_13_k)
+            if __sv_13_old is nil {
+                storage_new(__sv_13_k, __sv_13_v, 100)
+            } else {
+                storage_edit(__sv_13_k, __sv_13_v)
+            }
+        } else {
+            storage_del(key)
+        }
+        return 0
+    }
+
+    function load_confirm_count(tx_id: u64) -> u64 {
+        var key = "cfmcnt_" ++ tx_id
+        var val = storage_load(key)
+        if val is nil { return 0 }
+        return val as u64
+    }
+
+    function save_confirm_count(tx_id: u64, count: u64) -> u32 {
+        var key = "cfmcnt_" ++ tx_id
+        var __sv_14_k = key
+        var __sv_14_v = count
+        var __sv_14_old = storage_load(__sv_14_k)
+        if __sv_14_old is nil {
+            storage_new(__sv_14_k, __sv_14_v, 100)
+        } else {
+            storage_edit(__sv_14_k, __sv_14_v)
+        }
+        return 0
+    }
+}

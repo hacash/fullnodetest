@@ -1,0 +1,132 @@
+# fitshc test lock v2
+# fitshc 1.0.0  params mainnet d8bf7d160e305f3e  height 100000  kernels 
+
+[TestMadr::debug_anyone]
+hac madr = 1:250
+sat madr = 200000
+hac early = 1:249
+hac dave = 1:250
+gas = compute 118 resource 0 storage 0
+hac alice 99998866999:240 -> 99998807998:240
+hac dave 1:250 -> 10000000001:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+hac madr 1:250 -> 9999999999:240
+result = ok
+
+[TestMadr::one_sig_rejected]
+hac madr = 1:250
+sat madr = 200000
+hac early = 1:249
+hac dave = 1:250
+gas = compute 0 resource 0 storage 0
+revert = require failed: 2u8
+result = ok
+
+[TestMadr::recover_height_override]
+hac madr = 1:250
+sat madr = 200000
+hac early = 1:249
+hac dave = 1:250
+gas = compute 201 resource 41 storage 0
+hac dave 1:250 -> 9999879:243
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+hac early 1:249 -> 999999999:240
+result = ok
+
+[TestMadr::recover_ok]
+hac madr = 1:250
+sat madr = 200000
+hac early = 1:249
+hac dave = 1:250
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 1100000001:240
+gas = compute 201 resource 41 storage 0
+hac dave 1:250 -> 9999879:243
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1100000001:240 -> 1100000002:240
+hac madr 1:250 -> 9999999999:240
+result = ok
+
+[TestMadr::recover_too_early]
+hac madr = 1:250
+sat madr = 200000
+hac early = 1:249
+hac dave = 1:250
+gas = compute 0 resource 0 storage 0
+revert = require failed: 3u8
+result = ok
+
+[TestMadr::recover_wrong_to]
+hac madr = 1:250
+sat madr = 200000
+hac early = 1:249
+hac dave = 1:250
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 1100000001:240
+gas = compute 0 resource 0 storage 0
+revert = require failed: 4u8
+result = ok
+
+[TestMadr::single_a_ok]
+hac madr = 1:250
+sat madr = 200000
+hac early = 1:249
+hac dave = 1:250
+gas = compute 163 resource 19 storage 0
+hac alice 99998866999:240 -> 99998775998:240
+hac dave 1:250 -> 10000000001:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+hac madr 1:250 -> 9999999999:240
+result = ok
+
+[TestMadr::small_sat_ok]
+hac madr = 1:250
+sat madr = 200000
+hac early = 1:249
+hac dave = 1:250
+gas = compute 173 resource 39 storage 0
+sat carol 0 -> 40000
+hac bob 1:251 -> 99999893999:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+sat madr 200000 -> 160000
+result = ok
+
+[TestMadr::small_sat_over_cap]
+hac madr = 1:250
+sat madr = 200000
+hac early = 1:249
+hac dave = 1:250
+gas = compute 0 resource 0 storage 0
+revert = require failed: 6u8
+result = ok
+
+[TestMadr::small_sat_rejects_hac]
+hac madr = 1:250
+sat madr = 200000
+hac early = 1:249
+hac dave = 1:250
+gas = compute 0 resource 0 storage 0
+revert = require failed: 8u8
+result = ok
+
+[TestMadr::two_of_three_ok]
+hac madr = 1:250
+sat madr = 200000
+hac early = 1:249
+hac dave = 1:250
+gas = compute 268 resource 298 storage 0
+hac carol 0:0 -> 3:241
+hac alice 99998866999:240 -> 99998583998:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+hac madr 1:250 -> 999999997:241
+result = ok
+
+[TestMadr::two_transfers_one_proof]
+hac madr = 1:250
+sat madr = 200000
+hac early = 1:249
+hac dave = 1:250
+gas = compute 297 resource 78 storage 0
+sat carol 0 -> 40000
+hac bob 1:251 -> 99999812499:240
+sat dave 0 -> 40000
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+sat madr 200000 -> 120000
+result = ok

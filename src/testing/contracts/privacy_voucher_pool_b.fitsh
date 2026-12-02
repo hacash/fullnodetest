@@ -1,0 +1,19 @@
+pragma fitsh 1.0.0
+
+contract PrivacyVoucherPoolB {
+    inherit [
+        PrivacyVoucherCore: {{PrivacyVoucherCore}}
+    ]
+
+    function cfg_asset_serial() -> u64 {
+        return 1012
+    }
+
+    function external cfg_pool_label() -> bytes {
+        return "PRIVACY-POOL-B:HAC/SAT/AST1012"
+    }
+
+    function external derive_hint() -> bytes {
+        return "concrete privacy pool B directly inherits PrivacyVoucherCore"
+    }
+}

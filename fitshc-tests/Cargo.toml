@@ -1,0 +1,32 @@
+[package]
+name = "fitshc-tests"
+#
+#
+version = "1.0.0"
+edition = "2024"
+publish = false
+
+#
+#
+#
+#
+#
+#
+#
+#
+[[bin]]
+name = "fitshc"
+path = "../../fullnode/fitshc/src/bin/fitshc/main.rs"
+
+#
+#
+[dependencies]
+fitshc        = { path = "../../fullnode/fitshc" }
+sys           = { path = "../../fullnode/sys" }
+field         = { path = "../../fullnode/field" }
+base          = { path = "../../fullnode/base" }
+protocol      = { path = "../../fullnode/protocol" }
+hacash-params = { path = "../../fullnode/hacash-params" }
+vm            = { path = "../../fullnode/vm" }
+serde_json    = "1.0"
+hex           = "0.4"

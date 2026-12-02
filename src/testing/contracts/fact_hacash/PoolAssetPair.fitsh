@@ -1,0 +1,9 @@
+pragma fitsh 1.0.0
+
+// Instance: inheritance addresses only, no business functions or hooks.
+contract PoolAssetPair {
+    inherit [
+        Core: {{PoolCore}}
+        AMM: {{PoolAssetPairCpmmBase}}
+    ]
+}

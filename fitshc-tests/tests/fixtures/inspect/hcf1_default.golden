@@ -1,0 +1,9 @@
+container target/release/size8.hcf1
+  profile: 0x02
+  mem: 64 KiB
+  entry: 0x00001000
+  input_max: 1024
+  output_max: 1024
+  image: 178 B (code 126 B, rodata 0 B, init 0 B)
+  image id: 0x7cedfd40b564d51408203f8cd56d35966ed46956b5d942011fff5712d9867898
+

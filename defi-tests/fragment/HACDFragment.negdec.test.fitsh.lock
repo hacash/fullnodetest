@@ -1,0 +1,8 @@
+# fitshc test lock v2
+# fitshc 1.0.0  params mainnet d8bf7d160e305f3e  height 100000  kernels 
+
+[negnegdec::construct_decimals_mismatch]
+gas = compute 0 resource 0 storage 0
+revert = require failed: 48u8
+height 100000
+result = ok

@@ -1,0 +1,48 @@
+use pragma 0.1.0
+
+// Call-authorization chain edge fixtures (CCE.* advanced round).
+//
+// Targets the rows the CLP/LPM/CPM suites never reached:
+//   - CALLEXTVIEW does NOT require External visibility (CALLEXT does): the
+//     two forms hit the same private function with opposite outcomes
+//   - exact call-depth boundary: 32 frames survive, the 33rd frame is refused
+//   - 15-argument calls stay legal; the 16th argument trips the argv gate
+
+contract PermCallEdges {
+
+    // private (no `external`): reachable via CALLEXTVIEW/CALLUSEVIEW, but the
+    // runtime CALLEXT visibility gate must refuse the Edit form
+    function hidden_value() -> u64 {
+        return 4242
+    }
+
+    function external ext_value() -> u64 {
+        return 8484
+    }
+
+    // Depth probe: returns the number of frames entered, so a chain that
+    // survives exactly at the cap reports its full depth.
+    function external recurse(n: u64) -> u64 {
+        if n <= 1 {
+            return 1
+        }
+        var deeper = self.recurse(n - 1)
+        return deeper + 1
+    }
+
+    // Recursion that fails at the base of a deep chain: the deepest frame's
+    // throw is what the transaction must report.
+    function external deep_fail(n: u64) -> u64 {
+        if n <= 1 {
+            assert 1 == 2
+            return 0
+        }
+        var deeper = self.deep_fail(n - 1)
+        return deeper + 1
+    }
+
+    // 15 arguments: exactly at the boundary, must stay callable
+    function external fifteen(a: u64, b: u64, c: u64, d: u64, e: u64, f: u64, g: u64, h: u64, i: u64, j: u64, k: u64, l: u64, m: u64, n: u64, o: u64) -> u64 {
+        return o
+    }
+}

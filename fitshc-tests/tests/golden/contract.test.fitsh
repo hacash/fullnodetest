@@ -1,0 +1,139 @@
+pragma fitsh 1.0.0
+
+// Contract surface: inherit, library, main-call, deploy, view, update, logs.
+// Parents and libraries deploy before App.
+debug Contract {
+    lib main = 255
+    lib test = 254
+    account alice = "golden-alice"
+    account bob = "golden-bob"
+
+    deploy LibMath = { by: alice, gas: 99 }
+    deploy BaseVault = { by: alice, gas: 99 }
+    deploy App = { by: alice, gas: 99 }
+
+    // ping(5) = bump(5) + add1(5) = 6 + 6 = 12
+    function tx_ping(n: u64) {
+        assert App.ping(n) == 12
+    }
+
+    function tx_parent() {
+        assert App.add_parent() == 4
+    }
+
+    function tx_tag() {
+        App.tag()
+    }
+
+    function tx_ping_v2() {
+        assert App.ping(5) == 105
+    }
+
+    function ping_ok() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_ping(5)
+        assert r[0]
+    }
+
+    function ping_runtime() {
+        test.by(alice)
+        test.gas(99)
+        var n = 5
+        var r = main.tx_ping(n)
+        assert r[0]
+    }
+
+    function inherit_parent() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_parent()
+        assert r[0]
+    }
+
+    // Default `fitshc test` compiles the debug artifact, so tag() emits
+    // topic dbg. Topic rel is the release half (`fitshc test --release`).
+    function debug_tag() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_tag()
+        assert r[0]
+        test.expect_log("dbg")
+    }
+
+    function in_tx_deploy() {
+        test.by(alice)
+        test.gas(99)
+        var r = test.deploy("App", 0x)
+        assert r[0]
+    }
+
+    // ping is not viewable: log is InstDisabled in CALLEXTVIEW. plus_one is
+    // a pure external. (BTP T5: `test.view` resolves even 4-byte names like
+    // "ping" BY NAME; raw selectors go through test.view_raw.)
+    function view_plus_one() {
+        var v = test.view(App, "plus_one", 5)
+        assert v == 6
+    }
+
+    // The raw-selector read: the exact 4 bytes are never a UTF-8 name.
+    // plus_one's selector is sha3-256("plus_one")[..4] (pinned by
+    // `fitshc fn App.fitsh plus_one --stats` -> 0xe4f03a58).
+    function view_raw_plus_one() {
+        var v = test.view_raw(App, 0xe4f03a58, 5)
+        assert v == 6
+    }
+
+    function update_app() {
+        test.by(alice)
+        test.gas(99)
+        var u = test.update(App, "AppV2")
+        assert u[0]
+        test.gas(99)
+        var r = main.tx_ping_v2()
+        assert r[0]
+    }
+
+    function ping_log() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_ping(5)
+        assert r[0]
+        test.expect_log(App, "ping")
+    }
+
+    // D2 shape (a): the whole receipt tuple ALONE in the leading position.
+    // A tuple nested in a multi-argument call cannot cross the VM boundary
+    // (PACKTUPLE rejects it), so the receipt rides the Raw argv by itself;
+    // the scoped match then asserts THIS transaction produced at least one
+    // log.
+    function ping_log_scoped_tuple() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_ping(5)
+        assert r[0]
+        test.expect_log(r)
+    }
+
+    // D2 shape (b): the receipt's six items expanded in the leading
+    // position (a leading Bool — the receipt's ok — that no ordinary
+    // pattern can start with). The match is scoped to that transaction's
+    // logs only: emitter App, topic ping, contains 5.
+    function ping_log_scoped_items() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_ping(5)
+        assert r[0]
+        test.expect_log(r[0], r[1], r[2], r[3], r[4], r[5], App, "ping", 5)
+    }
+
+    // The contains slot: the last pattern matches substring-wise across the
+    // whole log ("ping 5" contains "5").
+    function ping_log_contains() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_ping(5)
+        assert r[0]
+        test.expect_log(App, "ping", "5")
+    }
+}

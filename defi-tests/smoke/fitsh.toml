@@ -1,0 +1,5 @@
+[project]
+main = "smoke.fitsh"
+
+[test]
+state = "state.json"

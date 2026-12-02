@@ -1,0 +1,128 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+//
+//
+//
+//
+//   cd /media/jji/data/repo/hacash/rust/fullnodetest
+//   cargo run --release -p fitshc-runner --offline -- test \
+//     defi-tests/m0/bridge.test.fitsh \
+//     --state defi-tests/bridge/state.json \
+//     [--bless | --locked]
+//
+//
+//
+//
+//
+//
+//
+//
+// ============================================================================
+
+debug bridge {
+
+    //
+    //
+    //
+    lib main = 255
+    lib test = 254
+    account vault
+    account s1
+    account s2
+    account s3
+    account s4
+    account s5
+    account s6
+    account s7
+    account user
+    account redir
+
+    //
+    //
+    deploy Bridge = { src: "../bridge/HACDLabsBridge", by: vault, gas: 99, construct: 0x00007a69007a03006eaff95bc81a45ce538af037d6a112b60c27a6f70032093dddba34235eba39fc76629243832beaab70001a55811f6aaba81caf851d8de10aee5c208fcdcc }
+
+    //
+    //
+    //
+    //
+    account Bbal
+    account Bdec
+
+    //
+
+    //
+    //
+    function construct_ok_min3_tx() {
+        var b = Bridge:view_blob()
+        assert size(b) == 116
+        assert b == 0x006405640301007a03e800000000000000c8000000000000271000000000000000007a690000000000000000000000000000000000006eaff95bc81a45ce538af037d6a112b60c27a6f70032093dddba34235eba39fc76629243832beaab70001a55811f6aaba81caf851d8de10aee5c208fcdcc
+        var r = Bridge:view_root()
+        assert size(r) == 20
+        assert r == buf_left(20, sha2(b))
+        var vr = Bridge:view_rent()
+        assert size(vr) == 16
+        assert buf_u64(vr, 0) == 29999
+        assert buf_u64(vr, 8) == 2000
+        assert balance_asset(Bridge, u64_to_fold64(122)) == 1000000000000000000
+    }
+
+    //
+    function deposit_hac_100() {
+        transfer_hac_to(Bridge, mei_to_hac(100))
+    }
+
+    //
+    function read_after_deposit() {
+        var b = Bridge:view_blob()
+        assert buf_u32(b, 45) == 1
+        assert buf_u16(b, 10) == 0
+        assert buf_u32(b, 12) == 0
+        assert balance_fungible(Bridge, u64_to_fold64(1)) == 10000000000
+        var vr = Bridge:view_rent()
+        assert buf_u64(vr, 0) == 30098
+    }
+
+    //
+    function renew_storage_0() {
+        Bridge.renew_storage(0)
+    }
+
+    //
+
+    //
+    //
+    function construct_ok_min3() {
+        test.new_tx()
+        test.gas(99)
+        var r = main.construct_ok_min3_tx()
+        assert r[0]
+    }
+
+    //
+    //
+    function deposit_hac_ok() {
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.message(0x4842443100007a69111111111111111111111111111111111111111100)
+        var r = main.deposit_hac_100()
+        assert r[0]
+        test.new_tx()
+        test.gas(99)
+        var r2 = main.read_after_deposit()
+        assert r2[0]
+    }
+
+    //
+    //
+    //
+    function rec_revert_period0() {
+        test.new_tx()
+        test.by(user); test.gas(99)
+        var r = main.renew_storage_0()
+        assert r[0] == false
+        assert test.fail_kind(r) == "require"
+        assert test.fail_code(r) == 150
+        assert test.fail_value(r) == 404
+    }
+}

@@ -1,0 +1,8 @@
+// TESTRT WP-R4 include fragment — bare production + function text merged
+//
+// semantics). This file is NOT a standalone test file.
+account carol = "r4-carol-pass"
+
+function inline dbl(n: u64) -> u64 {
+    return n * 2
+}

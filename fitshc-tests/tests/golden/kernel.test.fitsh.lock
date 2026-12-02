@@ -1,0 +1,16 @@
+# fitshc test lock v2
+# fitshc 1.0.0  params mainnet d8bf7d160e305f3e  height 100000  kernels aab3fe6a18dd2b692bad016dcfc6262d12cbd854f9e686a5284db23a2110f460, faf2593c3168873efda1c8d7198d5aedc1e680f18fecae2799f8bf5f022ef7ca
+
+[Kernel::rust_checksum_roundtrip]
+gas = compute 123 resource 93 storage 11
+log alice crc 0x2639f4cb16881424
+hac alice 99991136849:240 -> 99991023348:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+result = ok
+
+[Kernel::rust_kernel_roundtrip]
+gas = compute 117 resource 91 storage 9
+log alice twice 0xababcdcd
+hac alice 99991136849:240 -> 99991028348:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+result = ok

@@ -1,0 +1,10 @@
+pragma fitsh 1.0.0
+
+debug subsec {
+    lib main = 255
+    lib test = 254
+    account bob = "h1-bob-pass"
+    function root_sub() {
+        test.height()
+    }
+}

@@ -1,0 +1,138 @@
+use pragma 0.1.0
+
+// Covers the hash-prefix and buffer-reader natives the fullnode VM added:
+//   sha2_prefix_u64 / sha2_prefix_u160,
+//   buf_u16 / buf_u32 / buf_u64 / buf_address / buf_scan_u32.
+//
+// The `sha2_prefix_*` rows are the "only part of the digest is needed" readers:
+// `sha2_prefix_u160` is what a contract compares against a 20 byte address body,
+//
+// The `buf_*` readers decode a fixed-width field at a byte offset out of a raw
+// buffer. An offset (or window) that does not fit the buffer is a fault, not a
+// zero: reading past the end must not silently answer 0.
+contract VmHashBuf {
+    // sha2_prefix_u64 is the first 8 bytes of SHA-256 read big-endian, and
+    // sha2_prefix_u160 the first 20; both agree with the matching prefix of the
+    // full digest.
+    function external hash_prefix_agrees_with_sha2() -> u64 {
+        assert sha2_prefix_u64("abc") == 13436514500253700074
+        assert sha2_prefix_u64("") == 16406829232824261652
+        assert sha2_prefix_u64("abc") == (buf_left(8, sha2("abc")) as u64)
+        assert sha2_prefix_u160("abc") == buf_left(20, sha2("abc"))
+        assert sha2_prefix_u160("") == buf_left(20, sha2(""))
+        assert size(sha2_prefix_u160("abc")) == 20
+        return 1
+    }
+
+    // buf_u16 / buf_u32 / buf_u64 read a big-endian field at a byte offset. The
+    // buffer below is a two byte u16, a four byte u32 and an eight byte u64 laid
+    // out back to back, so every field is also readable at a shifted offset.
+    function external buf_uint_fields() -> u64 {
+        var buf = "\x12\x34" ++ "\x00\x00\x03\x45" ++ "\x00\x00\x00\x00\x00\x00\x30\x39"
+        assert size(buf) == 14
+        assert buf_u16(buf, 0 as u64) == 4660
+        assert buf_u32(buf, 2 as u64) == 837
+        assert buf_u64(buf, 6 as u64) == 12345
+        // the same bytes read at a one byte shift are a different number
+        assert buf_u16(buf, 1 as u64) == 13312
+        // the window may end exactly on the last byte
+        assert buf_u16(buf, 12 as u64) == 12345
+        return 1
+    }
+
+    // buf_address reads a raw 21 byte address body out of the buffer, which is
+    // what a packed transfer or a signed digest carries.
+    function external buf_address_reads_raw_body() -> u64 {
+        var me = context_address()
+        var caller = tx_main_addr()
+        var buf = "\xAA\xBB" ++ (me as bytes) ++ "\xCC" ++ (caller as bytes)
+        assert size(buf) == 45
+        var got_me = buf_address(buf, 2 as u64)
+        assert got_me == me
+        assert address_version(got_me) == 1
+        assert is_contract(got_me)
+        // the caller's body sits right after the contract's, at offset 24
+        var got_caller = buf_address(buf, 24 as u64)
+        assert got_caller == caller
+        assert address_version(got_caller) == 0
+        assert is_privkey(got_caller)
+        return 1
+    }
+
+    // buf_scan_u32 walks a fixed-stride record table and reports the first
+    // record whose leading four bytes equal the key. The offset it answers is
+    // the record's byte position, not the record index.
+    function external buf_scan_finds_first_match() -> u64 {
+        var buf = "\x00\x00\x00\x01\xFF\xFF\xFF\xFF"
+            ++ "\x00\x00\x00\x02\xFF\xFF\xFF\xFF"
+            ++ "\x00\x00\x00\x03\xFF\xFF\xFF\xFF"
+        var second = buf_scan_u32(buf, 0 as u64, 3 as u64, 8 as u64, 2 as u64)
+        assert item_get(second, 1) == true
+        assert (item_get(second, 0) as u64) == 8
+        var third = buf_scan_u32(buf, 0 as u64, 3 as u64, 8 as u64, 3 as u64)
+        assert (item_get(third, 0) as u64) == 16
+        // a start offset moves both the window and the reported position
+        var shifted = buf_scan_u32(buf, 8 as u64, 2 as u64, 8 as u64, 3 as u64)
+        assert item_get(shifted, 1) == true
+        assert (item_get(shifted, 0) as u64) == 16
+        return 1
+    }
+
+    // A key that is not in the window answers "not found" at offset zero rather
+    // than reverting, and a count of zero short-circuits the same way: those are
+    // answers, not faults.
+    function external buf_scan_misses_are_answers() -> u64 {
+        var buf = "\x00\x00\x00\x01\xFF\xFF\xFF\xFF"
+            ++ "\x00\x00\x00\x02\xFF\xFF\xFF\xFF"
+        var miss = buf_scan_u32(buf, 0 as u64, 2 as u64, 8 as u64, 9 as u64)
+        assert item_get(miss, 1) == false
+        assert (item_get(miss, 0) as u64) == 0
+        var empty = buf_scan_u32(buf, 0 as u64, 0 as u64, 8 as u64, 1 as u64)
+        assert item_get(empty, 1) == false
+        assert (item_get(empty, 0) as u64) == 0
+        // the record body is not part of the key: only the leading u32 is compared
+        var tail_only = buf_scan_u32(buf, 4 as u64, 1 as u64, 8 as u64, 4294967295 as u64)
+        assert item_get(tail_only, 1) == true
+        return 1
+    }
+
+    // A byte offset is not clamped: a field that would run past the end reverts.
+    function external buf_u16_offset_past_end() -> u64 {
+        return buf_u16("\x01\x02", 1 as u64) as u64
+    }
+
+    function external buf_u32_offset_past_end() -> u64 {
+        return buf_u32("\x01\x02\x03", 0 as u64) as u64
+    }
+
+    function external buf_u64_offset_past_end() -> u64 {
+        return buf_u64("\x01\x02\x03\x04\x05\x06\x07", 0 as u64) as u64
+    }
+
+    // Six of the twenty-one address bytes are missing.
+    function external buf_address_short_body() -> u64 {
+        return address_version(buf_address("\x01\x02\x03", 0 as u64))
+    }
+
+    // A scan key above u32 cannot match any record, which is a fault rather
+    // than a silent miss.
+    function external buf_scan_key_above_u32() -> u64 {
+        return (item_get(buf_scan_u32("\x00\x00\x00\x01", 0 as u64, 1 as u64, 4 as u64, 4294967296 as u64), 0) as u64)
+    }
+
+    // A stride below four cannot hold the four byte key.
+    function external buf_scan_stride_below_four() -> u64 {
+        return (item_get(buf_scan_u32("\x00\x00\x00\x01", 0 as u64, 1 as u64, 3 as u64, 1 as u64), 0) as u64)
+    }
+
+    // More records than the scan cap.
+    function external buf_scan_count_above_cap() -> u64 {
+        return (item_get(buf_scan_u32("\x00\x00\x00\x01", 0 as u64, 65 as u64, 4 as u64, 1 as u64), 0) as u64)
+    }
+
+    // The window runs past the end of the buffer.
+    function external buf_scan_window_past_end() -> u64 {
+        return (item_get(buf_scan_u32("\x00\x00\x00\x01", 0 as u64, 2 as u64, 4 as u64, 1 as u64), 0) as u64)
+    }
+
+}

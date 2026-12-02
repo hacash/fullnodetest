@@ -1,0 +1,22 @@
+prebuilt/pack.elf — checked-in kernel ELF used by pack_image_run.rs (the
+`pack` positive-path tests). Content-sensitive: container sizes and the
+`--mem auto` KiB values asserted there are pinned to these exact bytes.
+This is the original F-FNT-2B echo kernel (2024 bytes, rv64im, non-RVC,
+`e_flags = 0`, `calc_entry` echoes the input); the F-FNT-2A/2B merge had
+collapsed both fixtures onto hash.elf, which broke the size-sensitive
+pack assertions — F-FNT-2C restored it as a separate file. Same one-time
+generation recipe as pack_image_run.rs' module comment (rustc/cargo
+offline, no fitshc run needed).
+
+prebuilt/hash.elf — checked-in kernel ELF used by e2e_build.rs as the bare
+`.elf` fallback / `--use-cache` artifact fixture.
+
+Regeneration (real rustbuild engine, needs the riscv64imac target):
+re-add a one-shot #[ignore] test in tests/e2e_build.rs that builds the
+mix64 kernel (`kernel_source(ProfileName::Rv64im)`, strict=false,
+SpaceCap::new(0), has_input=true) via fitshc::rustbuild::KernelBuildRequest
+and writes `built.elf` to this file, then
+  cargo test -p fitshc-tests --test e2e_build zz_dump -- --ignored --nocapture
+and delete the generator again. Generated 2026-11-26 by F-FNT-2A
+(1472 bytes, riscv64im rv64im recipe, "ELF 64-bit LSB executable, UCB
+RISC-V ... statically linked").

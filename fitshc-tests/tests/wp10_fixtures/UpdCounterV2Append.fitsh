@@ -1,0 +1,64 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// FIX WP10 F10.1 fixture — UpdCounter **purely additive** (v2-append).
+//
+// Byte-identical to UpdCounter.fitsh except ONE user function appended at the
+// end (`triple`): the derived ContractEdit is a single userfunc append, which
+// the executor classifies as NOT structural -> the on-chain `Append` hook
+// runs (not `Change`).
+// ============================================================================
+
+contract UpdCounter {
+
+    const RENT = 100
+
+    function load_u64(key: bytes) -> u64 {
+        var v = storage_load(key)
+        if v is nil { return 0 }
+        return v
+    }
+
+    function external add(n: u64) -> u64 {
+        var old = self:load_u64(0x01)
+        storage_edit(0x01, old + n)
+        return old + n
+    }
+
+    function value() -> u64 {
+        return self:load_u64(0x01)
+    }
+
+    function version() -> u64 {
+        return 1
+    }
+
+    function change_hits() -> u64 {
+        return self:load_u64(0x06)
+    }
+
+    function append_hits() -> u64 {
+        return self:load_u64(0x07)
+    }
+
+    abstract Change() {
+        require 71, tx_main_addr() == storage_load(0x05)
+        storage_edit(0x06, self:load_u64(0x06) + 1)
+    }
+
+    abstract Append() {
+        require 72, tx_main_addr() == storage_load(0x05)
+        storage_edit(0x07, self:load_u64(0x07) + 1)
+    }
+
+    abstract Construct(data: bytes) {
+        storage_new(0x05, tx_main_addr(), RENT)
+        storage_new(0x01, 0, RENT)
+        storage_new(0x06, 0, RENT)
+        storage_new(0x07, 0, RENT)
+    }
+
+    function triple(n: u64) -> u64 {
+        return n * 3
+    }
+}

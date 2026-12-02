@@ -1,0 +1,35 @@
+use pragma 0.1.0
+
+// Parent of the three-generation upper chain: inherits the grandparent and
+// overrides gp_value, so `upper` resolves locally first and falls back to the
+// grandparent for the selector it lacks.
+contract PermUpperParent {
+    inherit [
+        Grand: {{PermUpperGrand}}
+    ]
+
+    function gp_value() -> u64 {
+        return 800
+    }
+
+    // upper prefers this contract's override
+    function lookup_local() {
+        var v = upper.gp_value()
+        assert v == 800
+        end
+    }
+
+    // upper falls back past this contract to the grandparent
+    function lookup_fallback() {
+        var v = upper.gp_only()
+        assert v == 701
+        end
+    }
+
+    // super reaches the grandparent even though this contract overrides it
+    function lookup_super() {
+        var v = super.gp_value()
+        assert v == 700
+        end
+    }
+}

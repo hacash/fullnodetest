@@ -1,0 +1,14 @@
+pragma fitsh 1.0.0
+
+// BatchTransferStub: validates an equal split of total across n recipients.
+contract BatchTransferStub {
+    function external ircode verify_split(total: u64, n: u64, each: u64) -> u32 {
+        if n == 0 {
+            return 0
+        }
+        if each * n == total {
+            return 1
+        }
+        return 0
+    }
+}

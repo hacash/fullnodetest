@@ -1,0 +1,142 @@
+use pragma 0.1.0
+
+// defer / defer_current permission-domain fixtures (DFR.* advanced round).
+//
+// Gates under test (vm/src/machine/deferred.rs + vm/src/native/intent.rs):
+//   - register_current      -> "defer can only be registered from Permit*/Payable*
+//                              abst entries (defer_auth mismatch)"
+//   - duplicate entry       -> "duplicate deferred cleanup hook registration"
+//   - defer_current unbound -> "defer_current requires bound intent"
+//   - non-edit frames       -> "defer not allowed in non-edit mode"
+// `can_register_defer` covers exactly the Permit*/Payable* abst kinds (>50),
+// so the happy paths register from PayableHAC and PermitHAC alike, and the
+// failure paths prove Construct and ordinary external entries are denied.
+//
+// The Payable/Permit hooks are mode-gated through tx memory so the same
+// contract can be funded (hooks inert) and then driven through each defer
+// path by a follow-up main call in the same transaction.
+
+contract PermDeferGate {
+
+    abstract Deferred() {
+        var hits = storage_load("defer_hits")
+        if hits is nil {
+            var __sv_d1_k = "defer_hits"
+            var __sv_d1_v = 1 as bytes
+            var __sv_d1_old = storage_load(__sv_d1_k)
+            if __sv_d1_old is nil {
+                storage_new(__sv_d1_k, __sv_d1_v, 100)
+            } else {
+                storage_edit(__sv_d1_k, __sv_d1_v)
+            }
+        } else {
+            var __sv_d2_k = "defer_hits"
+            var __sv_d2_v = ((hits as u64) + 1) as bytes
+            var __sv_d2_old = storage_load(__sv_d2_k)
+            if __sv_d2_old is nil {
+                storage_new(__sv_d2_k, __sv_d2_v, 100)
+            } else {
+                storage_edit(__sv_d2_k, __sv_d2_v)
+            }
+        }
+        return 0
+    }
+
+    // mode 1: one scoped defer + one unscoped defer, both drain (LIFO).
+    // mode 2: the same scoped entry registered twice -> duplicate rejection.
+    // default (no mode): the hook is inert, so plain funding stays clean.
+    abstract PayableHAC(from_addr: address, hacash: bytes) {
+        var mode = memory_get("pay_mode")
+        if mode is nil { return 0 }
+        memory_put("pay_mode", nil)
+        if mode == 1 {
+            var a = intent_new("pay_scope")
+            intent_use(a)
+            intent_put("from_seen", 1 as u64)
+            defer(a)
+            defer(nil)
+            return 0
+        }
+        var b = intent_new("pay_dup")
+        defer(b)
+        defer(b)
+        return 0
+    }
+
+    // Outbound HAC with the gate armed: PermitHAC registers the deferred hook
+    // via defer_current bound to a freshly created intent.
+    abstract PermitHAC(to_addr: address, hacash: bytes) {
+        var gate = memory_get("permit_gate")
+        if gate is nil {
+            return 0
+        }
+        memory_put("permit_gate", nil)
+        var w = intent_new("withdraw_scope")
+        intent_use(w)
+        defer_current()
+        return 0
+    }
+
+    function external defer_hits_count() -> u64 {
+        var v = storage_load("defer_hits")
+        if v is nil { return 0 }
+        return v as u64
+    }
+
+    // Arming switches; the follow-up transfer in the same main call drives the
+    // corresponding hook.
+    function external arm_pay_mode(m: u64) -> u64 {
+        memory_put("pay_mode", m)
+        return 0
+    }
+
+    function external arm_permit_gate() -> u64 {
+        memory_put("permit_gate", 1)
+        return 0
+    }
+
+    // ---------------- failure paths ----------------
+
+    // Ordinary external entry: defer_auth is NOT granted, the very first
+    // registration must be refused.
+    function external defer_from_plain_entry() -> u64 {
+        defer(nil)
+        return 0
+    }
+
+    function external defer_handle_from_plain_entry() -> u64 {
+        var h = intent_new("plain")
+        defer(h)
+        return 0
+    }
+
+    // defer_current without any binding on this frame.
+    function external defer_current_unbound() -> u64 {
+        defer_current()
+        return 0
+    }
+
+    // defer_current with an explicit "no intent" binding is still unbound.
+    function external defer_current_explicit_none() -> u64 {
+        intent_use(nil)
+        defer_current()
+        return 0
+    }
+
+    // defer with a non-handle argument shape.
+    function external defer_bad_argv() -> u64 {
+        defer(5 as u64)
+        return 0
+    }
+
+    // View-effect entry points (called with `:`) hit the non-edit gate.
+    function external defer_in_view() -> u64 {
+        defer(nil)
+        return 0
+    }
+
+    function external defer_current_in_view() -> u64 {
+        defer_current()
+        return 0
+    }
+}

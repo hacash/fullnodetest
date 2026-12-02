@@ -1,0 +1,65 @@
+pragma fitsh 1.0.0
+
+// Section-DSL surface the other entries don't use: a const hoisted into a
+// macro call, the deploy-only prelude (map form, and the fused src: slot
+// that finds the source by file stem), and the world writes as root-body
+// test.* hooks. GP-B1 T2 retired the declaration-area balance / storage /
+// advance lines: the coinbase-then-overwrite ORDER law the old prelude
+// pinned (advance by bob pays bob, then an exact set overwrites) now runs
+// inside the root, statement by statement.
+debug Sections {
+    lib main = 255
+    lib test = 254
+    account alice = "golden-alice"
+    account bob = "golden-bob"
+
+    const START = 5
+    define twice($x) {
+        var d = $x + $x
+        assert d == 10
+    }
+
+    deploy LibMath = { by: alice, gas: 99 }
+    deploy BaseVault = { by: alice, gas: 99 }
+    deploy App = { by: alice, gas: 99 }
+    // The fused slot: src: "App" names the SOURCE by file stem, so AppCopy
+    // is a second live instance of App.fitsh at its own address (alice's
+    // nonce advanced past the first App deploy).
+    deploy AppCopy = { src: "App", by: alice, gas: 99 }
+
+    // k = 4 deploy transactions (GP-B1 T2: the declaration-area advance
+    // retired, k counts deploys only); the world is written at H - (k + 1),
+    // the prelude lands at H-4 ..= H-1, and the first test block is H — so
+    // test.height() still reads H - 1 (state.json height 100000). The
+    // hooks run in statement order; the advance's bob coinbase is then
+    // overwritten by the exact sets below (the old prelude order law).
+    function prelude_ran_in_order() {
+        assert test.height() == 99999
+        test.by(bob)
+        test.advance(1)
+        // Amount literals (T11): 100:248 = 100 HAC = 10^10 zhu; the
+        // asset set 1:248 = 10^8 zhu.
+        test.set_hac(bob, 100:248)
+        test.set_sat(bob, 250000)
+        test.set_asset(bob, 36, 1:248)
+        test.set_diamonds(bob, ["WTYUIA"])
+        test.set_storage(App, 0x0102, 0x0304)
+        assert hac_to_zhu(test.balance_hac(bob)) == 100:248
+        assert test.balance_sat(bob) == 250000
+        assert test.balance_fungible(bob, 36) == 1:248
+        assert test.balance_diamonds(bob) == ["WTYUIA"]
+        macro twice(START)
+    }
+
+    function main_call_reads_fused_deploy() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_ping(5)
+        assert r[0]
+    }
+
+    function tx_ping(n: u64) {
+        assert App.ping(n) == 12
+        assert AppCopy.ping(n) == 12
+    }
+}

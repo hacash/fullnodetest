@@ -1,0 +1,77 @@
+pragma fitsh 1.0.0
+
+contract AssetHacRentMixin {
+    // Self-contained base: an inherited parent may link no libraries, so the
+    // RentGuardLib predicates are inlined here as `_` internal functions.
+
+    function external pool_touch_rent(min_left: u64, amount: u64) -> u32 {
+        var touched = 0 as u32
+
+        touched += self._touch_key_rent("pool_asset", min_left, amount)
+        touched += self._touch_key_rent("pool_zhu", min_left, amount)
+        touched += self._touch_key_rent("pool_lp", min_left, amount)
+
+        return touched
+    }
+
+    function external user_touch_rent(addr: address, min_left: u64, amount: u64) -> u32 {
+        return self._touch_key_rent(addr ++ "_lp", min_left, amount)
+    }
+
+    function external rent_safety(addr: address, min_left: u64) -> u32 {
+        var p1 = self._check_key_alive("pool_asset")
+        var p2 = self._check_key_alive("pool_zhu")
+        var p3 = self._check_key_alive("pool_lp")
+        var u1 = self._check_key_alive(addr ++ "_lp")
+        if p1 == 1 && p2 == 1 && p3 == 1 && u1 == 1 {
+            return 1
+        }
+        if min_left > 0 {
+            return 0
+        }
+        return 0
+    }
+
+    function _touch_key_rent(key: bytes, min_left: u64, amount: u64) -> u32 {
+        var stat = storage_stat(key)
+        if stat is nil {
+            return 0
+        }
+        var exp = item_get(stat, 0)
+        assert self._ensure_alive(exp, block_height()) == 1
+        if self._need_renew(exp, block_height(), min_left) == 1 {
+            storage_rent(key, amount)
+            return 1
+        }
+        return 0
+    }
+
+    function _check_key_alive(key: bytes) -> u32 {
+        var stat = storage_stat(key)
+        if stat is nil {
+            return 0
+        }
+        var exp = item_get(stat, 0)
+        return self._ensure_alive(exp, block_height())
+    }
+
+    // ===== Inlined RentGuardLib helpers =====
+
+    // `storage_stat()[0]` is a REMAINING-BLOCKS countdown, not an absolute
+    // expiry height (see asset_hac_pool_core `_ensure_alive` for the full
+    // rationale): judge liveness by the countdown itself, never against
+    // `block_height()`.
+    function _ensure_alive(live_left_blocks: u64, now_height: u64) -> u32 {
+        if live_left_blocks == 0 {
+            return 0
+        }
+        return 1
+    }
+
+    function _need_renew(live_left_blocks: u64, now_height: u64, min_left: u64) -> u32 {
+        if live_left_blocks <= min_left {
+            return 1
+        }
+        return 0
+    }
+}

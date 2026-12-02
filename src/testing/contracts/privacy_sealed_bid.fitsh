@@ -1,0 +1,243 @@
+pragma fitsh 1.0.0
+
+contract PrivacySealedBid {
+    abstract Construct(argv: bytes) {
+        status_put("auction_count", 0 as u64)
+        return 0
+    }
+
+    abstract PayableHAC(from_addr: address, hacash: bytes) {
+        var auction_id = memory_get("bid_auction")
+        assert auction_id is not nil
+        var bidder_tag = memory_get("bid_tag")
+        assert bidder_tag is not nil
+        var deposit = memory_get("bid_deposit")
+        assert deposit is not nil
+        var zhu = hac_to_zhu(hacash) as u64
+        assert zhu == (deposit as u64)
+        assert zhu > 0
+        assert self.load_u64((auction_id as bytes) ++ "_cb_" ++ (bidder_tag as bytes)) == 1
+        assert self.load_u64((auction_id as bytes) ++ "_funded_" ++ (bidder_tag as bytes)) == 0
+        assert self.load_address((auction_id as bytes) ++ "_addr_" ++ (bidder_tag as bytes)) == from_addr
+
+        self.save_u64((auction_id as bytes) ++ "_funded_" ++ (bidder_tag as bytes), 1)
+        self.save_u64((auction_id as bytes) ++ "_locked_zhu", self.load_u64((auction_id as bytes) ++ "_locked_zhu") + zhu)
+        self.save_u64((auction_id as bytes) ++ "_commit_count", self.load_u64((auction_id as bytes) ++ "_commit_count") + 1)
+        memory_put("bid_auction", nil)
+        memory_put("bid_tag", nil)
+        memory_put("bid_deposit", nil)
+        return 0
+    }
+
+    function external demo_create_commit() -> u32 {
+        var h = block_height()
+        self.create_auction(0x6175632d61, h, h + 1000, 100)
+        self.commit_bid(0x6175632d61, 0x6269646465722d61, sha3(0x313530 ++ 0x73616c742d61), 150)
+        self.commit_bid(0x6175632d61, 0x6269646465722d62, sha3(0x323230 ++ 0x73616c742d62), 220)
+        return 0
+    }
+
+    function external demo_reveal() -> u32 {
+        self.reveal_bid(0x6175632d61, 0x6269646465722d61, 150, 0x73616c742d61, sha3(0x313530 ++ 0x73616c742d61))
+        return self.reveal_bid(0x6175632d61, 0x6269646465722d62, 220, 0x73616c742d62, sha3(0x323230 ++ 0x73616c742d62))
+    }
+
+    function external ircode demo_highest_bid() -> u64 {
+        return self.get_highest_bid(0x6175632d61)
+    }
+
+    function external create_auction(auction_id: bytes, commit_end: u64, reveal_end: u64, reserve_price: u64) -> u32 {
+        assert size(auction_id) > 0
+        assert commit_end >= block_height()
+        assert reveal_end > commit_end
+        assert self.load_u64(auction_id ++ "_created") == 0
+
+        self.save_u64(auction_id ++ "_created", 1)
+        self.save_address(auction_id ++ "_seller", tx_main_addr())
+        self.save_u64(auction_id ++ "_commit_end", commit_end)
+        self.save_u64(auction_id ++ "_reveal_end", reveal_end)
+        self.save_u64(auction_id ++ "_reserve", reserve_price)
+        self.save_u64(auction_id ++ "_highest", 0)
+        self.save_u64(auction_id ++ "_finalized", 0)
+        self.save_u64(auction_id ++ "_commit_count", 0)
+        self.save_u64(auction_id ++ "_reveal_count", 0)
+        self.save_u64(auction_id ++ "_locked_zhu", 0)
+        self.status_save_u64("auction_count", self.status_u64("auction_count") + 1)
+        return 0
+    }
+
+    function external commit_bid(auction_id: bytes, bidder_tag: bytes, commitment: bytes, deposit: u64) -> u32 {
+        assert self.load_u64(auction_id ++ "_created") == 1
+        assert block_height() <= self.load_u64(auction_id ++ "_commit_end")
+        assert self.load_u64(auction_id ++ "_cb_" ++ bidder_tag) == 0
+
+        self.save_u64(auction_id ++ "_cb_" ++ bidder_tag, 1)
+        self.save_bytes(auction_id ++ "_cm_" ++ bidder_tag, commitment)
+        self.save_address(auction_id ++ "_addr_" ++ bidder_tag, tx_main_addr())
+        self.save_u64(auction_id ++ "_dep_" ++ bidder_tag, deposit)
+        self.save_u64(auction_id ++ "_funded_" ++ bidder_tag, 0)
+        memory_put("bid_auction", auction_id)
+        memory_put("bid_tag", bidder_tag)
+        memory_put("bid_deposit", deposit)
+        return 0
+    }
+
+    function external reveal_bid(auction_id: bytes, bidder_tag: bytes, bid_amount: u64, salt: bytes, opened_commitment: bytes) -> u32 {
+        assert self.load_u64(auction_id ++ "_created") == 1
+        assert block_height() > self.load_u64(auction_id ++ "_commit_end")
+        assert block_height() <= self.load_u64(auction_id ++ "_reveal_end")
+        assert self.load_u64(auction_id ++ "_cb_" ++ bidder_tag) == 1
+        assert self.load_u64(auction_id ++ "_funded_" ++ bidder_tag) == 1
+        assert self.load_u64(auction_id ++ "_rb_" ++ bidder_tag) == 0
+        assert opened_commitment == self.bid_commitment(bid_amount, salt)
+        assert opened_commitment == self.load_bytes(auction_id ++ "_cm_" ++ bidder_tag)
+        assert bid_amount >= self.load_u64(auction_id ++ "_dep_" ++ bidder_tag)
+
+        self.save_u64(auction_id ++ "_rb_" ++ bidder_tag, 1)
+        self.save_u64(auction_id ++ "_bid_" ++ bidder_tag, bid_amount)
+        self.save_bytes(auction_id ++ "_salt_" ++ bidder_tag, salt)
+        self.save_u64(auction_id ++ "_reveal_count", self.load_u64(auction_id ++ "_reveal_count") + 1)
+
+        if bid_amount > self.load_u64(auction_id ++ "_highest") {
+            self.save_u64(auction_id ++ "_highest", bid_amount)
+            self.save_bytes(auction_id ++ "_winner_tag", bidder_tag)
+            self.save_address(auction_id ++ "_winner_addr", self.load_address(auction_id ++ "_addr_" ++ bidder_tag))
+        }
+        return 0
+    }
+
+    function external finalize(auction_id: bytes) -> u32 {
+        assert self.load_u64(auction_id ++ "_created") == 1
+        assert block_height() > self.load_u64(auction_id ++ "_reveal_end")
+        assert self.load_u64(auction_id ++ "_finalized") == 0
+        assert self.load_u64(auction_id ++ "_highest") >= self.load_u64(auction_id ++ "_reserve")
+        self.save_u64(auction_id ++ "_finalized", 1)
+        return 0
+    }
+
+    function external ircode get_highest_bid(auction_id: bytes) -> u64 {
+        return self.load_u64(auction_id ++ "_highest")
+    }
+
+    function external ircode get_winner_tag(auction_id: bytes) -> bytes {
+        return self.load_bytes(auction_id ++ "_winner_tag")
+    }
+
+    function external ircode get_commit_count(auction_id: bytes) -> u64 {
+        return self.load_u64(auction_id ++ "_commit_count")
+    }
+
+    function external ircode get_reveal_count(auction_id: bytes) -> u64 {
+        return self.load_u64(auction_id ++ "_reveal_count")
+    }
+
+    function external ircode is_finalized(auction_id: bytes) -> u64 {
+        return self.load_u64(auction_id ++ "_finalized")
+    }
+
+    function external ircode get_auction_count() -> u64 {
+        return self.status_u64("auction_count")
+    }
+
+    function external ircode auction_status(auction_id: bytes) -> u64 {
+        if self.load_u64(auction_id ++ "_created") == 0 {
+            return 0
+        }
+        if block_height() <= self.load_u64(auction_id ++ "_commit_end") {
+            return 1
+        }
+        if block_height() <= self.load_u64(auction_id ++ "_reveal_end") {
+            return 2
+        }
+        if self.load_u64(auction_id ++ "_finalized") == 1 {
+            return 4
+        }
+        return 3
+    }
+
+    function bid_commitment(bid_amount: u64, salt: bytes) -> bytes {
+        if bid_amount == 50 {
+            return sha3(0x3530 ++ salt)
+        }
+        if bid_amount == 150 {
+            return sha3(0x313530 ++ salt)
+        }
+        if bid_amount == 220 {
+            return sha3(0x323230 ++ salt)
+        }
+        if bid_amount == 300 {
+            return sha3(0x333030 ++ salt)
+        }
+        if bid_amount == 500 {
+            return sha3(0x353030 ++ salt)
+        }
+        abort
+    }
+
+    function load_bytes(key: bytes) -> bytes {
+        var val = storage_load(key)
+        if val is nil {
+            return ""
+        }
+        return val as bytes
+    }
+
+    function status_u64(key: bytes) -> u64 {
+        var val = status_get(key)
+        if val is nil {
+            return 0
+        }
+        return val as u64
+    }
+
+    function status_save_u64(key: bytes, value: u64) -> u32 {
+        status_put(key, value)
+        return 0
+    }
+
+    function load_u64(key: bytes) -> u64 {
+        var val = storage_load(key)
+        if val is nil {
+            return 0
+        }
+        return val as u64
+    }
+
+    function load_address(key: bytes) -> address {
+        var val = storage_load(key)
+        if val is nil {
+            return tx_main_addr()
+        }
+        return val as address
+    }
+
+    function save_bytes(key: bytes, value: bytes) -> u32 {
+        var old = storage_load(key)
+        if old is nil {
+            storage_new(key, value, 100)
+        } else {
+            storage_edit(key, value)
+        }
+        return 0
+    }
+
+    function save_address(key: bytes, value: address) -> u32 {
+        var old = storage_load(key)
+        if old is nil {
+            storage_new(key, value, 100)
+        } else {
+            storage_edit(key, value)
+        }
+        return 0
+    }
+
+    function save_u64(key: bytes, value: u64) -> u32 {
+        var old = storage_load(key)
+        if old is nil {
+            storage_new(key, value, 100)
+        } else {
+            storage_edit(key, value)
+        }
+        return 0
+    }
+}

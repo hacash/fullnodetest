@@ -1,0 +1,39 @@
+{
+  "fitsh_toml_sha256": "2118eed7c305b73e42ed33156233797cb04e544b6a310f45eecf976ec2f05626",
+  "fitshc": "1.0.0",
+  "flags": {
+    "assert_as_require_line": false,
+    "debug_flavor": false,
+    "header_check": false,
+    "require_as_assert": false,
+    "strict": false,
+    "use_cache": false
+  },
+  "kernels": [],
+  "output": {
+    "sha256": "5f753f727db3c5a42bb6ff19a7fd5d45590c3c200470e90b89de2a6f0913e59a"
+  },
+  "sources": [
+    {
+      "path": "App.fitsh",
+      "sha256": "eba9f5032e77bc6daab2bcb21521182098a6b2d2e7c05a66e0cc7df00a07e628"
+    },
+    {
+      "path": "fitsh.release.toml",
+      "sha256": "6bf00cd0d9b628fd769e59c9bfe9f85fac97717671e42f5448c1a04ddb0332f8"
+    },
+    {
+      "path": "fitsh.toml",
+      "sha256": "2118eed7c305b73e42ed33156233797cb04e544b6a310f45eecf976ec2f05626"
+    },
+    {
+      "path": "inc/bump.fitsh",
+      "sha256": "ab6f76d959c1d7cb03d0fc6238c0600f59d5b78de7c3963806dea0c4875a86b7"
+    },
+    {
+      "path": "plus_one.fi",
+      "sha256": "821be7912288f0b381567b0f0314b316e2f80d80003cf0397d1ef212bc44a60f"
+    }
+  ],
+  "unit": "App"
+}

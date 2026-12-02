@@ -1,0 +1,156 @@
+pragma fitsh 1.0.0
+
+contract PrivacyMerkleRegistry {
+    abstract Construct(argv: bytes) {
+        status_put("root_count", 0 as u64)
+        status_put("latest_root", "")
+        return 0
+    }
+
+    function external demo_submit_roots() -> u64 {
+        var h = block_height()
+        self.submit_root(sha3(0x726f6f742d61), h + 1000)
+        return self.submit_root(sha3(0x726f6f742d62), h + 1000)
+    }
+
+    function external submit_root(root: bytes, valid_until: u64) -> u64 {
+        assert size(root) > 0
+        assert valid_until >= block_height()
+
+        var root_key = "root_" ++ root
+        assert self.load_u64(root_key ++ "_known") == 0
+
+        var id = self.status_u64("root_count")
+        self.save_u64(root_key ++ "_known", 1)
+        self.save_u64(root_key ++ "_active", 1)
+        self.save_u64(root_key ++ "_id", id)
+        self.save_u64(root_key ++ "_valid_until", valid_until)
+        self.save_address(root_key ++ "_submitter", tx_main_addr())
+        self.save_bytes("root_slot_" ++ id, root)
+        self.status_save_bytes("latest_root", root)
+        self.status_save_u64("root_count", id + 1)
+        return id
+    }
+
+    function external deactivate_root(root: bytes) -> u32 {
+        assert self.load_u64("root_" ++ root ++ "_known") == 1
+        assert tx_main_addr() == self.load_address("root_" ++ root ++ "_submitter")
+        self.save_u64("root_" ++ root ++ "_active", 0)
+        return 0
+    }
+
+    function external prune_expired(root: bytes) -> u32 {
+        assert self.load_u64("root_" ++ root ++ "_known") == 1
+        assert block_height() > self.load_u64("root_" ++ root ++ "_valid_until")
+        self.save_u64("root_" ++ root ++ "_active", 0)
+        return 0
+    }
+
+    function external ircode is_known_root(root: bytes) -> u64 {
+        return self.load_u64("root_" ++ root ++ "_known")
+    }
+
+    function external ircode is_active_root(root: bytes) -> u64 {
+        if self.load_u64("root_" ++ root ++ "_active") == 0 {
+            return 0
+        }
+        if block_height() > self.load_u64("root_" ++ root ++ "_valid_until") {
+            return 0
+        }
+        return 1
+    }
+
+    function external ircode get_root_count() -> u64 {
+        return self.status_u64("root_count")
+    }
+
+    function external ircode get_latest_root() -> bytes {
+        return self.status_bytes("latest_root")
+    }
+
+    function external ircode get_root_by_id(root_id: u64) -> bytes {
+        return self.load_bytes("root_slot_" ++ root_id)
+    }
+
+    function external ircode get_valid_until(root: bytes) -> u64 {
+        return self.load_u64("root_" ++ root ++ "_valid_until")
+    }
+
+    function load_bytes(key: bytes) -> bytes {
+        var val = storage_load(key)
+        if val is nil {
+            return ""
+        }
+        return val as bytes
+    }
+
+    function status_bytes(key: bytes) -> bytes {
+        var val = status_get(key)
+        if val is nil {
+            return ""
+        }
+        return val as bytes
+    }
+
+    function status_u64(key: bytes) -> u64 {
+        var val = status_get(key)
+        if val is nil {
+            return 0
+        }
+        return val as u64
+    }
+
+    function status_save_bytes(key: bytes, value: bytes) -> u32 {
+        status_put(key, value)
+        return 0
+    }
+
+    function status_save_u64(key: bytes, value: u64) -> u32 {
+        status_put(key, value)
+        return 0
+    }
+
+    function load_address(key: bytes) -> address {
+        var val = storage_load(key)
+        assert val is not nil
+        return val as address
+    }
+
+    function load_u64(key: bytes) -> u64 {
+        var val = storage_load(key)
+        if val is nil {
+            return 0
+        }
+        return val as u64
+    }
+
+    function save_bytes(key: bytes, value: bytes) -> u32 {
+        var old = storage_load(key)
+        if old is nil {
+            storage_new(key, value, 100)
+        } else {
+            storage_edit(key, value)
+        }
+        return 0
+    }
+
+    function save_address(key: bytes, value: address) -> u32 {
+        var old = storage_load(key)
+        if old is nil {
+            storage_new(key, value, 100)
+        } else {
+            storage_edit(key, value)
+        }
+        return 0
+    }
+
+    function save_u64(key: bytes, value: u64) -> u32 {
+        var old = storage_load(key)
+        if old is nil {
+            storage_new(key, value, 100)
+        } else {
+            storage_edit(key, value)
+        }
+        return 0
+    }
+}

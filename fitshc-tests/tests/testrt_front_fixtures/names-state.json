@@ -1,0 +1,16 @@
+{
+  "height": 100000,
+  "author": "1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9",
+  "addr": {
+    "wacct": { "pass": "r4-wacct-pass" },
+    "vault": "1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9",
+    "beta": "31h1vYVSYuh2r9f8gPfqz4MbQuoU3Gqk1x",
+    "alpha": "31h1vYVSYuh2r9f8gPfqz4MbQuoU3Gqk1x",
+    "dup": { "pass": "r4-dup-world-pass" }
+  },
+  "balances": {
+    "wacct": { "hac": "50:248" },
+    "dup": { "hac": "10:248" },
+    "caller": { "hac": "10:248" }
+  }
+}

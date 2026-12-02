@@ -1,0 +1,29 @@
+pragma fitsh 1.0.0
+
+contract AssetCodecLib {
+    function external pack_asset(serial: u64, amount: u64) -> bytes {
+        return (serial as bytes) ++ (amount as bytes)
+    }
+
+    function external pack_amount_only(amount: u64) -> bytes {
+        return amount as bytes
+    }
+
+    function external read_serial(asset_payload: bytes) -> u64 {
+        assert size(asset_payload) == 16
+        return buf_left(8, asset_payload) as u64
+    }
+
+    function external read_amount(asset_payload: bytes) -> u64 {
+        assert size(asset_payload) == 16
+        return buf_left_drop(8, asset_payload) as u64
+    }
+
+    function external verify_serial(asset_payload: bytes, expected_serial: u64) -> u32 {
+        var serial = self.read_serial(asset_payload)
+        if serial == expected_serial {
+            return 1
+        }
+        return 0
+    }
+}

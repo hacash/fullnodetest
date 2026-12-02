@@ -1,0 +1,22 @@
+pragma fitsh 1.0.0
+
+// WP5 (C-2) fixture — a CALL BODY (main-call template) assert keeps its own
+// token-level `rewrite_asserts` law: the receipt value is the TEST FILE's
+// line, identical with the switch off and on (no double rewrite).
+debug wp5call {
+
+    lib main = 255
+    lib test = 254
+    account alice = "wp5-alice-pass"
+
+    function mc_bad_body() {
+        assert 1 == 2
+    }
+
+    function root_call_assert() {
+        test.by(alice); test.gas(99)
+        var r = main.mc_bad_body()
+        assert r[0] == false
+        assert r[1] == "require failed: 13u8"
+    }
+}

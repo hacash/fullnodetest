@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fullnode Test - Test Suite</title>
+    <script src="/tests/static/vendor/tailwind/tailwindcss-cdn.min.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        dark: {
+                            50: '#f7f7f8',
+                            100: '#ececf1',
+                            200: '#d9d9e3',
+                            300: '#c5c5d2',
+                            400: '#acacbe',
+                            500: '#8e8ea0',
+                            600: '#6e6e80',
+                            700: '#4a4a5a',
+                            800: '#343541',
+                            900: '#202123',
+                            950: '#0d0d0f',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="/tests/static/vendor/fontawesome/css/all.min.css" rel="stylesheet">
+    <link href="/tests/static/vendor/prism/cdnjs/prism-tomorrow.min.css" rel="stylesheet">
+    <style>
+__TEST_LIST_CSS__
+</style>
+</head>
+<body>
+<div class="container-fluid py-6 px-4">
+    <div class="max-w-7xl mx-auto">
+        <!-- Header -->
+        <div class="flex items-center justify-between mb-8">
+            <div>
+                <h1 class="text-4xl font-bold text-white mb-2">
+                    <i class="fas fa-vial text-indigo-400 mr-3"></i>
+                    Fullnode Test
+                </h1>
+                <p class="text-slate-400">Integrated testing dashboard and contract tooling</p>
+            </div>
+            <div class="flex gap-3">
+                <a href="/tests/user_deploy" class="px-5 py-2.5 bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-600 hover:to-purple-700 text-white rounded-xl font-semibold transition-all shadow-lg hover:shadow-indigo-500/25">
+                    <i class="fas fa-code mr-2"></i>Deploy Contract
+                </a>
+            </div>
+        </div>
+        
+        <!-- Statistics cards -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+            <div class="stat-card">
+                <div class="stat-number" id="total-count">-</div>
+                <div class="text-slate-400 text-sm uppercase tracking-wide mt-2">Total Tests</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number pass" id="passed-count">-</div>
+                <div class="text-emerald-400 text-sm uppercase tracking-wide mt-2">Passed</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number fail" id="failed-count">-</div>
+                <div class="text-red-400 text-sm uppercase tracking-wide mt-2">Failed</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="pass-rate">-</div>
+                <div class="text-slate-400 text-sm uppercase tracking-wide mt-2">Pass Rate</div>
+            </div>
+        </div>
+        
+        <!-- Progress bar -->
+        <div class="progress mb-6">
+            <div class="progress-bar bg-gradient-to-r from-emerald-500 to-emerald-400" id="progress-passed" style="width: 0%; padding: 0 20px">0 Passed</div>
+            <div class="progress-bar bg-gradient-to-r from-red-500 to-red-400" id="progress-failed" style="width: 0%">0 Failed</div>
+        </div>
+        
+        <!-- Featured contracts -->
+        <section class="featured-section mb-6" id="featured-contracts">
+            <div class="featured-section-head">
+                <div>
+                    <p class="featured-kicker">Demo Contracts</p>
+                    <h2 class="featured-title">HACD Contract Demos</h2>
+                    <p class="featured-subtitle">Showcase real business-logic contracts, with HACD-related cases prioritized first. Click a card to view full test details.</p>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="featured-contract-grid">
+                <div class="featured-placeholder col-span-full">
+                    <div class="spinner-border inline-block w-8 h-8 mr-3" role="status"></div>
+                    <span>Loading featured contracts...</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Filter section -->
+        <div class="filter-section">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div>
+                    <label class="block text-slate-400 text-sm mb-2 font-medium">Category</label>
+                    <select class="w-full px-4 py-2.5" id="filter-category">
+                        <option value="">All Categories</option>
+                        <option value="Opcode">Opcode</option>
+                        <option value="CallLogic">Call Logic</option>
+                        <option value="Permission">Permission</option>
+                        <option value="Contract">Contract Lifecycle</option>
+                        <option value="Transfer">Transfer</option>
+                        <option value="EdgeCase">Edge Case</option>
+                        <option value="Resource">Resource Limit</option>
+                        <option value="Language">Language Feature</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-slate-400 text-sm mb-2 font-medium">Expected Result</label>
+                    <select class="w-full px-4 py-2.5" id="filter-expected">
+                        <option value="">All Results</option>
+                        <option value="Success">Should Succeed</option>
+                        <option value="Failure">Should Fail</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-slate-400 text-sm mb-2 font-medium">Priority</label>
+                    <select class="w-full px-4 py-2.5" id="filter-priority">
+                        <option value="">All Priorities</option>
+                        <option value="P0">P0 - Security Critical</option>
+                        <option value="P1">P1 - Core Function</option>
+                        <option value="P2">P2 - Developer Experience</option>
+                        <option value="P3">P3 - Robustness</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-slate-400 text-sm mb-2 font-medium">Search</label>
+                    <input type="text" class="w-full px-4 py-2.5" id="filter-search" placeholder="Search by ID or name...">
+                </div>
+            </div>
+        </div>
+        
+        <!-- Test list -->
+        <div id="test-list">
+            <div class="text-center text-slate-400 py-12">
+                <div class="spinner-border inline-block w-10 h-10 mb-4" role="status"></div>
+                <p class="text-lg">Loading test list...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Test detail modal -->
+<div class="modal fade" id="testDetailModal" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-white text-xl font-bold" id="modal-title">Test Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="modal-body">
+                <!-- Dynamically filled -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="/tests/static/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script>
+let allTests = [];
+let testResults = {};
+const FEATURED_HACD_LEAD_COUNT = 4;
+const FEATURED_CONTRACT_FIRST = 'HacdProtocolHarness';
+const FEATURED_PRIORITY_TEST_IDS = [
+    'HACD.8',
+    'HACD.9',
+    'HACD.10',
+    'HACD.7',
+    'HACD.6',
+    'AMM.11',
+    'AMM.13',
+    'AMM.10',
+    'AMM.12',
+    'AMM.14',
+    'AMM.8'
+];
+const FEATURED_CONTRACT_PREFER = {
+    'HACD.8': ['HacdFrac'],
+    'HACD.9': ['HacdFrac'],
+    'HACD.10': ['HacdFrac'],
+    'AMM.11': ['Asset1001HacPair', 'AssetHacPairTemplate', 'AssetHacPoolCore'],
+    'AMM.13': ['StableUSD1001_1012Pair', 'StableAssetPairTemplate', 'StableAssetPoolCore'],
+    'AMM.10': ['Asset1001HacPair', 'AssetHacPairTemplate', 'AssetHacPoolCore'],
+    'AMM.12': ['StableUSD1001_1012Pair', 'StableUSD1001_1020Pair', 'StableAssetPairTemplate'],
+    'AMM.14': ['StableUSD1001_1020Pair', 'StableAssetPairTemplate']
+};
+const GENERIC_CONTRACT_NAMES = new Set(['SimpleContract', 'CallTest', 'BaseContract', 'ConstructorTest']);
+const BUSINESS_TEXT_KEYWORDS = [
+    'amm',
+    'hacd',
+    'liquidity',
+    'swap',
+    'pool',
+    'stable',
+    'frac',
+    'rent',
+    'deposit',
+    'withdraw',
+    'end-to-end'
+];
+const TECHNICAL_TEXT_KEYWORDS = [
+    'normal deployment',
+    'duplicate deployment',
+    'constructor',
+    'inheritance',
+    'library linking',
+    'non-existent function',
+    'change operation',
+    'append operation'
+];
+
+// Load test list
+async function loadTests() {
+    try {
+        const response = await fetch('/tests/api/list');
+        const data = await response.json();
+        allTests = (data.tests || []).slice().reverse();
+        testResults = data.results || {};
+        updateStats(data.statistics);
+        renderFeaturedContracts();
+        renderTests();
+    } catch (error) {
+        document.getElementById('test-list').innerHTML = 
+            '<div class="glass-card p-6 rounded-xl text-red-400 bg-red-900/20 border-red-500/30"><i class="fas fa-exclamation-triangle mr-2"></i>Failed to load test list: ' + error.message + '</div>';
+        const featured = document.getElementById('featured-contract-grid');
+        if (featured) {
+            featured.innerHTML = '<div class="featured-placeholder col-span-full text-red-300">Failed to load featured contracts: ' + escapeHtml(error.message) + '</div>';
+        }
+    }
+}
+
+// Update statistics
+function updateStats(stats) {
+    if (!stats) return;
+    document.getElementById('total-count').textContent = stats.total || 0;
+    document.getElementById('passed-count').textContent = stats.passed || 0;
+    document.getElementById('failed-count').textContent = stats.failed || 0;
+    
+    const rate = stats.total > 0 ? ((stats.passed / stats.total) * 100).toFixed(1) : 0;
+    document.getElementById('pass-rate').textContent = rate + '%';
+    
+    const passedPct = stats.total > 0 ? (stats.passed / stats.total) * 100 : 0;
+    const failedPct = stats.total > 0 ? (stats.failed / stats.total) * 100 : 0;
+    
+    document.getElementById('progress-passed').style.width = passedPct + '%';
+    document.getElementById('progress-passed').textContent = stats.passed + ' Passed';
+    document.getElementById('progress-failed').style.width = failedPct + '%';
+    document.getElementById('progress-failed').textContent = stats.failed + ' Failed';
+}
+
+function renderFeaturedContracts() {
+    const container = document.getElementById('featured-contract-grid');
+    if (!container) return;
+
+    const contractTests = allTests.filter(isBusinessContractTest);
+
+    if (contractTests.length === 0) {
+        container.innerHTML = '<div class="featured-placeholder col-span-full">No business contracts found.</div>';
+        return;
+    }
+
+    const hacdTests = contractTests.filter(isHacdRelatedTest).sort(sortFeaturedTests);
+    const otherTests = contractTests.filter(test => !isHacdRelatedTest(test)).sort(sortFeaturedTests);
+    const hacdLead = hacdTests.slice(0, FEATURED_HACD_LEAD_COUNT);
+    const orderedTests = hacdLead.concat(otherTests, hacdTests.slice(FEATURED_HACD_LEAD_COUNT));
+    const entries = buildFeaturedContractEntries(orderedTests);
+
+    if (entries.length === 0) {
+        container.innerHTML = '<div class="featured-placeholder col-span-full">No business contracts found.</div>';
+        return;
+    }
+
+    container.innerHTML = entries
+        .map(entry => {
+            const test = entry.test;
+            const contract = entry.contract;
+            const fullCode = entry.fullCode;
+            const contractName = contract ? contract.name : (test.name || 'Unknown Contract');
+            const intro = entry.intro;
+            const scenarios = entry.testIds || [];
+            const scenarioText = scenarios.length > 1
+                ? `Scenarios (${scenarios.length}): ${scenarios.join(', ')}`
+                : `Scenario: ${scenarios[0] || test.id}`;
+
+            return `
+                <a href="/tests/detail?test_id=${encodeURIComponent(test.id)}" class="featured-card block">
+                    <div class="featured-card-top">
+                        <div>
+                            <div class="featured-test-id">${escapeHtml(scenarioText)}</div>
+                            <h3 class="featured-contract-name">${escapeHtml(contractName)}</h3>
+                        </div>
+                        <div class="featured-link">View Details <i class="fas fa-arrow-right ml-1"></i></div>
+                    </div>
+                    <p class="featured-desc">${escapeHtml(intro)}</p>
+                    <div class="featured-code-label">Full Contract Code</div>
+                    <pre class="featured-snippet"><code class="language-fitsh">${escapeHtml(fullCode)}</code></pre>
+                </a>
+            `;
+        })
+        .join('');
+
+    highlightFeaturedSnippets();
+}
+
+function buildFeaturedContractEntries(orderedTests) {
+    const byContract = new Map();
+
+    orderedTests.forEach(test => {
+        const contract = pickFeaturedContract(test);
+        if (!contract || !contract.fitsh_code) return;
+
+        const fullCode = normalizeCodeForDisplay(contract.fitsh_code);
+        const key = `${contract.name}::${fullCode}`;
+        const existing = byContract.get(key);
+
+        if (existing) {
+            if (!existing.testIds.includes(test.id)) {
+                existing.testIds.push(test.id);
+            }
+            if (featuredScore(test) > featuredScore(existing.test)) {
+                existing.test = test;
+            }
+            return;
+        }
+
+        byContract.set(key, {
+            test,
+            contract,
+            fullCode,
+            intro: extractContractIntro(contract.fitsh_code, test.description || test.name || ''),
+            testIds: [test.id],
+        });
+    });
+
+    return Array.from(byContract.values()).sort(sortFeaturedEntries);
+}
+
+function sortFeaturedEntries(a, b) {
+    const leadA = normalizeContractName(a && a.contract && a.contract.name) === normalizeContractName(FEATURED_CONTRACT_FIRST) ? 1 : 0;
+    const leadB = normalizeContractName(b && b.contract && b.contract.name) === normalizeContractName(FEATURED_CONTRACT_FIRST) ? 1 : 0;
+    if (leadA !== leadB) return leadB - leadA;
+    return sortFeaturedTests(a.test, b.test);
+}
+
+function highlightFeaturedSnippets() {
+    const container = document.getElementById('featured-contract-grid');
+    if (!container) return;
+    if (typeof Prism === 'undefined') return;
+    if (!Prism.languages || !Prism.languages.fitsh) return;
+    Prism.highlightAllUnder(container);
+}
+
+function isBusinessContractTest(test) {
+    if (!test || test.category !== 'Contract') return false;
+    if (test.expected && test.expected !== 'Success') return false;
+    if (!Array.isArray(test.contracts) || test.contracts.length === 0) return false;
+
+    const lowerText = buildLowerSearchText(test);
+    if (test.id.startsWith('AMM.') || test.id.startsWith('HACD.')) return true;
+
+    const allGeneric = test.contracts.every(c => GENERIC_CONTRACT_NAMES.has(c.name));
+    if (allGeneric) return false;
+
+    if (TECHNICAL_TEXT_KEYWORDS.some(word => lowerText.includes(word))) return false;
+    if (BUSINESS_TEXT_KEYWORDS.some(word => lowerText.includes(word))) return true;
+
+    const stepCount = Array.isArray(test.steps) ? test.steps.length : 0;
+    return stepCount >= 6;
+}
+
+function isHacdRelatedTest(test) {
+    if (!test) return false;
+    if ((test.id || '').startsWith('HACD.')) return true;
+    return buildLowerSearchText(test).includes('hacd');
+}
+
+function sortFeaturedTests(a, b) {
+    const scoreA = featuredScore(a);
+    const scoreB = featuredScore(b);
+    if (scoreA !== scoreB) return scoreB - scoreA;
+    return (a.id || '').localeCompare(b.id || '');
+}
+
+function featuredScore(test) {
+    const index = FEATURED_PRIORITY_TEST_IDS.indexOf(test.id);
+    const idBoost = index >= 0 ? (200 - index * 10) : 0;
+    const stepBoost = Array.isArray(test.steps) ? Math.min(test.steps.length, 50) : 0;
+    const priorityBoost = test.priority === 'P0' ? 20 : (test.priority === 'P1' ? 10 : 0);
+    const securityBoost = test.tags && test.tags.security ? 12 : 0;
+    return idBoost + stepBoost + priorityBoost + securityBoost;
+}
+
+function buildLowerSearchText(test) {
+    const names = Array.isArray(test.contracts) ? test.contracts.map(c => c.name).join(' ') : '';
+    return `${test.id || ''} ${test.name || ''} ${test.description || ''} ${names}`.toLowerCase();
+}
+
+function normalizeContractName(name) {
+    return String(name || '').trim().toLowerCase();
+}
+
+function pickFeaturedContract(test) {
+    const contracts = Array.isArray(test.contracts) ? test.contracts : [];
+    if (contracts.length === 0) return null;
+
+    const prefer = FEATURED_CONTRACT_PREFER[test.id] || [];
+    for (const name of prefer) {
+        const matched = contracts.find(item => item.name === name);
+        if (matched) return matched;
+    }
+
+    return contracts[contracts.length - 1];
+}
+
+function normalizeCodeForDisplay(code) {
+    if (!code || typeof code !== 'string') {
+        return '// Contract code unavailable';
+    }
+
+    let lines = code.replace(/\r\n/g, '\n').split('\n').map(line => line.replace(/\t/g, '    '));
+    while (lines.length > 0 && lines[0].trim() === '') {
+        lines.shift();
+    }
+    while (lines.length > 0 && lines[lines.length - 1].trim() === '') {
+        lines.pop();
+    }
+    return lines.join('\n') || '// Contract code unavailable';
+}
+
+function extractContractIntro(code, fallback) {
+    if (!code || typeof code !== 'string') {
+        return truncateText(fallback || 'Contract functionality introduction is unavailable.', 220);
+    }
+
+    const normalizedCode = code.replace(/\r\n/g, '\n');
+    const lines = normalizedCode.split('\n');
+    const contractIdx = lines.findIndex(line => /^\s*contract\s+[A-Za-z0-9_]+/.test(line));
+    let intro = '';
+
+    if (contractIdx > 0) {
+        const docs = [];
+        for (let i = contractIdx - 1; i >= 0; i -= 1) {
+            const raw = lines[i].trim();
+            if (raw === '') {
+                if (docs.length === 0) continue;
+                break;
+            }
+            if (raw.startsWith('//')) {
+                docs.unshift(raw.replace(/^\/\/\/?\s?/, ''));
+                continue;
+            }
+            break;
+        }
+        intro = docs.filter(Boolean).join(' ');
+    }
+
+    if (!intro) {
+        const hint = normalizedCode.match(/function\s+external\s+derive_hint\(\)\s*->\s*bytes\s*\{[\s\S]*?return\s+"([^"]+)"/i);
+        if (hint && hint[1]) {
+            intro = hint[1];
+        }
+    }
+
+    if (!intro) {
+        intro = fallback || 'Contract functionality introduction is unavailable.';
+    }
+
+    return truncateText(intro, 220);
+}
+
+function truncateText(text, maxLen) {
+    const value = String(text || '').trim();
+    if (value.length <= maxLen) return value;
+    return value.slice(0, maxLen - 3).trimEnd() + '...';
+}
+
+// Render test list
+function renderTests() {
+    const container = document.getElementById('test-list');
+    const category = document.getElementById('filter-category').value;
+    const expected = document.getElementById('filter-expected').value;
+    const priority = document.getElementById('filter-priority').value;
+    const search = document.getElementById('filter-search').value.toLowerCase();
+    
+    let filtered = allTests.filter(test => {
+        if (category && test.category !== category) return false;
+        if (expected && test.expected !== expected) return false;
+        if (priority && test.priority !== priority) return false;
+        if (search && !test.id.toLowerCase().includes(search) && 
+            !test.name.toLowerCase().includes(search)) return false;
+        return true;
+    });
+    
+    if (filtered.length === 0) {
+        container.innerHTML = '<div class="text-center text-slate-400 py-12"><i class="fas fa-search text-4xl mb-4 opacity-50"></i><p class="text-lg">No matching tests found</p></div>';
+        return;
+    }
+    
+    let html = '';
+    filtered.forEach(test => {
+        const result = testResults[test.id];
+        const statusClass = result ? (result.success ? 'test-passed' : 'test-failed') : 'test-pending';
+        const statusIcon = result ? (result.success ? '<i class="fas fa-check"></i>' : '<i class="fas fa-times"></i>') : '<i class="fas fa-clock"></i>';
+        const iconClass = result ? (result.success ? 'pass' : 'fail') : 'pending';
+        const expectedClass = test.expected === 'Success' ? 'expected-success' : 'expected-failure';
+        
+        let tagsHtml = '';
+        if (test.tags) {
+            if (test.tags.security) tagsHtml += '<span class="tag tag-security"><i class="fas fa-shield-alt mr-1"></i>Security</span>';
+            if (test.tags.gas) tagsHtml += '<span class="tag tag-gas"><i class="fas fa-gas-pump mr-1"></i>Gas</span>';
+            if (test.tags.edge) tagsHtml += '<span class="tag tag-edge"><i class="fas fa-exclamation-circle mr-1"></i>Edge</span>';
+        }
+        
+        html += `
+        <div class="glass-card rounded-xl mb-3 p-4 cursor-pointer ${statusClass}" onclick="openDetailPage('${test.id}')">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-4 flex-1">
+                    <div class="flex-shrink-0">
+                        <span class="text-slate-400 font-mono text-sm">${test.id}</span>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="text-white font-semibold truncate">${test.name}</div>
+                        <div class="flex items-center gap-2 mt-1 flex-wrap">
+                            ${tagsHtml}
+                        </div>
+                    </div>
+                    <div class="flex-shrink-0">
+                        <span class="category-badge">${getCategoryName(test.category)}</span>
+                    </div>
+                    <div class="flex-shrink-0">
+                        <span class="${expectedClass} text-sm"><i class="fas fa-${test.expected === 'Success' ? 'check-circle' : 'times-circle'} mr-1"></i>${test.expected === 'Success' ? 'Should Pass' : 'Should Fail'}</span>
+                    </div>
+                    <div class="flex-shrink-0">
+                        <span class="priority-badge priority-${test.priority.toLowerCase()}">${test.priority}</span>
+                    </div>
+                    <div class="flex-shrink-0">
+                        <div class="status-icon ${iconClass}">${statusIcon}</div>
+                    </div>
+                </div>
+            </div>
+        </div>`;
+    });
+    
+    container.innerHTML = html;
+}
+
+// Get category name
+function getCategoryName(category) {
+    const names = {
+        'Opcode': 'Opcode',
+        'CallLogic': 'Call Logic',
+        'Permission': 'Permission',
+        'Contract': 'Contract',
+        'Transfer': 'Transfer',
+        'EdgeCase': 'Edge Case',
+        'Resource': 'Resource',
+        'Language': 'Language'
+    };
+    return names[category] || category;
+}
+
+function openDetailPage(testId) {
+    window.location.href = '/tests/detail/' + encodeURIComponent(testId);
+}
+
+// Show test details
+async function showDetail(testId) {
+    const modal = new bootstrap.Modal(document.getElementById('testDetailModal'));
+    const test = allTests.find(t => t.id === testId);
+    const result = testResults[testId];
+    
+    if (!test) return;
+    
+    document.getElementById('modal-title').textContent = `[${test.id}] ${test.name}`;
+    
+    let html = `
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="glass-card rounded-xl p-5">
+            <h6 class="text-indigo-400 font-semibold mb-4 flex items-center">
+                <i class="fas fa-info-circle mr-2"></i>Basic Information
+            </h6>
+            <table class="table table-sm">
+                <tr><th>ID</th><td class="text-white font-mono">${test.id}</td></tr>
+                <tr><th>Name</th><td class="text-white">${test.name}</td></tr>
+                <tr><th>Description</th><td class="text-slate-300">${test.description}</td></tr>
+                <tr><th>Category</th><td>${getCategoryName(test.category)}</td></tr>
+                <tr><th>Expected</th><td class="${test.expected === 'Success' ? 'text-emerald-400' : 'text-red-400'}">${test.expected === 'Success' ? 'Success' : 'Failure'}</td></tr>
+                <tr><th>Priority</th><td><span class="priority-badge priority-${test.priority.toLowerCase()}">${test.priority}</span></td></tr>
+            </table>
+        </div>
+        <div class="glass-card rounded-xl p-5">
+            <h6 class="text-indigo-400 font-semibold mb-4 flex items-center">
+                <i class="fas fa-play-circle mr-2"></i>Execution Result
+            </h6>
+            ${result ? `
+            <table class="table table-sm">
+                <tr><th>Status</th><td class="${result.success ? 'text-emerald-400' : 'text-red-400'} font-bold">
+                    <i class="fas fa-${result.success ? 'check-circle' : 'times-circle'} mr-1"></i>
+                    ${result.success ? 'Passed' : 'Failed'}</td></tr>
+                <tr><th>Actual Result</th><td class="text-white">${result.actual_outcome}</td></tr>
+                <tr><th>Time</th><td class="text-slate-300">${result.execution_time_ms} ms</td></tr>
+                <tr><th>Blocks</th><td class="text-slate-300">${result.block_heights ? result.block_heights.join(', ') : '-'}</td></tr>
+                ${result.error_message ? `<tr><th>Error</th><td class="text-red-400 text-sm">${escapeHtml(result.error_message)}</td></tr>` : ''}
+            </table>
+            ` : '<p class="text-slate-400"><i class="fas fa-clock mr-2"></i>Not executed yet</p>'}
+        </div>
+    </div>`;
+    
+    // Show contract code
+    if (test.contracts && test.contracts.length > 0) {
+        html += '<h6 class="mt-6 mb-4 text-indigo-400 font-semibold flex items-center"><i class="fas fa-file-code mr-2"></i>Contract Code</h6>';
+        test.contracts.forEach(c => {
+            html += `
+            <div class="glass-card rounded-xl p-4 mb-4">
+                <div class="text-emerald-400 font-semibold mb-3"><i class="fas fa-cube mr-2"></i>${c.name}</div>
+                <pre class="fitsh-code"><code class="language-fitsh">${escapeHtml(c.fitsh_code)}</code></pre>
+            </div>`;
+        });
+    }
+    
+    // Show execution steps
+    if (test.steps && test.steps.length > 0) {
+        html += '<h6 class="mt-6 mb-4 text-indigo-400 font-semibold flex items-center"><i class="fas fa-list-ol mr-2"></i>Execution Steps</h6><div class="glass-card rounded-xl p-4">';
+        html += '<ol class="list-group list-group-numbered">';
+        test.steps.forEach((step, idx) => {
+            const stepResult = result && result.steps ? result.steps[idx] : null;
+            const stepClass = stepResult ? (stepResult.success ? 'border-l-4 border-emerald-500 bg-emerald-500/10' : 'border-l-4 border-red-500 bg-red-500/10') : '';
+            const gasInfo = (stepResult && stepResult.vm_gas_used !== null && stepResult.vm_gas_used !== undefined)
+                ? `<div class="mt-2 text-amber-400"><i class="fas fa-gas-pump mr-1"></i><strong>VM Gas Used:</strong> ${stepResult.vm_gas_used}</div>`
+                : '';
+            html += `<li class="list-group-item bg-transparent ${stepClass} mb-2 p-3 rounded-r-lg">
+                <strong class="text-indigo-300">${getStepType(step)}</strong><span class="text-slate-400 ml-2">${step.description || ''}</span>
+                ${gasInfo}
+                ${stepResult && stepResult.tx_json ? `<pre class="mt-2 mb-0 text-sm"><code>${escapeHtml(stepResult.tx_json)}</code></pre>` : ''}
+            </li>`;
+        });
+        html += '</ol></div>';
+    }
+    
+    document.getElementById('modal-body').innerHTML = html;
+    modal.show();
+    if (typeof Prism !== 'undefined') {
+        Prism.highlightAllUnder(document.getElementById('modal-body'));
+    }
+}
+
+// Get step type name
+function getStepType(step) {
+    if (step.DeployContract) return '<i class="fas fa-rocket mr-1"></i>Deploy Contract';
+    if (step.SubmitTransaction) return '<i class="fas fa-paper-plane mr-1"></i>Submit Transaction';
+    if (step.CallContract) return '<i class="fas fa-phone mr-1"></i>Call Contract';
+    if (step.MintBlock) return '<i class="fas fa-cubes mr-1"></i>Mint Block';
+    if (step.MintBlockDrain) return '<i class="fas fa-box-open mr-1"></i>Mint Block (Drain)';
+    if (step.Verify) return '<i class="fas fa-check-double mr-1"></i>Verify Assertion';
+    if (step.Wait) return '<i class="fas fa-hourglass-half mr-1"></i>Wait';
+    return Object.keys(step)[0] || 'Unknown';
+}
+
+// HTML escape
+function escapeHtml(text) {
+    if (!text) return '';
+    return text.replace(/&/g, '&amp;')
+               .replace(/</g, '&lt;')
+               .replace(/>/g, '&gt;')
+               .replace(/"/g, '&quot;');
+}
+
+// Event listeners
+document.getElementById('filter-category').addEventListener('change', renderTests);
+document.getElementById('filter-expected').addEventListener('change', renderTests);
+document.getElementById('filter-priority').addEventListener('change', renderTests);
+document.getElementById('filter-search').addEventListener('input', renderTests);
+
+// Initial load
+loadTests();
+</script>
+<script src="/tests/static/vendor/prism/cdnjs/prism.min.js"></script>
+<script src="/tests/static/vendor/prism/cdnjs/prism-json.min.js"></script>
+<script>
+__FITSH_HIGHLIGHT_JS__
+</script>
+<script>
+(function() {
+  if (typeof window.__registerFitshPrismLanguage === 'function') {
+    window.__registerFitshPrismLanguage();
+  }
+  if (typeof highlightFeaturedSnippets === 'function') {
+    highlightFeaturedSnippets();
+  }
+})();
+</script>
+</body>
+</html>

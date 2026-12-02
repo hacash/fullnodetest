@@ -1,0 +1,37 @@
+pragma fitsh 1.0.0
+
+contract AmmMathLib {
+    // For add liquidity with existing pool ratio.
+    function external quote_add_zhu(asset_in: u64, reserve_asset: u64, reserve_zhu: u64) -> u64 {
+        assert reserve_asset > 0 && reserve_zhu > 0
+        return mul_div(asset_in as u128, reserve_zhu, reserve_asset) as u64
+    }
+
+    // LP minted for proportional add.
+    function external quote_lp(asset_in: u64, total_lp: u64, reserve_asset: u64) -> u64 {
+        assert total_lp > 0 && reserve_asset > 0
+        return mul_div(asset_in as u128, total_lp, reserve_asset) as u64
+    }
+
+    // Exact output asset quote: how much HAC(zhu) user must pay.
+    // Formula: in_zhu = reserve_zhu * out_asset * 1000 / ((reserve_asset - out_asset) * 997) + 1
+    function external quote_buy_in_zhu(asset_out: u64, reserve_asset: u64, reserve_zhu: u64) -> u64 {
+        assert reserve_asset > asset_out
+        var den = (reserve_asset - asset_out) as u128 * 997
+        assert den > 0
+        return mul3_div_floor(reserve_zhu as u128, asset_out as u128, 1000, den) as u64 + 1
+    }
+
+    // Exact input asset quote: how much HAC(zhu) user receives.
+    // Formula: out_zhu = reserve_zhu * in_asset * 997 / ((reserve_asset + in_asset) * 1000)
+    function external quote_sell_out_zhu(asset_in: u64, reserve_asset: u64, reserve_zhu: u64) -> u64 {
+        var den = (reserve_asset + asset_in) as u128 * 1000
+        assert den > 0
+        return mul3_div_floor(reserve_zhu as u128, asset_in as u128, 997, den) as u64
+    }
+
+    function external quote_share_amount(shares: u64, total_shares: u64, reserve: u64) -> u64 {
+        assert total_shares > 0
+        return mul_div(shares as u128, reserve, total_shares) as u64
+    }
+}

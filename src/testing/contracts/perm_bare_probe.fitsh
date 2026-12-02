@@ -1,0 +1,14 @@
+use pragma 0.1.0
+
+// OUTP.2 probe — a contract with NO transfer hooks at all. Funding it pins
+// whether the incoming PayableHAC hook is optional; an outbound
+// transfer_hac_from must then fail on the FIRST demanded hook, and the
+// error name shows which direction demands what (PermitHAC for out per the
+// direction model, PayableHAC if the from-side receive probe runs first).
+
+contract PermBareProbe {
+
+    function external marker() -> u64 {
+        return 1
+    }
+}

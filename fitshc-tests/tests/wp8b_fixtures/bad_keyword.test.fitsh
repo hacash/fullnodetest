@@ -1,0 +1,8 @@
+pragma fitsh 1.0.0
+
+debug sec {
+    lib main = 255
+    lib test = 254
+    acount alice
+    function root() { test.new_tx() }
+}

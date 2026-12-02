@@ -1,0 +1,13 @@
+use pragma 0.1.0
+
+// Grandparent of the three-generation upper chain: provides the selector the
+// parent deliberately overrides and the one only the grandparent defines.
+contract PermUpperGrand {
+    function gp_value() -> u64 {
+        return 700
+    }
+
+    function gp_only() -> u64 {
+        return 701
+    }
+}

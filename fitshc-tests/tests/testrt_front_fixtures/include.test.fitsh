@@ -1,0 +1,25 @@
+pragma fitsh 1.0.0
+
+//
+// the fragment's productions (account carol) and functions (inline dbl)
+// merge into THIS section's namespace; the main-call body bare-name calls
+// the fragment's helper across the file boundary.
+debug incsec {
+
+    lib main = 255
+    lib test = 254
+    include "incl_frag.fitsh"
+
+    account dave = "r4-dave-pass"
+
+    function inc(x: u64) {
+        var v = dbl(x)
+        assert v == 10
+    }
+
+    function root_include_positive() {
+        test.by(carol)
+        var r = main.inc(5)
+        assert r[0]
+    }
+}

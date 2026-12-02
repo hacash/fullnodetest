@@ -1,0 +1,75 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//   cargo run --release -p fitshc-runner --offline -- test \
+//     defi-tests/assetmeta/HACDLabsBridge.test.fitsh \
+//     --state defi-tests/assetmeta/bridge.state.json [--bless | --locked]
+// ======================================================================
+
+debug hacdlabsbridge {
+
+    //
+    //
+    //
+    lib main = 255
+    lib test = 254
+    account alice
+
+    //
+    //
+    // asset_meta_require(m, HUSD_DECIMAL, HUSD_SUPPLY, context_address())
+    //
+    deploy HACDLabsBridge = { by: alice, gas: 99, construct: 0x0000000103e903000101010101010101010101010101010101010101000202020202020202020202020202020202020202000303030303030303030303030303030303030303 }
+
+    //
+
+    //
+    //
+    function construct_committed_root_tx() {
+        assert size(HACDLabsBridge.view_root()) == 20
+    }
+
+    //
+
+    //
+    function construct_committed_root() {
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r = main.construct_committed_root_tx()
+        assert r[0]
+    }
+}

@@ -1,0 +1,23 @@
+pragma fitsh 1.0.0
+
+// F8.10 fixture contract: a sibling deploy source (the pre-existing shape)
+// with one storage slot created by Construct.
+contract Counter {
+    const RENT = 100
+
+    function external add(n: u64) -> u64 {
+        assert n > 0
+        var old = self:load_u64(0x01)
+        storage_edit(0x01, old + n)
+        return old + n
+    }
+
+    function load_u64(key: bytes) -> u64 {
+        var v = storage_load(key)
+        if v is nil { return 0 } else { return v }
+    }
+
+    abstract Construct(data: bytes) {
+        storage_new(0x01, 0, RENT)
+    }
+}

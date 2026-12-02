@@ -1,0 +1,6 @@
+echo.bc: bytecode, 7 bytes
+  local_alloc 1
+  roll_0
+  local_put 0
+  local_0
+  return

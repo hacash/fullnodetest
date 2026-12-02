@@ -1,0 +1,60 @@
+{
+  "height": 100000,
+  "author": "1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9",
+  "balances": {
+    "deployer": {
+      "hac": "100:248",
+      "sat": 1000000000,
+      "assets": [
+        { "serial": 11, "amount": 1000000000000000000 },
+        { "serial": 12, "amount": 1000000000000000000 },
+        { "serial": 21, "amount": 1000000000 },
+        { "serial": 22, "amount": 1000000000 },
+        { "serial": 23, "amount": 1000000000 }
+      ]
+    },
+    "alice": {
+      "hac": "100:248",
+      "sat": 1000000000,
+      "assets": [
+        { "serial": 11, "amount": 1000000000000000000 },
+        { "serial": 12, "amount": 1000000000000000000 },
+        { "serial": 21, "amount": 1000000000 },
+        { "serial": 22, "amount": 1000000000 },
+        { "serial": 23, "amount": 1000000000 }
+      ]
+    },
+    "bob": {
+      "hac": "100:248",
+      "sat": 1000000000,
+      "assets": [
+        { "serial": 11, "amount": 1000000000000000000 },
+        { "serial": 12, "amount": 1000000000000000000 },
+        { "serial": 21, "amount": 1000000000 },
+        { "serial": 22, "amount": 1000000000 },
+        { "serial": 23, "amount": 1000000000 }
+      ]
+    },
+    "caller": { "hac": "10:248" },
+    "Pair": {
+      "assets": [
+        { "serial": 21, "amount": 1000000000000 }
+      ]
+    },
+    "PairSat": {
+      "assets": [
+        { "serial": 23, "amount": 1000000000000 }
+      ]
+    }
+  },
+  "asset_metas": {
+    "21": { "issuer": "Pair", "cap": 1000000000000, "decimals": 8 },
+    "23": { "issuer": "PairSat", "cap": 1000000000000, "decimals": 8 }
+  },
+  "storage": {},
+  "addr": {
+    "deployer": { "pass": "cpmm-deployer-pass" },
+    "alice": { "pass": "cpmm-alice-pass" },
+    "bob": { "pass": "cpmm-bob-pass" }
+  }
+}

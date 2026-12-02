@@ -1,0 +1,37 @@
+pragma fitsh 1.0.0
+
+// WP5 (C-2) fixture — with `--assert-lines` (or fitsh.toml
+// `[test] assert_lines = true`) a contract assert/abort failure's receipt
+// carries the CONTRACT's source line (Wp5Contract.fitsh lines 6 and 10),
+// not the test file's line and not the bare AST abort
+// (`VM return failed: nil`).
+debug wp5on {
+
+    lib main = 255
+    lib test = 254
+    account alice = "wp5-alice-pass"
+
+    deploy Wp5Contract = { src: "Wp5Contract", by: alice, gas: 99 }
+
+    function mc_assert_fail() {
+        Wp5Contract.check(2)
+    }
+
+    function mc_abort() {
+        Wp5Contract.die()
+    }
+
+    function root_assert_fail() {
+        test.by(alice); test.gas(99)
+        var r = main.mc_assert_fail()
+        assert r[0] == false
+        assert r[1] == "require failed: 6u8"
+    }
+
+    function root_abort() {
+        test.by(alice); test.gas(99)
+        var r = main.mc_abort()
+        assert r[0] == false
+        assert r[1] == "require failed: 10u8"
+    }
+}

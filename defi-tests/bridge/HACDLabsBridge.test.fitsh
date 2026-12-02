@@ -1,0 +1,2446 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+//
+//
+//
+//
+//
+//
+//
+//   cd /media/jji/data/repo/hacash/rust/fullnodetest
+//   cargo run --release -p fitshc-runner --offline -- test \
+//     defi-tests/bridge/HACDLabsBridge.test.fitsh \
+//     --state defi-tests/bridge/state.json \
+//     [--bless | --locked]
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//     vault）。
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// ============================================================================
+
+debug bridge {
+
+    //
+    //
+    //
+    //
+    lib main = 255
+    lib test = 254
+    account vault
+    account s1
+    account s2
+    account s3
+    account s4
+    account s5
+    account s6
+    account s7
+    account user
+    account redir
+
+    //
+    //
+    //
+    deploy Bridge = { src: "HACDLabsBridge", by: vault, gas: 99, construct: 0x00007a69007a03006eaff95bc81a45ce538af037d6a112b60c27a6f70032093dddba34235eba39fc76629243832beaab70001a55811f6aaba81caf851d8de10aee5c208fcdcc }
+
+    //
+    //
+    //
+    //
+    //
+    //
+    account Bbal
+    account Bdec
+
+    // ========================================================================
+    //
+    //
+    // ========================================================================
+
+    //
+
+    //
+    function deposit_hac_100() {
+        transfer_hac_to(Bridge, mei_to_hac(100))
+    }
+
+    //
+
+    //
+    function read_after_deposit() {
+        var b = Bridge:view_blob()
+        assert buf_u32(b, 45) == 1
+        assert buf_u16(b, 10) == 0
+        assert buf_u32(b, 12) == 0
+        assert balance_fungible(Bridge, u64_to_fold64(1)) == 100:248
+        var vr = Bridge:view_rent()
+        assert buf_u64(vr, 0) == 30098
+    }
+
+    //
+
+    //
+    function renew_storage_0() {
+        Bridge.renew_storage(0)
+    }
+
+    //
+    //
+    function construct_ok_min3_tx() {
+        var b = Bridge:view_blob()
+        assert size(b) == 116
+        assert b == 0x006405640301007a03e800000000000000c8000000000000271000000000000000007a690000000000000000000000000000000000006eaff95bc81a45ce538af037d6a112b60c27a6f70032093dddba34235eba39fc76629243832beaab70001a55811f6aaba81caf851d8de10aee5c208fcdcc
+        var r = Bridge:view_root()
+        assert size(r) == 20
+        assert r == buf_left(20, sha2(b))
+        var vr = Bridge:view_rent()
+        assert size(vr) == 16
+        assert buf_u64(vr, 0) == 29999
+        assert buf_u64(vr, 8) == 2000
+        assert balance_asset(Bridge, u64_to_fold64(122)) == 1000000000000000000
+    }
+
+    //
+    //
+    function dep_hac_10000() {
+        transfer_hac_to(Bridge, mei_to_hac(10000))
+    }
+
+    //
+    function dep_hac_1100() {
+        transfer_hac_to(Bridge, mei_to_hac(1100))
+    }
+
+    //
+    function dep_hac_1000() {
+        transfer_hac_to(Bridge, mei_to_hac(1000))
+    }
+
+    //
+    function dep_hac_99() {
+        transfer_hac_to(Bridge, mei_to_hac(99))
+    }
+
+    //
+    function dep_hac_10001() {
+        transfer_hac_to(Bridge, mei_to_hac(10001))
+    }
+
+    //
+    function dep_hac_sub() {
+        transfer_hac_to(Bridge, zhu_to_hac(1))
+    }
+
+    //
+    function dep_husd_100() {
+        transfer_asset_to(Bridge, pack_asset(122, 100000000))
+    }
+
+    //
+    function dep_husd_200() {
+        transfer_asset_to(Bridge, pack_asset(122, 200000000))
+    }
+
+    //
+    function dep_husd_99() {
+        transfer_asset_to(Bridge, pack_asset(122, 99000000))
+    }
+
+    //
+    function dep_husd_frac() {
+        transfer_asset_to(Bridge, pack_asset(122, 100000001))
+    }
+
+    //
+    function dep_husd_overmax() {
+        transfer_asset_to(Bridge, pack_asset(122, 5000001000000))
+    }
+
+    //
+    function dep_husd_serial123() {
+        transfer_asset_to(Bridge, pack_asset(123, 1000000))
+    }
+
+    //
+    function dep_hacd_1() {
+        transfer_hacd_to(Bridge, 0x01 ++ "VMMNZA")
+    }
+
+    //
+    function dep_hacd_200() {
+        transfer_hacd_to(Bridge, 0xc8 ++ "WWWTYUWTWTYUWYWTYUWUWTYUWIWTYUWAWTYUWHWTYUWXWTYUWVWTYUWMWTYUWEWTYUWKWTYUWBWTYUWSWTYUWZWTYUWNWTYUTWWTYUTTWTYUTYWTYUTUWTYUTIWTYUTAWTYUTHWTYUTXWTYUTVWTYUTMWTYUTEWTYUTKWTYUTBWTYUTSWTYUTZWTYUTNWTYUYWWTYUYTWTYUYYWTYUYUWTYUYIWTYUYAWTYUYHWTYUYXWTYUYVWTYUYMWTYUYEWTYUYKWTYUYBWTYUYSWTYUYZWTYUYNWTYUUWWTYUUTWTYUUYWTYUUUWTYUUIWTYUUAWTYUUHWTYUUXWTYUUVWTYUUMWTYUUEWTYUUKWTYUUBWTYUUSWTYUUZWTYUUNWTYUIWWTYUITWTYUIYWTYUIUWTYUIIWTYUIAWTYUIHWTYUIXWTYUIVWTYUIMWTYUIEWTYUIKWTYUIBWTYUISWTYUIZWTYUINWTYUAWWTYUATWTYUAYWTYUAUWTYUAIWTYUAAWTYUAHWTYUAXWTYUAVWTYUAMWTYUAEWTYUAKWTYUABWTYUASWTYUAZWTYUANWTYUHWWTYUHTWTYUHYWTYUHUWTYUHIWTYUHAWTYUHHWTYUHXWTYUHVWTYUHMWTYUHEWTYUHKWTYUHBWTYUHSWTYUHZWTYUHNWTYUXWWTYUXTWTYUXYWTYUXUWTYUXIWTYUXAWTYUXHWTYUXXWTYUXVWTYUXMWTYUXEWTYUXKWTYUXBWTYUXSWTYUXZWTYUXNWTYUVWWTYUVTWTYUVYWTYUVUWTYUVIWTYUVAWTYUVHWTYUVXWTYUVVWTYUVMWTYUVEWTYUVKWTYUVBWTYUVSWTYUVZWTYUVNWTYUMWWTYUMTWTYUMYWTYUMUWTYUMIWTYUMAWTYUMHWTYUMXWTYUMVWTYUMMWTYUMEWTYUMKWTYUMBWTYUMSWTYUMZWTYUMNWTYUEWWTYUETWTYUEYWTYUEUWTYUEIWTYUEAWTYUEHWTYUEXWTYUEVWTYUEMWTYUEEWTYUEKWTYUEBWTYUESWTYUEZWTYUENWTYUKWWTYUKTWTYUKYWTYUKUWTYUKIWTYUKAWTYUKHWTYUKXWTYUKVWTYUKMWTYUKEWTYUKKWTYUKBWTYUKSWTYUKZWTYUKNWTYUBWWTYUBTWTYUBYWTYUBUWTYUBIWTYUBAWTYUBHWTYUBXWTYU")
+    }
+
+    //
+    function dep_hacd_1_b() {
+        transfer_hacd_to(Bridge, 0x01 ++ "WTYUIA")
+    }
+
+    //
+
+    //
+    function rel_hac_100() {
+        transfer_hac_from(Bridge, mei_to_hac(100))
+    }
+
+    //
+    function rel_hac_1100() {
+        transfer_hac_from(Bridge, mei_to_hac(1100))
+    }
+
+    //
+    function rel_hac_1000() {
+        transfer_hac_from(Bridge, mei_to_hac(1000))
+    }
+
+    //
+    function rel_hac_10000() {
+        transfer_hac_from(Bridge, mei_to_hac(10000))
+    }
+
+    //
+    function rel_hacd_1() {
+        transfer_hacd_from(Bridge, 0x01 ++ "VMMNZA")
+    }
+
+    //
+    function rel_hacd_1_b() {
+        transfer_hacd_from(Bridge, 0x01 ++ "WTYUIA")
+    }
+
+    //
+    function rel_husd_200() {
+        transfer_asset_from(Bridge, pack_asset(122, 200000000))
+    }
+
+    //
+    function rel_husd_200_frac() {
+        transfer_asset_from(Bridge, pack_asset(122, 200000001))
+    }
+
+    //
+    //      replace_signers / add_spoke / renew / restore / halt）----
+
+    //
+    function gov_pause_0() { Bridge.set_paused(0) }
+    function gov_pause_1() { Bridge.set_paused(1) }
+    function gov_pause_2() { Bridge.set_paused(2) }
+    function gov_pause_3() { Bridge.set_paused(3) }
+    function gov_pause_4() { Bridge.set_paused(4) }
+    function gov_pause_8() { Bridge.set_paused(8) }
+    function gov_pause_16() { Bridge.set_paused(16) }
+    function gov_pause_32() { Bridge.set_paused(32) }
+    function gov_pause_128() { Bridge.set_paused(128) }
+    function gov_pause_256() { Bridge.set_paused(256) }
+
+    //
+    function spoke_pause_0() { Bridge.set_spoke_paused(31337, 0) }
+    function spoke_pause_1() { Bridge.set_spoke_paused(31337, 1) }
+    function spoke_pause_2() { Bridge.set_spoke_paused(31337, 2) }
+    function spoke_pause_unk() { Bridge.set_spoke_paused(31339, 1) }
+
+    //
+    function policy_std() { Bridge.set_policy(0x03e800c82710640164) }
+    function policy_lim1() { Bridge.set_policy(0x000100c82710640164) }
+    function policy_size8() { Bridge.set_policy(0x03e800c827106401) }
+    function policy_lhac0() { Bridge.set_policy(0x000000c82710640164) }
+    function policy_lhacd0() { Bridge.set_policy(0x03e800002710640164) }
+    function policy_lhusd0() { Bridge.set_policy(0x03e800c80000640164) }
+    function policy_minhac0() { Bridge.set_policy(0x03e800c82710000164) }
+    function policy_minhacd0() { Bridge.set_policy(0x03e800c82710640064) }
+    function policy_minhacd201() { Bridge.set_policy(0x03e800c8271064c964) }
+    function policy_minhusd0() { Bridge.set_policy(0x03e800c82710640100) }
+
+    //
+    //
+    function replace_rot() {
+        Bridge.replace_signers(0x03 ++ (s1 as bytes) ++ (s2 as bytes) ++ (s4 as bytes))
+    }
+    function replace_dup() {
+        Bridge.replace_signers(0x03 ++ (s1 as bytes) ++ (s1 as bytes) ++ (s2 as bytes))
+    }
+    function replace_n2() {
+        Bridge.replace_signers(0x02 ++ (s1 as bytes) ++ (s2 as bytes))
+    }
+    function replace_n22() {
+        Bridge.replace_signers(0x16 ++ (s1 as bytes))
+    }
+    //
+    function replace_7() {
+        Bridge.replace_signers(0x07 ++ (s1 as bytes) ++ (s2 as bytes) ++ (s3 as bytes)
+            ++ (s4 as bytes) ++ (s5 as bytes) ++ (s6 as bytes) ++ (s7 as bytes))
+    }
+
+    //
+    //
+    //
+    function addspoke_a() { Bridge.add_spoke(0x00007a6a) }
+    function addspoke_g() { Bridge.add_spoke(0x00007a6f) }
+    function addspoke_sz3() { Bridge.add_spoke(0x00007a) }
+    function addspoke_c0() { Bridge.add_spoke(0x00000000) }
+    function addspoke_dup() { Bridge.add_spoke(0x00007a69) }
+
+    //
+    function addspoke_fill() {
+        Bridge.add_spoke(0x00007a6a)
+        Bridge.add_spoke(0x00007a6b)
+        Bridge.add_spoke(0x00007a6c)
+        Bridge.add_spoke(0x00007a6d)
+        Bridge.add_spoke(0x00007a6e)
+    }
+
+    //
+    function renew_1() {
+        Bridge.renew_storage(1)
+    }
+
+    //
+    function renew_705() {
+        Bridge.renew_storage(705)
+    }
+
+    //
+    function restore() {
+        Bridge.restore_committed_state()
+    }
+
+    //
+    function halt() {
+        Bridge.halt()
+    }
+
+    //
+    function msg_double() {
+        transfer_hac_to(Bridge, mei_to_hac(100))
+        transfer_hac_from(Bridge, mei_to_hac(100))
+    }
+
+    //
+
+    //
+    function check4_width() {
+        var h = Bridge::calculate_check4(0 as u8, 1 as u8, 0 as u8, 31337 as u32, 1 as u32, s1, 100 as u64, "")
+        assert size(h) == 4
+        assert h == 0xbff153a4
+        assert Bridge::calculate_check4(1 as u8, 1 as u8, 0 as u8, 31337 as u32, 1 as u32, s1, 100 as u64, "") != h
+        assert Bridge::calculate_check4(0 as u8, 2 as u8, 0 as u8, 31337 as u32, 1 as u32, s1, 100 as u64, "") != h
+        assert Bridge::calculate_check4(0 as u8, 3 as u8, 1 as u8, 31337 as u32, 1 as u32, s1, 100 as u64, "") != h
+        assert Bridge::calculate_check4(0 as u8, 1 as u8, 2 as u8, 31337 as u32, 1 as u32, s1, 100 as u64, "") != h
+    }
+
+    //
+    function check4_msg() {
+        assert Bridge::calculate_check4(0 as u8, 1 as u8, 0 as u8, 31337 as u32, 1 as u32, tx_main_addr(), 100 as u64, "") == buf_cut(tx_message_single(), 9, 4)
+        assert buf_cut(tx_message_single(), 0, 4) == "HBR1"
+    }
+
+    //
+    function check4_dir2() {
+        Bridge.calculate_check4(2 as u8, 1 as u8, 0 as u8, 31337 as u32, 1 as u32, s1, 100 as u64, "")
+    }
+    function check4_asset0() {
+        Bridge.calculate_check4(0 as u8, 0 as u8, 0 as u8, 31337 as u32, 1 as u32, s1, 100 as u64, "")
+    }
+    function check4_asset4() {
+        Bridge.calculate_check4(0 as u8, 4 as u8, 0 as u8, 31337 as u32, 1 as u32, s1, 100 as u64, "")
+    }
+    function check4_token3() {
+        Bridge.calculate_check4(0 as u8, 1 as u8, 3 as u8, 31337 as u32, 1 as u32, s1, 100 as u64, "")
+    }
+
+    //
+
+    //
+    function read_slot2() {
+        var b = Bridge:view_blob()
+        assert buf_u32(b, 45) == 2
+        assert balance_fungible(Bridge, u64_to_fold64(1)) == 200:248
+    }
+
+    //
+    function read_max() {
+        assert buf_u32(Bridge:view_blob(), 45) == 1
+        assert balance_fungible(Bridge, u64_to_fold64(1)) == 10000:248
+    }
+
+    //
+    //
+    function read_husd_usdt() {
+        var b = Bridge:view_blob()
+        assert buf_u32(b, 49) == 1
+        assert buf_u32(b, 45) == 0
+        assert buf_u16(b, 26) == 0
+        assert balance_asset(Bridge, u64_to_fold64(122)) == 1000000000100000000
+    }
+
+    //
+    function read_lane49() {
+        assert buf_u32(Bridge:view_blob(), 49) == 1
+    }
+
+    //
+    function read_hacd_min1() {
+        var b = Bridge:view_blob()
+        assert byte(b, 2) == 1
+        assert buf_u32(b, 45) == 1
+        assert balance_fungible(Bridge, u64_to_fold64(3)) == 1
+    }
+
+    //
+    function read_hacd_zero() {
+        var b = Bridge:view_blob()
+        assert buf_u32(b, 45) == 0
+        assert balance_fungible(Bridge, u64_to_fold64(3)) == 0
+    }
+
+    //
+    function read_hacd_200() {
+        var b = Bridge:view_blob()
+        assert buf_u32(b, 45) == 1
+        assert balance_fungible(Bridge, u64_to_fold64(3)) == 200
+    }
+
+    //
+    function read_lane45_0() {
+        assert buf_u32(Bridge:view_blob(), 45) == 0
+    }
+
+    //
+    function read_rent_skip() {
+        var r0 = Bridge:view_rent()
+        assert buf_u64(r0, 0) >= 100000
+        assert buf_u64(r0, 8) == 2000
+    }
+
+    //
+    function read_rent_100497() {
+        var r1 = Bridge:view_rent()
+        assert buf_u64(r1, 0) == 100496
+        assert buf_u32(Bridge:view_blob(), 45) == 1
+    }
+
+    //
+    function read_pause1() {
+        var b = Bridge:view_blob()
+        assert byte(b, 0) == 1
+        assert buf_u32(b, 45) == 0
+    }
+
+    //
+    function read_pause2() {
+        assert byte(Bridge:view_blob(), 0) == 2
+    }
+
+    //
+    function read_lane49_0() {
+        assert buf_u32(Bridge:view_blob(), 49) == 0
+    }
+
+    //
+    function read_spokepause1_lane45_0() {
+        var b = Bridge:view_blob()
+        assert byte(b, 36) == 1
+        assert buf_u32(b, 45) == 0
+    }
+
+    //
+
+    //
+    //
+    function read_rel1() {
+        var b = Bridge:view_blob()
+        assert buf_u32(b, 37) == 1
+        assert buf_u16(b, 10) == 100
+        assert buf_u32(b, 12) == (block_height() - 1) as u32
+        assert balance_fungible(s1, u64_to_fold64(1)) > 199:248
+        assert balance_fungible(Bridge, u64_to_fold64(1)) == 0
+    }
+
+    //
+    function read_nonce2() {
+        var b = Bridge:view_blob()
+        assert buf_u32(b, 37) == 2
+        assert buf_u16(b, 10) == 200
+        assert buf_u32(b, 12) == (block_height() - 3) as u32
+    }
+
+    //
+    function read_nosign() {
+        var b = Bridge:view_blob()
+        assert buf_u32(b, 37) == 0
+        assert balance_fungible(Bridge, u64_to_fold64(1)) == 100:248
+    }
+
+    //
+    function read_lane37_1() {
+        assert buf_u32(Bridge:view_blob(), 37) == 1
+    }
+
+    //
+    function read_nonce1_used100() {
+        var b = Bridge:view_blob()
+        assert buf_u32(b, 37) == 1
+        assert buf_u16(b, 10) == 100
+    }
+
+    //
+    function read_check4bad() {
+        var b = Bridge:view_blob()
+        assert buf_u32(b, 37) == 0
+        assert buf_u32(b, 45) == 1
+        assert balance_fungible(Bridge, u64_to_fold64(1)) == 100:248
+    }
+
+    //
+    function read_used1000() {
+        var b = Bridge:view_blob()
+        assert buf_u16(b, 10) == 1000
+    }
+
+    //
+    function read_minbranch() {
+        var b = Bridge:view_blob()
+        assert buf_u32(b, 37) == 2
+        assert buf_u16(b, 10) == 1000
+        assert buf_u16(b, 8) == 1
+    }
+
+    //
+    function read_redirect() {
+        var b = Bridge:view_blob()
+        assert buf_u32(b, 37) == 1
+        assert buf_u16(b, 10) == 0
+        assert buf_u32(b, 12) == 0
+        assert balance_fungible(s1, u64_to_fold64(1)) > 199:248
+        assert balance_fungible(redir, u64_to_fold64(1)) == 100:248
+    }
+
+    //
+    function read_lane37_0() {
+        assert buf_u32(Bridge:view_blob(), 37) == 0
+    }
+
+    //
+    function read_lane37_0_lane45_1() {
+        var b = Bridge:view_blob()
+        assert buf_u32(b, 37) == 0
+        assert buf_u32(b, 45) == 1
+    }
+
+    //
+    function read_hacd_rel() {
+        var b = Bridge:view_blob()
+        assert buf_u32(b, 37) == 1
+        assert buf_u16(b, 18) == 1
+        assert balance_fungible(Bridge, u64_to_fold64(3)) == 0
+        assert balance_fungible(s1, u64_to_fold64(3)) == 1
+    }
+
+    //
+    function read_hacd_mismatch() {
+        var b = Bridge:view_blob()
+        assert buf_u32(b, 37) == 0
+        assert balance_fungible(Bridge, u64_to_fold64(3)) == 2
+    }
+
+    //
+    function read_husd_rel() {
+        var b = Bridge:view_blob()
+        assert buf_u32(b, 41) == 1
+        assert buf_u16(b, 26) == 200
+        assert balance_asset(Bridge, u64_to_fold64(122)) == 1000000000000000000
+        assert balance_asset(s1, u64_to_fold64(122)) == 200000000
+    }
+
+    //
+    function read_husd_scale() {
+        var b = Bridge:view_blob()
+        assert buf_u32(b, 41) == 0
+        assert balance_asset(Bridge, u64_to_fold64(122)) == 1000000000200000000
+    }
+
+    //
+    function read_lane41_0() {
+        assert buf_u32(Bridge:view_blob(), 41) == 0
+    }
+
+    //
+    function read_spoke2() {
+        var b = Bridge:view_blob()
+        assert size(b) == 137
+        assert byte(b, 5) == 2
+        assert buf_u32(b, 53) == 31338
+        assert byte(b, 57) == 0
+        assert buf_u32(b, 58) == 1
+        assert buf_u32(b, 66) == 1
+        assert buf_u32(b, 37) == 0
+    }
+
+    //
+    function read_hacmax_rel() {
+        var b = Bridge:view_blob()
+        assert buf_u32(b, 37) == 1
+        assert buf_u16(b, 10) == 0
+        assert buf_u16(b, 18) == 0
+        assert buf_u16(b, 26) == 0
+    }
+
+    //
+    function read_overquota() {
+        var b = Bridge:view_blob()
+        assert buf_u32(b, 37) == 1
+        assert buf_u16(b, 10) == 0
+        assert buf_u32(b, 12) == (block_height() - 1) as u32
+    }
+
+    //
+    function read_window_reset() {
+        var b = Bridge:view_blob()
+        assert buf_u32(b, 37) == 2
+        assert buf_u16(b, 10) == 100
+        assert buf_u32(b, 12) == (block_height() - 1) as u32
+    }
+
+    //
+
+    //
+    function read_pause3() {
+        var b = Bridge:view_blob()
+        assert byte(b, 0) == 3
+        assert buf_u32(b, 45) == 0
+    }
+
+    //
+    function read_pause0() {
+        assert byte(Bridge:view_blob(), 0) == 0
+    }
+
+    //
+    function read_spokepause1() {
+        assert byte(Bridge:view_blob(), 36) == 1
+    }
+    function read_spokepause0() {
+        assert byte(Bridge:view_blob(), 36) == 0
+    }
+
+    //
+    function read_rot() {
+        var b = Bridge:view_blob()
+        assert size(b) == 116
+        assert byte(b, 4) == 3
+        assert buf_cut(b, 95, 21) == (s4 as bytes)
+    }
+
+    //
+    function read_7() {
+        var b = Bridge:view_blob()
+        assert size(b) == 200
+        assert byte(b, 4) == 7
+    }
+
+    //
+    function read_byte2_1() {
+        assert byte(Bridge:view_blob(), 2) == 1
+    }
+
+    //
+    function read_policy() {
+        var b = Bridge:view_blob()
+        assert byte(b, 1) == 100
+        assert byte(b, 2) == 1
+        assert byte(b, 3) == 100
+        assert buf_u16(b, 8) == 1000
+        assert buf_u16(b, 16) == 200
+        assert buf_u16(b, 24) == 10000
+    }
+
+    //
+    function read_addspoke() {
+        var b = Bridge:view_blob()
+        assert size(b) == 137
+        assert byte(b, 5) == 2
+        assert buf_u32(b, 53) == 31338
+        assert buf_u32(b, 58) == 0
+    }
+
+    //
+    function read_fill6() {
+        var b = Bridge:view_blob()
+        assert byte(b, 5) == 6
+        assert size(b) == 221
+        assert buf_u32(b, 53) == 31338
+        assert buf_u32(b, 74) == 31339
+        assert buf_u32(b, 95) == 31340
+        assert buf_u32(b, 116) == 31341
+        assert buf_u32(b, 137) == 31342
+    }
+
+    //
+
+    //
+    function read_rent_live() {
+        assert buf_u64(Bridge:view_rent(), 0) > 29000
+    }
+
+    //
+    function read_rent_gone() {
+        assert Bridge:view_rent() == ""
+    }
+
+    //
+    function read_restored() {
+        var b = Bridge:view_blob()
+        assert size(b) == 116
+        assert b == 0x006405640301007a03e800000000000000c8000000000000271000000000000000007a690000000000000000000000000000000000006eaff95bc81a45ce538af037d6a112b60c27a6f70032093dddba34235eba39fc76629243832beaab70001a55811f6aaba81caf851d8de10aee5c208fcdcc
+        assert Bridge:view_root() == buf_left(20, sha2(b))
+        var vr = Bridge:view_rent()
+        assert buf_u64(vr, 0) == 29999
+        assert buf_u64(vr, 8) == 2000
+    }
+
+    //
+    function read_recover() {
+        var vr = Bridge:view_rent()
+        assert buf_u64(vr, 0) > 0
+        assert buf_u64(vr, 8) > 2000
+    }
+
+    //
+    function read_renewed() {
+        var vr = Bridge:view_rent()
+        assert buf_u64(vr, 0) == 30098
+        assert buf_u64(vr, 8) == 2000
+    }
+
+    //
+
+    //
+    function read_halt() {
+        var b = Bridge:view_blob()
+        assert byte(b, 0) == 255
+        assert byte(b, 4) == 0
+        assert byte(b, 5) == 1
+        assert size(b) == 53
+        assert size(Bridge:view_root()) == 20
+        assert Bridge:view_root() == buf_left(20, sha2(b))
+        assert balance_asset(Bridge, u64_to_fold64(122)) == 1000000000000000000
+    }
+
+    //
+    function read_hac_escrow() {
+        var b = Bridge:view_blob()
+        assert byte(b, 0) == 0
+        assert buf_u32(b, 45) == 1
+    }
+
+    //
+    function read_hacd_escrow() {
+        assert balance_fungible(Bridge, u64_to_fold64(3)) == 1
+    }
+
+    //
+    function read_halt_all7() {
+        var b = Bridge:view_blob()
+        assert byte(b, 0) == 255
+        assert byte(b, 4) == 0
+        assert size(b) == 53
+    }
+
+    // ========================================================================
+    //
+    //
+    // ========================================================================
+
+    //
+    //
+    function construct_ok_min3() {
+        test.new_tx()
+        test.gas(99)
+        var r = main.construct_ok_min3_tx()
+        assert r[0]
+    }
+
+    //
+    //
+    //
+    function deposit_hac_ok() {
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.message(0x4842443100007a69111111111111111111111111111111111111111100)
+        var r = main.deposit_hac_100()
+        assert r[0]
+        test.new_tx()
+        test.gas(99)
+        var r2 = main.read_after_deposit()
+        assert r2[0]
+    }
+
+    //
+    //
+    //
+    //
+    function rec_revert_period0() {
+        test.new_tx()
+        test.by(user); test.gas(99)
+        var r = main.renew_storage_0()
+        assert r[0] == false
+        assert test.fail_kind(r) == "require"
+        assert test.fail_code(r) == 150
+        assert test.fail_value(r) == 404
+    }
+
+    // ========================================================================
+    //
+    //
+    // ========================================================================
+
+    //
+    function construct_revert_argv_short() {
+        test.new_tx()
+        test.by(vault); test.gas(99)
+        var r = test.deploy("HACDLabsBridge", 0x00007a6900)
+        assert r[0] == false
+    }
+
+    //
+    function construct_revert_meta_missing() {
+        test.new_tx()
+        test.by(vault); test.gas(99)
+        var r = test.deploy("HACDLabsBridge", 0x00007a69007b03006eaff95bc81a45ce538af037d6a112b60c27a6f70032093dddba34235eba39fc76629243832beaab70001a55811f6aaba81caf851d8de10aee5c208fcdcc)
+        assert r[0] == false
+    }
+
+    //
+    function construct_revert_meta_decimals() {
+        test.new_tx()
+        test.by(vault); test.gas(99)
+        var r = test.deploy("HACDLabsBridge", 0x00007a69007d03006eaff95bc81a45ce538af037d6a112b60c27a6f70032093dddba34235eba39fc76629243832beaab70001a55811f6aaba81caf851d8de10aee5c208fcdcc)
+        assert r[0] == false
+    }
+
+    //
+    //
+    function construct_revert_balance_short() {
+        test.new_tx()
+        test.by(vault); test.gas(99)
+        var r = test.deploy("HACDLabsBridge", 0x00007a69007c03006eaff95bc81a45ce538af037d6a112b60c27a6f70032093dddba34235eba39fc76629243832beaab70001a55811f6aaba81caf851d8de10aee5c208fcdcc)
+        assert r[0] == false
+    }
+
+    //
+    function construct_revert_chain0() {
+        test.new_tx()
+        test.by(vault); test.gas(99)
+        var r = test.deploy("HACDLabsBridge", 0x00000000007a03006eaff95bc81a45ce538af037d6a112b60c27a6f70032093dddba34235eba39fc76629243832beaab70001a55811f6aaba81caf851d8de10aee5c208fcdcc)
+        assert r[0] == false
+    }
+
+    //
+    function construct_revert_n2() {
+        test.new_tx()
+        test.by(vault); test.gas(99)
+        var r = test.deploy("HACDLabsBridge", 0x00007a69007a02006eaff95bc81a45ce538af037d6a112b60c27a6f70032093dddba34235eba39fc76629243832beaab70)
+        assert r[0] == false
+    }
+
+    //
+    function construct_revert_n22() {
+        test.new_tx()
+        test.by(vault); test.gas(99)
+        var r = test.deploy("HACDLabsBridge", 0x00007a69007a16006eaff95bc81a45ce538af037d6a112b60c27a6f70032093dddba34235eba39fc76629243832beaab70001a55811f6aaba81caf851d8de10aee5c208fcdcc001e1bb146ea4d4db1e7be54abc308403e358fa77e006ad58f83b03787f4b8cca913bf220f8eb6d71fd5004ff764fb9c54fc7e237cc18839ababfe8d777e9300af0eb54f5d66602688f846d7c477125b3a07231100ab01cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdef00ab02cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdef00ab03cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdef00ab04cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdef00ab05cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdef00ab06cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdef00ab07cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdef00ab08cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdef00ab09cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdef00ab0acdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdef00ab0bcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdef00ab0ccdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdef00ab0dcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdef00ab0ecdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdef00ab0fcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdef)
+        assert r[0] == false
+    }
+
+    //
+    function construct_revert_dup() {
+        test.new_tx()
+        test.by(vault); test.gas(99)
+        var r = test.deploy("HACDLabsBridge", 0x00007a69007a03006eaff95bc81a45ce538af037d6a112b60c27a6f7006eaff95bc81a45ce538af037d6a112b60c27a6f70032093dddba34235eba39fc76629243832beaab70)
+        assert r[0] == false
+    }
+
+    //
+    function construct_revert_nonprivkey() {
+        test.new_tx()
+        test.by(vault); test.gas(99)
+        var r = test.deploy("HACDLabsBridge", 0x00007a69007a03006eaff95bc81a45ce538af037d6a112b60c27a6f70032093dddba34235eba39fc76629243832beaab70011111111111111111111111111111111111111111)
+        assert r[0] == false
+    }
+
+    //
+    function construct_revert_size() {
+        test.new_tx()
+        test.by(vault); test.gas(99)
+        var r = test.deploy("HACDLabsBridge", 0x00007a69007a03006eaff95bc81a45ce538af037d6a112b60c27a6f70032093dddba34235eba39fc76629243832beaab70001a55811f6aaba81caf851d8de10aee5c208fcdcc00)
+        assert r[0] == false
+    }
+
+    // ========================================================================
+    //
+    // ========================================================================
+
+    //
+    //
+    function rec_restore_ok() {
+        test.new_tx()
+        test.gas(99)
+        var r = main.read_rent_live()
+        assert r[0]
+        test.new_tx()
+        test.advance(32100)
+        test.new_tx()
+        test.gas(99)
+        var r3 = main.read_rent_gone()
+        assert r3[0]
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.blob(0x006405640301007a03e800000000000000c8000000000000271000000000000000007a690000000000000000000000000000000000006eaff95bc81a45ce538af037d6a112b60c27a6f70032093dddba34235eba39fc76629243832beaab70001a55811f6aaba81caf851d8de10aee5c208fcdcc)
+        var r4 = main.restore()
+        assert r4[0]
+        test.new_tx()
+        test.gas(99)
+        var r5 = main.read_restored()
+        assert r5[0]
+    }
+
+    //
+    //
+    function rec_revert_wrong_blob() {
+        test.new_tx()
+        test.advance(32100)
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.blob(0x016405640301007a03e800000000000000c8000000000000271000000000000000007a690000000000000000000000000000000000006eaff95bc81a45ce538af037d6a112b60c27a6f70032093dddba34235eba39fc76629243832beaab70001a55811f6aaba81caf851d8de10aee5c208fcdcc)
+        var r = main.restore()
+        assert r[0] == false
+    }
+
+    //
+    function rec_revert_no_blob() {
+        test.new_tx()
+        test.advance(32100)
+        test.new_tx()
+        test.by(user); test.gas(99)
+        var r = main.restore()
+        assert r[0] == false
+    }
+
+    //
+    function rec_revert_two_blobs() {
+        test.new_tx()
+        test.advance(32100)
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.blob(0x00)
+        test.blob(0x01)
+        var r = main.restore()
+        assert r[0] == false
+    }
+
+    //
+    function rec_revert_blob_600() {
+        test.new_tx()
+        test.advance(32100)
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.blob(0x000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000)
+        var r = main.restore()
+        assert r[0] == false
+    }
+
+    //
+    function rec_revert_blob_empty() {
+        test.new_tx()
+        test.advance(32100)
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.blob(0x)
+        var r = main.restore()
+        assert r[0] == false
+    }
+
+    //
+    function rec_revert_live() {
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.blob(0x006405640301007a03e800000000000000c8000000000000271000000000000000007a690000000000000000000000000000000000006eaff95bc81a45ce538af037d6a112b60c27a6f70032093dddba34235eba39fc76629243832beaab70001a55811f6aaba81caf851d8de10aee5c208fcdcc)
+        var r = main.restore()
+        assert r[0] == false
+    }
+
+    //
+    function rec_revert_absent() {
+        test.new_tx()
+        test.advance(32100)
+        test.new_tx()
+        test.by(user); test.gas(99)
+        var r = main.renew_1()
+        assert r[0] == false
+    }
+
+    //
+    function rec_recover_window_renew() {
+        test.new_tx()
+        test.advance(30100)
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.message(0x4842443100007a69111111111111111111111111111111111111111100)
+        var r = main.deposit_hac_100()
+        assert r[0] == false
+        test.new_tx()
+        test.by(user); test.gas(99)
+        var r2 = main.renew_1()
+        assert r2[0]
+        test.new_tx()
+        test.gas(99)
+        var r3 = main.read_recover()
+        assert r3[0]
+    }
+
+    //
+    function rec_renew() {
+        test.new_tx()
+        test.by(user); test.gas(99)
+        var r = main.renew_1()
+        assert r[0]
+        test.new_tx()
+        test.gas(99)
+        var r2 = main.read_renewed()
+        assert r2[0]
+    }
+
+    // ========================================================================
+    //
+    //
+    // ========================================================================
+
+    //
+    function deposit_rent_skip() {
+        test.new_tx()
+        test.by(user); test.gas(99)
+        var r = main.renew_705()
+        assert r[0]
+        test.new_tx()
+        test.gas(99)
+        var r2 = main.read_rent_skip()
+        assert r2[0]
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.message(0x4842443100007a69111111111111111111111111111111111111111100)
+        var r3 = main.deposit_hac_100()
+        assert r3[0]
+        test.new_tx()
+        test.gas(99)
+        var r4 = main.read_rent_100497()
+        assert r4[0]
+    }
+
+    //
+    function deposit_hac_slot2() {
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.message(0x4842443100007a69111111111111111111111111111111111111111100)
+        var r = main.deposit_hac_100()
+        assert r[0]
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.message(0x4842443100007a69111111111111111111111111111111111111111100)
+        var r2 = main.deposit_hac_100()
+        assert r2[0]
+        test.new_tx()
+        test.gas(99)
+        var r3 = main.read_slot2()
+        assert r3[0]
+    }
+
+    //
+    function deposit_hac_max_ok() {
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.message(0x4842443100007a69111111111111111111111111111111111111111100)
+        var r = main.dep_hac_10000()
+        assert r[0]
+        test.new_tx()
+        test.gas(99)
+        var r2 = main.read_max()
+        assert r2[0]
+    }
+
+    //
+    function deposit_husd_usdt_ok() {
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.message(0x4842443100007a69111111111111111111111111111111111111111101)
+        var r = main.dep_husd_100()
+        assert r[0]
+        test.new_tx()
+        test.gas(99)
+        var r2 = main.read_husd_usdt()
+        assert r2[0]
+    }
+
+    //
+    function deposit_husd_usdc_ok() {
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.message(0x4842443100007a69111111111111111111111111111111111111111102)
+        var r = main.dep_husd_100()
+        assert r[0]
+        test.new_tx()
+        test.gas(99)
+        var r2 = main.read_lane49()
+        assert r2[0]
+    }
+
+    //
+    function deposit_hacd_min1_policy() {
+        test.new_tx()
+        test.by(s1); test.signers([s2, s3]); test.gas(99)
+        var r = main.policy_std()
+        assert r[0]
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.message(0x4842443100007a69111111111111111111111111111111111111111100)
+        var r2 = main.dep_hacd_1()
+        assert r2[0]
+        test.new_tx()
+        test.gas(99)
+        var r3 = main.read_hacd_min1()
+        assert r3[0]
+    }
+
+    //
+    function deposit_hacd_below_min() {
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.message(0x4842443100007a69111111111111111111111111111111111111111100)
+        var r = main.dep_hacd_1()
+        assert r[0] == false
+        test.new_tx()
+        test.gas(99)
+        var r2 = main.read_hacd_zero()
+        assert r2[0]
+    }
+
+    //
+    function deposit_hacd_max200() {
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.message(0x4842443100007a69111111111111111111111111111111111111111100)
+        var r = main.dep_hacd_200()
+        assert r[0]
+        test.new_tx()
+        test.gas(99)
+        var r2 = main.read_hacd_200()
+        assert r2[0]
+    }
+
+    //
+
+    //
+    function deposit_revert_badlen28() {
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.message(0x4842443100007a691111111111111111111111111111111111111111)
+        var r = main.deposit_hac_100()
+        assert r[0] == false
+        test.new_tx()
+        test.gas(99)
+        var r2 = main.read_lane45_0()
+        assert r2[0]
+    }
+
+    //
+    function deposit_revert_badlen30() {
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.message(0x4842443100007a6911111111111111111111111111111111111111110000)
+        var r = main.deposit_hac_100()
+        assert r[0] == false
+    }
+
+    //
+    function deposit_revert_badmagic() {
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.message(0x4842443200007a69111111111111111111111111111111111111111100)
+        var r = main.deposit_hac_100()
+        assert r[0] == false
+    }
+
+    //
+    function deposit_revert_zero_recipient() {
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.message(0x4842443100007a69000000000000000000000000000000000000000000)
+        var r = main.deposit_hac_100()
+        assert r[0] == false
+    }
+
+    //
+    function deposit_revert_unknown_chain() {
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.message(0x4842443100007a6b111111111111111111111111111111111111111100)
+        var r = main.deposit_hac_100()
+        assert r[0] == false
+    }
+
+    //
+    function deposit_revert_token_mismatch() {
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.message(0x4842443100007a69111111111111111111111111111111111111111101)
+        var r = main.deposit_hac_100()
+        assert r[0] == false
+    }
+
+    //
+    function deposit_revert_token3() {
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.message(0x4842443100007a69111111111111111111111111111111111111111103)
+        var r = main.dep_husd_100()
+        assert r[0] == false
+    }
+
+    //
+    function deposit_revert_hac_below_min() {
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.message(0x4842443100007a69111111111111111111111111111111111111111100)
+        var r = main.dep_hac_99()
+        assert r[0] == false
+    }
+
+    //
+    function deposit_revert_hac_over_max() {
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.message(0x4842443100007a69111111111111111111111111111111111111111100)
+        var r = main.dep_hac_10001()
+        assert r[0] == false
+    }
+
+    //
+    function deposit_revert_husd_scale() {
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.message(0x4842443100007a69111111111111111111111111111111111111111101)
+        var r = main.dep_husd_frac()
+        assert r[0] == false
+    }
+
+    //
+    function deposit_revert_husd_below_min() {
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.message(0x4842443100007a69111111111111111111111111111111111111111101)
+        var r = main.dep_husd_99()
+        assert r[0] == false
+    }
+
+    //
+    function deposit_revert_husd_over_usdmax() {
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.message(0x4842443100007a69111111111111111111111111111111111111111101)
+        var r = main.dep_husd_overmax()
+        assert r[0] == false
+    }
+
+    //
+    function deposit_revert_husd_serial() {
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.message(0x4842443100007a69111111111111111111111111111111111111111101)
+        var r = main.dep_husd_serial123()
+        assert r[0] == false
+    }
+
+    //
+    function deposit_revert_sub_hac() {
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.message(0x4842443100007a69111111111111111111111111111111111111111100)
+        var r = main.dep_hac_sub()
+        assert r[0] == false
+    }
+
+    //
+    function deposit_revert_paused_total() {
+        test.new_tx()
+        test.by(s1); test.gas(99)
+        var r = main.gov_pause_1()
+        assert r[0]
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.message(0x4842443100007a69111111111111111111111111111111111111111100)
+        var r2 = main.deposit_hac_100()
+        assert r2[0] == false
+        test.new_tx()
+        test.gas(99)
+        var r3 = main.read_pause1()
+        assert r3[0]
+    }
+
+    //
+    function deposit_revert_paused_wrapped() {
+        test.new_tx()
+        test.by(s1); test.gas(99)
+        var r = main.gov_pause_2()
+        assert r[0]
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.message(0x4842443100007a69111111111111111111111111111111111111111100)
+        var r2 = main.deposit_hac_100()
+        assert r2[0] == false
+        test.new_tx()
+        test.gas(99)
+        var r3 = main.read_pause2()
+        assert r3[0]
+    }
+
+    //
+    function deposit_revert_paused_usdt() {
+        test.new_tx()
+        test.by(s1); test.gas(99)
+        var r = main.gov_pause_8()
+        assert r[0]
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.message(0x4842443100007a69111111111111111111111111111111111111111101)
+        var r2 = main.dep_husd_100()
+        assert r2[0] == false
+        test.new_tx()
+        test.gas(99)
+        var r3 = main.read_lane49_0()
+        assert r3[0]
+    }
+
+    //
+    function deposit_revert_paused_usdc() {
+        test.new_tx()
+        test.by(s1); test.gas(99)
+        var r = main.gov_pause_16()
+        assert r[0]
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.message(0x4842443100007a69111111111111111111111111111111111111111102)
+        var r2 = main.dep_husd_100()
+        assert r2[0] == false
+    }
+
+    //
+    function deposit_husd_paused_ignored_mask32() {
+        test.new_tx()
+        test.by(s1); test.gas(99)
+        var r = main.gov_pause_32()
+        assert r[0]
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.message(0x4842443100007a69111111111111111111111111111111111111111101)
+        var r2 = main.dep_husd_100()
+        assert r2[0]
+        test.new_tx()
+        test.gas(99)
+        var r3 = main.read_lane49()
+        assert r3[0]
+    }
+
+    //
+    function deposit_revert_spoke_paused() {
+        test.new_tx()
+        test.by(s1); test.signers([s2, s3]); test.gas(99)
+        var r = main.spoke_pause_1()
+        assert r[0]
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.message(0x4842443100007a69111111111111111111111111111111111111111100)
+        var r2 = main.deposit_hac_100()
+        assert r2[0] == false
+        test.new_tx()
+        test.gas(99)
+        var r3 = main.read_spokepause1_lane45_0()
+        assert r3[0]
+    }
+
+    // ========================================================================
+    //
+    //
+    // ========================================================================
+
+    //
+    function release_hac_low_ok() {
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.message(0x4842443100007a69111111111111111111111111111111111111111100)
+        var r = main.deposit_hac_100()
+        assert r[0]
+        test.new_tx()
+        test.by(s1); test.gas(99)
+        test.message(0x484252310000000001bff153a4)
+        var r2 = main.rel_hac_100()
+        assert r2[0]
+        test.new_tx()
+        test.gas(99)
+        var r3 = main.read_rel1()
+        assert r3[0]
+    }
+
+    //
+    function release_hac_nonce2() {
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.message(0x4842443100007a69111111111111111111111111111111111111111100)
+        var r = main.deposit_hac_100()
+        assert r[0]
+        test.new_tx()
+        test.by(s1); test.gas(99)
+        test.message(0x484252310000000001bff153a4)
+        var r2 = main.rel_hac_100()
+        assert r2[0]
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.message(0x4842443100007a69111111111111111111111111111111111111111100)
+        var r3 = main.deposit_hac_100()
+        assert r3[0]
+        test.new_tx()
+        test.by(s1); test.gas(99)
+        test.message(0x4842523100000000024bd3adc4)
+        var r4 = main.rel_hac_100()
+        assert r4[0]
+        test.new_tx()
+        test.gas(99)
+        var r5 = main.read_nonce2()
+        assert r5[0]
+    }
+
+    //
+    function release_revert_nosign() {
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.message(0x4842443100007a69111111111111111111111111111111111111111100)
+        var r = main.deposit_hac_100()
+        assert r[0]
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.message(0x484252310000000001bff153a4)
+        var r2 = main.rel_hac_100()
+        assert r2[0] == false
+        test.new_tx()
+        test.gas(99)
+        var r3 = main.read_nosign()
+        assert r3[0]
+        test.new_tx()
+        test.by(s1); test.gas(99)
+        test.message(0x484252310000000001bff153a4)
+        var r4 = main.rel_hac_100()
+        assert r4[0]
+        test.new_tx()
+        test.gas(99)
+        var r5 = main.read_lane37_1()
+        assert r5[0]
+    }
+
+    //
+    function release_revert_nonce_skip() {
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.message(0x4842443100007a69111111111111111111111111111111111111111100)
+        var r = main.deposit_hac_100()
+        assert r[0]
+        test.new_tx()
+        test.by(s1); test.gas(99)
+        test.message(0x484252310000000001bff153a4)
+        var r2 = main.rel_hac_100()
+        assert r2[0]
+        test.new_tx()
+        test.by(s1); test.gas(99)
+        test.message(0x4842523100000000057a96166d)
+        var r3 = main.rel_hac_100()
+        assert r3[0] == false
+        test.new_tx()
+        test.gas(99)
+        var r4 = main.read_nonce1_used100()
+        assert r4[0]
+    }
+
+    //
+    function release_revert_check4() {
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.message(0x4842443100007a69111111111111111111111111111111111111111100)
+        var r = main.deposit_hac_100()
+        assert r[0]
+        test.new_tx()
+        test.by(s1); test.gas(99)
+        test.message(0x484252310000000001f8d737e2)
+        var r2 = main.rel_hac_100()
+        assert r2[0] == false
+        test.new_tx()
+        test.gas(99)
+        var r3 = main.read_check4bad()
+        assert r3[0]
+        test.new_tx()
+        test.by(s1); test.gas(99)
+        test.message(0x484252310000000001bff153a4)
+        var r4 = main.rel_hac_100()
+        assert r4[0]
+        test.new_tx()
+        test.gas(99)
+        var r5 = main.read_lane37_1()
+        assert r5[0]
+    }
+
+    //
+    function release_overquota_mid() {
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.message(0x4842443100007a69111111111111111111111111111111111111111100)
+        var r = main.dep_hac_1100()
+        assert r[0]
+        test.new_tx()
+        test.by(s1); test.gas(99)
+        test.message(0x48425231000000000177a06358)
+        var r2 = main.rel_hac_1100()
+        assert r2[0] == false
+        test.new_tx()
+        test.by(s1); test.signers([s2]); test.gas(99)
+        test.message(0x48425231000000000177a06358)
+        var r3 = main.rel_hac_1100()
+        assert r3[0]
+        test.new_tx()
+        test.gas(99)
+        var r4 = main.read_overquota()
+        assert r4[0]
+    }
+
+    //
+    function release_window_reset() {
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.message(0x4842443100007a69111111111111111111111111111111111111111100)
+        var r = main.deposit_hac_100()
+        assert r[0]
+        test.new_tx()
+        test.by(s1); test.gas(99)
+        test.message(0x484252310000000001bff153a4)
+        var r2 = main.rel_hac_100()
+        assert r2[0]
+        test.new_tx()
+        test.advance(300)
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.message(0x4842443100007a69111111111111111111111111111111111111111100)
+        var r3 = main.deposit_hac_100()
+        assert r3[0]
+        test.new_tx()
+        test.by(s1); test.gas(99)
+        test.message(0x4842523100000000024bd3adc4)
+        var r4 = main.rel_hac_100()
+        assert r4[0]
+        test.new_tx()
+        test.gas(99)
+        var r5 = main.read_window_reset()
+        assert r5[0]
+    }
+
+    //
+    function release_minbranch_quota() {
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.message(0x4842443100007a69111111111111111111111111111111111111111100)
+        var r = main.dep_hac_1000()
+        assert r[0]
+        test.new_tx()
+        test.by(s1); test.gas(99)
+        test.message(0x48425231000000000139f6aeef)
+        var r2 = main.rel_hac_1000()
+        assert r2[0]
+        test.new_tx()
+        test.gas(99)
+        var r3 = main.read_used1000()
+        assert r3[0]
+        test.new_tx()
+        test.by(s1); test.signers([s2, s3]); test.gas(99)
+        var r4 = main.policy_lim1()
+        assert r4[0]
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.message(0x4842443100007a69111111111111111111111111111111111111111100)
+        var r5 = main.deposit_hac_100()
+        assert r5[0]
+        test.new_tx()
+        test.by(s1); test.gas(99)
+        test.message(0x4842523100000000024bd3adc4)
+        var r6 = main.rel_hac_100()
+        assert r6[0] == false
+        test.new_tx()
+        test.by(s1); test.signers([s2]); test.gas(99)
+        test.message(0x4842523100000000024bd3adc4)
+        var r7 = main.rel_hac_100()
+        assert r7[0]
+        test.new_tx()
+        test.gas(99)
+        var r8 = main.read_minbranch()
+        assert r8[0]
+    }
+
+    //
+    function release_redirect_gov() {
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.message(0x4842443100007a69111111111111111111111111111111111111111100)
+        var r = main.deposit_hac_100()
+        assert r[0]
+        test.new_tx()
+        test.by(s1); test.signers([s2]); test.gas(99)
+        test.message(0x48425231000000000132ee26540054c822e534615be38fb57453f887a9f7e39b3c97)
+        var r2 = main.rel_hac_100()
+        assert r2[0] == false
+        test.new_tx()
+        test.by(s1); test.signers([s2, s3]); test.gas(99)
+        test.message(0x48425231000000000132ee26540054c822e534615be38fb57453f887a9f7e39b3c97)
+        var r3 = main.rel_hac_100()
+        assert r3[0]
+        test.new_tx()
+        test.gas(99)
+        var r4 = main.read_redirect()
+        assert r4[0]
+    }
+
+    //
+    function release_revert_redirect_same() {
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.message(0x4842443100007a69111111111111111111111111111111111111111100)
+        var r = main.deposit_hac_100()
+        assert r[0]
+        test.new_tx()
+        test.by(s1); test.signers([s2, s3]); test.gas(99)
+        test.message(0x484252310000000001bff153a4006eaff95bc81a45ce538af037d6a112b60c27a6f7)
+        var r2 = main.rel_hac_100()
+        assert r2[0] == false
+        test.new_tx()
+        test.gas(99)
+        var r3 = main.read_lane37_0()
+        assert r3[0]
+    }
+
+    //
+    function release_revert_redirect_nonpriv() {
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.message(0x4842443100007a69111111111111111111111111111111111111111100)
+        var r = main.deposit_hac_100()
+        assert r[0]
+        test.new_tx()
+        test.by(s1); test.signers([s2, s3]); test.gas(99)
+        test.message(0x48425231000000000132ee2654011111111111111111111111111111111111111111)
+        var r2 = main.rel_hac_100()
+        assert r2[0] == false
+    }
+
+    //
+    function release_hacd_names() {
+        test.new_tx()
+        test.by(s1); test.signers([s2, s3]); test.gas(99)
+        var r = main.policy_std()
+        assert r[0]
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.message(0x4842443100007a69111111111111111111111111111111111111111100)
+        var r2 = main.dep_hacd_1()
+        assert r2[0]
+        test.new_tx()
+        test.by(s1); test.gas(99)
+        test.message(0x484252310000000001019fb054)
+        var r3 = main.rel_hacd_1()
+        assert r3[0]
+        test.new_tx()
+        test.gas(99)
+        var r4 = main.read_hacd_rel()
+        assert r4[0]
+    }
+
+    //
+    function release_revert_hacd_names_mismatch() {
+        test.new_tx()
+        test.by(s1); test.signers([s2, s3]); test.gas(99)
+        var r = main.policy_std()
+        assert r[0]
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.message(0x4842443100007a69111111111111111111111111111111111111111100)
+        var r2 = main.dep_hacd_1()
+        assert r2[0]
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.message(0x4842443100007a69111111111111111111111111111111111111111100)
+        var r3 = main.dep_hacd_1_b()
+        assert r3[0]
+        test.new_tx()
+        test.by(s1); test.gas(99)
+        test.message(0x484252310000000001019fb054)
+        var r4 = main.rel_hacd_1_b()
+        assert r4[0] == false
+        test.new_tx()
+        test.gas(99)
+        var r5 = main.read_hacd_mismatch()
+        assert r5[0]
+    }
+
+    //
+    function release_husd_ok() {
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.message(0x4842443100007a69111111111111111111111111111111111111111101)
+        var r = main.dep_husd_200()
+        assert r[0]
+        test.new_tx()
+        test.by(s1); test.gas(99)
+        test.message(0x48425231000000000158b356a4)
+        var r2 = main.rel_husd_200()
+        assert r2[0]
+        test.new_tx()
+        test.gas(99)
+        var r3 = main.read_husd_rel()
+        assert r3[0]
+    }
+
+    //
+    function release_revert_husd_scale() {
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.message(0x4842443100007a69111111111111111111111111111111111111111101)
+        var r = main.dep_husd_200()
+        assert r[0]
+        test.new_tx()
+        test.by(s1); test.gas(99)
+        test.message(0x48425231000000000158b356a4)
+        var r2 = main.rel_husd_200_frac()
+        assert r2[0] == false
+        test.new_tx()
+        test.gas(99)
+        var r3 = main.read_husd_scale()
+        assert r3[0]
+    }
+
+    //
+    function release_revert_spoke_oob() {
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.message(0x4842443100007a69111111111111111111111111111111111111111100)
+        var r = main.deposit_hac_100()
+        assert r[0]
+        test.new_tx()
+        test.by(s1); test.signers([s2, s3]); test.gas(99)
+        test.message(0x484252310200000001bff153a4)
+        var r2 = main.rel_hac_100()
+        assert r2[0] == false
+    }
+
+    //
+    function release_revert_paused_to_hvm() {
+        test.new_tx()
+        test.by(s1); test.gas(99)
+        var r = main.gov_pause_4()
+        assert r[0]
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.message(0x4842443100007a69111111111111111111111111111111111111111100)
+        var r2 = main.deposit_hac_100()
+        assert r2[0]
+        test.new_tx()
+        test.by(s1); test.signers([s2, s3]); test.gas(99)
+        test.message(0x484252310000000001bff153a4)
+        var r3 = main.rel_hac_100()
+        assert r3[0] == false
+        test.new_tx()
+        test.gas(99)
+        var r4 = main.read_lane37_0_lane45_1()
+        assert r4[0]
+    }
+
+    //
+    function release_revert_paused_husd() {
+        test.new_tx()
+        test.by(s1); test.gas(99)
+        var r = main.gov_pause_128()
+        assert r[0]
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.message(0x4842443100007a69111111111111111111111111111111111111111101)
+        var r2 = main.dep_husd_200()
+        assert r2[0]
+        test.new_tx()
+        test.by(s1); test.signers([s2, s3]); test.gas(99)
+        test.message(0x48425231000000000158b356a4)
+        var r3 = main.rel_husd_200()
+        assert r3[0] == false
+        test.new_tx()
+        test.gas(99)
+        var r4 = main.read_lane41_0()
+        assert r4[0]
+    }
+
+    //
+    function release_revert_spoke_paused() {
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.message(0x4842443100007a69111111111111111111111111111111111111111100)
+        var r = main.deposit_hac_100()
+        assert r[0]
+        test.new_tx()
+        test.by(s1); test.signers([s2, s3]); test.gas(99)
+        var r2 = main.spoke_pause_1()
+        assert r2[0]
+        test.new_tx()
+        test.by(s1); test.signers([s2, s3]); test.gas(99)
+        test.message(0x484252310000000001bff153a4)
+        var r3 = main.rel_hac_100()
+        assert r3[0] == false
+        test.new_tx()
+        test.gas(99)
+        var r4 = main.read_lane37_0()
+        assert r4[0]
+    }
+
+    //
+    function release_second_spoke() {
+        test.new_tx()
+        test.by(s1); test.signers([s2, s3]); test.gas(99)
+        var r = main.addspoke_a()
+        assert r[0]
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.message(0x4842443100007a6a111111111111111111111111111111111111111100)
+        var r2 = main.deposit_hac_100()
+        assert r2[0]
+        test.new_tx()
+        test.by(s1); test.gas(99)
+        test.message(0x484252310100000001347e8e88)
+        var r3 = main.rel_hac_100()
+        assert r3[0]
+        test.new_tx()
+        test.gas(99)
+        var r4 = main.read_spoke2()
+        assert r4[0]
+    }
+
+    //
+    function release_hac_max() {
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.message(0x4842443100007a69111111111111111111111111111111111111111100)
+        var r = main.dep_hac_10000()
+        assert r[0]
+        test.new_tx()
+        test.by(s1); test.signers([s2]); test.gas(99)
+        test.message(0x484252310000000001f7890032)
+        var r2 = main.rel_hac_10000()
+        assert r2[0]
+        test.new_tx()
+        test.gas(99)
+        var r3 = main.read_hacmax_rel()
+        assert r3[0]
+    }
+
+    //
+    function release_revert_badlen12() {
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.message(0x4842443100007a69111111111111111111111111111111111111111100)
+        var r = main.deposit_hac_100()
+        assert r[0]
+        test.new_tx()
+        test.by(s1); test.gas(99)
+        test.message(0x484252310000000001bff153)
+        var r2 = main.rel_hac_100()
+        assert r2[0] == false
+    }
+
+    //
+    function release_revert_badlen14() {
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.message(0x4842443100007a69111111111111111111111111111111111111111100)
+        var r = main.deposit_hac_100()
+        assert r[0]
+        test.new_tx()
+        test.by(s1); test.gas(99)
+        test.message(0x484252310000000001bff153a400)
+        var r2 = main.rel_hac_100()
+        assert r2[0] == false
+    }
+
+    //
+    function release_revert_redirect_badlen35() {
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.message(0x4842443100007a69111111111111111111111111111111111111111100)
+        var r = main.deposit_hac_100()
+        assert r[0]
+        test.new_tx()
+        test.by(s1); test.signers([s2, s3]); test.gas(99)
+        test.message(0x48425231000000000132ee26540054c822e534615be38fb57453f887a9f7e39b3c9700)
+        var r2 = main.rel_hac_100()
+        assert r2[0] == false
+    }
+
+    //
+    function release_revert_badmagic() {
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.message(0x4842443100007a69111111111111111111111111111111111111111100)
+        var r = main.deposit_hac_100()
+        assert r[0]
+        test.new_tx()
+        test.by(s1); test.gas(99)
+        test.message(0x484252320000000001bff153a4)
+        var r2 = main.rel_hac_100()
+        assert r2[0] == false
+    }
+
+    //
+    function msg_revert_double() {
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.message(0x4842443100007a69111111111111111111111111111111111111111100)
+        var r = main.msg_double()
+        assert r[0] == false
+    }
+
+    // ========================================================================
+    //
+    // ========================================================================
+
+    //
+    function gov_pause_tighten_one() {
+        test.new_tx()
+        test.by(s1); test.gas(99)
+        var r = main.gov_pause_2()
+        assert r[0]
+        test.new_tx()
+        test.by(s1); test.gas(99)
+        var r2 = main.gov_pause_3()
+        assert r2[0]
+        test.new_tx()
+        test.gas(99)
+        var r3 = main.read_pause3()
+        assert r3[0]
+    }
+
+    //
+    function gov_pause_relax_gov() {
+        test.new_tx()
+        test.by(s1); test.gas(99)
+        var r = main.gov_pause_2()
+        assert r[0]
+        test.new_tx()
+        test.by(s1); test.signers([s2]); test.gas(99)
+        var r2 = main.gov_pause_0()
+        assert r2[0] == false
+        test.new_tx()
+        test.by(s1); test.signers([s2, s3]); test.gas(99)
+        var r3 = main.gov_pause_0()
+        assert r3[0]
+        test.new_tx()
+        test.gas(99)
+        var r4 = main.read_pause0()
+        assert r4[0]
+    }
+
+    //
+    function gov_pause_revert_mask256() {
+        test.new_tx()
+        test.by(s1); test.signers([s2, s3]); test.gas(99)
+        var r = main.gov_pause_256()
+        assert r[0] == false
+    }
+
+    //
+    function gov_pause_revert_same() {
+        test.new_tx()
+        test.by(s1); test.signers([s2, s3]); test.gas(99)
+        var r = main.gov_pause_0()
+        assert r[0] == false
+    }
+
+    //
+    function gov_spoke_pause_ok() {
+        test.new_tx()
+        test.by(s1); test.signers([s2, s3]); test.gas(99)
+        var r = main.spoke_pause_1()
+        assert r[0]
+        test.new_tx()
+        test.gas(99)
+        var r2 = main.read_spokepause1()
+        assert r2[0]
+        test.new_tx()
+        test.by(s1); test.signers([s2, s3]); test.gas(99)
+        var r3 = main.spoke_pause_0()
+        assert r3[0]
+        test.new_tx()
+        test.gas(99)
+        var r4 = main.read_spokepause0()
+        assert r4[0]
+    }
+
+    //
+    function gov_spoke_revert_unknown() {
+        test.new_tx()
+        test.by(s1); test.signers([s2, s3]); test.gas(99)
+        var r = main.spoke_pause_unk()
+        assert r[0] == false
+    }
+
+    //
+    function gov_spoke_revert_same() {
+        test.new_tx()
+        test.by(s1); test.signers([s2, s3]); test.gas(99)
+        var r = main.spoke_pause_1()
+        assert r[0]
+        test.new_tx()
+        test.by(s1); test.signers([s2, s3]); test.gas(99)
+        var r2 = main.spoke_pause_1()
+        assert r2[0] == false
+    }
+
+    //
+    function gov_spoke_revert_pause2() {
+        test.new_tx()
+        test.by(s1); test.signers([s2, s3]); test.gas(99)
+        var r = main.spoke_pause_2()
+        assert r[0] == false
+    }
+
+    //
+    function gov_replace_rot() {
+        test.new_tx()
+        test.by(s1); test.signers([s2, s3]); test.gas(99)
+        var r = main.replace_rot()
+        assert r[0]
+        test.new_tx()
+        test.gas(99)
+        var r2 = main.read_rot()
+        assert r2[0]
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.message(0x4842443100007a69111111111111111111111111111111111111111100)
+        var r3 = main.deposit_hac_100()
+        assert r3[0]
+        test.new_tx()
+        test.by(s3); test.gas(99)
+        test.message(0x484252310000000001bff153a4)
+        var r4 = main.rel_hac_100()
+        assert r4[0] == false
+        test.new_tx()
+        test.by(s4); test.gas(99)
+        test.message(0x484252310000000001dac6e02d)
+        var r5 = main.rel_hac_100()
+        assert r5[0]
+        test.new_tx()
+        test.gas(99)
+        var r6 = main.read_lane37_1()
+        assert r6[0]
+    }
+
+    //
+    function gov_replace_revert_dup() {
+        test.new_tx()
+        test.by(s1); test.signers([s2, s3]); test.gas(99)
+        var r = main.replace_dup()
+        assert r[0] == false
+    }
+
+    //
+    function gov_replace_revert_n2() {
+        test.new_tx()
+        test.by(s1); test.signers([s2, s3]); test.gas(99)
+        var r = main.replace_n2()
+        assert r[0] == false
+    }
+
+    //
+    function gov_replace_revert_n22() {
+        test.new_tx()
+        test.by(s1); test.signers([s2, s3]); test.gas(99)
+        var r = main.replace_n22()
+        assert r[0] == false
+    }
+
+    //
+    function gov_replace7_ladder() {
+        test.new_tx()
+        test.by(s1); test.signers([s2, s3]); test.gas(99)
+        var r = main.replace_7()
+        assert r[0]
+        test.new_tx()
+        test.gas(99)
+        var r2 = main.read_7()
+        assert r2[0]
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.message(0x4842443100007a69111111111111111111111111111111111111111100)
+        var r3 = main.deposit_hac_100()
+        assert r3[0]
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.message(0x4842443100007a69111111111111111111111111111111111111111100)
+        var r4 = main.deposit_hac_100()
+        assert r4[0]
+        test.new_tx()
+        test.by(s1); test.gas(99)
+        test.message(0x484252310000000001bff153a4)
+        var r5 = main.rel_hac_100()
+        assert r5[0] == false
+        test.new_tx()
+        test.by(s1); test.signers([s2]); test.gas(99)
+        test.message(0x484252310000000001bff153a4)
+        var r6 = main.rel_hac_100()
+        assert r6[0]
+        test.new_tx()
+        test.by(s1); test.signers([s2, s3, s4, s5]); test.gas(99)
+        var r7 = main.policy_std()
+        assert r7[0] == false
+        test.new_tx()
+        test.by(s1); test.signers([s2, s3, s4, s5, s6]); test.gas(99)
+        var r8 = main.policy_std()
+        assert r8[0]
+        test.new_tx()
+        test.gas(99)
+        var r9 = main.read_byte2_1()
+        assert r9[0]
+    }
+
+    //
+    function gov_policy_ok() {
+        test.new_tx()
+        test.by(s1); test.signers([s2, s3]); test.gas(99)
+        var r = main.policy_std()
+        assert r[0]
+        test.new_tx()
+        test.gas(99)
+        var r2 = main.read_policy()
+        assert r2[0]
+    }
+
+    //
+    function gov_policy_revert_size8() {
+        test.new_tx()
+        test.by(s1); test.signers([s2, s3]); test.gas(99)
+        var r = main.policy_size8()
+        assert r[0] == false
+    }
+
+    //
+    function gov_policy_revert_lhac0() {
+        test.new_tx()
+        test.by(s1); test.signers([s2, s3]); test.gas(99)
+        var r = main.policy_lhac0()
+        assert r[0] == false
+    }
+
+    //
+    function gov_policy_revert_lhacd0() {
+        test.new_tx()
+        test.by(s1); test.signers([s2, s3]); test.gas(99)
+        var r = main.policy_lhacd0()
+        assert r[0] == false
+    }
+
+    //
+    function gov_policy_revert_lhusd0() {
+        test.new_tx()
+        test.by(s1); test.signers([s2, s3]); test.gas(99)
+        var r = main.policy_lhusd0()
+        assert r[0] == false
+    }
+
+    //
+    function gov_policy_revert_minhac0() {
+        test.new_tx()
+        test.by(s1); test.signers([s2, s3]); test.gas(99)
+        var r = main.policy_minhac0()
+        assert r[0] == false
+    }
+
+    //
+    function gov_policy_revert_minhacd0() {
+        test.new_tx()
+        test.by(s1); test.signers([s2, s3]); test.gas(99)
+        var r = main.policy_minhacd0()
+        assert r[0] == false
+    }
+
+    //
+    function gov_policy_revert_minhacd201() {
+        test.new_tx()
+        test.by(s1); test.signers([s2, s3]); test.gas(99)
+        var r = main.policy_minhacd201()
+        assert r[0] == false
+    }
+
+    //
+    function gov_policy_revert_minhusd0() {
+        test.new_tx()
+        test.by(s1); test.signers([s2, s3]); test.gas(99)
+        var r = main.policy_minhusd0()
+        assert r[0] == false
+    }
+
+    //
+    function gov_addspoke_ok() {
+        test.new_tx()
+        test.by(s1); test.signers([s2, s3]); test.gas(99)
+        var r = main.addspoke_a()
+        assert r[0]
+        test.new_tx()
+        test.gas(99)
+        var r2 = main.read_addspoke()
+        assert r2[0]
+    }
+
+    //
+    function gov_addspoke_revert_size3() {
+        test.new_tx()
+        test.by(s1); test.signers([s2, s3]); test.gas(99)
+        var r = main.addspoke_sz3()
+        assert r[0] == false
+    }
+
+    //
+    function gov_addspoke_revert_chain0() {
+        test.new_tx()
+        test.by(s1); test.signers([s2, s3]); test.gas(99)
+        var r = main.addspoke_c0()
+        assert r[0] == false
+    }
+
+    //
+    function gov_addspoke_revert_dup() {
+        test.new_tx()
+        test.by(s1); test.signers([s2, s3]); test.gas(99)
+        var r = main.addspoke_dup()
+        assert r[0] == false
+    }
+
+    //
+    function gov_addspoke_fill6() {
+        test.new_tx()
+        test.by(s1); test.signers([s2, s3]); test.gas(99)
+        var r = main.addspoke_fill()
+        assert r[0]
+        test.new_tx()
+        test.gas(99)
+        var r2 = main.read_fill6()
+        assert r2[0]
+        test.new_tx()
+        test.by(s1); test.signers([s2, s3]); test.gas(99)
+        var r3 = main.addspoke_g()
+        assert r3[0] == false
+    }
+
+    // ========================================================================
+    //
+    // ========================================================================
+
+    //
+    function check4_ok_width() {
+        test.new_tx()
+        test.gas(99)
+        var r = main.check4_width()
+        assert r[0]
+    }
+
+    //
+    function check4_msg_equality() {
+        test.new_tx()
+        test.by(s1); test.gas(99)
+        test.message(0x484252310000000001bff153a4)
+        var r = main.check4_msg()
+        assert r[0]
+    }
+
+    //
+    function check4_revert_dir2() {
+        test.new_tx()
+        test.by(s1); test.gas(60)
+        var r = main.check4_dir2()
+        assert r[0] == false
+    }
+
+    //
+    function check4_revert_asset0() {
+        test.new_tx()
+        test.by(s1); test.gas(60)
+        var r = main.check4_asset0()
+        assert r[0] == false
+    }
+
+    //
+    function check4_revert_asset4() {
+        test.new_tx()
+        test.by(s1); test.gas(60)
+        var r = main.check4_asset4()
+        assert r[0] == false
+    }
+
+    //
+    function check4_revert_token3() {
+        test.new_tx()
+        test.by(s1); test.gas(60)
+        var r = main.check4_token3()
+        assert r[0] == false
+    }
+
+    // ========================================================================
+    //
+    // ========================================================================
+
+    //
+    function halt_revert_hac_escrow() {
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.message(0x4842443100007a69111111111111111111111111111111111111111100)
+        var r = main.deposit_hac_100()
+        assert r[0]
+        test.new_tx()
+        test.by(s1); test.signers([s2, s3]); test.gas(99)
+        var r2 = main.halt()
+        assert r2[0] == false
+        test.new_tx()
+        test.gas(99)
+        var r3 = main.read_hac_escrow()
+        assert r3[0]
+    }
+
+    //
+    function halt_revert_hacd_escrow() {
+        test.new_tx()
+        test.by(s1); test.signers([s2, s3]); test.gas(99)
+        var r = main.policy_std()
+        assert r[0]
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.message(0x4842443100007a69111111111111111111111111111111111111111100)
+        var r2 = main.dep_hacd_1()
+        assert r2[0]
+        test.new_tx()
+        test.by(s1); test.signers([s2, s3]); test.gas(99)
+        var r3 = main.halt()
+        assert r3[0] == false
+        test.new_tx()
+        test.gas(99)
+        var r4 = main.read_hacd_escrow()
+        assert r4[0]
+    }
+
+    //
+    function halt_all7() {
+        test.new_tx()
+        test.by(s1); test.signers([s2, s3]); test.gas(99)
+        var r = main.replace_7()
+        assert r[0]
+        test.new_tx()
+        test.by(s1); test.signers([s2, s3, s4, s5, s6]); test.gas(99)
+        var r2 = main.halt()
+        assert r2[0] == false
+        test.new_tx()
+        test.by(s1); test.signers([s2, s3, s4, s5, s6, s7]); test.gas(99)
+        var r3 = main.halt()
+        assert r3[0]
+        test.new_tx()
+        test.gas(99)
+        var r4 = main.read_halt_all7()
+        assert r4[0]
+    }
+
+    //
+    function halt_revert_sigs() {
+        test.new_tx()
+        test.by(s1); test.signers([s2]); test.gas(99)
+        var r = main.halt()
+        assert r[0] == false
+    }
+
+    //
+    function halt_ok() {
+        test.new_tx()
+        test.by(s1); test.signers([s2, s3]); test.gas(99)
+        var r = main.halt()
+        assert r[0]
+        test.new_tx()
+        test.gas(99)
+        var r2 = main.read_halt()
+        assert r2[0]
+    }
+
+    //
+    function halt_post_deposit_revert() {
+        test.new_tx()
+        test.by(s1); test.signers([s2, s3]); test.gas(99)
+        var r = main.halt()
+        assert r[0]
+        test.new_tx()
+        test.by(user); test.gas(99)
+        test.message(0x4842443100007a69111111111111111111111111111111111111111100)
+        var r2 = main.deposit_hac_100()
+        assert r2[0] == false
+    }
+
+    //
+    function halt_post_release_revert() {
+        test.new_tx()
+        test.by(s1); test.signers([s2, s3]); test.gas(99)
+        var r = main.halt()
+        assert r[0]
+        test.new_tx()
+        test.by(s1); test.signers([s2, s3]); test.gas(99)
+        test.message(0x484252310000000001bff153a4)
+        var r2 = main.rel_hac_100()
+        assert r2[0] == false
+    }
+
+    //
+    function halt_post_setpaused_revert() {
+        test.new_tx()
+        test.by(s1); test.signers([s2, s3]); test.gas(99)
+        var r = main.halt()
+        assert r[0]
+        test.new_tx()
+        test.by(s1); test.signers([s2, s3]); test.gas(99)
+        var r2 = main.gov_pause_1()
+        assert r2[0] == false
+    }
+}

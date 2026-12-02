@@ -1,0 +1,19 @@
+pragma fitsh 1.0.0
+
+contract PrivacyVoucherTemplate {
+    inherit [
+        PrivacyVoucherCore: {{PrivacyVoucherCore}}
+    ]
+
+    function cfg_asset_serial() -> u64 {
+        return 1001
+    }
+
+    function external cfg_pool_label() -> bytes {
+        return "PRIVACY-VOUCHER-TEMPLATE"
+    }
+
+    function external derive_hint() -> bytes {
+        return "deploy concrete pools that directly inherit PrivacyVoucherCore and override cfg_asset_serial/cfg_pool_label"
+    }
+}

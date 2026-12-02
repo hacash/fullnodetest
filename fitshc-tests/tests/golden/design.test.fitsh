@@ -1,0 +1,26 @@
+pragma fitsh 1.0.0
+
+// Compile-time include of the same-file unit pack. Helper/Client become
+// entry-file contracts, so `deploy Helper` / `deploy Client` are same-file.
+include "Units.fitsh"
+
+debug Design {
+    lib main = 255
+    lib test = 254
+    account alice = "golden-alice"
+    account bob = "golden-bob"
+
+    deploy Helper = { by: alice, gas: 99 }
+    deploy Client = { by: alice, gas: 99 }
+
+    function tx_get() {
+        assert Client.get() == 7
+    }
+
+    function same_file_lib() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_get()
+        assert r[0]
+    }
+}

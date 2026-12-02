@@ -1,0 +1,621 @@
+pragma fitsh 1.0.0
+
+// =============================================================================
+// AssetPairCpmmBase — concrete base class for HAC/SAT/Asset CPMM pairs (non-upgradeable)
+// Architecture model: concrete base class + overrides in derivatives
+//   - This contract is itself a deployable, tradeable HAC/HUSD pair: the default
+//     cfg() and market_label() are exactly HAC/HUSD. Deploying Base directly
+//     deploys this pool; no derivative needed.
+//   - Other pairs = derivative contracts overriding only cfg() and market_label();
+//     business code is 100% parent reuse (HacHusdPair.fitsh is the template).
+//   - Two consequences: reserves/balances anchor to "the invoked instance address",
+//     not the Base address; config always comes from "this instance's cfg()", not
+//     "Base's default cfg()".
+//
+// Override points / pinned points (rules for this, self, context_address)
+//   - Override points: VM-resolution entries (external functions and abstract
+//     hooks) and this.f() anchor to the **instance**, candidate set = instance ->
+//     parent chain; so derivatives can override cfg(), market_label() and even the
+//     four hooks. The price: overriding an entry takes over its validation
+//     responsibility too and must be audited separately.
+//   - Pinned points: internal helpers always use self.f(). self anchors to
+//     **code_owner** and checks only the owner itself (AnchorOnly, not even the
+//     parent chain), so Base-internal calls always hit Base's implementation:
+//     a derivative with same-named internal functions cannot affect existing
+//     paths, and the audited core logic cannot be substituted.
+//   - The whole contract has exactly one this.* — this.cfg() in _cfg() — and one
+//     context_address() — in _pool(). The former guarantees "config comes only
+//     from this instance"; the latter guarantees "balances and reserves anchor
+//     only to this instance's address".
+//   - upper. / super. deliberately unused: both anchor to code_owner (= Base)
+//     including the parent chain; equivalent to self. under two-level inheritance,
+//     but their semantics drift with the chain (if Base ever gains a parent,
+//     upper._x() could land elsewhere) — they express neither "pinning" nor any needed case.
+//
+// Business model:
+//   - Reserves = the pool address's real balances; no leased storage, no caches
+//   - Swap is exact-input CPMM; fees stay in the pool (k grows monotonically)
+//   - LP is a native Asset with fixed supply (issuer = pool address, supply = lp_cap)
+//   - All fund moves happen via top-level tx ACTIONs; the contract only performs
+//     after-the-fact proofs in Payable*/Permit* hooks; the first leg registers the
+//     final seal via defer_current()
+//
+// Serial conventions for the three legs (fixed by this contract, not configurable):
+//   1 = HAC coin: zhu scale, read from the HAC Amount segment of the balance;
+//       in/out use Amount payloads.
+//   2 = native SAT: satoshi scale (integer, no decimals, no asset record), read
+//       from the satoshi segment; payments go through PayableSAT/PermitSAT
+//       (parameter is already u64), payload is that u64 as fixed-width 8-byte BE.
+//   >=3 = ordinary assets: via the asset ledger (balance_asset / pack_asset).
+//   So pools can be HAC/HUSD, HAC/SAT, HUSD/SAT (~BTC/USD) and any combination;
+//   the price is that an on-chain asset with serial 2 cannot serve as a pool side
+//   (same for serial 1, which never could).
+//   Note: SAT is the native leg of bridged BTC, so SAT pools inherit the bridge's
+//   custody assumptions (federation signatures / windows / pause).
+//
+// State machine (intent kind "op"; at most one live intent per owner+kind):
+//   One operation has at most 6 legs: 3 sides (side0 / side1 / LP) x 2 directions
+//   (in / out), and each side is touched by at most one leg per operation.
+//   Credential fields:
+//     done          legs completed (first leg defers; Deferred checks leg conservation)
+//     n0, n1, nL    expected final value of side s = prepare snapshot + in - out
+//     i0, i1, iL    inbound leg amounts (0 = no such leg)
+//     o0, o1, oL    outbound leg amounts (0 = no such leg)
+//     to            recipient
+//   Leg slots written by the three operations:
+//     swap    in_side=0: i0 in, o1 out;   in_side=1: i1 in, o0 out
+//     add_lp  i0, i1 in; oL out (LP minted to recipient)
+//     rem_lp  iL in (LP back to pool); o0, o1 out
+//   Hooks: bind via intent_use_kind("op") (no reliance on a caller handle; can sit
+//   on top of an outer contract's intent); serial determines the side; the
+//   (side, direction) slot is nonzero and equals the transferred amount; outbound
+//   actor == to; post-transfer real balance of that side == expected final value.
+//   Inbound legs do not restrict the payer: the ACTION's from may be a key or a contract.
+//   Outbound still locks the recipient (any address, including contracts).
+//   Deferred: intent_bound + kind "op", three balance equalities +
+//   done == number of nonzero leg slots, then intent_destroy.
+//   Only one prepare per Pair per tx (_commit fails if the kind is already open);
+//   multiple Pairs run in parallel (intents are owned per instance address).
+//
+// Calling: prepare_* then the transfer legs. No need for open_intent / intent_use.
+// open_intent exists only for ABI compatibility: if still used, avoid kind "op"
+// (it would collide with prepare).
+//
+// Misc:
+//   - Config has a single read entry _cfg() (internally fixed to this.cfg())
+//   - The default cfg is itself a valid config: a misconfiguration fails at
+//     deploy (Construct) or first call
+// =============================================================================
+
+contract AssetPairCpmmBase {
+
+    const FEE_DEN = 10000
+    const HAC_SERIAL = 1
+    const SAT_SERIAL = 2
+    const U64_MAX = 18446744073709551615
+    const KIND_OP = "op"
+    const LP_DECIMAL = 6      // LP asset decimal (aligned with side1/HUSD's 6); Construct checks via asset_meta
+
+    // Base itself is that HAC/HUSD pair: the two functions below define the
+    // "default pair" and are the derivatives' only override points — swapping to
+    // another pair changes only these two, with zero logic edits.
+    // Derivatives must change both: changing only cfg leaves market_label pointing
+    // at the wrong pair (the label is never validated but misleads frontends and logs).
+    //
+    // cfg = [serial0, serial1, lp_serial, lp_cap, fee_bps, min0, min1]
+    // Defaults must satisfy every assertion in _cfg(); serial 1 is always the HAC coin.
+    // Deploy precondition: the LP asset (issuer = this pool address, supply = lp_cap,
+    // decimal = LP_DECIMAL) must exist before this contract; Construct does the three
+    // asset_meta direct proofs + an inventory check, so any mismatch fails on the spot.
+    //
+    // The LP asset's conventions are fixed at AssetCreate, outside this contract,
+    // but both sides must align:
+    //   - decimal <= 16 (hard on-chain limit) and purely display metadata: balances,
+    //     transfers and all math here use only minimal-unit integers; asset_meta lets
+    //     Construct verify it equals LP_DECIMAL.
+    //   - Recommended: LP decimal aligned with side1 (the quote asset; 6 for HUSD in
+    //     HAC/HUSD), then lp_cap = desired total LP x 10^decimal. The first deposit
+    //     prices at sqrt(amount_fix * max_other) (see _add_quote), so the LP minimal
+    //     unit is inherently the geometric mean of both sides' minimal units; aligning
+    //     with the quote side just makes numbers intuitive.
+    //   - lp_cap must fit min0/min1: _add_quote hard-asserts lp > 0; a sufficient
+    //     condition for "a min-sized deposit always mints >= 1 LP" is
+    //     cap >= reserve_fix / min_fix; and cap must be far above the expected
+    //     maximum circulation (add is constrained by lp <= rl). Derivation and
+    //     parameter table: AssetPairCpmmBase_Audit.loc.md sections 4-5.
+    //   - ticket 1~8 bytes, name 1~32 bytes (both ascii2-readable); the full supply
+    //     is credited to issuer = this pool address at creation — the precondition
+    //     for Construct to assert "LP inventory == lp_cap".
+    function external cfg() -> list {
+        return [
+            1 as u64,                       // serial0 = HAC (serial 1 is a convention, not an on-chain asset lookup)
+            1001 as u64,                    // serial1 = HUSD (placeholder reference; replace with the real on-chain serial before deploy)
+            1025 as u64,                    // LP serial (the one created with this pool address as issuer)
+            100_00000000_00000000 as u64,   // LP fixed supply, must = AssetCreate supply
+            30 as u64,                      // fee in bps, 30 = 0.30%, must be < 10000
+            10000 as u64,                   // side0 min trade = 0.0001 HAC (HAC has 8 decimals)
+            1000000 as u64                  // side1 min trade = 1 HUSD (6-decimal scale)
+        ]
+    }
+
+    function external market_label() -> bytes { return "HAC/HUSD" }
+
+    // -------------------------------------------------------------------------
+    // Balances and config: reserves come only from real on-chain balances;
+    // config enters only through _cfg(). The contract's only context_address()
+    // call appears here.
+    // -------------------------------------------------------------------------
+
+    // Pool address = the invoked pair instance's address. context_address() reads
+    // the instance anchor (this_contract), independent of code_owner: when Base
+    // itself is the pool it is Base's address; for a derived pool it is the derived
+    // instance address. Intent ownership, reserve reads and the hooks' balance
+    // proofs all anchor to this one address (so different pools in one tx are isolated).
+    function _pool() -> address {
+        return context_address()
+    }
+
+    // Both legs' reads fit u64: the coin converts Amount->zhu (truncating version,
+    // see PayableHAC for why); assets come from the ledger's Fold64 and return as
+    // u64. The on-chain value ceiling is Fold64 (2^61-1 ~= 2.31e18), only 1/8 of
+    // the u64 limit, so the asset side cannot overflow; the coin's SatoshiAuto cap
+    // of 21M coins (2.1e15 zhu) is smaller still. See audit doc section 3.1.
+    //
+    // The coin and satoshi share one balance_coin read (protocol envfunc.rs:
+    // diamonds u32 | satoshi u64 | HAC amount), so the SAT side needs no extra native:
+    //   [0..4]   diamond count (unused by this contract)
+    //   [4..12]  satoshi (native SAT balance, fixed-width 8-byte BE)
+    //   [12..]   HAC amount (coin, variable-length, decoded by hac_to_zhu)
+    function _balance(serial: u64) -> u64 {
+        assert serial > 0
+        if serial == HAC_SERIAL {
+            var z = hac_to_zhu(buf_left_drop(12, balance_coin(self._pool())))
+            assert z <= U64_MAX as u128
+            return z as u64
+        }
+        if serial == SAT_SERIAL {
+            // The satoshi segment is a fixed-width u64 (ledger cap SatoshiAuto.MAX
+            // = 2.1e15) with no fractional-zhu issue; just read it fixed-width.
+            return buf_cut(balance_coin(self._pool()), 4, 8) as u64
+        }
+        return balance_asset(self._pool(), u64_to_fold64(serial))
+    }
+
+    // Config entry and the contract's only this.* call site: this anchors to the
+    // instance (state_addr), candidate set = instance -> parent chain, so it always
+    // gets "this instance's cfg()" — Base deployed alone yields the default
+    // HAC/HUSD, a derived pool yields the overridden config.
+    // Using self.cfg() instead would read Base's default config — a wrong check on
+    // derived pools.
+    // Note: the s0/s1/slp pairwise-distinct assertion is a state-machine
+    // precondition (guarantees "at most one leg per side").
+    // The two sides can be any combination of 1(HAC) / 2(SAT) / >=3(asset); LP must
+    // be a real asset: 1 and 2 are native legs with no issuer/supply to mint from,
+    // so an LP asset can never live on them.
+    function _cfg() -> list {
+        var c = this.cfg()
+        var s0 = c[0] as u64
+        var s1 = c[1] as u64
+        var slp = c[2] as u64
+        assert s0 > 0 && s1 > 0 && s0 != s1
+        assert slp > 0 && slp != HAC_SERIAL && slp != SAT_SERIAL && slp != s0 && slp != s1
+        assert (c[3] as u64) > 0
+        assert (c[4] as u64) < FEE_DEN
+        return c
+    }
+
+    // Circulating LP = fixed supply - pool-held inventory
+    function _total_lp(c: list, rl: u64) -> u64 {
+        var cap = c[3] as u64
+        assert rl <= cap
+        return cap - rl
+    }
+
+    function _fee_num(c: list) -> u64 {
+        return FEE_DEN - (c[4] as u64)
+    }
+
+    // -------------------------------------------------------------------------
+    // Quoting
+    // -------------------------------------------------------------------------
+
+    function _swap_quote(fee_num: u64, rin: u64, rout: u64, ain: u64) -> u64 {
+        assert rin > 0 && rout > 0 && ain > 0
+        var eff = (ain as u128) * (fee_num as u128)
+        var den = (rin as u128) * (FEE_DEN as u128) + eff
+        var out = mul3_div_floor(rout as u128, eff, 1 as u128, den)
+        assert out > 0 && out < rout as u128
+        return out as u64
+    }
+
+    // -> [amount_other, lp_out]; empty pool: other side = max_other, LP = sqrt of product
+    function _add_quote(rf: u64, ro: u64, tl: u64,
+                        amount_fix: u64, max_other: u64) -> list {
+        assert amount_fix > 0
+        if tl == 0 {
+            assert rf == 0 && ro == 0 && max_other > 0
+            var lp0 = sqrt_mul_floor(amount_fix as u128, max_other as u128)
+            assert lp0 > 0 && lp0 <= U64_MAX as u128
+            return [max_other, lp0 as u64]
+        }
+        assert rf > 0 && ro > 0
+        var other = mul_div_ceil(amount_fix as u128, ro as u128, rf as u128)
+        assert other > 0 && other <= max_other as u128
+        var lp = mul_div_floor(amount_fix as u128, tl as u128, rf as u128)
+        assert lp > 0 && lp <= U64_MAX as u128
+        return [other as u64, lp as u64]
+    }
+
+    // -> [side0 out, side1 out]; lp_in == total_lp takes everything, avoiding division dust
+    function _remove_quote(r0: u64, r1: u64, tl: u64, lp_in: u64) -> list {
+        assert tl > 0 && lp_in > 0 && lp_in <= tl
+        if lp_in == tl {
+            return [r0, r1]
+        }
+        var o0 = mul_div_floor(lp_in as u128, r0 as u128, tl as u128)
+        var o1 = mul_div_floor(lp_in as u128, r1 as u128, tl as u128)
+        assert o0 > 0 && o1 > 0
+        return [o0 as u64, o1 as u64]
+    }
+
+    // -------------------------------------------------------------------------
+    // Operation credential: single kind "op". open_page confirms none is open;
+    // new+use writes, then pop. Binding happens inside this frame, leaving the
+    // caller's frame untouched.
+    // -------------------------------------------------------------------------
+
+    function _akey(dir: u64, side: u64) -> bytes {
+        if dir == 0 {
+            if side == 0 { return "i0" }
+            if side == 1 { return "i1" }
+            return "iL"
+        }
+        if side == 0 { return "o0" }
+        if side == 1 { return "o1" }
+        return "oL"
+    }
+
+    function _nkey(side: u64) -> bytes {
+        if side == 0 { return "n0" }
+        if side == 1 { return "n1" }
+        return "nL"
+    }
+
+    function _commit(n0: u64, n1: u64, nl: u64, i0: u64, i1: u64, il: u64,
+                     o0: u64, o1: u64, ol: u64, to: address) {
+        var kinds = item_get(intent_open_page(nil, 8), 1)
+        var i = 0 as u64
+        while i < length(kinds) {
+            assert item_get(kinds, i) != KIND_OP
+            i += 1
+        }
+        var h = intent_new(KIND_OP)
+        intent_use(h)
+        intent_put_flat_kv([
+            "done", 0 as u64,
+            "n0", n0, "n1", n1, "nL", nl,
+            "i0", i0, "i1", i1, "iL", il,
+            "o0", o0, "o1", o1, "oL", ol,
+            "to", to
+        ])
+        intent_pop()
+        return 0
+    }
+
+    // -------------------------------------------------------------------------
+    // Public interface
+    // -------------------------------------------------------------------------
+
+    // ABI compatibility: old scripts may still create intents of any kind.
+    // prepare creates its own "op" and does not consume caller bindings; do not
+    // pass kind "op" here.
+    function external open_intent(kind: bytes) {
+        return intent_new(kind)
+    }
+
+    function external pack_amount(side: u64, amount: u64) -> bytes {
+        var c = self._cfg()
+        assert side <= 2
+        var s = c[side] as u64
+        if s == HAC_SERIAL {
+            return zhu_to_hac(amount)
+        }
+        if s == SAT_SERIAL {
+            // The SAT leg has neither an asset record nor decimals: transfer_sat_*'s
+            // amount field is itself a fixed-width u64 (protocol Satoshi = Uint8,
+            // 8-byte BE; scripts pass u64 directly). Returning the same fixed-width
+            // encoding here only keeps pack_amount uniform across the three legs.
+            // Do not use u64_to_fold64: Fold64 is variable-length (1~8 bytes), a
+            // different wire format from transfer_sat_*'s fixed-width field.
+            return amount as bytes
+        }
+        return pack_asset(s, amount)
+    }
+
+    function external prepare_swap(in_side: u64, amount_in: u64, min_out: u64,
+                                   recipient: address, deadline: u64) -> list {
+        assert block_height() <= deadline
+        assert in_side <= 1
+
+        var c = self._cfg()
+        assert amount_in >= c[5 + in_side] as u64
+
+        var rin = self._balance(c[in_side] as u64)
+        var rout = self._balance(c[1 - in_side] as u64)
+        assert rin > 0 && rout > 0
+
+        var out = self._swap_quote(self._fee_num(c), rin, rout, amount_in)
+        assert out >= min_out
+
+        var rl = self._balance(c[2] as u64)
+        if in_side == 0 {
+            self._commit(rin + amount_in, rout - out, rl,
+                         amount_in, 0, 0, 0, out, 0, recipient)
+        } else {
+            self._commit(rout - out, rin + amount_in, rl,
+                         0, amount_in, 0, out, 0, 0, recipient)
+        }
+        return [out]
+    }
+
+    function external prepare_add(fix_side: u64, amount_fix: u64, max_other: u64,
+                                  min_lp_out: u64, recipient: address, deadline: u64) -> list {
+        assert block_height() <= deadline
+        assert fix_side <= 1
+
+        var c = self._cfg()
+        assert amount_fix >= c[5 + fix_side] as u64
+
+        var r0 = self._balance(c[0] as u64)
+        var r1 = self._balance(c[1] as u64)
+        var rl = self._balance(c[2] as u64)
+
+        var rf = r0
+        var ro = r1
+        if fix_side == 1 {
+            rf = r1
+            ro = r0
+        }
+        var q = self._add_quote(rf, ro, self._total_lp(c, rl), amount_fix, max_other)
+        var other = q[0] as u64
+        var lp = q[1] as u64
+        assert other >= c[5 + 1 - fix_side] as u64
+        assert lp >= min_lp_out && lp <= rl
+
+        if fix_side == 0 {
+            self._commit(r0 + amount_fix, r1 + other, rl - lp,
+                         amount_fix, other, 0, 0, 0, lp, recipient)
+        } else {
+            self._commit(r0 + other, r1 + amount_fix, rl - lp,
+                         other, amount_fix, 0, 0, 0, lp, recipient)
+        }
+        return [other, lp]
+    }
+
+    function external prepare_remove(lp_in: u64, min_out0: u64, min_out1: u64,
+                                     recipient: address, deadline: u64) -> list {
+        assert block_height() <= deadline
+        assert lp_in > 0
+
+        var c = self._cfg()
+        var r0 = self._balance(c[0] as u64)
+        var r1 = self._balance(c[1] as u64)
+        var rl = self._balance(c[2] as u64)
+        assert r0 > 0 && r1 > 0
+
+        var q = self._remove_quote(r0, r1, self._total_lp(c, rl), lp_in)
+        var o0 = q[0] as u64
+        var o1 = q[1] as u64
+        assert o0 >= min_out0 && o1 >= min_out1
+        assert o0 > 0 && o1 > 0
+
+        self._commit(r0 - o0, r1 - o1, rl + lp_in,
+                     0, 0, lp_in, o0, o1, 0, recipient)
+        return [o0, o1]
+    }
+
+    function external quote_swap(in_side: u64, amount_in: u64) -> u64 {
+        assert in_side <= 1
+        var c = self._cfg()
+        return self._swap_quote(self._fee_num(c),
+                                self._balance(c[in_side] as u64),
+                                self._balance(c[1 - in_side] as u64),
+                                amount_in)
+    }
+
+    function external quote_add(fix_side: u64, amount_fix: u64, max_other: u64) -> list {
+        assert fix_side <= 1
+        var c = self._cfg()
+        var rl = self._balance(c[2] as u64)
+        return self._add_quote(self._balance(c[fix_side] as u64),
+                               self._balance(c[1 - fix_side] as u64),
+                               self._total_lp(c, rl),
+                               amount_fix, max_other)
+    }
+
+    function external quote_remove(lp_in: u64) -> list {
+        var c = self._cfg()
+        var rl = self._balance(c[2] as u64)
+        return self._remove_quote(self._balance(c[0] as u64),
+                                  self._balance(c[1] as u64),
+                                  self._total_lp(c, rl), lp_in)
+    }
+
+    function external side_reserve(side: u64) -> u64 {
+        var c = self._cfg()
+        assert side <= 2
+        return self._balance(c[side] as u64)
+    }
+
+    // [side0 reserve, side1 reserve, LP inventory in pool, circulating LP]
+    function external pair_status() -> list {
+        var c = self._cfg()
+        var rl = self._balance(c[2] as u64)
+        return [self._balance(c[0] as u64),
+                self._balance(c[1] as u64),
+                rl,
+                self._total_lp(c, rl)]
+    }
+
+    // -------------------------------------------------------------------------
+    // Fund hooks: six hooks (a HAC / SAT / asset pair each) funnel into one validator.
+    //
+    // Hooks run after the ledger transfer. Unconditional intent_use_kind("op"):
+    // a transfer may inherit an outer contract's intent, so intent_bound() cannot
+    // decide whether to bind. First leg calls defer_current; duplicate
+    // registration (including defer(handle) with the same id) is rejected by the VM.
+    //
+    // Serial-to-side mapping uses one convention for all three legs. Overriding an
+    // entry takes over its validation duty. Internal helpers always use self.*.
+    // -------------------------------------------------------------------------
+
+    function _leg(dir: u64, serial: u64, amount: u64, actor: address) {
+        intent_use_kind(KIND_OP)
+        var c = self._cfg()
+
+        var side = 2 as u64
+        if (c[0] as u64) == serial {
+            side = 0
+        } else if (c[1] as u64) == serial {
+            side = 1
+        } else {
+            assert (c[2] as u64) == serial
+        }
+
+        var want = intent_require(self._akey(dir, side)) as u64
+        assert want > 0 && amount == want
+
+        if dir == 1 {
+            intent_require_eq("to", actor)
+        }
+
+        assert self._balance(serial) == (intent_require(self._nkey(side)) as u64)
+
+        if (intent_require("done") as u64) == 0 {
+            defer_current()
+        }
+        intent_inc("done", 1)
+        intent_pop()
+        return 0
+    }
+
+    abstract ircode PayableHAC(from_addr: address, hacash: bytes) {
+        // Use _checked, not the truncating hac_to_zhu: the coin Amount is
+        // value*10^(unit-248) HAC and unit can go finer than zhu; the truncating
+        // version would silently strand those digits in the pool — the balance
+        // equation compares two identically-truncated reads, cannot see the gap,
+        // and the money enters the pool uncredited and unrecoverable.
+        // _balance keeps the truncating read on purpose: if fractional digits ever
+        // land in the pool, it stays usable instead of reverting every path.
+        var z = hac_to_zhu_checked(hacash)
+        assert z > 0 && z <= U64_MAX as u128
+        return self._leg(0, HAC_SERIAL, z as u64, from_addr)
+    }
+
+    // Native SAT: the hook parameter is already a fixed-width u64 (protocol
+    // TransferAsset::Sat), with no fractional-zhu issue, so no checked variant is
+    // needed and there is no payload to decode.
+    abstract ircode PayableSAT(from_addr: address, satoshi: u64) {
+        assert satoshi > 0
+        return self._leg(0, SAT_SERIAL, satoshi, from_addr)
+    }
+
+    abstract ircode PayableAsset(from_addr: address, serial: u64, amount: u64) {
+        // serial 1/2 always mean the HAC coin / native SAT in this contract (same
+        // convention in _balance / pack_amount); asset transfers may not impersonate
+        // them. Even without this guard the balance equation would reject it (an
+        // asset leg cannot move coin or satoshi balances).
+        assert serial != HAC_SERIAL && serial != SAT_SERIAL
+        assert amount > 0
+        return self._leg(0, serial, amount, from_addr)
+    }
+
+    abstract ircode PermitHAC(to_addr: address, hacash: bytes) {
+        // Same as PayableHAC: the paying leg rejects non-whole-zhu coin amounts.
+        var z = hac_to_zhu_checked(hacash)
+        assert z > 0 && z <= U64_MAX as u128
+        return self._leg(1, HAC_SERIAL, z as u64, to_addr)
+    }
+
+    abstract ircode PermitSAT(to_addr: address, satoshi: u64) {
+        assert satoshi > 0
+        return self._leg(1, SAT_SERIAL, satoshi, to_addr)
+    }
+
+    abstract ircode PermitAsset(to_addr: address, serial: u64, amount: u64) {
+        assert serial != HAC_SERIAL && serial != SAT_SERIAL
+        assert amount > 0
+        return self._leg(1, serial, amount, to_addr)
+    }
+
+    // -------------------------------------------------------------------------
+    // Deferred: defer_current binds "op" into this entry.
+    // -------------------------------------------------------------------------
+
+    abstract ircode Deferred() {
+        assert intent_bound()
+        assert intent_kind_is(KIND_OP)
+        var c = self._cfg()
+
+        var legs = 0 as u64
+        if (intent_require("i0") as u64) > 0 { legs += 1 }
+        if (intent_require("i1") as u64) > 0 { legs += 1 }
+        if (intent_require("iL") as u64) > 0 { legs += 1 }
+        if (intent_require("o0") as u64) > 0 { legs += 1 }
+        if (intent_require("o1") as u64) > 0 { legs += 1 }
+        if (intent_require("oL") as u64) > 0 { legs += 1 }
+        assert (intent_require("done") as u64) == legs
+
+        assert self._balance(c[0] as u64) == (intent_require("n0") as u64)
+        assert self._balance(c[1] as u64) == (intent_require("n1") as u64)
+        assert self._balance(c[2] as u64) == (intent_require("nL") as u64)
+        intent_destroy()
+        return 0
+    }
+
+    // -------------------------------------------------------------------------
+    // Deploy self-check: Base and derived pools alike — at deploy time this must
+    // already be a fully configured pair.
+    // Precondition: the LP asset exists before this contract; asset_meta's three
+    // direct proofs + inventory == lp_cap give belt-and-braces.
+    // Config always via _cfg() (internally this.cfg() = this instance's cfg): using
+    // self.cfg() would check a derived pool against Base's defaults — a wrong check
+    // (V1's mistake, fixed in V2).
+    // -------------------------------------------------------------------------
+
+    abstract ircode Construct(data: bytes) {
+        var c = self._cfg()
+        var m = asset_meta(u64_to_fold64(c[2] as u64))   // [decimal u8][supply u64 BE][issuer 21B]
+        assert (buf_left(1, m) as u64) == LP_DECIMAL
+        assert (buf_cut(m, 1, 8) as u64) == (c[3] as u64)
+        assert buf_cut(m, 9, 21) == self._pool()   // direct issuer proof: Bytes(21) vs address compared by content
+        assert self._balance(c[2] as u64) == (c[3] as u64)   // physical inventory check (guards against donated LP)
+        assert self._balance(c[0] as u64) == 0
+        assert self._balance(c[1] as u64) == 0
+        return 0
+    }
+
+    // -------------------------------------------------------------------------
+    // Things this contract deliberately does not implement
+    // -------------------------------------------------------------------------
+    //
+    //   Change / Append          -> non-upgradeable (derivatives must not either)
+    //   PayableHACD / HACD       -> the pool holds only its three configured legs
+    //                              (HAC / SAT / assets); diamonds and anything else
+    //                              inbound are rejected. HACD cannot be a pool leg
+    //                              by counting alone: diamonds are named, and a tx
+    //                              picks the names on the way out, so a count-based
+    //                              pool suffers adverse selection (good coins
+    //                              withdrawn, bad ones left). A HACD pool first
+    //                              needs an outbound name-list commitment in state
+    //                              (see the 1:1 fragmentation protocol
+    //                              HacdsFragment.fitsh: HACDS is a fungible wrapper
+    //                              and can serve as a pool leg).
+    //   SNEW/SLOAD/SEDIT/SRENT   -> no leased-storage business state at all
+    //   reserve / total_lp caches -> everything derived from real balances and LP inventory
+    //   set_fee / pause / owner   -> fee and params are code constants; to change config, deploy a new pool
+    //   upper. / super.           -> deliberately unused (see "Override / pinned points" in the header)
+    //
+    // Only one operation per Pair per tx (kind "op" is unique + defer_current dedupes);
+    // multiple Pairs may run in one tx (intents are owned per instance address).
+}

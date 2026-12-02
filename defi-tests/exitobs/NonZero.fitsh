@@ -1,0 +1,12 @@
+pragma fitsh 1.0.0
+
+//
+//
+//
+//
+// fail_value == 7。
+contract NonZero {
+    abstract Construct(data: bytes) {
+        return 7
+    }
+}

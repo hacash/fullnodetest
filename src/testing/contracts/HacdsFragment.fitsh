@@ -1,0 +1,312 @@
+pragma fitsh 1.0.0
+
+// =============================================================================
+// HacdsFragment — HACD fragmentation pool (non-upgradeable): 1 HACD = 1 HACDS,
+// minimum 0.00000001 HACDS
+// =============================================================================
+//
+// In short: HACD in / HACDS out, HACDS in / HACD out, both directions hard-pegged 1:1.
+// The contract has exactly one rule — the invariant `stock + coins*UNIT == TOTAL`;
+// everything else is a corollary of it.
+//
+// Assets (fixed once before deploy; the contract has no setters):
+//   HACDS = native Asset, serial = SERIAL, decimal = 8, supply = TOTAL,
+//   issuer = this contract address => the whole supply is credited to this contract
+//   the moment AssetCreate happens.
+//   1 HACD = 1 HACDS = UNIT(1_0000_0000) atomic units, so TOTAL = 16,777,216 x UNIT.
+//   Decimals only affect display; every on-chain amount is an integer of atomic
+//   units with no normalization.
+//   Fragments can be held and moved fractionally (min 0.00000001 HACDS = 1 atomic
+//   unit); but HACD is indivisible, so redemption is whole-coin only: inbound HACDS
+//   must be a multiple of UNIT; a sub-coin remainder stays in fragments.
+//
+// Two legs = one operation (both are plain ACTIONs; the contract never transfers itself):
+//   fragment (HACD -> HACDS): leg1 transfer_hacd_to(pool, [n][6Bxn])               n coins in
+//                             leg2 transfer_asset_from(pool, pack(SERIAL, n*UNIT)) HACDS out
+//   redeem  (HACDS -> HACD): leg1 transfer_asset_to(pool, pack(SERIAL, a))         a atoms in
+//                             leg2 transfer_hacd_from(pool, [m][6Bxm])             m = a/UNIT coins out
+//
+// Key design (each maps to a real HVM constraint — read before changing):
+//
+// 1. Zero stored state: the pool holds only "physical HACD + HACDS stock", all
+//    computed live via read-only queries:
+//      HACD coins = first 4 bytes of balance_coin(pool)
+//      HACDS stock = balance_asset(pool, SERIAL)
+//    No storage / status / memory / global / intent business state at all, hence no
+//    storage rent, no expiry, no renewal, no delete-and-rebuild issues — the pool is
+//    always usable.
+//
+// 2. The 1:1 peg = one invariant: stock + coins*UNIT == TOTAL (HACDS circulating ==
+//    HACD coins in the pool). Enforced in three places: each outbound hook once
+//    after its transfer completes, plus Deferred() at tx end. Why this pins amounts
+//    (S=stock, D=coins, I = invariant holds):
+//      Assume I holds before the tx: S0 + D0*UNIT == TOTAL.
+//      Fragment: after n HACD in, D = D0+n; requiring I after outbound P gives
+//            S0-P + (D0+n)*UNIT == TOTAL => P == n*UNIT (one atom more fails).
+//      Redeem: after a HACDS in, S = S0+a; requiring I after m coins out gives
+//            S0+a == TOTAL - (D0-m)*UNIT => a == m*UNIT (sub-coin remainder cannot exit).
+//    In other words: the outbound leg's only "credential" is the pool's actual
+//    balance at that moment — no bookkeeping state needed.
+//
+// 3. Counterparty unrestricted: from / to may be a private key or a contract. The
+//    1:1 invariant reads only pool balances, never the counterparty; destinations
+//    are decided by the user-signed top-level ACTION (ledger moves first, then the
+//    hook runs; a failed Permit rolls back the whole tx). So the fragment pool can
+//    plug directly into AMMs / flash loans: HACDS outbound can be
+//    transfer_*_from_to(pool, downstream, ...), and inbound can be pulled from
+//    upstream contracts. No tx.main anchoring inside the contract — that line only
+//    blocks composability and adds no security.
+//
+// 4. Inbound legs register defer(nil); Deferred() re-checks the invariant at tx end:
+//    any "half-done" combination — in-only, multiple outs, out-before-in — breaks
+//    the invariant at tx end => whole tx rolls back. Hence no donation channel and
+//    no abandoned intermediate states: either 1:1 completes or nothing happened.
+//    Side constraint: one operation per pool per tx — a second inbound leg fails at
+//    defer registration ("duplicate deferred cleanup hook registration").
+//
+// 5. A lone outbound leg cannot steal: with no inbound leg the pool is in state I;
+//    checking I after the outbound transfer forces amount == 0, so a bare outbound
+//    ACTION always fails (see verification log at the end of this file).
+//
+// 6. Why intent / memory / global are not needed (all three are worse than storing nothing):
+//      intent: has owner checks, but it exists to pass one-shot credentials across
+//        actions; the caller must obtain a handle and bind it with intent_use,
+//        covering both legs. Once an invariant is used, the credential itself is
+//        unnecessary (credential = real balance), saving open_intent plus 8 intent
+//        primitives. Also, hooks inside a contract can create an intent for
+//        themselves (this contract's Construct self-check reads balances directly),
+//        but a handle cannot cross frames (non-scalars cannot go into
+//        memory/global), so "create an intent in Permit/Payable for the other leg"
+//        does not work.
+//      memory_*: namespaced per contract address (VM-internal CtcKVMap keyed by
+//        context_addr) and cleared at tx end; other contracts cannot touch this
+//        pool's keys (unlike global). Counterparty identity never enters the
+//        invariant, so there is no need to record from/to in memory. This contract
+//        prioritizes shortest code and minimal gas, so it stays unused.
+//      global_*: shared across the whole tx (not isolated per address); any called
+//        contract can rewrite it => never use for money-related state.
+//
+// 7. Non-upgradeable: no Change / Append (HVM's only two upgrade entries), no
+//    inherit / library, no owner / admin / pause / parameter setters. Config is
+//    compile-time constants; changing config = deploying a new address (HACDS on
+//    the old address is unrelated to the new contract; they do not interfere).
+//
+// 8. Accepts only HACDS and this pool's diamonds: PayableHAC / PayableSAT are not
+//    implemented, so inbound HAC / satoshi fails; PayableAsset checks
+//    serial == SERIAL, other assets fail (fail-closed, no donation channel).
+//
+// 9. Deploy self-check (Construct): HACDS credited to this contract must be exactly
+//    == TOTAL, pool diamonds must be 0, the 1:1 identity must hold on the spot; and
+//    asset_meta(SERIAL) proves the three on-chain facts decimal=8 / supply=TOTAL /
+//    issuer=this address directly: supply off or zero, wrong issuer address, wrong
+//    serial, missing AssetCreate, decimal mismatch — all fail at deploy time rather
+//    than at first use.
+//
+// -----------------------------------------------------------------------------
+// Deploy order (must be followed strictly; contract address = f(deployer, nonce),
+// independent of bytecode):
+//   a. Pick nonce N, compute the contract address offline:
+//      C = 0x01 || RIPEMD160(SHA3-256(deployer_raw21 || N)) (same formula as
+//      basebridge/scripts/predict-custody.js)
+//   b. AssetCreate: issuer = C, serial = an unclaimed S in the current height
+//      window, supply = TOTAL, decimal = 8, ticket = "HACDS", name of choice (<=32B)
+//   c. Change SERIAL in this file to S (TOTAL / UNIT usually stay), compile with fitshc
+//      (the deploy artifact's nonce must be N; set it to N if not)
+//   d. ContractDeploy this contract: Construct does the 3 asset_meta direct proofs
+//      + balance / zero diamonds / invariant checks
+//   e. Post-deploy verify: pool_status() == [TOTAL, 0]
+//   f. Any source change after go-live requires redeploy at a new address (no
+//      in-place edits: the contract has no upgrade entry)
+//
+// How to call (both styles work; neither needs intent nor contract functions):
+//   (1) Send two ACTIONs directly (recommended; integrators never touch fitsh; the
+//       main-call script can be omitted):
+//        fragment 2 coins: [ {kind:7,  to:pool,   diamonds:"AVZYMI,BHUYNM"},
+//                            {kind:18, from:pool, asset:{serial:SERIAL, amount:2*UNIT}} ]
+//        redeem 1 coin:    [ {kind:17, to:pool,   asset:{serial:SERIAL, amount:UNIT}},
+//                            {kind:8,  from:pool, diamonds:"AVZYMI"} ]  // caller picks names
+//   (2) Put it in the tx main-call script (for contract-to-contract composition):
+//        transfer_hacd_to(pool, 0x01 ++ "AVZYMI")                        // leg1: 1 coin in
+//        transfer_asset_from(pool, pack_asset(SERIAL, UNIT))             // leg2: HACDS to the ACTION's to
+//        // direct to downstream: transfer_asset_from_to(pool, downstream, pack_asset(SERIAL, UNIT))
+//        return 0
+//
+//   To avoid picking redemption names yourself: read-only pick_names(n) returns the
+//   first n names in pool holding order, in the ACTION wire format ([count u8][6Bxn]);
+//   use it directly as leg 2's diamonds payload (via sandboxcall or callext in a
+//   script). To choose specific coins, fill the payload with your own list — the
+//   contract only requires "coins out == inbound amount / UNIT" and does not restrict
+//   which coins (any name that can leave the pool must belong to it; the ledger
+//   guarantees this). pick_names fails outright if fewer than n names exist.
+//
+// Call constraints (short):
+//   a. Both legs must be in the same tx, and the first leg must be inbound
+//      (out-first also fails at the outbound moment).
+//   b. from / to unrestricted: use transfer_*_from_to to plug into other contracts;
+//      destinations live in signed ACTIONs.
+//   c. One operation per pool per tx (a second inbound leg is rejected by duplicate defer).
+//   d. Read-only interfaces (pick_names / pool_status) can be called anytime, cost no tx.
+//
+// -----------------------------------------------------------------------------
+// Local test-chain verification (2026-09-21, single-node test chain,
+// serial=11 / decimal=8 / supply=TOTAL):
+//   Deploy self-check: deliberately deploying with a supply=1e8 (short) asset +
+//     issuer=predicted address -> Construct rejects on the spot (ThrowAbort, no
+//     contract at that address); with supply=TOTAL the deploy succeeds and
+//     pool_status() == [TOTAL, 0].
+//   Positive: (1) bare two ACTIONs (no script, no main call) fragment 2 coins;
+//     (2) bare two ACTIONs redeem 1 named coin; (3) redeem 1 coin using a name from
+//     pick_names; (4) same two legs from the main-call script — all four reconcile
+//     exactly 1:1, the invariant holds throughout, ending back at [TOTAL, 0].
+//   Negative (rejected on submission, zero balance change): outbound leg only (steal
+//     100000000) / inbound leg only (donate 1 coin) / in 1 coin out 2 / asset of
+//     another serial in / HAC in / two inbound legs in one tx / overpay underdraw
+//     (ledger rejects insufficient balance first).
+//     (Outbound to a third party became a legitimate path once the counterparty
+//     restriction was lifted; no longer a negative case.)
+//   Read-only view gas: pool_status() = 303 (compute 228 / resource 75 / storage 0),
+//     pick_names(1) = 241; contract code 61 lines (from the contract line to EOF,
+//     excluding blanks and comments), deploy action 441 bytes (placeholder serial
+//     in this file) / 438 bytes (measured serial=11 version, byte-identical to the
+//     bytecode deployed on-chain at nonce 7).
+//   Comparison (compiled with the same harness): intent+seal version 79 lines / 587
+//     bytes, invariant+memory-logging version 61 lines / 446 bytes; this version
+//     (invariant, unrestricted counterparty) is judged by its compiled artifact.
+// =============================================================================
+
+contract HacdsFragment {
+
+    // ---- Constants to verify before deploy (change only SERIAL; Construct catches
+    // ---- mistakes, so nothing ships broken) ----
+    const SERIAL = 1025             // HACDS asset serial; replace with the real on-chain serial before deploy
+    const UNIT   = 100000000        // 1 HACD = 1_0000_0000 atomic HACDS (decimals = 8)
+    const TOTAL  = 1677721600000000 // 16,777,216 x UNIT: full issuance matching total HACD supply
+    const MAXN   = 200              // Max 200 HACD per tx (protocol DiamondNameListMax200)
+    const AMAX   = 20000000000      // MAXN x UNIT (200-coin HACD cap => HACDS-side cap)
+
+    // =========================================================================
+    // Read-only: all state computed live, nothing cached
+    // =========================================================================
+
+    // HACD coins in pool: balance_coin = diamonds u32 BE | satoshi u64 BE | HAC amount
+    // (this pool accepts no satoshi or HAC, so the last two are always 0; read only diamonds)
+    function _hacd() -> u64 {
+        return (buf_left(4, balance_coin(context_address())) as u32) as u64
+    }
+
+    // HACDS stock in pool (non-circulating part); circulating = TOTAL - this value
+    function _stock() -> u64 {
+        return balance_asset(context_address(), u64_to_fold64(SERIAL))
+    }
+
+    // The whole protocol: HACDS circulating must always equal HACD coins in pool
+    // (enforced after each outbound leg and at tx end)
+    function _inv() {
+        assert self._stock() + self._hacd() * UNIT == TOTAL
+        return 0
+    }
+
+    // Return the first n diamond names in pool holding order, in DiamondNameListMax200
+    // wire format ([count u8][6Bxn]): for redemption, use it directly as the ACTION
+    // payload when you do not want to specify names. The caller is responsible for
+    // there being enough names: it fails outright if fewer than n exist, so you never
+    // get a short payload after paying. page is always 0, limit always = n <= 200;
+    // both are DiamondNumber(u24), so the payload must be 3 bytes.
+    function external pick_names(n: u64) -> bytes {
+        assert n > 0 && n <= MAXN
+        var names = hacd_name_list(context_address(), 0x000000, 0x0000 ++ (n as u8))
+        assert size(names) == n * 6
+        return (n as u8) ++ names
+    }
+
+    // [HACDS stock in pool, HACD coins in pool]: stock + coins*UNIT must always == TOTAL
+    function external pool_status() -> list {
+        return [self._stock(), self._hacd()]
+    }
+
+    // =========================================================================
+    // Inbound legs: register a tx-end re-check (the ledger transfer already
+    // happened; balances read here are post-transfer).
+    // ABI still carries from_addr: hook signatures are fixed by the ledger;
+    // identity plays no part in the 1:1 check.
+    // =========================================================================
+
+    // Fragment step 1: n HACD coins in (HACDS outbound amount pinned by the invariant)
+    abstract PayableHACD(from_addr: address, dianum: u32, diamonds: bytes) {
+        assert dianum > 0 && dianum <= MAXN
+        defer(nil)
+        return 0
+    }
+
+    // Redeem step 1: a atomic HACDS in (HACD coins out pinned by the invariant)
+    abstract PayableAsset(from_addr: address, serial: u64, amount: u64) {
+        assert serial == SERIAL
+        assert amount >= UNIT && amount <= AMAX
+        defer(nil)
+        return 0
+    }
+
+    // =========================================================================
+    // Outbound legs: after any outbound the invariant must hold again
+    // (credential = real balance; `to` is decided by the ACTION)
+    // =========================================================================
+
+    // Fragment step 2: HACDS out => stock returns to TOTAL - coins*UNIT => amount == coins_in*UNIT
+    abstract PermitAsset(to_addr: address, serial: u64, amount: u64) {
+        assert serial == SERIAL
+        self._inv()
+        return 0
+    }
+
+    // Redeem step 2: HACD out => the coin decrease must be offset by an equal HACDS
+    // inbound (a == m*UNIT)
+    abstract PermitHACD(to_addr: address, dianum: u32, diamonds: bytes) {
+        assert dianum > 0 && dianum <= MAXN
+        self._inv()
+        return 0
+    }
+
+    // =========================================================================
+    // Tx-end re-check: half-done states (in-only, abandoned mid-way, ...) roll
+    // back the whole tx here
+    // =========================================================================
+    abstract Deferred() {
+        self._inv()
+        return 0
+    }
+
+    // =========================================================================
+    // Deploy self-check: HACDS credited to this contract must be exactly == TOTAL
+    // (issuer quantity check)
+    // =========================================================================
+    //
+    // asset_meta(SERIAL) returns [decimal u8][supply u64 BE][issuer 21B]; three direct proofs:
+    //   - issuer is not this contract address (wrong address / someone's asset
+    //     pre-transferred here to impersonate) => fails on the spot;
+    //   - supply over / under / zero, wrong SERIAL, missing AssetCreate (asset
+    //     absent => view errors => whole tx rejected) => fails on the spot;
+    //   - decimal != 8 => fails on the spot (previously unreadable via any
+    //     interface; now it can and must be checked).
+    // The physical balance check _stock == TOTAL stays: proves the full supply
+    // really landed under this contract (guards against donations/leftovers).
+    abstract Construct(data: bytes) {
+        var m = asset_meta(u64_to_fold64(SERIAL))
+        assert (buf_left(1, m) as u64) == 8                       // decimal = 8
+        assert (buf_cut(m, 1, 8) as u64) == TOTAL                 // supply direct proof
+        assert buf_cut(m, 9, 21) == context_address()   // issuer direct proof: Bytes(21) vs address compared by content
+        assert self._stock() == TOTAL   // physical balance check (guards against donations/leftovers)
+        assert self._hacd() == 0        // pool starts with no HACD
+        self._inv()                     // 1:1 peg identity (pinned at deploy)
+        return 0
+    }
+
+    // =========================================================================
+    // Things this contract deliberately does not implement
+    // =========================================================================
+    //
+    //   Change / Append          -> non-upgradeable: deploy is the final state; no admin, no switches
+    //   storage_* / status_*     -> no on-chain business state; no rent, never expires
+    //   intent / memory / global -> not needed: credential = "the pool's real balance"; zero bookkeeping
+    //   PayableHAC / SAT / other Asset -> accepts only HACDS + this pool's diamonds; everything else rejected
+    //   owner / pause / fee      -> HACDS is always 1:1 with HACD; the pool charges no fee, takes no cut
+}

@@ -1,0 +1,11 @@
+function ircode calc(a: u64, b: u64) -> u64
+  file:         pool.fitsh
+  lines:        4-8
+  selector:     0x470884e9
+  encoding:     ircode
+  ir bytes:     29
+  code bytes:   31
+  params:       2
+  instructions: 22
+  slots:        4
+

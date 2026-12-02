@@ -1,0 +1,119 @@
+pragma fitsh 1.0.0
+
+contract StringMapParser {
+    const ERR_PARSE = 1
+
+    function external ircode parse(data: bytes) -> map {
+        var size_data = size(data) as u64
+        if size_data < 2 {
+            return self::error_doc(ERR_PARSE)
+        }
+
+        heap_grow(1)
+        heap_write(0, data)
+
+        var doc = map {}
+        var state = 0 as u8
+        var index = 0 as u64
+        var pair_count = 0 as u64
+        var key_start = 0 as u64
+        var key_finish = 0 as u64
+        var value_start = 0 as u64
+        var value_finish = 0 as u64
+
+        while index < size_data {
+            var ch = heap_read(index, 1) as u8
+            bind is_ident_char =
+                (ch >= 48 && ch <= 57) || (ch >= 65 && ch <= 90) || (ch >= 97 && ch <= 122) || ch == 95
+
+            if state == 0 {
+                if ch != 123 {
+                    return self::error_doc(ERR_PARSE)
+                }
+                state = 1
+                index += 1
+                continue
+            }
+
+            if state == 1 {
+                if ch == 125 {
+                    if pair_count > 0 {
+                        return self::error_doc(ERR_PARSE)
+                    }
+                    state = 5
+                    index += 1
+                    continue
+                }
+                if !is_ident_char {
+                    return self::error_doc(ERR_PARSE)
+                }
+                key_start = index
+                key_finish = index + 1
+                state = 2
+                index += 1
+                continue
+            }
+
+            if state == 2 {
+                if ch == 58 {
+                    if key_finish <= key_start {
+                        return self::error_doc(ERR_PARSE)
+                    }
+                    state = 3
+                    index += 1
+                    continue
+                }
+                if !is_ident_char {
+                    return self::error_doc(ERR_PARSE)
+                }
+                key_finish = index + 1
+                index += 1
+                continue
+            }
+
+            if state == 3 {
+                if !is_ident_char {
+                    return self::error_doc(ERR_PARSE)
+                }
+                value_start = index
+                value_finish = index + 1
+                state = 4
+                index += 1
+                continue
+            }
+
+            if state == 4 {
+                if ch == 44 || ch == 125 {
+                    var key = heap_read(key_start, key_finish - key_start)
+                    var value = heap_read(value_start, value_finish - value_start)
+                    doc = insert(doc, key, value)
+                    pair_count += 1
+                    if ch == 44 {
+                        state = 1
+                    } else {
+                        state = 5
+                    }
+                    index += 1
+                    continue
+                }
+                if !is_ident_char {
+                    return self::error_doc(ERR_PARSE)
+                }
+                value_finish = index + 1
+                index += 1
+                continue
+            }
+
+            return self::error_doc(ERR_PARSE)
+        }
+
+        if state != 5 {
+            return self::error_doc(ERR_PARSE)
+        }
+        return doc
+    }
+
+    function error_doc(errno: u64) -> map {
+        return map { "errno": errno }
+    }
+}

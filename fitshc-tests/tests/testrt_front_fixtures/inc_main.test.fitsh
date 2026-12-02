@@ -1,0 +1,12 @@
+pragma fitsh 1.0.0
+
+include "inc_sub.test.fitsh"
+
+debug mainsec {
+    lib main = 255
+    lib test = 254
+    account alice = "h1-alice-pass"
+    function root_main() {
+        test.height()
+    }
+}

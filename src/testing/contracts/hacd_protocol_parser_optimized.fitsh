@@ -1,0 +1,368 @@
+pragma fitsh 1.0.0
+
+contract HacdProtocolParserOptimized {
+    const ERR_OK = 0
+    const ERR_PROTOCOL_FORMAT = 1001
+    const ERR_IDENTIFIER_REQUIRED = 1003
+    const ERR_PROTOCOL_TYPE = 1004
+    const ERR_KEY_FORMAT = 1005
+    const ERR_NUMBER_FORMAT = 1006
+    const ERR_NUMBER_OVERFLOW = 1007
+    const ERR_HEX_FORMAT = 1008
+    const ERR_ADDRESS_FORMAT = 1009
+    const ERR_DIAMOND_NAME_FORMAT = 1010
+    const ERR_DIAMOND_INDEX_OVERFLOW = 1011
+
+    const DEPLOY_FEE_UNIT = ":244"
+    const DIAMOND_CHARSET = "WTYUIAHXVMEKBSZN"
+
+    const ASCII_ERR_OK = 0
+    const ASCII_ERR_EMPTY = 3
+    const ASCII_ERR_OVERFLOW = 5
+
+    const ASCII_KV_SPEC = 8879458530730573843
+    // The ascii natives take the character class (or decimal unit mask) and the
+    // flag byte as two separate u8 arguments in fullnode 1.0; the old packed
+    // `mode` u16 was split into `mode & 0xff` and `mode >> 8`.
+    const ASCII_CLASS_IDENT = 2
+    const ASCII_IDENT_LOWER_FLAGS = 15
+    const ASCII_IDENT_UPPER_FLAGS = 23
+    const ASCII_UNIT_ALL = 31
+    const ASCII_DEC_UNIT_FLAGS = 15
+
+    function external ircode parse_protocol(inscription: bytes) -> map {
+        return self::parse_protocol_text(inscription)
+    }
+
+    function external ircode parse_diamond_protocol(diamond: bytes, insc_index: u64) -> map {
+        return self:parse_diamond_protocol_text(diamond, insc_index)
+    }
+
+    function parse_diamond_protocol_text(diamond: bytes, insc_index: u64) -> map {
+        if !self::is_diamond_name(diamond) {
+            return self::error_doc(ERR_DIAMOND_NAME_FORMAT)
+        }
+        var inscription_count = hacd_insc_num(diamond)
+        if insc_index >= (inscription_count as u64) {
+            return self::error_doc(ERR_DIAMOND_INDEX_OVERFLOW)
+        }
+        var inscription = hacd_insc_get(diamond, insc_index as u8)
+        return self::parse_protocol_text(inscription)
+    }
+
+    function parse_protocol_text(inscription: bytes) -> map {
+        var kv_res = ascii_parse_flat_kv(123, 58, 44, 125, 2, 2, 19, inscription)
+        if kv_res[0] as u64 == ASCII_ERR_OK {
+            var kv_map = kv_res[1]
+            return self::parse_protocol_kv_map(kv_map)
+        }
+
+        var errno = kv_res[0] as u64
+        if errno == ASCII_ERR_EMPTY {
+            return self::error_doc(ERR_IDENTIFIER_REQUIRED)
+        }
+        return self::error_doc(ERR_PROTOCOL_FORMAT)
+    }
+
+    function parse_protocol_kv_map(doc: map) -> map {
+        var protocol = ""
+        var identifier = ""
+        var ticket = ""
+        var maximum = 0 as u128
+        var quota = 0 as u128
+        var deploy_addr = ""
+        var fee = ""
+        var operand = ""
+        var serial = 0 as u128
+        var batch = 0 as u128
+        var hash = ""
+
+        if has_key(doc, "p") {
+            var p_res = self::parse_protocol_value(doc["p"] as bytes)
+            if p_res[0] as u64 != ERR_OK {
+                return self::error_doc(p_res[0] as u64)
+            }
+            protocol = p_res[1]
+        }
+        if has_key(doc, "i") {
+            var i_res = self::parse_key_lower_value(doc["i"] as bytes)
+            if i_res[0] as u64 != ERR_OK {
+                return self::error_doc(i_res[0] as u64)
+            }
+            identifier = i_res[1]
+        }
+        if has_key(doc, "t") {
+            var t_res = self::parse_key_upper_value(doc["t"] as bytes)
+            if t_res[0] as u64 != ERR_OK {
+                return self::error_doc(t_res[0] as u64)
+            }
+            ticket = t_res[1]
+        }
+        if has_key(doc, "m") {
+            var m_res = self::parse_number_value(doc["m"] as bytes)
+            if m_res[0] as u64 != ERR_OK {
+                return self::error_doc(m_res[0] as u64)
+            }
+            maximum = m_res[1] as u128
+        }
+        if has_key(doc, "q") {
+            var q_res = self::parse_number_value(doc["q"] as bytes)
+            if q_res[0] as u64 != ERR_OK {
+                return self::error_doc(q_res[0] as u64)
+            }
+            quota = q_res[1] as u128
+        }
+        if has_key(doc, "d") {
+            var d_res = self::parse_address_value(doc["d"] as bytes)
+            if d_res[0] as u64 != ERR_OK {
+                return self::error_doc(d_res[0] as u64)
+            }
+            deploy_addr = d_res[1]
+        }
+        if has_key(doc, "f") {
+            var f_res = self::parse_fee_value(doc["f"] as bytes)
+            if f_res[0] as u64 != ERR_OK {
+                return self::error_doc(f_res[0] as u64)
+            }
+            fee = f_res[1]
+        }
+        if has_key(doc, "op") {
+            var op_res = self::parse_key_lower_value(doc["op"] as bytes)
+            if op_res[0] as u64 != ERR_OK {
+                return self::error_doc(op_res[0] as u64)
+            }
+            operand = op_res[1]
+        }
+        if has_key(doc, "s") {
+            var s_res = self::parse_number_value(doc["s"] as bytes)
+            if s_res[0] as u64 != ERR_OK {
+                return self::error_doc(s_res[0] as u64)
+            }
+            serial = s_res[1] as u128
+        } else if has_key(doc, "n") {
+            var n_res = self::parse_number_value(doc["n"] as bytes)
+            if n_res[0] as u64 != ERR_OK {
+                return self::error_doc(n_res[0] as u64)
+            }
+            serial = n_res[1] as u128
+        }
+        if has_key(doc, "b") {
+            var b_res = self::parse_number_value(doc["b"] as bytes)
+            if b_res[0] as u64 != ERR_OK {
+                return self::error_doc(b_res[0] as u64)
+            }
+            batch = b_res[1] as u128
+        }
+        if has_key(doc, "h") {
+            var h_res = self::parse_hex_value(doc["h"] as bytes)
+            if h_res[0] as u64 != ERR_OK {
+                return self::error_doc(h_res[0] as u64)
+            }
+            hash = h_res[1]
+        }
+
+        if size(identifier) == 0 {
+            return self::error_doc(ERR_IDENTIFIER_REQUIRED)
+        }
+
+        return map {
+            "errno": ERR_OK,
+            "protocol": protocol,
+            "identifier": identifier,
+            "ticket": ticket,
+            "maximum": maximum,
+            "quota": quota,
+            "deploy": deploy_addr,
+            "fee": fee,
+            "operand": operand,
+            "serial": serial,
+            "batch": batch,
+            "hash": hash,
+            "row_id": 0 as u64,
+            "mint_count": 0 as u64
+        }
+    }
+
+    function error_doc(errno: u64) -> map {
+        return map { "errno": errno }
+    }
+
+    function parse_protocol_value(value: bytes) -> tuple {
+        var protocol_res = ascii_validate_transform(ASCII_CLASS_IDENT, ASCII_IDENT_LOWER_FLAGS, value)
+        if protocol_res[0] as u64 != ASCII_ERR_OK {
+            return tuple(ERR_PROTOCOL_TYPE, "")
+        }
+        var raw = protocol_res[1]
+        if size(raw) == 0 {
+            return tuple(ERR_OK, "")
+        }
+        if raw == "hnft" || raw == "hart" || raw == "hft" {
+            return tuple(ERR_OK, raw)
+        }
+        return tuple(ERR_PROTOCOL_TYPE, "")
+    }
+
+    function parse_key_lower_value(value: bytes) -> tuple {
+        var key_res = ascii_validate_transform(ASCII_CLASS_IDENT, ASCII_IDENT_LOWER_FLAGS, value)
+        if key_res[0] as u64 != ASCII_ERR_OK {
+            return tuple(ERR_KEY_FORMAT, "")
+        }
+        return tuple(ERR_OK, key_res[1])
+    }
+
+    function parse_key_upper_value(value: bytes) -> tuple {
+        var key_res = ascii_validate_transform(ASCII_CLASS_IDENT, ASCII_IDENT_UPPER_FLAGS, value)
+        if key_res[0] as u64 != ASCII_ERR_OK {
+            return tuple(ERR_KEY_FORMAT, "")
+        }
+        return tuple(ERR_OK, key_res[1])
+    }
+
+    function parse_number_value(value: bytes) -> tuple {
+        var num_res = ascii_u128_dec_unit(ASCII_UNIT_ALL, ASCII_DEC_UNIT_FLAGS, value)
+        var errno = num_res[0] as u64
+        if errno == ASCII_ERR_OK {
+            return tuple(ERR_OK, num_res[1] as u128)
+        }
+        if errno == ASCII_ERR_OVERFLOW {
+            return tuple(ERR_NUMBER_OVERFLOW, 0 as u128)
+        }
+        return tuple(ERR_NUMBER_FORMAT, 0 as u128)
+    }
+
+    function parse_fee_value(value: bytes) -> tuple {
+        var fee_num = self::parse_number_value(value)
+        var errno = fee_num[0] as u64
+        if errno != ERR_OK {
+            return tuple(errno, "")
+        }
+        var amount = fee_num[1] as u128
+        if amount == 0 {
+            return tuple(ERR_OK, "")
+        }
+        var text = self::u128_to_dec(amount) ++ DEPLOY_FEE_UNIT
+        return tuple(ERR_OK, text)
+    }
+
+    function parse_hex_value(value: bytes) -> tuple {
+        var raw = self::trim_spaces_if_needed(value)
+        if self::is_empty_or_dash(raw) {
+            return tuple(ERR_OK, "")
+        }
+        var hex_res = ascii_hex_lower(raw)
+        if hex_res[0] as u64 != ASCII_ERR_OK {
+            return tuple(ERR_HEX_FORMAT, "")
+        }
+        return tuple(ERR_OK, hex_res[1])
+    }
+
+    function parse_address_value(value: bytes) -> tuple {
+        var raw = self::trim_spaces_if_needed(value)
+        var n = size(raw) as u64
+        if self::is_empty_or_dash(raw) {
+            return tuple(ERR_OK, "")
+        }
+        if n < 26 || n > 36 {
+            return tuple(ERR_ADDRESS_FORMAT, "")
+        }
+        var addr_res = ascii_base58_validate_or_echo(raw)
+        if addr_res[0] as u64 != ASCII_ERR_OK {
+            return tuple(ERR_ADDRESS_FORMAT, "")
+        }
+        return tuple(ERR_OK, addr_res[1])
+    }
+
+    function is_diamond_name(name: bytes) -> bool {
+        if size(name) != 6 {
+            return false
+        }
+        var i = 0 as u64
+        while i < 6 {
+            if !self::has_char(DIAMOND_CHARSET, byte(name, i)) {
+                return false
+            }
+            i += 1
+        }
+        return true
+    }
+
+    function trim_spaces_if_needed(value: bytes) -> bytes {
+        var n = size(value) as u64
+        if n == 0 {
+            return value
+        }
+        var last = n - 1
+        if self::is_space_char(byte(value, 0)) || self::is_space_char(byte(value, last)) {
+            return self::trim_spaces(value)
+        }
+        return value
+    }
+
+    function trim_spaces(value: bytes) -> bytes {
+        var start = 0 as u64
+        var finish = size(value) as u64
+        while start < finish {
+            if !self::is_space_char(byte(value, start)) {
+                break
+            }
+            start += 1
+        }
+        while finish > start {
+            var idx = finish - 1
+            if !self::is_space_char(byte(value, idx)) {
+                break
+            }
+            finish -= 1
+        }
+        return buf_cut(value, start, finish - start)
+    }
+
+    function u128_to_dec(num: u128) -> bytes {
+        if num == 0 {
+            return "0"
+        }
+        var cur = num
+        var out = ""
+        while cur > 0 {
+            var digit = (cur % 10 as u128) as u8
+            out = self::dec_digit(digit) ++ out
+            cur = cur / 10 as u128
+        }
+        return out
+    }
+
+    function dec_digit(n: u8) -> bytes {
+        return (n + 48) as bytes
+    }
+
+    function has_char(set: bytes, ch: u8) -> bool {
+        var i = 0 as u64
+        var n = size(set) as u64
+        while i < n {
+            if byte(set, i) == ch {
+                return true
+            }
+            i += 1
+        }
+        return false
+    }
+
+    function is_empty_or_dash(value: bytes) -> bool {
+        var n = size(value) as u64
+        if n == 0 {
+            return true
+        }
+        if n == 1 && byte(value, 0) == 45 {
+            return true
+        }
+        return false
+    }
+
+    function is_space_char(ch: u8) -> bool {
+        if ch == 9 || ch == 10 || ch == 13 || ch == 32 {
+            return true
+        }
+        return false
+    }
+
+}

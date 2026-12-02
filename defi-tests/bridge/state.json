@@ -1,0 +1,310 @@
+{
+  "height": 100000,
+  "author": "1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9",
+  "balances": {
+    "vault": {
+      "hac": "10000:248"
+    },
+    "s1": {
+      "hac": "100:248"
+    },
+    "s2": {
+      "hac": "100:248"
+    },
+    "s3": {
+      "hac": "100:248"
+    },
+    "s4": {
+      "hac": "100:248"
+    },
+    "s5": {
+      "hac": "100:248"
+    },
+    "s6": {
+      "hac": "100:248"
+    },
+    "s7": {
+      "hac": "100:248"
+    },
+    "redir": {
+      "hac": "100:248"
+    },
+    "user": {
+      "hac": "30000:248",
+      "diamonds": [
+        "VMMNZA",
+        "WTYUIA",
+        "WWWTYU",
+        "WTWTYU",
+        "WYWTYU",
+        "WUWTYU",
+        "WIWTYU",
+        "WAWTYU",
+        "WHWTYU",
+        "WXWTYU",
+        "WVWTYU",
+        "WMWTYU",
+        "WEWTYU",
+        "WKWTYU",
+        "WBWTYU",
+        "WSWTYU",
+        "WZWTYU",
+        "WNWTYU",
+        "TWWTYU",
+        "TTWTYU",
+        "TYWTYU",
+        "TUWTYU",
+        "TIWTYU",
+        "TAWTYU",
+        "THWTYU",
+        "TXWTYU",
+        "TVWTYU",
+        "TMWTYU",
+        "TEWTYU",
+        "TKWTYU",
+        "TBWTYU",
+        "TSWTYU",
+        "TZWTYU",
+        "TNWTYU",
+        "YWWTYU",
+        "YTWTYU",
+        "YYWTYU",
+        "YUWTYU",
+        "YIWTYU",
+        "YAWTYU",
+        "YHWTYU",
+        "YXWTYU",
+        "YVWTYU",
+        "YMWTYU",
+        "YEWTYU",
+        "YKWTYU",
+        "YBWTYU",
+        "YSWTYU",
+        "YZWTYU",
+        "YNWTYU",
+        "UWWTYU",
+        "UTWTYU",
+        "UYWTYU",
+        "UUWTYU",
+        "UIWTYU",
+        "UAWTYU",
+        "UHWTYU",
+        "UXWTYU",
+        "UVWTYU",
+        "UMWTYU",
+        "UEWTYU",
+        "UKWTYU",
+        "UBWTYU",
+        "USWTYU",
+        "UZWTYU",
+        "UNWTYU",
+        "IWWTYU",
+        "ITWTYU",
+        "IYWTYU",
+        "IUWTYU",
+        "IIWTYU",
+        "IAWTYU",
+        "IHWTYU",
+        "IXWTYU",
+        "IVWTYU",
+        "IMWTYU",
+        "IEWTYU",
+        "IKWTYU",
+        "IBWTYU",
+        "ISWTYU",
+        "IZWTYU",
+        "INWTYU",
+        "AWWTYU",
+        "ATWTYU",
+        "AYWTYU",
+        "AUWTYU",
+        "AIWTYU",
+        "AAWTYU",
+        "AHWTYU",
+        "AXWTYU",
+        "AVWTYU",
+        "AMWTYU",
+        "AEWTYU",
+        "AKWTYU",
+        "ABWTYU",
+        "ASWTYU",
+        "AZWTYU",
+        "ANWTYU",
+        "HWWTYU",
+        "HTWTYU",
+        "HYWTYU",
+        "HUWTYU",
+        "HIWTYU",
+        "HAWTYU",
+        "HHWTYU",
+        "HXWTYU",
+        "HVWTYU",
+        "HMWTYU",
+        "HEWTYU",
+        "HKWTYU",
+        "HBWTYU",
+        "HSWTYU",
+        "HZWTYU",
+        "HNWTYU",
+        "XWWTYU",
+        "XTWTYU",
+        "XYWTYU",
+        "XUWTYU",
+        "XIWTYU",
+        "XAWTYU",
+        "XHWTYU",
+        "XXWTYU",
+        "XVWTYU",
+        "XMWTYU",
+        "XEWTYU",
+        "XKWTYU",
+        "XBWTYU",
+        "XSWTYU",
+        "XZWTYU",
+        "XNWTYU",
+        "VWWTYU",
+        "VTWTYU",
+        "VYWTYU",
+        "VUWTYU",
+        "VIWTYU",
+        "VAWTYU",
+        "VHWTYU",
+        "VXWTYU",
+        "VVWTYU",
+        "VMWTYU",
+        "VEWTYU",
+        "VKWTYU",
+        "VBWTYU",
+        "VSWTYU",
+        "VZWTYU",
+        "VNWTYU",
+        "MWWTYU",
+        "MTWTYU",
+        "MYWTYU",
+        "MUWTYU",
+        "MIWTYU",
+        "MAWTYU",
+        "MHWTYU",
+        "MXWTYU",
+        "MVWTYU",
+        "MMWTYU",
+        "MEWTYU",
+        "MKWTYU",
+        "MBWTYU",
+        "MSWTYU",
+        "MZWTYU",
+        "MNWTYU",
+        "EWWTYU",
+        "ETWTYU",
+        "EYWTYU",
+        "EUWTYU",
+        "EIWTYU",
+        "EAWTYU",
+        "EHWTYU",
+        "EXWTYU",
+        "EVWTYU",
+        "EMWTYU",
+        "EEWTYU",
+        "EKWTYU",
+        "EBWTYU",
+        "ESWTYU",
+        "EZWTYU",
+        "ENWTYU",
+        "KWWTYU",
+        "KTWTYU",
+        "KYWTYU",
+        "KUWTYU",
+        "KIWTYU",
+        "KAWTYU",
+        "KHWTYU",
+        "KXWTYU",
+        "KVWTYU",
+        "KMWTYU",
+        "KEWTYU",
+        "KKWTYU",
+        "KBWTYU",
+        "KSWTYU",
+        "KZWTYU",
+        "KNWTYU",
+        "BWWTYU",
+        "BTWTYU",
+        "BYWTYU",
+        "BUWTYU",
+        "BIWTYU",
+        "BAWTYU",
+        "BHWTYU",
+        "BXWTYU"
+      ],
+      "assets": [
+        {
+          "serial": 122,
+          "amount": 6000000000000
+        },
+        {
+          "serial": 123,
+          "amount": 1000000
+        }
+      ]
+    },
+    "Bridge": {
+      "assets": [
+        {
+          "serial": 122,
+          "amount": 1000000000000000000
+        }
+      ]
+    }
+  },
+  "storage": {},
+  "asset_metas": {
+    "122": {
+      "issuer": "Bridge",
+      "cap": "1000000000000000000",
+      "decimals": 6
+    },
+    "124": {
+      "issuer": "Bbal",
+      "cap": "1000000000000000000",
+      "decimals": 6
+    },
+    "125": {
+      "issuer": "Bdec",
+      "cap": "1000000000000000000",
+      "decimals": 8
+    }
+  },
+  "addr": {
+    "vault": {
+      "pass": "bridge-vault-pass"
+    },
+    "s1": {
+      "pass": "bridge-s1-pass"
+    },
+    "s2": {
+      "pass": "bridge-s2-pass"
+    },
+    "s3": {
+      "pass": "bridge-s3-pass"
+    },
+    "s4": {
+      "pass": "bridge-s4-pass"
+    },
+    "s5": {
+      "pass": "bridge-s5-pass"
+    },
+    "s6": {
+      "pass": "bridge-s6-pass"
+    },
+    "s7": {
+      "pass": "bridge-s7-pass"
+    },
+    "user": {
+      "pass": "bridge-user-pass"
+    },
+    "redir": {
+      "pass": "bridge-redir-pass"
+    },
+    "Bbal": "1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9",
+    "Bdec": "1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9"
+  }
+}

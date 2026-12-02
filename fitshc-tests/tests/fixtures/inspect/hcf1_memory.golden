@@ -1,0 +1,7 @@
+memory layout (mem 64 KiB = 0x11000 B):
+  guest image end: 0xed30
+  guard: [0xed30, 0xf530)
+  stack: [0xf530, 0x10800)
+  input:  0x10c00 + 1024
+  output: 0x10800 + 1024
+

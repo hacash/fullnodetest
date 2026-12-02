@@ -1,0 +1,33 @@
+{
+  "contract": "Pool",
+  "file": "out/release/Pool.code",
+  "functions": [
+    {
+      "code_bytes": 31,
+      "encoding": "ircode",
+      "instructions": 22,
+      "ir_bytes": 29,
+      "name": "calc",
+      "selector": "470884e9",
+      "slots": 4
+    },
+    {
+      "code_bytes": 7,
+      "encoding": "bytecode",
+      "instructions": 5,
+      "ir_bytes": null,
+      "name": "echo",
+      "selector": "2c99ba74",
+      "slots": 2
+    },
+    {
+      "code_bytes": 6,
+      "encoding": "bytecode",
+      "instructions": 5,
+      "ir_bytes": null,
+      "name": "pair",
+      "selector": "be63e29c",
+      "slots": 3
+    }
+  ]
+}

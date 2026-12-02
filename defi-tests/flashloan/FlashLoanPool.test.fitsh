@@ -1,0 +1,604 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//      IntentError(153): intent_use_kind found no open intent of this kind"
+//
+//
+//
+//
+//
+//
+//      `deploy Core = "../core/PoolCore.fitsh" by deployer gas 60` →
+//      `deploy Core = { src: "../core/PoolCore", by: deployer, gas: 60 }`
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//      asset_metas.31 issuer Y2gD…，flash-D12）。
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//   cargo run --release -p fitshc-runner --offline -- test \
+//     defi-tests/flashloan/FlashLoanPool.test.fitsh \
+//     --state defi-tests/flashloan/state.json [--bless | --locked]
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// docs.loc/exit-obs/PROGRESS-E-fs.md。
+// ======================================================================
+
+debug pool {
+
+    //
+    //
+    //
+    lib main = 255
+    lib test = 254
+    account deployer
+    account pooler
+    account alice
+    account bob
+
+    //
+    // deployer gas 60 / deploy Flash = "FlashLoanBase.fitsh" by deployer
+    //
+    deploy Core = { src: "../core/PoolCore", by: deployer, gas: 60 }
+    deploy Flash = { src: "FlashLoanBase", by: deployer, gas: 60 }
+
+    //
+    // 0x0000000000000001000000000000001F001E）——[asset=1][LP=31][fee=30]
+    //
+    deploy FlashLoanPool = { src: "FlashLoanPool", by: pooler, gas: 60, construct: 0x0000000000000001000000000000001F001E }
+
+    //
+
+    // ------------------------------------------------------------------
+    //
+    //
+    // ------------------------------------------------------------------
+
+    //
+    //
+    function dispatch_add_zero() {
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r = main.dispatch_add_zero_tx()
+        assert r[0] == false
+        assert test.fail_kind(r) == "require"
+        assert test.fail_code(r) == 150
+        assert test.fail_value(r) == 35
+    }
+
+    //
+    function dispatch_remove_zero() {
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r = main.dispatch_remove_zero_tx()
+        assert r[0] == false
+        assert test.fail_kind(r) == "require"
+        assert test.fail_code(r) == 150
+        assert test.fail_value(r) == 48
+    }
+
+    //
+    function dispatch_flash_zero() {
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r = main.dispatch_flash_zero_tx()
+        assert r[0] == false
+        assert test.fail_kind(r) == "require"
+        assert test.fail_code(r) == 150
+        assert test.fail_value(r) == 62
+    }
+
+    //
+    //
+    function dispatch_unknown_fn() {
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r = main.dispatch_unknown_fn_tx()
+        assert r[0] == false
+        assert r[1] == "CallNotExist(51):"
+    }
+
+    //
+    //
+    //
+    function hook_payable_no_intent() {
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r = main.hook_payable_no_intent_tx()
+        assert r[0] == false
+        assert r[1] == "ActCallError(95): IntentError(153): intent_use_kind found no open intent of this kind"
+    }
+
+    // ------------------------------------------------------------------
+    //
+    //
+    //
+    //
+    //
+    //
+    // ------------------------------------------------------------------
+
+    //
+    //
+    //
+    function construct_a2_boundary() {
+        test.new_tx()
+        test.by(pooler); test.gas(60)
+        var r = test.deploy("FlashLoanPool", 0x00000000000000020000000000000022270F)
+        assert r[0]
+    }
+
+    //
+    //
+    //
+    //
+    //
+    function construct_a11_boundary() {
+        test.new_tx()
+        test.by(pooler); test.gas(60)
+        var r = test.deploy("FlashLoanPool", 0x00000000000000020000000000000022270F)
+        assert r[0]
+        test.new_tx()
+        test.by(pooler); test.gas(60)
+        var r2 = test.deploy("FlashLoanPool", 0x000000000000000B0000000000000023001E)
+        assert r2[0]
+    }
+
+    //
+    //
+    function construct_issuer_mismatch() {
+        test.new_tx()
+        test.by(pooler); test.gas(60)
+        var r = test.deploy("FlashLoanPool", 0x0000000000000001000000000000001F001E)
+        assert r[0] == false
+        assert test.fail_kind(r) == "require"
+        assert test.fail_code(r) == 150
+        assert test.fail_value(r) == 91
+    }
+
+    //
+    //
+    //
+    function construct_lp_underfunded() {
+        test.new_tx()
+        test.by(pooler); test.gas(60)
+        var r = test.deploy("FlashLoanPool", 0x00000000000000010000000000000021001E)
+        assert r[0] == false
+        assert test.fail_kind(r) == "require"
+        assert test.fail_code(r) == 150
+        assert test.fail_value(r) == 91
+    }
+
+    //
+    //
+    function construct_empty_argv() {
+        test.new_tx()
+        test.by(pooler); test.gas(60)
+        var r = test.deploy("FlashLoanPool", 0x)
+        assert r[0]
+    }
+
+    // ------------------------------------------------------------------
+    //
+    // ------------------------------------------------------------------
+
+    //
+    //
+    function flow_add_first() {
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r = main.flow_add_first_tx()
+        assert r[0]
+    }
+
+    //
+    //
+    function flow_add_proportional() {
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r = main.flow_add_supply_100m()
+        assert r[0]
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r2 = main.flow_flash_1m()
+        assert r2[0]
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r3 = main.flow_add_proportional_3()
+        assert r3[0]
+    }
+
+    //
+    //
+    //
+    function flow_add_ceil_up() {
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r = main.flow_add_supply_100m()
+        assert r[0]
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r2 = main.flow_flash_1m()
+        assert r2[0]
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r3 = main.flow_add_ceil_up_3()
+        assert r3[0]
+    }
+
+    //
+    //
+    //
+    function flow_add_dangling_intent() {
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r = main.flow_add_dangling_intent_tx()
+        assert r[0]
+    }
+
+    //
+    //
+    //
+    function flow_flash_repay() {
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r = main.flow_add_supply_100m()
+        assert r[0]
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r2 = main.flow_flash_repay_2()
+        assert r2[0]
+    }
+
+    //
+    //
+    function flow_flash_fee_ceil_unit() {
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r = main.flow_add_supply_100m()
+        assert r[0]
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r2 = main.flow_flash_fee_ceil_unit_2()
+        assert r2[0]
+    }
+
+    //
+    //
+    function flow_flash_no_repay() {
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r = main.flow_add_supply_100m()
+        assert r[0]
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r2 = main.flow_flash_no_repay_2()
+        assert r2[0] == false
+        assert test.fail_kind(r2) == "require"
+        assert test.fail_code(r2) == 150
+        assert test.fail_value(r2) == 68
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r3 = main.flow_flash_no_repay_3()
+        assert r3[0]
+    }
+
+    //
+    //
+    function flow_flash_overborrow() {
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r = main.flow_add_supply_100m()
+        assert r[0]
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r2 = main.flow_flash_overborrow_2()
+        assert r2[0] == false
+        assert test.fail_kind(r2) == "require"
+        assert test.fail_code(r2) == 150
+        assert test.fail_value(r2) == 67
+    }
+
+    //
+    // ratio=100003000/100000000:remove(50000000) → floor(…) = 50001500
+    //
+    //
+    function flow_remove_floor() {
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r = main.flow_add_supply_100m()
+        assert r[0]
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r2 = main.flow_flash_1m()
+        assert r2[0]
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r3 = main.flow_remove_floor_3()
+        assert r3[0]
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r4 = main.flow_remove_floor_4()
+        assert r4[0]
+    }
+
+    //
+    //
+    function flow_remove_over_supply() {
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r = main.flow_add_supply_100m()
+        assert r[0]
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r2 = main.flow_remove_over_supply_2()
+        assert r2[0] == false
+        assert test.fail_kind(r2) == "require"
+        assert test.fail_code(r2) == 150
+        assert test.fail_value(r2) == 50
+    }
+
+    //
+    //
+    function flow_add_bound() {
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r = main.flow_add_bound_tx()
+        assert r[0]
+    }
+
+    //
+    //
+    //
+    //
+    function flow_add_missing_out_leg() {
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r = main.flow_add_missing_out_leg_1()
+        assert r[0] == false
+        assert test.fail_kind(r) == "require"
+        assert test.fail_code(r) == 150
+        assert test.fail_value(r) == 68
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r2 = main.flow_add_missing_out_leg_2()
+        assert r2[0]
+    }
+
+    //
+    //
+    //
+    function flow_bind_mismatch() {
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r = main.flow_bind_mismatch_tx()
+        assert r[0] == false
+        assert test.fail_kind(r) == "require"
+        assert test.fail_code(r) == 150
+        assert test.fail_value(r) == 29
+    }
+
+    //
+
+    //
+    function dispatch_add_zero_tx() {
+        FlashLoanPool.add(0, 0x, 0x)
+    }
+
+    //
+    function dispatch_remove_zero_tx() {
+        FlashLoanPool.remove(0, 0x, 0x)
+    }
+
+    //
+    function dispatch_flash_zero_tx() {
+        FlashLoanPool.flash(0, 0x, 0x)
+    }
+
+    //
+    //
+    function dispatch_unknown_fn_tx() {
+        FlashLoanPool.swap(1)
+    }
+
+    //
+    function hook_payable_no_intent_tx() {
+        transfer_hac_to(FlashLoanPool, zhu_to_hac(1))
+    }
+
+    //
+    //
+    function flow_add_first_tx() {
+        var amt = FlashLoanPool.add(100000000, 0x, 0x)
+        assert amt == 100000000
+        transfer_hac_to(FlashLoanPool, zhu_to_hac(amt))
+        transfer_asset_from(FlashLoanPool, pack_asset(31, 100000000))
+        assert balance_fungible(FlashLoanPool, u64_to_fold64(1)) == 100000000
+        assert balance_asset(alice, u64_to_fold64(31)) == 100000000
+        assert balance_asset(FlashLoanPool, u64_to_fold64(31)) == 999900000000
+    }
+
+    //
+    // unit/flash_no_repay/flash_overborrow/remove_floor/remove_over_supply
+    //
+    function flow_add_supply_100m() {
+        var amt = FlashLoanPool.add(100000000, 0x, 0x)
+        transfer_hac_to(FlashLoanPool, zhu_to_hac(amt))
+        transfer_asset_from(FlashLoanPool, pack_asset(31, 100000000))
+    }
+
+    //
+    //
+    // 100000000）
+    function flow_flash_1m() {
+        var repay = FlashLoanPool.flash(1000000, 0x, 0x)
+        transfer_hac_from(FlashLoanPool, zhu_to_hac(1000000))
+        transfer_hac_to(FlashLoanPool, zhu_to_hac(repay))
+    }
+
+    //
+    function flow_add_proportional_3() {
+        var amt = FlashLoanPool.add(1000000, 0x, 0x)
+        assert amt == 1000030
+        transfer_hac_to(FlashLoanPool, zhu_to_hac(amt))
+        transfer_asset_from(FlashLoanPool, pack_asset(31, 1000000))
+        assert balance_fungible(FlashLoanPool, u64_to_fold64(1)) == 101003030
+        assert balance_asset(alice, u64_to_fold64(31)) == 101000000
+    }
+
+    //
+    function flow_add_ceil_up_3() {
+        var amt = FlashLoanPool.add(1, 0x, 0x)
+        assert amt == 2
+        transfer_hac_to(FlashLoanPool, zhu_to_hac(amt))
+        transfer_asset_from(FlashLoanPool, pack_asset(31, 1))
+        assert balance_fungible(FlashLoanPool, u64_to_fold64(1)) == 100003002
+    }
+
+    //
+    function flow_add_dangling_intent_tx() {
+        var amt = FlashLoanPool.add(1000, 0x, 0x)
+        assert amt == 1000
+        assert balance_fungible(FlashLoanPool, u64_to_fold64(1)) == 0
+        assert balance_asset(alice, u64_to_fold64(31)) == 0
+    }
+
+    //
+    function flow_flash_repay_2() {
+        var repay = FlashLoanPool.flash(1000000, 0x, 0x)
+        assert repay == 1003000
+        transfer_hac_from(FlashLoanPool, zhu_to_hac(1000000))
+        transfer_hac_to(FlashLoanPool, zhu_to_hac(repay))
+        assert balance_fungible(FlashLoanPool, u64_to_fold64(1)) == 100003000
+    }
+
+    //
+    function flow_flash_fee_ceil_unit_2() {
+        var repay = FlashLoanPool.flash(1, 0x, 0x)
+        assert repay == 2
+        transfer_hac_from(FlashLoanPool, zhu_to_hac(1))
+        transfer_hac_to(FlashLoanPool, zhu_to_hac(repay))
+        assert balance_fungible(FlashLoanPool, u64_to_fold64(1)) == 100000001
+    }
+
+    //
+    function flow_flash_no_repay_2() {
+        var repay = FlashLoanPool.flash(100000, 0x, 0x)
+        transfer_hac_from(FlashLoanPool, zhu_to_hac(100000))
+    }
+
+    //
+    function flow_flash_no_repay_3() {
+        assert balance_fungible(FlashLoanPool, u64_to_fold64(1)) == 100000000
+        assert balance_asset(alice, u64_to_fold64(31)) == 100000000
+    }
+
+    //
+    function flow_flash_overborrow_2() {
+        FlashLoanPool.flash(100000001, 0x, 0x)
+    }
+
+    //
+    function flow_remove_floor_3() {
+        var out = FlashLoanPool.remove(50000000, 0x, 0x)
+        assert out == 50001500
+        transfer_asset_to(FlashLoanPool, pack_asset(31, 50000000))
+        transfer_hac_from(FlashLoanPool, zhu_to_hac(out))
+    }
+
+    //
+    function flow_remove_floor_4() {
+        var out = FlashLoanPool.remove(1, 0x, 0x)
+        assert out == 1
+        transfer_asset_to(FlashLoanPool, pack_asset(31, 1))
+        transfer_hac_from(FlashLoanPool, zhu_to_hac(out))
+        assert balance_fungible(FlashLoanPool, u64_to_fold64(1)) == 50001499
+    }
+
+    //
+    function flow_remove_over_supply_2() {
+        FlashLoanPool.remove(100000001, 0x, 0x)
+    }
+
+    //
+    function flow_add_bound_tx() {
+        var amt = FlashLoanPool.add(1000000, alice, alice)
+        assert amt == 1000000
+        transfer_hac_to(FlashLoanPool, zhu_to_hac(amt))
+        transfer_asset_from_to(FlashLoanPool, alice, pack_asset(31, 1000000))
+        assert balance_asset(alice, u64_to_fold64(31)) == 1000000
+    }
+
+    //
+    function flow_add_missing_out_leg_1() {
+        var amt = FlashLoanPool.add(100000000, 0x, 0x)
+        transfer_hac_to(FlashLoanPool, zhu_to_hac(amt))
+    }
+
+    //
+    function flow_add_missing_out_leg_2() {
+        assert balance_fungible(FlashLoanPool, u64_to_fold64(1)) == 0
+        assert balance_asset(alice, u64_to_fold64(31)) == 0
+    }
+
+    //
+    //
+    function flow_bind_mismatch_tx() {
+        var amt = FlashLoanPool.add(1000, bob, 0x)
+        transfer_hac_to(FlashLoanPool, zhu_to_hac(amt))
+    }
+}

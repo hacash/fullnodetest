@@ -1,0 +1,288 @@
+pragma fitsh 1.0.0
+
+// FlashLoanPool - secure flash-loan pool contract
+// Fix: update total_hac during the flash loan to block premature LP withdrawal
+// Fix: use flash_out_hac so out_hac is not overwritten by other flows
+contract FlashLoanPool {
+    const FEE_NUM = 9
+    const FEE_DEN = 10000
+
+    // ==================== LP deposit ====================
+    abstract PayableHAC(from_addr: address, hacash: bytes) {
+        var zhu = hac_to_zhu(hacash)
+        assert zhu > 0
+        var is_repay = memory_get("is_repay")
+        if is_repay is not nil {
+            var expected = memory_get("expected_repay")
+            assert expected is not nil
+            assert zhu >= (expected as u128)
+            var extra = zhu - (expected as u128)
+            memory_put("is_repay", nil)
+            memory_put("expected_repay", nil)
+            memory_put("over_repay_extra", extra as u64)
+            memory_put("repaid_ok", 1 as u64)
+            return 0
+        }
+        var total_shares = storage_load("total_shares")
+        var total_hac = storage_load("total_hac")
+        var shares = zhu
+        if total_shares is not nil {
+            shares = (zhu * (total_shares as u128)) / (total_hac as u128)
+        }
+        assert shares > 0
+        var lp_key = from_addr ++ "_shares"
+        var existing = storage_load(lp_key)
+        if existing is nil {
+            var __sv_1_k = lp_key
+            var __sv_1_v = shares as bytes
+            var __sv_1_old = storage_load(__sv_1_k)
+            if __sv_1_old is nil {
+                storage_new(__sv_1_k, __sv_1_v, 100)
+            } else {
+                storage_edit(__sv_1_k, __sv_1_v)
+            }
+        } else {
+            var __sv_2_k = lp_key
+            var __sv_2_v = ((existing as u128) + shares) as bytes
+            var __sv_2_old = storage_load(__sv_2_k)
+            if __sv_2_old is nil {
+                storage_new(__sv_2_k, __sv_2_v, 100)
+            } else {
+                storage_edit(__sv_2_k, __sv_2_v)
+            }
+        }
+        if total_shares is nil {
+            var __sv_3_k = "total_shares"
+            var __sv_3_v = shares as bytes
+            var __sv_3_old = storage_load(__sv_3_k)
+            if __sv_3_old is nil {
+                storage_new(__sv_3_k, __sv_3_v, 100)
+            } else {
+                storage_edit(__sv_3_k, __sv_3_v)
+            }
+            var __sv_4_k = "total_hac"
+            var __sv_4_v = zhu as bytes
+            var __sv_4_old = storage_load(__sv_4_k)
+            if __sv_4_old is nil {
+                storage_new(__sv_4_k, __sv_4_v, 100)
+            } else {
+                storage_edit(__sv_4_k, __sv_4_v)
+            }
+        } else {
+            var __sv_5_k = "total_shares"
+            var __sv_5_v = ((total_shares as u128) + shares) as bytes
+            var __sv_5_old = storage_load(__sv_5_k)
+            if __sv_5_old is nil {
+                storage_new(__sv_5_k, __sv_5_v, 100)
+            } else {
+                storage_edit(__sv_5_k, __sv_5_v)
+            }
+            var __sv_6_k = "total_hac"
+            var __sv_6_v = ((total_hac as u128) + zhu) as bytes
+            var __sv_6_old = storage_load(__sv_6_k)
+            if __sv_6_old is nil {
+                storage_new(__sv_6_k, __sv_6_v, 100)
+            } else {
+                storage_edit(__sv_6_k, __sv_6_v)
+            }
+        }
+        return 0
+    }
+
+    // PermitHAC: validate outbound (distinguishes flash_loan from withdraw)
+    abstract PermitHAC(to_addr: address, hacash: bytes) {
+        // Check flash_loan outbound first
+        var flash_out = memory_get("flash_out_hac")
+        if flash_out is not nil {
+            assert hacash == (flash_out as bytes)
+            memory_put("flash_out_hac", nil)
+            return 0
+        }
+        // Otherwise check withdraw outbound
+        var out = memory_get("out_hac")
+        assert out is not nil
+        assert hacash == (out as bytes)
+        memory_put("out_hac", nil)
+        return 0
+    }
+
+    // LP withdrawal
+    function external withdraw(shares: u128) -> bytes {
+        assert shares > 0
+        var lp_key = tx_main_addr() ++ "_shares"
+        var my_shares = storage_load(lp_key)
+        assert my_shares is not nil
+        assert (my_shares as u128) >= shares
+        var total_shares = storage_load("total_shares")
+        var total_hac = storage_load("total_hac")
+        assert total_shares is not nil
+        var my_hac = (shares * (total_hac as u128)) / (total_shares as u128)
+        assert my_hac > 0
+        // Update LP shares
+        var new_shares = (my_shares as u128) - shares
+        if new_shares == 0 {
+            storage_del(lp_key)
+        } else {
+            var __sv_7_k = lp_key
+            var __sv_7_v = new_shares as bytes
+            var __sv_7_old = storage_load(__sv_7_k)
+            if __sv_7_old is nil {
+                storage_new(__sv_7_k, __sv_7_v, 100)
+            } else {
+                storage_edit(__sv_7_k, __sv_7_v)
+            }
+        }
+        // Update totals
+        var new_total_shares = (total_shares as u128) - shares
+        var new_total_hac = (total_hac as u128) - my_hac
+        if new_total_shares == 0 {
+            storage_del("total_shares")
+            storage_del("total_hac")
+        } else {
+            var __sv_8_k = "total_shares"
+            var __sv_8_v = new_total_shares as bytes
+            var __sv_8_old = storage_load(__sv_8_k)
+            if __sv_8_old is nil {
+                storage_new(__sv_8_k, __sv_8_v, 100)
+            } else {
+                storage_edit(__sv_8_k, __sv_8_v)
+            }
+            var __sv_9_k = "total_hac"
+            var __sv_9_v = new_total_hac as bytes
+            var __sv_9_old = storage_load(__sv_9_k)
+            if __sv_9_old is nil {
+                storage_new(__sv_9_k, __sv_9_v, 100)
+            } else {
+                storage_edit(__sv_9_k, __sv_9_v)
+            }
+        }
+        memory_put("out_hac", zhu_to_hac(my_hac as u64))
+        return zhu_to_hac(my_hac as u64)
+    }
+
+    // ==================== Flash loan ====================
+    function external flash_loan(amount_zhu: u64) -> list {
+        assert amount_zhu > 0
+        // Re-entry guard: a second loan from the same pool before the first
+        // settlement would clobber the in-flight memory state.
+        var active = memory_get("flash_active")
+        assert active is nil
+        memory_put("flash_active", 1)
+        var total_hac = storage_load("total_hac")
+        assert total_hac is not nil
+        assert (total_hac as u128) >= (amount_zhu as u128)
+        var fee = ((amount_zhu as u128) * FEE_NUM as u128) / FEE_DEN as u128
+        var total_repay = (amount_zhu as u128) + fee
+        // Key fix: update total_hac before lending so withdraw() computes amounts
+        // against the correct pool balance and LPs cannot over-withdraw
+        var new_total = (total_hac as u128) - (amount_zhu as u128)
+        var __sv_10_k = "total_hac"
+        var __sv_10_v = new_total as bytes
+        var __sv_10_old = storage_load(__sv_10_k)
+        if __sv_10_old is nil {
+            storage_new(__sv_10_k, __sv_10_v, 100)
+        } else {
+            storage_edit(__sv_10_k, __sv_10_v)
+        }
+        // Temporary state lives in memory; the borrower then pulls the loan via
+        // transfer_hac_from, whose outbound triggers this contract's PermitHAC to register the defer.
+        memory_put("flash_borrower", tx_main_addr())
+        memory_put("flash_amount", amount_zhu)
+        memory_put("expected_repay", total_repay as u64)
+        memory_put("is_repay", 1 as u64)
+        memory_put("repaid_ok", nil)
+        memory_put("out_hac", nil)
+        // Use flash_out_hac to avoid clashing with withdraw's out_hac
+        var borrow_hac = zhu_to_hac(amount_zhu)
+        memory_put("flash_out_hac", borrow_hac)
+        return [borrow_hac, total_repay as u64]
+    }
+
+    // ==================== Explicit settlement ====================
+    function external settle_flash_loan() -> u32 {
+        var borrower = memory_get("flash_borrower")
+        if borrower is nil {
+            return 0
+        }
+        var repaid = memory_get("repaid_ok")
+        assert repaid is not nil
+        // Only add back the fee (principal was already deducted in flash_loan)
+        var amount = memory_get("flash_amount")
+        assert amount is not nil
+        memory_put("flash_borrower", nil)
+        memory_put("flash_amount", nil)
+        memory_put("repaid_ok", nil)
+        memory_put("is_repay", nil)
+        memory_put("expected_repay", nil)
+        memory_put("flash_out_hac", nil)
+        memory_put("flash_active", nil)
+        var extra = memory_get("over_repay_extra")
+        memory_put("over_repay_extra", nil)
+        var fee = (((amount as u128) * FEE_NUM as u128) / FEE_DEN as u128) as u64
+        var accounting_gain = fee
+        if extra is not nil {
+            accounting_gain = accounting_gain + (extra as u64)
+        }
+        var accumulated = storage_load("accumulated_fees")
+        if accumulated is nil {
+            var __sv_11_k = "accumulated_fees"
+            var __sv_11_v = fee as bytes
+            var __sv_11_old = storage_load(__sv_11_k)
+            if __sv_11_old is nil {
+                storage_new(__sv_11_k, __sv_11_v, 100)
+            } else {
+                storage_edit(__sv_11_k, __sv_11_v)
+            }
+        } else {
+            var __sv_12_k = "accumulated_fees"
+            var __sv_12_v = ((accumulated as u64) + fee) as bytes
+            var __sv_12_old = storage_load(__sv_12_k)
+            if __sv_12_old is nil {
+                storage_new(__sv_12_k, __sv_12_v, 100)
+            } else {
+                storage_edit(__sv_12_k, __sv_12_v)
+            }
+        }
+        // total_hac += fee (principal was deducted in flash_loan; add the fee back now)
+        var total_hac = storage_load("total_hac")
+        var __sv_13_k = "total_hac"
+        var __sv_13_v = ((total_hac as u128) + (accounting_gain as u128)) as bytes
+        var __sv_13_old = storage_load(__sv_13_k)
+        if __sv_13_old is nil {
+            storage_new(__sv_13_k, __sv_13_v, 100)
+        } else {
+            storage_edit(__sv_13_k, __sv_13_v)
+        }
+        return 0
+    }
+
+    // ==================== View functions ====================
+    function external ircode balance_of(addr: address) -> u128 {
+        var key = addr ++ "_shares"
+        var shares = storage_load(key)
+        if shares is nil { return 0 }
+        return shares as u128
+    }
+
+    function external ircode total_hac() -> u128 {
+        var v = storage_load("total_hac")
+        if v is nil { return 0 }
+        return v as u128
+    }
+
+    function external ircode total_shares() -> u128 {
+        var v = storage_load("total_shares")
+        if v is nil { return 0 }
+        return v as u128
+    }
+
+    function external ircode accumulated_fees() -> u64 {
+        var v = storage_load("accumulated_fees")
+        if v is nil { return 0 }
+        return v as u64
+    }
+
+    function external ircode fee_rate() -> list {
+        return [FEE_NUM as u64, FEE_DEN as u64]
+    }
+}

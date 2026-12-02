@@ -1,0 +1,105 @@
+pragma fitsh 1.0.0
+
+// Targeted regression contract for recent fullnode VM features:
+// REQ, MPATCH, Byte21 address auto-casting, and intent binding edges.
+contract VmRecent {
+    function external require_pass() -> u64 {
+        require "denied", true
+        return 1
+    }
+
+    function external require_fail() -> u64 {
+        require "denied", false
+        return 1
+    }
+
+    function external memory_patch_success() -> u64 {
+        memory_put("m", "\x01\x02\x03")
+        var d = memory_patch("m", "\x01\x02\x03", patches([1, 1, "\xFF"]))
+        assert d == sha2("\x01\xFF\x03")
+        assert memory_get("m") == "\x01\xFF\x03"
+        return 1
+    }
+
+    function external memory_patch_insert_delete() -> u64 {
+        memory_put("m", "\xAA\xBB\xCC\xDD")
+        var d = memory_patch("m", "\xAA\xBB\xCC\xDD", patches([0, 1, "\x01", 2, 2, "\x02\x03"]))
+        assert d == sha2("\x01\xBB\x02\x03")
+        assert memory_get("m") == "\x01\xBB\x02\x03"
+        return 1
+    }
+
+    function external memory_patch_missing() -> u64 {
+        return size(memory_patch("missing", "", patches([0, 0, "\x01"])))
+    }
+
+    function external memory_patch_mismatch() -> u64 {
+        memory_put("m", "\x01")
+        return size(memory_patch("m", "\x02", patches([0, 0, "\x03"])))
+    }
+
+    function external memory_patch_overlap() -> u64 {
+        memory_put("m", "\x01\x02\x03")
+        return size(memory_patch("m", "\x01\x02\x03", patches([0, 2, "\xAA", 1, 1, "\xBB"])))
+    }
+
+    function external address_boundaries() -> u64 {
+        var c = context_address()
+        assert address_version(c) == 1
+        assert is_contract(c)
+        assert is_contract(c as bytes)
+        assert is_privkey(c) == false
+        var p = 18dekVcACnj6Tbd69SsexVMQ5KLBZZfn5K
+        assert address_version(p) == 0
+        assert is_privkey(p)
+        assert is_privkey_not_unknown(p)
+        var system = "\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01"
+        assert address_version(system) == 0
+        assert is_privkey_unknown(system)
+        assert is_privkey_not_unknown(system) == false
+        return 1
+    }
+
+    function external asset_meta_layout() -> u64 {
+        var m = asset_meta(u64_to_fold64(1001))
+        assert size(m) == 30
+        assert size(buf_cut(m, 0, 1)) == 1
+        assert size(buf_cut(m, 1, 8)) == 8
+        assert size(buf_cut(m, 9, 21)) == 21
+        return 1
+    }
+
+    function external asset_meta_zero() -> u64 {
+        return size(asset_meta(u64_to_fold64(0)))
+    }
+
+    function external asset_meta_missing() -> u64 {
+        return size(asset_meta(u64_to_fold64(999999)))
+    }
+
+    function external intent_binding_roundtrip() -> u64 {
+        var h = intent_new("edge")
+        intent_use(h)
+        assert intent_bound()
+        assert intent_kind_is("edge")
+        intent_put("x", 1)
+        assert intent_require("x") == 1
+        assert length(item_get(intent_open_page(nil, 8), 1)) == 1
+        return 1
+    }
+
+    function external intent_duplicate_kind() -> u64 {
+        intent_new("same")
+        intent_new("same")
+        return 1
+    }
+
+    function external intent_missing_kind() -> u64 {
+        intent_use_kind("missing")
+        return 1
+    }
+
+    function external intent_page_zero() -> u64 {
+        return item_get(intent_open_page(nil, 0), 0)
+    }
+}

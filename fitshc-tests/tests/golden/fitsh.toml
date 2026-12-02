@@ -1,0 +1,23 @@
+[project]
+main = "App.fitsh"
+entries = ["App.fitsh", "MultiAddrCtrl.fitsh", "Calc.fitsh"]
+
+[test]
+state = "state.json"
+files = ["contract.test.fitsh", "p2sh.test.fitsh", "harness.test.fitsh"]
+
+[build]
+require_as_assert = false
+
+[deploy]
+by = "1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9"
+protocol_cost = "80701030927833:238"
+
+[addr]
+LibMath = "d6xDeezwCY8JnoVtLDME15NJFKCM3deja"
+BaseVault = "ZYrR5xoGyXhaqt7y2fCUkeqNRRjBBUZiV"
+SigLib = "QLbz7JHiBTtN3dkzAjuaRhnUFLgybGJom"
+Helper = "QRw55if6eNVXspcHiAsRuR9isuk2SmcTg"
+
+[src]
+LibMath = "libs/LibMath.fitsh"

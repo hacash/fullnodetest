@@ -1,0 +1,5 @@
+segments (2):
+       vaddr    filesz     memsz    idx  perms
+      0x1000       126       126      0  r-x
+      0x5000         0     40240      1  rw-
+

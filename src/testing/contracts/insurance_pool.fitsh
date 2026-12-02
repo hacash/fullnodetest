@@ -1,0 +1,48 @@
+pragma fitsh 1.0.0
+
+// InsurancePool: premiums minus claims (test harness).
+contract InsurancePool {
+    function external note_premium(zhu: u64) -> u32 {
+        assert zhu > 0
+        var p = self.load_u64("ins_prm")
+        var __sv_1_k = "ins_prm"
+        var __sv_1_v = p + zhu
+        var __sv_1_old = storage_load(__sv_1_k)
+        if __sv_1_old is nil {
+            storage_new(__sv_1_k, __sv_1_v, 100)
+        } else {
+            storage_edit(__sv_1_k, __sv_1_v)
+        }
+        return 0
+    }
+
+    function external note_claim(zhu: u64) -> u32 {
+        var c = self.load_u64("ins_clm")
+        var __sv_2_k = "ins_clm"
+        var __sv_2_v = c + zhu
+        var __sv_2_old = storage_load(__sv_2_k)
+        if __sv_2_old is nil {
+            storage_new(__sv_2_k, __sv_2_v, 100)
+        } else {
+            storage_edit(__sv_2_k, __sv_2_v)
+        }
+        return 0
+    }
+
+    function load_u64(key: bytes) -> u64 {
+        var v = storage_load(key)
+        if v is nil {
+            return 0
+        }
+        return v as u64
+    }
+
+    function external ircode surplus() -> u64 {
+        var p = self.load_u64("ins_prm")
+        var c = self.load_u64("ins_clm")
+        if p >= c {
+            return p - c
+        }
+        return 0
+    }
+}

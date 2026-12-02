@@ -1,0 +1,596 @@
+# fitshc test lock v2
+# fitshc 1.0.0  params mainnet d8bf7d160e305f3e  height 100000  kernels 
+
+[cpmm::add_ok#1]
+gas = compute 1459 resource 1508 storage 272
+hac alice 1:250 -> 9998287499:240
+asset alice 11 1000:255 -> 999999999995:246
+asset alice 12 1000:255 -> 999999999993:246
+asset alice 21 1:249 -> 1005916079:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 4:240 -> 5:240
+asset Pair 21 1:252 -> 999994083921:240
+asset Pair 11 0:0 -> 5:246
+asset Pair 12 0:0 -> 7:246
+result = ok
+
+[cpmm::add_ok#2]
+gas = compute 1562 resource 1499 storage 272
+hac alice 9998287499:240 -> 9996527998:240
+asset alice 11 999999999995:246 -> 999999999994999154:240
+asset alice 12 999999999993:246 -> 999999999992998816:240
+asset alice 21 1005916079:240 -> 1005917079:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 5:240 -> 6:240
+asset Pair 21 999994083921:240 -> 999994082921:240
+asset Pair 11 5:246 -> 5000846:240
+asset Pair 12 7:246 -> 7001184:240
+result = ok
+
+[cpmm::add_zero_lp_revert]
+gas = compute 0 resource 0 storage 0
+revert = require failed: 73u8
+result = ok
+
+[cpmm::bind_add_ok#1]
+gas = compute 1459 resource 1508 storage 272
+hac alice 1:250 -> 9998287499:240
+asset alice 11 1000:255 -> 999999999995:246
+asset alice 12 1000:255 -> 999999999993:246
+asset alice 21 1:249 -> 1005916079:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 4:240 -> 5:240
+asset Pair 21 1:252 -> 999994083921:240
+asset Pair 11 0:0 -> 5:246
+asset Pair 12 0:0 -> 7:246
+result = ok
+
+[cpmm::bind_add_ok#2]
+gas = compute 1537 resource 1726 storage 272
+hac bob 1:250 -> 9998137499:240
+asset bob 11 1000:255 -> 999999999999999154:240
+asset bob 12 1000:255 -> 999999999999998816:240
+asset bob 21 1:249 -> 1000001:243
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 5:240 -> 6:240
+asset Pair 21 999994083921:240 -> 999994082921:240
+asset Pair 11 5:246 -> 5000846:240
+asset Pair 12 7:246 -> 7001184:240
+result = ok
+
+[cpmm::bind_add_ok#3]
+gas = compute 107 resource 17 storage 0
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 6:240 -> 7:240
+hac deployer 9988667096:240 -> 9988605095:240
+result = ok
+
+[cpmm::bind_from_mismatch_revert#1]
+gas = compute 1459 resource 1508 storage 272
+hac alice 1:250 -> 9998287499:240
+asset alice 11 1000:255 -> 999999999995:246
+asset alice 12 1000:255 -> 999999999993:246
+asset alice 21 1:249 -> 1005916079:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 4:240 -> 5:240
+asset Pair 21 1:252 -> 999994083921:240
+asset Pair 11 0:0 -> 5:246
+asset Pair 12 0:0 -> 7:246
+result = ok
+
+[cpmm::bind_from_mismatch_revert#2]
+gas = compute 0 resource 0 storage 0
+revert = ActCallError(95): UserAbort(150): require failed: 29u8
+result = ok
+
+[cpmm::bind_from_swap_ok#1]
+gas = compute 1459 resource 1508 storage 272
+hac alice 1:250 -> 9998287499:240
+asset alice 11 1000:255 -> 999999999995:246
+asset alice 12 1000:255 -> 999999999993:246
+asset alice 21 1:249 -> 1005916079:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 4:240 -> 5:240
+asset Pair 21 1:252 -> 999994083921:240
+asset Pair 11 0:0 -> 5:246
+asset Pair 12 0:0 -> 7:246
+result = ok
+
+[cpmm::bind_from_swap_ok#2]
+gas = compute 1112 resource 1114 storage 144
+hac bob 1:250 -> 9998720999:240
+asset bob 11 1000:255 -> 999999999999:246
+asset bob 12 1000:255 -> 1000000000001163748:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 5:240 -> 6:240
+asset Pair 11 5:246 -> 6:246
+asset Pair 12 7:246 -> 5836252:240
+result = ok
+
+[cpmm::bind_to_remove_ok#1]
+gas = compute 1459 resource 1508 storage 272
+hac alice 1:250 -> 9998287499:240
+asset alice 11 1000:255 -> 999999999995:246
+asset alice 12 1000:255 -> 999999999993:246
+asset alice 21 1:249 -> 1005916079:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 4:240 -> 5:240
+asset Pair 21 1:252 -> 999994083921:240
+asset Pair 11 0:0 -> 5:246
+asset Pair 12 0:0 -> 7:246
+result = ok
+
+[cpmm::bind_to_remove_ok#2]
+gas = compute 1579 resource 1927 storage 272
+asset bob 11 1000:255 -> 1000000000000000845:240
+asset bob 12 1000:255 -> 1000000000000001183:240
+hac alice 9998287499:240 -> 9996304498:240
+asset alice 21 1005916079:240 -> 1005915079:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 5:240 -> 6:240
+asset Pair 21 999994083921:240 -> 999994084921:240
+asset Pair 11 5:246 -> 4999155:240
+asset Pair 12 7:246 -> 6998817:240
+result = ok
+
+[cpmm::bind_to_remove_ok#3]
+gas = compute 165 resource 34 storage 0
+hac bob 1:250 -> 9999900499:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 6:240 -> 7:240
+result = ok
+
+[cpmm::bind_to_swap_ok#1]
+gas = compute 1459 resource 1508 storage 272
+hac alice 1:250 -> 9998287499:240
+asset alice 11 1000:255 -> 999999999995:246
+asset alice 12 1000:255 -> 999999999993:246
+asset alice 21 1:249 -> 1005916079:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 4:240 -> 5:240
+asset Pair 21 1:252 -> 999994083921:240
+asset Pair 11 0:0 -> 5:246
+asset Pair 12 0:0 -> 7:246
+result = ok
+
+[cpmm::bind_to_swap_ok#2]
+gas = compute 1115 resource 1308 storage 144
+asset bob 12 1000:255 -> 1000000000001163748:240
+hac alice 9998287499:240 -> 9996909998:240
+asset alice 11 999999999995:246 -> 999999999994:246
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 5:240 -> 6:240
+asset Pair 11 5:246 -> 6:246
+asset Pair 12 7:246 -> 5836252:240
+result = ok
+
+[cpmm::bind_to_swap_ok#3]
+gas = compute 107 resource 17 storage 0
+hac bob 1:250 -> 9999937999:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 6:240 -> 7:240
+result = ok
+
+[cpmm::codehost_add_nil_status]
+gas = compute 0 resource 0 storage 0
+revert = BytesHandle(91):
+result = ok
+
+[cpmm::codehost_remove_nil_status]
+gas = compute 0 resource 0 storage 0
+revert = BytesHandle(91):
+result = ok
+
+[cpmm::codehost_seed_nil_status]
+gas = compute 0 resource 0 storage 0
+revert = BytesHandle(91):
+result = ok
+
+[cpmm::codehost_swap_nil_status]
+gas = compute 0 resource 0 storage 0
+revert = BytesHandle(91):
+result = ok
+
+[cpmm::construct_pool_lp_funded]
+gas = compute 165 resource 34 storage 0
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 4:240 -> 5:240
+hac deployer 9988667096:240 -> 9988567595:240
+result = ok
+
+[cpmm::deferred_not_registered_ok#1]
+gas = compute 1459 resource 1508 storage 272
+hac alice 1:250 -> 9998287499:240
+asset alice 11 1000:255 -> 999999999995:246
+asset alice 12 1000:255 -> 999999999993:246
+asset alice 21 1:249 -> 1005916079:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 4:240 -> 5:240
+asset Pair 21 1:252 -> 999994083921:240
+asset Pair 11 0:0 -> 5:246
+asset Pair 12 0:0 -> 7:246
+result = ok
+
+[cpmm::deferred_not_registered_ok#2]
+gas = compute 445 resource 327 storage 144
+hac alice 9998287499:240 -> 9997829498:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 5:240 -> 6:240
+result = ok
+
+[cpmm::deferred_not_registered_ok#3]
+gas = compute 107 resource 17 storage 0
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 6:240 -> 7:240
+hac deployer 9988667096:240 -> 9988605095:240
+result = ok
+
+[cpmm::deferred_unconsumed_revert#1]
+gas = compute 1459 resource 1508 storage 272
+hac alice 1:250 -> 9998287499:240
+asset alice 11 1000:255 -> 999999999995:246
+asset alice 12 1000:255 -> 999999999993:246
+asset alice 21 1:249 -> 1005916079:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 4:240 -> 5:240
+asset Pair 21 1:252 -> 999994083921:240
+asset Pair 11 0:0 -> 5:246
+asset Pair 12 0:0 -> 7:246
+result = ok
+
+[cpmm::deferred_unconsumed_revert#2]
+gas = compute 777 resource 725 storage 144
+revert = require failed: 68u8
+result = ok
+
+[cpmm::deferred_unconsumed_revert#3]
+gas = compute 165 resource 34 storage 0
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 5:240 -> 6:240
+hac deployer 9988667096:240 -> 9988567595:240
+result = ok
+
+[cpmm::dispatch_seed_zero_revert]
+gas = compute 0 resource 0 storage 0
+revert = require failed: 58u8
+result = ok
+
+[cpmm::dispatch_swap_nil_status]
+gas = compute 0 resource 0 storage 0
+revert = require failed: 43u8
+result = ok
+
+[cpmm::dispatch_swap_side_over_revert]
+gas = compute 0 resource 0 storage 0
+revert = require failed: 35u8
+result = ok
+
+[cpmm::hook_asset_registered_revert]
+gas = compute 0 resource 0 storage 0
+revert = ActCallError(95): IntentError(153): intent_use_kind found no open intent of this kind
+result = ok
+
+[cpmm::hook_hac_registered_revert]
+gas = compute 0 resource 0 storage 0
+revert = ActCallError(95): IntentError(153): intent_use_kind found no open intent of this kind
+result = ok
+
+[cpmm::hook_sat_registered_revert]
+gas = compute 0 resource 0 storage 0
+revert = ActCallError(95): IntentError(153): intent_use_kind found no open intent of this kind
+result = ok
+
+[cpmm::open_not_external]
+gas = compute 0 resource 0 storage 0
+revert = CallNotExternal(62): contract RFpfVxKYBJxac35PgGBfbkLznhtjVk8Uw func sign e85fde5d
+result = ok
+
+[cpmm::remove_dust_o0_zero_ok#1]
+gas = compute 1461 resource 1450 storage 272
+hac alice 1:250 -> 9998315499:240
+asset alice 11 1000:255 -> 999999999999999999:240
+asset alice 12 1000:255 -> 99999999999999:244
+asset alice 21 1:249 -> 10000001:242
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 4:240 -> 5:240
+asset Pair 21 1:252 -> 9999999999:242
+asset Pair 11 0:0 -> 1:240
+asset Pair 12 0:0 -> 1:244
+result = ok
+
+[cpmm::remove_dust_o0_zero_ok#2]
+gas = compute 1286 resource 1165 storage 272
+hac alice 9998315499:240 -> 9996860998:240
+asset alice 12 99999999999999:244 -> 9999999999999999:242
+asset alice 21 10000001:242 -> 1000000001:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 5:240 -> 6:240
+asset Pair 21 9999999999:242 -> 999999999999:240
+asset Pair 12 1:244 -> 1:242
+result = ok
+
+[cpmm::remove_dust_o1_zero_ok#1]
+gas = compute 1461 resource 1450 storage 272
+hac alice 1:250 -> 9998315499:240
+asset alice 11 1000:255 -> 99999999999999:244
+asset alice 12 1000:255 -> 999999999999999999:240
+asset alice 21 1:249 -> 10000001:242
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 4:240 -> 5:240
+asset Pair 21 1:252 -> 9999999999:242
+asset Pair 11 0:0 -> 1:244
+asset Pair 12 0:0 -> 1:240
+result = ok
+
+[cpmm::remove_dust_o1_zero_ok#2]
+gas = compute 1286 resource 1165 storage 272
+hac alice 9998315499:240 -> 9996860998:240
+asset alice 11 99999999999999:244 -> 9999999999999999:242
+asset alice 21 10000001:242 -> 1000000001:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 5:240 -> 6:240
+asset Pair 21 9999999999:242 -> 999999999999:240
+asset Pair 11 1:244 -> 1:242
+result = ok
+
+[cpmm::remove_ok#1]
+gas = compute 1459 resource 1508 storage 272
+hac alice 1:250 -> 9998287499:240
+asset alice 11 1000:255 -> 999999999995:246
+asset alice 12 1000:255 -> 999999999993:246
+asset alice 21 1:249 -> 1005916079:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 4:240 -> 5:240
+asset Pair 21 1:252 -> 999994083921:240
+asset Pair 11 0:0 -> 5:246
+asset Pair 12 0:0 -> 7:246
+result = ok
+
+[cpmm::remove_ok#2]
+gas = compute 1492 resource 1480 storage 272
+hac alice 9998287499:240 -> 9996572498:240
+asset alice 11 999999999995:246 -> 999999999994999154:240
+asset alice 12 999999999993:246 -> 999999999992998816:240
+asset alice 21 1005916079:240 -> 1005917079:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 5:240 -> 6:240
+asset Pair 21 999994083921:240 -> 999994082921:240
+asset Pair 11 5:246 -> 5000846:240
+asset Pair 12 7:246 -> 7001184:240
+result = ok
+
+[cpmm::remove_ok#3]
+gas = compute 1618 resource 1534 storage 272
+hac alice 9996572498:240 -> 9994767497:240
+asset alice 11 999999999994999154:240 -> 999999999994999999:240
+asset alice 12 999999999992998816:240 -> 999999999992999999:240
+asset alice 21 1005917079:240 -> 1005916079:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 6:240 -> 7:240
+asset Pair 21 999994082921:240 -> 999994083921:240
+asset Pair 11 5000846:240 -> 5000001:240
+asset Pair 12 7001184:240 -> 7000001:240
+result = ok
+
+[cpmm::remove_over_supply_revert#1]
+gas = compute 1459 resource 1508 storage 272
+hac alice 1:250 -> 9998287499:240
+asset alice 11 1000:255 -> 999999999995:246
+asset alice 12 1000:255 -> 999999999993:246
+asset alice 21 1:249 -> 1005916079:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 4:240 -> 5:240
+asset Pair 21 1:252 -> 999994083921:240
+asset Pair 11 0:0 -> 5:246
+asset Pair 12 0:0 -> 7:246
+result = ok
+
+[cpmm::remove_over_supply_revert#2]
+gas = compute 0 resource 0 storage 0
+revert = require failed: 98u8
+result = ok
+
+[cpmm::remove_zero_lp_revert]
+gas = compute 0 resource 0 storage 0
+revert = require failed: 91u8
+result = ok
+
+[cpmm::sat_add_ok#1]
+gas = compute 1432 resource 1226 storage 272
+hac alice 1:250 -> 9998441999:240
+sat alice 1000000000 -> 999999000
+asset alice 11 1000:255 -> 9999999999:248
+asset alice 23 1:249 -> 1000316227:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 4:240 -> 5:240
+sat PairSat 0 -> 1000
+asset PairSat 23 1:252 -> 999999683773:240
+asset PairSat 11 0:0 -> 1:248
+result = ok
+
+[cpmm::sat_add_ok#2]
+gas = compute 1065 resource 830 storage 144
+hac alice 9998441999:240 -> 9997329498:240
+sat alice 999999000 -> 999998999
+asset alice 11 9999999999:248 -> 9999999999000996:242
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 5:240 -> 6:240
+sat PairSat 1000 -> 1001
+asset PairSat 11 1:248 -> 999004:242
+result = ok
+
+[cpmm::sat_add_ok#3]
+gas = compute 1482 resource 1246 storage 272
+hac alice 9997329498:240 -> 9995736497:240
+sat alice 999998999 -> 999998998
+asset alice 11 9999999999000996:242 -> 999999999900068008:240
+asset alice 23 1000316227:240 -> 1000316327:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 6:240 -> 7:240
+sat PairSat 1001 -> 1002
+asset PairSat 23 999999683773:240 -> 999999683673:240
+asset PairSat 11 999004:242 -> 99931992:240
+result = ok
+
+[cpmm::sat_remove_full_ok#1]
+gas = compute 1432 resource 1226 storage 272
+hac alice 1:250 -> 9998441999:240
+sat alice 1000000000 -> 999999000
+asset alice 11 1000:255 -> 9999999999:248
+asset alice 23 1:249 -> 1000316227:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 4:240 -> 5:240
+sat PairSat 0 -> 1000
+asset PairSat 23 1:252 -> 999999683773:240
+asset PairSat 11 0:0 -> 1:248
+result = ok
+
+[cpmm::sat_remove_full_ok#2]
+gas = compute 1065 resource 830 storage 144
+hac alice 9998441999:240 -> 9997329498:240
+sat alice 999999000 -> 999998999
+asset alice 11 9999999999:248 -> 9999999999000996:242
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 5:240 -> 6:240
+sat PairSat 1000 -> 1001
+asset PairSat 11 1:248 -> 999004:242
+result = ok
+
+[cpmm::sat_remove_full_ok#3]
+gas = compute 1466 resource 1238 storage 272
+hac alice 9997329498:240 -> 9995748497:240
+sat alice 999998999 -> 999998998
+asset alice 11 9999999999000996:242 -> 999999999900068008:240
+asset alice 23 1000316227:240 -> 1000316327:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 6:240 -> 7:240
+sat PairSat 1001 -> 1002
+asset PairSat 23 999999683773:240 -> 999999683673:240
+asset PairSat 11 999004:242 -> 99931992:240
+result = ok
+
+[cpmm::sat_remove_full_ok#4]
+gas = compute 1543 resource 1497 storage 272
+hac alice 9995748497:240 -> 9993999496:240
+sat alice 999998998 -> 1000000000
+asset alice 11 999999999900068008:240 -> 1000:255
+asset alice 23 1000316327:240 -> 1:249
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 7:240 -> 8:240
+sat PairSat 1002 -> 0
+asset PairSat 23 999999683673:240 -> 1:252
+asset PairSat 11 99931992:240 -> 0:0
+result = ok
+
+[cpmm::sat_remove_full_ok#5]
+gas = compute 107 resource 17 storage 0
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 8:240 -> 9:240
+hac deployer 9988667096:240 -> 9988605095:240
+result = ok
+
+[cpmm::sat_seed_swap_both_ok#1]
+gas = compute 1439 resource 1229 storage 272
+hac alice 1:250 -> 9998436999:240
+sat alice 1000000000 -> 999999000
+asset alice 11 1000:255 -> 9999999999:248
+asset alice 23 1:249 -> 1000316227:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 4:240 -> 5:240
+sat PairSat 0 -> 1000
+asset PairSat 23 1:252 -> 999999683773:240
+asset PairSat 11 0:0 -> 1:248
+result = ok
+
+[cpmm::sat_seed_swap_both_ok#2]
+gas = compute 1129 resource 849 storage 144
+hac alice 9998436999:240 -> 9997282998:240
+sat alice 999999000 -> 999998999
+asset alice 11 9999999999:248 -> 9999999999000996:242
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 5:240 -> 6:240
+sat PairSat 1000 -> 1001
+asset PairSat 11 1:248 -> 999004:242
+result = ok
+
+[cpmm::sat_seed_swap_both_ok#3]
+gas = compute 1132 resource 856 storage 144
+hac alice 9997282998:240 -> 9996123997:240
+sat alice 999998999 -> 999999008
+asset alice 11 9999999999000996:242 -> 9999999998990996:242
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 6:240 -> 7:240
+sat PairSat 1001 -> 992
+asset PairSat 11 999004:242 -> 1009004:242
+result = ok
+
+[cpmm::seed_ok]
+gas = compute 1641 resource 1562 storage 272
+hac alice 1:250 -> 9998169499:240
+asset alice 11 1000:255 -> 999999999995:246
+asset alice 12 1000:255 -> 999999999993:246
+asset alice 21 1:249 -> 1005916079:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 4:240 -> 5:240
+asset Pair 21 1:252 -> 999994083921:240
+asset Pair 11 0:0 -> 5:246
+asset Pair 12 0:0 -> 7:246
+result = ok
+
+[cpmm::seed_twice_revert#1]
+gas = compute 1459 resource 1508 storage 272
+hac alice 1:250 -> 9998287499:240
+asset alice 11 1000:255 -> 999999999995:246
+asset alice 12 1000:255 -> 999999999993:246
+asset alice 21 1:249 -> 1005916079:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 4:240 -> 5:240
+asset Pair 21 1:252 -> 999994083921:240
+asset Pair 11 0:0 -> 5:246
+asset Pair 12 0:0 -> 7:246
+result = ok
+
+[cpmm::seed_twice_revert#2]
+gas = compute 0 resource 0 storage 0
+revert = require failed: 62u8
+result = ok
+
+[cpmm::seed_zero_amount0_revert]
+gas = compute 0 resource 0 storage 0
+revert = require failed: 58u8
+result = ok
+
+[cpmm::seed_zero_amount1_revert]
+gas = compute 0 resource 0 storage 0
+revert = require failed: 58u8
+result = ok
+
+[cpmm::swap_dust_out_revert#1]
+gas = compute 1463 resource 1461 storage 272
+hac alice 1:250 -> 9998308999:240
+asset alice 11 1000:255 -> 999999999995:246
+asset alice 12 1000:255 -> 999999999999999999:240
+asset alice 21 1:249 -> 1000002236:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 4:240 -> 5:240
+asset Pair 21 1:252 -> 999999997764:240
+asset Pair 11 0:0 -> 5:246
+asset Pair 12 0:0 -> 1:240
+result = ok
+
+[cpmm::swap_dust_out_revert#2]
+gas = compute 0 resource 0 storage 0
+revert = require failed: 49u8
+result = ok
+
+[cpmm::swap_empty_reserve_revert]
+gas = compute 0 resource 0 storage 0
+revert = require failed: 43u8
+result = ok
+
+[cpmm::swap_side0_u128_ok#1]
+gas = compute 1459 resource 1508 storage 272
+hac alice 1:250 -> 9998287499:240
+asset alice 11 1000:255 -> 999999999995:246
+asset alice 12 1000:255 -> 999999999993:246
+asset alice 21 1:249 -> 1005916079:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 4:240 -> 5:240
+asset Pair 21 1:252 -> 999994083921:240
+asset Pair 11 0:0 -> 5:246
+asset Pair 12 0:0 -> 7:246
+result = ok
+
+[cpmm::swap_side0_u128_ok#2]
+gas = compute 1156 resource 1158 storage 144
+hac alice 9998287499:240 -> 9996965498:240
+asset alice 11 999999999995:246 -> 997999999995:246
+asset alice 12 999999999993:246 -> 999999999999999999:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 5:240 -> 6:240
+asset Pair 11 5:246 -> 2000000005:246
+asset Pair 12 7:246 -> 1:240
+result = ok
+
+[cpmm::swap_side1_ok#1]
+gas = compute 1459 resource 1508 storage 272
+hac alice 1:250 -> 9998287499:240
+asset alice 11 1000:255 -> 999999999995:246
+asset alice 12 1000:255 -> 999999999993:246
+asset alice 21 1:249 -> 1005916079:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 4:240 -> 5:240
+asset Pair 21 1:252 -> 999994083921:240
+asset Pair 11 0:0 -> 5:246
+asset Pair 12 0:0 -> 7:246
+result = ok
+
+[cpmm::swap_side1_ok#2]
+gas = compute 1157 resource 1114 storage 144
+hac alice 9998287499:240 -> 9996986998:240
+asset alice 11 999999999995:246 -> 999999999995623358:240
+asset alice 12 999999999993:246 -> 999999999992:246
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 5:240 -> 6:240
+asset Pair 11 5:246 -> 4376642:240
+asset Pair 12 7:246 -> 8:246
+result = ok
+
+[cpmm::swap_side_over_revert]
+gas = compute 0 resource 0 storage 0
+revert = require failed: 35u8
+result = ok

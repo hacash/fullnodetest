@@ -1,0 +1,114 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// WP9b fixture — FIX-PLAN WP9b F9.1 (fee) / F9.2 (expect_log) / F9.5
+// (advance_to). Green roots are blessed by the CLI integration test; the
+// negative roots are run one by one and must fail with the documented text.
+//
+//   root_fee                  — test.fee(1:250) = old "1:250";
+//   root_fee_reset            — test.new_tx() restores the 1:240 default;
+//   root_fee_insufficient     — set_hac leaves too little: whole tx fails,
+//                               zero fee/nonce/state (draft-discard);
+//   root_expect_log_hit       — successful-tx log is assertable;
+//   root_expect_log_failed_tx — a discarded tx's log is still assertable;
+//   root_expect_log_miss      — wrong topic fails the root with the actual
+//                               log list printed;
+//   root_advance_to           — advance_to(H+5) lands on H+5;
+//   root_advance_to_past      — advance_to(H-1) is an explicit error.
+// ============================================================================
+
+debug wp9b {
+
+    lib main = 255
+    lib test = 254
+    account alice = "wp9b-alice-pass"
+    account bob = "wp9b-bob-pass"
+
+    deploy Depot = { by: alice, gas: 60 }
+
+    function mc_deposit(n: u64) {
+        assert Depot.deposit(n) == n
+    }
+
+    function mc_boom(n: u64) {
+        Depot.boom(n)
+    }
+
+    // ---- F9.1 ----
+
+    function root_fee() {
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        test.fee(1:250)
+        var r = main.mc_deposit(1)
+        assert r[0]
+    }
+
+    function root_fee_reset() {
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        test.fee(1:250)
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r = main.mc_deposit(1)
+        assert r[0]
+    }
+
+    function root_fee_insufficient() {
+        test.set_hac(alice, 5:240)
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        test.fee(1:250)
+        var r = main.mc_deposit(1)
+        assert r[0] == false
+        // Draft-discard: the failed submit left no fee, no nonce, no state.
+        assert test.balance_hac(alice) == zhu_to_hac(5)
+        assert test.height() == 100000
+    }
+
+    // ---- F9.2 ----
+
+    function root_expect_log_hit() {
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r = main.mc_deposit(123)
+        assert r[0]
+        test.expect_log(Depot, "Deposit", 123)
+    }
+
+    function root_expect_log_failed_tx() {
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r = main.mc_boom(7)
+        assert r[0] == false
+        // The reverted tx's log (BeforeBoom 7) was captured before discard.
+        test.expect_log(Depot, "BeforeBoom", 7)
+    }
+
+    function root_expect_log_miss() {
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r = main.mc_deposit(123)
+        assert r[0]
+        test.expect_log(Depot, "Withdrawal", 999)
+    }
+
+    // ---- F9.5 ----
+
+    // The state.json height (100000) is the lock header; `test.height()` is
+    // the last committed block (99999) and moves on every submit. The
+    // acceptance is relative, so the target is `test.height() + 5`.
+    function root_advance_to() {
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r = main.mc_deposit(7)
+        assert r[0]
+        var h = test.height()
+        test.advance_to(h + 5)
+        assert test.height() == h + 5
+    }
+
+    function root_advance_to_past() {
+        test.advance_to(test.height() - 1)
+    }
+}

@@ -1,0 +1,90 @@
+#!/usr/bin/env bash
+# ============================================================================
+# ft — the fitshc test-runner shortcut (FIX WP8b F8.4)
+#
+# Expands to, from the corpus repository root:
+#
+#     cargo run --release -p fitshc-runner --offline -- <args...>
+#
+# so `ft test defi-tests/smoke/smoke.test.fitsh --state ... --locked` is the
+# full canonical command. `ft` is a thin argument expander: it never changes
+# what fitshc does, never blesses on its own, and passes every flag through.
+#
+# DIRECTORY FORM (the convenience):
+#
+#     ft test defi-tests/smoke            # the dir holds exactly one
+#                                         # *.test.fitsh -> expands to it and
+#                                         # adds --state <dir>/state.json when
+#                                         # that file exists and no --state
+#                                         # was given
+#     ft test defi-tests/smoke --debug    # flags pass through (--debug never
+#                                         # reads/writes the lock file)
+#
+# A directory with zero or several `*.test.fitsh` entries is an explicit
+# error listing the candidates (never a guess).
+#
+# ENVIRONMENT:
+#   FITSHC_FT_ROOT   corpus repository root (default: <this scripts dir>/..)
+#   CARGO            cargo binary (default: cargo)
+#
+# EXIT: the runner's exit code (0 green, 1 failures / lock mismatch).
+# ============================================================================
+set -u -o pipefail
+
+here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd) || exit 1
+repo=$(cd "$here/.." && pwd) || exit 1
+FT_ROOT=${FITSHC_FT_ROOT:-"$here/.."}
+CARGO=${CARGO:-cargo}
+
+usage() {
+    sed -n '2,32p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'
+    exit "${1:-0}"
+}
+
+case "${1:-}" in
+    -h|--help|"") usage 0 ;;
+esac
+
+if [ ! -d "$FT_ROOT" ]; then
+    echo "ft: corpus root not found: $FT_ROOT" >&2
+    echo "ft: set FITSHC_FT_ROOT to the fullnodetest checkout" >&2
+    exit 2
+fi
+FT_ROOT=$(cd "$FT_ROOT" && pwd) || exit 1
+
+# ---- directory form: `ft test <dir> [flags...]` ------------------------------
+args=("$@")
+if [ "${args[0]:-}" = "test" ] && [ "${#args[@]}" -ge 2 ]; then
+    target=${args[1]}
+    # Resolve against the invocation cwd first (a path the user just typed),
+    # then against the corpus root.
+    resolved=""
+    if [ -d "$target" ]; then
+        resolved=$(cd "$target" && pwd)
+    elif [ -d "$FT_ROOT/$target" ]; then
+        resolved=$(cd "$FT_ROOT/$target" && pwd)
+    fi
+    if [ -n "$resolved" ]; then
+        mapfile -t entries < <(find "$resolved" -maxdepth 1 -name '*.test.fitsh' -type f | sort)
+        if [ "${#entries[@]}" -eq 0 ]; then
+            echo "ft: '$target' holds no *.test.fitsh entry" >&2
+            exit 2
+        elif [ "${#entries[@]}" -gt 1 ]; then
+            echo "ft: '$target' holds several entries; name one explicitly:" >&2
+            printf '  %s\n' "${entries[@]}" >&2
+            exit 2
+        fi
+        args[1]=${entries[0]}
+        # Default the state sidecar; an explicit --state still wins.
+        has_state=0
+        for a in "${args[@]:2}"; do
+            [ "$a" = "--state" ] && has_state=1
+        done
+        if [ "$has_state" -eq 0 ] && [ -f "$resolved/state.json" ]; then
+            args+=("--state" "$resolved/state.json")
+        fi
+    fi
+fi
+
+cd "$FT_ROOT" || exit 1
+exec "$CARGO" run --release -p fitshc-runner --offline -- "${args[@]}"

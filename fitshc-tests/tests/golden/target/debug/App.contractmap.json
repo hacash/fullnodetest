@@ -1,0 +1,145 @@
+{
+  "contract": "App",
+  "funcs": [
+    {
+      "lets": [
+        0
+      ],
+      "libs": [
+        {
+          "address": "d6xDeezwCY8JnoVtLDME15NJFKCM3deja",
+          "idx": 0,
+          "name": "LibMath"
+        }
+      ],
+      "name": "abstract::Construct",
+      "param_prelude_count": 1,
+      "params": [
+        "data"
+      ],
+      "slots": [
+        "data"
+      ],
+      "source": "App.fitsh"
+    },
+    {
+      "libs": [
+        {
+          "address": "d6xDeezwCY8JnoVtLDME15NJFKCM3deja",
+          "idx": 0,
+          "name": "LibMath"
+        }
+      ],
+      "name": "abstract::Change",
+      "param_prelude_count": 0,
+      "source": "App.fitsh"
+    },
+    {
+      "libs": [
+        {
+          "address": "d6xDeezwCY8JnoVtLDME15NJFKCM3deja",
+          "idx": 0,
+          "name": "LibMath"
+        }
+      ],
+      "name": "abstract::Append",
+      "param_prelude_count": 0,
+      "source": "App.fitsh"
+    },
+    {
+      "funcs": [
+        {
+          "name": "add1",
+          "sig": "aac08a0f"
+        }
+      ],
+      "lets": [
+        0,
+        1
+      ],
+      "libs": [
+        {
+          "address": "d6xDeezwCY8JnoVtLDME15NJFKCM3deja",
+          "idx": 0,
+          "name": "LibMath"
+        }
+      ],
+      "name": "ping",
+      "param_prelude_count": 1,
+      "param_types": [
+        "u64"
+      ],
+      "params": [
+        "n"
+      ],
+      "slots": [
+        "n",
+        "__bump_x_0"
+      ],
+      "source": "App.fitsh"
+    },
+    {
+      "funcs": [
+        {
+          "name": "av",
+          "sig": "6b3a27ed"
+        }
+      ],
+      "libs": [
+        {
+          "address": "d6xDeezwCY8JnoVtLDME15NJFKCM3deja",
+          "idx": 0,
+          "name": "LibMath"
+        }
+      ],
+      "name": "add_parent",
+      "param_prelude_count": 0,
+      "param_types": [],
+      "source": "App.fitsh"
+    },
+    {
+      "lets": [
+        0
+      ],
+      "libs": [
+        {
+          "address": "d6xDeezwCY8JnoVtLDME15NJFKCM3deja",
+          "idx": 0,
+          "name": "LibMath"
+        }
+      ],
+      "name": "plus_one",
+      "param_prelude_count": 1,
+      "param_types": [
+        "u64"
+      ],
+      "params": [
+        "n"
+      ],
+      "slots": [
+        "n"
+      ],
+      "source": "plus_one.fi"
+    },
+    {
+      "libs": [
+        {
+          "address": "d6xDeezwCY8JnoVtLDME15NJFKCM3deja",
+          "idx": 0,
+          "name": "LibMath"
+        }
+      ],
+      "name": "tag",
+      "param_prelude_count": 0,
+      "param_types": [],
+      "source": "App.fitsh"
+    }
+  ],
+  "inherits": [
+    "d6xDeezwCY8JnoVtLDME15NJFKCM3deja",
+    "ZYrR5xoGyXhaqt7y2fCUkeqNRRjBBUZiV"
+  ],
+  "libs": [
+    "d6xDeezwCY8JnoVtLDME15NJFKCM3deja"
+  ]
+}

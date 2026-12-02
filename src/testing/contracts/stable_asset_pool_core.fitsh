@@ -1,0 +1,706 @@
+pragma fitsh 1.0.0
+
+contract StableAssetPoolCore {
+    // Self-contained base: the VM requires an inherited parent to link no
+    // libraries and to be update-locked, so the StableAssetMathLib /
+    // RentGuardLib helpers live here as `_` internal functions instead of a
+    // `library` table.
+
+    // ===== Account abstraction hooks =====
+
+    abstract PayableAsset(from_addr: address, serial: u64, amount: u64) {
+        // Add liquidity flow (requires both asset A + B transfer to pool).
+        if intent_has("add_addr") {
+            var add_addr = intent_require("add_addr")
+            if (add_addr as address) == from_addr {
+                if intent_has("add_a")
+                    && serial == this.cfg_asset_a_serial()
+                {
+                    var add_a = intent_require("add_a")
+                    if amount == (add_a as u64) {
+                        intent_put_if_absent_or_match("add_a_ok", 1 as u64)
+                    }
+                }
+                if intent_has("add_b")
+                    && serial == this.cfg_asset_b_serial()
+                {
+                    var add_b = intent_require("add_b")
+                    if amount == (add_b as u64) {
+                        intent_put_if_absent_or_match("add_b_ok", 1 as u64)
+                    }
+                }
+                if intent_has_all(["add_a_ok", "add_b_ok", "add_a", "add_b", "add_lp", "add_addr"]) {
+                    intent_require_eq("add_a_ok", 1 as u64)
+                    intent_require_eq("add_b_ok", 1 as u64)
+                    var add_take = intent_take_many(["add_a", "add_b", "add_lp", "add_addr", "add_a_ok", "add_b_ok"])
+                    var add_a_amt = add_take[0] as u64
+                    var add_b_amt = add_take[1] as u64
+                    var add_lp = add_take[2] as u64
+
+                    var add_reserve_a = storage_load("st_pool_a")
+                    if add_reserve_a is nil {
+                        add_reserve_a = 0 as u64
+                    }
+                    var add_reserve_b = storage_load("st_pool_b")
+                    if add_reserve_b is nil {
+                        add_reserve_b = 0 as u64
+                    }
+                    var add_total_lp = storage_load("st_pool_lp")
+                    if add_total_lp is nil {
+                        add_total_lp = 0 as u64
+                    }
+                    var add_user_lp = storage_load(from_addr ++ "_st_lp")
+                    if add_user_lp is nil {
+                        add_user_lp = 0 as u64
+                    }
+                    var __sv_1_k = "st_pool_a"
+                    var __sv_1_v = (add_reserve_a as u64) + add_a_amt
+                    var __sv_1_old = storage_load(__sv_1_k)
+                    if __sv_1_old is nil {
+                        storage_new(__sv_1_k, __sv_1_v, 100)
+                    } else {
+                        storage_edit(__sv_1_k, __sv_1_v)
+                    }
+                    var __sv_2_k = "st_pool_b"
+                    var __sv_2_v = (add_reserve_b as u64) + add_b_amt
+                    var __sv_2_old = storage_load(__sv_2_k)
+                    if __sv_2_old is nil {
+                        storage_new(__sv_2_k, __sv_2_v, 100)
+                    } else {
+                        storage_edit(__sv_2_k, __sv_2_v)
+                    }
+                    var __sv_3_k = "st_pool_lp"
+                    var __sv_3_v = (add_total_lp as u64) + add_lp
+                    var __sv_3_old = storage_load(__sv_3_k)
+                    if __sv_3_old is nil {
+                        storage_new(__sv_3_k, __sv_3_v, 100)
+                    } else {
+                        storage_edit(__sv_3_k, __sv_3_v)
+                    }
+                        var __sv_4_k = from_addr ++ "_st_lp"
+                        var __sv_4_v = (add_user_lp as u64) + add_lp
+                        var __sv_4_old = storage_load(__sv_4_k)
+                        if __sv_4_old is nil {
+                            storage_new(__sv_4_k, __sv_4_v, 100)
+                        } else {
+                            storage_edit(__sv_4_k, __sv_4_v)
+                        }
+                }
+                return 0
+            }
+        }
+
+        // Swap A -> B flow: user pays A into pool.
+        if intent_has_all(["swap_ab_addr", "swap_ab_in", "swap_ab_out"]) {
+            var swap_ab_need = intent_require_map(["swap_ab_addr", "swap_ab_in"])
+            var swap_ab_addr = swap_ab_need["swap_ab_addr"]
+            if (swap_ab_addr as address) == from_addr
+                && serial == this.cfg_asset_a_serial() {
+                var swap_ab_in = swap_ab_need["swap_ab_in"]
+                if amount == (swap_ab_in as u64) {
+                    var swap_ab_take = intent_take_map(["swap_ab_out", "swap_ab_addr", "swap_ab_in"])
+                    var out_b = swap_ab_take["swap_ab_out"] as u64
+
+                var swap_ab_reserve_a = storage_load("st_pool_a")
+                if swap_ab_reserve_a is nil {
+                    swap_ab_reserve_a = 0 as u64
+                }
+                var swap_ab_reserve_b = storage_load("st_pool_b")
+                if swap_ab_reserve_b is nil {
+                    swap_ab_reserve_b = 0 as u64
+                }
+                assert (swap_ab_reserve_b as u64) > out_b
+                var __sv_5_k = "st_pool_a"
+                var __sv_5_v = (swap_ab_reserve_a as u64) + amount
+                var __sv_5_old = storage_load(__sv_5_k)
+                if __sv_5_old is nil {
+                    storage_new(__sv_5_k, __sv_5_v, 100)
+                } else {
+                    storage_edit(__sv_5_k, __sv_5_v)
+                }
+                    var __sv_6_k = "st_pool_b"
+                    var __sv_6_v = (swap_ab_reserve_b as u64) - out_b
+                    var __sv_6_old = storage_load(__sv_6_k)
+                    if __sv_6_old is nil {
+                        storage_new(__sv_6_k, __sv_6_v, 100)
+                    } else {
+                        storage_edit(__sv_6_k, __sv_6_v)
+                    }
+                    intent_put("permit_b_amt", out_b)
+                    return 0
+                }
+            }
+        }
+
+        // Swap B -> A flow: user pays B into pool.
+        if intent_has_all(["swap_ba_addr", "swap_ba_in", "swap_ba_out"]) {
+            var swap_ba_need = intent_require_map(["swap_ba_addr", "swap_ba_in"])
+            var swap_ba_addr = swap_ba_need["swap_ba_addr"]
+            if (swap_ba_addr as address) == from_addr
+                && serial == this.cfg_asset_b_serial() {
+                var swap_ba_in = swap_ba_need["swap_ba_in"]
+                if amount == (swap_ba_in as u64) {
+                    var swap_ba_take = intent_take_map(["swap_ba_out", "swap_ba_addr", "swap_ba_in"])
+                    var out_a = swap_ba_take["swap_ba_out"] as u64
+
+                var swap_ba_reserve_a = storage_load("st_pool_a")
+                if swap_ba_reserve_a is nil {
+                    swap_ba_reserve_a = 0 as u64
+                }
+                var swap_ba_reserve_b = storage_load("st_pool_b")
+                if swap_ba_reserve_b is nil {
+                    swap_ba_reserve_b = 0 as u64
+                }
+                assert (swap_ba_reserve_a as u64) > out_a
+                var __sv_7_k = "st_pool_a"
+                var __sv_7_v = (swap_ba_reserve_a as u64) - out_a
+                var __sv_7_old = storage_load(__sv_7_k)
+                if __sv_7_old is nil {
+                    storage_new(__sv_7_k, __sv_7_v, 100)
+                } else {
+                    storage_edit(__sv_7_k, __sv_7_v)
+                }
+                    var __sv_8_k = "st_pool_b"
+                    var __sv_8_v = (swap_ba_reserve_b as u64) + amount
+                    var __sv_8_old = storage_load(__sv_8_k)
+                    if __sv_8_old is nil {
+                        storage_new(__sv_8_k, __sv_8_v, 100)
+                    } else {
+                        storage_edit(__sv_8_k, __sv_8_v)
+                    }
+                    intent_put("permit_a_amt", out_a)
+                    return 0
+                }
+            }
+        }
+
+        return 1
+    }
+
+    abstract ircode PermitAsset(to_addr: address, serial: u64, amount: u64) {
+        if serial == this.cfg_asset_a_serial() {
+            intent_require_eq("permit_a_amt", amount as u64)
+            intent_consume_many(["permit_a_amt"])
+            return 0
+        }
+        if serial == this.cfg_asset_b_serial() {
+            intent_require_eq("permit_b_amt", amount as u64)
+            intent_consume_many(["permit_b_amt"])
+            return 0
+        }
+        return 1
+    }
+
+    // ===== Config points for derivation =====
+
+    // Config layout:
+    // [0]=asset_a_serial, [1]=asset_b_serial,
+    // [2]=min_trade_a, [3]=min_trade_b,
+    // [4]=fee_bps, [5]=amp_factor,
+    // [6]=price_center_bps, [7]=price_band_bps.
+    function cfg() -> list {
+        return [0, 0, 1000000, 1000000, 3, 40, 10000, 100]
+    }
+
+    function cfg_asset_a_serial() -> u64 {
+        var c = this.cfg()
+        return c[0] as u64
+    }
+
+    function cfg_asset_b_serial() -> u64 {
+        var c = this.cfg()
+        return c[1] as u64
+    }
+
+    function cfg_min_trade_a() -> u64 {
+        var c = this.cfg()
+        return c[2] as u64
+    }
+
+    function cfg_min_trade_b() -> u64 {
+        var c = this.cfg()
+        return c[3] as u64
+    }
+
+    // 0.03% by default (stable-pool style lower fee).
+    function cfg_fee_bps() -> u64 {
+        var c = this.cfg()
+        return c[4] as u64
+    }
+
+    // Amplification (virtual reserve multiplier) to mimic concentrated stable liquidity.
+    function cfg_amp_factor() -> u64 {
+        var c = this.cfg()
+        return c[5] as u64
+    }
+
+    // Price center: 10000 => 1.0000 (B per A).
+    function cfg_price_center_bps() -> u64 {
+        var c = this.cfg()
+        return c[6] as u64
+    }
+
+    // Price band around center: 100 => +/-1%.
+    function cfg_price_band_bps() -> u64 {
+        var c = this.cfg()
+        return c[7] as u64
+    }
+
+    // ===== User-facing interface =====
+
+    function external open_pool(deadline: u64) -> u64 {
+        assert deadline >= block_height()
+        assert this.cfg_asset_a_serial() > 0
+        assert this.cfg_asset_b_serial() > 0
+        assert this.cfg_asset_a_serial() != this.cfg_asset_b_serial()
+        assert this.cfg_price_band_bps() > 0
+        return 1
+    }
+
+    function external pair_status() -> list {
+        return [
+            this.cfg_asset_a_serial(),
+            this.cfg_asset_b_serial(),
+            this._pool_a(),
+            this._pool_b(),
+            this._total_lp(),
+            this.current_price_bps(),
+            this._price_min_bps(),
+            this._price_max_bps()
+        ]
+    }
+
+    function external current_price_bps() -> u64 {
+        var ra = this._pool_a()
+        var rb = this._pool_b()
+        if ra == 0 || rb == 0 {
+            return this.cfg_price_center_bps()
+        }
+        return mul_div(rb as u128, 10000, ra) as u64
+    }
+
+    function external price_range() -> list {
+        return [
+            this._price_min_bps(),
+            this._price_max_bps(),
+            this.current_price_bps()
+        ]
+    }
+
+    function external lp_of(addr: address) -> u64 {
+        return this._user_lp(addr)
+    }
+
+    function external pack_asset_a(amount: u64) -> bytes {
+        return pack_asset(this.cfg_asset_a_serial(), amount)
+    }
+
+    function external pack_asset_b(amount: u64) -> bytes {
+        return pack_asset(this.cfg_asset_b_serial(), amount)
+    }
+
+    function external open_intent(kind: bytes) {
+        return intent_new(kind)
+    }
+
+    // User calls prepare, then transfer_asset_to(pool, A) + transfer_asset_to(pool, B).
+    function external prepare_add_liquidity(a_in: u64, max_b: u64, deadline: u64) -> u64 {
+        assert deadline >= block_height()
+        assert a_in >= this.cfg_min_trade_a()
+        assert max_b >= this.cfg_min_trade_b()
+
+        var reserve_a = this._pool_a()
+        var reserve_b = this._pool_b()
+        var total_lp = this._total_lp()
+
+        var need_b = max_b
+        var mint_lp = 0 as u64
+
+        if total_lp > 0 {
+            assert reserve_a > 0 && reserve_b > 0
+            need_b = self._quote_add_need_b(a_in, reserve_a, reserve_b)
+            assert need_b <= max_b
+            var lp_a = self._quote_lp_by_reserve(a_in, total_lp, reserve_a)
+            var lp_b = self._quote_lp_by_reserve(need_b, total_lp, reserve_b)
+            mint_lp = self._min_u64(lp_a, lp_b)
+            assert mint_lp > 0
+        } else {
+            need_b = mul_div(a_in as u128, this.cfg_price_center_bps() as u128, 10000) as u64
+            assert need_b <= max_b
+            mint_lp = self._quote_lp_first(a_in, need_b)
+            assert mint_lp > 0
+        }
+
+        intent_put_flat_kv([
+            "add_addr", tx_main_addr(),
+            "add_a", a_in,
+            "add_b", need_b,
+            "add_lp", mint_lp
+        ])
+        return need_b
+    }
+
+    // Exact input A => output B.
+    function external quote_swap_a_to_b(a_in: u64, min_b_out: u64, deadline: u64) -> u64 {
+        assert deadline >= block_height()
+        assert a_in >= this.cfg_min_trade_a()
+
+        var reserve_a = this._pool_a()
+        var reserve_b = this._pool_b()
+        assert reserve_a > 0 && reserve_b > 0
+
+        var out_b = self._quote_swap_out(
+            a_in,
+            reserve_a,
+            reserve_b,
+            this.cfg_fee_bps(),
+            this.cfg_amp_factor()
+        )
+        assert out_b >= min_b_out
+        assert out_b > 0 && out_b < reserve_b
+
+        var new_a = reserve_a + a_in
+        var new_b = reserve_b - out_b
+        this._assert_price_bounds(new_a, new_b)
+
+        intent_put_flat_kv([
+            "swap_ab_addr", tx_main_addr(),
+            "swap_ab_in", a_in,
+            "swap_ab_out", out_b
+        ])
+        return out_b
+    }
+
+    // Exact input B => output A.
+    function external quote_swap_b_to_a(b_in: u64, min_a_out: u64, deadline: u64) -> u64 {
+        assert deadline >= block_height()
+        assert b_in >= this.cfg_min_trade_b()
+
+        var reserve_a = this._pool_a()
+        var reserve_b = this._pool_b()
+        assert reserve_a > 0 && reserve_b > 0
+
+        var out_a = self._quote_swap_out(
+            b_in,
+            reserve_b,
+            reserve_a,
+            this.cfg_fee_bps(),
+            this.cfg_amp_factor()
+        )
+        assert out_a >= min_a_out
+        assert out_a > 0 && out_a < reserve_a
+
+        var new_a = reserve_a - out_a
+        var new_b = reserve_b + b_in
+        this._assert_price_bounds(new_a, new_b)
+
+        intent_put_flat_kv([
+            "swap_ba_addr", tx_main_addr(),
+            "swap_ba_in", b_in,
+            "swap_ba_out", out_a
+        ])
+        return out_a
+    }
+
+    // Remove LP and stage outbound A/B permit amounts.
+    function external remove_liquidity(lp: u64, min_a: u64, min_b: u64, deadline: u64) -> list {
+        assert deadline >= block_height()
+        assert lp > 0
+
+        var owner = tx_main_addr()
+        var my_lp = this._user_lp(owner)
+        var total_lp = this._total_lp()
+        var reserve_a = this._pool_a()
+        var reserve_b = this._pool_b()
+
+        assert my_lp >= lp
+        assert total_lp >= lp
+
+        var out_a = self._quote_share_amount(lp, total_lp, reserve_a)
+        var out_b = self._quote_share_amount(lp, total_lp, reserve_b)
+        assert out_a >= min_a
+        assert out_b >= min_b
+        assert out_a > 0 && out_b > 0
+
+        this._set_total_lp(total_lp - lp)
+        this._set_pool_a(reserve_a - out_a)
+        this._set_pool_b(reserve_b - out_b)
+        this._set_user_lp(owner, my_lp - lp)
+        this._assert_price_in_band()
+
+        intent_put_flat_kv([
+            "permit_a_amt", out_a,
+            "permit_b_amt", out_b
+        ])
+
+        return [out_a, out_b]
+    }
+
+    function external rent_pool_key(amount: u64) -> u32 {
+        var ka = this._pool_a_key()
+        var kb = this._pool_b_key()
+        var kl = this._pool_lp_key()
+        if storage_load(ka) is nil {
+            return 1
+        }
+        storage_rent(ka, amount)
+        storage_rent(kb, amount)
+        storage_rent(kl, amount)
+        return 0
+    }
+
+    function external rent_user_key(addr: address, amount: u64) -> u32 {
+        var uk = this._user_lp_key(addr)
+        if storage_load(uk) is nil {
+            return 1
+        }
+        storage_rent(uk, amount)
+        return 0
+    }
+
+    // User-friendly storage status:
+    // 0=missing, 1=expired, 2=renew-needed, 3=healthy
+    function external storage_health(addr: address, min_left: u64) -> list {
+        return [
+            this._key_health(this._pool_a_key(), min_left),
+            this._key_health(this._pool_b_key(), min_left),
+            this._key_health(this._pool_lp_key(), min_left),
+            this._key_health(this._user_lp_key(addr), min_left)
+        ]
+    }
+
+    // ===== Internal settlement =====
+
+    function _settle_add(owner: address, a_in: u64, b_in: u64, mint_lp: u64) -> u32 {
+        this._set_pool_a(this._pool_a() + a_in)
+        this._set_pool_b(this._pool_b() + b_in)
+        this._set_total_lp(this._total_lp() + mint_lp)
+        this._set_user_lp(owner, this._user_lp(owner) + mint_lp)
+        this._assert_price_in_band()
+        return 0
+    }
+
+    // Called in PayableAsset callback: user sent A, pool outputs B.
+    function _settle_swap_ab(in_a: u64, out_b: u64) -> u32 {
+        var reserve_a = this._pool_a()
+        var reserve_b = this._pool_b()
+        assert reserve_b > out_b
+
+        this._set_pool_a(reserve_a + in_a)
+        this._set_pool_b(reserve_b - out_b)
+        this._assert_price_in_band()
+
+        intent_put("permit_b_amt", out_b)
+        return 0
+    }
+
+    // Called in PayableAsset callback: user sent B, pool outputs A.
+    function _settle_swap_ba(in_b: u64, out_a: u64) -> u32 {
+        var reserve_a = this._pool_a()
+        var reserve_b = this._pool_b()
+        assert reserve_a > out_a
+
+        this._set_pool_a(reserve_a - out_a)
+        this._set_pool_b(reserve_b + in_b)
+        this._assert_price_in_band()
+
+        intent_put("permit_a_amt", out_a)
+        return 0
+    }
+
+    // ===== Price helpers =====
+
+    function _price_min_bps() -> u64 {
+        var center = this.cfg_price_center_bps()
+        var band = this.cfg_price_band_bps()
+        assert center > band
+        return center - band
+    }
+
+    function _price_max_bps() -> u64 {
+        return this.cfg_price_center_bps() + this.cfg_price_band_bps()
+    }
+
+    function _assert_price_bounds(reserve_a: u64, reserve_b: u64) -> u64 {
+        if reserve_a == 0 || reserve_b == 0 {
+            return this.cfg_price_center_bps()
+        }
+        var p = mul_div(reserve_b as u128, 10000, reserve_a) as u64
+        assert p >= this._price_min_bps() && p <= this._price_max_bps()
+        return p
+    }
+
+    function _assert_price_in_band() -> u64 {
+        return this._assert_price_bounds(this._pool_a(), this._pool_b())
+    }
+
+    // ===== Storage wrappers =====
+
+    function _pool_a_key() -> bytes {
+        return "st_pool_a"
+    }
+
+    function _pool_b_key() -> bytes {
+        return "st_pool_b"
+    }
+
+    function _pool_lp_key() -> bytes {
+        return "st_pool_lp"
+    }
+
+    function _user_lp_key(addr: address) -> bytes {
+        return addr ++ "_st_lp"
+    }
+
+    function _load_u64(key: bytes) -> u64 {
+        var stat = storage_stat(key)
+        if stat is not nil {
+            var exp = item_get(stat, 0)
+            assert self._ensure_alive(exp, block_height()) == 1
+        }
+        var v = storage_load(key)
+        if v is nil {
+            return 0
+        }
+        var out = v as u64
+        return out
+    }
+
+    function _save_u64(key: bytes, val: u64) -> u32 {
+        var __sv_9_k = key
+        var __sv_9_v = val as bytes
+        var __sv_9_old = storage_load(__sv_9_k)
+        if __sv_9_old is nil {
+            storage_new(__sv_9_k, __sv_9_v, 100)
+        } else {
+            storage_edit(__sv_9_k, __sv_9_v)
+        }
+        return 0
+    }
+
+    function _pool_a() -> u64 {
+        return this._load_u64(this._pool_a_key())
+    }
+
+    function _pool_b() -> u64 {
+        return this._load_u64(this._pool_b_key())
+    }
+
+    function _total_lp() -> u64 {
+        return this._load_u64(this._pool_lp_key())
+    }
+
+    function _user_lp(addr: address) -> u64 {
+        return this._load_u64(this._user_lp_key(addr))
+    }
+
+    function _set_pool_a(v: u64) -> u32 {
+        return this._save_u64(this._pool_a_key(), v)
+    }
+
+    function _set_pool_b(v: u64) -> u32 {
+        return this._save_u64(this._pool_b_key(), v)
+    }
+
+    function _set_total_lp(v: u64) -> u32 {
+        return this._save_u64(this._pool_lp_key(), v)
+    }
+
+    function _set_user_lp(addr: address, v: u64) -> u32 {
+        return this._save_u64(this._user_lp_key(addr), v)
+    }
+
+    function _key_health(key: bytes, min_left: u64) -> u64 {
+        var stat = storage_stat(key)
+        if stat is nil {
+            return 0
+        }
+        var exp = item_get(stat, 0)
+        if self._ensure_alive(exp, block_height()) == 0 {
+            return 1
+        }
+        if self._need_renew(exp, block_height(), min_left) == 1 {
+            return 2
+        }
+        return 3
+    }
+
+    // ===== Inlined StableAssetMathLib / RentGuardLib helpers =====
+
+    // `storage_stat()[0]` is a REMAINING-BLOCKS countdown (life credit left),
+    // not an absolute expiry height. Comparing it against `block_height()`
+    // only ever held while the chain stayed younger than a key's lifetime; on
+    // a shared chain whose head height exceeds the lifetime every live key
+    // misreads as expired and `_load_u64` aborts. Judge liveness by the
+    // countdown itself: a key is alive while any life credit remains, and the
+    // key disappears (stat nil) once the chain has fully consumed it.
+    function _ensure_alive(live_left_blocks: u64, now_height: u64) -> u32 {
+        if live_left_blocks == 0 {
+            return 0
+        }
+        return 1
+    }
+
+    function _need_renew(live_left_blocks: u64, now_height: u64, min_left: u64) -> u32 {
+        if live_left_blocks <= min_left {
+            return 1
+        }
+        return 0
+    }
+
+    function _min_u64(a: u64, b: u64) -> u64 {
+        if a < b {
+            return a
+        }
+        return b
+    }
+
+    // Balanced add in existing pool ratio.
+    function _quote_add_need_b(a_in: u64, reserve_a: u64, reserve_b: u64) -> u64 {
+        assert reserve_a > 0 && reserve_b > 0
+        return mul_div(a_in as u128, reserve_b, reserve_a) as u64
+    }
+
+    // LP mint amount for first add.
+    function _quote_lp_first(a_amt: u64, b_amt: u64) -> u64 {
+        return self._min_u64(a_amt, b_amt)
+    }
+
+    // LP mint by one-side reserve ratio.
+    function _quote_lp_by_reserve(in_amt: u64, total_lp: u64, reserve: u64) -> u64 {
+        assert total_lp > 0 && reserve > 0
+        return mul_div(in_amt as u128, total_lp, reserve) as u64
+    }
+
+    // Concentrated-like amplified quote for exact-input swap.
+    // out = f(in, reserve_in, reserve_out, fee_bps, amp)
+    function _quote_swap_out(
+        in_amt: u64,
+        reserve_in: u64,
+        reserve_out: u64,
+        fee_bps: u64,
+        amp: u64
+    ) -> u64 {
+        assert reserve_in > 0 && reserve_out > 0
+        assert fee_bps < 10000
+        assert amp > 0
+
+        var in_eff = mul_div(in_amt as u128, (10000 - fee_bps) as u128, 10000) as u64
+        var vin = (reserve_in as u128) * amp
+        var vout = (reserve_out as u128) * amp
+        var new_vin = vin + (in_eff as u128) * amp
+
+        assert new_vin > vin
+        var k = vin * vout
+        var new_vout = k / new_vin
+        assert vout > new_vout
+
+        var out_v = vout - new_vout
+        return (out_v / amp) as u64
+    }
+
+    function _quote_share_amount(shares: u64, total_shares: u64, reserve: u64) -> u64 {
+        assert total_shares > 0
+        return mul_div(shares as u128, reserve, total_shares) as u64
+    }
+}

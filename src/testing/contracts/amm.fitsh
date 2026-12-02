@@ -1,0 +1,287 @@
+pragma fitsh 1.0.0
+
+contract HacSatAMM {
+    // ========== Abstract hooks: reuse Hacash account abstraction, minimize public API ==========
+    
+    // SAT payment callback: receive SAT from user
+    // Flow: prepare stages in memory -> user transfer_sat_to -> this hook validates
+    abstract PayableSAT(from_addr: address, satoshi: u64) {
+        memory_put("sat_in", satoshi)
+        // sell path: validate sell_sat
+        var sell_sat = memory_get("sell_sat")
+        if sell_sat is not nil {
+            if satoshi == (sell_sat as u64) {
+                return 0
+            }
+        }
+        assert satoshi >= 1000
+        var in_sat = memory_get("in_sat")
+        assert in_sat is not nil
+        assert satoshi == (in_sat as u64)
+        bind akey = "in_addr"
+        bind adr = memory_get(akey)
+        assert adr is nil
+        memory_put(akey, from_addr)
+        var in_hac = memory_get("hac_in")
+        if in_hac is nil {
+            return 0
+        }
+        var in_zhu = memory_get("in_zhu")
+        assert in_zhu is not nil
+        var zhu = hac_to_zhu(in_hac as bytes) as u128
+        assert zhu == (in_zhu as u128)
+        self.deposit(from_addr, satoshi, zhu)
+        memory_put("in_sat", nil)
+        memory_put("in_zhu", nil)
+        memory_put(akey, nil)
+        memory_put("hac_in", nil)
+        return 0
+    }
+    
+    // HAC payment callback: receive HAC from user, complete liquidity deposit
+    // Flow: validate in_zhu/in_sat -> call deposit
+    abstract PayableHAC(from_addr: address, hacash: bytes) {
+        memory_put("hac_in", hacash)
+        // buy path: validate buy_hac
+        var buy_hac = memory_get("buy_hac")
+        if buy_hac is not nil {
+            if hacash == (buy_hac as bytes) {
+                return 0
+            }
+        }
+        var zhu = hac_to_zhu(hacash) as u128
+        assert zhu >= 10000
+        bind in_zhu = memory_get("in_zhu")
+        assert in_zhu is not nil
+        assert zhu == (in_zhu as u128)
+        bind akey = "in_addr"
+        bind adr = memory_get(akey)
+        if adr is nil {
+            return 0
+        }
+        assert (adr as address) == from_addr
+        var sat = memory_get("in_sat")
+        assert sat is not nil
+        assert (sat as u64) >= 1000
+        memory_put("in_sat", nil)
+        memory_put("in_zhu", nil)
+        memory_put(akey, nil)
+        self.deposit(from_addr, sat as u64, zhu)
+        return 0
+    }
+    
+    // SAT transfer permit: validate out_sat on withdraw
+    abstract PermitSAT(to_addr: address, satoshi: u64) {
+        bind ot_k = "out_sat"
+        var out_sat = memory_get(ot_k)
+        assert out_sat is not nil
+        assert satoshi > 0 && satoshi == (out_sat as u64)
+        memory_put(ot_k, nil)
+        return 0
+    }
+    
+    // HAC transfer permit: validate out_hac on withdraw/sell
+    abstract PermitHAC(to_addr: address, hacash: bytes) {
+        bind ot_k = "out_hac"
+        var out_hac = memory_get(ot_k)
+        assert out_hac is not nil
+        assert hac_to_zhu(hacash) > 0 && hacash == (out_hac as bytes)
+        memory_put(ot_k, nil)
+        return 0
+    }
+    
+    // ========== Public API ==========
+
+    // Prepare deposit: user calls first, gets expected zhu, then transfer_sat_to + transfer_hac_to
+    // Pool reserves read from balance, no public state storage
+    function external prepare(sat: u64, zhu: u128, deadline: u64) -> u128 {
+        assert deadline >= block_height()
+        assert sat >= 1000 && zhu >= 10000
+        var tot = self.total()
+        var tt_shares = tot[0] as u64
+        var tt_sat = tot[1] as u64
+        var tt_zhu = tot[2] as u128
+        bind k_in_sat = "in_sat"
+        bind k_in_zhu = "in_zhu"
+        if tt_shares == 0 || tt_sat == 0 || tt_zhu == 0 {
+            memory_put(k_in_sat, sat)
+            memory_put(k_in_zhu, zhu)
+            return zhu
+        }
+        var in_zhu = mul_div(sat as u128, tt_zhu, tt_sat)
+        assert in_zhu <= zhu
+        memory_put(k_in_sat, sat)
+        memory_put(k_in_zhu, in_zhu)
+        return in_zhu
+    }
+    
+    // Withdraw liquidity: returns [sat, zhu], caller does transfer_sat_from + transfer_hac_from
+    function external withdraw(addr: address, shares: u128) -> list {
+        var tot = self.total()
+        var tt_shares = tot[0] as u64
+        var tt_sat = tot[1] as u64
+        var tt_zhu = tot[2] as u128
+        bind lq_k = addr ++ "_shares"
+        var my_shares = storage_load(lq_k)
+        if my_shares is nil {
+            my_shares = 0 as u64
+        }
+        assert shares <= my_shares
+        assert tt_shares > 0 && my_shares <= tt_shares
+        var my_per = mul_div(shares as u128, 1000, tt_shares)
+        var my_sat = mul_div(my_per, tt_sat, 1000)
+        var my_zhu = mul_div(my_per, tt_zhu, 1000)
+        assert my_sat > 0 && my_zhu > 0
+        memory_put("out_sat", my_sat)
+        memory_put("out_hac", zhu_to_hac(my_zhu as u64))
+        tt_shares -= shares as u64
+        bind tt_k = "total_shares"
+        if tt_shares > 0 {
+            var __sv_1_k = tt_k
+            var __sv_1_v = tt_shares
+            var __sv_1_old = storage_load(__sv_1_k)
+            if __sv_1_old is nil {
+                storage_new(__sv_1_k, __sv_1_v, 100)
+            } else {
+                storage_edit(__sv_1_k, __sv_1_v)
+            }
+        } else {
+            storage_del(tt_k)
+        }
+        my_shares -= shares as u64
+        if my_shares > 0 {
+            var __sv_2_k = lq_k
+            var __sv_2_v = my_shares
+            var __sv_2_old = storage_load(__sv_2_k)
+            if __sv_2_old is nil {
+                storage_new(__sv_2_k, __sv_2_v, 100)
+            } else {
+                storage_edit(__sv_2_k, __sv_2_v)
+            }
+        } else {
+            storage_del(lq_k)
+        }
+        return [my_sat as u64, my_zhu as u64]
+    }
+    
+    // Buy SAT with HAC: 0.3% fee, formula zhu = tt_zhu * sat * 997 / (tt_sat - sat) / 1000
+    function external buy(sat: u64, max_zhu: u64, deadline: u64) -> u64 {
+        assert deadline >= block_height()
+        assert sat > 0 && max_zhu > 0
+        var tot = self.total()
+        var tt_shares = tot[0] as u64
+        var tt_sat = tot[1] as u64
+        var tt_zhu = tot[2] as u128
+        assert tt_shares > 0 && tt_sat > 0 && tt_zhu > 0
+        assert tt_sat > sat
+        var zhu = mul3_div_floor(tt_zhu, sat as u128, 997, (tt_sat - sat) as u128 * 1000) as u64
+        assert zhu <= max_zhu
+        memory_put("buy_hac", zhu_to_hac(zhu))
+        memory_put("out_sat", sat)
+        return zhu
+    }
+    
+    // Sell SAT for HAC: 0.3% fee, formula out_zhu = tt_zhu * sat * 997 / (tt_sat + sat) / 1000
+    function external sell(sat: u64, min_zhu: u64, deadline: u64) -> u64 {
+        assert deadline >= block_height()
+        var tot = self.total()
+        var tt_shares = tot[0] as u64
+        var tt_sat = tot[1] as u64
+        var tt_zhu = tot[2] as u128
+        assert tt_shares > 0 && tt_sat > 0 && tt_zhu > 0
+        var out_zhu = mul3_div_floor(tt_zhu, sat as u128, 997, (tt_sat + sat) as u128 * 1000) as u64
+        assert out_zhu >= min_zhu
+        memory_put("sell_sat", sat)
+        memory_put("out_hac", zhu_to_hac(out_zhu))
+        return out_zhu
+    }
+    
+    // Pool overview: total_shares from storage, sat/zhu from balance, avoid public state storage
+    function external total() -> list {
+        bind tt_k = "total_shares"
+        var total = storage_load(tt_k)
+        if total is nil {
+            var stat = storage_stat(tt_k)
+            if stat is not nil {
+                var live_left = stat[0] as u64
+                if live_left == 0 {
+                    throw "storage expire"
+                }
+            }
+        }
+        var tt_shares = 0 as u64
+        if 8 == size(total) {
+            tt_shares = total as u64
+        }
+        var bls = balance_coin(context_address())
+        var ctxadr = buf_left_drop(4, bls)
+        var tt_sat = buf_left(8, ctxadr) as u64
+        var tt_zhu = hac_to_zhu(buf_left_drop(8, ctxadr))
+        return [tt_shares, tt_sat, tt_zhu]
+    }
+    
+    // Query liquidity shares for an address
+    function external shares(addr: address) -> u128 {
+        bind lq_k = addr ++ "_shares"
+        var my_shares = storage_load(lq_k)
+        if my_shares is nil {
+            return 0
+        }
+        return my_shares as u128
+    }
+    
+    // Rent renewal: user pays rent for own addr_shares
+    function external rent_extend(addr: address, amount: u64) -> u32 {
+        bind lq_k = addr ++ "_shares"
+        var _ = storage_load(lq_k)
+        if _ is nil {
+            return 1
+        }
+        storage_rent(lq_k, amount)
+        return 0
+    }
+    
+    // Rent renewal: pay rent for pool public data total_shares, ensure pool rent > user data rent
+    function external rent_pool(amount: u64) -> u32 {
+        bind tt_k = "total_shares"
+        var _ = storage_load(tt_k)
+        if _ is nil {
+            return 1
+        }
+        storage_rent(tt_k, amount)
+        return 0
+    }
+    
+    // Internal: deposit liquidity, update total_shares and addr_shares
+    function deposit(addr: address, sat: u64, zhu: u128) -> u32 {
+        var tot = self.total()
+        var tt_shares = tot[0] as u64
+        var tt_sat = tot[1] as u64
+        var tt_zhu = tot[2] as u128
+        tt_shares += zhu as u64
+        bind tt_k = "total_shares"
+        var __sv_3_k = tt_k
+        var __sv_3_v = tt_shares
+        var __sv_3_old = storage_load(__sv_3_k)
+        if __sv_3_old is nil {
+            storage_new(__sv_3_k, __sv_3_v, 100)
+        } else {
+            storage_edit(__sv_3_k, __sv_3_v)
+        }
+        bind lq_k = addr ++ "_shares"
+        var my_shares = storage_load(lq_k)
+        if my_shares is nil {
+            my_shares = 0 as u64    
+        }
+        my_shares += zhu as u64
+        var __sv_4_k = lq_k
+        var __sv_4_v = my_shares
+        var __sv_4_old = storage_load(__sv_4_k)
+        if __sv_4_old is nil {
+            storage_new(__sv_4_k, __sv_4_v, 100)
+        } else {
+            storage_edit(__sv_4_k, __sv_4_v)
+        }
+        return 0
+    }
+}

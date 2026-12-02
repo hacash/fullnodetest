@@ -1,0 +1,42 @@
+# fitshc test lock v2
+# fitshc 1.0.0  params mainnet d8bf7d160e305f3e  height 100000  kernels 
+
+[flash::codehost_add_nil_status]
+gas = compute 0 resource 0 storage 0
+revert = BytesHandle(91):
+result = ok
+
+[flash::codehost_add_zero]
+gas = compute 0 resource 0 storage 0
+revert = require failed: 35u8
+result = ok
+
+[flash::codehost_flash_nil_status]
+gas = compute 0 resource 0 storage 0
+revert = BytesHandle(91):
+result = ok
+
+[flash::codehost_flash_zero]
+gas = compute 0 resource 0 storage 0
+revert = require failed: 62u8
+result = ok
+
+[flash::codehost_rejects_hac_no_hook]
+gas = compute 0 resource 0 storage 0
+revert = ActCallError(95): CallNotExist(51): abst call PayableHAC not found in cdHk6TLDm2eGdmfxckXbGAddXK7Mp7vmS
+result = ok
+
+[flash::codehost_remove_nil_status]
+gas = compute 0 resource 0 storage 0
+revert = BytesHandle(91):
+result = ok
+
+[flash::codehost_remove_zero]
+gas = compute 0 resource 0 storage 0
+revert = require failed: 48u8
+result = ok
+
+[flash::open_stub_aborts]
+gas = compute 0 resource 0 storage 0
+revert = VM return failed: nil
+result = ok

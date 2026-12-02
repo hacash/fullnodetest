@@ -1,0 +1,81 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// FIX WP10 F10.1 fixture — the contract-update chain (N1).
+//
+// Roots (each forks the prelude chain, so every root starts at revision 0):
+//   root_change           structural edit -> on-chain `Change` hook runs;
+//                         edition/behavior visibly change (version 1 -> 2,
+//                         add() doubles); the lock gains
+//                         `edition UpdCounter 0 -> 1`
+//   root_append           purely additive edit -> `Append` hook runs;
+//                         the appended function is callable afterwards
+//   root_unauthorized     a NON-owner update is refused by the Change hook:
+//                         the transaction fails and the state is untouched
+//   root_no_authorization an update against a hookless contract has no
+//                         authorizing hook at all -> transaction fails
+// ============================================================================
+
+debug upd {
+
+    lib main = 255
+    lib test = 254
+    account alice = "wp10-alice-pass"
+    account bob = "wp10-bob-pass"
+
+    deploy UpdCounter = { src: "UpdCounter", by: alice, gas: 80 }
+    deploy Hookless = { src: "HooklessCounter", by: alice, gas: 80 }
+
+    // ---- maincalls: the updated code is observed through receipt success ----
+
+    function add_five_returns_ten() {
+        assert UpdCounter.add(5) == 10
+    }
+
+    function root_change() {
+        test.new_tx()
+        test.by(alice); test.gas(80)
+        assert test.view(UpdCounter, "version") == 1
+        var r = test.update(UpdCounter, "UpdCounterV2Change")
+        assert r[0]
+        assert test.view(UpdCounter, "version") == 2
+        assert test.view(UpdCounter, "change_hits") == 1
+        assert test.view(UpdCounter, "append_hits") == 0
+        // the updated code is live: add() now doubles its argument
+        var r2 = main.add_five_returns_ten()
+        assert r2[0]
+        assert test.view(UpdCounter, "value") == 10
+    }
+
+    function root_append() {
+        test.new_tx()
+        test.by(alice); test.gas(80)
+        var r = test.update(UpdCounter, "UpdCounterV2Append")
+        assert r[0]
+        assert test.view(UpdCounter, "version") == 1
+        assert test.view(UpdCounter, "append_hits") == 1
+        assert test.view(UpdCounter, "change_hits") == 0
+        // the appended function is live
+        assert test.view(UpdCounter, "triple", 4) == 12
+    }
+
+    function root_unauthorized() {
+        test.new_tx()
+        test.by(bob); test.gas(80)
+        var r = test.update(UpdCounter, "UpdCounterV2Change")
+        assert r[0] == false
+        assert r[1] == "require failed: 71u8"
+        // zero state change: still version 1 behavior, no hook bookkeeping
+        assert test.view(UpdCounter, "version") == 1
+        assert test.view(UpdCounter, "change_hits") == 0
+        assert test.view(UpdCounter, "append_hits") == 0
+    }
+
+    function root_no_authorization() {
+        test.new_tx()
+        test.by(alice); test.gas(80)
+        var r = test.update(Hookless, "HooklessCounterV2")
+        assert r[0] == false
+        assert test.view(Hookless, "version") == 1
+    }
+}

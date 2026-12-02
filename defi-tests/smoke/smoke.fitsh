@@ -1,0 +1,71 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+//
+//
+//
+//
+//
+//   cargo run --release -p fitshc-runner -- test defi-tests/smoke/smoke.fitsh \
+//
+//   cargo run --release -p fitshc-runner -- test defi-tests/smoke/smoke.fitsh \
+//
+//   cargo run --release -p fitshc-runner -- test defi-tests/smoke/smoke.fitsh \
+//
+// ============================================================================
+
+contract Counter {
+
+    const RENT = 100
+
+    function load_u64(key: bytes) -> u64 {
+        var v = storage_load(key)
+        if v is nil { return 0 }
+        return v
+    }
+
+    //
+    //
+    function external add(n: u64) -> u64 {
+        assert n > 0
+        var old = self:load_u64(0x01)
+        storage_edit(0x01, old + n)
+        return old + n
+    }
+
+    function value() -> u64 {
+        return self:load_u64(0x01)
+    }
+
+    abstract Construct(data: bytes) {
+        assert data == 0x01
+        storage_new(0x01, 0, RENT)
+    }
+}
+
+// ============================================================================
+//
+// ============================================================================
+
+debug smoke {
+
+    account alice = "smoke-alice-pass"
+    account bob   = "smoke-bob-pass"
+
+    deploy Counter by alice gas 60 construct 0x01
+
+    //
+    test add_ok {
+        call by alice gas 60 {
+            assert Counter.add(7) == 7
+            assert Counter:value() == 7
+        }
+    }
+
+    //
+    test add_zero_revert {
+        call by alice expect_revert {
+            Counter.add(0)
+        }
+    }
+}

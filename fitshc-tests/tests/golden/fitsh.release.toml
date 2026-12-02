@@ -1,0 +1,3 @@
+# Release / `fitshc build` overlay. Appends the same-file Client emit target.
+[project]
+entries = [{ file = "Units.fitsh", unit = "Client" }]

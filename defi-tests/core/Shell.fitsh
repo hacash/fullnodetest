@@ -1,0 +1,18 @@
+pragma fitsh 1.0.0
+
+//
+//
+//
+//
+//
+//
+//
+//
+//
+contract Shell {
+    inherit [Core]
+
+    function external begin(bind_from: bytes, bind_to: bytes, legs: list) {
+        this.open(bind_from, bind_to, legs)
+    }
+}

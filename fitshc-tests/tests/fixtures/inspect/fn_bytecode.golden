@@ -1,0 +1,21 @@
+function external echo(x: bytes) -> bytes
+  file:         pool.fitsh
+  lines:        9-9
+  selector:     0x2c99ba74
+  encoding:     bytecode
+  ir bytes:     - (bytecode-encoded body has no IR form)
+  code bytes:   7
+  params:       1
+  instructions: 5
+  slots:        2
+
+disassembly (bytecode):
+  local_alloc 1
+  roll_0
+  local_put 0
+  local_0
+  return
+
+decompiled:
+  (bytecode-encoded function: only disassembly is available; the encoding type above marks it)
+

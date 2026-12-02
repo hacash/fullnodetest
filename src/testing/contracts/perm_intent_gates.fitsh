@@ -1,0 +1,239 @@
+use pragma 0.1.0
+
+// Intent permission-gate probes (advanced round, ITP.*).
+//
+// Every probe reaches a gate documented in vm/src/native/intent.rs:
+//   - ctl_require_edit     -> "native ctl '<name>' not allowed in non-edit mode"
+//   - ctl_require_non_pure -> "native ctl '<name>' not allowed in pure mode"
+//   - bound_intent_id      -> "intent '<name>' requires bound intent"
+//   - IntentRuntime caps   -> creation / key-count / value-size / bind-depth
+// Edit-mode entry points double as value pins for lifecycle rows the earlier
+// VMS.18.* cases never asserted (destroy_if_empty false branch, handle
+// non-reuse after destroy, unbind via intent_pop, pop on empty stack).
+
+contract PermIntentGate {
+
+    // ---------- Edit-mode happy paths & lifecycle value pins ----------
+
+    function external lifecycle_pins() -> u64 {
+        var h = intent_new("gate")
+        intent_use(h)
+        assert intent_bound()
+        intent_put("k", 5 as u64)
+        // non-empty intent: destroy_if_empty must answer false and keep the intent
+        assert intent_destroy_if_empty() == false
+        assert intent_len() == 1
+        // unbind via intent_pop, then prove the frame really is unbound
+        intent_pop()
+        assert intent_bound() == false
+        // bind by kind again (the kind is still open)
+        intent_use_kind("gate")
+        assert intent_bound()
+        intent_del("k")
+        // empty now: destroy_if_empty answers true and consumes the intent
+        assert intent_destroy_if_empty() == true
+        assert intent_is_own_handle(h) == false
+        // the kind name is freed by the destroy, so it can be taken again
+        var h2 = intent_new("gate")
+        assert intent_is_own_handle(h2) == true
+        // the destroyed handle is not resurrected: the old id stays dead
+        assert intent_is_own_handle(h) == false
+        return 1
+    }
+
+    function external pop_empty_stack() -> u64 {
+        // nothing bound anywhere in this frame: pop must hit the empty-stack gate
+        intent_pop()
+        return 1
+    }
+
+    function external unbound_put() -> u64 {
+        // edit mode, contract context, but no binding on the stack
+        intent_put("k", 1 as u64)
+        return 1
+    }
+
+    function external unbound_get() -> u64 {
+        var v = intent_get("k")
+        return 1
+    }
+
+    function external empty_kind() -> u64 {
+        var h = intent_new("")
+        return 1
+    }
+
+    function external dup_kind() -> u64 {
+        var a = intent_new("dup")
+        var b = intent_new("dup")
+        return 1
+    }
+
+    // ---------- effect-gate probes (entered via : View and :: Pure callers) ----------
+
+    function external gate_new() -> u64 {
+        var h = intent_new("vg")
+        return 0
+    }
+
+    function external gate_use() -> u64 {
+        intent_use(nil)
+        return 0
+    }
+
+    function external gate_use_kind() -> u64 {
+        intent_use_kind("vg")
+        return 0
+    }
+
+    function external gate_pop() -> u64 {
+        intent_pop()
+        return 0
+    }
+
+    function external gate_put() -> u64 {
+        intent_put("k", 1 as u64)
+        return 0
+    }
+
+    function external gate_take() -> u64 {
+        var v = intent_take("k")
+        return 0
+    }
+
+    function external gate_del() -> u64 {
+        intent_del("k")
+        return 0
+    }
+
+    function external gate_clear() -> u64 {
+        intent_clear()
+        return 0
+    }
+
+    function external gate_destroy() -> u64 {
+        intent_destroy()
+        return 0
+    }
+
+    function external gate_get() -> u64 {
+        var v = intent_get("k")
+        return 0
+    }
+
+    function external gate_has() -> u64 {
+        var b = intent_has("k")
+        return 0
+    }
+
+    function external gate_kind() -> u64 {
+        var b = intent_kind()
+        return 0
+    }
+
+    function external gate_len() -> u64 {
+        var n = intent_len()
+        return 0
+    }
+
+    function external gate_bound() -> u64 {
+        var b = intent_bound()
+        return 0
+    }
+
+    // ---------- capacity caps ----------
+
+    function external create_over_limit() -> u64 {
+        // 128 open intents with pairwise-distinct kinds, then the 129th
+        // creation must fail: "intent creation limit 128 exceeded".
+        var alphabet = "0123456789abcdef"
+        var i = 0 as u64
+        while i < 8 {
+            var prefix = buf_cut(alphabet, i, 1)
+            var j = 0 as u64
+            while j < 16 {
+                var kind = prefix ++ buf_cut(alphabet, j, 1)
+                var h = intent_new(kind)
+                j += 1
+            }
+            i += 1
+        }
+        var over = intent_new("zz")
+        return 1
+    }
+
+    function external keys_over_limit() -> u64 {
+        var h = intent_new("keys32")
+        intent_use(h)
+        var alphabet = "0123456789abcdefghijklmnopqrstuv"
+        var i = 0 as u64
+        while i < 32 {
+            intent_put(buf_cut(alphabet, i, 1), i)
+            i += 1
+        }
+        // the 33rd distinct key must fail: "intent key count 32 exceeds limit 32"
+        intent_put("zz", 99 as u64)
+        return 1
+    }
+
+    function external value_at_limit() -> u64 {
+        var h = intent_new("bigval")
+        intent_use(h)
+        // 640 + 640 = 1280 == the intent value cap: exactly at the limit passes
+        var big = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" ++ "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        intent_put("big", big)
+        assert intent_get("big") == big
+        return 1
+    }
+
+    function external value_over_limit() -> u64 {
+        var h = intent_new("bigval2")
+        intent_use(h)
+        // 1280 + 1 = 1281: the operand-stack scalar cap (Value::valid) fires at
+        // the CAT itself, shadowing the intent value cap
+        var big = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" ++ "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        intent_put("big", big)
+        var over = big ++ "c"
+        intent_put("over", over)
+        return 1
+    }
+
+    function external kind_at_limit() -> u64 {
+        // 640 + 640 = 1280 == the intent kind cap: exactly at the limit passes
+        var kind = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" ++ "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        var h = intent_new(kind)
+        assert intent_is_own_handle(h) == true
+        return 1
+    }
+
+    function external bind_depth_over() -> u64 {
+        var h = intent_new("depth")
+        var i = 0 as u64
+        while i < 11 {
+            intent_use(h)
+            i += 1
+        }
+        return 1
+    }
+
+    function external get_view_ctx() -> address {
+        // Read in a View frame (allowed): the caller compares the value, so
+        // no address literal is needed in an argument position.
+        return context_address()
+    }
+
+    function external pure_ctx_address() -> u64 {
+        var a = context_address()
+        return 1
+    }
+
+    function external pure_native_probe() -> u64 {
+        // Pure-frame native-function availability: pure compute natives stay
+        // callable (no effect gate on NativeFunc rows).
+        var d = sha2("probe")
+        assert size(d) == 32
+        var packed = pack_asset(1001 as u64, 5 as u64)
+        assert size(packed) > 0
+        return 1
+    }
+}

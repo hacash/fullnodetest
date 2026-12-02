@@ -1,0 +1,15 @@
+pragma fitsh 1.0.0
+
+contract Ugly {
+    define double($x, $out) {
+        var t = $x + $x
+        var $out = t
+    }
+    const ADDR = Qo9NqVzymnbkpEw2SwxEtmXbwrMYhbis9
+    function ircode ping(a: u64) -> u64 {  // trailing comment
+        var t = a + a  /* inline block */
+        macro double(a, out)
+        return out
+    }
+    function ext2(y: bytes) -> bytes { return "ok" }
+}

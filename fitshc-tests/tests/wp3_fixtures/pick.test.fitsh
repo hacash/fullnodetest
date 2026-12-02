@@ -1,0 +1,64 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// WP3 fixture — selectors / --json / --debug / merge-bless / summary line /
+// reverted-noise surface (FIX-PLAN WP3 F3.1/F3.2/F3.3/F3.4/F3.6).
+//
+// Roots:
+//   root_a / root_b — green positive roots (identical payloads, distinct ids);
+//   root_neg        — green NEGATIVE root: the receipt genuinely fails but
+//                     the root passes (its [testrt] reverted: note must stay
+//                     silent in a green run — F3.6);
+//   root_fail       — failing root: the assert expects success (drives the
+//                     FAILED / exit-1 / reverted-flush surfaces).
+// ============================================================================
+
+debug pick {
+
+    lib main = 255
+    lib test = 254
+    account alice = "wp3-alice-pass"
+    account bob = "wp3-bob-pass"
+
+    deploy Counter = { src: "Counter", by: alice, gas: 60, construct: 0x01 }
+
+    function mc_add() {
+        assert Counter.add(7) == 7
+        assert Counter:value() == 7
+    }
+
+    function mc_revert() {
+        Counter.add(0)
+    }
+
+    function root_a() {
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r = main.mc_add()
+        assert r[0]
+    }
+
+    function root_b() {
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r = main.mc_add()
+        assert r[0]
+    }
+
+    function root_neg() {
+        test.new_tx()
+        test.by(alice)
+        var r = main.mc_revert()
+        assert r[0] == false
+        // T8 sync: a contract assert lowers to a require whose failure text
+        // carries the abort code (`Counter.add`'s `assert n > 0`).
+        assert r[1] == "require failed: 16u8"
+    }
+
+    function root_fail() {
+        test.new_tx()
+        test.by(alice)
+        var r = main.mc_revert()
+        assert r[0]
+    }
+}

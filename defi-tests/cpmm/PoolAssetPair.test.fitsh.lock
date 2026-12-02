@@ -1,0 +1,87 @@
+# fitshc test lock v2
+# fitshc 1.0.0  params mainnet d8bf7d160e305f3e  height 100000  kernels 
+
+[cpmm::construct_fee_10000_revert]
+gas = compute 0 resource 0 storage 0
+revert = require failed: 128u8
+height 100000
+result = ok
+
+[cpmm::construct_fee_65535_revert]
+gas = compute 0 resource 0 storage 0
+revert = require failed: 128u8
+height 100000
+result = ok
+
+[cpmm::construct_len25_revert]
+gas = compute 0 resource 0 storage 0
+revert = require failed: 121u8
+height 100000
+result = ok
+
+[cpmm::construct_len27_revert]
+gas = compute 0 resource 0 storage 0
+revert = require failed: 121u8
+height 100000
+result = ok
+
+[cpmm::construct_lp_eq_s0_revert]
+gas = compute 0 resource 0 storage 0
+revert = require failed: 127u8
+height 100000
+result = ok
+
+[cpmm::construct_lp_eq_s1_revert]
+gas = compute 0 resource 0 storage 0
+revert = require failed: 127u8
+height 100000
+result = ok
+
+[cpmm::construct_lp_insufficient_revert]
+gas = compute 0 resource 0 storage 0
+revert = require failed: 138u8
+height 100000
+result = ok
+
+[cpmm::construct_lp_small_revert]
+gas = compute 0 resource 0 storage 0
+revert = require failed: 127u8
+height 100000
+result = ok
+
+[cpmm::construct_no_meta]
+gas = compute 0 resource 0 storage 0
+revert = ActCallError(95): asset serial 21 not found
+height 100000
+result = ok
+
+[cpmm::construct_s0_range_revert]
+gas = compute 0 resource 0 storage 0
+revert = require failed: 125u8
+height 100000
+result = ok
+
+[cpmm::construct_s1_range_revert]
+gas = compute 0 resource 0 storage 0
+revert = require failed: 126u8
+height 100000
+result = ok
+
+[cpmm::construct_same_side_revert]
+gas = compute 0 resource 0 storage 0
+revert = require failed: 125u8
+height 100000
+result = ok
+
+[cpmm::construct_wrong_issuer_revert]
+gas = compute 0 resource 0 storage 0
+revert = require failed: 133u8
+height 100000
+result = ok
+
+[cpmm::solo_base_open_abort]
+asset BaseSolo = 11 10
+asset BaseSolo = 12 10
+gas = compute 0 resource 0 storage 0
+revert = VM return failed: nil
+result = ok

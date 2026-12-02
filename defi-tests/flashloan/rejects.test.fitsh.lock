@@ -1,0 +1,80 @@
+# fitshc test lock v2
+# fitshc 1.0.0  params mainnet d8bf7d160e305f3e  height 100000  kernels 
+
+[creject::asset_mid]
+gas = compute 0 resource 0 storage 0
+revert = require failed: 84u8
+height 100000
+result = ok
+
+[creject::asset_ten]
+gas = compute 0 resource 0 storage 0
+revert = require failed: 84u8
+height 100000
+result = ok
+
+[creject::asset_zero]
+gas = compute 0 resource 0 storage 0
+revert = require failed: 84u8
+height 100000
+result = ok
+
+[creject::fee_cap]
+gas = compute 0 resource 0 storage 0
+revert = require failed: 86u8
+height 100000
+result = ok
+
+[creject::fee_max]
+gas = compute 0 resource 0 storage 0
+revert = require failed: 86u8
+height 100000
+result = ok
+
+[creject::len_17]
+gas = compute 0 resource 0 storage 0
+revert = require failed: 81u8
+height 100000
+result = ok
+
+[creject::len_19]
+gas = compute 0 resource 0 storage 0
+revert = require failed: 81u8
+height 100000
+result = ok
+
+[creject::lp_eq_asset]
+gas = compute 0 resource 0 storage 0
+revert = require failed: 85u8
+height 100000
+result = ok
+
+[creject::lp_serial_meta_missing]
+gas = compute 0 resource 0 storage 0
+revert = ActCallError(95): asset serial 32 not found
+height 100000
+result = ok
+
+[creject::lp_ten]
+gas = compute 0 resource 0 storage 0
+revert = require failed: 85u8
+height 100000
+result = ok
+
+[creject::shape_a11_fee9999_issuer_mismatch]
+gas = compute 0 resource 0 storage 0
+revert = require failed: 91u8
+height 100000
+result = ok
+
+[creject::shape_a2_fee9999_issuer_mismatch]
+gas = compute 0 resource 0 storage 0
+revert = require failed: 91u8
+height 100000
+result = ok
+
+[creject::shape_ok_issuer_mismatch]
+gas = compute 0 resource 0 storage 0
+revert = require failed: 91u8
+height 100000
+result = ok

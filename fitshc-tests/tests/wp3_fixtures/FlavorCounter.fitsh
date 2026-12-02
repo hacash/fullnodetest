@@ -1,0 +1,45 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// WP3 F3.5 fixture contract (C-12): a `function debug/release` PAIR plus a
+// debug-only half. The pair's halves disagree only in the flavor marker —
+// the debug artifact runs the debug half, the release artifact the release
+// half. `log` is legal in debug code (GP Phase A T1: the `print` sugar is
+// retired — a plain value log rides the tagged form), so `only_debug`
+// compiles exclusively into the debug artifact.
+// ============================================================================
+
+contract FlavorCounter {
+
+    const RENT = 100
+
+    function load_u64(key: bytes) -> u64 {
+        var v = storage_load(key)
+        if v is nil { return 0 }
+        return v
+    }
+
+    // Pair: debug half adds n; release half adds n * 10.
+    function external debug bump(n: u64) {
+        storage_edit(0x01, self:load_u64(0x01) + n)
+    }
+    function external release bump(n: u64) {
+        storage_edit(0x01, self:load_u64(0x01) + n * 10)
+    }
+
+    function external get() -> u64 {
+        return self:load_u64(0x01)
+    }
+
+    // Debug-only half (no release counterpart): absent from the release
+    // artifact — the default mode fails at the missing function, --debug
+    // executes it (and the log surfaces on the verbose live face).
+    function external debug only_debug() {
+        log("d", 42)
+    }
+
+    abstract Construct(data: bytes) {
+        assert data == 0x01
+        storage_new(0x01, 0, RENT)
+    }
+}

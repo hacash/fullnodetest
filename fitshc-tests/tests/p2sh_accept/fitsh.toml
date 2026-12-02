@@ -1,0 +1,11 @@
+[project]
+main = "MultiAddrCtrl.fitsh"
+
+[test]
+state = "state.json"
+
+[build]
+require_as_assert = false
+
+[addr]
+SigLib = "QLbz7JHiBTtN3dkzAjuaRhnUFLgybGJom"

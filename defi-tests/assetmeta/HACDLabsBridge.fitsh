@@ -1,0 +1,467 @@
+
+pragma fitsh 1.0.0
+
+contract HACDLabsBridge {
+
+    const K = 1
+    const RENT_PERIOD = 300
+    const PERIOD_BLOCKS = 100
+    const RECOVER_PERIOD = 20
+    const RECOVER_BLOCKS = 2000
+    const BLOB_MAX = 599
+    const LIVE_SKIP = 100000
+    const HDR = 32
+    const ROW = 21
+    const OFF_MIN_HAC = 1
+    const OFF_SG_N = 4
+    const OFF_SP_N = 5
+    const OFF_SERIAL = 6
+    const OFF_W_HAC = 8
+    const OFF_W_HACD = 16
+    const OFF_W_HUSD = 24
+    const WIN = 8
+    const ROW_PAUSE = 4
+    const ROW_TO_HVM_WRAPPED = 5
+    const ROW_TO_HVM_USD = 9
+    const ROW_FROM_HVM_WRAPPED = 13
+    const ROW_FROM_HVM_USD = 17
+    const WINDOW = 288
+    const MIN_SIGS = 3
+    const MAX_SIGS = 21
+    const MAX_SPOKES = 6
+    const HAC_MAX = 10000
+    const HACD_MAX = 200
+    const USD_MAX = 5000000
+    const DEF_MIN_HAC = 100
+    const DEF_MIN_HACD = 5
+    const DEF_MIN_HUSD = 100
+    // hvm-side outbound windows: hac-out / hacd-out / husd-in
+    const DEF_LIM_HAC = 1000
+    const DEF_LIM_HACD = 200
+    const DEF_LIM_HUSD = 10000
+    const HBD1_BODY_LEN = 29
+    const HBR1_OFF_CHECK = 9
+    const HBR1_BODY_LEN = 13
+    const HBR1_REDIR_LEN = 34
+    const COMMIT = 4
+    const USD_SCALE = 1000000
+    const HUSD_DECIMAL = 6
+    const HUSD_SUPPLY = 10000_00000000_000000
+    const QK_ONE = 1
+    const QK_LOW = 2
+    const QK_MID = 3
+    const QK_GOV = 4
+    const QK_ALL = 5
+    // pause mask
+    const P_TOTAL = 1
+    const P_WRAPPED_TO_EVM = 2
+    const P_WRAPPED_TO_HACASH = 4
+    const P_USDT_TO_EVM = 8
+    const P_USDC_TO_EVM = 16
+    const P_USDT_TO_HACASH = 32
+    const P_USDC_TO_HACASH = 64
+    const P_HUSD_TO_HACASH = 128
+    const PAUSE_ALL = 255
+    const PATH_TO_HVM = 0
+    const PATH_FROM_HVM = 1
+    const PAUSE_MASK_MAX = 256
+
+
+    abstract PayableHAC(from_addr: address, hacash: bytes) {
+        self.deposit(1, from_addr, hac_to_mei_checked(hacash) as u64, 0)
+    }
+
+    abstract PayableHACD(from_addr: address, dianum: u32, diamonds: bytes) {
+        self.deposit(2, from_addr, dianum as u64, 0)
+    }
+
+    abstract PayableAsset(from_addr: address, serial: u64, amount: u64) {
+        self.deposit(3, from_addr, amount, serial)
+    }
+
+    abstract PermitHAC(to_addr: address, hacash: bytes) {
+        self.release(1, to_addr, hac_to_mei_checked(hacash) as u64, 0, "")
+    }
+
+    abstract PermitHACD(to_addr: address, dianum: u32, diamonds: bytes) {
+        self.release(2, to_addr, dianum as u64, 0, diamonds)
+    }
+
+    abstract PermitAsset(to_addr: address, serial: u64, amount: u64) {
+        self.release(3, to_addr, amount, serial, "")
+    }
+
+    abstract Construct(argv: bytes) {
+        var husd = buf_u16(argv, 4)
+        var sid = u64_to_fold64(husd as u64)
+        var m = asset_meta(sid)
+        assert asset_meta_require(m, HUSD_DECIMAL, HUSD_SUPPLY, context_address())
+        assert balance_asset(context_address(), sid) == HUSD_SUPPLY
+        assert status_get(K) is nil
+        var chain = buf_u32(argv, 0)
+        var n = byte(argv, 6)
+        var n64 = buf_cut(argv, 6, 1) as u64
+        assert chain != 0 && n >= MIN_SIGS && n <= MAX_SIGS
+        bind expected_argv_size = mul_add(n64, 21, 7)
+        assert size(argv) == expected_argv_size
+        bind signer_bytes_len = size(argv) - 7
+        var sg = buf_cut(argv, 7, signer_bytes_len)
+        assert check_addr_set(sg, MIN_SIGS as u64, MAX_SIGS as u64)
+        var nlen = mul_add(n64, 21, HDR + ROW)
+        heap_grow(2)
+        heap_write(OFF_MIN_HAC, (DEF_MIN_HAC as u8) ++ (DEF_MIN_HACD as u8) ++ (DEF_MIN_HUSD as u8)
+            ++ n ++ (1 as u8) ++ husd)
+        heap_write(OFF_W_HAC, DEF_LIM_HAC as u16)
+        heap_write(OFF_W_HACD, DEF_LIM_HACD as u16)
+        heap_write(OFF_W_HUSD, DEF_LIM_HUSD as u16)
+        heap_write(HDR, chain)
+        heap_write(HDR + ROW, sg)
+        var blob = heap_read(0, nlen as u16)
+        assert size(blob) == nlen
+        storage_new(K, blob, RENT_PERIOD)
+        storage_recv(K, RECOVER_PERIOD)
+        bind root = buf_left(20, sha2(blob))
+        status_put(K, root)
+    }
+
+
+    function deposit(asset: u8, from: address, amount: u64, serial: u64) {
+        var body = self.message(asset, amount, "HBD1", HBD1_BODY_LEN as u16, 0 as u16)
+        assert buf_cut(body, 8, 20) != ((0 as u128) ++ (0 as u32))
+        assert is_privkey_not_unknown(from)
+        var token = byte(body, 28)
+        if asset == 3 {
+            assert token == 1 || token == 2
+        } else {
+            assert token == 0
+        }
+        var b = storage_load(K)
+        var units = self.units_of(b, asset, amount, serial)
+        assert units >= (byte(b, OFF_MIN_HAC + asset - 1) as u64)
+        bind chain = buf_u32(body, 4)
+        var row = self.spoke_row(b, chain)
+        assert row != 0
+        self.path_open(b, row, PATH_FROM_HVM, asset, token)
+        var ooff = self.lane_off(row, PATH_FROM_HVM, asset)
+        var slot = buf_u32(b, ooff) + 1
+        self.blob_patch(b, patches([ooff, 4, slot]))
+        self.user_rent()
+        log("Deposit", asset, from, units, slot)
+    }
+
+
+    function release(asset: u8, to: address, amount: u64, serial: u64, names: bytes) {
+        var body = self.message(asset, amount, "HBR1", HBR1_BODY_LEN as u16, HBR1_REDIR_LEN as u16)
+        var spoke = byte(body, 4)
+        var nonce = buf_u32(body, 5)
+        var redir = size(body) == HBR1_REDIR_LEN
+        assert is_privkey_not_unknown(to)
+        var canon_to = to
+        if redir {
+            canon_to = buf_address(body, HBR1_BODY_LEN)
+            assert is_privkey(canon_to)
+            assert canon_to != to
+        }
+        var b = storage_load(K)
+        var units = self.units_of(b, asset, amount, serial)
+        if asset == 2 {
+            assert check_hacd_wire(units, names)
+        } else {
+            assert size(names) == 0
+        }
+        assert spoke < byte(b, OFF_SP_N)
+        var row = mul_add(spoke, ROW, HDR)
+        self.path_open(b, row, PATH_TO_HVM, asset, 0)
+        bind expected_check = sha2_prefix_u32([
+            "HBX1", 0, asset, 0, buf_u32(b, row), nonce, canon_to, units, names
+        ]) as bytes
+        assert buf_cut(body, HBR1_OFF_CHECK, COMMIT) == expected_check
+        var noff = self.lane_off(row, PATH_TO_HVM, asset)
+        assert nonce == buf_u32(b, noff) + 1
+        var n = byte(b, OFF_SG_N)
+        assert n >= MIN_SIGS && n <= MAX_SIGS
+        var kind = QK_GOV
+        var woff = mul_add(asset - 1, WIN, OFF_W_HAC)
+        var used = buf_u16(b, woff + 2)
+        var anchor = buf_u32(b, woff + 4)
+        if !redir {
+            var quota = self.window_quota(block_height(), anchor as u64, used as u64,
+                                          WINDOW as u64, buf_u16(b, woff) as u64, units)
+            anchor = quota[0] as u32
+            used = quota[1] as u16
+            kind = QK_MID
+            if quota[2] {
+                kind = QK_LOW
+            }
+        }
+        self.govcheck(b, kind)
+        if redir {
+            self.blob_patch(b, patches([noff, 4, nonce]))
+        } else {
+            self.blob_patch(b, patches([
+                woff + 2, 2, used as u16,
+                woff + 4, 4, anchor as u32,
+                noff, 4, nonce
+            ]))
+        }
+        log("Release", asset, spoke, nonce, units)
+    }
+
+    function message(asset: u8, amount: u64, magic: bytes, len_a: u16, len_b: u16) -> bytes {
+        memory_once(1, 1)
+        assert amount > 0
+        assert asset >= 1 && asset <= 3
+        assert size(magic) > 0
+        var body = tx_message_single()
+        var n = size(body)
+        assert n == (len_a as u64) || (len_b != 0 && n == (len_b as u64))
+        bind magic_len = size(magic)
+        assert buf_cut(body, 0, magic_len) == magic
+        return body
+    }
+
+    function window_quota(now: u64, anchor: u64, used: u64, window: u64, limit: u64, amount: u64) -> list {
+        assert window > 0
+        if anchor == 0 {
+            anchor = now
+            used = 0
+        } else {
+            assert now >= anchor
+            if now - anchor >= window {
+                anchor = now
+                used = 0
+            }
+        }
+        var accepted = amount <= limit - min(used, limit)
+        if accepted {
+            used = used + amount
+        }
+        return [anchor, used, accepted]
+    }
+
+    function quorum(n: u8, kind: u8) -> u8 {
+        assert n >= MIN_SIGS && n <= MAX_SIGS
+        var need = 0
+        if kind == QK_ONE { need = 1 }
+        else if kind == QK_LOW { need = mul_div_ceil(n, 2, 7) as u8 }
+        else if kind == QK_MID { need = mul_div_ceil(n, 4, 7) as u8 }
+        else if kind == QK_GOV { need = mul_div_ceil(n, 6, 7) as u8 }
+        else if kind == QK_ALL { need = n }
+        else { abort }
+        return need
+    }
+
+    function gov(kind: u8) -> bytes {
+        var b = storage_load(K)
+        self.govcheck(b, kind)
+        return b
+    }
+
+    function govcheck(b: bytes, kind: u8) {
+        var n = byte(b, OFF_SG_N)
+        var packed = self.signers_of(b)
+        bind signer_bytes = buf_cut(packed, 1, size(packed) - 1)
+        assert check_addr_set(signer_bytes, MIN_SIGS as u64, MAX_SIGS as u64)
+        assert sigset_at_least(packed, self.quorum(n, kind))
+    }
+
+    function signers_of(b: bytes) -> bytes {
+        var n = byte(b, OFF_SG_N)
+        var n64 = buf_cut(b, OFF_SG_N, 1) as u64
+        bind signer_offset = mul_add(byte(b, OFF_SP_N), ROW, HDR)
+        bind signer_bytes_len = n64 * 21
+        return n ++ buf_cut(b, signer_offset, signer_bytes_len)
+    }
+
+    function lane_off(row: u32, dir: u8, asset: u8) -> u32 {
+        // if dir == PATH_FROM_HVM {
+        //     return row + (asset == 3 ? ROW_FROM_HVM_USD : ROW_FROM_HVM_WRAPPED)
+        // }
+        // return row + (asset == 3 ? ROW_TO_HVM_USD : ROW_TO_HVM_WRAPPED)
+        return row + 5 + dir * 8 + ((asset == 3) as u8) * 4
+    }
+
+    function units_of(b: bytes, asset: u8, amount: u64, serial: u64) -> u64 {
+        if asset == 1 {
+            assert amount <= HAC_MAX
+        } else if asset == 2 {
+            assert amount <= HACD_MAX
+        } else if asset == 3 {
+            assert serial == buf_u16(b, OFF_SERIAL)
+            assert amount % USD_SCALE == 0
+            amount = amount / USD_SCALE
+            assert amount <= USD_MAX
+        }
+        return amount
+    }
+
+    function path_open(b: bytes, row: u32, dir: u8, asset: u8, token: u8) {
+        var bit = P_TOTAL
+        if asset != 3 {
+            if dir == PATH_FROM_HVM {
+                bit = P_WRAPPED_TO_EVM
+            } else {
+                bit = P_WRAPPED_TO_HACASH
+            }
+        } else if dir == PATH_FROM_HVM {
+            if token == 2 {
+                bit = P_USDC_TO_EVM
+            } else {
+                bit = P_USDT_TO_EVM
+            }
+        } else {
+            bit = P_HUSD_TO_HACASH
+        }
+        assert (byte(b, 0) & (P_TOTAL | bit)) == 0
+        assert byte(b, row + ROW_PAUSE) == 0
+    }
+
+    function blob_patch(b: bytes, ps: bytes) {
+        bind updated_root = storage_patch(K, b, ps)
+        status_put(K, buf_left(20, updated_root))
+    }
+
+    function spoke_row(b: bytes, chain: u32) -> u32 {
+        var m = byte(b, OFF_SP_N)
+        var hit = buf_scan_u32(b, HDR as u64, m as u64, ROW as u64, chain)
+        if !(hit[1]) {
+            return 0
+        }
+        return hit[0] as u32
+    }
+
+    function user_rent() {
+        if storage_stat(K)[0] < LIVE_SKIP {
+            storage_rent(K, 1)
+        }
+    }
+
+    function external set_paused(mask: u32) {
+        assert mask < PAUSE_MASK_MAX
+        var b = storage_load(K)
+        var old = byte(b, 0)
+        var next = mask as u8
+        assert next != old
+        self.govcheck(b, (old | next) == next ? QK_ONE : QK_GOV)
+        self.blob_patch(b, patches([0, 1, next]))
+    }
+
+    function external set_spoke_paused(chain: u32, pause: u8) {
+        assert pause < 2
+        var b = self.gov(QK_GOV)
+        var row = self.spoke_row(b, chain)
+        assert row != 0
+        var off = row + ROW_PAUSE
+        assert byte(b, off) != pause
+        self.blob_patch(b, patches([off, 1, pause]))
+    }
+
+    function external replace_signers(params: bytes) {
+        var b = self.gov(QK_GOV)
+        var n = byte(params, 0)
+        var n64 = buf_cut(params, 0, 1) as u64
+        bind expected_params_size = mul_add(n64, 21, 1)
+        assert n >= MIN_SIGS && n <= MAX_SIGS && size(params) == expected_params_size
+        var sg = buf_cut(params, 1, size(params) - 1)
+        assert check_addr_set(sg, MIN_SIGS as u64, MAX_SIGS as u64)
+        var old_n64 = buf_cut(b, OFF_SG_N, 1) as u64
+        var cut = mul_add(byte(b, OFF_SP_N), ROW, HDR)
+        self.blob_patch(b, patches([OFF_SG_N, 1, n, cut, old_n64 * 21, sg]))
+    }
+
+    // params = l_hac u16 | l_hacd u16 | l_husd u16 | min_hac u8 | min_hacd u8 | min_husd u8（9B）
+    function external set_policy(params: bytes) {
+        assert size(params) == 9
+        var b = self.gov(QK_GOV)
+        assert buf_u16(params, 0) > 0
+        assert buf_u16(params, 2) > 0
+        assert buf_u16(params, 4) > 0
+        assert byte(params, 6) > 0
+        assert byte(params, 7) > 0 && byte(params, 7) <= HACD_MAX
+        assert byte(params, 8) > 0
+        self.blob_patch(b, patches([
+            OFF_MIN_HAC, 3, buf_cut(params, 6, 3),
+            OFF_W_HAC, 2, buf_cut(params, 0, 2),
+            OFF_W_HACD, 2, buf_cut(params, 2, 2),
+            OFF_W_HUSD, 2, buf_cut(params, 4, 2)
+        ]))
+    }
+
+    function external add_spoke(params: bytes) {
+        assert size(params) == 4
+        var b = self.gov(QK_GOV)
+        var m = byte(b, OFF_SP_N)
+        assert m < MAX_SPOKES
+        var chain = buf_u32(params, 0)
+        assert chain != 0 && self.spoke_row(b, chain) == 0
+        var insert = chain ++ (0 as u8) ++ (0 as u64) ++ (0 as u64)
+        var p = mul_add(m, ROW, HDR)
+        self.blob_patch(b, patches([OFF_SP_N, 1, (m + 1) as u8, p, 0, insert]))
+    }
+
+
+    function external renew_storage(period: u32) {
+        assert period > 0
+        storage_rent(K, period)
+        if storage_stat(K)[1] < RECOVER_BLOCKS {
+            storage_recv(K, RECOVER_PERIOD)
+        }
+    }
+
+    function external restore_committed_state() {
+        assert storage_stat(K) is nil
+        assert tx_blob_num() == 1
+        var n = tx_blob_size(0)
+        assert n > 0 && n <= BLOB_MAX
+        var blob = tx_blob(0, 0 as u16, n)
+        assert size(blob) > 0
+        bind root = buf_left(20, sha2(blob))
+        assert root == status_get(K)
+        storage_new(K, blob, RENT_PERIOD)
+        storage_recv(K, RECOVER_PERIOD)
+    }
+
+    function external halt() {
+        var b = self.gov(QK_ALL)
+        //
+        //
+        assert balance_fungible(context_address(), u64_to_fold64(1)) == 0
+        assert balance_fungible(context_address(), u64_to_fold64(3)) == 0
+        var cut = mul_add(byte(b, OFF_SP_N), ROW, HDR)
+        self.blob_patch(b, patches([
+            0, 1, PAUSE_ALL as u8,
+            OFF_SG_N, 1, 0 as u8,
+            cut, (buf_cut(b, OFF_SG_N, 1) as u64) * 21, ""
+        ]))
+    }
+
+
+    // CANON = "HBX1" | dir | asset | token | spoke_chain | slot | recipient(21B) | units(u64be) | names.
+    function external calculate_check4(
+        dir: u8, asset: u8, token: u8, chain: u32, slot: u32,
+        recipient: address, units: u64, names: bytes
+    ) -> bytes {
+        assert dir <= 1
+        assert asset >= 1 && asset <= 3
+        assert token <= 2
+        bind canonical = ["HBX1", dir, asset, token, chain, slot, recipient, units, names]
+        return sha2_prefix_u32(canonical) as bytes
+    }
+
+    function external view_rent() -> bytes {
+        var st = storage_stat(K)
+        if st is nil {
+            return ""
+        }
+        return st[0] ++ st[1]    
+    }
+
+    function external view_root() -> bytes {
+        return status_get(K)
+    }
+
+    function external view_blob() -> bytes {
+        return storage_load(K)
+    }
+
+}

@@ -1,0 +1,45 @@
+pragma fitsh 1.0.0
+
+contract ShareThresholdCodecallLib {
+    function permit_hac_weighted_guard() -> u32 {
+        var manager_count $0
+        var threshold_shares $1
+        bind signed_shares_slot = (2 as u64 + (manager_count as u64) * 2) as u16
+        bind signed_index_slot = (3 as u64 + (manager_count as u64) * 2) as u16
+
+        local_x_put(signed_shares_slot, 0 as u64)
+        local_x_put(signed_index_slot, 0 as u64)
+
+        while (local_x(signed_index_slot) as u64)
+            < (manager_count as u64) {
+            if check_signature(
+                local_x(
+                    (2 as u64
+                        + (local_x(signed_index_slot) as u64) * 2)
+                        as u16
+                )
+            ) {
+                local_x_put(
+                    signed_shares_slot,
+                    local_x(signed_shares_slot) as u64
+                        + (local_x(
+                            (3 as u64
+                                + (local_x(signed_index_slot)
+                                    as u64)
+                                    * 2)
+                                as u16
+                        ) as u64)
+                )
+                if (local_x(signed_shares_slot) as u64)
+                    > (threshold_shares as u64) {
+                    return 0
+                }
+            }
+            local_x_put(
+                signed_index_slot,
+                local_x(signed_index_slot) as u64 + (1 as u64)
+            )
+        }
+        return 1
+    }
+}

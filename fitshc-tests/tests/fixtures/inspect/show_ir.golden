@@ -1,0 +1,13 @@
+== calc ==
+ir_block {
+  local_alloc 3
+  unpack { roll_0 } { push_0 }
+  local_put 2 { mul { local_0 } { local_1 } }
+  ir_if { greater_than { local_2 } { push_u8 100 } } {
+    ir_block {
+    return { sub { local_2 } { push_u8 100 } }
+    }
+  } { nop }
+  return { add { local_2 } { push_u8 10 } }
+}
+

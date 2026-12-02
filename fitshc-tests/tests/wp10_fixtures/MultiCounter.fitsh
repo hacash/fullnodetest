@@ -1,0 +1,38 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// FIX WP10 F10.2 fixture — MultiCounter (same-tx multi-action target).
+//   external add(n): writes storage 0x01 += n (the observable main-call effect)
+//   external must_fail(n): assert n == 0 -> a failing main call
+// ============================================================================
+
+contract MultiCounter {
+
+    const RENT = 100
+
+    function load_u64(key: bytes) -> u64 {
+        var v = storage_load(key)
+        if v is nil { return 0 }
+        return v
+    }
+
+    function external add(n: u64) -> u64 {
+        var old = self:load_u64(0x01)
+        storage_edit(0x01, old + n)
+        return old + n
+    }
+
+    function external must_fail(n: u64) -> u64 {
+        assert n == 0
+        storage_edit(0x01, self:load_u64(0x01) + 1)
+        return n
+    }
+
+    function value() -> u64 {
+        return self:load_u64(0x01)
+    }
+
+    abstract Construct(data: bytes) {
+        storage_new(0x01, 0, RENT)
+    }
+}

@@ -1,0 +1,20 @@
+pragma fitsh 1.0.0
+
+contract SimpleSemiJsonParser {
+    const ERR_PARSE = 1
+    const ASCII_KV_SPEC = 8879740005690441735
+    const ASCII_ERR_OK = 0
+
+    function external ircode parse(data: bytes) -> map {
+        var res = ascii_parse_flat_kv(123, 59, 44, 125, 1, 1, 7, data)
+        var errno = res[0] as u64
+        if errno != ASCII_ERR_OK {
+            return self::error_doc(ERR_PARSE)
+        }
+        return res[1]
+    }
+
+    function error_doc(errno: u64) -> map {
+        return map { "errno": errno }
+    }
+}

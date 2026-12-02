@@ -1,0 +1,6 @@
+// AMM without EXTACTION - prepare only
+lib HacSwap = 1: emqjNS9PscqdBpMtnC3Jfuc4mvZUPYTPS
+
+var sat = 1000 as u64
+var zhu = HacSwap.prepare(sat, 100000000, 999999)
+return zhu

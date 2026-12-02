@@ -1,0 +1,50 @@
+[package]
+name = "sdk-tests"
+version = "1.0.0"
+edition = "2024"
+publish = false
+
+# Carrier package for the fullnode repo's `sdk` integration tests
+# (GP-TESTMOVE): `fullnode/sdk/tests/flow.rs` and
+# `fullnode/sdk/tests/action_descriptions.rs` moved here verbatim together
+# with `tests/fixtures/action-descriptions.json` (frozen golden vectors,
+# byte-for-byte unchanged). Run with:
+#
+#   cargo test -p sdk-tests
+#
+# The sdk crate itself stays a dual-target (cdylib+rlib) wasm product; this
+# package exercises it in rlib form on the host target. The tests/ layout
+# mirrors the original sdk/tests/ so `CARGO_MANIFEST_DIR`-relative fixture
+# paths resolve with zero code changes.
+#
+# scripts/raw_build_test.mjs: JS-side wasm build smoke test (ex-fullnode
+# sdk/tests/). It drives the packaged wasm artifact, not this crate, so it
+# is not wired into `cargo test` — run it after `./sdk/pack.sh` in the
+# fullnode repo (see the file header).
+#
+# Note: `fullnode/sdk/tests/golden_seed.json` deliberately stayed behind —
+# sdk's src unit test `build::tests::golden_wire_specs_build` reads it via
+# CARGO_MANIFEST_DIR, so removing it would break `cargo test -p sdk --lib`.
+
+[dependencies]
+sdk = { path = "../../fullnode/sdk" }
+
+# Test-only crates, mirroring the feature specs the tests saw inside the
+# fullnode workspace (sdk [dependencies] + former [dev-dependencies]):
+# - vm ships `default-features = false` for the wasm build, but the test
+#   build always united it with `features = ["syntax"]` (fitsh parser) via
+#   sdk's dev-dependency — action_descriptions.rs needs it.
+# - field/base/protocol/mint-core stay `default-features = false` exactly
+#   as sdk declares them, so the frozen golden vectors encode under the
+#   same feature set `cargo test -p sdk` used in the fullnode workspace.
+[dev-dependencies]
+sys = { path = "../../fullnode/sys" }
+hacash-params = { path = "../../fullnode/hacash-params" }
+field = { path = "../../fullnode/field", default-features = false }
+base = { path = "../../fullnode/base", default-features = false }
+protocol = { path = "../../fullnode/protocol", default-features = false }
+vm = { path = "../../fullnode/vm", features = ["syntax"] }
+mint-core = { path = "../../fullnode/mint-core", default-features = false }
+hex = "0.4.3"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"

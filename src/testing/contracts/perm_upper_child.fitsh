@@ -1,0 +1,25 @@
+use pragma 0.1.0
+
+// Child of the three-generation upper chain: links the parent as a library
+// and splices its code, so the parent's `upper`/`super` lookups run from the
+// child's frame while resolving through the family chain.
+contract PermUpperChild {
+    library [
+        Parent: {{PermUpperParent}}
+    ]
+
+    function external run_upper_local() {
+        codecall Parent.lookup_local
+        end
+    }
+
+    function external run_upper_fallback() {
+        codecall Parent.lookup_fallback
+        end
+    }
+
+    function external run_super() {
+        codecall Parent.lookup_super
+        end
+    }
+}

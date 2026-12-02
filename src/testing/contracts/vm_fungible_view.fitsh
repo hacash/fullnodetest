@@ -1,0 +1,122 @@
+use pragma 0.1.0
+
+// Covers the fungible balance views and the single-message view added by the
+// fullnode VM: balance_fungible, balance_fungible_batch, balance_table_check,
+// and tx_message_single.
+//
+// `balance_fungible` is the serial-parameterized sibling of `balance_coin` /
+// `balance_asset`: one row for HAC, satoshi, HACD and every asset serial. HAC is
+// read as *exact* zhu, so a balance carrying precision below zhu aborts instead
+// of being floored the way `hac_to_zhu` floors it — a ledger that books the
+// integer must not silently lose the dust it holds.
+//
+// `tx_message_single` is the "the transaction carries exactly one message" form
+// of `tx_message(0)`: it answers with the message data or reverts when the count
+// is not exactly one, so a caller cannot read the first of several by accident.
+//
+// {fresh} is an address that never signs; the scenario sends it an exact zhu
+// transfer before the balance rows are read.
+contract VmFungibleView {
+    // Serial 2 (satoshi) and serial 3 (HACD) are plain integers, which is the
+    // same pair of numbers balance_coin reports in its first twelve bytes.
+    function external balance_fungible_coin_serials() -> u64 {
+        var bls = balance_coin(tx_main_addr())
+        var dia_part = buf_left(4, bls)
+        var sat_part = buf_left(8, buf_left_drop(4, bls))
+        assert balance_fungible(tx_main_addr(), u64_to_fold64(2)) == (sat_part as u64)
+        assert balance_fungible(tx_main_addr(), u64_to_fold64(3)) == (dia_part as u64)
+        return 1
+    }
+
+    // Serial 1 is HAC read as exact zhu, so the row equals what the address'
+    // coin balance books at that unit: the funded account got an exact zhu
+    // transfer, and it reads back both at zhu and at mei.
+    function external balance_fungible_hac_is_exact_zhu() -> u64 {
+        var who = {fresh}
+        var hac_part = buf_left_drop(12, balance_coin(who))
+        assert hac_is_exact_zhu(hac_part)
+        assert hac_to_zhu(hac_part) == 500000000
+        assert hac_to_mei(hac_part) == 5
+        assert balance_fungible(who, u64_to_fold64(1)) == hac_to_zhu(hac_part)
+        assert balance_fungible(who, u64_to_fold64(1)) == 500000000
+        return 1
+    }
+
+    // A serial the address does not hold reads back as zero, and a coin-free
+    // contract address answers zero for every serial including HAC: the row is a
+    // balance, not a lookup that fails.
+    function external balance_fungible_zero_for_unheld_serial() -> u64 {
+        assert balance_fungible(context_address(), u64_to_fold64(1)) == 0
+        assert balance_fungible(context_address(), u64_to_fold64(2)) == 0
+        assert balance_fungible(context_address(), u64_to_fold64(3)) == 0
+        assert balance_fungible(context_address(), u64_to_fold64(1001)) == 0
+        assert balance_fungible(context_address(), u64_to_fold64(9999)) == 0
+        return 1
+    }
+
+    // Batch reads preserve the requested order and encode count + u64 values.
+    function external balance_fungible_batch_unheld() -> u64 {
+        var values = balance_fungible_batch(context_address(), "\x02\x0B\x0C")
+        assert values == "\x02\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00"
+        return 1
+    }
+
+    function external balance_fungible_batch_rejects_reserved() -> u64 {
+        return size(balance_fungible_batch(context_address(), "\x02\x0B\x04"))
+    }
+
+    // balance_table_check accepts the same fold64 serial/amount pairs as the
+    // balance ledger. This contract has no asset balance, so serial 11 = 0.
+    function external balance_table_check_matches() -> u64 {
+        assert balance_table_check(context_address(), "\x01\x0B\x00") == true
+        return 1
+    }
+
+    function external balance_table_check_mismatch_is_false() -> u64 {
+        assert balance_table_check(context_address(), "\x01\x0B\x01") == false
+        return 1
+    }
+
+    // Validation must continue after a mismatch so the reserved serial remains
+    // a hard error instead of being hidden by the first entry's false verdict.
+    function external balance_table_check_reserved_after_mismatch() -> u64 {
+        return balance_table_check(context_address(), "\x02\x0B\x01\x04\x00") as u64
+    }
+
+    // A balance at a finer unit than zhu cannot be read losslessly as zhu. The
+    // caller's coin balance is settled in the u238 fee unit, so the HAC row
+    // aborts where hac_to_zhu would floor the residue.
+    function external balance_fungible_hac_rejects_sub_zhu() -> u64 {
+        return balance_fungible(tx_main_addr(), u64_to_fold64(1))
+    }
+
+    // One message in the transaction: the single form answers with it, and with
+    // the same bytes tx_message(0) returns.
+    function external tx_message_single_matches_the_only_message() -> u64 {
+        assert tx_message_num() == 1
+        assert tx_message_single() == tx_message(0 as u8)
+        assert tx_message_single() == "MSG-PAYLOAD"
+        assert size(tx_message_single()) == 11
+        return 1
+    }
+
+    // Two messages: reading "the" message would be ambiguous, so it reverts.
+    function external tx_message_single_rejects_two_messages() -> u64 {
+        return size(tx_message_single())
+    }
+
+    // No message at all is refused as well.
+    function external tx_message_single_rejects_no_message() -> u64 {
+        return size(tx_message_single())
+    }
+
+    // Serial zero is not a fungible this ABI knows.
+    function external balance_fungible_rejects_zero_serial() -> u64 {
+        return balance_fungible(tx_main_addr(), u64_to_fold64(0))
+    }
+
+    // Nor is any of the reserved serials.
+    function external balance_fungible_rejects_reserved_serial() -> u64 {
+        return balance_fungible(tx_main_addr(), u64_to_fold64(4))
+    }
+}

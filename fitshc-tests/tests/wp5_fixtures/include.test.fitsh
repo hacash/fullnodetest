@@ -1,0 +1,10 @@
+pragma fitsh 1.0.0
+
+// WP5 (C-2) fixture — an assert inside a section-level include fragment keeps
+// the WP2 F2.8 attribution (fragment path + fragment real line) under the
+// switch: include fragments ride the test-section token rewrite, never the
+// contract switch.
+debug wp5inc {
+    account alice = "wp5-alice-pass"
+    include "inc_frag.fitsh"
+}

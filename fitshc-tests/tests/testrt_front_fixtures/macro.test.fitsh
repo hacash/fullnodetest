@@ -1,0 +1,52 @@
+pragma fitsh 1.0.0
+
+// TESTRT WP-R4 fixture — test-domain `define` macros (REFACTOR-LIST §0.3
+//
+// boundary: a main-call point hidden inside a macro body is invisible to
+// the static scans (roles / main points), so it answers at runtime.
+//
+// WP-R1 fixint note: the boundary case originally spelled
+//
+//
+// now a FIXED name `main.ghost()` (ghost is not a maincall — no
+// source-level main point ever references it).
+debug macrosec {
+
+    lib main = 255
+    lib test = 254
+    account alice = "r4-alice-pass"
+
+    //
+    // domain ($-prefixed params), one namespace with the section names.
+    define bump($v) {
+        var out = $v + 1
+        assert out == 7
+    }
+
+    // A macro whose body hides a main point from the static scan (the
+    // known boundary — no compile-time protection by design, §0.1).
+    define callhidden() {
+        var r = main.ghost()
+        assert r[0]
+    }
+
+    // Positive: the macro expands inside a main-call body.
+    function macro() {
+        var base = 6
+        macro bump(base)
+    }
+
+    function root_macro_positive() {
+        test.gas(99)
+        var r = main.macro()
+        assert r[0]
+    }
+
+    // Boundary: "ghost" is not a maincall (no source-level main point
+    // ever referenced it) — the runtime main-slot dispatch faults naturally
+    // (selector reverse-lookup miss; the name itself is unrecoverable from
+    // the 4-byte selector).
+    function root_macro_boundary() {
+        macro callhidden()
+    }
+}

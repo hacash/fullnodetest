@@ -1,0 +1,31 @@
+{
+  "fitsh_toml_sha256": "2118eed7c305b73e42ed33156233797cb04e544b6a310f45eecf976ec2f05626",
+  "fitshc": "1.0.0",
+  "flags": {
+    "assert_as_require_line": false,
+    "debug_flavor": false,
+    "header_check": false,
+    "require_as_assert": false,
+    "strict": false,
+    "use_cache": false
+  },
+  "kernels": [],
+  "output": {
+    "sha256": "ecf73ee35b3eecc46f2dacf3a4d49efdc72c23ebf2f72c9eba4779646f606303"
+  },
+  "sources": [
+    {
+      "path": "Units.fitsh",
+      "sha256": "2bcad67a1c60095b3e85b8aa402efb96ec38e0165cc6b71827030f80cd5fd05f"
+    },
+    {
+      "path": "fitsh.release.toml",
+      "sha256": "6bf00cd0d9b628fd769e59c9bfe9f85fac97717671e42f5448c1a04ddb0332f8"
+    },
+    {
+      "path": "fitsh.toml",
+      "sha256": "2118eed7c305b73e42ed33156233797cb04e544b6a310f45eecf976ec2f05626"
+    }
+  ],
+  "unit": "Client"
+}

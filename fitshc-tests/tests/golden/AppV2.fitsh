@@ -1,0 +1,41 @@
+pragma fitsh 1.0.0
+
+contract App {
+    // ping returns n + 100 so test.update is observable. Other hooks stay.
+    // Body replacement is a structural Change; layout matches App.fitsh.
+    inherit [LibMath, BaseVault]
+    library [LibMath]
+
+    abstract Construct(data: bytes) {
+        if size(data) != 0 {
+            assert size(data) == 8
+        }
+    }
+
+    // Body replacement is a structural Change; the hook must exist or
+    // test.update is refused. Empty success is the authorization.
+    abstract Change() { }
+    abstract Append() { }
+
+    include "inc/bump.fitsh"
+
+    function external ping(n: u64) -> u64 {
+        log('ping', n)
+        return n + 100
+    }
+
+    function external add_parent() -> u64 {
+        return this.av()
+    }
+
+    // Viewable: no log and no cross-contract call (both are disabled in view).
+    function external plus_one(n: u64) -> u64
+
+    function external debug tag() {
+        log('dbg', 1)
+    }
+
+    function external release tag() {
+        log('rel', 1)
+    }
+}

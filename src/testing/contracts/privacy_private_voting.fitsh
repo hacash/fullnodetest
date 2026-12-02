@@ -1,0 +1,174 @@
+pragma fitsh 1.0.0
+
+contract PrivacyPrivateVoting {
+    abstract Construct(argv: bytes) {
+        status_put("poll_count", 0 as u64)
+        return 0
+    }
+
+    function external demo_create_commit() -> u32 {
+        var h = block_height()
+        self.create_poll(0x706f6c6c2d61, h, h + 1000)
+        return self.commit_vote(0x706f6c6c2d61, 0x766f7465722d7461672d61, sha3(0x796573 ++ 0x73616c742d766f74652d61 ++ 0x766f7465722d7461672d61))
+    }
+
+    function external demo_reveal() -> u32 {
+        return self.reveal_vote(0x706f6c6c2d61, 0x766f7465722d7461672d61, 1, 0x73616c742d766f74652d61, sha3(0x796573 ++ 0x73616c742d766f74652d61 ++ 0x766f7465722d7461672d61))
+    }
+
+    function external ircode demo_commit_count() -> u64 {
+        return self.get_commit_count(0x706f6c6c2d61)
+    }
+
+    function external ircode demo_yes_votes() -> u64 {
+        return self.get_yes_votes(0x706f6c6c2d61)
+    }
+
+    function external create_poll(poll_id: bytes, commit_end: u64, reveal_end: u64) -> u32 {
+        assert size(poll_id) > 0
+        assert commit_end >= block_height()
+        assert reveal_end > commit_end
+        assert self.load_u64(poll_id ++ "_created") == 0
+
+        self.save_u64(poll_id ++ "_created", 1)
+        self.save_address(poll_id ++ "_creator", tx_main_addr())
+        self.save_u64(poll_id ++ "_commit_end", commit_end)
+        self.save_u64(poll_id ++ "_reveal_end", reveal_end)
+        self.save_u64(poll_id ++ "_yes", 0)
+        self.save_u64(poll_id ++ "_no", 0)
+        self.save_u64(poll_id ++ "_commit_count", 0)
+        self.save_u64(poll_id ++ "_reveal_count", 0)
+        self.status_save_u64("poll_count", self.status_u64("poll_count") + 1)
+        return 0
+    }
+
+    function external commit_vote(poll_id: bytes, voter_tag: bytes, commitment: bytes) -> u32 {
+        assert self.load_u64(poll_id ++ "_created") == 1
+        assert block_height() <= self.load_u64(poll_id ++ "_commit_end")
+        assert self.load_u64(poll_id ++ "_cv_" ++ voter_tag) == 0
+
+        self.save_u64(poll_id ++ "_cv_" ++ voter_tag, 1)
+        self.save_bytes(poll_id ++ "_cm_" ++ voter_tag, commitment)
+        self.save_u64(poll_id ++ "_commit_count", self.load_u64(poll_id ++ "_commit_count") + 1)
+        return 0
+    }
+
+    function external reveal_vote(poll_id: bytes, voter_tag: bytes, option: u64, salt: bytes, opened_commitment: bytes) -> u32 {
+        assert self.load_u64(poll_id ++ "_created") == 1
+        assert block_height() > self.load_u64(poll_id ++ "_commit_end")
+        assert block_height() <= self.load_u64(poll_id ++ "_reveal_end")
+        assert self.load_u64(poll_id ++ "_cv_" ++ voter_tag) == 1
+        assert self.load_u64(poll_id ++ "_rv_" ++ voter_tag) == 0
+        if option == 1 {
+            assert opened_commitment == sha3(0x796573 ++ salt ++ voter_tag)
+        } else {
+            assert option == 2
+            assert opened_commitment == sha3(0x6e6f ++ salt ++ voter_tag)
+        }
+        assert opened_commitment == self.load_bytes(poll_id ++ "_cm_" ++ voter_tag)
+        assert option == 1 || option == 2
+
+        self.save_u64(poll_id ++ "_rv_" ++ voter_tag, 1)
+        self.save_bytes(poll_id ++ "_salt_" ++ voter_tag, salt)
+        self.save_u64(poll_id ++ "_opt_" ++ voter_tag, option)
+        self.save_u64(poll_id ++ "_reveal_count", self.load_u64(poll_id ++ "_reveal_count") + 1)
+        if option == 1 {
+            self.save_u64(poll_id ++ "_yes", self.load_u64(poll_id ++ "_yes") + 1)
+        } else {
+            self.save_u64(poll_id ++ "_no", self.load_u64(poll_id ++ "_no") + 1)
+        }
+        return 0
+    }
+
+    function external ircode get_yes_votes(poll_id: bytes) -> u64 {
+        return self.load_u64(poll_id ++ "_yes")
+    }
+
+    function external ircode get_no_votes(poll_id: bytes) -> u64 {
+        return self.load_u64(poll_id ++ "_no")
+    }
+
+    function external ircode get_commit_count(poll_id: bytes) -> u64 {
+        return self.load_u64(poll_id ++ "_commit_count")
+    }
+
+    function external ircode get_reveal_count(poll_id: bytes) -> u64 {
+        return self.load_u64(poll_id ++ "_reveal_count")
+    }
+
+    function external ircode get_poll_count() -> u64 {
+        return self.status_u64("poll_count")
+    }
+
+    function external ircode poll_status(poll_id: bytes) -> u64 {
+        if self.load_u64(poll_id ++ "_created") == 0 {
+            return 0
+        }
+        if block_height() <= self.load_u64(poll_id ++ "_commit_end") {
+            return 1
+        }
+        if block_height() <= self.load_u64(poll_id ++ "_reveal_end") {
+            return 2
+        }
+        return 3
+    }
+
+    function load_bytes(key: bytes) -> bytes {
+        var val = storage_load(key)
+        if val is nil {
+            return ""
+        }
+        return val as bytes
+    }
+
+    function status_u64(key: bytes) -> u64 {
+        var val = status_get(key)
+        if val is nil {
+            return 0
+        }
+        return val as u64
+    }
+
+    function status_save_u64(key: bytes, value: u64) -> u32 {
+        status_put(key, value)
+        return 0
+    }
+
+    function load_u64(key: bytes) -> u64 {
+        var val = storage_load(key)
+        if val is nil {
+            return 0
+        }
+        return val as u64
+    }
+
+    function save_bytes(key: bytes, value: bytes) -> u32 {
+        var old = storage_load(key)
+        if old is nil {
+            storage_new(key, value, 100)
+        } else {
+            storage_edit(key, value)
+        }
+        return 0
+    }
+
+    function save_address(key: bytes, value: address) -> u32 {
+        var old = storage_load(key)
+        if old is nil {
+            storage_new(key, value, 100)
+        } else {
+            storage_edit(key, value)
+        }
+        return 0
+    }
+
+    function save_u64(key: bytes, value: u64) -> u32 {
+        var old = storage_load(key)
+        if old is nil {
+            storage_new(key, value, 100)
+        } else {
+            storage_edit(key, value)
+        }
+        return 0
+    }
+}

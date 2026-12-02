@@ -1,0 +1,32 @@
+pragma fitsh 1.0.0
+
+// Library used by lockscript leaves via codecall. Compiled by the existing
+// contract pipeline; debug prelude deploys it.
+//
+// The codecall splice shares the caller's frame: the three owner addresses
+// ride host slots $20-$22, and the guard's Nil return propagates out of the
+// host leaf as its unlock verdict (Nil = pass). The verdict require runs
+// here — inside the splice, which keeps the host leaf's Edit context where
+// `check_signature` is readable (the `SigLib::` Use track would enter Pure,
+// where every ACT host call is forbidden).
+contract SigLib {
+    function count3(a: address, b: address, c: address) -> u32 {
+        var n = 0
+        if check_signature(a) { n += 1 }
+        if check_signature(b) { n += 1 }
+        if check_signature(c) { n += 1 }
+        return n
+    }
+
+    function two_of_three_guard() {
+        var a $20
+        var b $21
+        var c $22
+        var n $23 = 0
+        if check_signature(a) { n += 1 }
+        if check_signature(b) { n += 1 }
+        if check_signature(c) { n += 1 }
+        require 2, n >= 2
+        return nil
+    }
+}

@@ -1,0 +1,16 @@
+pragma fitsh 1.0.0
+
+debug sec {
+    lib main = 255
+    lib test = 254
+    account alice
+
+    function target() { }
+
+    function root() {
+        test.new_tx()
+        test.gass(60)
+        var r = main.target()
+        assert r[0]
+    }
+}

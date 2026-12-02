@@ -1,0 +1,19 @@
+pragma fitsh 1.0.0
+
+//
+contract Top {
+    //
+    function external require404() {
+        require 404, false
+    }
+
+    //
+    function external throw42() {
+        throw 42
+    }
+
+    //
+    function external ok() -> u64 {
+        return 7
+    }
+}

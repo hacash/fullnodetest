@@ -1,0 +1,2 @@
+echo.bc: bytecode, 7 bytes
+ALLOC 1 ROLL0 PUT 0 GET0 RET

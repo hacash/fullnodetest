@@ -1,0 +1,30 @@
+pragma fitsh 1.0.0
+
+contract StableUSD1001_1012Pair {
+    inherit [
+        StableAssetPoolCore: {{StableAssetPoolCore}},
+        StableAssetRentMixin: {{StableAssetRentMixin}}
+    ]
+
+    function cfg() -> list {
+        return [1001, 1012, 100000, 100000, 3, 40, 10000, 100]
+    }
+
+    function external pool_policy() -> list {
+        return this.cfg()
+    }
+
+    function external this_self_cfg_probe() -> list {
+        var tc = this.cfg()
+        var sc = self.cfg()
+        return [tc[0] as u64, tc[1] as u64, sc[0] as u64, sc[1] as u64]
+    }
+
+    function external market_label() -> bytes {
+        return "USD1001/USD1012 Stable Pool"
+    }
+
+    function external derive_hint() -> bytes {
+        return "flattened deployable stable pair: direct inherit core + rent mixin"
+    }
+}

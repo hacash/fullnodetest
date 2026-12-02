@@ -1,0 +1,56 @@
+use pragma 0.1.0
+
+// TRA.15 — multi-diamond hook identity: one transfer carrying TWO diamonds.
+// The hook records the count and the packed-names size instead of asserting
+// them, so the observed layout is read back and pinned from evidence; the
+// from identity stays a hard assert.
+
+contract PermDiaPairWitness {
+
+    abstract PayableHACD(from_addr: address, dianum: u32, diamonds: bytes) {
+        assert from_addr == tx_main_addr()
+        var __sv_dp1_k = "dp_num"
+        var __sv_dp1_v = dianum as bytes
+        var __sv_dp1_old = storage_load(__sv_dp1_k)
+        if __sv_dp1_old is nil {
+            storage_new(__sv_dp1_k, __sv_dp1_v, 100)
+        } else {
+            storage_edit(__sv_dp1_k, __sv_dp1_v)
+        }
+        var __sv_dp2_k = "dp_size"
+        var __sv_dp2_v = size(diamonds) as bytes
+        var __sv_dp2_old = storage_load(__sv_dp2_k)
+        if __sv_dp2_old is nil {
+            storage_new(__sv_dp2_k, __sv_dp2_v, 100)
+        } else {
+            storage_edit(__sv_dp2_k, __sv_dp2_v)
+        }
+        var __sv_dp3_k = "dp_ok"
+        var __sv_dp3_v = 1 as bytes
+        var __sv_dp3_old = storage_load(__sv_dp3_k)
+        if __sv_dp3_old is nil {
+            storage_new(__sv_dp3_k, __sv_dp3_v, 100)
+        } else {
+            storage_edit(__sv_dp3_k, __sv_dp3_v)
+        }
+        return 0
+    }
+
+    function external ok_flag() -> u64 {
+        var v = storage_load("dp_ok")
+        if v is nil { return 0 }
+        return v as u64
+    }
+
+    function external dia_num() -> u64 {
+        var v = storage_load("dp_num")
+        if v is nil { return 0 }
+        return v as u64
+    }
+
+    function external dia_size() -> u64 {
+        var v = storage_load("dp_size")
+        if v is nil { return 0 }
+        return v as u64
+    }
+}

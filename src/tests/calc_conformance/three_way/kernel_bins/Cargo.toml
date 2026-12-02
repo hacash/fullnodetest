@@ -1,0 +1,35 @@
+[package]
+name = "calc-kernels-tier1"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# Same release profile as fullnode vm/tests/fixtures/workloads/kernel
+# (the recipe source this crate mirrors).
+[profile.release]
+panic = "abort"
+opt-level = "z"
+lto = true
+codegen-units = 1
+debug = false
+overflow-checks = false
+
+# No external dependencies: the tier-1 kernels are pure u64/u128 integer
+# math + byte slicing (compiler_builtins provides the u128 mul/div soft
+# routines via -Zbuild-std=core,compiler_builtins).
+
+[[bin]]
+name = "asset_codec"
+path = "src/bin/asset_codec.rs"
+
+[[bin]]
+name = "amm_math"
+path = "src/bin/amm_math.rs"
+
+[[bin]]
+name = "stable_asset_math"
+path = "src/bin/stable_asset_math.rs"
+
+[[bin]]
+name = "options"
+path = "src/bin/options.rs"

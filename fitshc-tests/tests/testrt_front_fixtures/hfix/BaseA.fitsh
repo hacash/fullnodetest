@@ -1,0 +1,22 @@
+pragma fitsh 1.0.0
+
+// HFix fixture (DEF-TESTRT-1): an inherit parent carrying a BARE library
+// link — compiling it needs LibC's address (pass-2 backfill recursion), and
+// the shell inheriting it must also list LibC as an inherit member (the
+// chain's linked-composition check).
+contract BaseA {
+    library [LibC]
+
+    // Construct hook: instance deploys carry 8-byte construct argv (the size
+    // assert proves the bytes ride the pass-2 sto deploy); standalone/implicit
+    // deploys of the base itself run it with empty argv (the code-host shape).
+    abstract Construct(data: bytes) {
+        if size(data) != 0 {
+            assert size(data) == 8
+        }
+    }
+
+    function av() -> u64 {
+        return LibC:cv() + 4
+    }
+}

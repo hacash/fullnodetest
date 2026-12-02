@@ -1,0 +1,19 @@
+{
+  "height": 100000,
+  "author": "1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9",
+  "addr": {
+    "alice": { "pass": "core-alice-pass" },
+    "bob": { "pass": "core-bob-pass" }
+  },
+  "balances": {
+    "alice": {
+      "hac": "100:248",
+      "sat": 100000,
+      "diamonds": ["WTYUIA"],
+      "assets": [{ "serial": 36, "amount": 1000000000 }]
+    },
+    "bob": { "hac": "10:248", "sat": 1000 },
+    "caller": { "hac": "10:248" }
+  },
+  "storage": {}
+}

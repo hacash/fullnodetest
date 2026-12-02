@@ -1,0 +1,16 @@
+{
+  "address": "iW82ndGx4Qu9k3LE4iBaM9pUXUzGUmfPh",
+  "basis": "protocol_cost",
+  "by": "1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9",
+  "charge_bytes": 131,
+  "code_sha256": "ecf73ee35b3eecc46f2dacf3a4d49efdc72c23ebf2f72c9eba4779646f606303",
+  "fee": "1:248",
+  "flavor": "release",
+  "gas_max": 8,
+  "nonce": 1,
+  "periods": null,
+  "protocol_cost": "80701030927833:238",
+  "sign_hash": "79379656551eea96e7452ef6c9fa35cdf8aafd71f702d0edc48080fc7b990e7e",
+  "tx": "03006b096a7a00e63c33a796b3032ce6b856f68fccf06608d9ed18f8010100010028ee064965ac480dd900000001000000000000000000000000000000000001010102030405060708090a0b0c0d0e0f1011121314000001f19d76340000008050000009422817005a082c81ee0000000000000000000000000800",
+  "unit": "Client"
+}

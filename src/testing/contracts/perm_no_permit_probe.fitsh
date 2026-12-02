@@ -1,0 +1,16 @@
+use pragma 0.1.0
+
+// OUTP.3 probe — declares ONLY an inert PayableHAC (so the contract can
+// receive funds at all) and deliberately NO PermitHAC. Any outbound
+// transfer_hac_from must abort on the mandatory authorize-hook lookup.
+
+contract PermNoPermitProbe {
+
+    abstract PayableHAC(from_addr: address, hacash: bytes) {
+        return 0
+    }
+
+    function external marker() -> u64 {
+        return 1
+    }
+}

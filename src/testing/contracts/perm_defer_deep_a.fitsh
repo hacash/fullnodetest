@@ -1,0 +1,141 @@
+use pragma 0.1.0
+
+// Deep defer probes, authorize-side contract (DEF.* second round).
+//
+// PermDeferDeepA is the FROM side of a contract-to-contract transfer: its
+// PermitHAC hook pushes order digit 1 and registers defer_current. Its
+// Deferred hook pushes digit 3 and can be armed to throw AFTER the hit
+// counter was already bumped (DEF.1: the failed tx must roll the bump back).
+// PermDeferPeerB drains first (LIFO) and pokes digit 4 into THIS contract's
+// order register, so the final `ord()` value pins the global drain order:
+// LIFO -> 143, FIFO -> 134.
+
+contract PermDeferDeepA {
+
+    // Existence shim: outgoing transfers from a contract probe PayableHAC
+    // on the FROM contract as well (observed runs 9/10: CallNotExist(51)
+    // "abst call PayableHAC not found" aborts the tx when the hook is
+    // absent). The shim stays inert so ordering digits are unaffected.
+    abstract PayableHAC(from_addr: address, hacash: bytes) {
+        return 0
+    }
+
+    abstract PermitHAC(to_addr: address, hacash: bytes) {
+        var on = memory_get("dd_permit_on")
+        if on is nil { return 0 }
+        var hb = self.hitsbump("hits_a")
+        var ordon = memory_get("dd_ord")
+        if ordon is nil {
+            var __na1 = 0
+        } else {
+            var p1 = self.ordpush(1)
+        }
+        var w = intent_new("da_wd")
+        intent_use(w)
+        defer_current()
+        return 0
+    }
+
+    abstract Deferred() {
+        var hb = self.hitsbump("hits_a")
+        var ordon = memory_get("dd_ord")
+        if ordon is nil {
+            var __nd1 = 0
+        } else {
+            var p3 = self.ordpush(3)
+        }
+        var thr = memory_get("dd_throw")
+        if thr is nil { return 0 }
+        assert 1 == 0
+        return 0
+    }
+
+    // Cross-contract poke target: PeerB's Deferred writes its own digit into
+    // THIS contract's order register, making the drain order observable in a
+    // single storage cell.
+    function external poke(d: u64) -> u64 {
+        var pp = self.ordpush(d)
+        return 0
+    }
+
+    function external zhu_self() -> u64 {
+        return hac_to_zhu(buf_left_drop(12, balance_coin(context_address())))
+    }
+
+    function external ord() -> u64 {
+        var v = storage_load("dd_ord_val")
+        if v is nil { return 0 }
+        return v as u64
+    }
+
+    function external hits_a() -> u64 {
+        var v = storage_load("hits_a")
+        if v is nil { return 0 }
+        return v as u64
+    }
+
+    function external arm_permit(on: u64) -> u64 {
+        memory_put("dd_permit_on", on)
+        return 0
+    }
+
+    function external arm_ord(on: u64) -> u64 {
+        memory_put("dd_ord", on)
+        return 0
+    }
+
+    function external arm_throw(on: u64) -> u64 {
+        memory_put("dd_throw", on)
+        return 0
+    }
+
+    // ---- shared storage helpers (local calls keep the context) ----
+
+    function external ordpush(d: u64) -> u64 {
+        var o = storage_load("dd_ord_val")
+        if o is nil {
+            var __sv_oa1_k = "dd_ord_val"
+            var __sv_oa1_v = d as bytes
+            var __sv_oa1_old = storage_load(__sv_oa1_k)
+            if __sv_oa1_old is nil {
+                storage_new(__sv_oa1_k, __sv_oa1_v, 100)
+            } else {
+                storage_edit(__sv_oa1_k, __sv_oa1_v)
+            }
+        } else {
+            var __sv_oa2_k = "dd_ord_val"
+            var __sv_oa2_v = (((o as u64) * 10) + d) as bytes
+            var __sv_oa2_old = storage_load(__sv_oa2_k)
+            if __sv_oa2_old is nil {
+                storage_new(__sv_oa2_k, __sv_oa2_v, 100)
+            } else {
+                storage_edit(__sv_oa2_k, __sv_oa2_v)
+            }
+        }
+        return 0
+    }
+
+    function external hitsbump(k: bytes) -> u64 {
+        var v = storage_load(k)
+        if v is nil {
+            var __sv_ha1_k = k
+            var __sv_ha1_v = 1 as bytes
+            var __sv_ha1_old = storage_load(__sv_ha1_k)
+            if __sv_ha1_old is nil {
+                storage_new(__sv_ha1_k, __sv_ha1_v, 100)
+            } else {
+                storage_edit(__sv_ha1_k, __sv_ha1_v)
+            }
+        } else {
+            var __sv_ha2_k = k
+            var __sv_ha2_v = ((v as u64) + 1) as bytes
+            var __sv_ha2_old = storage_load(__sv_ha2_k)
+            if __sv_ha2_old is nil {
+                storage_new(__sv_ha2_k, __sv_ha2_v, 100)
+            } else {
+                storage_edit(__sv_ha2_k, __sv_ha2_v)
+            }
+        }
+        return 0
+    }
+}

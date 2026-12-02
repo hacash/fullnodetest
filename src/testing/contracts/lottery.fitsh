@@ -1,0 +1,38 @@
+pragma fitsh 1.0.0
+
+// SimpleLottery: ticket counter and deterministic index from block height.
+contract SimpleLottery {
+    function external buy_ticket() -> u32 {
+        var c = self.load_u64("lot_n")
+        var __sv_1_k = "lot_n"
+        var __sv_1_v = c + 1
+        var __sv_1_old = storage_load(__sv_1_k)
+        if __sv_1_old is nil {
+            storage_new(__sv_1_k, __sv_1_v, 100)
+        } else {
+            storage_edit(__sv_1_k, __sv_1_v)
+        }
+        return 0
+    }
+
+    function load_u64(key: bytes) -> u64 {
+        var v = storage_load(key)
+        if v is nil {
+            return 0
+        }
+        return v as u64
+    }
+
+    function external ircode ticket_count() -> u64 {
+        return self.load_u64("lot_n")
+    }
+
+    function external ircode winning_index() -> u64 {
+        var c = self.load_u64("lot_n")
+        if c == 0 {
+            return 0
+        }
+        var h = block_height()
+        return (h % c) + 1
+    }
+}

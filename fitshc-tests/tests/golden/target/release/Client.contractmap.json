@@ -1,0 +1,28 @@
+{
+  "contract": "Client",
+  "funcs": [
+    {
+      "funcs": [
+        {
+          "name": "h",
+          "sig": "5a082c81"
+        }
+      ],
+      "libs": [
+        {
+          "address": "QRw55if6eNVXspcHiAsRuR9isuk2SmcTg",
+          "idx": 0,
+          "name": "Helper"
+        }
+      ],
+      "name": "get",
+      "param_prelude_count": 0,
+      "param_types": [],
+      "source": "Units.fitsh"
+    }
+  ],
+  "inherits": [],
+  "libs": [
+    "QRw55if6eNVXspcHiAsRuR9isuk2SmcTg"
+  ]
+}

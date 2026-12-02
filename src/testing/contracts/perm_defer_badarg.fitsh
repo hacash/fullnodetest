@@ -1,0 +1,12 @@
+use pragma 0.1.0
+
+// The fitsh compiler arity-checks native ctl calls, so defer_current(any
+// argument) is refused before any transaction exists. This contract pins
+// that compile-time wall.
+contract PermDeferBadArg {
+    function external probe() -> u64 {
+        var h = intent_new("arg")
+        defer_current(h)
+        return 0
+    }
+}

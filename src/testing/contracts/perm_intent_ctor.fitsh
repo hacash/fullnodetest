@@ -1,0 +1,21 @@
+use pragma 0.1.0
+
+// ITX.5 — intent natives inside the Construct hook. Construct is an Edit
+// abst entry; the deployment itself is the probe: either the intent ops are
+// accepted (registry is per-tx, values discarded with the deploy tx) or the
+// deployment fails with a specific gate error. Both outcomes pin semantics;
+// this fixture starts from the accepted shape.
+
+contract PermIntentCtor {
+
+    abstract Construct(argv: bytes) {
+        var h = intent_new("ctor")
+        intent_use(h)
+        intent_put("ck", 9 as u64)
+        return 0
+    }
+
+    function external marker() -> u64 {
+        return 1
+    }
+}

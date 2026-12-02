@@ -1,0 +1,63 @@
+# IDE / editor
+.claude/
+.cursor/
+.vscode/
+*.geany
+node.id
+
+# Rust build
+/debug
+/target
+# Nested cargo target dirs, e.g. src/tests/.../kernel_bins/build.sh
+**/target/
+**/*.rs.bk
+*.pdb
+**/mutants.out*/
+
+# Test runtime data (chains, scan db, node identity)
+*_data/
+testnet_data_*/
+hacash_*_data
+node.id
+
+# Local test/debug artifacts in repo root
+/*.log
+/.*.log
+/.*.json
+# one-off simulation probe configs (untracked in main checkout, never referenced)
+fullnodetest.probe*.ini
+
+# `fitshc <file>.fitsh` writes these next to its input. They embed native and
+# view indices, so a checked-in copy goes stale the moment the VM renumbers.
+*.contractmap.json
+*.deploy.json
+
+# Golden pack build products are checked in (moved verbatim from the FN main
+# repo, see fitshc-tests/tests/golden/README.md). The generic **/target/ rule
+# ignores the directory, so re-open the golden subtree here; *.tx (wall-clock
+# deployment transactions) stay out of the repo, and the contractmap fixtures
+# are exempted from the global *.contractmap.json rule above.
+!fitshc-tests/tests/golden/target/
+!fitshc-tests/tests/golden/target/debug/
+!fitshc-tests/tests/golden/target/release/
+fitshc-tests/tests/golden/target/**/*.tx
+!fitshc-tests/tests/golden/target/**/*.contractmap.json
+
+# Generated calc conformance artifacts; rebuild with conformance/dut/*.sh
+conformance/*
+!conformance/dut/
+!conformance.lock
+
+# Development docs live outside the repository (archived backups)
+docs/
+docs.loc/
+
+# Progress/planning ledgers live outside the repo (archived backups).
+notes/
+defi-tests/BOARD.md
+defi-tests/CAPABILITY-GAPS.md
+defi-tests/*/PROGRESS.md
+
+# Python bytecode (swept in by the conformance/dut re-inclusion rule)
+__pycache__/
+*.pyc

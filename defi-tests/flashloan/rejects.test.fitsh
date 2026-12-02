@@ -1,0 +1,213 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//   cargo run --release -p fitshc-runner --offline -- test \
+//     defi-tests/flashloan/rejects.test.fitsh \
+//     --state defi-tests/flashloan/state.json [--bless | --locked]
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// docs.loc/exit-obs/PROGRESS-E-fs.md。
+// ======================================================================
+
+debug creject {
+
+    //
+    //
+    //
+    lib main = 255
+    lib test = 254
+    account deployer
+    account pooler
+    account alice
+    account bob
+
+    //
+
+    //
+    function len_17() {
+        test.new_tx()
+        test.by(deployer); test.gas(60)
+        var r = test.deploy("FlashLoanBase", 0x0000000000000001000000000000001F1E)
+        assert r[0] == false
+        assert test.fail_kind(r) == "require"
+        assert test.fail_code(r) == 150
+        assert test.fail_value(r) == 81
+    }
+
+    //
+    function len_19() {
+        test.new_tx()
+        test.by(deployer); test.gas(60)
+        var r = test.deploy("FlashLoanBase", 0x0000000000000001000000000000001F001E00)
+        assert r[0] == false
+        assert test.fail_kind(r) == "require"
+        assert test.fail_code(r) == 150
+        assert test.fail_value(r) == 81
+    }
+
+    //
+    function asset_zero() {
+        test.new_tx()
+        test.by(deployer); test.gas(60)
+        var r = test.deploy("FlashLoanBase", 0x0000000000000000000000000000001F001E)
+        assert r[0] == false
+        assert test.fail_kind(r) == "require"
+        assert test.fail_code(r) == 150
+        assert test.fail_value(r) == 84
+    }
+
+    //
+    function asset_mid() {
+        test.new_tx()
+        test.by(deployer); test.gas(60)
+        var r = test.deploy("FlashLoanBase", 0x0000000000000005000000000000001F001E)
+        assert r[0] == false
+        assert test.fail_kind(r) == "require"
+        assert test.fail_code(r) == 150
+        assert test.fail_value(r) == 84
+    }
+
+    //
+    function asset_ten() {
+        test.new_tx()
+        test.by(deployer); test.gas(60)
+        var r = test.deploy("FlashLoanBase", 0x000000000000000A000000000000001F001E)
+        assert r[0] == false
+        assert test.fail_kind(r) == "require"
+        assert test.fail_code(r) == 150
+        assert test.fail_value(r) == 84
+    }
+
+    //
+    function lp_ten() {
+        test.new_tx()
+        test.by(deployer); test.gas(60)
+        var r = test.deploy("FlashLoanBase", 0x0000000000000001000000000000000A001E)
+        assert r[0] == false
+        assert test.fail_kind(r) == "require"
+        assert test.fail_code(r) == 150
+        assert test.fail_value(r) == 85
+    }
+
+    //
+    function lp_eq_asset() {
+        test.new_tx()
+        test.by(deployer); test.gas(60)
+        var r = test.deploy("FlashLoanBase", 0x000000000000000B000000000000000B001E)
+        assert r[0] == false
+        assert test.fail_kind(r) == "require"
+        assert test.fail_code(r) == 150
+        assert test.fail_value(r) == 85
+    }
+
+    //
+    function fee_cap() {
+        test.new_tx()
+        test.by(deployer); test.gas(60)
+        var r = test.deploy("FlashLoanBase", 0x0000000000000001000000000000001F2710)
+        assert r[0] == false
+        assert test.fail_kind(r) == "require"
+        assert test.fail_code(r) == 150
+        assert test.fail_value(r) == 86
+    }
+
+    //
+    function fee_max() {
+        test.new_tx()
+        test.by(deployer); test.gas(60)
+        var r = test.deploy("FlashLoanBase", 0x0000000000000001000000000000001FFFFF)
+        assert r[0] == false
+        assert test.fail_kind(r) == "require"
+        assert test.fail_code(r) == 150
+        assert test.fail_value(r) == 86
+    }
+
+    //
+    //
+    function shape_ok_issuer_mismatch() {
+        test.new_tx()
+        test.by(deployer); test.gas(60)
+        var r = test.deploy("FlashLoanBase", 0x0000000000000001000000000000001F001E)
+        assert r[0] == false
+        assert test.fail_kind(r) == "require"
+        assert test.fail_code(r) == 150
+        assert test.fail_value(r) == 91
+    }
+
+    //
+    function shape_a2_fee9999_issuer_mismatch() {
+        test.new_tx()
+        test.by(deployer); test.gas(60)
+        var r = test.deploy("FlashLoanBase", 0x0000000000000002000000000000001F270F)
+        assert r[0] == false
+        assert test.fail_kind(r) == "require"
+        assert test.fail_code(r) == 150
+        assert test.fail_value(r) == 91
+    }
+
+    //
+    function shape_a11_fee9999_issuer_mismatch() {
+        test.new_tx()
+        test.by(deployer); test.gas(60)
+        var r = test.deploy("FlashLoanBase", 0x000000000000000B000000000000001F270F)
+        assert r[0] == false
+        assert test.fail_kind(r) == "require"
+        assert test.fail_code(r) == 150
+        assert test.fail_value(r) == 91
+    }
+
+    //
+    //
+    function lp_serial_meta_missing() {
+        test.new_tx()
+        test.by(deployer); test.gas(60)
+        var r = test.deploy("FlashLoanBase", 0x00000000000000010000000000000020001E)
+        assert r[0] == false
+        assert r[1] == "ActCallError(95): asset serial 32 not found"
+    }
+}

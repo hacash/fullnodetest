@@ -1,0 +1,123 @@
+pragma fitsh 1.0.0
+
+// Envelope, ledger, clock, include, and same-tx transfer hooks.
+// 3-arg FromTo HAC spends stay in p2sh.test.fitsh (madr).
+debug Harness {
+    lib main = 255
+    lib test = 254
+    account alice = "golden-alice"
+    account bob = "golden-bob"
+
+    deploy LibMath = { by: alice, gas: 99 }
+    deploy BaseVault = { by: alice, gas: 99 }
+    deploy App = { by: alice, gas: 99 }
+
+    include "helpers.fitsh"
+
+    function touch() {
+        var v = App.ping(1)
+        assert v == 4
+    }
+
+    function envelope() {
+        test.by(alice)
+        test.signers([bob])
+        test.gas(99)
+        test.fee(1:248)
+        test.message(0x4842443100)
+        test.blob(0x0102030405060708090a)
+        var r = main.touch()
+        assert r[0]
+        var r2 = main.touch()
+        assert r2[0]
+        test.new_tx()
+        test.gas(99)
+        var r3 = main.touch()
+        assert r3[0]
+    }
+
+    function chain_clock() {
+        assert test.height() == 99999
+        test.by(alice)
+        test.advance(1)
+        assert test.height() == 100000
+        test.advance_to(100010)
+        assert test.height() == 100010
+    }
+
+    function balances() {
+        test.set_hac(bob, 7:240)
+        assert hac_to_zhu(test.balance_hac(bob)) == 7:240
+        test.set_sat(bob, 33)
+        assert test.balance_sat(bob) == 33
+        test.set_asset(bob, 36, 5:240)
+        assert test.balance_fungible(bob, 36) == 5:240
+        assert test.balance_fungible(bob, 1) == 7:240
+        test.set_diamonds(bob, ["WTYUIA", "MEKBSZ"])
+        assert test.balance_diamonds(bob) == ["WTYUIA", "MEKBSZ"]
+        test.set_storage(App, 0x0102, 0x0304)
+        test.log("harness", 1)
+    }
+
+    function transfer_hac() {
+        test.set_hac(bob, 0:240)
+        test.by(alice)
+        test.gas(99)
+        test.attach_transfer(bob, 1:240)
+        var r = main.touch()
+        assert r[0]
+        assert hac_to_zhu(test.balance_hac(bob)) == 1:240
+    }
+
+    function transfer_sat() {
+        test.set_sat(alice, 100)
+        test.set_sat(bob, 0)
+        test.by(alice)
+        test.gas(99)
+        test.attach_transfer_sat(bob, 40)
+        var r = main.touch()
+        assert r[0]
+        assert test.balance_sat(bob) == 40
+    }
+
+    function transfer_asset() {
+        test.set_asset(alice, 36, 5:240)
+        test.by(alice)
+        test.gas(99)
+        test.attach_transfer_asset(bob, 36, 1)
+        var r = main.touch()
+        assert r[0]
+        assert test.balance_fungible(bob, 36) == 1:240
+    }
+
+    function transfer_post() {
+        test.set_hac(bob, 0:240)
+        test.by(alice)
+        test.gas(99)
+        test.attach_transfer_post(bob, 1:240)
+        var r = main.touch()
+        assert r[0]
+        assert hac_to_zhu(test.balance_hac(bob)) == 1:240
+    }
+
+    function transfer_sat_post() {
+        test.set_sat(alice, 100)
+        test.set_sat(bob, 0)
+        test.by(alice)
+        test.gas(99)
+        test.attach_transfer_sat_post(bob, 40)
+        var r = main.touch()
+        assert r[0]
+        assert test.balance_sat(bob) == 40
+    }
+
+    function transfer_asset_post() {
+        test.set_asset(alice, 36, 5:240)
+        test.by(alice)
+        test.gas(99)
+        test.attach_transfer_asset_post(bob, 36, 1)
+        var r = main.touch()
+        assert r[0]
+        assert test.balance_fungible(bob, 36) == 1:240
+    }
+}

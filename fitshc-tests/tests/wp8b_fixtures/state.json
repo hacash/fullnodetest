@@ -1,0 +1,5 @@
+{
+    "height": 100000,
+    "addr": { "alice": { "pass": "wp8b-alice-pass" } },
+    "balances": { "alice": { "hac": "100:248" } }
+}

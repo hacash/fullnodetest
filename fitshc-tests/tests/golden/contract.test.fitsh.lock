@@ -1,0 +1,84 @@
+# fitshc test lock v2
+# fitshc 1.0.0  params mainnet d8bf7d160e305f3e  height 100000  kernels 
+
+[Contract::debug_tag]
+gas = compute 99 resource 37 storage 4
+log App dbg 1
+hac alice 99996877997:240 -> 99996807996:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 3:240 -> 4:240
+result = ok
+
+[Contract::in_tx_deploy]
+gas = compute 93 resource 43 storage 0
+hac alice 99996877997:240 -> 99995234096:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 3:240 -> 4:240
+height 100000
+result = ok
+
+[Contract::inherit_parent]
+gas = compute 129 resource 112 storage 0
+hac alice 99996877997:240 -> 99996757496:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 3:240 -> 4:240
+result = ok
+
+[Contract::ping_log]
+gas = compute 139 resource 104 storage 12
+log App ping 5
+hac alice 99996877997:240 -> 99996750496:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 3:240 -> 4:240
+result = ok
+
+[Contract::ping_log_contains]
+gas = compute 139 resource 104 storage 12
+log App ping 5
+hac alice 99996877997:240 -> 99996750496:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 3:240 -> 4:240
+result = ok
+
+[Contract::ping_log_scoped_items]
+gas = compute 139 resource 104 storage 12
+log App ping 5
+hac alice 99996877997:240 -> 99996750496:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 3:240 -> 4:240
+result = ok
+
+[Contract::ping_log_scoped_tuple]
+gas = compute 139 resource 104 storage 12
+log App ping 5
+hac alice 99996877997:240 -> 99996750496:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 3:240 -> 4:240
+result = ok
+
+[Contract::ping_ok]
+gas = compute 139 resource 104 storage 12
+log App ping 5
+hac alice 99996877997:240 -> 99996750496:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 3:240 -> 4:240
+result = ok
+
+[Contract::ping_runtime]
+gas = compute 139 resource 104 storage 12
+log App ping 5
+hac alice 99996877997:240 -> 99996750496:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 3:240 -> 4:240
+result = ok
+
+[Contract::update_app#1]
+gas = compute 82 resource 36 storage 0
+hac alice 99996877997:240 -> 99996602696:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 3:240 -> 4:240
+edition App 0 -> 1
+result = ok
+
+[Contract::update_app#2]
+gas = compute 109 resource 47 storage 12
+log App ping 5
+hac alice 99996602696:240 -> 99996518695:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 4:240 -> 5:240
+result = ok
+
+[Contract::view_plus_one]
+result = ok
+
+[Contract::view_raw_plus_one]
+result = ok

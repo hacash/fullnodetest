@@ -1,0 +1,149 @@
+# fitshc test lock v2
+# fitshc 1.0.0  params mainnet d8bf7d160e305f3e  height 100000  kernels 
+
+[fragment::check_view_and_wire]
+gas = compute 204 resource 95 storage 0
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+hac alice 9997886049:240 -> 9997736548:240
+result = ok
+
+[fragment::combined_two_ops]
+gas = compute 1088 resource 863 storage 0
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+hac alice 9997886049:240 -> 9996792048:240
+hacd alice [VMMNZA, TUSETH] -> [TUSETH, VMMNZA]
+result = ok
+
+[fragment::construct_data_nonempty]
+gas = compute 0 resource 0 storage 0
+revert = require failed: 46u8
+height 100000
+result = ok
+
+[fragment::construct_issuer_mismatch]
+gas = compute 0 resource 0 storage 0
+revert = require failed: 48u8
+height 100000
+result = ok
+
+[fragment::construct_ok]
+gas = compute 164 resource 33 storage 0
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+hac alice 9997886049:240 -> 9997787548:240
+result = ok
+
+[fragment::hac_in_rejected]
+gas = compute 0 resource 0 storage 0
+revert = ActCallError(95): CallNotExist(51): abst call PayableHAC not found in kTfTUVgLA4xrRVfruvvsWZpGxhd877GXQ
+result = ok
+
+[fragment::hacd_out_only#1]
+gas = compute 576 resource 464 storage 0
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+hac alice 9997886049:240 -> 9997247548:240
+asset alice 1028 0:0 -> 1:248
+asset HacdsFragment 1028 16777216:248 -> 16777215:248
+hacd alice [VMMNZA, TUSETH] -> [TUSETH]
+hacd HacdsFragment [] -> [VMMNZA]
+result = ok
+
+[fragment::hacd_out_only#2]
+gas = compute 0 resource 0 storage 0
+revert = ActCallError(95): UserAbort(150): require failed: 18u8
+result = ok
+
+[fragment::in_only_donation]
+gas = compute 230 resource 105 storage 0
+revert = require failed: 18u8
+result = ok
+
+[fragment::out_only_steal]
+gas = compute 0 resource 0 storage 0
+revert = ActCallError(95): UserAbort(150): require failed: 18u8
+result = ok
+
+[fragment::redeem_back#1]
+gas = compute 579 resource 467 storage 0
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+hac alice 9997886049:240 -> 9997244548:240
+asset alice 1028 0:0 -> 2:248
+asset HacdsFragment 1028 16777216:248 -> 16777214:248
+hacd HacdsFragment [] -> [VMMNZA, TUSETH]
+hacd alice [VMMNZA, TUSETH] -> []
+result = ok
+
+[fragment::redeem_back#2]
+gas = compute 750 resource 515 storage 0
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 2:240 -> 3:240
+hac alice 9997244548:240 -> 9996493547:240
+asset alice 1028 2:248 -> 0:0
+asset HacdsFragment 1028 16777214:248 -> 16777216:248
+hacd alice [] -> [VMMNZA, TUSETH]
+hacd HacdsFragment [VMMNZA, TUSETH] -> []
+result = ok
+
+[fragment::redeem_in_only]
+gas = compute 0 resource 0 storage 0
+revert = ActCallRevert(96): address "1PQtTnSa3qqEBzewKfBAtX94Ws8dkW4EuB" asset is insufficient, at least 100000000
+result = ok
+
+[fragment::redeem_subcoin]
+gas = compute 0 resource 0 storage 0
+revert = ActCallRevert(96): address "1PQtTnSa3qqEBzewKfBAtX94Ws8dkW4EuB" asset is insufficient, at least 150000000
+result = ok
+
+[fragment::sat_in_rejected]
+gas = compute 0 resource 0 storage 0
+revert = ActCallError(95): [normal] buffer too short for Uint8
+result = ok
+
+[fragment::serial_mismatch_payable]
+gas = compute 0 resource 0 storage 0
+revert = ActCallError(95): UserAbort(150): require failed: 30u8
+result = ok
+
+[fragment::serial_mismatch_permit]
+asset HacdsFragment = 1029 100
+gas = compute 0 resource 0 storage 0
+revert = ActCallError(95): UserAbort(150): require failed: 39u8
+result = ok
+
+[fragment::split_one_bob]
+gas = compute 634 resource 481 storage 0
+hac bob 1:250 -> 9999323999:240
+asset bob 1028 0:0 -> 1:248
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+asset HacdsFragment 1028 16777216:248 -> 16777215:248
+hacd HacdsFragment [] -> [WTYUIA]
+hacd bob [WTYUIA] -> []
+result = ok
+
+[fragment::split_overdraw]
+gas = compute 0 resource 0 storage 0
+revert = ActCallError(95): UserAbort(150): require failed: 18u8
+result = ok
+
+[fragment::split_two]
+gas = compute 751 resource 516 storage 0
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+hac alice 9997886049:240 -> 9997134048:240
+asset alice 1028 0:0 -> 2:248
+asset HacdsFragment 1028 16777216:248 -> 16777214:248
+hacd HacdsFragment [] -> [VMMNZA, TUSETH]
+hacd alice [VMMNZA, TUSETH] -> []
+result = ok
+
+[fragment::split_underdraw]
+gas = compute 0 resource 0 storage 0
+revert = ActCallError(95): UserAbort(150): require failed: 18u8
+result = ok
+
+[fragment::zero_amount_out_rejected_by_ledger]
+gas = compute 0 resource 0 storage 0
+revert = ActCallError(95): asset sub amount cannot be empty
+result = ok
+
+[fragment::zero_count_rejected_by_ledger]
+gas = compute 0 resource 0 storage 0
+revert = ActCallError(95): diamonds quantity cannot be zero
+result = ok

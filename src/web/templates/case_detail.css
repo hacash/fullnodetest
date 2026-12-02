@@ -1,0 +1,127 @@
+body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            min-height: 100vh;
+            color: #e2e8f0;
+        }
+        .page-wrap {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 24px 16px 48px;
+        }
+        .card-box {
+            background: rgba(30, 41, 59, 0.78);
+            border: 1px solid rgba(255, 255, 255, 0.10);
+            border-radius: 14px;
+            padding: 16px;
+        }
+        .title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #f8fafc;
+            margin: 0;
+        }
+        .table {
+            --bs-table-bg: transparent;
+            --bs-table-color: #e2e8f0;
+            margin-bottom: 0;
+        }
+        .table th {
+            color: #94a3b8;
+            width: 170px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+        .table td {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            word-break: break-word;
+        }
+        .status-ok {
+            color: #34d399;
+            font-weight: 700;
+        }
+        .status-fail {
+            color: #f87171;
+            font-weight: 700;
+        }
+        pre {
+            background: #111827;
+            color: #d1d5db;
+            border-radius: 10px;
+            padding: 14px;
+            overflow: auto;
+            margin-bottom: 0;
+        }
+        pre[contenteditable="false"],
+        code[contenteditable="false"] {
+            -webkit-user-modify: read-only;
+            user-select: text;
+        }
+        .fitsh-code {
+            font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+            font-size: 0.85rem;
+            line-height: 1.55;
+        }
+        .fitsh-code .comment, .language-fitsh .token.comment { color: #565f89; font-style: italic; }
+        .fitsh-code .string, .language-fitsh .token.string { color: #9ece6a; }
+        .fitsh-code .number, .language-fitsh .token.number { color: #ff9e64; }
+        .fitsh-code .keyword, .language-fitsh .token.keyword { color: #7aa2f7; font-weight: 600; }
+        .fitsh-code .type, .fitsh-code .type-name,
+        .language-fitsh .token.type, .language-fitsh .token.type-name { color: #73daca; }
+        .fitsh-code .system-var, .language-fitsh .token.system-var { color: #f7768e; font-weight: 600; }
+        .fitsh-code .system-fn, .language-fitsh .token.system-fn { color: #e0af68; }
+        .fitsh-code .extension-fn, .language-fitsh .token.extension-fn { color: #bb9af7; font-weight: 600; }
+        .fitsh-code .slot, .language-fitsh .token.slot { color: #2ac3de; }
+        .fitsh-code .function, .language-fitsh .token.function { color: #7dcfff; }
+        .fitsh-code .operator, .language-fitsh .token.operator { color: #89ddff; }
+        .fitsh-code .punctuation, .language-fitsh .token.punctuation { color: #a9b1d6; }
+        .fitsh-code .directive, .language-fitsh .token.directive { color: #c0caf5; }
+        .section-title {
+            font-size: 1rem;
+            color: #a5b4fc;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+        .muted {
+            color: #94a3b8;
+        }
+        .step-item {
+            background: rgba(15, 23, 42, 0.66);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+        .step-item.ok {
+            border-left: 4px solid #10b981;
+        }
+        .step-item.fail {
+            border-left: 4px solid #ef4444;
+        }
+        .deploy-hex-extra {
+            border-top: 1px dashed rgba(148, 163, 184, 0.35);
+            padding-top: 10px;
+        }
+        .deploy-hex-title {
+            color: #f59e0b;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 4px;
+        }
+        .deploy-hex-size {
+            color: #cbd5e1;
+            font-size: 0.82rem;
+            margin-bottom: 8px;
+        }
+        .contract-hex-pre {
+            background: #020617;
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            word-break: break-all;
+            font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+            font-size: 0.78rem;
+            line-height: 1.45;
+            max-height: 280px;
+        }

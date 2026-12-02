@@ -1,0 +1,13 @@
+pragma fitsh 1.0.0
+
+// HFix fixture (DEF-TESTRT-1): the instance shell — bare-name inherit
+// members only, no business functions (the flashloan FlashLoanPool / cpmm
+// PoolAssetPair shape). Every member address is a compile-time placeholder
+// until the driver's pass-2 backfill resolves it.
+contract Shell {
+    inherit [
+        LibC
+        BaseA
+        BaseB
+    ]
+}

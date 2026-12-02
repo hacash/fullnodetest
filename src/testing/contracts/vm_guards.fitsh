@@ -1,0 +1,203 @@
+use pragma 0.1.0
+
+// Covers the wire-validator and amount-codec natives the fullnode VM added:
+//   asset_meta_fields / asset_meta_require,
+//   check_addr_set / check_hacd_wire,
+//   hac_zhu_tail,
+//   fee_add_bps_ceil,
+//   pack_fungible_amount.
+//
+// The two `check_*` rows are predicates that answer `false` instead of
+// reverting: a failed set check is a result the caller branches on, not a fault.
+// The asset-metadata row pair is the reader half of the frozen 30 byte layout
+// (`[decimal u8][supply u64 BE][issuer raw21]`): `asset_meta_fields` decomposes
+// it and `asset_meta_require` compares it field by field.
+contract VmGuards {
+    // asset_meta_fields decomposes the metadata blob asset_meta returns, so the
+    // three fields must agree with the same bytes read by hand.
+    function external asset_meta_fields_match_layout() -> u64 {
+        var blob = asset_meta(u64_to_fold64(1001))
+        assert size(blob) == 30
+        var fields = asset_meta_fields(blob)
+        var decimal = item_get(fields, 0)
+        var supply = item_get(fields, 1)
+        var issuer = item_get(fields, 2)
+        assert (decimal as u64) == (buf_cut(blob, 0, 1) as u64)
+        assert (supply as u64) == (buf_cut(blob, 1, 8) as u64)
+        assert (issuer as bytes) == buf_cut(blob, 9, 21)
+        return 1
+    }
+
+    // asset_meta_require is the all-fields-at-once form: true only when the
+    // decimal, the supply and the issuer all match.
+    function external asset_meta_require_matches_all_fields() -> u64 {
+        var blob = asset_meta(u64_to_fold64(1001))
+        var fields = asset_meta_fields(blob)
+        var decimal = item_get(fields, 0) as u64
+        var supply = item_get(fields, 1) as u64
+        var issuer = item_get(fields, 2) as address
+        assert asset_meta_require(blob, decimal, supply, issuer)
+        // each field alone is enough to make the whole comparison false
+        assert asset_meta_require(blob, decimal + 1, supply, issuer) == false
+        assert asset_meta_require(blob, decimal, supply + 1, issuer) == false
+        assert asset_meta_require(blob, decimal, supply, context_address()) == false
+        return 1
+    }
+
+    // check_addr_set accepts a table of unique signing addresses: 21 raw bytes
+    // per entry, within [min, max], no repeats, no non-private-key entry.
+    function external addr_set_accepts_unique_privkeys() -> u64 {
+        var caller = tx_main_addr()
+        var outsider_1 = 18dekVcACnj6Tbd69SsexVMQ5KLBZZfn5K
+        var both = (caller as bytes) ++ (outsider_1 as bytes)
+        assert check_addr_set(both, 1 as u64, 2 as u64)
+        assert check_addr_set((caller as bytes), 1 as u64, 1 as u64)
+        // the count only has to sit inside the range, the range may be wide
+        assert check_addr_set((caller as bytes), 1 as u64, 200 as u64)
+        assert check_addr_set(both, 2 as u64, 2 as u64)
+        return 1
+    }
+
+    // Every failure mode answers false rather than reverting, so one entry point
+    // can cover them all.
+    function external addr_set_rejects_invalid_tables() -> u64 {
+        var caller = tx_main_addr()
+        var outsider_1 = 18dekVcACnj6Tbd69SsexVMQ5KLBZZfn5K
+        var one = (caller as bytes)
+        var both = one ++ (outsider_1 as bytes)
+        // a repeated address is not a set
+        assert check_addr_set(one ++ one, 1 as u64, 2 as u64) == false
+        // a contract address is not a private key
+        assert check_addr_set((context_address() as bytes), 1 as u64, 1 as u64) == false
+        // a system address carries no known private key
+        var system = "\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01"
+        assert check_addr_set(system, 1 as u64, 1 as u64) == false
+        // a private key address next to an unusable one still fails
+        assert check_addr_set(one ++ system, 1 as u64, 2 as u64) == false
+        // the table size must be inside [min, max]
+        assert check_addr_set(both, 3 as u64, 4 as u64) == false
+        assert check_addr_set(one, 2 as u64, 4 as u64) == false
+        // max above the 200 entry cap
+        assert check_addr_set(one, 1 as u64, 201 as u64) == false
+        // min above max
+        assert check_addr_set(one, 2 as u64, 1 as u64) == false
+        // not a whole number of 21 byte entries
+        assert check_addr_set(one ++ "\x00", 1 as u64, 2 as u64) == false
+        // an empty table is inside [0, 2]
+        assert check_addr_set("", 0 as u64, 2 as u64)
+        return 1
+    }
+
+    // check_hacd_wire validates a wire diamond list: a 6 byte name per entry,
+    // every name from the name alphabet, no repeats, at most 200 entries.
+    function external hacd_wire_accepts_real_names() -> u64 {
+        var owner = 18dekVcACnj6Tbd69SsexVMQ5KLBZZfn5K
+        var one = hacd_name_list(owner, "\x00\x00\x00", "\x00\x00\x01")
+        var two = hacd_name_list(owner, "\x00\x00\x00", "\x00\x00\x02")
+        assert size(one) == 6
+        assert size(two) == 12
+        assert check_hacd_wire(1 as u64, one)
+        assert check_hacd_wire(2 as u64, two)
+        assert check_hacd_wire(0 as u64, "")
+        return 1
+    }
+
+    function external hacd_wire_rejects_invalid_lists() -> u64 {
+        var owner = 18dekVcACnj6Tbd69SsexVMQ5KLBZZfn5K
+        var one = hacd_name_list(owner, "\x00\x00\x00", "\x00\x00\x01")
+        var two = hacd_name_list(owner, "\x00\x00\x00", "\x00\x00\x02")
+        // the byte length must be exactly six per declared name
+        assert check_hacd_wire(2 as u64, one) == false
+        assert check_hacd_wire(1 as u64, two) == false
+        assert check_hacd_wire(1 as u64, "") == false
+        // the same name twice is not a list of two
+        assert check_hacd_wire(2 as u64, one ++ one) == false
+        // bytes outside the name alphabet
+        assert check_hacd_wire(1 as u64, "aaaaaa") == false
+        assert check_hacd_wire(1 as u64, "AAAAA0") == false
+        assert check_hacd_wire(1 as u64, "\x00\x00\x00\x00\x00\x00") == false
+        // above the 200 entry cap
+        assert check_hacd_wire(201 as u64, "") == false
+        return 1
+    }
+
+    // hac_zhu_tail is the sub-zhu residue of an amount: the whole-zhu part is
+    // dropped, so a contract can carry the dust below its booking unit.
+    function external zhu_tail_keeps_only_residue() -> u64 {
+        // unit 239 is one tenth of a zhu
+        var dust = unit_to_hac(239, 3)
+        assert hac_zhu_tail(dust) == dust
+        // 1.3 zhu keeps the 0.3 and drops the whole zhu
+        var mixed = unit_to_hac(239, 13)
+        assert hac_zhu_tail(mixed) == unit_to_hac(239, 3)
+        // an exact zhu (including zero) has no residue
+        assert hac_zhu_tail(unit_to_hac(239, 10)) == "\x00\x00"
+        assert hac_zhu_tail(zhu_to_hac(5)) == "\x00\x00"
+        assert hac_zhu_tail(mei_to_hac(1)) == "\x00\x00"
+        assert hac_zhu_tail(unit_to_hac(240, 0)) == "\x00\x00"
+        // units coarser than zhu are exact zhu by construction
+        assert hac_zhu_tail(unit_to_hac(244, 7)) == "\x00\x00"
+        // units finer than zhu keep the whole amount as residue, the part a pool
+        // books in (shuo) included
+        var shuo = unit_to_hac(232, 7)
+        assert hac_zhu_tail(shuo) == shuo
+        return 1
+    }
+
+    // fee_add_bps_ceil rounds the basis-point fee up, so the payer never
+    // under-pays by a sub-unit remainder.
+    function external fee_add_rounds_up() -> u64 {
+        // exactly divisible: no rounding is applied
+        assert fee_add_bps_ceil(10000 as u64, 30 as u64) == 10030
+        assert fee_add_bps_ceil(100 as u64, 10000 as u64) == 200
+        assert fee_add_bps_ceil(10000 as u64, 0 as u64) == 10000
+        // any non-zero remainder costs one more unit
+        assert fee_add_bps_ceil(1 as u64, 1 as u64) == 2
+        assert fee_add_bps_ceil(50 as u64, 1 as u64) == 51
+        assert fee_add_bps_ceil(1 as u64, 10000 as u64) == 2
+        return 1
+    }
+
+    // pack_fungible_amount writes the serial-keyed transfer payload: HAC as an
+    // exact-zhu Amount, satoshi and HACD as a plain u64, any other serial as the
+    // asset wire form pack_asset emits.
+    function external pack_fungible_serial_layout() -> u64 {
+        // serial 1 = HAC, booked in zhu
+        assert pack_fungible_amount(1 as u64, 100000000 as u64) == mei_to_hac(1)
+        assert pack_fungible_amount(1 as u64, 1 as u64) == zhu_to_hac(1)
+        assert pack_fungible_amount(1 as u64, 7 as u64) == unit_to_hac(240, 7)
+        // serial 2 = SAT and serial 3 = HACD are eight big-endian bytes
+        assert pack_fungible_amount(2 as u64, 12345 as u64) == "\x00\x00\x00\x00\x00\x00\x30\x39"
+        assert pack_fungible_amount(3 as u64, 2 as u64) == "\x00\x00\x00\x00\x00\x00\x00\x02"
+        // an asset serial is the same four byte asset wire form as pack_asset
+        assert size(pack_fungible_amount(1001 as u64, 5 as u64)) == 3
+        assert pack_fungible_amount(1001 as u64, 5 as u64) == pack_asset(1001 as u64, 5 as u64)
+        assert size(pack_fungible_amount(11 as u64, 1 as u64)) == 2
+        assert pack_fungible_amount(11 as u64, 1 as u64) == pack_asset(11 as u64, 1 as u64)
+        return 1
+    }
+
+    // A 29 byte metadata blob is not the frozen layout.
+    function external asset_meta_fields_rejects_short_blob() -> u64 {
+        return (item_get(asset_meta_fields(buf_left(29, asset_meta(u64_to_fold64(1001)))), 1) as u64)
+    }
+
+    // The reserved serials are not fungibles this ABI can name.
+    function external pack_fungible_rejects_reserved_serial() -> u64 {
+        return size(pack_fungible_amount(4 as u64, 1 as u64))
+    }
+
+    function external pack_fungible_rejects_zero_serial() -> u64 {
+        return size(pack_fungible_amount(0 as u64, 1 as u64))
+    }
+
+    // A fee that would push the repayment past u64 is refused.
+    function external fee_add_rejects_u64_overflow() -> u64 {
+        return fee_add_bps_ceil(18446744073709551615 as u64, 1 as u64)
+    }
+
+    // A truncated amount is not decodable Amount wire.
+    function external zhu_tail_rejects_short_amount() -> u64 {
+        return size(hac_zhu_tail("\x00"))
+    }
+}

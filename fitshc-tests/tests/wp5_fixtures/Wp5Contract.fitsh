@@ -1,0 +1,12 @@
+pragma fitsh 1.0.0
+
+contract Wp5Contract {
+
+    function external check(x: u64) {
+        assert x == 1
+    }
+
+    function external die() {
+        abort
+    }
+}

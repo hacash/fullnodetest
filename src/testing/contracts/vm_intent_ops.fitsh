@@ -1,0 +1,219 @@
+use pragma 0.1.0
+
+// The intent data-surface natives beyond the `intent_new_flat_kv` row covered
+// by vm_intent_flat.fitsh: reads (get/get_or/require/require_eq/require_absent),
+// conditional writes (put_if_absent/put_if_absent_or_match/replace/replace_if),
+// removals (take/take_or/take_if/del/del_if/del_many/take_many), counters
+// (inc/add/sub), byte append, rename, key listing/paging (keys/keys_page), the
+// batch predicates (has_all/has_any) and the lifecycle rows
+// (is_own_handle/consume/clear/destroy_if_empty/use_kind/kind).
+//
+// Every probe pins exact values from the VM sources (vm/src/machine/intent.rs):
+// `get_or` never inserts, `take_or` never inserts, `replace` returns the old
+// value, `inc` on an absent key starts at zero of the delta's own width, keys
+// list in sorted byte order, and `consume` destroys an intent emptied by the
+// take. Failure probes live in their own functions so each can be pinned to
+// its exact IntentError(153) message.
+
+contract VmIntentOps {
+
+    function external ir_ops_core() -> u64 {
+        var h = intent_new("ops")
+        intent_use(h)
+        assert intent_bound()
+        assert intent_is_own_handle(h)
+        intent_put("a", 7 as u64)
+        assert intent_len() == 1
+        assert intent_get("a") == 7
+        assert intent_get_or("missing", 9 as u64) == 9
+        assert intent_get_or("a", 9 as u64) == 7
+        assert intent_require("a") == 7
+        assert intent_require_eq("a", 7 as u64) == 7
+        intent_require_absent("zz")
+        assert intent_put_if_absent("b", 1 as u64) == true
+        assert intent_put_if_absent("b", 2 as u64) == false
+        assert intent_get("b") == 1
+        assert intent_put_if_absent_or_match("c", 5 as u64) == true
+        assert intent_put_if_absent_or_match("c", 5 as u64) == false
+        assert intent_replace("a", 8 as u64) == 7
+        assert intent_get("a") == 8
+        assert intent_replace_if("a", 8 as u64, 9 as u64) == true
+        assert intent_replace_if("a", 8 as u64, 1 as u64) == false
+        assert intent_get("a") == 9
+        return 1
+    }
+
+    function external ir_take_family() -> u64 {
+        var h = intent_new("takes")
+        intent_use(h)
+        intent_put("x", 42 as u64)
+        intent_put("y", 43 as u64)
+        assert intent_take("x") == 42
+        assert intent_has("x") == false
+        assert intent_len() == 1
+        assert intent_take_or("zz", 5 as u64) == 5
+        assert intent_len() == 1
+        var hit = intent_take_if("y", 43 as u64)
+        assert item_get(hit, 0) == true
+        assert item_get(hit, 1) == 43
+        assert intent_len() == 0
+        intent_put("d", 1 as u64)
+        assert intent_del_if("d", 2 as u64) == false
+        assert intent_del_if("d", 1 as u64) == true
+        assert intent_len() == 0
+        return 1
+    }
+
+    function external ir_counters() -> u64 {
+        var h = intent_new("counters")
+        intent_use(h)
+        assert intent_inc("n", 5 as u64) == 5
+        assert intent_inc("n", 3 as u8) == 8
+        assert intent_add("n", 2 as u64) == 10
+        assert intent_sub("n", 4 as u64) == 6
+        intent_put("buf", "AB")
+        assert intent_append("buf", "CD") == 4
+        assert intent_get("buf") == "ABCD"
+        return 1
+    }
+
+    function external ir_keys_pages() -> u64 {
+        var h = intent_new("keys")
+        intent_use(h)
+        intent_put("k3", 3 as u64)
+        intent_put("k1", 1 as u64)
+        intent_put("k2", 2 as u64)
+        var ks = intent_keys()
+        assert length(ks) == 3
+        assert (item_get(ks, 0) as bytes) == "k1"
+        assert (item_get(ks, 1) as bytes) == "k2"
+        assert (item_get(ks, 2) as bytes) == "k3"
+        var p1 = intent_keys_page(0 as u32, 2 as u32)
+        assert length(item_get(p1, 1)) == 2
+        assert (item_get(item_get(p1, 1), 0) as bytes) == "k1"
+        var p2 = intent_keys_page(2 as u32, 2 as u32)
+        assert length(item_get(p2, 1)) == 1
+        assert (item_get(item_get(p2, 1), 0) as bytes) == "k3"
+        var ka = intent_keys_after("k1", 2 as u32)
+        assert length(item_get(ka, 1)) == 2
+        return 1
+    }
+
+    function external ir_batches() -> u64 {
+        var h = intent_new("batch")
+        intent_use(h)
+        intent_put("a", 1 as u64)
+        intent_put("b", 2 as u64)
+        intent_put("c", 3 as u64)
+        assert intent_has_all(["a", "b"]) == true
+        assert intent_has_all(["a", "zz"]) == false
+        assert intent_has_any(["zz", "b"]) == true
+        assert intent_has_any(["zz1", "zz2"]) == false
+        var many = intent_require_many(["a", "c"])
+        assert item_get(many, 0) == 1
+        assert item_get(many, 1) == 3
+        var tm = intent_take_many(["a", "b"])
+        assert item_get(tm, 0) == 1
+        assert item_get(tm, 1) == 2
+        assert intent_len() == 1
+        assert intent_del_many(["c"]) == 1
+        assert intent_len() == 0
+        return 1
+    }
+
+    function external ir_consume_destroy() -> u64 {
+        var h = intent_new("consume")
+        intent_use(h)
+        intent_put("only", 99 as u64)
+        assert intent_consume("only") == 99
+        assert intent_is_own_handle(h) == false
+        return 1
+    }
+
+    function external ir_rename() -> u64 {
+        var h = intent_new("rename")
+        intent_use(h)
+        intent_put("old", 7 as u64)
+        intent_rename("old", "new")
+        assert intent_has("old") == false
+        assert intent_get("new") == 7
+        return 1
+    }
+
+    function external ir_use_kind_clear() -> u64 {
+        var h = intent_new("bykind")
+        intent_use_kind("bykind")
+        assert intent_bound()
+        assert intent_kind_is("bykind")
+        assert intent_kind() == "bykind"
+        intent_put("z", 1 as u64)
+        intent_clear()
+        assert intent_len() == 0
+        assert intent_destroy_if_empty() == true
+        return 1
+    }
+
+    // ---- failure probes (each pins its own IntentError(153) message) ----
+
+    function external ir_require_eq_mismatch() -> u64 {
+        var h = intent_new("mismatch")
+        intent_use(h)
+        intent_put("v", 1 as u64)
+        intent_require_eq("v", 2 as u64)
+        return 1
+    }
+
+    function external ir_del_missing() -> u64 {
+        var h = intent_new("delmiss")
+        intent_use(h)
+        intent_del("nope")
+        return 1
+    }
+
+    function external ir_sub_underflow() -> u64 {
+        var h = intent_new("underflow")
+        intent_use(h)
+        intent_put("n", 1 as u64)
+        intent_sub("n", 2 as u64)
+        return 1
+    }
+
+    function external ir_inc_non_uint() -> u64 {
+        var h = intent_new("incstr")
+        intent_use(h)
+        intent_put("s", "x")
+        intent_inc("s", 1 as u64)
+        return 1
+    }
+
+    function external ir_keys_page_zero_limit() -> u64 {
+        var h = intent_new("zerolimit")
+        intent_use(h)
+        intent_put("k", 1 as u64)
+        intent_keys_page(0 as u32, 0 as u32)
+        return 1
+    }
+
+    function external ir_rename_dst_exists() -> u64 {
+        var h = intent_new("renamedst")
+        intent_use(h)
+        intent_put("a", 1 as u64)
+        intent_put("b", 2 as u64)
+        intent_rename("a", "b")
+        return 1
+    }
+
+    function external ir_piaom_mismatch() -> u64 {
+        var h = intent_new("piaom")
+        intent_use(h)
+        intent_put("x", 1 as u64)
+        intent_put_if_absent_or_match("x", 2 as u64)
+        return 1
+    }
+
+    function external ir_unbound_get() -> u64 {
+        intent_get("anything")
+        return 1
+    }
+
+}

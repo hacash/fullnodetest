@@ -1,0 +1,31 @@
+pragma fitsh 1.0.0
+
+// TESTRT WP-H H1 fixture — cross-old-step splice lint: the root submits both
+// m1 and n1 while m1 bare-name calls into n1 (the two main points may have
+// merged what the old track kept as separate call steps).
+debug lintsec {
+    lib main = 255
+    lib test = 254
+    account alice = "h1-alice-pass"
+
+    deploy Counter = { src: "Counter", by: alice, gas: 99 }
+
+    function n1() {
+        var v = Counter.doubler(1)
+        assert v == 5
+    }
+
+    function m1() {
+        n1()
+        var w = Counter.doubler(2)
+        assert w == 7
+    }
+
+    function lint_both_runs() {
+        test.gas(99)
+        var r = main.m1()
+        assert r[0]
+        var r2 = main.n1()
+        assert r2[0]
+    }
+}

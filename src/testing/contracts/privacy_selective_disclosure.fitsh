@@ -1,0 +1,167 @@
+pragma fitsh 1.0.0
+
+contract PrivacySelectiveDisclosure {
+    abstract Construct(argv: bytes) {
+        status_put("credential_count", 0 as u64)
+        status_put("presentation_count", 0 as u64)
+        return 0
+    }
+
+    function external demo_issue_present() -> u32 {
+        var h = block_height()
+        self.issue_credential(0x637265642d61, sha3(0x7375626a6563742d61), 0x6b79632d7631, h + 1000)
+        return self.register_presentation(0x637265642d61, 0x637265642d6e756c6c69666965722d61, sha3(0x6167652d6f7665722d3138))
+    }
+
+    function external demo_revoke() -> u32 {
+        return self.revoke_credential(0x637265642d61)
+    }
+
+    function external ircode demo_active() -> u64 {
+        return self.is_active(0x637265642d61)
+    }
+
+    function external ircode demo_nullifier_used() -> u64 {
+        return self.is_nullifier_used(0x637265642d6e756c6c69666965722d61)
+    }
+
+    function external issue_credential(cred_id: bytes, subject_commitment: bytes, schema: bytes, expiry: u64) -> u32 {
+        assert size(cred_id) > 0
+        assert size(subject_commitment) > 0
+        assert size(schema) > 0
+        assert expiry > block_height()
+        assert self.load_u64(cred_id ++ "_issued") == 0
+
+        self.save_u64(cred_id ++ "_issued", 1)
+        self.save_address(cred_id ++ "_issuer", tx_main_addr())
+        self.save_bytes(cred_id ++ "_subject", subject_commitment)
+        self.save_bytes(cred_id ++ "_schema", schema)
+        self.save_u64(cred_id ++ "_expiry", expiry)
+        self.save_u64(cred_id ++ "_revoked", 0)
+        self.status_save_u64("credential_count", self.status_u64("credential_count") + 1)
+        return 0
+    }
+
+    function external revoke_credential(cred_id: bytes) -> u32 {
+        assert self.load_u64(cred_id ++ "_issued") == 1
+        assert tx_main_addr() == self.load_address(cred_id ++ "_issuer")
+        self.save_u64(cred_id ++ "_revoked", 1)
+        return 0
+    }
+
+    function external register_presentation(cred_id: bytes, nullifier: bytes, claim_digest: bytes) -> u32 {
+        assert self.load_u64(cred_id ++ "_issued") == 1
+        assert self.load_u64(cred_id ++ "_revoked") == 0
+        assert block_height() <= self.load_u64(cred_id ++ "_expiry")
+        assert self.load_u64(nullifier ++ "_used") == 0
+
+        self.save_u64(nullifier ++ "_used", 1)
+        self.save_bytes(nullifier ++ "_cred", cred_id)
+        self.save_bytes(nullifier ++ "_claim", claim_digest)
+        self.save_address(nullifier ++ "_presenter", tx_main_addr())
+        self.status_save_u64("presentation_count", self.status_u64("presentation_count") + 1)
+        return 0
+    }
+
+    function external ircode is_active(cred_id: bytes) -> u64 {
+        if self.load_u64(cred_id ++ "_issued") == 0 {
+            return 0
+        }
+        if self.load_u64(cred_id ++ "_revoked") == 1 {
+            return 0
+        }
+        if block_height() > self.load_u64(cred_id ++ "_expiry") {
+            return 0
+        }
+        return 1
+    }
+
+    function external ircode is_revoked(cred_id: bytes) -> u64 {
+        return self.load_u64(cred_id ++ "_revoked")
+    }
+
+    function external ircode get_schema(cred_id: bytes) -> bytes {
+        return self.load_bytes(cred_id ++ "_schema")
+    }
+
+    function external ircode get_subject_commitment(cred_id: bytes) -> bytes {
+        return self.load_bytes(cred_id ++ "_subject")
+    }
+
+    function external ircode is_nullifier_used(nullifier: bytes) -> u64 {
+        return self.load_u64(nullifier ++ "_used")
+    }
+
+    function external ircode get_credential_count() -> u64 {
+        return self.status_u64("credential_count")
+    }
+
+    function external ircode get_presentation_count() -> u64 {
+        return self.status_u64("presentation_count")
+    }
+
+    function load_bytes(key: bytes) -> bytes {
+        var val = storage_load(key)
+        if val is nil {
+            return ""
+        }
+        return val as bytes
+    }
+
+    function status_u64(key: bytes) -> u64 {
+        var val = status_get(key)
+        if val is nil {
+            return 0
+        }
+        return val as u64
+    }
+
+    function status_save_u64(key: bytes, value: u64) -> u32 {
+        status_put(key, value)
+        return 0
+    }
+
+    function load_address(key: bytes) -> address {
+        var val = storage_load(key)
+        assert val is not nil
+        return val as address
+    }
+
+    function load_u64(key: bytes) -> u64 {
+        var val = storage_load(key)
+        if val is nil {
+            return 0
+        }
+        return val as u64
+    }
+
+    function save_bytes(key: bytes, value: bytes) -> u32 {
+        var old = storage_load(key)
+        if old is nil {
+            storage_new(key, value, 100)
+        } else {
+            storage_edit(key, value)
+        }
+        return 0
+    }
+
+    function save_address(key: bytes, value: address) -> u32 {
+        var old = storage_load(key)
+        if old is nil {
+            storage_new(key, value, 100)
+        } else {
+            storage_edit(key, value)
+        }
+        return 0
+    }
+
+    function save_u64(key: bytes, value: u64) -> u32 {
+        var old = storage_load(key)
+        if old is nil {
+            storage_new(key, value, 100)
+        } else {
+            storage_edit(key, value)
+        }
+        return 0
+    }
+}

@@ -1,0 +1,71 @@
+{
+  "contract": "Pool",
+  "file": "pool.fitsh",
+  "functions": [
+    {
+      "code_bytes": 31,
+      "encoding": "ircode",
+      "external": false,
+      "instructions": 22,
+      "ir_bytes": 29,
+      "lines": [
+        4,
+        8
+      ],
+      "name": "calc",
+      "params": 2,
+      "selector": "470884e9",
+      "slots": 4,
+      "status": "ok"
+    },
+    {
+      "code_bytes": 7,
+      "encoding": "bytecode",
+      "external": true,
+      "instructions": 5,
+      "ir_bytes": null,
+      "lines": [
+        9,
+        9
+      ],
+      "name": "echo",
+      "params": 1,
+      "selector": "2c99ba74",
+      "slots": 2,
+      "status": "ok"
+    },
+    {
+      "code_bytes": 6,
+      "encoding": "bytecode",
+      "external": false,
+      "instructions": 5,
+      "ir_bytes": null,
+      "lines": [
+        10,
+        10
+      ],
+      "name": "pair",
+      "params": 2,
+      "selector": "be63e29c",
+      "slots": 3,
+      "status": "ok"
+    },
+    {
+      "code_bytes": null,
+      "encoding": null,
+      "error": "pool.fitsh:11:45: not find: missing_var",
+      "external": false,
+      "instructions": null,
+      "ir_bytes": null,
+      "lines": [
+        11,
+        11
+      ],
+      "name": "broken",
+      "params": 1,
+      "selector": "5b2049b0",
+      "slots": null,
+      "status": "error"
+    }
+  ]
+}

@@ -1,0 +1,416 @@
+pragma fitsh 1.0.0
+
+// =============================================================================
+// FlashLoanBase — single-asset flash-loan pool (non-upgradeable): deposit for LP,
+// borrow and repay in the same tx, fee accrues to remaining LP
+// =============================================================================
+//
+// In short: users deposit HAC / SAT / a chosen Asset into the pool for LP; anyone
+// can borrow and repay with a fee in the same tx; the fee stays in the pool and
+// raises net value per share. When the last LP redeems it sweeps all reserves and
+// the pool returns to its deploy-time state (reserve 0, LP inventory = cap);
+// nothing is left behind.
+//
+// Architecture (same model as AssetPairCpmmBase): concrete base class + overrides in derivatives
+//   - This contract is itself a deployable HAC flash-loan pool: the default
+//     cfg() / pool_label() is HAC.
+//   - Other pools = derived contracts overriding only cfg() and pool_label()
+//     (FlashLoanInst.fitsh is the template). Business logic is 100% parent reuse.
+//   - Override points: external / abstract entries and this.f() anchor on the
+//     instance. The whole contract has exactly one this.* — this.cfg() in _cfg()
+//     — and one context_address() — in _pool().
+//   - Pinned points: internal helpers always use self.f() (anchored to code_owner
+//     + AnchorOnly), so a derived same-named internal function cannot affect
+//     existing paths. upper. / super. are deliberately unused.
+//
+// Assets and serials (fixed contract convention, aligned with AssetPairCpmmBase):
+//   1 = HAC coin (zhu); 2 = native SAT; >=3 = ordinary assets.
+//   cfg[0] = 1 / 2 / >=3 gives a HAC pool / SAT pool / chosen Asset pool.
+//   LP must be a real asset (serial != 1 and != 2), issuer = this pool address, supply = lp_cap.
+//
+// Reserves and LP are all computed live, zero storage:
+//   reserve       = real balance of the pool address on the cfg[0] leg
+//   LP inventory  = balance_asset(pool, lp_serial)
+//   circulating LP = lp_cap - LP inventory
+//
+// Three operations, each with exactly two legs (all fund moves happen via
+// top-level tx ACTIONs):
+//   add    asset in + LP out   first deposit 1:1 (lp = ain); then lp = floor(ain * tl / r)
+//   remove LP in + asset out   lp_in == tl sweeps all reserves; else out = floor(lp_in * r / tl)
+//   flash  asset out + asset in repay = ain + ceil(ain * fee_bps / 10000); net value +fee
+//
+// Rounding (always favors the pool / remaining LP; the last redeem sweeps it all):
+//   add LP and remove payouts are floor — dust stays in the pool for remaining LP.
+//   Flash fee is ceil — borrower pays slightly more, pool receives at least 1 atom
+//   (0 when fee_bps = 0). Mathematically floor(tl * r / tl) == r when lp_in == tl;
+//   the explicit sweep encodes the invariant "tl == 0 implies r == 0" in one line:
+//   reopening an empty pool relies on it, otherwise add's `tl == 0 => r == 0` would
+//   jam the pool. The fee and all floor dust are taken by the last redeem.
+//
+// State machine (intent kind "op"; at most one live intent per owner+kind):
+//     done        number of legs completed
+//     nA, nL      expected final balances on asset / LP side
+//     iA, iL      inbound amounts (0 = no such leg)
+//     oA, oL      outbound amounts (0 = no such leg)
+//     to          recipient
+//   Inbound dir=0: iA asset / iL LP; outbound dir=1: oA asset / oL LP
+//   flash has both an in and an out leg on the asset side, so hooks cannot
+//   mid-check against final balances (unlike AssetPairCpmmBase's "at most one
+//   leg per side"). Hooks only verify "amount / outbound recipient / nonzero leg
+//   slot"; inbound does not restrict from. Deferred: intent_bound + kind "op",
+//   absolute balance equalities on both sides + leg-count conservation, then destroy.
+//
+// Caller script (each op: prepare then the two transfer legs; once per pool per tx):
+//   add   : prepare_add(ain, min_lp, to, dl)
+//           transfer_*_to(pool, pack_amount(0, ain))
+//           transfer_asset_from(pool, pack_amount(1, lp))
+//   remove: prepare_remove(lp_in, min_out, to, dl)
+//           transfer_asset_to(pool, pack_amount(1, lp_in))
+//           transfer_*_from(pool, pack_amount(0, out))
+//   flash : prepare_flash(ain, to, dl)
+//           transfer_*_from(pool, pack_amount(0, ain))     // lend to recipient
+//           ... use funds ...
+//           transfer_*_to(pool, pack_amount(0, repay))     // repay principal + fee (from unrestricted)
+//
+// Deploy order: compute pool address -> AssetCreate(issuer=pool, supply=lp_cap,
+// decimal=LP_DECIMAL) -> deploy this contract (or deploy Base first, then a
+// derived Inst). Construct verifies the LP asset's issuer/supply/decimal directly
+// via asset_meta, then asserts LP inventory == cap and reserve == 0.
+// =============================================================================
+
+contract FlashLoanBase {
+
+    const FEE_DEN = 10000
+    const HAC_SERIAL = 1
+    const SAT_SERIAL = 2
+    const U64_MAX = 18446744073709551615
+    const KIND_OP = "op"
+    const LP_DECIMAL = 8      // LP share decimal (matches HAC's 8-decimal scale); Construct checks via asset_meta
+
+    // cfg = [serial, lp_serial, lp_cap, fee_bps, min]
+    // Defaults must satisfy every assertion in _cfg(); serial 1 is always HAC.
+    // Deploy precondition: the LP asset (issuer = this pool address, supply = lp_cap)
+    // must exist before this contract.
+    function external cfg() -> list {
+        return [
+            1 as u64,                       // serial = HAC
+            1025 as u64,                    // LP serial (placeholder; replace with the real on-chain serial before deploy)
+            100_00000000_00000000 as u64,   // LP fixed supply, must = AssetCreate supply
+            50 as u64,                      // flash-loan fee in bps, 50 = 0.50%, must be < 10000
+            10000 as u64                    // min deposit / min borrow = 0.0001 HAC
+        ]
+    }
+
+    function external pool_label() -> bytes { return "HAC" }
+
+    // -------------------------------------------------------------------------
+    // Balances and config: reserves come only from real on-chain balances;
+    // config enters only through _cfg().
+    // -------------------------------------------------------------------------
+
+    function _pool() -> address {
+        return context_address()
+    }
+
+    function _balance(serial: u64) -> u64 {
+        assert serial > 0
+        if serial == HAC_SERIAL {
+            var z = hac_to_zhu(buf_left_drop(12, balance_coin(self._pool())))
+            assert z <= U64_MAX as u128
+            return z as u64
+        }
+        if serial == SAT_SERIAL {
+            return buf_cut(balance_coin(self._pool()), 4, 8) as u64
+        }
+        return balance_asset(self._pool(), u64_to_fold64(serial))
+    }
+
+    // The contract's only this.*: always resolves to "this instance's cfg()".
+    function _cfg() -> list {
+        var c = this.cfg()
+        var s = c[0] as u64
+        var slp = c[1] as u64
+        assert s > 0 && slp > 0 && slp != s
+        assert slp != HAC_SERIAL && slp != SAT_SERIAL
+        assert (c[2] as u64) > 0
+        assert (c[3] as u64) < FEE_DEN
+        assert (c[4] as u64) > 0
+        return c
+    }
+
+    function _total_lp(c: list, rl: u64) -> u64 {
+        var cap = c[2] as u64
+        assert rl <= cap
+        return cap - rl
+    }
+
+    // -------------------------------------------------------------------------
+    // Quoting
+    // -------------------------------------------------------------------------
+
+    // Empty pool 1:1; then floor(ain * tl / r). Dust stays in the pool.
+    function _add_quote(r: u64, tl: u64, ain: u64) -> u64 {
+        assert ain > 0
+        if tl == 0 {
+            assert r == 0
+            return ain
+        }
+        assert r > 0
+        var lp = mul_div_floor(ain as u128, tl as u128, r as u128)
+        assert lp > 0 && lp <= U64_MAX as u128
+        return lp as u64
+    }
+
+    // Last redeem sweeps all reserves; otherwise floor(lp * r / tl).
+    function _remove_quote(r: u64, tl: u64, lp_in: u64) -> u64 {
+        assert tl > 0 && lp_in > 0 && lp_in <= tl
+        if lp_in == tl {
+            return r
+        }
+        var o = mul_div_floor(lp_in as u128, r as u128, tl as u128)
+        assert o > 0
+        return o as u64
+    }
+
+    // repay = ain + ceil(ain * bps / FEE_DEN); fee = 0 when bps = 0.
+    function _flash_repay(bps: u64, ain: u64) -> u64 {
+        var fee = mul_div_ceil(ain as u128, bps as u128, FEE_DEN as u128)
+        assert fee <= U64_MAX as u128
+        return ain + (fee as u64)
+    }
+
+    function _akey(dir: u64, side: u64) -> bytes {
+        if dir == 0 {
+            if side == 0 { return "iA" }
+            return "iL"
+        }
+        if side == 0 { return "oA" }
+        return "oL"
+    }
+
+    function _commit(na: u64, nl: u64, ia: u64, il: u64,
+                     oa: u64, ol: u64, to: address) {
+        var kinds = item_get(intent_open_page(nil, 8), 1)
+        var i = 0 as u64
+        while i < length(kinds) {
+            assert item_get(kinds, i) != KIND_OP
+            i += 1
+        }
+        var h = intent_new(KIND_OP)
+        intent_use(h)
+        intent_put_flat_kv([
+            "done", 0 as u64,
+            "nA", na, "nL", nl,
+            "iA", ia, "iL", il,
+            "oA", oa, "oL", ol,
+            "to", to
+        ])
+        intent_pop()
+        return 0
+    }
+
+    // -------------------------------------------------------------------------
+    // Public interface
+    // -------------------------------------------------------------------------
+
+    function external pack_amount(side: u64, amount: u64) -> bytes {
+        var c = self._cfg()
+        assert side <= 1
+        var s = c[side] as u64
+        if s == HAC_SERIAL {
+            return zhu_to_hac(amount)
+        }
+        if s == SAT_SERIAL {
+            return amount as bytes
+        }
+        return pack_asset(s, amount)
+    }
+
+    function external prepare_add(amount: u64, min_lp_out: u64,
+                                  recipient: address, deadline: u64) -> list {
+        assert block_height() <= deadline
+        var c = self._cfg()
+        assert amount >= c[4] as u64
+
+        var r = self._balance(c[0] as u64)
+        var rl = self._balance(c[1] as u64)
+        var lp = self._add_quote(r, self._total_lp(c, rl), amount)
+        assert lp >= min_lp_out && lp <= rl
+
+        self._commit(r + amount, rl - lp,
+                     amount, 0, 0, lp, recipient)
+        return [lp]
+    }
+
+    function external prepare_remove(lp_in: u64, min_out: u64,
+                                     recipient: address, deadline: u64) -> list {
+        assert block_height() <= deadline
+        assert lp_in > 0
+
+        var c = self._cfg()
+        var r = self._balance(c[0] as u64)
+        var rl = self._balance(c[1] as u64)
+        assert r > 0
+
+        var o = self._remove_quote(r, self._total_lp(c, rl), lp_in)
+        assert o >= min_out
+
+        self._commit(r - o, rl + lp_in,
+                     0, lp_in, o, 0, recipient)
+        return [o]
+    }
+
+    function external prepare_flash(amount: u64, recipient: address,
+                                    deadline: u64) -> list {
+        assert block_height() <= deadline
+        var c = self._cfg()
+        assert amount >= c[4] as u64
+
+        var r = self._balance(c[0] as u64)
+        var rl = self._balance(c[1] as u64)
+        assert amount <= r
+
+        var repay = self._flash_repay(c[3] as u64, amount)
+        self._commit(r + (repay - amount), rl,
+                     repay, 0, amount, 0, recipient)
+        return [repay]
+    }
+
+    function external quote_add(amount: u64) -> u64 {
+        var c = self._cfg()
+        var rl = self._balance(c[1] as u64)
+        return self._add_quote(self._balance(c[0] as u64),
+                               self._total_lp(c, rl), amount)
+    }
+
+    function external quote_remove(lp_in: u64) -> u64 {
+        var c = self._cfg()
+        var rl = self._balance(c[1] as u64)
+        return self._remove_quote(self._balance(c[0] as u64),
+                                  self._total_lp(c, rl), lp_in)
+    }
+
+    // [fee, repay]
+    function external quote_flash(amount: u64) -> list {
+        var c = self._cfg()
+        var repay = self._flash_repay(c[3] as u64, amount)
+        return [repay - amount, repay]
+    }
+
+    // [reserve, LP inventory held by pool, circulating LP]
+    function external pool_status() -> list {
+        var c = self._cfg()
+        var rl = self._balance(c[1] as u64)
+        return [self._balance(c[0] as u64), rl, self._total_lp(c, rl)]
+    }
+
+    // -------------------------------------------------------------------------
+    // Fund hooks: six hooks funnel into one validator.
+    // No mid-flight final-balance checks inside hooks: flash has both an in and
+    // an out leg on the same side, so interim balance != final.
+    // Unconditionally intent_use_kind("op"); first leg calls defer_current.
+    // -------------------------------------------------------------------------
+
+    function _leg(dir: u64, serial: u64, amount: u64, actor: address) {
+        intent_use_kind(KIND_OP)
+        var c = self._cfg()
+
+        var side = 1 as u64
+        if (c[0] as u64) == serial {
+            side = 0
+        } else {
+            assert (c[1] as u64) == serial
+        }
+
+        var want = intent_require(self._akey(dir, side)) as u64
+        assert want > 0 && amount == want
+
+        if dir == 1 {
+            intent_require_eq("to", actor)
+        }
+
+        if (intent_require("done") as u64) == 0 {
+            defer_current()
+        }
+        intent_inc("done", 1)
+        intent_pop()
+        return 0
+    }
+
+    abstract ircode PayableHAC(from_addr: address, hacash: bytes) {
+        var z = hac_to_zhu_checked(hacash)
+        assert z > 0 && z <= U64_MAX as u128
+        return self._leg(0, HAC_SERIAL, z as u64, from_addr)
+    }
+
+    abstract ircode PayableSAT(from_addr: address, satoshi: u64) {
+        assert satoshi > 0
+        return self._leg(0, SAT_SERIAL, satoshi, from_addr)
+    }
+
+    abstract ircode PayableAsset(from_addr: address, serial: u64, amount: u64) {
+        assert serial != HAC_SERIAL && serial != SAT_SERIAL
+        assert amount > 0
+        return self._leg(0, serial, amount, from_addr)
+    }
+
+    abstract ircode PermitHAC(to_addr: address, hacash: bytes) {
+        var z = hac_to_zhu_checked(hacash)
+        assert z > 0 && z <= U64_MAX as u128
+        return self._leg(1, HAC_SERIAL, z as u64, to_addr)
+    }
+
+    abstract ircode PermitSAT(to_addr: address, satoshi: u64) {
+        assert satoshi > 0
+        return self._leg(1, SAT_SERIAL, satoshi, to_addr)
+    }
+
+    abstract ircode PermitAsset(to_addr: address, serial: u64, amount: u64) {
+        assert serial != HAC_SERIAL && serial != SAT_SERIAL
+        assert amount > 0
+        return self._leg(1, serial, amount, to_addr)
+    }
+
+    abstract ircode Deferred() {
+        assert intent_bound()
+        assert intent_kind_is(KIND_OP)
+        var c = self._cfg()
+
+        var legs = 0 as u64
+        if (intent_require("iA") as u64) > 0 { legs += 1 }
+        if (intent_require("iL") as u64) > 0 { legs += 1 }
+        if (intent_require("oA") as u64) > 0 { legs += 1 }
+        if (intent_require("oL") as u64) > 0 { legs += 1 }
+        assert (intent_require("done") as u64) == legs
+
+        assert self._balance(c[0] as u64) == (intent_require("nA") as u64)
+        assert self._balance(c[1] as u64) == (intent_require("nL") as u64)
+        intent_destroy()
+        return 0
+    }
+
+    abstract ircode Construct(data: bytes) {
+        var c = self._cfg()
+        var m = asset_meta(u64_to_fold64(c[1] as u64))   // [decimal u8][supply u64 BE][issuer 21B]
+        assert (buf_left(1, m) as u64) == LP_DECIMAL
+        assert (buf_cut(m, 1, 8) as u64) == (c[2] as u64)
+        assert buf_cut(m, 9, 21) == self._pool()   // direct issuer proof: Bytes(21) vs address compared by content
+        assert self._balance(c[1] as u64) == (c[2] as u64)   // physical inventory check (guards against donated LP)
+        assert self._balance(c[0] as u64) == 0
+        return 0
+    }
+
+    // -------------------------------------------------------------------------
+    // Things this contract deliberately does not implement
+    // -------------------------------------------------------------------------
+    //
+    //   Change / Append         -> non-upgradeable (derivatives must not either)
+    //   PayableHACD / HACD      -> diamonds never enter the pool (coin-selection
+    //                              problem, see HacdsFragment)
+    //   storage / status        -> no leased-storage business state at all
+    //   set_fee / pause / owner -> fee and params are code constants; to change
+    //                              config, deploy a different pool
+    //   upper. / super.         -> deliberately unused
+    //
+    // Only one operation per pool per tx (kind "op" is unique + defer_current dedupes).
+}

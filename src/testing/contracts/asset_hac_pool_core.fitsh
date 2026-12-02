@@ -1,0 +1,554 @@
+pragma fitsh 1.0.0
+
+contract AssetHacPoolCore {
+    // Self-contained base: the VM requires an inherited parent to link no
+    // libraries and to be update-locked, so the AmmMathLib / RentGuardLib
+    // helpers this contract calls live here as `_` internal functions instead of
+    // a `library` table. `self.` anchors on the code owner, so a derived pair
+    // resolves them here whether it calls a core entry point or its own.
+
+    // ===== Account abstraction hooks =====
+
+    abstract PayableAsset(from_addr: address, serial: u64, amount: u64) {
+        if serial != this.cfg_asset_serial() {
+            return 1
+        }
+
+        if intent_has_all(["add_addr", "add_asset"]) {
+            var add_need = intent_require_map(["add_addr", "add_asset"])
+            var add_addr = add_need["add_addr"]
+            if (add_addr as address) == from_addr {
+                var add_asset = add_need["add_asset"]
+                if amount == (add_asset as u64) {
+                    intent_put_if_absent_or_match("add_asset_ok", 1 as u64)
+                    return 0
+                }
+            }
+        }
+
+        if intent_has_all(["sell_addr", "sell_asset", "sell_zhu"]) {
+            var sell_need = intent_require_map(["sell_addr", "sell_asset"])
+            var sell_addr = sell_need["sell_addr"]
+            if (sell_addr as address) == from_addr {
+                var sell_asset = sell_need["sell_asset"]
+                if amount == (sell_asset as u64) {
+                var sell_take = intent_take_map(["sell_zhu", "sell_addr", "sell_asset"])
+                var out_zhu = sell_take["sell_zhu"] as u64
+
+                var sell_reserve_asset = storage_load("pool_asset")
+                if sell_reserve_asset is nil {
+                    sell_reserve_asset = 0 as u64
+                }
+                var sell_reserve_zhu = storage_load("pool_zhu")
+                if sell_reserve_zhu is nil {
+                    sell_reserve_zhu = 0 as u64
+                }
+                assert (sell_reserve_zhu as u64) > out_zhu
+                var __sv_1_k = "pool_asset"
+                var __sv_1_v = (sell_reserve_asset as u64) + amount
+                var __sv_1_old = storage_load(__sv_1_k)
+                if __sv_1_old is nil {
+                    storage_new(__sv_1_k, __sv_1_v, 100)
+                } else {
+                    storage_edit(__sv_1_k, __sv_1_v)
+                }
+                var __sv_2_k = "pool_zhu"
+                var __sv_2_v = (sell_reserve_zhu as u64) - out_zhu
+                var __sv_2_old = storage_load(__sv_2_k)
+                if __sv_2_old is nil {
+                    storage_new(__sv_2_k, __sv_2_v, 100)
+                } else {
+                    storage_edit(__sv_2_k, __sv_2_v)
+                }
+                intent_put("permit_hac_zhu", out_zhu)
+                return 0
+            }
+        }
+        }
+
+        return 1
+    }
+
+    abstract PayableHAC(from_addr: address, hacash: bytes) {
+        var zhu = hac_to_zhu(hacash) as u64
+
+        if intent_has_all(["add_addr", "add_asset_ok", "add_zhu"]) {
+            var add_need = intent_require_map(["add_addr", "add_zhu"])
+            var add_addr = add_need["add_addr"]
+            if (add_addr as address) == from_addr {
+                var add_zhu = add_need["add_zhu"]
+                if zhu == (add_zhu as u64) {
+                intent_require_eq("add_asset_ok", 1 as u64)
+                var add_take = intent_take_map(["add_asset", "add_lp", "add_addr", "add_zhu", "add_asset_ok"])
+                var add_asset = add_take["add_asset"] as u64
+                var add_lp = add_take["add_lp"] as u64
+
+                var add_reserve_asset = storage_load("pool_asset")
+                if add_reserve_asset is nil {
+                    add_reserve_asset = 0 as u64
+                }
+                var add_reserve_zhu = storage_load("pool_zhu")
+                if add_reserve_zhu is nil {
+                    add_reserve_zhu = 0 as u64
+                }
+                var add_total_lp = storage_load("pool_lp")
+                if add_total_lp is nil {
+                    add_total_lp = 0 as u64
+                }
+                var add_user_lp = storage_load(from_addr ++ "_lp")
+                if add_user_lp is nil {
+                    add_user_lp = 0 as u64
+                }
+                var __sv_3_k = "pool_asset"
+                var __sv_3_v = (add_reserve_asset as u64) + add_asset
+                var __sv_3_old = storage_load(__sv_3_k)
+                if __sv_3_old is nil {
+                    storage_new(__sv_3_k, __sv_3_v, 100)
+                } else {
+                    storage_edit(__sv_3_k, __sv_3_v)
+                }
+                var __sv_4_k = "pool_zhu"
+                var __sv_4_v = (add_reserve_zhu as u64) + zhu
+                var __sv_4_old = storage_load(__sv_4_k)
+                if __sv_4_old is nil {
+                    storage_new(__sv_4_k, __sv_4_v, 100)
+                } else {
+                    storage_edit(__sv_4_k, __sv_4_v)
+                }
+                var __sv_5_k = "pool_lp"
+                var __sv_5_v = (add_total_lp as u64) + add_lp
+                var __sv_5_old = storage_load(__sv_5_k)
+                if __sv_5_old is nil {
+                    storage_new(__sv_5_k, __sv_5_v, 100)
+                } else {
+                    storage_edit(__sv_5_k, __sv_5_v)
+                }
+                var __sv_6_k = from_addr ++ "_lp"
+                var __sv_6_v = (add_user_lp as u64) + add_lp
+                var __sv_6_old = storage_load(__sv_6_k)
+                if __sv_6_old is nil {
+                    storage_new(__sv_6_k, __sv_6_v, 100)
+                } else {
+                    storage_edit(__sv_6_k, __sv_6_v)
+                }
+                return 0
+            }
+        }
+        }
+
+        if intent_has_all(["buy_addr", "buy_zhu", "buy_asset"]) {
+            var buy_need = intent_require_map(["buy_addr", "buy_zhu"])
+            var buy_addr = buy_need["buy_addr"]
+            if (buy_addr as address) == from_addr {
+                var buy_zhu = buy_need["buy_zhu"]
+                if zhu == (buy_zhu as u64) {
+                var buy_take = intent_take_map(["buy_asset", "buy_addr", "buy_zhu"])
+                var out_asset = buy_take["buy_asset"] as u64
+
+                var buy_reserve_asset = storage_load("pool_asset")
+                if buy_reserve_asset is nil {
+                    buy_reserve_asset = 0 as u64
+                }
+                var buy_reserve_zhu = storage_load("pool_zhu")
+                if buy_reserve_zhu is nil {
+                    buy_reserve_zhu = 0 as u64
+                }
+                assert (buy_reserve_asset as u64) > out_asset
+                var __sv_7_k = "pool_asset"
+                var __sv_7_v = (buy_reserve_asset as u64) - out_asset
+                var __sv_7_old = storage_load(__sv_7_k)
+                if __sv_7_old is nil {
+                    storage_new(__sv_7_k, __sv_7_v, 100)
+                } else {
+                    storage_edit(__sv_7_k, __sv_7_v)
+                }
+                var __sv_8_k = "pool_zhu"
+                var __sv_8_v = (buy_reserve_zhu as u64) + zhu
+                var __sv_8_old = storage_load(__sv_8_k)
+                if __sv_8_old is nil {
+                    storage_new(__sv_8_k, __sv_8_v, 100)
+                } else {
+                    storage_edit(__sv_8_k, __sv_8_v)
+                }
+                intent_put("permit_asset_amt", out_asset)
+                return 0
+            }
+        }
+        }
+
+        return 1
+    }
+
+    abstract ircode PermitAsset(to_addr: address, serial: u64, amount: u64) {
+        assert serial == this.cfg_asset_serial()
+        intent_require_eq("permit_asset_amt", amount as u64)
+        intent_consume_many(["permit_asset_amt"])
+        return 0
+    }
+
+    abstract ircode PermitHAC(to_addr: address, hacash: bytes) {
+        var zhu = hac_to_zhu(hacash) as u64
+        intent_require_eq("permit_hac_zhu", zhu)
+        intent_consume_many(["permit_hac_zhu"])
+        return 0
+    }
+
+    // ===== Config points for derivation =====
+
+    function cfg_asset_serial() -> u64 {
+        return 0
+    }
+
+    function cfg_min_asset_trade() -> u64 {
+        return 100000000
+    }
+
+    function cfg_min_hac_zhu_trade() -> u64 {
+        return 10000
+    }
+
+    // ===== User-facing AMM interface =====
+
+    function external open_pair(deadline: u64) -> u64 {
+        assert deadline >= block_height()
+        var serial = this.cfg_asset_serial()
+        assert serial > 0
+        return serial
+    }
+
+    function external pair_status() -> list {
+        return [
+            this.cfg_asset_serial(),
+            self._pool_asset(),
+            self._pool_zhu(),
+            self._total_lp()
+        ]
+    }
+
+    function external pool_asset_amount() -> u64 {
+        return self._pool_asset()
+    }
+
+    function external pool_zhu_amount() -> u64 {
+        return self._pool_zhu()
+    }
+
+    function external total_lp_amount() -> u64 {
+        return self._total_lp()
+    }
+
+    function external lp_of(addr: address) -> u64 {
+        return self._user_lp(addr)
+    }
+
+    function external pack_asset_amount(amount: u64) -> bytes {
+        // Use native canonical encoding expected by transfer_asset_* validation.
+        return pack_asset(this.cfg_asset_serial(), amount)
+    }
+
+    function external open_intent(kind: bytes) {
+        return intent_new(kind)
+    }
+
+    // User calls prepare, then transfer_asset_to + transfer_hac_to.
+    function external prepare_add_liquidity(asset_amt: u64, max_zhu: u64, deadline: u64) -> u64 {
+        assert deadline >= block_height()
+        assert asset_amt >= this.cfg_min_asset_trade()
+        assert max_zhu >= this.cfg_min_hac_zhu_trade()
+
+        var reserve_asset = self._pool_asset()
+        var reserve_zhu = self._pool_zhu()
+        var total_lp = self._total_lp()
+
+        var need_zhu = max_zhu
+        var mint_lp = max_zhu
+        if total_lp > 0 {
+            assert reserve_asset > 0 && reserve_zhu > 0
+            need_zhu = self._quote_add_zhu(asset_amt, reserve_asset, reserve_zhu)
+            assert need_zhu <= max_zhu
+            mint_lp = self._quote_lp(asset_amt, total_lp, reserve_asset)
+            assert mint_lp > 0
+        }
+
+        intent_put_flat_kv([
+            "add_addr", tx_main_addr(),
+            "add_asset", asset_amt,
+            "add_zhu", need_zhu,
+            "add_lp", mint_lp
+        ])
+        return need_zhu
+    }
+
+    // Exact output quote. User should transfer_hac_to(pool, zhu_to_hac(ret)).
+    function external quote_buy_asset(asset_out: u64, max_zhu: u64, deadline: u64) -> u64 {
+        assert deadline >= block_height()
+        assert asset_out >= this.cfg_min_asset_trade()
+
+        var reserve_asset = self._pool_asset()
+        var reserve_zhu = self._pool_zhu()
+        assert reserve_asset > asset_out && reserve_zhu > 0
+
+        var in_zhu = self._quote_buy_in_zhu(asset_out, reserve_asset, reserve_zhu)
+        assert in_zhu <= max_zhu
+
+        intent_put_flat_kv([
+            "buy_addr", tx_main_addr(),
+            "buy_asset", asset_out,
+            "buy_zhu", in_zhu
+        ])
+        return in_zhu
+    }
+
+    // Exact input quote. User should transfer_asset_to(pool, pack_asset_amount(asset_in)).
+    function external quote_sell_asset(asset_in: u64, min_zhu: u64, deadline: u64) -> u64 {
+        assert deadline >= block_height()
+        assert asset_in >= this.cfg_min_asset_trade()
+
+        var reserve_asset = self._pool_asset()
+        var reserve_zhu = self._pool_zhu()
+        assert reserve_asset > 0 && reserve_zhu > 0
+
+        var out_zhu = self._quote_sell_out_zhu(asset_in, reserve_asset, reserve_zhu)
+        assert out_zhu >= min_zhu
+        assert out_zhu < reserve_zhu
+
+        intent_put_flat_kv([
+            "sell_addr", tx_main_addr(),
+            "sell_asset", asset_in,
+            "sell_zhu", out_zhu
+        ])
+        return out_zhu
+    }
+
+    // Remove LP and stage outbound amounts.
+    // Actual transfer_*_from must be executed by caller maincall (top-level).
+    function external remove_liquidity(lp: u64, min_asset: u64, min_zhu: u64, deadline: u64) -> list {
+        assert deadline >= block_height()
+        assert lp > 0
+
+        var owner = tx_main_addr()
+        var my_lp = self._user_lp(owner)
+        var total_lp = self._total_lp()
+        var reserve_asset = self._pool_asset()
+        var reserve_zhu = self._pool_zhu()
+
+        assert my_lp >= lp
+        assert total_lp >= lp
+
+        var out_asset = self._quote_share_amount(lp, total_lp, reserve_asset)
+        var out_zhu = self._quote_share_amount(lp, total_lp, reserve_zhu)
+        assert out_asset >= min_asset
+        assert out_zhu >= min_zhu
+        assert out_asset > 0 && out_zhu > 0
+
+        self._set_total_lp(total_lp - lp)
+        self._set_pool_asset(reserve_asset - out_asset)
+        self._set_pool_zhu(reserve_zhu - out_zhu)
+        self._set_user_lp(owner, my_lp - lp)
+
+        // Mark outbound amounts; caller maincall should execute transfer_*_from at top-level.
+        intent_put_flat_kv([
+            "permit_asset_amt", out_asset,
+            "permit_hac_zhu", out_zhu
+        ])
+
+        return [out_asset, out_zhu]
+    }
+
+    function external rent_pool_key(amount: u64) -> u32 {
+        var pa = self._pool_asset_key()
+        var pz = self._pool_zhu_key()
+        var pl = self._pool_lp_key()
+        if storage_load(pa) is nil {
+            return 1
+        }
+        storage_rent(pa, amount)
+        storage_rent(pz, amount)
+        storage_rent(pl, amount)
+        return 0
+    }
+
+    function external rent_user_key(addr: address, amount: u64) -> u32 {
+        var uk = self._user_lp_key(addr)
+        if storage_load(uk) is nil {
+            return 1
+        }
+        storage_rent(uk, amount)
+        return 0
+    }
+
+    // ===== Internal settlement =====
+
+    function _settle_add(owner: address, asset_amt: u64, zhu_amt: u64, mint_lp: u64) -> u32 {
+        self._set_pool_asset(self._pool_asset() + asset_amt)
+        self._set_pool_zhu(self._pool_zhu() + zhu_amt)
+        self._set_total_lp(self._total_lp() + mint_lp)
+        self._set_user_lp(owner, self._user_lp(owner) + mint_lp)
+        return 0
+    }
+
+    // Called in PayableHAC callback: update reserves + stage outbound asset.
+    function _settle_buy(in_zhu: u64, out_asset: u64) -> u32 {
+        var reserve_asset = self._pool_asset()
+        var reserve_zhu = self._pool_zhu()
+        assert reserve_asset > out_asset
+
+        self._set_pool_asset(reserve_asset - out_asset)
+        self._set_pool_zhu(reserve_zhu + in_zhu)
+
+        // Caller maincall should pull asset from pool after quote+pay.
+        intent_put("permit_asset_amt", out_asset)
+        return 0
+    }
+
+    // Called in PayableAsset callback: update reserves + stage outbound HAC.
+    function _settle_sell(in_asset: u64, out_zhu: u64) -> u32 {
+        var reserve_asset = self._pool_asset()
+        var reserve_zhu = self._pool_zhu()
+        assert reserve_zhu > out_zhu
+
+        self._set_pool_asset(reserve_asset + in_asset)
+        self._set_pool_zhu(reserve_zhu - out_zhu)
+
+        // Caller maincall should pull HAC from pool after sell settlement.
+        intent_put("permit_hac_zhu", out_zhu)
+        return 0
+    }
+
+    // ===== Storage wrappers =====
+
+    function _pool_asset_key() -> bytes {
+        return "pool_asset"
+    }
+
+    function _pool_zhu_key() -> bytes {
+        return "pool_zhu"
+    }
+
+    function _pool_lp_key() -> bytes {
+        return "pool_lp"
+    }
+
+    function _user_lp_key(addr: address) -> bytes {
+        return addr ++ "_lp"
+    }
+
+    function _load_u64(key: bytes) -> u64 {
+        var stat = storage_stat(key)
+        if stat is not nil {
+            var exp = item_get(stat, 0)
+            assert self._ensure_alive(exp, block_height()) == 1
+        }
+        var v = storage_load(key)
+        if v is nil {
+            return 0
+        }
+        var out = v as u64
+        return out
+    }
+
+    function _save_u64(key: bytes, v: u64) -> u32 {
+        if v == 0 {
+            storage_del(key)
+            return 0
+        }
+        var __sv_9_k = key
+        var __sv_9_v = v
+        var __sv_9_old = storage_load(__sv_9_k)
+        if __sv_9_old is nil {
+            storage_new(__sv_9_k, __sv_9_v, 100)
+        } else {
+            storage_edit(__sv_9_k, __sv_9_v)
+        }
+        return 0
+    }
+
+    function _pool_asset() -> u64 {
+        return self._load_u64(self._pool_asset_key())
+    }
+
+    function _pool_zhu() -> u64 {
+        return self._load_u64(self._pool_zhu_key())
+    }
+
+    function _total_lp() -> u64 {
+        return self._load_u64(self._pool_lp_key())
+    }
+
+    function _user_lp(owner: address) -> u64 {
+        return self._load_u64(self._user_lp_key(owner))
+    }
+
+    function _set_pool_asset(v: u64) -> u32 {
+        return self._save_u64(self._pool_asset_key(), v)
+    }
+
+    function _set_pool_zhu(v: u64) -> u32 {
+        return self._save_u64(self._pool_zhu_key(), v)
+    }
+
+    function _set_total_lp(v: u64) -> u32 {
+        return self._save_u64(self._pool_lp_key(), v)
+    }
+
+    function _set_user_lp(owner: address, v: u64) -> u32 {
+        return self._save_u64(self._user_lp_key(owner), v)
+    }
+
+    // ===== Inlined AmmMathLib / RentGuardLib helpers =====
+
+    // `storage_stat()[0]` is a REMAINING-BLOCKS countdown (life credit left),
+    // not an absolute expiry height. Comparing it against `block_height()`
+    // only ever held while the chain stayed younger than a key's lifetime; on
+    // a shared chain whose head height exceeds the lifetime every live key
+    // misreads as expired and `_load_u64` aborts. Judge liveness by the
+    // countdown itself: a key is alive while any life credit remains, and the
+    // key disappears (stat nil) once the chain has fully consumed it.
+    function _ensure_alive(live_left_blocks: u64, now_height: u64) -> u32 {
+        if live_left_blocks == 0 {
+            return 0
+        }
+        return 1
+    }
+
+    function _need_renew(live_left_blocks: u64, now_height: u64, min_left: u64) -> u32 {
+        if live_left_blocks <= min_left {
+            return 1
+        }
+        return 0
+    }
+
+    // For add liquidity with existing pool ratio.
+    function _quote_add_zhu(asset_in: u64, reserve_asset: u64, reserve_zhu: u64) -> u64 {
+        assert reserve_asset > 0 && reserve_zhu > 0
+        return mul_div(asset_in as u128, reserve_zhu, reserve_asset) as u64
+    }
+
+    // LP minted for proportional add.
+    function _quote_lp(asset_in: u64, total_lp: u64, reserve_asset: u64) -> u64 {
+        assert total_lp > 0 && reserve_asset > 0
+        return mul_div(asset_in as u128, total_lp, reserve_asset) as u64
+    }
+
+    // Exact output asset quote: how much HAC(zhu) user must pay.
+    // Formula: in_zhu = reserve_zhu * out_asset * 1000 / ((reserve_asset - out_asset) * 997) + 1
+    function _quote_buy_in_zhu(asset_out: u64, reserve_asset: u64, reserve_zhu: u64) -> u64 {
+        assert reserve_asset > asset_out
+        var den = (reserve_asset - asset_out) as u128 * 997
+        assert den > 0
+        return mul3_div_floor(reserve_zhu as u128, asset_out as u128, 1000, den) as u64 + 1
+    }
+
+    // Exact input asset quote: how much HAC(zhu) user receives.
+    // Formula: out_zhu = reserve_zhu * in_asset * 997 / ((reserve_asset + in_asset) * 1000)
+    function _quote_sell_out_zhu(asset_in: u64, reserve_asset: u64, reserve_zhu: u64) -> u64 {
+        var den = (reserve_asset + asset_in) as u128 * 1000
+        assert den > 0
+        return mul3_div_floor(reserve_zhu as u128, asset_in as u128, 997, den) as u64
+    }
+
+    function _quote_share_amount(shares: u64, total_shares: u64, reserve: u64) -> u64 {
+        assert total_shares > 0
+        return mul_div(shares as u128, reserve, total_shares) as u64
+    }
+}

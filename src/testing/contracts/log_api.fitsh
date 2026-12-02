@@ -1,0 +1,19 @@
+pragma fitsh 1.0.0
+
+contract LogApiTest {
+    function external emit_all() -> u64 {
+        // LOG1: topic0 + data
+        log("LOG1_T0", "LOG1_DATA")
+
+        // LOG2: topic0 + topic1 + data
+        log("LOG2_T0", "LOG2_T1", "LOG2_DATA")
+
+        // LOG3: topic0 + topic1 + topic2 + data
+        log("LOG3_T0", "LOG3_T1", "LOG3_T2", "LOG3_DATA")
+
+        // LOG4: topic0 + topic1 + topic2 + topic3 + data
+        log("LOG4_T0", "LOG4_T1", "LOG4_T2", "LOG4_T3", "LOG4_DATA")
+
+        return 0
+    }
+}

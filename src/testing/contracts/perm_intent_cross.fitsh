@@ -1,0 +1,95 @@
+use pragma 0.1.0
+
+// Intent cross-frame isolation probes, caller side (ITX.*).
+//
+// PermIntentCross binds its own intents and then calls INTO PermIntentPeer
+// through both call forms. The peer's answers pin that the intent registry
+// is owner-scoped: an Edit-frame callee must not observe the caller's
+// binding (peek_bound == 0), must fail to pop an empty stack of its own
+// (peek_pop), and must be able to create a SAME-KIND SAME-KEY intent
+// without clobbering the caller's values (peek_shadow). Storage round-trip
+// of a handle value closes the escape matrix (ITX.7).
+
+contract PermIntentCross {
+
+    library [
+        P: {{PermIntentPeer}}
+    ]
+
+    // Bound-isolation probe. Codes: 1 = the peer REPORTED a binding
+    // (binding-state visibility across the call boundary), 3 = our own
+    // value clobbered, 52 = fully isolated and intact.
+    function external drive_bound() -> u64 {
+        var h = intent_new("ib")
+        intent_use(h)
+        intent_put("ibk", 42 as u64)
+        var b = P.peek_bound()
+        if b is nil {
+            var g = intent_get("ibk")
+            if g is nil { return 3 }
+            if (g as u64) == 42 { return 52 }
+            return 3
+        }
+        return 1
+    }
+
+    // Control for ITX.1: the SAME probe with the caller NOT bound. A zero
+    // here makes ITX.1's one a caller-dependent leak; a one would mean
+    // plain Edit frames always report a binding.
+    function external drive_bound_unbound_caller() -> u64 {
+        var b = P.peek_bound()
+        if b is nil { return 0 }
+        return 1
+    }
+
+    // The peer is driven in an EDIT frame (CALLEXT) so its intent_pop runs
+    // the empty-stack gate, not the non-edit gate: isolation means the peer
+    // has no stack of its own to pop.
+    function external drive_pop() -> u64 {
+        var h = intent_new("ip")
+        intent_use(h)
+        var r = P.peek_pop()
+        return r
+    }
+
+    // Registry-collision probe: the peer creates a same-kind/same-key intent
+    // in its own Edit frame. Codes: 1 = isolated coexistence,
+    // 2 = peer clobbered our value, 0 = peer side already broken.
+    function external drive_shadow() -> u64 {
+        var h = intent_new("ia")
+        intent_use(h)
+        intent_put("iak", 42 as u64)
+        var r = P.peek_shadow()
+        if r is nil { return 0 }
+        if (r as u64) != 1 { return 0 }
+        var g = intent_get("iak")
+        if g is nil { return 3 }
+        if (g as u64) == 42 { return 1 }
+        return 2
+    }
+
+    // ITX.7 — persistence probe: a handle value written into contract
+    // storage in one transaction, reloaded and USED in a later transaction.
+    function external stash_handle() -> u64 {
+        var h = intent_new("sh")
+        intent_use(h)
+        intent_put("sv", 8 as u64)
+        var __sv_sh1_k = "sh_h"
+        var __sv_sh1_v = h
+        var __sv_sh1_old = storage_load(__sv_sh1_k)
+        if __sv_sh1_old is nil {
+            storage_new(__sv_sh1_k, __sv_sh1_v, 100)
+        } else {
+            storage_edit(__sv_sh1_k, __sv_sh1_v)
+        }
+        return 0
+    }
+
+    function external reload_stash() -> u64 {
+        var h2 = storage_load("sh_h")
+        intent_use(h2)
+        var g = intent_get("sv")
+        if g is nil { return 0 }
+        return g as u64
+    }
+}

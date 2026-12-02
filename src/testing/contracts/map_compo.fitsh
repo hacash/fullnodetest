@@ -1,0 +1,23 @@
+// CompoPackError(84) / CompoNoFindItem(85) - Standalone repro
+// Extracted from container_contract() for isolated debugging.
+//
+// 1.6.4 PACKMAP - test_map_create: var mp = map { "key": "value" }
+// 1.6.12 ITEMGET - test_map_access: main call success=0, failure=1
+// choose(cond, yes, no): cond true->yes, false->no
+
+pragma fitsh 1.0.0
+
+contract MapCompoTest {
+    // CompoPackError(84): map literal packing
+    function external ircode test_map_create() -> u64 {
+        var mp = map { "key": "value" }
+        assert mp is map
+        return 1
+    }
+    
+    // CompoNoFindItem(85): map key lookup; return 1 if mp["name"]=="test"
+    function external ircode test_map_access() -> u64 {
+        var mp = map { "name": "test", "value": "123" }
+        return choose(mp["name"] == "test", 0, 1)
+    }
+}

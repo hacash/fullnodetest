@@ -1,0 +1,85 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+//
+//
+//
+//
+//
+//
+//
+//
+//
+// docs.loc/testrt/PROGRESS-WP-T1.md）：
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//      `deploy Counter = { src: "smoke", by: alice, gas: 60, construct: 0x01 }`
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//   cargo run --release -p fitshc-runner --offline -- \
+//     test defi-tests/smoke/smoke.test.fitsh \
+//     --state defi-tests/smoke/state.json [--bless | --locked]
+// ======================================================================
+
+debug smoke {
+
+    //
+    lib main = 255
+    lib test = 254
+    account alice
+    account bob
+
+    deploy Counter = { src: "smoke", by: alice, gas: 60, construct: 0x01 }   //
+
+    //
+
+    //
+    function add_ok_tx() {
+        assert Counter.add(7) == 7
+        assert Counter:value() == 7
+    }
+
+    //
+    function add_zero_revert_tx() {
+        Counter.add(0)
+    }
+
+    //
+
+    //
+    function add_ok() {
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r = main.add_ok_tx()
+        assert r[0]
+    }
+
+    //
+    //
+    //
+    //
+    function add_zero_revert() {
+        test.new_tx()
+        test.by(alice)
+        var r = main.add_zero_revert_tx()
+        assert r[0] == false
+        assert test.fail_kind(r) == "require"
+        assert test.fail_code(r) == 150
+        assert test.fail_value(r) == 30
+    }
+}

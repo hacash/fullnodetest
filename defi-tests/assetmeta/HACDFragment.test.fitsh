@@ -1,0 +1,77 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//   cargo run --release -p fitshc-runner --offline -- test \
+//     defi-tests/assetmeta/HACDFragment.test.fitsh \
+//     --state defi-tests/assetmeta/fragment.state.json [--bless | --locked]
+// ======================================================================
+
+debug hacdsfragment {
+
+    //
+    //
+    //
+    lib main = 255
+    lib test = 254
+    account vault
+
+    //
+    //
+    //
+    deploy HacdsFragment = { src: "HACDFragment", by: vault, gas: 99 }
+
+    //
+
+    //
+    //
+    function construct_pass_and_supply_invariant_tx() {
+        HacdsFragment:check()
+    }
+
+    //
+
+    //
+    function construct_pass_and_supply_invariant() {
+        test.new_tx()
+        test.by(vault); test.gas(60)
+        var r = main.construct_pass_and_supply_invariant_tx()
+        assert r[0]
+    }
+}

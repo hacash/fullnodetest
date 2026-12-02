@@ -1,0 +1,32 @@
+{
+  "address": "3Daget2NvTo25CQKz5RNdWqLL51qGPCzbE",
+  "fitsh_toml_sha256": "2118eed7c305b73e42ed33156233797cb04e544b6a310f45eecf976ec2f05626",
+  "fitshc": "1.0.0",
+  "flags": {
+    "assert_as_require_line": false,
+    "debug_flavor": false,
+    "header_check": false,
+    "require_as_assert": false,
+    "strict": false,
+    "use_cache": false
+  },
+  "kernels": [],
+  "output": {
+    "sha256": "025098879301fe871703b925fea24d752eccc442635238c943810fee5ecbc72b"
+  },
+  "sources": [
+    {
+      "path": "MultiAddrCtrl.fitsh",
+      "sha256": "cf2e3e0bbe4ee8f13f09ec462d42daeaf1675864b3383e1e61e2bb32c11f143f"
+    },
+    {
+      "path": "fitsh.release.toml",
+      "sha256": "6bf00cd0d9b628fd769e59c9bfe9f85fac97717671e42f5448c1a04ddb0332f8"
+    },
+    {
+      "path": "fitsh.toml",
+      "sha256": "2118eed7c305b73e42ed33156233797cb04e544b6a310f45eecf976ec2f05626"
+    }
+  ],
+  "unit": "MultiAddrCtrl"
+}

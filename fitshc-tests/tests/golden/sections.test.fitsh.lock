@@ -1,0 +1,19 @@
+# fitshc test lock v2
+# fitshc 1.0.0  params mainnet d8bf7d160e305f3e  height 100000  kernels 
+
+[Sections::main_call_reads_fused_deploy]
+gas = compute 224 resource 168 storage 24
+log App ping 5
+log AppCopy ping 5
+hac alice 99995234096:240 -> 99995026095:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 4:240 -> 5:240
+result = ok
+
+[Sections::prelude_ran_in_order]
+hac bob = 1:250
+sat bob = 250000
+asset bob = 36 1
+diamond bob = [WTYUIA]
+storage App 0x0102 = 0x0304
+hac bob 1:251 -> 1001:248
+result = ok

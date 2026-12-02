@@ -1,0 +1,70 @@
+{
+  "height": 100000,
+  "author": "1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9",
+  "balances": {
+    "deployer": {
+      "hac": "100:248",
+      "assets": [
+        {
+          "serial": 11,
+          "amount": 1000000000000000000
+        },
+        {
+          "serial": 12,
+          "amount": 1000000000000000000
+        }
+      ]
+    },
+    "alice": {
+      "hac": "100:248",
+      "assets": [
+        {
+          "serial": 11,
+          "amount": 1000000000000000000
+        },
+        {
+          "serial": 12,
+          "amount": 1000000000000000000
+        }
+      ]
+    },
+    "bob": {
+      "hac": "100:248"
+    },
+    "caller": {
+      "hac": "10:248"
+    },
+    "BaseSolo": {
+      "assets": [
+        {
+          "serial": 22,
+          "amount": 1000000000000
+        }
+      ]
+    }
+  },
+  "asset_metas": {
+    "22": {
+      "issuer": "BaseSolo",
+      "cap": 1000000000000,
+      "decimals": 8
+    },
+    "24": {
+      "issuer": "BaseSolo",
+      "cap": 1000000000000,
+      "decimals": 8
+    },
+    "25": {
+      "issuer": "BadLpBal",
+      "cap": 1000000000000,
+      "decimals": 8
+    }
+  },
+  "storage": {},
+  "addr": {
+    "deployer": { "pass": "cpmm-deployer-pass" },
+    "alice": { "pass": "cpmm-alice-pass" },
+    "bob": { "pass": "cpmm-bob-pass" },
+    "BadLpBal": "WqD8pH7GJurwWwobrD6pTuvSikkQAu5VM"
+  }
+}

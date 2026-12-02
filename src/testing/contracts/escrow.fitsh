@@ -1,0 +1,329 @@
+pragma fitsh 1.0.0
+
+// Escrow - escrow contract
+// Buyer deposits HAC; funds are released to the seller once conditions are met
+// Supports timeout refund and arbitration
+contract Escrow {
+    // ========== Constants ==========
+    const DEFAULT_TIMEOUT = 14400        // Default timeout 14400 blocks (~10 days)
+    const ARBITRATOR_FEE = 200           // Arbitrator fee 2% (basis of 10000)
+    const PRECISION = 10000
+
+    // ========== Abstract functions ==========
+
+    // Receive HAC (creates an escrow or tops it up)
+    abstract PayableHAC(from_addr: address, hacash: bytes) {
+        var zhu = hac_to_zhu(hacash)
+        assert zhu > 0
+        var action = memory_get("escrow_action")
+        assert action is not nil
+        if action == 1 {
+            // Create escrow
+            self.create_escrow(from_addr, zhu)
+        }
+        memory_put("escrow_action", nil)
+        return 0
+    }
+
+    // Validate HAC outbound
+    abstract PermitHAC(to_addr: address, hacash: bytes) {
+        var out = memory_get("out_hac")
+        assert out is not nil
+        assert hacash == (out as bytes)
+        memory_put("out_hac", nil)
+        return 0
+    }
+
+    // ========== Public API ==========
+
+    // Create an escrow
+    function external create(seller: address, timeout_blocks: u64, zhu: u64) -> u32 {
+        assert zhu > 0
+        assert seller != tx_main_addr()
+        memory_put("escrow_action", 1)
+        memory_put("escrow_seller", seller)
+        if timeout_blocks > 0 {
+            memory_put("escrow_timeout", timeout_blocks)
+        } else {
+            memory_put("escrow_timeout", DEFAULT_TIMEOUT)
+        }
+        return 0
+    }
+
+    // Seller confirms shipment
+    function external confirm_shipment(escrow_id: u64) -> u32 {
+        var addr = tx_main_addr()
+        var seller = self.load_escrow_seller(escrow_id)
+        assert seller == addr
+        var status = self.load_escrow_status(escrow_id)
+        assert status == 1 // Created
+
+        self.save_escrow_status(escrow_id, 2) // Shipped
+        log("ShipmentConfirmed", escrow_id, addr)
+        return 0
+    }
+
+    // Buyer confirms receipt (releases funds)
+    function external release(escrow_id: u64) -> u32 {
+        var addr = tx_main_addr()
+        var buyer = self.load_escrow_buyer(escrow_id)
+        assert buyer == addr
+        var status = self.load_escrow_status(escrow_id)
+        assert status == 2 // Shipped
+
+        var zhu = self.load_escrow_amount(escrow_id)
+        var seller = self.load_escrow_seller(escrow_id)
+
+        self.save_escrow_status(escrow_id, 3) // Completed
+        memory_put("out_hac", zhu_to_hac(zhu))
+
+        log("EscrowReleased", escrow_id, seller, zhu)
+        return 0
+    }
+
+    // Timeout refund
+    function external refund(escrow_id: u64) -> u32 {
+        var addr = tx_main_addr()
+        var buyer = self.load_escrow_buyer(escrow_id)
+        assert buyer == addr
+        var status = self.load_escrow_status(escrow_id)
+        assert status == 1 || status == 2 // Created or Shipped
+
+        var created_block = self.load_escrow_created_block(escrow_id)
+        var timeout = self.load_escrow_timeout(escrow_id)
+        assert block_height() >= created_block + timeout
+
+        var zhu = self.load_escrow_amount(escrow_id)
+        self.save_escrow_status(escrow_id, 4) // Refunded
+        memory_put("out_hac", zhu_to_hac(zhu))
+
+        log("EscrowRefunded", escrow_id, buyer, zhu)
+        return 0
+    }
+
+    // Arbitration (dispute resolution)
+    function external arbitrate(escrow_id: u64, winner: address, amount: u64) -> u32 {
+        var arbitrator = storage_load("arbitrator")
+        assert arbitrator is not nil
+        assert tx_main_addr() == (arbitrator as address)
+
+        var status = self.load_escrow_status(escrow_id)
+        assert status == 5 // Disputed
+
+        var total = self.load_escrow_amount(escrow_id)
+        assert amount <= total
+
+        // Compute arbitrator fee
+        var fee = amount * ARBITRATOR_FEE / PRECISION
+        var payout = amount - fee
+
+        self.save_escrow_status(escrow_id, 6) // Arbitrated
+        memory_put("out_hac", zhu_to_hac(payout))
+
+        // Remaining amount goes back to the other party
+        var remaining = total - amount
+        if remaining > 0 {
+            // Simplified: remainder refunded to buyer
+            var buyer = self.load_escrow_buyer(escrow_id)
+            // Real flow needs stepwise payouts; simplified here
+        }
+
+        log("Arbitrated", escrow_id, winner, payout)
+        return 0
+    }
+
+    // Raise a dispute
+    function external dispute(escrow_id: u64) -> u32 {
+        var addr = tx_main_addr()
+        var buyer = self.load_escrow_buyer(escrow_id)
+        var seller = self.load_escrow_seller(escrow_id)
+        assert addr == buyer || addr == seller
+
+        var status = self.load_escrow_status(escrow_id)
+        assert status == 2 // Shipped
+
+        self.save_escrow_status(escrow_id, 5) // Disputed
+        log("DisputeRaised", escrow_id, addr)
+        return 0
+    }
+
+    // Set the arbitrator
+    function external set_arbitrator(arb: address) -> u32 {
+        var owner = storage_load("owner")
+        assert owner is not nil
+        assert tx_main_addr() == (owner as address)
+        var __sv_1_k = "arbitrator"
+        var __sv_1_v = arb
+        var __sv_1_old = storage_load(__sv_1_k)
+        if __sv_1_old is nil {
+            storage_new(__sv_1_k, __sv_1_v, 100)
+        } else {
+            storage_edit(__sv_1_k, __sv_1_v)
+        }
+        return 0
+    }
+
+    // ========== View functions ==========
+
+    function external ircode get_escrow_status(escrow_id: u64) -> u64 {
+        return self.load_escrow_status(escrow_id)
+    }
+
+    function external ircode get_escrow_buyer(escrow_id: u64) -> address {
+        return self.load_escrow_buyer(escrow_id)
+    }
+
+    function external ircode get_escrow_seller(escrow_id: u64) -> address {
+        return self.load_escrow_seller(escrow_id)
+    }
+
+    function external ircode get_escrow_amount(escrow_id: u64) -> u64 {
+        return self.load_escrow_amount(escrow_id)
+    }
+
+    function external ircode get_escrow_timeout(escrow_id: u64) -> u64 {
+        return self.load_escrow_timeout(escrow_id)
+    }
+
+    function external ircode get_escrow_count() -> u64 {
+        return self.load_escrow_count()
+    }
+
+    function external ircode is_expired(escrow_id: u64) -> u32 {
+        var created = self.load_escrow_created_block(escrow_id)
+        var timeout = self.load_escrow_timeout(escrow_id)
+        if block_height() >= created + timeout {
+            return 1
+        }
+        return 0
+    }
+
+    // ========== Internal functions ==========
+
+    function create_escrow(buyer: address, zhu: u128) -> u32 {
+        var seller = memory_get("escrow_seller")
+        var timeout = memory_get("escrow_timeout")
+        assert seller is not nil
+        assert timeout is not nil
+
+        var escrow_id = self.load_escrow_count()
+
+        self.save_escrow(escrow_id, buyer, seller as address, zhu as u64, timeout as u64, block_height())
+        self.save_escrow_count(escrow_id + 1)
+        self.save_escrow_status(escrow_id, 1) // Created
+
+        log("EscrowCreated", escrow_id, buyer, seller, zhu as bytes)
+        return 0
+    }
+
+    function save_escrow(id: u64, buyer: address, seller: address, amount: u64, timeout: u64, blk: u64) -> u32 {
+        var key = "esc_" ++ id
+        var __sv_2_k = key ++ "_buyer"
+        var __sv_2_v = buyer
+        var __sv_2_old = storage_load(__sv_2_k)
+        if __sv_2_old is nil {
+            storage_new(__sv_2_k, __sv_2_v, 100)
+        } else {
+            storage_edit(__sv_2_k, __sv_2_v)
+        }
+        var __sv_3_k = key ++ "_seller"
+        var __sv_3_v = seller
+        var __sv_3_old = storage_load(__sv_3_k)
+        if __sv_3_old is nil {
+            storage_new(__sv_3_k, __sv_3_v, 100)
+        } else {
+            storage_edit(__sv_3_k, __sv_3_v)
+        }
+        var __sv_4_k = key ++ "_amount"
+        var __sv_4_v = amount
+        var __sv_4_old = storage_load(__sv_4_k)
+        if __sv_4_old is nil {
+            storage_new(__sv_4_k, __sv_4_v, 100)
+        } else {
+            storage_edit(__sv_4_k, __sv_4_v)
+        }
+        var __sv_5_k = key ++ "_timeout"
+        var __sv_5_v = timeout
+        var __sv_5_old = storage_load(__sv_5_k)
+        if __sv_5_old is nil {
+            storage_new(__sv_5_k, __sv_5_v, 100)
+        } else {
+            storage_edit(__sv_5_k, __sv_5_v)
+        }
+        var __sv_6_k = key ++ "_blk"
+        var __sv_6_v = blk
+        var __sv_6_old = storage_load(__sv_6_k)
+        if __sv_6_old is nil {
+            storage_new(__sv_6_k, __sv_6_v, 100)
+        } else {
+            storage_edit(__sv_6_k, __sv_6_v)
+        }
+        return 0
+    }
+
+    function load_escrow_buyer(id: u64) -> address {
+        var val = storage_load("esc_" ++ id ++ "_buyer")
+        assert val is not nil
+        return val as address
+    }
+
+    function load_escrow_seller(id: u64) -> address {
+        var val = storage_load("esc_" ++ id ++ "_seller")
+        assert val is not nil
+        return val as address
+    }
+
+    function load_escrow_amount(id: u64) -> u64 {
+        var val = storage_load("esc_" ++ id ++ "_amount")
+        if val is nil { return 0 }
+        return val as u64
+    }
+
+    function load_escrow_timeout(id: u64) -> u64 {
+        var val = storage_load("esc_" ++ id ++ "_timeout")
+        if val is nil { return 0 }
+        return val as u64
+    }
+
+    function load_escrow_created_block(id: u64) -> u64 {
+        var val = storage_load("esc_" ++ id ++ "_blk")
+        if val is nil { return 0 }
+        return val as u64
+    }
+
+    function load_escrow_status(id: u64) -> u64 {
+        var val = storage_load("esc_" ++ id ++ "_status")
+        if val is nil { return 0 }
+        return val as u64
+    }
+
+    function save_escrow_status(id: u64, status: u64) -> u32 {
+        var __sv_7_k = "esc_" ++ id ++ "_status"
+        var __sv_7_v = status
+        var __sv_7_old = storage_load(__sv_7_k)
+        if __sv_7_old is nil {
+            storage_new(__sv_7_k, __sv_7_v, 100)
+        } else {
+            storage_edit(__sv_7_k, __sv_7_v)
+        }
+        return 0
+    }
+
+    function load_escrow_count() -> u64 {
+        var val = storage_load("esc_count")
+        if val is nil { return 0 }
+        return val as u64
+    }
+
+    function save_escrow_count(count: u64) -> u32 {
+        var __sv_8_k = "esc_count"
+        var __sv_8_v = count
+        var __sv_8_old = storage_load(__sv_8_k)
+        if __sv_8_old is nil {
+            storage_new(__sv_8_k, __sv_8_v, 100)
+        } else {
+            storage_edit(__sv_8_k, __sv_8_v)
+        }
+        return 0
+    }
+}

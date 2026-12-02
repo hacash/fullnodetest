@@ -1,0 +1,17 @@
+pragma fitsh 1.0.0
+
+// VanillaOption: intrinsic value from spot, strike, and call/put flag (pure view).
+contract VanillaOption {
+    function external ircode intrinsic(spot: u64, strike: u64, is_call: u32) -> u64 {
+        if is_call == 1 {
+            if spot > strike {
+                return spot - strike
+            }
+            return 0
+        }
+        if strike > spot {
+            return strike - spot
+        }
+        return 0
+    }
+}

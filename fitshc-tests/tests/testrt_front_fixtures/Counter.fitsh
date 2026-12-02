@@ -1,0 +1,10 @@
+pragma fitsh 1.0.0
+
+// TESTRT WP-H H1 fixture: a tiny stateless contract. Deployed by the
+// fixture .test.fitsh productions and called by main-call templates
+// through the addrlist law (CALLEXT index alignment is under test).
+contract Counter {
+    function external doubler(n: u64) -> u64 {
+        return n * 2 + 3
+    }
+}

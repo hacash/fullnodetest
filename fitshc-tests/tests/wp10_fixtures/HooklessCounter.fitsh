@@ -1,0 +1,34 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// FIX WP10 F10.1 fixture — a contract with NO Change/Append hooks.
+//
+// The protocol delegates update authorization to the stored contract's hooks:
+// an update against a hookless contract has nothing to authorize it and must
+// fail with zero state change.
+// ============================================================================
+
+contract HooklessCounter {
+
+    const RENT = 100
+
+    function load_u64(key: bytes) -> u64 {
+        var v = storage_load(key)
+        if v is nil { return 0 }
+        return v
+    }
+
+    function external add(n: u64) -> u64 {
+        var old = self:load_u64(0x01)
+        storage_edit(0x01, old + n)
+        return old + n
+    }
+
+    function version() -> u64 {
+        return 1
+    }
+
+    abstract Construct(data: bytes) {
+        storage_new(0x01, 0, RENT)
+    }
+}

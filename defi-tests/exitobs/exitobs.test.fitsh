@@ -1,0 +1,170 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//   throw              throw（hooks throw/151/42）
+//
+//                      fail_kind=="return"、fail_code==0（DIAG_CODE_NONE
+//
+//
+//
+//
+//
+//
+//
+//   cargo run --release -p fitshc-runner --offline -- \
+//     test defi-tests/exitobs/exitobs.test.fitsh \
+//     --state defi-tests/exitobs/state.json [--bless | --locked]
+// ======================================================================
+
+debug exitobs {
+
+    //
+    lib main = 255
+    lib test = 254
+    account alice
+    account bob
+
+    deploy Top = { src: "Top", by: alice, gas: 99 }
+    deploy Inner = { src: "Inner", by: alice, gas: 99 }
+    deploy Hooked = { src: "Hooked", by: alice, gas: 99 }
+
+    //
+
+    function top_require_tx() {
+        Top.require404()
+    }
+
+    function top_throw_tx() {
+        Top.throw42()
+    }
+
+    function top_ok_tx() {
+        assert Top.ok() == 7
+    }
+
+    //
+    //
+    function bare_require_tx() {
+        Inner::need(99)
+    }
+
+    //
+    function carrier_require_tx() {
+        transfer_hac_to(Hooked, zhu_to_hac(2))
+    }
+
+    //
+    function dust_tx() {
+        assert Top.ok() == 7
+    }
+
+    //
+
+    //
+    function positive() {
+        test.new_tx()
+        test.by(alice); test.gas(99)
+        var r = main.top_ok_tx()
+        assert r[0]
+        assert test.fail_kind(r) is nil
+        assert test.fail_code(r) is nil
+        assert test.fail_value(r) is nil
+    }
+
+    //
+    //
+    //
+    function top_require() {
+        test.new_tx()
+        test.by(alice); test.gas(99)
+        var r = main.top_require_tx()
+        assert r[0] == false
+        assert r[1] == "require failed: 404u16"
+        assert r[2] == 404
+        assert test.fail_kind(r) == "require"
+        assert test.fail_code(r) == 150
+        assert test.fail_value(r) == 404
+    }
+
+    //
+    //
+    function bare_cross_require() {
+        test.new_tx()
+        test.by(alice); test.gas(99)
+        var r = main.bare_require_tx()
+        assert r[0] == false
+        assert r[1] == "require failed: 404u16"
+        assert r[2] == 404
+        assert test.fail_kind(r) == "require"
+        assert test.fail_code(r) == 150
+        assert test.fail_value(r) == 404
+    }
+
+    //
+    //
+    //
+    //
+    function nested_require() {
+        test.new_tx()
+        test.by(alice); test.gas(99)
+        var r = main.carrier_require_tx()
+        assert r[0] == false
+        assert r[1] == "ActCallError(95): UserAbort(150): require failed: 404u16"
+        assert r[2] is nil
+        assert test.fail_kind(r) == "require"
+        assert test.fail_code(r) == 150
+        assert test.fail_value(r) == 404
+    }
+
+    //
+    function top_throw() {
+        test.new_tx()
+        test.by(alice); test.gas(99)
+        var r = main.top_throw_tx()
+        assert r[0] == false
+        assert r[1] == "VM return failed: 42u8"
+        assert test.fail_kind(r) == "throw"
+        assert test.fail_code(r) == 151
+        assert test.fail_value(r) == 42
+    }
+
+    //
+    //
+    //
+    //
+    function nonzero_return() {
+        test.new_tx()
+        test.by(alice); test.gas(99)
+        var r = test.deploy("NonZero")
+        assert r[0] == false
+        assert test.fail_kind(r) == "return"
+        assert test.fail_code(r) == 0
+        assert test.fail_value(r) == 7
+    }
+
+    //
+    //
+    function precheck() {
+        test.new_tx()
+        test.set_hac(bob, zhu_to_hac(1))
+        test.by(bob); test.gas(99)
+        var r = main.dust_tx()
+        assert r[0] == false
+        assert test.fail_kind(r) is nil
+        assert test.fail_code(r) is nil
+        assert test.fail_value(r) is nil
+    }
+}

@@ -1,0 +1,261 @@
+# fitshc test lock v2
+# fitshc 1.0.0  params mainnet d8bf7d160e305f3e  height 100000  kernels 
+
+[poolcore::consume_amount_mismatch_revert]
+gas = compute 0 resource 0 storage 0
+revert = ActCallError(95): UserAbort(150): require failed: 28u8
+result = ok
+
+[poolcore::consume_binding_mismatch_revert]
+gas = compute 0 resource 0 storage 0
+revert = ActCallError(95): UserAbort(150): require failed: 29u8
+result = ok
+
+[poolcore::consume_missing_leg_revert]
+gas = compute 0 resource 0 storage 0
+revert = ActCallError(95): IntentError(153): intent key not found
+result = ok
+
+[poolcore::deferred_unconsumed_leg_rollback#1]
+gas = compute 590 resource 329 storage 0
+hac alice 9997038748:240 -> 9996486147:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 2:240 -> 3:240
+hac Shell 0:0 -> 1:242
+result = ok
+
+[poolcore::deferred_unconsumed_leg_rollback#2]
+gas = compute 539 resource 318 storage 0
+revert = require failed: 68u8
+result = ok
+
+[poolcore::deferred_unconsumed_leg_rollback#3]
+gas = compute 106 resource 16 storage 0
+hac alice 9996486147:240 -> 9996425146:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 3:240 -> 4:240
+result = ok
+
+[poolcore::hooks_once_guard_multi_consume_ok]
+gas = compute 943 resource 456 storage 0
+hac alice 9997038748:240 -> 9996246147:240
+sat alice 100000 -> 99950
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 2:240 -> 3:240
+hac Shell 0:0 -> 1:242
+sat Shell 0 -> 50
+result = ok
+
+[poolcore::inherit_explicit_address_probe]
+gas = compute 65 resource 8 storage 0
+hac alice 9997038748:240 -> 9997002247:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 2:240 -> 3:240
+result = ok
+
+[poolcore::inherit_shell_no_intent_revert]
+gas = compute 0 resource 0 storage 0
+revert = ActCallError(95): IntentError(153): intent_use_kind found no open intent of this kind
+result = ok
+
+[poolcore::open_bind_from_cast_revert]
+gas = compute 0 resource 0 storage 0
+revert = CastFail(71): address bytes length 2 invalid, expected 21
+result = ok
+
+[poolcore::open_bindings_appended_ok]
+gas = compute 616 resource 362 storage 0
+hac alice 9997038748:240 -> 9996454647:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 2:240 -> 3:240
+hac Shell 0:0 -> 1:242
+result = ok
+
+[poolcore::open_duplicate_keys_revert]
+gas = compute 0 resource 0 storage 0
+revert = IntentError(153): intent put_pairs duplicate key in batch
+result = ok
+
+[poolcore::open_empty_dangling_ok]
+gas = compute 242 resource 171 storage 0
+hac alice 9997038748:240 -> 9996832247:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 2:240 -> 3:240
+result = ok
+
+[poolcore::open_odd_legs_revert]
+gas = compute 0 resource 0 storage 0
+revert = IntentError(153): native ctl 'intent_new_flat_kv' requires list(key,value,...)
+result = ok
+
+[poolcore::open_second_in_tx_revert]
+gas = compute 0 resource 0 storage 0
+revert = IntentError(153): intent kind already open for this contract
+result = ok
+
+[poolcore::open_unconsumed_leg_dangling_ok]
+gas = compute 252 resource 176 storage 0
+hac alice 9997038748:240 -> 9996824747:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 2:240 -> 3:240
+result = ok
+
+[poolcore::payable_asset_ok]
+gas = compute 583 resource 563 storage 0
+hac alice 9997038748:240 -> 9996372747:240
+asset alice 36 1:249 -> 999999993:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 2:240 -> 3:240
+asset Shell 36 0:0 -> 7:240
+result = ok
+
+[poolcore::payable_hac_subzhu_revert]
+hac alice = 100000000001:239
+gas = compute 0 resource 0 storage 0
+revert = ActCallError(95): NativeFuncError(92): amount 1000000001:239 has precision below unit 240
+result = ok
+
+[poolcore::payable_hac_unbound_ok]
+gas = compute 590 resource 329 storage 0
+hac alice 9997038748:240 -> 9996486147:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 2:240 -> 3:240
+hac Shell 0:0 -> 1:242
+result = ok
+
+[poolcore::payable_hac_zhu_cast_overflow_revert]
+hac alice = 18446744075709551616:240
+gas = compute 0 resource 0 storage 0
+revert = ActCallError(95): CastFail(71): cannot cast U128(18446744073709551616) to U64
+result = ok
+
+[poolcore::payable_sat_ok]
+gas = compute 558 resource 311 storage 0
+hac alice 9997038748:240 -> 9996511247:240
+sat alice 100000 -> 99950
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 2:240 -> 3:240
+sat Shell 0 -> 50
+result = ok
+
+[poolcore::permit_asset_ok#1]
+gas = compute 526 resource 547 storage 0
+hac alice 9997038748:240 -> 9996409247:240
+asset alice 36 1:249 -> 999999993:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 2:240 -> 3:240
+asset Shell 36 0:0 -> 7:240
+result = ok
+
+[poolcore::permit_asset_ok#2]
+gas = compute 583 resource 563 storage 0
+hac alice 9996409247:240 -> 9995743246:240
+asset alice 36 999999993:240 -> 1:249
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 3:240 -> 4:240
+asset Shell 36 7:240 -> 0:0
+result = ok
+
+[poolcore::permit_hac_bound_to_ok#1]
+gas = compute 533 resource 313 storage 0
+hac alice 9997038748:240 -> 9996522647:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 2:240 -> 3:240
+hac Shell 0:0 -> 1:242
+result = ok
+
+[poolcore::permit_hac_bound_to_ok#2]
+gas = compute 607 resource 351 storage 0
+hac alice 9996522647:240 -> 9995949646:240
+hac bob 1:249 -> 100000006:241
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 3:240 -> 4:240
+hac Shell 1:242 -> 4:241
+result = ok
+
+[poolcore::permit_hac_subzhu_revert]
+hac Shell = 1000000001:239
+gas = compute 0 resource 0 storage 0
+revert = ActCallError(95): NativeFuncError(92): amount 1000000001:239 has precision below unit 240
+result = ok
+
+[poolcore::permit_hac_unbound_ok#1]
+gas = compute 533 resource 313 storage 0
+hac alice 9997038748:240 -> 9996522647:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 2:240 -> 3:240
+hac Shell 0:0 -> 1:242
+result = ok
+
+[poolcore::permit_hac_unbound_ok#2]
+gas = compute 590 resource 329 storage 0
+hac alice 9996522647:240 -> 9995970206:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 3:240 -> 4:240
+hac Shell 1:242 -> 4:241
+result = ok
+
+[poolcore::permit_hac_zhu_cast_overflow_revert]
+hac Shell = 18446744075709551616:240
+gas = compute 0 resource 0 storage 0
+revert = ActCallError(95): CastFail(71): cannot cast U128(18446744073709551616) to U64
+result = ok
+
+[poolcore::permit_sat_bound_to_ok#1]
+gas = compute 501 resource 295 storage 0
+hac alice 9997038748:240 -> 9996547747:240
+sat alice 100000 -> 99950
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 2:240 -> 3:240
+sat Shell 0 -> 50
+result = ok
+
+[poolcore::permit_sat_bound_to_ok#2]
+gas = compute 574 resource 332 storage 0
+hac alice 9996547747:240 -> 9996000746:240
+sat bob 1000 -> 1050
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 3:240 -> 4:240
+sat Shell 50 -> 0
+result = ok
+
+[poolcore::standalone_call_open_not_external]
+gas = compute 0 resource 0 storage 0
+revert = CallNotExternal(62): contract n1C3QAVPduPCnWWMdbB8RvdaRrTPQj2AU func sign e85fde5d
+result = ok
+
+[poolcore::standalone_deploy_zero_state]
+gas = compute 163 resource 32 storage 0
+hac alice 9997038748:240 -> 9996941247:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 2:240 -> 3:240
+result = ok
+
+[poolcore::standalone_hacd_hook_absent]
+gas = compute 0 resource 0 storage 0
+revert = ActCallError(95): CallNotExist(51): abst call PayableHACD not found in n1C3QAVPduPCnWWMdbB8RvdaRrTPQj2AU
+result = ok
+
+[poolcore::standalone_payable_asset_no_intent]
+gas = compute 0 resource 0 storage 0
+revert = ActCallError(95): IntentError(153): intent_use_kind found no open intent of this kind
+result = ok
+
+[poolcore::standalone_payable_hac_no_intent]
+gas = compute 0 resource 0 storage 0
+revert = ActCallError(95): IntentError(153): intent_use_kind found no open intent of this kind
+result = ok
+
+[poolcore::standalone_payable_sat_no_intent]
+gas = compute 0 resource 0 storage 0
+revert = ActCallError(95): IntentError(153): intent_use_kind found no open intent of this kind
+result = ok
+
+[poolcore::standalone_permit_asset_no_intent]
+asset PoolCore = 36 10
+gas = compute 0 resource 0 storage 0
+revert = ActCallError(95): IntentError(153): intent_use_kind found no open intent of this kind
+result = ok
+
+[poolcore::standalone_permit_hac_no_intent]
+hac PoolCore = 1:248
+gas = compute 0 resource 0 storage 0
+revert = ActCallError(95): IntentError(153): intent_use_kind found no open intent of this kind
+result = ok
+
+[poolcore::standalone_permit_sat_no_intent]
+sat PoolCore = 100
+gas = compute 0 resource 0 storage 0
+revert = ActCallError(95): IntentError(153): intent_use_kind found no open intent of this kind
+result = ok
+
+[poolcore::standalone_pure_consume_edit_only]
+gas = compute 0 resource 0 storage 0
+revert = IntentError(153): native ctl 'intent_use_kind' not allowed in non-edit mode
+result = ok
+
+[poolcore::standalone_view_open_edit_only]
+gas = compute 0 resource 0 storage 0
+revert = IntentError(153): native ctl 'intent_new_flat_kv' not allowed in non-edit mode
+result = ok

@@ -1,0 +1,599 @@
+pragma fitsh 1.0.0
+
+// LendingPool - lending pool: borrow HAC against HACD collateral
+// Supports deposit, withdraw, HACD collateral, borrow, repay, liquidation
+// Uses a utilization-based dynamic interest-rate model
+contract LendingPool {
+    // ========== Constants ==========
+    const BLOCKS_PER_YEAR = 525600  // assuming 1 min/block, ~525600 blocks per year
+    const BASE_RATE = 200           // Base annual rate 2% (basis of 10000)
+    const SLOPE = 1800              // Rate slope; 20% annual at 100% utilization
+    const RESERVE_FACTOR = 1000     // Reserve factor 10% (basis of 10000)
+    const LIQUIDATION_THRESHOLD = 15000  // Liquidation threshold 150% (liquidatable when ratio < 150%)
+    const LIQUIDATION_REWARD = 500  // Liquidation bonus 5% (basis of 10000)
+    const HACD_PRICE_HAC = 10       // HACD fixed price: 10 HAC per HACD (test)
+    const ZHU_PER_HAC = 100000000   // 1 HAC = 1e8 zhu (matches zhu_to_hac / hac_to_zhu)
+    const MIN_COLLATERAL_RATIO = 15000  // Min collateral ratio 150%
+    const PRECISION = 10000         // Precision
+
+    // ========== Abstract functions ==========
+
+    // Receive user deposit HAC
+    abstract PayableHAC(from_addr: address, hacash: bytes) {
+        var zhu = hac_to_zhu(hacash)
+        assert zhu > 0
+
+        // Check whether this is a repayment
+        var is_repay = memory_get("is_repay")
+        if is_repay is not nil {
+            // Repay path: validate the repay amount
+            var expected = memory_get("expected_repay")
+            assert expected is not nil
+            assert zhu >= (expected as u128)
+            // Execute repayment
+            self.repay_hac(from_addr, expected as u128)
+            memory_put("is_repay", nil)
+            memory_put("expected_repay", nil)
+            return 0
+        }
+
+        // Deposit path
+        self.deposit_hac(from_addr, zhu)
+        return 0
+    }
+
+    // Receive user's HACD collateral
+    abstract PayableHACD(from_addr: address, dianum: u32, diamonds: bytes) {
+        assert dianum > 0
+        // Any inbound transfer counts as collateral
+        self.deposit_collateral(dianum as u64)
+        return 0
+    }
+
+    // Validate HAC outbound (withdrawal, borrowing)
+    abstract PermitHAC(to_addr: address, hacash: bytes) {
+        var out = memory_get("out_hac")
+        assert out is not nil
+        assert hacash == (out as bytes)
+        memory_put("out_hac", nil)
+        return 0
+    }
+
+    // Validate HACD outbound (collateral withdrawal, liquidation bonus)
+    abstract PermitHACD(to_addr: address, dianum: u32, diamonds: bytes) {
+        var out_num = memory_get("out_dianum")
+        var out_name = memory_get("out_name")
+        assert out_num is not nil
+        assert dianum == (out_num as u32)
+        if out_name is not nil {
+            if size(out_name) > 0 {
+                assert diamonds == out_name
+            }
+        }
+        memory_put("out_dianum", nil)
+        memory_put("out_name", nil)
+        return 0
+    }
+    
+    // ========== Public API ==========
+
+    // Prepare borrow: validate collateral and set the borrow amount
+    function external prepare_borrow(zhu: u64) -> u32 {
+        assert zhu > 0
+        var addr = tx_main_addr()
+        
+        // Update interest
+        self.accrue_interest()
+        
+        // Get user collateral and borrow
+        var user_collateral = self.load_user_collateral(addr)
+        var user_borrowed = self.load_user_borrowed(addr)
+        assert user_collateral > 0
+        
+        // Max borrow in zhu: collateral HAC value * precision / min ratio (150%)
+        var collateral_zhu = (user_collateral as u128) * (HACD_PRICE_HAC as u128) * (ZHU_PER_HAC as u128)
+        var max_borrow = collateral_zhu * (PRECISION as u128) / (MIN_COLLATERAL_RATIO as u128)
+        var new_borrowed = user_borrowed + (zhu as u128)
+        assert new_borrowed <= max_borrow
+        
+        // Check pool liquidity
+        var total_deposited = self.load_total_deposited()
+        var total_borrowed = self.load_total_borrowed()
+        assert total_deposited >= total_borrowed
+        var available = total_deposited - total_borrowed
+        assert available >= (zhu as u128)
+        
+        // Update borrow
+        self.save_user_borrowed(addr, new_borrowed)
+        self.save_total_borrowed(total_borrowed + (zhu as u128))
+
+        // Authorize outbound: when the same maincall later runs transfer_hac_from,
+        // PermitHAC validates this amount and actually lends it out.
+        memory_put("out_hac", zhu_to_hac(zhu))
+
+        return 0
+    }
+    
+    // Prepare repay: set the repay amount
+    function external prepare_repay(zhu: u64) -> u32 {
+        assert zhu > 0
+        var addr = tx_main_addr()
+        
+        // Update interest
+        self.accrue_interest()
+        
+        // Check borrow
+        var user_borrowed = self.load_user_borrowed(addr)
+        assert user_borrowed >= (zhu as u128)
+
+        // Real repay path: only arms PayableHAC's repay branch; when the same
+        // maincall later transfers HAC in via transfer_hac_to, PayableHAC verifies
+        // the amount and runs repay_hac.
+        memory_put("is_repay", 1)
+        memory_put("expected_repay", zhu)
+
+        return 0
+    }
+    
+    // Prepare withdraw: validate and set the withdraw amount
+    function external prepare_withdraw(zhu: u64) -> u32 {
+        assert zhu > 0
+        var addr = tx_main_addr()
+        
+        // Update interest
+        self.accrue_interest()
+        
+        // Get user deposit
+        var user_deposit = self.load_user_deposit(addr)
+        assert user_deposit >= (zhu as u128)
+
+        // Check liquidity stays sufficient after withdrawal
+        var total_deposited = self.load_total_deposited()
+        var total_borrowed = self.load_total_borrowed()
+        assert total_deposited >= total_borrowed
+        var available = total_deposited - total_borrowed
+        assert available >= (zhu as u128)
+        
+        // Update user deposit
+        self.save_user_deposit(addr, user_deposit - (zhu as u128))
+        self.save_total_deposited(total_deposited - (zhu as u128))
+
+        // Set outbound amount, triggering PermitHAC
+        var out_hac = zhu_to_hac(zhu)
+        memory_put("out_hac", out_hac)
+        
+        return 0
+    }
+    
+    // Prepare collateral withdrawal: validate and set the amount
+    function external prepare_withdraw_collateral(dianum: u32) -> u32 {
+        assert dianum > 0
+        var addr = tx_main_addr()
+        
+        // Update interest
+        self.accrue_interest()
+        
+        // Get user collateral and borrow
+        var user_collateral = self.load_user_collateral(addr)
+        var user_borrowed = self.load_user_borrowed(addr)
+        assert user_collateral >= (dianum as u64)
+        
+        // After withdrawal: remaining collateral value must cover debt at min ratio
+        var remaining_collateral = user_collateral - (dianum as u64)
+        var collateral_zhu = (remaining_collateral as u128) * (HACD_PRICE_HAC as u128) * (ZHU_PER_HAC as u128)
+        assert collateral_zhu * (PRECISION as u128) >= user_borrowed * (MIN_COLLATERAL_RATIO as u128)
+        
+        // Update user collateral
+        self.save_user_collateral(addr, remaining_collateral)
+        var total_collateral = self.load_total_collateral()
+        assert total_collateral >= (dianum as u64)
+        self.save_total_collateral(total_collateral - (dianum as u64))
+        
+        // Released HACD collateral (simplified: only counts are tracked)
+
+        // Set HACD outbound amount, triggering PermitHACD
+        memory_put("out_dianum", dianum)
+        memory_put("out_name", nil)  // any HACD
+        
+        return 0
+    }
+    
+    // Prepare liquidation: validate conditions and set the liquidation bonus
+    function external prepare_liquidate(borrower: address) -> u32 {
+        var addr = tx_main_addr()
+        assert addr != borrower
+        
+        // Update interest
+        self.accrue_interest()
+        
+        // Get borrower info
+        var borrower_collateral = self.load_user_collateral(borrower)
+        var borrower_borrowed = self.load_user_borrowed(borrower)
+        assert borrower_collateral > 0
+        assert borrower_borrowed > 0
+        
+        // Collateral health: (value_zhu * PRECISION) / debt_zhu; liquidate when below threshold
+        var collateral_zhu = (borrower_collateral as u128) * (HACD_PRICE_HAC as u128) * (ZHU_PER_HAC as u128)
+        var collateral_ratio = (collateral_zhu * (PRECISION as u128)) / borrower_borrowed
+        assert collateral_ratio < (LIQUIDATION_THRESHOLD as u128)
+        
+        // Compute liquidation amount (up to 50% of the debt)
+        var max_liquidate = borrower_borrowed / 2
+        var liquidate_amount = max_liquidate
+
+        // Compute liquidation bonus
+        var reward_value = liquidate_amount * LIQUIDATION_REWARD / PRECISION
+        var reward_hacd = reward_value / HACD_PRICE_HAC
+        assert reward_hacd > 0
+        
+        // Check pool liquidity
+        var total_deposited = self.load_total_deposited()
+        var total_borrowed = self.load_total_borrowed()
+        assert total_deposited >= total_borrowed
+        var available = total_deposited - total_borrowed
+        assert available >= liquidate_amount
+        
+        // Update borrower state
+        self.save_user_borrowed(borrower, borrower_borrowed - liquidate_amount)
+        self.save_user_collateral(borrower, borrower_collateral - reward_hacd)
+        
+        // Update totals
+        assert total_borrowed >= liquidate_amount
+        self.save_total_borrowed(total_borrowed - liquidate_amount)
+        var total_collateral = self.load_total_collateral()
+        assert total_collateral >= reward_hacd
+        self.save_total_collateral(total_collateral - reward_hacd)
+        
+        // Repay the debt
+        self.save_total_deposited(total_deposited + liquidate_amount)
+
+        // Released HACD collateral (simplified: only counts are tracked)
+
+        // Pay the liquidation bonus, triggering PermitHACD
+        memory_put("out_dianum", reward_hacd as u32)
+        memory_put("out_name", nil)
+        
+        return 0
+    }
+    
+    // ========== View functions ==========
+
+    // Get user deposit
+    function external ircode get_deposit(addr: address) -> u128 {
+        return self.load_user_deposit(addr)
+    }
+
+    // Get user borrow
+    function external ircode get_borrowed(addr: address) -> u128 {
+        return self.load_user_borrowed(addr)
+    }
+
+    // Get user's collateralized HACD count
+    function external ircode get_collateral(addr: address) -> u64 {
+        return self.load_user_collateral(addr)
+    }
+
+    // Get total deposits
+    function external ircode get_total_deposited() -> u128 {
+        return self.load_total_deposited()
+    }
+
+    // Get total borrows
+    function external ircode get_total_borrowed() -> u128 {
+        return self.load_total_borrowed()
+    }
+
+    // Get total collateralized HACD count
+    function external ircode get_total_collateral() -> u64 {
+        return self.load_total_collateral()
+    }
+
+    // Get utilization
+    function external ircode get_utilization() -> u64 {
+        var total_deposited = self.load_total_deposited()
+        if total_deposited == 0 {
+            return 0
+        }
+        var total_borrowed = self.load_total_borrowed()
+        return (total_borrowed * PRECISION) / total_deposited
+    }
+    
+    // Get current annual borrow rate (basis of 10000)
+    function external ircode get_borrow_rate() -> u64 {
+        var utilization = self.get_utilization()
+        return BASE_RATE + (utilization * SLOPE / PRECISION)
+    }
+    
+    // Get current annual deposit rate (basis of 10000)
+    function external ircode get_supply_rate() -> u64 {
+        var borrow_rate = self.get_borrow_rate()
+        var utilization = self.get_utilization()
+        var supply_rate = borrow_rate * utilization / PRECISION
+        return supply_rate * (PRECISION - RESERVE_FACTOR) / PRECISION
+    }
+    
+    // Get user collateral ratio
+    function external ircode get_collateral_ratio(addr: address) -> u64 {
+        var user_collateral = self.load_user_collateral(addr)
+        var user_borrowed = self.load_user_borrowed(addr)
+        if user_borrowed == 0 {
+            return 0
+        }
+        var collateral_zhu = (user_collateral as u128) * (HACD_PRICE_HAC as u128) * (ZHU_PER_HAC as u128)
+        return ((collateral_zhu * (PRECISION as u128)) / user_borrowed) as u64
+    }
+    
+    // ========== Internal functions ==========
+
+    // Deposit HAC
+    function deposit_hac(addr: address, zhu: u128) -> u32 {
+        // Update interest
+        self.accrue_interest()
+
+        // Update user deposit
+        var user_deposit = self.load_user_deposit(addr)
+        self.save_user_deposit(addr, user_deposit + zhu)
+
+        // Update total deposits
+        var total_deposited = self.load_total_deposited()
+        self.save_total_deposited(total_deposited + zhu)
+        
+        return 0
+    }
+    
+    // Repay HAC
+    function repay_hac(addr: address, zhu: u128) -> u32 {
+        // Update interest
+        self.accrue_interest()
+
+        // Get user borrow
+        var user_borrowed = self.load_user_borrowed(addr)
+        assert user_borrowed >= zhu
+        
+        // Update borrow
+        var new_borrowed = user_borrowed - zhu
+        self.save_user_borrowed(addr, new_borrowed)
+        var total_borrowed = self.load_total_borrowed()
+        self.save_total_borrowed(total_borrowed - zhu)
+        
+        // Update total deposits (includes interest income)
+        var total_deposited = self.load_total_deposited()
+        self.save_total_deposited(total_deposited + zhu)
+        
+        return 0
+    }
+    
+    // Deposit HACD collateral (external function)
+    function external deposit_collateral(dianum: u64) -> u32 {
+        var addr = tx_main_addr()
+        // Update user collateral
+        var user_collateral = self.load_user_collateral(addr)
+        self.save_user_collateral(addr, user_collateral + dianum)
+        
+        // Update total collateral
+        var total_collateral = self.load_total_collateral()
+        self.save_total_collateral(total_collateral + dianum)
+        
+        return 0
+    }
+    
+    // Accrue interest
+    function accrue_interest() -> u32 {
+        var current_block = block_height()
+        var last_block = self.load_last_update_block()
+        
+        if last_block == 0 {
+            self.save_last_update_block(current_block)
+            return 0
+        }
+        
+        if current_block <= last_block {
+            return 0
+        }
+        
+        var blocks_elapsed = current_block - last_block
+        var total_deposited = self.load_total_deposited()
+        var total_borrowed = self.load_total_borrowed()
+        
+        if total_borrowed > 0 && total_deposited > 0 {
+            // Borrow interest: use u128 for denominator (BLOCKS_PER_YEAR * PRECISION overflows u32)
+            var utilization = (total_borrowed * (PRECISION as u128)) / total_deposited
+            var borrow_rate = (BASE_RATE as u128) + (utilization * (SLOPE as u128) / (PRECISION as u128))
+            // Divide by BLOCKS_PER_YEAR and PRECISION separately so the compiler never folds 525600*10000 in u32
+            var borrow_interest = total_borrowed * borrow_rate * (blocks_elapsed as u128) / (BLOCKS_PER_YEAR as u128) / (PRECISION as u128)
+            
+            self.save_total_borrowed(total_borrowed + borrow_interest)
+            
+            var supply_interest = borrow_interest * utilization / (PRECISION as u128)
+            supply_interest = supply_interest * ((PRECISION - RESERVE_FACTOR) as u128) / (PRECISION as u128)
+            
+            self.save_total_deposited(total_deposited + supply_interest)
+        }
+        
+        self.save_last_update_block(current_block)
+        return 0
+    }
+    
+
+    
+    // ========== Storage helpers ==========
+
+    // User deposit
+    function load_user_deposit(addr: address) -> u128 {
+        var key = addr ++ "_deposit"
+        var val = storage_load(key)
+        if val is nil {
+            return 0
+        }
+        return val as u128
+    }
+    
+    function save_user_deposit(addr: address, amount: u128) -> u32 {
+        var key = addr ++ "_deposit"
+        if amount > 0 {
+            var __sv_1_k = key
+            var __sv_1_v = amount as bytes
+            var __sv_1_old = storage_load(__sv_1_k)
+            if __sv_1_old is nil {
+                storage_new(__sv_1_k, __sv_1_v, 100)
+            } else {
+                storage_edit(__sv_1_k, __sv_1_v)
+            }
+        } else {
+            storage_del(key)
+        }
+        return 0
+    }
+    
+    // User borrow
+    function load_user_borrowed(addr: address) -> u128 {
+        var key = addr ++ "_borrowed"
+        var val = storage_load(key)
+        if val is nil {
+            return 0
+        }
+        return val as u128
+    }
+    
+    function save_user_borrowed(addr: address, amount: u128) -> u32 {
+        var key = addr ++ "_borrowed"
+        if amount > 0 {
+            var __sv_2_k = key
+            var __sv_2_v = amount as bytes
+            var __sv_2_old = storage_load(__sv_2_k)
+            if __sv_2_old is nil {
+                storage_new(__sv_2_k, __sv_2_v, 100)
+            } else {
+                storage_edit(__sv_2_k, __sv_2_v)
+            }
+        } else {
+            storage_del(key)
+        }
+        return 0
+    }
+    
+    // User collateralized HACD count
+    function load_user_collateral(addr: address) -> u64 {
+        var key = addr ++ "_collateral"
+        var val = storage_load(key)
+        if val is nil {
+            return 0
+        }
+        return val as u64
+    }
+    
+    function save_user_collateral(addr: address, amount: u64) -> u32 {
+        var key = addr ++ "_collateral"
+        if amount > 0 {
+            var __sv_3_k = key
+            var __sv_3_v = amount
+            var __sv_3_old = storage_load(__sv_3_k)
+            if __sv_3_old is nil {
+                storage_new(__sv_3_k, __sv_3_v, 100)
+            } else {
+                storage_edit(__sv_3_k, __sv_3_v)
+            }
+        } else {
+            storage_del(key)
+        }
+        return 0
+    }
+    
+
+    
+    // Total deposits
+    function load_total_deposited() -> u128 {
+        var val = storage_load("total_deposited")
+        if val is nil {
+            return 0
+        }
+        return val as u128
+    }
+    
+    function save_total_deposited(amount: u128) -> u32 {
+        if amount > 0 {
+            var __sv_4_k = "total_deposited"
+            var __sv_4_v = amount as bytes
+            var __sv_4_old = storage_load(__sv_4_k)
+            if __sv_4_old is nil {
+                storage_new(__sv_4_k, __sv_4_v, 100)
+            } else {
+                storage_edit(__sv_4_k, __sv_4_v)
+            }
+        } else {
+            storage_del("total_deposited")
+        }
+        return 0
+    }
+    
+    // Total borrows
+    function load_total_borrowed() -> u128 {
+        var val = storage_load("total_borrowed")
+        if val is nil {
+            return 0
+        }
+        return val as u128
+    }
+    
+    function save_total_borrowed(amount: u128) -> u32 {
+        if amount > 0 {
+            var __sv_5_k = "total_borrowed"
+            var __sv_5_v = amount as bytes
+            var __sv_5_old = storage_load(__sv_5_k)
+            if __sv_5_old is nil {
+                storage_new(__sv_5_k, __sv_5_v, 100)
+            } else {
+                storage_edit(__sv_5_k, __sv_5_v)
+            }
+        } else {
+            storage_del("total_borrowed")
+        }
+        return 0
+    }
+    
+    // Total collateralized HACD count
+    function load_total_collateral() -> u64 {
+        var val = storage_load("total_collateral")
+        if val is nil {
+            return 0
+        }
+        return val as u64
+    }
+    
+    function save_total_collateral(amount: u64) -> u32 {
+        if amount > 0 {
+            var __sv_6_k = "total_collateral"
+            var __sv_6_v = amount
+            var __sv_6_old = storage_load(__sv_6_k)
+            if __sv_6_old is nil {
+                storage_new(__sv_6_k, __sv_6_v, 100)
+            } else {
+                storage_edit(__sv_6_k, __sv_6_v)
+            }
+        } else {
+            storage_del("total_collateral")
+        }
+        return 0
+    }
+    
+    // Last update block
+    function load_last_update_block() -> u64 {
+        var val = storage_load("last_update_block")
+        if val is nil {
+            return 0
+        }
+        return val as u64
+    }
+    
+    function save_last_update_block(block: u64) -> u32 {
+        var __sv_7_k = "last_update_block"
+        var __sv_7_v = block
+        var __sv_7_old = storage_load(__sv_7_k)
+        if __sv_7_old is nil {
+            storage_new(__sv_7_k, __sv_7_v, 100)
+        } else {
+            storage_edit(__sv_7_k, __sv_7_v)
+        }
+        return 0
+    }
+}

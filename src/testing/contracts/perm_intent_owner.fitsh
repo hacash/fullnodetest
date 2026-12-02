@@ -1,0 +1,17 @@
+use pragma 0.1.0
+
+// Owner side of the cross-contract intent-handle probe. Fitsh cannot declare
+// handle-typed parameters (see perm_intent_foreign.fitsh), so the owner
+// verifies the in-contract handle lifecycle instead: creation, use, and the
+// is-own-handle answer after a destroy.
+contract PermIntentOwner {
+    function external own_handle_lifecycle() -> u64 {
+        var h = intent_new("own")
+        intent_use(h)
+        intent_put("k", 1 as u64)
+        assert intent_is_own_handle(h) == true
+        intent_destroy()
+        assert intent_is_own_handle(h) == false
+        return 1
+    }
+}

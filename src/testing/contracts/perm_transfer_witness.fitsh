@@ -1,0 +1,191 @@
+use pragma 0.1.0
+
+// Transfer-hook identity fixtures (TRA.* advanced round).
+//
+// Every Payable* hook asserts the from-identity (from_addr == tx main) and
+// RECORDS the amounts it observed; the exact-amount value pins happen on the
+// read-back side, so funding the contract with other amounts stays possible.
+// Permit* hooks cover the conditional paths: whitelist allow, whitelist deny,
+// error-code rejection, and in-hook throw (assert).
+
+contract PermTransferWitness {
+
+    abstract PayableHAC(from_addr: address, hacash: bytes) {
+        assert from_addr == tx_main_addr()
+        var __sv_t1_k = "pay_hac_from"
+        var __sv_t1_v = from_addr
+        var __sv_t1_old = storage_load(__sv_t1_k)
+        if __sv_t1_old is nil {
+            storage_new(__sv_t1_k, __sv_t1_v, 100)
+        } else {
+            storage_edit(__sv_t1_k, __sv_t1_v)
+        }
+        var __sv_t2_k = "pay_hac_zhu"
+        var __sv_t2_v = hac_to_zhu(hacash) as bytes
+        var __sv_t2_old = storage_load(__sv_t2_k)
+        if __sv_t2_old is nil {
+            storage_new(__sv_t2_k, __sv_t2_v, 100)
+        } else {
+            storage_edit(__sv_t2_k, __sv_t2_v)
+        }
+        return 0
+    }
+
+    abstract PayableSAT(from_addr: address, satoshi: u64) {
+        assert from_addr == tx_main_addr()
+        var __sv_t3_k = "pay_sat_from"
+        var __sv_t3_v = from_addr
+        var __sv_t3_old = storage_load(__sv_t3_k)
+        if __sv_t3_old is nil {
+            storage_new(__sv_t3_k, __sv_t3_v, 100)
+        } else {
+            storage_edit(__sv_t3_k, __sv_t3_v)
+        }
+        var __sv_t4_k = "pay_sat_val"
+        var __sv_t4_v = satoshi as bytes
+        var __sv_t4_old = storage_load(__sv_t4_k)
+        if __sv_t4_old is nil {
+            storage_new(__sv_t4_k, __sv_t4_v, 100)
+        } else {
+            storage_edit(__sv_t4_k, __sv_t4_v)
+        }
+        return 0
+    }
+
+    abstract PayableHACD(from_addr: address, dianum: u32, diamonds: bytes) {
+        assert from_addr == tx_main_addr()
+        var __sv_t5_k = "pay_hacd_from"
+        var __sv_t5_v = from_addr
+        var __sv_t5_old = storage_load(__sv_t5_k)
+        if __sv_t5_old is nil {
+            storage_new(__sv_t5_k, __sv_t5_v, 100)
+        } else {
+            storage_edit(__sv_t5_k, __sv_t5_v)
+        }
+        var __sv_t6_k = "pay_hacd_num"
+        var __sv_t6_v = dianum as bytes
+        var __sv_t6_old = storage_load(__sv_t6_k)
+        if __sv_t6_old is nil {
+            storage_new(__sv_t6_k, __sv_t6_v, 100)
+        } else {
+            storage_edit(__sv_t6_k, __sv_t6_v)
+        }
+        var __sv_t7_k = "pay_hacd_names"
+        var __sv_t7_v = diamonds
+        var __sv_t7_old = storage_load(__sv_t7_k)
+        if __sv_t7_old is nil {
+            storage_new(__sv_t7_k, __sv_t7_v, 100)
+        } else {
+            storage_edit(__sv_t7_k, __sv_t7_v)
+        }
+        return 0
+    }
+
+    abstract PayableAsset(from_addr: address, serial: u64, amount: u64) {
+        assert from_addr == tx_main_addr()
+        var __sv_t8_k = "pay_asset_serial"
+        var __sv_t8_v = serial as bytes
+        var __sv_t8_old = storage_load(__sv_t8_k)
+        if __sv_t8_old is nil {
+            storage_new(__sv_t8_k, __sv_t8_v, 100)
+        } else {
+            storage_edit(__sv_t8_k, __sv_t8_v)
+        }
+        var __sv_t9_k = "pay_asset_amt"
+        var __sv_t9_v = amount as bytes
+        var __sv_t9_old = storage_load(__sv_t9_k)
+        if __sv_t9_old is nil {
+            storage_new(__sv_t9_k, __sv_t9_v, 100)
+        } else {
+            storage_edit(__sv_t9_k, __sv_t9_v)
+        }
+        return 0
+    }
+
+    // Conditional PermitHAC: only the whitelisted recipient may receive HAC.
+    abstract PermitHAC(to_addr: address, hacash: bytes) {
+        var allow = storage_load("allow_to")
+        assert allow is not nil
+        if to_addr == allow {
+            return 0
+        }
+        return 1
+    }
+
+    // PermitHACD with the same whitelist; a non-whitelisted recipient gets
+    // the error-code rejection.
+    abstract PermitHACD(to_addr: address, dianum: u32, diamonds: bytes) {
+        var allow = storage_load("allow_to")
+        assert allow is not nil
+        if to_addr == allow {
+            return 0
+        }
+        return 1
+    }
+
+    // mode 1 -> error-code rejection; anything else -> in-hook throw.
+    abstract PermitSAT(to_addr: address, satoshi: u64) {
+        var mode = memory_get("permit_sat_mode")
+        if mode is nil {
+            return 0
+        }
+        if mode == 1 {
+            return 1
+        }
+        assert false
+        return 0
+    }
+
+    // PermitAsset: whitelist + exact serial pin on the authorize side.
+    abstract PermitAsset(to_addr: address, serial: u64, amount: u64) {
+        assert serial == 1012
+        var allow = storage_load("allow_to")
+        assert allow is not nil
+        if to_addr == allow {
+            return 0
+        }
+        return 1
+    }
+
+    function external set_allow(to: address) -> u64 {
+        var __sv_a1_k = "allow_to"
+        var __sv_a1_v = to
+        var __sv_a1_old = storage_load(__sv_a1_k)
+        if __sv_a1_old is nil {
+            storage_new(__sv_a1_k, __sv_a1_v, 100)
+        } else {
+            storage_edit(__sv_a1_k, __sv_a1_v)
+        }
+        return 0
+    }
+
+    function external arm_permit_sat(mode: u64) -> u64 {
+        memory_put("permit_sat_mode", mode)
+        return 0
+    }
+
+    function external read_u64(key: bytes) -> u64 {
+        var v = storage_load(key)
+        if v is nil {
+            return 0
+        }
+        return v as u64
+    }
+
+    // 1 when the recorded packed diamond names equal the expected bytes
+    function external hacd_names_recorded() -> u64 {
+        var v = storage_load("pay_hacd_names")
+        if v is nil {
+            return 0
+        }
+        if v == 0x01 ++ "ZZZYBX" {
+            return 1
+        }
+        return 0
+    }
+
+    // zhu balance of an arbitrary address (blackhole probe reader)
+    function external zhu_balance_of(a: address) -> u64 {
+        return hac_to_zhu(buf_left_drop(12, balance_coin(a)))
+    }
+}

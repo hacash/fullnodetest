@@ -1,0 +1,7 @@
+# fitshc test lock v2
+# fitshc 1.0.0  params mainnet d8bf7d160e305f3e  height 100000  kernels 
+
+[flashloanbase::construct_issuer_is_pool_address]
+gas = compute 0 resource 0 storage 0
+revert = require failed: 67u8
+result = ok

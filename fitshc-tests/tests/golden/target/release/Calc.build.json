@@ -1,0 +1,54 @@
+{
+  "fitsh_toml_sha256": "2118eed7c305b73e42ed33156233797cb04e544b6a310f45eecf976ec2f05626",
+  "fitshc": "1.0.0",
+  "flags": {
+    "assert_as_require_line": false,
+    "debug_flavor": false,
+    "header_check": false,
+    "require_as_assert": false,
+    "strict": false,
+    "use_cache": false
+  },
+  "kernels": [
+    {
+      "cargo": "cargo 1.92.0 (344c4567c 2025-10-21)",
+      "image_id": "faf2593c3168873efda1c8d7198d5aedc1e680f18fecae2799f8bf5f022ef7ca",
+      "name": "double",
+      "recipe": "rv64im",
+      "rustc": "rustc 1.92.0 (ded5c06cf 2025-12-08)"
+    },
+    {
+      "cargo": "cargo 1.92.0 (344c4567c 2025-10-21)",
+      "image_id": "aab3fe6a18dd2b692bad016dcfc6262d12cbd854f9e686a5284db23a2110f460",
+      "name": "checksum",
+      "recipe": "rv64im",
+      "rustc": "rustc 1.92.0 (ded5c06cf 2025-12-08)"
+    }
+  ],
+  "output": {
+    "sha256": "d00da1ae22e56ba5a509bfa59ade9a6d465a90742496bba9f8a5aefe9b4e61ce"
+  },
+  "sources": [
+    {
+      "path": "Calc.fitsh",
+      "sha256": "f34e0402ba8bc4c3e2b15261d0f473457ec78ee17b6830ca99cd63d1268fb403"
+    },
+    {
+      "path": "calc/checksum.rs",
+      "sha256": "34ead82f5f9b802b13040747b9dacfde7158bac05923ffd14ea992e28b1bdefc"
+    },
+    {
+      "path": "calc/double.rs",
+      "sha256": "d6d2b4a2b9cd9469738ae97d00a766b6e63e36f6e6efb10bad159b2543055576"
+    },
+    {
+      "path": "fitsh.release.toml",
+      "sha256": "6bf00cd0d9b628fd769e59c9bfe9f85fac97717671e42f5448c1a04ddb0332f8"
+    },
+    {
+      "path": "fitsh.toml",
+      "sha256": "2118eed7c305b73e42ed33156233797cb04e544b6a310f45eecf976ec2f05626"
+    }
+  ],
+  "unit": "Calc"
+}

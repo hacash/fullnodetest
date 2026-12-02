@@ -1,0 +1,2448 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// HacdsDeFi #3000 edition — a single-contract HACD / HAC DeFi
+//
+// This directory doc/hacdsdefi4000.loc is a self-contained build snapshot: this file
+// lives together with score_sum.rs and build.sh. Asset serial is still 3000. Build: sh build.sh
+// artifacts go to ./out (HacdsDeFi4000.loc.deploy.json is directly deployable).
+// Heights [790000, 800000) cannot deploy contracts containing score_sum.
+//
+// ⚠ Status: the 5-dimension scores for deposit and redeem are computed by the RV64IM kernel `score_sum`
+//   (score_sum.rs in this directory, Diamond Analyzer v0.1.1).
+//   Read-only on-chain gene columnar views: `hacd_number_batch` (0x0616) and
+//   `hacd_visual_gene_batch` (0x0617). Life gene is never read; `hacd_smelt` is never called.
+//   The original FitSH 5-dimension functions are kept verbatim as comments, for reference only; they are not compiled.
+//
+// Key changes vs v4 (the live #2000 contract); see the #3000 contract design draft under security-audit/remediation:
+//   * A-1: read genes on-chain; **certificates and oracle dropped** (verify_cert / cfg:oracle / set_oracle removed)
+//   * A-2: collateral valuation now uses the **slow reference price** amm:ref/amm:refh (not the AMM spot price)
+//   * A-3: liquidation is now **liquidator pays real HAC for the collateral** (market pricing; bad debt booked as bad, absorbed by the vault)
+//   * A-4/A-6: **liquidation bonus marketized** (set_liquidate_bonus removed); **partial liquidation + minimum size**
+//   * A-5: rent renewal becomes a **permissionless keeper** (rent_keys, callable by anyone)
+//   * **Admin removed entirely** (§11): no cfg:admin / only_admin / init_admin / set_paused /
+//     set_fee / set_loan_rate; fee and interest rates are compile-time constants; vault sweep is open to anyone
+//   * precision: serial → 3000, decimal 8 → 0 (accounts stay at the "atom" layer, unchanged)
+//
+// Accounting scope:
+//   * hacds = a newly issued on-chain asset (issued once via AssetCreate, issuer = this contract,
+//     serial = constant HACDS_SERIAL) — a standard fungible asset,
+//     freely transferable on-chain; the in-contract ledger = the "payable quota table" due:<addr>
+//     (ACTION TopOnly: hooks cannot move assets; the mint/redeem legs go through top-level
+//
+// Accounting scope (locked in v4):
+//   * hacds = a newly issued on-chain asset (issued once via AssetCreate, issuer = this contract,
+//     serial = constant HACDS_SERIAL, not #1028) — a standard fungible asset,
+//     freely transferable on-chain; the in-contract ledger = the "payable quota table" due:<addr>
+//     (ACTION TopOnly: hooks cannot move assets; the mint/redeem legs go through top-level
+//     TransferAssetFromTo + PermitAsset gates).
+//   * HAC points (in zhu) = the other ledger leg (storage bal:hac).
+//   * Every HACD sent into the contract is credited as due quota at its 5-dimension score ×10⁸.
+//
+// Modules: deposit/redeem, HAC points, AMM (open LP + fee split LP80/vault20),
+//       vault, collateralized lending (collateral = due quota).
+//
+// Platform facts (all verified against the fullnode source):
+//   * ACTION transfers are TopOnly: neither hooks nor external functions can transfer —
+//     every transfer is driven by a top-level tx action; hooks only do bookkeeping.
+//   * All 8 hooks are mandatory (a missing one = CallNotExist(51), fatal).
+//   * A hook returning 0 = allow; nonzero = the whole tx rolls back.
+//   * ACTENV(tx_main_addr/block_height) with policy=Any is usable inside hooks;
+//     ACTVIEW(balance_fungible etc.) with policy=ViewOnly is readable inside hooks.
+//   * storage writes have three branches: stat nil → new / live → edit / recoverable → rent + edit.
+//   * Asset hook ABI: PermitAsset/PayableAsset(peer address, serial u64, amount u64).
+//     (#3000 no longer needs tx_message/tx_blob: there is no certificate flow)
+//
+// Settlement invariants (v4):
+//   * Σ bal:hac == tot:hac, Σ due == tot:ds (yield payouts must move the totals in sync,
+//     otherwise rpu += fee×10¹²/tot over- or under-issues).
+//   * Σ due + amm:ds + Σ loan:coll ≤ the contract's on-chain hacds asset balance.
+// ============================================================================
+
+contract HacdsDeFi {
+
+    // BTP: the `deploy { nonce: 1 }` production is gone from the language;
+    // deploy options (nonce / fee / protocol_cost / construct_argv) belong to
+    // fitsh.toml [deploy]. The genesis fixture computes its address from
+    // SEED_NONCE in code, so the source carries no deploy data.
+    // ---------------- constants ----------------
+
+    // score → hacds = score × 10⁸
+    const SCORE_SCALE : u128 = 100000000
+    // rpu fixed-point scale (fee × 10¹² / total staked)
+    const RPU_SCALE   : u128 = 1000000000000
+    // vault address (hardcoded, cannot be changed)
+    const TREASURY    : address = 1FbwjELGMmaomNQq3ZZ6hdgQ17GRGwzAzK
+    // AMM fee split (basis points, revised 2026-10-22): **LP 80 / vault 20** (encourage market-making)
+    const LP_BPS      : u128 = 8000
+    // AMM fee rate — **compile-time constant** (#3000 has no admin, no longer adjustable; 50 bps = 0.5%)
+    const FEE_BPS : u128 = 50
+    // Redeem (hacds→HACD) fee — **compile-time constant** (50 bps = 0.5%).
+    // Allocation (project decision 2026-10-22, option B): **80% to hacds holders** via rpu:ds
+    // holding rewards (encourage holding); **20% to vault tre:ds** (buffers A-3 bad debt).
+    const REDEEM_FEE_BPS   : u128 = 50
+    const REDEEM_LP_BPS : u128 = 8000       // share of the redeem fee going to LP (8000 bps = 80%; the old "to holders" wording is revised)
+    // blocks per year: 365×86400/300
+    const BLOCKS_PER_YEAR : u128 = 105120
+    // minimum liquidation size (atoms): below this liquidation is rejected (dust not worth the gas)
+    const MIN_LIQ : u128 = 100000000
+    // ---- A-2 slow reference price (option 2: single anchor + deviation gate) ----
+    // Reference price amm:ref = amm:hac×SCORE_SCALE/amm:ds; valuation uses only it, never the spot price.
+    // Update window K (blocks) and max single-change DEV_BPS (basis points).
+    const REF_WINDOW : u128 = 300      // refresh allowed only after at least 300 blocks (≈1 day)
+    const REF_DEV_BPS : u128 = 2000    // max deviation per refresh: ±20%
+    // New-key rent period (period; 1 period = 100 blocks ≈ 8.3 hours).
+    // gas constraints (measured, single storage bucket cap 111,911): the worst tx is the first
+    // add_liquidity on a cold pool; each new key ≈ 1024 + 36×period.
+    // #3000: rent renewal is a **permissionless keeper** (rent_keys), no longer dependent on an admin.
+    const RENT_PERIOD : u128 = 300
+    // hacds asset serial — **#3000 uses 3000** (decimal planned as 0, see the whitepaper).
+    // Valid range (mint-core/src/exec/asset.rs): 1025 ≤ serial ≤ 1025+(height−765432).
+    // At height 792309 the cap is 27902; already taken on-chain = {1025,1026,1027,1028,1111,2000}.
+    // 3000 is within the valid range and unused.
+    // ⚠ verify at deployment: height−765432 ≥ 1975, i.e. height ≥ 767407 (long satisfied).
+    const HACDS_SERIAL : u128 = 3000
+    // ================= Stage A (2026-10-23): socialization factors and ledger expansion =================
+    //
+    // hcut:hac = global factor of effective HAC / nominal shares (§8A). **Decreases only**.
+    //   bal:hac / tot:hac store **nominal** shares; effective HAC = nominal × hcut / HCUT_SCALE.
+    //   amm:hac / tre:hac / res:hac store **effective** HAC; do not multiply by hcut.
+    // lcut:hac = the same kind of factor, applied to **unsettled LP rewards** lpr:hac (§8A.4/§8A.5).
+    //   lpr stores a **nominal** value; crediting converts at the S/lcut premium, otherwise freshly haircut yield would be discounted twice by the old lcut.
+    const HCUT_SCALE : u128 = 1000000000000      // 1e12
+    const LCUT_SCALE : u128 = 1000000000000      // 1e12
+    // Floors: no further cuts below these (prevents zeroing/overflow); the remaining loss goes to def and borrowing pauses.
+    const HCUT_MIN : u128 = 1000000              // 1e6
+    const LCUT_MIN : u128 = 1000000              // 1e6
+    // ---- Reserve and deficit (§7.4 / §8.1) ----
+    const RES_TARGET_BPS : u128 = 300            // bad-debt reserve target = 3% of providers (a cap, not a goal)
+    const INT_PROVIDER_BPS : u128 = 8000         // 80% of interest goes to HAC providers
+    const INT_RESERVE_BPS : u128 = 2000          // 20% of interest goes to the reserve
+    // ---- AMM and lending risk controls (§3 parameter table) ----
+    const LENDABLE_AMM_BPS : u128 = 3000         // only 30% of the AMM's HAC is lendable
+    const U_MAX_BPS : u128 = 5000                // global utilization cap 50%
+    const BORROWER_CAP_BPS : u128 = 2000         // single borrower ≤ 20% of providers
+    const LIQ_COLL_RATIO_BPS : u128 = 16000      // liquidation line: 160% collateral ratio (20% buffer)
+    // ---- Liquidation parameters (§9.1 / §9.2) ----
+    const LIQ_BONUS_BPS : u128 = 500             // total liquidation bonus 5% (on the **payment**, not on the debt)
+    const LIQ_PROTOCOL_BPS : u128 = 100          // of which 1% goes to the reserve (liquidator nets 4%)
+    const CLOSE_FACTOR_BPS : u128 = 5000         // normal liquidation closes at most 50% of the debt
+    const DEEP_WATER_BPS : u128 = 9000           // full close allowed when health < 90%
+    const DEEP_TRIGGER_BPS : u128 = 10500        // collateral value < 105% of debt → deep-water takeover
+    const DEEP_DISCOUNT_BPS : u128 = 300         // deep water gives the liquidator a 3% discount
+    const BORROW_RATIO_BPS : u128 = 20000        // borrow line: 200% collateral ratio (LTV 50%)
+    // ---- AMM first-deposit dead shares (§11.1): stop the first LP from squeezing later shares to 0 with 1 wei + donation ----
+    // ---- HACD mint / redeem (§12) ----
+    // mint at 100%, no haircut: S and C grow together, coverage stays 100%; cherry-picking cannot change the ratio.
+    const MINT_HAIRCUT_BPS : u128 = 10000
+    // Cherry-pick premium: charged only on HACD scoring above the pool average; 1:1 slope, capped at 30%.
+    const CHERRY_PREMIUM_MAX_BPS : u128 = 3000
+    const CHERRY_SLOPE_BPS : u128 = 10000
+    // Coverage gate (never triggers under 100% issuance; kept at zero cost)
+    const COVERAGE_MIN_BPS : u128 = 10000
+    // hacds total supply (atoms) — must match the on-chain issuance
+    const HACDS_SUPPLY : u128 = 5963298700000000
+    // ---- AMM first-deposit dead shares ----
+    const MINIMUM_LIQUIDITY : u128 = 1000
+    // Dead-share recipient: an address nobody holds a key for (irretrievable).
+    const BURN_ADDR : address = VKNwXFFMCEn9XfMrhyHhd5rHqBnEyM3m1
+    // ---- Interest-rate curve (§6.1): U=0 → 2% ; U=35% → 6% ; U=50% → 46% ----
+    const BASE_RATE_BPS : u128 = 200             // base APR 2%
+    const SLOPE1_BPS : u128 = 400                // slope 4% from 0 to U_OPT
+    const SLOPE2_BPS : u128 = 4000               // slope 40% from U_OPT to U_MAX
+    const U_OPT_BPS : u128 = 3500                // optimal utilization 35%
+    // ---- keeper rent renewal (calibrated from measurement: cost 0.054 HAC/key, see economic design §15.2) ----
+    const RENT_REWARD_HAC : u128 = 7000000       // 0.07 HAC/key (zhu)
+    const RENT_THRESHOLD : u128 = 100            // renew and pay only when remaining rent < 100 blocks
+    const RENT_MAX_KEYS : u128 = 10              // per-tx key cap (storage bucket 111,911)
+
+    // LP first-deposit one-side cap (prevents the hac×ds product from overflowing u128; see add_liquidity).
+    // Note: shares get no extra scaling — share = √(hac×ds) is used directly.
+    // Multiplying by another LP_SCALE(10¹⁸) would make lpt:tot 10¹⁸× larger than the fee flow,
+    // forcing the LP reward increment mul_div(lp_part, 10¹², lpt:tot) to stay 0 → LP would earn no fees.
+    const LP_MAX_SIDE : u128 = 1000000000000000000
+
+    // 0..255 byte table: the u8 count prefix of the name-list wire (fold64 turns into
+    // a multi-byte encoding at ≥32, so it cannot serve as the count prefix directly).
+    const BYTE_TABLE : bytes = "\x00\x01\x02\x03\x04\x05\x06\x07\x08\x09\x0a\x0b\x0c\x0d\x0e\x0f\x10\x11\x12\x13\x14\x15\x16\x17\x18\x19\x1a\x1b\x1c\x1d\x1e\x1f\x20\x21\x22\x23\x24\x25\x26\x27\x28\x29\x2a\x2b\x2c\x2d\x2e\x2f\x30\x31\x32\x33\x34\x35\x36\x37\x38\x39\x3a\x3b\x3c\x3d\x3e\x3f\x40\x41\x42\x43\x44\x45\x46\x47\x48\x49\x4a\x4b\x4c\x4d\x4e\x4f\x50\x51\x52\x53\x54\x55\x56\x57\x58\x59\x5a\x5b\x5c\x5d\x5e\x5f\x60\x61\x62\x63\x64\x65\x66\x67\x68\x69\x6a\x6b\x6c\x6d\x6e\x6f\x70\x71\x72\x73\x74\x75\x76\x77\x78\x79\x7a\x7b\x7c\x7d\x7e\x7f\x80\x81\x82\x83\x84\x85\x86\x87\x88\x89\x8a\x8b\x8c\x8d\x8e\x8f\x90\x91\x92\x93\x94\x95\x96\x97\x98\x99\x9a\x9b\x9c\x9d\x9e\x9f\xa0\xa1\xa2\xa3\xa4\xa5\xa6\xa7\xa8\xa9\xaa\xab\xac\xad\xae\xaf\xb0\xb1\xb2\xb3\xb4\xb5\xb6\xb7\xb8\xb9\xba\xbb\xbc\xbd\xbe\xbf\xc0\xc1\xc2\xc3\xc4\xc5\xc6\xc7\xc8\xc9\xca\xcb\xcc\xcd\xce\xcf\xd0\xd1\xd2\xd3\xd4\xd5\xd6\xd7\xd8\xd9\xda\xdb\xdc\xdd\xde\xdf\xe0\xe1\xe2\xe3\xe4\xe5\xe6\xe7\xe8\xe9\xea\xeb\xec\xed\xee\xef\xf0\xf1\xf2\xf3\xf4\xf5\xf6\xf7\xf8\xf9\xfa\xfb\xfc\xfd\xfe\xff"
+
+    // ---------------- HIP5 5-dimension scoring reference (not compiled) ----------------
+    //
+    // The whole block below is the formerly executable FitSH scoring, kept function by function for comparison with score_sum.rs.
+    // The on-chain path never calls into it. Deposit, redeem and quote_score only go through the rv64im score_sum.
+
+//     // ---------------- 5-dimension scoring (Diamond_Analyzer v0.1.1 semantics) ----------------
+//     //
+//     // visual_gene 10 bytes = 20 hex chars:
+//     //   vg[0..2]   shape (2 hex)
+//     //   vg[2..18]  style palette (16 hex; positions 13..16, i.e. hex indices 12..15, drive the position rules)
+//     //   vg[18..20] color shade, spare (not used directly; the palette is the 16 entries)
+//     // name 6 chars ∈ "WTYUIAHXVMEKBSZN"; number is the decimal string of a u64.
+//     //
+//     // total = shape + color (for Common shapes, style is scored instead) + name letters + number,
+//     // then max(1, total). All integer/byte comparisons, no floating point.
+//
+//     // numeric value of the vg hex char at idx (idx 0..19).
+//     // On-chain visual_gene = 10 raw bytes (DiamondVisualGene = Fixed10);
+//     // the 20 hex chars are the high/low nibbles of those 10 bytes: even idx = high 4 bits of byte(idx/2),
+//     // odd idx = low 4 bits of byte(idx/2). Strictly equivalent to DA's 20-hex-char reading.
+//     function vg_hex(vg: bytes, idx: u128) -> u128 {
+//         var b = byte(vg, idx / 2)
+//         if idx % 2 == 0 { return b / 16 }
+//         return b % 16
+//     }
+//
+//     // ---- shape score (vg hex[0..2] lookup) ----
+//     function shape_score(vg: bytes) -> u128 {
+//         var a = self.vg_hex(vg, 0)
+//         var b = self.vg_hex(vg, 1)
+//         if a == 0 {
+//             if b == 1 { return 30 }   // 01 Square
+//             if b == 2 { return 30 }   // 02 Ellipse
+//             if b == 3 { return 50 }   // 03 Heart
+//             if b == 4 { return 20 }   // 04 Triangle
+//             if b == 5 { return 30 }   // 05 Teardrop
+//             if b == 6 { return 30 }   // 06 Circle
+//             if b == 7 { return 20 }   // 07 Rhombus
+//             if b == 8 { return 20 }   // 08 Hexagon
+//             return 0                  // 00 Common
+//         }
+//         return 0
+//     }
+//
+//     // ---- style score (Common shape only; style = vg hex[2..18], 16 entries) ----
+//     // DA semantics: position-rule elif chain (first hit) → color-count elif chain → shade test;
+//     // each group yields a candidate; the result is the highest score (ties go to the first produced).
+//     // Positions 13..16 (1-based) = style[12..15] = vg hex indices 14..17.
+//     function style_score(vg: bytes) -> u128 {
+//         var c13 = self.vg_hex(vg, 14)
+//         var c14 = self.vg_hex(vg, 15)
+//         var c15 = self.vg_hex(vg, 16)
+//         var c16 = self.vg_hex(vg, 17)
+//
+//         // candidate 1: position-rule elif chain (DA order, first hit)
+//         var pos_score = 0u128
+//         if c13 == c14 && c14 == c15 && c15 == c16 {
+//             pos_score = 250               // Pure
+//         } else {
+//             if c13 == c14 && c14 == c15 && c14 != c16 {
+//                 pos_score = 20            // Left three pure
+//             } else {
+//                 if c13 == c15 && c15 == c16 && c14 != c13 {
+//                     pos_score = 20        // Left mix pure
+//                 } else {
+//                     if c13 == c14 && c14 == c16 && c15 != c13 {
+//                         pos_score = 20    // Right three pure
+//                     } else {
+//                         if c14 == c15 && c15 == c16 && c14 != c13 {
+//                             pos_score = 20 // Right mix pure(DA v0.1.1)
+//                         } else {
+//                             if c16 == c15 && c13 == c14 {
+//                                 pos_score = 20   // Color Symmetry
+//                             } else {
+//                                 if c16 == c14 && c13 == c15 {
+//                                     pos_score = 20 // Half divide
+//                                 } else {
+//                                     if c15 * 16 + c13 == c14 * 16 + c16 {
+//                                         pos_score = 20 // Double mix
+//                                     } else {
+//                                         if c13 == c14 && c15 != c16 {
+//                                             pos_score = 3  // Center color
+//                                         } else {
+//                                             if c15 == c16 && c14 != c13 {
+//                                                 pos_score = 3 // Edge color
+//                                             }
+//                                         }
+//                                     }
+//                                 }
+//                             }
+//                         }
+//                     }
+//                 }
+//             }
+//         }
+//
+//         // candidates 2 + 3 merged: **one pass** computing the bitmap and shade flags together
+//         // was 3 scans (bitmap 16× + shade 16×); now a single 16-step pass.
+//         // nibble values are always 0..15, naturally within the bitmap range.
+//         var bitmap = 0u128
+//         var all_dark = 1u128
+//         var all_light = 1u128
+//         var i = 2u128
+//         while i < 18 {
+//             var hv = self.vg_hex(vg, i)
+//             bitmap = bitmap | (1u128 << hv)
+//             if hv > 4 { all_dark = 0 }
+//             if hv <= 4 { all_light = 0 }
+//             i = i + 1
+//         }
+//
+//         // candidate 2: color-count rules (elif chain)
+//         var cnt_score = 0u128
+//         var distinct = self.popcount16(bitmap)
+//         if distinct == 4 { cnt_score = 200 }     // Sum four color
+//         else {
+//             if distinct == 5 { cnt_score = 100 } // Sum five color
+//             else {
+//                 if distinct == 6 { cnt_score = 50 }  // Sum six color
+//                 else {
+//                     if distinct == 7 { cnt_score = 20 } // Sum seven color
+//                     else {
+//                         if distinct == 14 { cnt_score = 30 } // All 14 color
+//                         else {
+//                             if distinct == 15 { cnt_score = 100 } // All 15 color
+//                             else {
+//                                 if distinct == 16 { cnt_score = 200 } // All 16 color
+//                             }
+//                         }
+//                     }
+//                 }
+//             }
+//         }
+//
+//         // candidate 3: dark/light (reuses the results of the same pass above)
+//         var dl_score = 0u128
+//         if all_dark == 1 { dl_score = 20 }
+//         if all_light == 1 { dl_score = 20 }
+//
+//         // take the best (ties go to the earlier produced: position → count → shade)
+//         var best = pos_score
+//         if cnt_score > best { best = cnt_score }
+//         if dl_score > best { best = dl_score }
+//         return best
+//     }
+//
+//     // 2^k (k ≤ 16): a single shift instruction instead of a multiply-by-2 loop (saves resource gas).
+//     function pow2(k: u128) -> u128 {
+//         return 1u128 << k
+//     }
+//
+//     // popcount of a 16-bit bitmap
+//     // SWAR bit tricks: 16 loop steps → 5 bit operations (resource optimization)
+//     //   step 1: fold each 2-bit group's popcount back into that group
+//     //   step 2: sum 4-bit fields
+//     //   step 3: sum 8-bit fields
+//     //   step 4: sum 16-bit fields
+//     function popcount16(bm: u128) -> u128 {
+//         var x = bm & 65535u128
+//         x = x - ((x >> 1) & 21845u128)
+//         x = (x & 13107u128) + ((x >> 2) & 13107u128)
+//         x = (x + (x >> 4)) & 3855u128
+//         x = x + (x >> 8)
+//         return x & 31u128
+//     }
+//
+//     // ---- color score (non-Common shapes only; first name letter lookup + shade bonus) ----
+//     function color_score(vg: bytes, name: bytes) -> u128 {
+//         var c = byte(name, 0)
+//         var s = 0u128
+//         // A gradient-red 7 / B cyan 6 / E gray 1 / H pink 8 / I red 8 / K gradient-cyan 8
+//         // M pale-yellow 2 / N yellow-cyan 6 / S green 6 / T blue 8 / U blue-purple 3 / V pale-pink 8
+//         // W deep-blue 3 / X gray-pink 5 / Y red-purple 3 / Z golden 10
+//         if c == 65 { s = 7 }     // A
+//         if c == 66 { s = 6 }     // B
+//         if c == 69 { s = 1 }     // E
+//         if c == 72 { s = 8 }     // H
+//         if c == 73 { s = 8 }     // I
+//         if c == 75 { s = 8 }     // K
+//         if c == 77 { s = 2 }     // M
+//         if c == 78 { s = 6 }     // N
+//         if c == 83 { s = 6 }     // S
+//         if c == 84 { s = 8 }     // T
+//         if c == 85 { s = 3 }     // U
+//         if c == 86 { s = 8 }     // V
+//         if c == 87 { s = 3 }     // W
+//         if c == 88 { s = 5 }     // X
+//         if c == 89 { s = 3 }     // Y
+//         if c == 90 { s = 10 }    // Z
+//
+//         // Shade bonus (DA analyse_color: style = vg hex[2..19], 17 entries incl. the shape's last bit;
+//         // all-dark 0-4 → dark 20 / all-light 5-15 → light 20; take max(color score, shade score))
+//         var all_dark = 1u128
+//         var all_light = 1u128
+//         var i = 2u128
+//         while i < 19 {
+//             var v = self.vg_hex(vg, i)
+//             if v > 4 { all_dark = 0 }
+//             if v <= 4 { all_light = 0 }
+//             i = i + 1
+//         }
+//         var bonus = 0u128
+//         if all_dark == 1 { bonus = 20 }
+//         if all_light == 1 { bonus = 20 }
+//         if bonus > s { return bonus }
+//         return s
+//     }
+//
+//     // ---- name letter score (6 chars; DA semantics: best over all candidates, ties to the first produced) ----
+//     // candidate production order = DA append order: repeat blocks → Two/Three letters → ABCABC
+//     // → Symmetric → AABCCD → ABBCDD. max uses strict >, so ties keep the earlier candidate.
+//     function nameliteral_score(name: bytes) -> u128 {
+//         // longest run
+//         var maxrun = 1u128
+//         var run = 1u128
+//         var i = 1u128
+//         while i < 6 {
+//             if byte(name, i) == byte(name, i - 1) {
+//                 run = run + 1
+//                 if run > maxrun { maxrun = run }
+//             } else {
+//                 run = 1
+//             }
+//             i = i + 1
+//         }
+//         // distinct letter count (16-bit bitmap, 16-letter alphabet)
+//         var bitmap = 0u128
+//         i = 0
+//         while i < 6 {
+//             bitmap = bitmap | self.pow2(self.letter_idx(byte(name, i)))
+//             i = i + 1
+//         }
+//         var distinct = self.popcount16(bitmap)
+//
+//         // produce candidates in DA order; update best with strict > (ties keep the earlier candidate)
+//         var best = 0u128
+//         // repeat blocks (only entered when repeat >= 3)
+//         if maxrun >= 3 {
+//             if maxrun == 6 {
+//                 if 200 > best { best = 200 }   // six repeat
+//             } else {
+//                 if maxrun == 5 {
+//                     if 50 > best { best = 50 }     // Penta repeat
+//                 } else {
+//                     if maxrun == 4 {
+//                         if 10 > best { best = 10 } // Quadro repeat
+//                     } else {
+//                         if 2 > best { best = 2 }   // Triple repeat
+//                     }
+//                 }
+//             }
+//         }
+//         // Two / Three letters (elif exclusive)
+//         if distinct == 2 {
+//             if 10 > best { best = 10 }        // Two letters
+//         } else {
+//             if distinct == 3 {
+//                 if 3 > best { best = 3 }      // Three letters
+//             }
+//         }
+//         // ABCABC: first half == second half
+//         if buf_cut(name, 0, 3) == buf_cut(name, 3, 3) {
+//             if 20 > best { best = 20 }
+//         }
+//         // Symmetric letter: palindrome
+//         if self.is_symmetric6(name) {
+//             if 10 > best { best = 10 }
+//         }
+//         // AABCCD: positions 1=2 and 4=5
+//         if byte(name, 0) == byte(name, 1) && byte(name, 3) == byte(name, 4) {
+//             if 10 > best { best = 10 }
+//         }
+//         // ABBCDD: positions 2=3 and 5=6
+//         if byte(name, 1) == byte(name, 2) && byte(name, 4) == byte(name, 5) {
+//             if 10 > best { best = 10 }
+//         }
+//         return best
+//     }
+//
+//     // index into the alphabet "WTYUIAHXVMEKBSZN"; non-members return 16
+//     function letter_idx(c: u128) -> u128 {
+//         if c == 87 { return 0 }   // W
+//         if c == 84 { return 1 }   // T
+//         if c == 89 { return 2 }   // Y
+//         if c == 85 { return 3 }   // U
+//         if c == 73 { return 4 }   // I
+//         if c == 65 { return 5 }   // A
+//         if c == 72 { return 6 }   // H
+//         if c == 88 { return 7 }   // X
+//         if c == 86 { return 8 }   // V
+//         if c == 77 { return 9 }   // M
+//         if c == 69 { return 10 }  // E
+//         if c == 75 { return 11 }  // K
+//         if c == 66 { return 12 }  // B
+//         if c == 83 { return 13 }  // S
+//         if c == 90 { return 14 }  // Z
+//         if c == 78 { return 15 }  // N
+//         return 16
+//     }
+//
+//     function is_symmetric6(s: bytes) -> bool {
+//         if byte(s, 0) != byte(s, 5) { return false }
+//         if byte(s, 1) != byte(s, 4) { return false }
+//         if byte(s, 2) != byte(s, 3) { return false }
+//         return true
+//     }
+//
+//     // ---- number score (decimal string; DA semantics: best over candidates, ties to the first produced) ----
+//     // candidate production order = DA append order: Single num → Repetition → Serial num
+//     // → Number Symmetry → tail repeat blocks (only entered when repeat >= 4).
+//     function numberliteral_score(num: u128) -> u128 {
+//         var best = 0u128
+//
+//         // Single num: n < 10
+//         if num < 10 {
+//             if 30 > best { best = 30 }
+//         }
+//
+//         // decimal digit count and digit string (u128 ≤ 39 digits)
+//         var digits = self.u128_to_ascii(num)
+//         var n = size(digits)
+//
+//         // Repetition: the whole string is one repeated digit
+//         var bitmap = 0u128
+//         var i = 0u128
+//         while i < n {
+//             bitmap = bitmap | self.pow2(byte(digits, i) - 48)
+//             i = i + 1
+//         }
+//         var distinct = self.popcount16(bitmap)
+//         if distinct == 1 {
+//             if 50 > best { best = 50 }
+//         }
+//
+//         // Serial num straight run: strictly increasing or decreasing across the whole string
+//         if self.is_sequential(digits) {
+//             if 25 > best { best = 25 }
+//         }
+//
+//         // Number Symmetry palindrome (enabled in DA v0.1.1)
+//         if self.is_symmetric_dec(digits) {
+//             if 10 > best { best = 10 }
+//         }
+//
+//         // tail repeat blocks (entered only when the longest run >= 4)
+//         var maxrun = 1u128
+//         var run = 1u128
+//         i = 1
+//         while i < n {
+//             if byte(digits, i) == byte(digits, i - 1) {
+//                 run = run + 1
+//                 if run > maxrun { maxrun = run }
+//             } else {
+//                 run = 1
+//             }
+//             i = i + 1
+//         }
+//         if maxrun >= 4 {
+//             if maxrun == 7 {
+//                 if 200 > best { best = 200 }   // Tail seven
+//             } else {
+//                 if maxrun == 6 {
+//                     if 100 > best { best = 100 } // Tail six
+//                 } else {
+//                     if maxrun == 5 {
+//                         if 50 > best { best = 50 }  // Tail five
+//                     } else {
+//                         if 20 > best { best = 20 }  // Tail four
+//                     }
+//                 }
+//             }
+//         }
+//         return best
+//     }
+//
+//     // u128 → decimal ASCII string
+//     function u128_to_ascii(v: u128) -> bytes {
+//         if v == 0 { return "0" }
+//         var buf = ""
+//         var x = v
+//         while x > 0 {
+//             var d = x % 10
+//             buf = self.ascii_digit(d) ++ buf
+//             x = x / 10
+//         }
+//         return buf
+//     }
+//
+//     function ascii_digit(d: u128) -> bytes {
+//         if d == 0 { return "0" }
+//         if d == 1 { return "1" }
+//         if d == 2 { return "2" }
+//         if d == 3 { return "3" }
+//         if d == 4 { return "4" }
+//         if d == 5 { return "5" }
+//         if d == 6 { return "6" }
+//         if d == 7 { return "7" }
+//         if d == 8 { return "8" }
+//         return "9"
+//     }
+//
+//     // straight run: every adjacent digit differs by exactly +1 (up) or -1 (down) — DA is_sequential semantics.
+//     // Adjacent diffs must be exactly ±1 (12345 / 54321 hit; merely monotonic like 96541 does not).
+//     // FitSH subtraction is checked_sub: underflow aborts, so no relying on wraparound. Use relations —
+//     // cur = pre + 1 ⇔ cur > pre && cur - pre == 1 (the latter cannot underflow inside the comparison).
+//     function is_sequential(s: bytes) -> bool {
+//         var n = size(s)
+//         if n < 2 { return true }
+//         var up = 1u128
+//         var down = 1u128
+//         var i = 1u128
+//         while i < n {
+//             var cur = byte(s, i) + 0u128
+//             var pre = byte(s, i - 1) + 0u128
+//             if cur <= pre { up = 0 } else { if cur - pre != 1 { up = 0 } }
+//             if cur >= pre { down = 0 } else { if pre - cur != 1 { down = 0 } }
+//             i = i + 1
+//         }
+//         if up == 1 { return true }
+//         if down == 1 { return true }
+//         return false
+//     }
+//
+//     // decimal-string palindrome
+//     function is_symmetric_dec(s: bytes) -> bool {
+//         var n = size(s)
+//         var i = 0u128
+//         while i < n / 2 {
+//             if byte(s, i) != byte(s, n - 1 - i) { return false }
+//             i = i + 1
+//         }
+//         return true
+//     }
+//
+//     // ---- total score ----
+//     // inputs: name(6B) + visual_gene(10B) + number(u64)
+//     // output: max(1, shape+color+name+number)
+//     function diamond_score(name: bytes, vg: bytes, num: u128) -> u128 {
+//         var shape = self.shape_score(vg)
+//         var colorish = 0u128
+//         if shape == 0 {
+//             colorish = self.style_score(vg)     // Common shape → style
+//         } else {
+//             colorish = self.color_score(vg, name)  // non-Common → color
+//         }
+//         var nl = self.nameliteral_score(name)
+//         var nu = self.numberliteral_score(num)
+//         var total = shape + colorish + nl + nu
+//         if total < 1 { total = 1 }
+//         return total
+//     }
+//
+
+    // ---------------- storage ledger (three-branch write) ----------------
+    //
+    // Key table (v4 design doc 4.2):
+    //   bal:hac:<addr21>  u128(zhu)      HAC points balance
+    //   due:<addr21>      u128(atoms)    contract-payable hacds quota (v4 core)
+    //   chk:hac:<addr21>  u128           HAC reward rpu checkpoint
+    //   chk:ds:<addr21>   u128           due-quota reward rpu checkpoint
+    //   tot:hac / tot:ds  u128           total staked (== Σbal:hac / Σdue)
+    //   rpu:hac / rpu:ds  u128(×10¹²)    cumulative reward per unit
+    //   tre:hac / tre:ds  u128           vault accrual awaiting sweep
+    //   amm:hac / amm:ds  u128           AMM pool side balances (bookkeeping, separate from on-chain balances)
+    //   amm:lastout       u128           temp channel for swap output (swap → caller)
+    //   ⚠ This is same-transaction hand-off; tx atomicity prevents cross-talk, but it is one
+    //     persistent storage slot + rent burden. The cost is acceptable (one write per swap); keep as is.
+    //   lpt:<addr21>      u128           LP share (= √(hac×ds), same scale as fees)
+    //   lpt:tot           u128           total LP shares
+    //   lpu:hac / lpu:ds  u128(×10¹²)    LP cumulative reward per share
+    //   lch:hac/ds:<addr> u128           LP reward checkpoint
+    //   loan:debt:<addr>  u128(zhu)      principal borrowed + rolled interest
+    //   loan:coll:<addr>  u128(atoms)    locked collateral quota (excluded from tot:ds)
+    //   loan:last:<addr>  u64            block height of last accrual
+    //   cfg:* (status table): fee rates / pause / oracle / admin
+
+    // Read (nil-safe: absent = 0; recoverable raises StorageNotActive(108),
+    // restored by admin rent renewal — ledger keys must never expire)
+    function ld_u128(key: bytes) -> u128 {
+        var v = storage_load(key)
+        if v is nil { return 0 }
+        return v
+    }
+
+    // Three-branch write: stat → new if nil / edit if live>0 / if recoverable, revive via rent then edit
+    function wr_u128(key: bytes, val: u128) -> u32 {
+        var st = storage_stat(key)
+        if st is nil {
+            storage_new(key, val, RENT_PERIOD)
+            return 0
+        }
+        var live = item_get(st, 0)
+        if live > 0 {
+            storage_edit(key, val)
+            return 0
+        }
+        // recoverable: rent first to restore live, then edit
+        storage_rent(key, RENT_PERIOD)
+        storage_edit(key, val)
+        return 0
+    }
+
+    // ============ Stage A: hcut / lcut conversions (§8A.3) ============
+    //
+    // ⚠ The most error-prone part: a single missed multiplication at any bal:hac entry/exit skews the balance by 1/hcut.
+    //   All conversions must go through the 4 functions below; **no ad-hoc mul_div anywhere**.
+
+    // Current hcut (treated as 1 when uninitialized — note: the initial value must be written explicitly,
+    // you cannot rely on "missing key = 1", since 0 vs 1 give completely different mul_div results).
+    function hcut_of() -> u128 {
+        var v = self.ld_u128("hcut:hac:")
+        if v == 0 { return HCUT_SCALE }
+        return v
+    }
+
+    function lcut_of() -> u128 {
+        var v = self.ld_u128("lcut:hac:")
+        if v == 0 { return LCUT_SCALE }
+        return v
+    }
+
+    // Effective HAC → nominal shares, for deposits / point credits (rounded down; dust stays with the protocol).
+    function hac_to_nominal(amount: u128) -> u128 {
+        if amount == 0 { return 0 }
+        return mul_div(amount, HCUT_SCALE, self.hcut_of())
+    }
+
+    // Nominal shares → effective HAC, for views / display (rounded down).
+    function nominal_to_hac(nominal: u128) -> u128 {
+        if nominal == 0 { return 0 }
+        return mul_div(nominal, self.hcut_of(), HCUT_SCALE)
+    }
+
+    // Effective HAC → nominal shares, rounded **up**, for withdrawals: a user must not overdraw by 1 zhu.
+    function hac_to_nominal_up(amount: u128) -> u128 {
+        if amount == 0 { return 0 }
+        return mul_div_up(amount, HCUT_SCALE, self.hcut_of())
+    }
+
+    // LP rewards: effective HAC → nominal lpr, on crediting (rounded down).
+    function lpr_to_nominal(amount: u128) -> u128 {
+        if amount == 0 { return 0 }
+        return mul_div(amount, LCUT_SCALE, self.lcut_of())
+    }
+
+    // Nominal lpr → effective HAC, for waterfall / settlement.
+    function lpr_to_effective(nominal: u128) -> u128 {
+        if nominal == 0 { return 0 }
+        return mul_div(nominal, self.lcut_of(), LCUT_SCALE)
+    }
+
+    // ============ Stage B: interest model and reserve allocation (§6 / §7.4) ============
+
+    // Utilization curve (§6.1): gentle slope up to U_OPT; steep slope from U_OPT to U_MAX.
+    //   U=0 → 2% ; U=35% → 6% ; U=50% → 46%
+    // Returns the annualized rate in basis points (rate_bps).
+    function rate_model_bps() -> u128 {
+        var p = self.providers()
+        if p == 0 { return BASE_RATE_BPS }
+        var debt = self.ld_u128("tot:debt")
+        var u = mul_div(debt, 10000, p)               // utilization (basis points)
+        if u > U_MAX_BPS { u = U_MAX_BPS }
+        if u <= U_OPT_BPS {
+            // BASE + SLOPE1 × U / U_OPT
+            if U_OPT_BPS == 0 { return BASE_RATE_BPS }
+            return BASE_RATE_BPS + mul_div(SLOPE1_BPS, u, U_OPT_BPS)
+        }
+        // BASE + SLOPE1 + SLOPE2 × (U − U_OPT) / (U_MAX − U_OPT)
+        var den = U_MAX_BPS - U_OPT_BPS
+        if den == 0 { return BASE_RATE_BPS + SLOPE1_BPS }
+        return BASE_RATE_BPS + SLOPE1_BPS + mul_div(SLOPE2_BPS, u - U_OPT_BPS, den)
+    }
+
+    // Socialization waterfall (§8A.4 / §8.1): the full order in which bad debt is absorbed.
+    //   res → tre → lpr(lcut) → LP lendable 30% → bal:hac(hcut) → def
+    // Every bucket is denominated in **effective HAC**; only lpr / bal are nominal and must be converted before comparing.
+    function apply_loss(loss: u128) -> u32 {
+        if loss == 0 { return 0 }
+
+        // 1) on-chain reserve (first loss)
+        var res = self.ld_u128("res:hac:")
+        var take = loss
+        if take > res { take = res }
+        if take > 0 {
+            self.wr_u128("res:hac:", res - take)
+            loss = loss - take
+        }
+
+        // 2) vault HAC awaiting sweep
+        if loss > 0 {
+            var tre = self.ld_u128("tre:hac:")
+            var take2 = loss
+            if take2 > tre { take2 = tre }
+            if take2 > 0 {
+                self.wr_u128("tre:hac:", tre - take2)
+                loss = loss - take2
+            }
+        }
+
+        // 3) unsettled LP rewards (nominal unchanged; lower lcut)
+        if loss > 0 {
+            var lpr_eff = self.lpr_to_effective(self.ld_u128("lpr:hac:"))
+            if lpr_eff > 0 {
+                var take3 = loss
+                if take3 > lpr_eff { take3 = lpr_eff }
+                var lc = self.lcut_of()
+                var new_lcut = mul_div(lc, lpr_eff - take3, lpr_eff)
+                if new_lcut < LCUT_MIN { new_lcut = LCUT_MIN }
+                self.wr_u128("lcut:hac:", new_lcut)
+                // absorbed amount is recomputed against the new lcut (absorption falls short when the floor binds)
+                var absorbed3 = lpr_eff - self.lpr_to_effective(self.ld_u128("lpr:hac:"))
+                loss = loss - absorbed3
+            }
+        }
+
+        // 4) LP's lendable AMM HAC (30% cap; the reserved 70% bears no credit risk)
+        // ⚠ Draining only amm:hac **pushes the pool price up** (denominator ds unchanged) → amm:ref drifts
+        //   → collateral valuations inflate → bad debt becomes more likely next round. Both sides must be drained
+        //   **proportionally**, keeping the amm:hac / amm:ds ratio (i.e. price) unchanged; LP shares lose on both sides.
+        if loss > 0 {
+            var cap = self.lendable_amm_hac()
+            var take4 = loss
+            if take4 > cap { take4 = cap }
+            if take4 > 0 {
+                var amm = self.ld_u128("amm:hac")
+                var ammds = self.ld_u128("amm:ds")
+                if take4 > amm { take4 = amm }
+                // deduct ds at the current ratio: take_ds = amm:ds × take4 / amm:hac
+                var take_ds = 0u128
+                if amm > 0 { take_ds = mul_div(ammds, take4, amm) }
+                if take_ds > ammds { take_ds = ammds }
+                self.wr_u128("amm:hac", amm - take4)
+                if take_ds > 0 {
+                    self.wr_u128("amm:ds", ammds - take_ds)
+                }
+                loss = loss - take4
+            }
+        }
+
+        // 5) depositors: lower hcut (nominal bal unchanged; effective balances fall)
+        if loss > 0 {
+            var dep_eff = self.tot_hac_eff()
+            if dep_eff > 0 {
+                var take5 = loss
+                if take5 > dep_eff { take5 = dep_eff }
+                var hc = self.hcut_of()
+                var new_hcut = mul_div(hc, dep_eff - take5, dep_eff)
+                if new_hcut < HCUT_MIN { new_hcut = HCUT_MIN }
+                self.wr_u128("hcut:hac:", new_hcut)
+                var absorbed5 = dep_eff - self.tot_hac_eff()
+                loss = loss - absorbed5
+            }
+        }
+
+        // 6) still short → book the deficit and pause new borrowing
+        if loss > 0 {
+            self.wr_u128("def:hac:", self.ld_u128("def:hac:") + loss)
+            self.wr_u128("borrow:paused", 1)
+        }
+        return 0
+    }
+
+    // Reserve allocation (§7.4): income first repays the deficit def, then tops the reserve to target; the rest goes to the vault.
+    //   target = providers × RES_TARGET_BPS / 10000 (a cap; does not accumulate without bound)
+    // res/def are both **effective HAC** (single bucket, not multiplied by hcut).
+    function apply_reserve(amt: u128) -> u128 {
+        if amt == 0 { return 0 }
+        // 1) repay def first (the deficit is a negative term of net claims; repaying it credits nobody's balance)
+        var def = self.ld_u128("def:hac:")
+        if def > 0 {
+            var take = amt
+            if take > def { take = def }
+            self.wr_u128("def:hac:", def - take)
+            amt = amt - take
+            // the borrow circuit un-arms automatically once the deficit is fully repaid
+            if def - take == 0 { self.wr_u128("borrow:paused", 0) }
+        }
+        // 2) then top res up to target
+        if amt > 0 {
+            var target = mul_div(self.providers(), RES_TARGET_BPS, 10000)
+            var res = self.ld_u128("res:hac:")
+            if res < target {
+                var take2 = target - res
+                if take2 > amt { take2 = amt }
+                self.wr_u128("res:hac:", res + take2)
+                amt = amt - take2
+            }
+        }
+        return amt                                   // remainder (caller sends it to tre)
+    }
+
+    // ============ Stage A: aggregate view helpers (§2.2) ============
+
+    // Total effective HAC deposits = tot:hac × hcut / S
+    function tot_hac_eff() -> u128 {
+        return self.nominal_to_hac(self.ld_u128("tot:hac:"))
+    }
+
+    // Lendable part of the AMM's HAC (3-lite core)
+    function lendable_amm_hac() -> u128 {
+        return mul_div(self.ld_u128("amm:hac"), LENDABLE_AMM_BPS, 10000)
+    }
+
+    // Total HAC providers = deposits (effective) + lendable AMM HAC
+    function providers() -> u128 {
+        var p = self.tot_hac_eff() + self.lendable_amm_hac()
+        return p
+    }
+
+    // Global utilization (basis points)
+    function utilization_bps() -> u128 {
+        var p = self.providers()
+        if p == 0 { return 0 }
+        return mul_div(self.ld_u128("tot:debt"), 10000, p)
+    }
+
+    // HACD coverage (basis points, §12.4): total pool score / total hacds claims.
+    // 10000 = 100%. With 100% minting it is always 10000 — a fuse against the supply being drained.
+    function coverage_ds() -> u128 {
+        var claims = self.ld_u128("tot:ds") + self.ld_u128("amm:ds")
+        claims = claims + self.ld_u128("tre:ds:") + self.ld_u128("lpr:ds:")
+        if claims == 0 { return 1000000 }        // no claims: treat as fully covered
+        return mul_div(self.ld_u128("res:hacd_score"), 10000, claims)
+    }
+
+    // Net effective claims = deposits + AMM + tre + res + lpr(effective) − def
+    function net_claims_hac() -> u128 {
+        var c = self.tot_hac_eff()
+        c = c + self.ld_u128("amm:hac")
+        c = c + self.ld_u128("tre:hac:")
+        c = c + self.ld_u128("res:hac:")
+        c = c + self.lpr_to_effective(self.ld_u128("lpr:hac:"))
+        var d = self.ld_u128("def:hac:")
+        if c > d { return c - d }
+        return 0
+    }
+
+    // Balance change + checkpoint settlement (Synthetix rpu pattern).
+    // Settles rewards earned on the old balance, then writes the new one. kind: 0=HAC 1=DS.
+    // v4 invariant fix: yield must be booked into the totals in sync (total_add);
+    // otherwise Σbal could exceed tot → rpu distribution over-issues → conservation breaks.
+    // Caller contract: this function only settles + writes the balance; total changes are made
+    // explicitly by the caller via total_add/total_sub (principal movements), while the yield part
+    // is added internally via total_add(gain) — the two together keep tot ≥ Σ balances always.
+    function settle_and_write(who: address, kind: u128, newbal: u128) -> u32 {
+        var sfx = self.kind_suffix(kind)
+        var balkey = self.bal_key(kind, who)
+        var oldbal = self.ld_u128(balkey)
+        var rpu = self.ld_u128("rpu:" ++ sfx)
+        var chkkey = "chk:" ++ sfx ++ who
+        var chk = self.ld_u128(chkkey)
+        // earned = oldbal × (rpu − chk) / 10¹² (MULDIV 256-bit intermediate)
+        if rpu > chk {
+            var gain = mul_div(oldbal, rpu - chk, RPU_SCALE)
+            if gain > 0 {
+                newbal = newbal + gain
+                // v4: yield is booked into the totals so Σ balances == tot holds
+                self.total_add(kind, gain)
+            }
+        }
+        self.wr_u128(chkkey, rpu)
+        self.wr_u128(balkey, newbal)
+        return 0
+    }
+
+    // Balance key: kind 0 → bal:hac:<who>, kind 1 → due:<who>
+    function bal_key(kind: u128, who: address) -> bytes {
+        if kind == 0 { return "bal:hac:" ++ who }
+        return "due:" ++ who
+    }
+
+    function kind_suffix(kind: u128) -> bytes {
+        if kind == 0 { return "hac:" }
+        return "ds:"
+    }
+
+    // Additive total change (positive delta adds)
+    // Saturating subtraction for tot:debt (same rationale as total_sub)
+    function debt_total_sub(delta: u128) -> u32 {
+        var tot = self.ld_u128("tot:debt")
+        if delta >= tot {
+            self.wr_u128("tot:debt", 0)
+            return 0
+        }
+        self.wr_u128("tot:debt", tot - delta)
+        return 0
+    }
+
+    function total_add(kind: u128, delta: u128) -> u32 {
+        var sfx = self.kind_suffix(kind)
+        var key = "tot:" ++ sfx
+        var tot = self.ld_u128(key)
+        self.wr_u128(key, tot + delta)
+        return 0
+    }
+
+    // Subtractive total change (positive delta subtracts).
+    // ⚠ Defensive saturation: callers should have checked delta ≤ balance, but consistency between
+    //   aggregate keys (tot:ds / tot:debt) and per-address keys depends on every path being right.
+    //   The contract is not upgradable; one missed update lets this u128 subtraction wrap into
+    //   an astronomical number and wedge the whole ledger. Prefer tot pinned at 0 (a detectable anomaly)
+    //   over a wraparound. Callers must still validate on critical paths and return error codes.
+    function total_sub(kind: u128, delta: u128) -> u32 {
+        var sfx = self.kind_suffix(kind)
+        var key = "tot:" ++ sfx
+        var tot = self.ld_u128(key)
+        if delta >= tot {
+            self.wr_u128(key, 0)
+            return 0
+        }
+        self.wr_u128(key, tot - delta)
+        return 0
+    }
+
+    // Fee pipeline (AMM fee): fee splits LP80/vault20 into the LP reward pool / vault accrual.
+    // #3000 revision: **LP 80% / vault 20%** (the former "staking" slice is dropped; encourage market-making).
+    // kind: 0=HAC 1=DS (fee source asset). Edge: lpt:tot==0 (no LP) → the LP slice folds into the vault.
+    function charge_fee_amm(kind: u128, fee: u128) -> u32 {
+        if fee == 0 { return 0 }
+        var sfx = self.kind_suffix(kind)
+        // split: LP 80% / vault 20%
+        var lp_part = mul_div(fee, LP_BPS, 10000)
+        var tre_part = fee - lp_part
+        // LP part: lpu += lp_part × 10¹² / lpt:tot (folded into the vault when there is no LP)
+        // ⚠ kind=0: lpr/lpu record **nominal** values; crediting uses the S/lcut premium (§8A.5)
+        var lpttot = self.ld_u128("lpt:tot")
+        if lpttot > 0 and lp_part > 0 {
+            var lp_nom = lp_part
+            if kind == 0 { lp_nom = self.lpr_to_nominal(lp_part) }
+            var lpukey = "lpu:" ++ sfx
+            var lpu = self.ld_u128(lpukey)
+            self.wr_u128(lpukey, lpu + mul_div(lp_nom, RPU_SCALE, lpttot))
+            if kind == 0 {
+                var lpr = self.ld_u128("lpr:hac:")
+                self.wr_u128("lpr:hac:", lpr + lp_nom)
+            } else {
+                self.wr_u128("lpr:ds:", self.ld_u128("lpr:ds:") + lp_nom)
+            }
+        } else {
+            tre_part = tre_part + lp_part
+        }
+        // 20% (+ the LP slice when there is no LP): the HAC side runs the reserve waterfall; the hacds side goes straight to tre
+        if tre_part > 0 {
+            if kind == 0 {
+                var leftover = self.apply_reserve(tre_part)
+                if leftover > 0 {
+                    self.wr_u128("tre:hac:", self.ld_u128("tre:hac:") + leftover)
+                }
+            } else {
+                self.wr_u128("tre:ds:", self.ld_u128("tre:ds:") + tre_part)
+            }
+        }
+        return 0
+    }
+
+    // Fee pipeline (redeem fee, asset = hacds/ds):
+    // **Revised 2026-10-22: LP 80% / vault 20%** (was "80% to hacds holders" — obsolete).
+    // Goal: encourage market-making and deepen the pool (the exit tax rewards those who stay LPs).
+    // ⚠ The redeem fee comes from the redeem leg (due quota handed back by the user), denominated in hacds;
+    //   it accrues to LPs via lpu:ds (LP rewards in hacds → merged into their due on the next lp_settle).
+    function charge_fee_redeem(fee: u128) -> u32 {
+        if fee == 0 { return 0 }
+        var lp_part = mul_div(fee, REDEEM_LP_BPS, 10000)
+        var tre_part = fee - lp_part
+        // LP shares lpt:tot; lpu:ds += lp_part × 10¹² / lpt:tot (folded into the vault when there is no LP)
+        var lpttot = self.ld_u128("lpt:tot")
+        if lpttot > 0 and lp_part > 0 {
+            var lpu = self.ld_u128("lpu:ds:")
+            self.wr_u128("lpu:ds:", lpu + mul_div(lp_part, RPU_SCALE, lpttot))
+            // Unsettled LP rewards are a **liability** and must be tracked in lpr:ds in sync,
+            // otherwise the invariant H >= tot:ds + amm:ds + tre:ds + lpr:ds understates.
+            self.wr_u128("lpr:ds:", self.ld_u128("lpr:ds:") + lp_part)
+        } else {
+            tre_part = tre_part + lp_part         // no LP → folded into the vault
+        }
+        if tre_part > 0 {
+            var tre = self.ld_u128("tre:ds:")
+            self.wr_u128("tre:ds:", tre + tre_part)
+        }
+        return 0
+    }
+
+    // Loan interest allocation (§7.1, 3-lite final):
+    //   80% → HAC providers (depositors + lendable AMM HAC, pro rata)
+    //   20% → reserve (apply_reserve: repay def first, top res to target, remainder to tre)
+    //
+    // ⚠ Only kind=0 (HAC) takes this path; there is no loan interest on the hacds side.
+    // ⚠ hcut/lcut conventions (§8A.5):
+    //   - depositor rpu accumulates per **nominal** unit → convert income to nominal via ×S/hcut first
+    //   - LP's lpr stores **nominal** values → credit income at the ×S/lcut premium, otherwise freshly
+    //     haircut yield would be discounted twice by the old lcut (a bug in the original impl; see §19.4)
+    function charge_fee_interest(kind: u128, fee: u128) -> u32 {
+        if fee == 0 { return 0 }
+        var sfx = self.kind_suffix(kind)
+        var provider_part = mul_div(fee, INT_PROVIDER_BPS, 10000)
+        var reserve_part = fee - provider_part
+
+        // within providers, split further by deposits(effective) : lendable AMM
+        var prov = self.providers()
+        var lp_share = 0u128
+        var dep_share = provider_part
+        if prov > 0 {
+            lp_share = mul_div(provider_part, self.lendable_amm_hac(), prov)
+            dep_share = provider_part - lp_share
+        }
+
+        // ---- depositors: rpu is on a nominal basis ----
+        var tot = self.ld_u128("tot:hac:")
+        if tot > 0 and dep_share > 0 {
+            var dep_nom = mul_div(dep_share, HCUT_SCALE, self.hcut_of())
+            var rpukey = "rpu:" ++ sfx
+            var rpu = self.ld_u128(rpukey)
+            self.wr_u128(rpukey, rpu + mul_div(dep_nom, RPU_SCALE, tot))
+        } else {
+            reserve_part = reserve_part + dep_share     // no depositors → to the reserve
+        }
+
+        // ---- LP: lpr stores nominal values; crediting uses the S/lcut premium ----
+        var lpttot = self.ld_u128("lpt:tot")
+        if lpttot > 0 and lp_share > 0 {
+            var lp_nom = self.lpr_to_nominal(lp_share)
+            var lpukey = "lpu:" ++ sfx
+            var lpu = self.ld_u128(lpukey)
+            self.wr_u128(lpukey, lpu + mul_div(lp_nom, RPU_SCALE, lpttot))
+            // unsettled LP reward liability is booked as nominal in sync (the invariant converts it to effective via lpr×lcut/S)
+            var lpr = self.ld_u128("lpr:" ++ sfx)
+            self.wr_u128("lpr:" ++ sfx, lpr + lp_nom)
+        } else {
+            reserve_part = reserve_part + lp_share      // no LP → to the reserve
+        }
+
+        // ---- 20% + unallocated remainder: reserve waterfall ----
+        var leftover = self.apply_reserve(reserve_part)
+        if leftover > 0 {
+            var trekey = "tre:" ++ sfx
+            self.wr_u128(trekey, self.ld_u128(trekey) + leftover)
+        }
+        return 0
+    }
+
+    // ---------------- On-chain scoring (calc; shared by deposit and redeem) ----------------
+    //
+    // Kernel: function rv64im score_sum. fitshc compiles score_sum.rs in this directory into HCF1 v1
+    // (profile 0, input_max 4800, output_max 8, mem_kib 14).
+    //
+    // Batch calls must pass one flat list straight to score_sum. At the calc boundary the
+    // interpreter joins list elements under call_data_size (5120). A Tuple is not a byte carrier.
+    // Do not pre-concat the columns into one bytes in FitSH: the scalar limit value_size = 1280,
+    // and 200 records at 4800 bytes do not fit. A single 24-byte record is below the limit and can use ++ directly.
+    //
+    // Gene reads (name-list wire = u8 count + 6B×n, raw Uint1 bytes, not fold64):
+    //   hacd_number_batch      8B big-endian number per gem; 128 gems = 1024B.
+    //   hacd_visual_gene_batch 10B visual gene per gem; 128 gems = 1280B, exactly the scalar limit.
+    // The 200 names themselves (1200B) stay in the hook argument. For counts 129..=200 split into two segments and use a 6-element
+    // list; the join order remains: all names || all numbers || all visual genes.
+    // The life gene takes no part in scoring.
+    //
+    // Resources: declared memory 2/KiB, plus ceil(input/16) + ceil(output/16).
+    // The 14 KiB kernel adds 28 memory units.
+    // Cycles: 1 compute = 56 cycles. 200 gems ≈ 200863 cycles → 3587 compute.
+    // Heights [790000, 800000) cannot deploy a contract with this kernel; these two views would also fail.
+
+    function rv64im score_sum(input: bytes) -> bytes
+
+    // 8-byte big-endian → u128. The kernel outputs exactly 8 bytes on success.
+    function be8_to_u128(b: bytes) -> u128 {
+        var v = 0u128
+        var i = 0u128
+        while i < 8 {
+            v = v * 256 + byte(b, i)
+            i = i + 1
+        }
+        return v
+    }
+
+    // Low 64 bits → 8-byte big-endian. The caller must first ensure v <= 2^64-1.
+    function u128_to_be8(v: u128) -> bytes {
+        var buf = ""
+        var x = v
+        var i = 0u128
+        while i < 8 {
+            var b = x % 256
+            buf = buf_cut(BYTE_TABLE, b, 1) ++ buf
+            x = x / 256
+            i = i + 1
+        }
+        return buf
+    }
+
+    function kernel_score(raw: bytes) -> u128 {
+        if size(raw) != 8 { return 0 }
+        return self.be8_to_u128(raw)
+    }
+
+    // Single-gem redeem: columnar views + the same kernel. If the name is not on chain the view hard-fails and the whole tx rolls back.
+    function score_one(name: bytes) -> u128 {
+        if size(name) != 6 { return 0 }
+        var wire = buf_cut(BYTE_TABLE, 1, 1) ++ name
+        var nums = hacd_number_batch(wire)
+        var vgs = hacd_visual_gene_batch(wire)
+        if size(nums) != 8 { return 0 }
+        if size(vgs) != 10 { return 0 }
+        return self.kernel_score(self::score_sum(name ++ nums ++ vgs))
+    }
+
+    // Batch deposit: ≤200 gems always take exactly 1 calc. Reads chunk by 128.
+    function batch_score_total(count: u128, names: bytes) -> u128 {
+        var s = ""
+        if count <= 128 {
+            var nms = buf_cut(names, 0, count * 6)
+            var wire = buf_cut(BYTE_TABLE, count, 1) ++ nms
+            s = self::score_sum(list { nms, hacd_number_batch(wire), hacd_visual_gene_batch(wire) })
+        } else {
+            var n1 = 128u128
+            var n2 = count - n1
+            var a1 = buf_cut(names, 0, n1 * 6)
+            var a2 = buf_cut(names, n1 * 6, n2 * 6)
+            var w1 = buf_cut(BYTE_TABLE, n1, 1) ++ a1
+            var w2 = buf_cut(BYTE_TABLE, n2, 1) ++ a2
+            s = self::score_sum(list {
+                a1, a2,
+                hacd_number_batch(w1), hacd_number_batch(w2),
+                hacd_visual_gene_batch(w1), hacd_visual_gene_batch(w2)
+            })
+        }
+        return self.kernel_score(s)
+    }
+
+    // Batch scoring quote. Uses the same batch_score_total as the deposit hook.
+    function external batch_score_quote(count: u128, names: bytes) -> u128 {
+        return self.batch_score_total(count, names)
+    }
+
+    // ---------------- the 8 hooks ----------------
+
+    // HAC in → credit HAC points (in zhu)
+    abstract PayableHAC(cp: address, amount: bytes) -> u32 {
+        var zhu = hac_to_zhu(amount)
+        var main = tx_main_addr()
+        // §8A.3: effective HAC → nominal shares (rounded down; dust stays with the protocol)
+        var nom = self.hac_to_nominal(zhu)
+        var balkey = "bal:hac:" ++ main
+        var bal = self.ld_u128(balkey)
+        self.settle_and_write(main, 0, bal + nom)
+        self.total_add(0, nom)
+        return 0
+    }
+
+    // SAT in → reject
+    abstract PayableSAT(cp: address, count: u64) -> u32 {
+        return 1
+    }
+
+    // HACD in → credit the hacds due quota (5-dimension score ×10⁸)
+    // #3000: no certificates. Up to 200 gems; read genes columnarly, then one score_sum for the Σ.
+    // Redemption happens in PermitHACD, one gem at a time, using the same kernel.
+    abstract PayableHACD(cp: address, count: u32, names: bytes) -> u32 {
+        var r = self.deposit_credit(count, names)
+        return item_get(r, 0)
+    }
+
+    // Deposit accounting core (the hook and the reconciliation view share one code path, keeping gas figures identical):
+    // returns tuple(error code, Σscore). Error-code semantics: see the original PayableHACD comment.
+    function deposit_credit(count: u128, names: bytes) -> tuple {
+        if !check_hacd_wire(count, names) { return tuple(2u128, 0u128) }
+        if count == 0 { return tuple(48u128, 0u128) }
+
+        var total = self.batch_score_total(count, names)  // on-chain gene read + calc scoring
+        if total == 0 { return tuple(5u128, 0u128) }
+        var gross = total * SCORE_SCALE
+
+        // mint at 100%, no haircut (§12.5): S and C grow together; coverage stays 100%
+        var mint = mul_div(gross, MINT_HAIRCUT_BPS, 10000)
+
+        // supply cap: prevent due from exceeding the on-chain hacds asset total
+        var claims = self.ld_u128("tot:ds") + self.ld_u128("amm:ds")
+        claims = claims + self.ld_u128("tre:ds:") + self.ld_u128("lpr:ds:")
+        if claims + mint > HACDS_SUPPLY { return tuple(53u128, 0u128) }
+
+        // Coverage gate (§12.4): always 100% under 100% issuance and never fires in practice,
+        // but kept as a fuse against the supply being drained.
+        if self.coverage_ds() < COVERAGE_MIN_BPS { return tuple(54u128, 0u128) }
+
+        // Track the HACD pool's total score / gem count (the denominator of the redeem-side premium)
+        self.wr_u128("res:hacd_score", self.ld_u128("res:hacd_score") + gross)
+        self.wr_u128("res:hacd_count", self.ld_u128("res:hacd_count") + count)
+
+        // Book the due quota (claimed via top-level TransferAssetFromTo)
+        var main = tx_main_addr()
+        var duekey = "due:" ++ main
+        var due = self.ld_u128(duekey)
+        self.settle_and_write(main, 1, due + mint)
+        self.total_add(1, mint)
+        return tuple(0u128, total)
+    }
+
+    // Deposit accounting dry-run (external, callable from sandbox): shares deposit_credit with the hook,
+    // for reconciling accounts and the three-bucket gas figures (writes land in the sandbox fork only).
+    function external deposit_quote(count: u128, names: bytes) -> tuple {
+        return self.deposit_credit(count, names)
+    }
+
+    // On-chain asset in → accept only the hacds issued by this contract (serial check).
+    // The transferred hacds physically enters the contract address and is booked as due quota (the user may re-claim / post collateral / swap).
+    // Any other serial is rejected.
+    abstract PayableAsset(cp: address, serial: u64, amount: u64) -> u32 {
+        if serial != HACDS_SERIAL { return 1 }
+        var main = tx_main_addr()
+        var duekey = "due:" ++ main
+        var due = self.ld_u128(duekey)
+        self.settle_and_write(main, 1, due + amount)
+        self.total_add(1, amount)
+        return 0
+    }
+
+    // HAC out → debit HAC points (the vault sweep is specially allowed)
+    abstract PermitHAC(cp: address, amount: bytes) -> u32 {
+        var zhu = hac_to_zhu(amount)
+        var main = tx_main_addr()
+
+        // Vault sweep: payee == TREASURY and amount ≤ the tre:hac: accrual
+        // (kind_suffix(0) = "hac:", and charge_fee writes "tre:hac:" — the keys must match)
+        if cp == TREASURY {
+            var tre = self.ld_u128("tre:hac:")
+            if zhu <= tre {
+                self.wr_u128("tre:hac:", tre - zhu)
+                return 0
+            }
+            return 10
+        }
+
+        // Normal out: debit the sender's (tx main) points
+        // §8A.3: effective HAC → nominal shares, rounded **up** (a user cannot overdraw)
+        var nom = self.hac_to_nominal_up(zhu)
+        var balkey = "bal:hac:" ++ main
+        var bal = self.ld_u128(balkey)
+        if bal < nom { return 11 }
+        self.settle_and_write(main, 0, bal - nom)
+        self.total_sub(0, nom)
+        return 0
+    }
+
+    // SAT out → reject
+    abstract PermitSAT(cp: address, count: u64) -> u32 {
+        return 1
+    }
+
+    // HACD out (redeem) → **on-chain gene-read pricing** + debit the hacds quota (#3000: no certificates / no oracle)
+    // Redeem stays one gem per tx (count != 1 → 48): the cherry-pick premium is charged per gem (§12.3),
+    // unlike deposits (batches of up to 200, Σ accounting; see PayableHACD).
+    abstract PermitHACD(cp: address, count: u32, names: bytes) -> u32 {
+        if !check_hacd_wire(count, names) { return 2 }
+        if count != 1 { return 48 }
+
+        // Read the genes on-chain and score this one gem in the same calc kernel
+        var nm = buf_cut(names, 0, 6)
+        var sc = self.score_one(nm)
+        if sc == 0 { return 5 }
+        var gross = sc * SCORE_SCALE
+
+        // ---- pool-state checks (underflow guard) ----
+        // res:hacd_count / res:hacd_score are the book records of HACDs in the pool.
+        // In an empty pool both are 0; then any redeem would underflow the subtractions below.
+        // The normal path cannot reach this (redeemed hacds must come from some deposit), but under migration
+        // or anomalous states we must reject, not let a u128 wrap into an astronomical number.
+        var cnt = self.ld_u128("res:hacd_count")
+        var pool_score = self.ld_u128("res:hacd_score")
+        if cnt == 0 { return 61 }              // no HACD records in the pool
+        if pool_score < gross { return 61 }    // pool score records cannot cover this redeem
+
+        // ---- cherry-pick premium (§12.3): charged only above the pool average ----
+        // cnt >= 1 was checked above; no division by zero here
+        var premium_bps = 0u128
+        var avg = pool_score / cnt
+        if avg > 0 and gross > avg {
+            premium_bps = mul_div(gross - avg, CHERRY_SLOPE_BPS, avg)
+            if premium_bps > CHERRY_PREMIUM_MAX_BPS {
+                premium_bps = CHERRY_PREMIUM_MAX_BPS
+            }
+        }
+
+        // base redeem fee 0.5% + premium
+        var base_fee = mul_div(gross, REDEEM_FEE_BPS, 10000)
+        var premium = mul_div(gross, premium_bps, 10000)
+        var fee = base_fee + premium
+        var charge = gross + fee
+
+        // Debit the redeemer's quota (if short, auto-top-up via the AMM with HAC points; the top-up covers the fee too)
+        var main = tx_main_addr()
+        var duekey = "due:" ++ main
+        var due = self.ld_u128(duekey)
+        if due < charge {
+            // auto top-up: the shortfall is swapped into hacds via the AMM using HAC (the swap_hac_to_ds primitive)
+            var shortfall = charge - due
+            var ok = self.auto_topup_ds(main, shortfall)
+            if ok != 0 { return 12 }
+            due = self.ld_u128(duekey)
+            if due < charge { return 12 }
+        }
+        self.settle_and_write(main, 1, due - charge)
+        self.total_sub(1, charge)              // the full amount (principal + fee) leaves the circulating due
+        self.charge_fee_redeem(fee)            // fee: 80% LP / 20% tre:ds
+
+        // Pool score / count fall (redeeming improves coverage)
+        // pool_score >= gross and cnt >= 1 were checked at the top; no underflow
+        self.wr_u128("res:hacd_score", pool_score - gross)
+        self.wr_u128("res:hacd_count", cnt - 1)
+        return 0
+    }
+
+    // On-chain asset out → the hacds withdrawal gate (v4 core).
+    // ① Vault sweep: payee == TREASURY and amount ≤ tre:ds → deduct and allow;
+    // ② Normal claim: serial == HACDS_SERIAL and amount ≤ due:<main> →
+    //    deduct the due and allow (the on-chain asset move completes settlement; the deducted quota is consumed).
+    // Any other serial is rejected.
+    abstract PermitAsset(cp: address, serial: u64, amount: u64) -> u32 {
+        if serial != HACDS_SERIAL { return 1 }
+        var main = tx_main_addr()
+
+        // vault sweep (hacds side)
+        if cp == TREASURY {
+            var tre = self.ld_u128("tre:ds:")
+            if amount <= tre {
+                self.wr_u128("tre:ds:", tre - amount)
+                return 0
+            }
+            return 10
+        }
+
+        // normal claim: debit the due quota
+        var duekey = "due:" ++ main
+        var due = self.ld_u128(duekey)
+        if due < amount { return 11 }
+        self.settle_and_write(main, 1, due - amount)
+        self.total_sub(1, amount)
+        return 0
+    }
+
+    // ---------------- AMM (hacds ↔ HAC constant product, v4 open LP) ----------------
+    //
+    // Pool: amm:hac (zhu) / amm:ds (atoms). Quote: out = pool_out × in / (pool_in + in).
+    // Fee 0.5% on the input leg (fee first, then quote); split LP80/vault20 by the fee's source asset.
+    // The pool counters are separate from the contract's on-chain asset balance (invariants in the file header).
+    // LP: anyone may add/remove; shares = √(hac×ds) (first deposit) / pro rata by pool ratio (later),
+    // with lpu reward checkpoints settled lazily.
+
+    // Internal swap primitive: skips the pause check (reused by the auto top-up).
+    // dir: 0 = HAC→DS (in_zhu buys ds); 1 = DS→HAC (in_ds buys zhu).
+    // Returns 0 on success (the output amount is written to "amm:lastout" for the caller); nonzero = error code.
+    // min_out is passed in by the caller for slippage protection.
+    // Note: the output (in zhu) far exceeds u32 and cannot ride the return value — error codes and outputs use separate channels.
+    function amm_swap(dir: u128, in_amt: u128, min_out: u128) -> u32 {
+        var pool_hac = self.ld_u128("amm:hac")
+        var pool_ds = self.ld_u128("amm:ds")
+        if pool_hac == 0 { return 20 }
+        if pool_ds == 0 { return 20 }
+
+        // #3000: the fee rate is a compile-time constant (not adjustable since the admin was removed)
+        var fee_bps = FEE_BPS
+
+        if dir == 0 {
+            // HAC → DS: fee taken on the HAC input leg
+            var fee = mul_div(in_amt, fee_bps, 10000)
+            var net_in = in_amt - fee
+            var out = mul_div(pool_ds, net_in, pool_hac + net_in)
+            if out < min_out { return 21 }
+            if out >= pool_ds { return 22 }
+            self.charge_fee_amm(0, fee)
+            self.wr_u128("amm:hac", pool_hac + net_in)
+            self.wr_u128("amm:ds", pool_ds - out)
+            self.wr_u128("amm:lastout", out)
+            return 0
+        }
+        // DS → HAC: fee taken on the DS input leg
+        var fee2 = mul_div(in_amt, fee_bps, 10000)
+        var net_in2 = in_amt - fee2
+        var out2 = mul_div(pool_hac, net_in2, pool_ds + net_in2)
+        if out2 < min_out { return 21 }
+        if out2 >= pool_hac { return 22 }
+        self.charge_fee_amm(1, fee2)
+        self.wr_u128("amm:ds", pool_ds + net_in2)
+        self.wr_u128("amm:hac", pool_hac - out2)
+        self.wr_u128("amm:lastout", out2)
+        return 0
+    }
+
+    // Auto top-up: who's due quota is short by shortfall; make it up from their HAC points via the AMM.
+    // Once per tx (the caller guarantees shortfall > 0).
+    function auto_topup_ds(who: address, shortfall: u128) -> u32 {
+        // estimate the HAC need at pool price: hac_in ≈ shortfall × pool_hac / pool_ds (+fee +1.02 slippage margin)
+        var pool_hac = self.ld_u128("amm:hac")
+        var pool_ds = self.ld_u128("amm:ds")
+        if pool_hac == 0 { return 30 }
+        if pool_ds == 0 { return 30 }
+        var hac_need = mul_div(shortfall, pool_hac, pool_ds)
+        hac_need = mul_div(hac_need, 102, 100) + 1
+
+        // Debit who's HAC points (§8A.3: effective → nominal, rounded up)
+        var need_nom = self.hac_to_nominal_up(hac_need)
+        var balkey = "bal:hac:" ++ who
+        var bal = self.ld_u128(balkey)
+        if bal < need_nom { return 31 }
+        self.settle_and_write(who, 0, bal - need_nom)
+        self.total_sub(0, need_nom)
+
+        // swap into the pool for hacds (min_out = shortfall)
+        var r = self.amm_swap(0, hac_need, shortfall)
+        if r != 0 { return 32 }
+        var got = self.ld_u128("amm:lastout")
+        if got < shortfall { return 32 }
+
+        // the swapped-in hacds is credited to who's due quota (change included)
+        var duekey = "due:" ++ who
+        var due = self.ld_u128(duekey)
+        self.settle_and_write(who, 1, due + got)
+        self.total_add(1, got)
+        return 0
+    }
+
+    // external: HAC → hacds swap (the caller must already hold HAC points)
+    // tx layout: action1 TransferHacTo(contract) → action2 MainCall(swap_hac_to_ds, hac amount, min_out)
+    //   → [action3 TransferAssetFromTo claims the matching asset on due] (optional)
+    function external swap_hac_to_ds(hac_in: u128, min_out: u128, deadline: u128) -> u32 {
+        if deadline != 0 {
+            if block_height() > deadline { return 59 }
+        }
+        var main = tx_main_addr()
+        var in_nom = self.hac_to_nominal_up(hac_in)      // §8A.3
+        var balkey = "bal:hac:" ++ main
+        var bal = self.ld_u128(balkey)
+        if bal < in_nom { return 11 }
+        self.settle_and_write(main, 0, bal - in_nom)
+        self.total_sub(0, in_nom)
+        var r = self.amm_swap(0, hac_in, min_out)
+        if r != 0 { return r }
+        var got = self.ld_u128("amm:lastout")
+        var duekey = "due:" ++ main
+        var due = self.ld_u128(duekey)
+        self.settle_and_write(main, 1, due + got)
+        self.total_add(1, got)
+        return 0
+    }
+
+    // external: hacds → HAC swap (v4: stays open even when paused — protecting users' exits)
+    function external swap_ds_to_hac(ds_in: u128, min_out: u128, deadline: u128) -> u32 {
+        if deadline != 0 {
+            if block_height() > deadline { return 59 }
+        }
+        var main = tx_main_addr()
+        var duekey = "due:" ++ main
+        var due = self.ld_u128(duekey)
+        if due < ds_in { return 11 }
+        self.settle_and_write(main, 1, due - ds_in)
+        self.total_sub(1, ds_in)
+        var r = self.amm_swap(1, ds_in, min_out)
+        if r != 0 { return r }
+        var got = self.ld_u128("amm:lastout")
+        var got_nom = self.hac_to_nominal(got)           // §8A.3: effective → nominal
+        var balkey = "bal:hac:" ++ main
+        var bal = self.ld_u128(balkey)
+        self.settle_and_write(main, 0, bal + got_nom)
+        self.total_add(0, got_nom)
+        return 0
+    }
+
+    // external: add liquidity (v4, open to anyone; the caller must hold both sides via the normal flows first).
+    // First deposit (lpt:tot == 0 and pool empty): share = √(hac×ds) (isqrt).
+    // Later: share = min(lpt:tot×hac_in/amm:hac, lpt:tot×ds_in/amm:ds).
+    // Guard: pool non-empty but lpt:tot == 0 (the share scale was set, then went to zero) → reject (prevents pool hijack after a scale reset).
+    // external: add liquidity (§11.1)
+    //   * proportional take-up: only the amount implied by the smaller side enters the pool; **the excess side is not taken**
+    //     (the old impl computed shares from min(s1,s2) yet debited both sides in full → the excess was silently donated to the pool)
+    //   * the first deposit mints MINIMUM_LIQUIDITY to BURN_ADDR (dead shares; anti first-LP attack)
+    //   * min_share / deadline protect the LP from front-running or delayed execution
+    function external add_liquidity(hac_amt: u128, ds_amt: u128, min_share: u128, deadline: u128) -> u32 {
+        if hac_amt == 0 { return 2 }
+        if ds_amt == 0 { return 2 }
+        if deadline != 0 {
+            if block_height() > deadline { return 59 }
+        }
+        var main = tx_main_addr()
+        self.lp_settle(main)
+
+        var ph = self.ld_u128("amm:hac")
+        var pd = self.ld_u128("amm:ds")
+        var lpttot = self.ld_u128("lpt:tot")
+
+        var hac_use = hac_amt
+        var ds_use = ds_amt
+        var share = 0u128
+        var mint_to_main = 0u128
+
+        if lpttot == 0 {
+            if ph != 0 { return 23 }   // pool non-empty but shares zero: reject (guards against scale reset)
+            if pd != 0 { return 23 }
+            // first-deposit one-side cap 10¹⁸: hac×ds ≤ 10³⁶, prevents u128 overflow
+            if hac_amt > LP_MAX_SIDE { return 26 }
+            if ds_amt > LP_MAX_SIDE { return 26 }
+            // first deposit: geometric-mean scaling (share = √(hac×ds), same scale as fees)
+            share = self.isqrt(hac_amt * ds_amt)
+            // dead shares: the first LP cannot squeeze later shares to 0 with 1 wei + donation
+            if share <= MINIMUM_LIQUIDITY { return 26 }
+            mint_to_main = share - MINIMUM_LIQUIDITY
+            self.wr_u128("lpt:" ++ BURN_ADDR, self.ld_u128("lpt:" ++ BURN_ADDR) + MINIMUM_LIQUIDITY)
+        } else {
+            if ph == 0 { return 23 }
+            if pd == 0 { return 23 }
+            // proportional take-up: the smaller side determines the actual pooled amount
+            var s1 = mul_div(lpttot, hac_amt, ph)
+            var s2 = mul_div(lpttot, ds_amt, pd)
+            if s1 <= s2 {
+                hac_use = hac_amt
+                ds_use = mul_div(hac_amt, pd, ph)
+                share = s1
+            } else {
+                ds_use = ds_amt
+                hac_use = mul_div(ds_amt, ph, pd)
+                share = s2
+            }
+            if share == 0 { return 24 }
+            if ds_use == 0 or hac_use == 0 { return 24 }
+            if share < min_share { return 56 }
+            mint_to_main = share
+        }
+
+        // Debit both sides' ledgers (only the amounts actually pooled; the rest stays in user balances)
+        var hac_nom = self.hac_to_nominal_up(hac_use)     // §8A.3
+        var balkey = "bal:hac:" ++ main
+        var bal = self.ld_u128(balkey)
+        if bal < hac_nom { return 11 }
+        var duekey = "due:" ++ main
+        var due = self.ld_u128(duekey)
+        if due < ds_use { return 11 }
+        self.settle_and_write(main, 0, bal - hac_nom)
+        self.total_sub(0, hac_nom)
+        self.settle_and_write(main, 1, due - ds_use)
+        self.total_sub(1, ds_use)
+
+        // into the pool + record shares
+        self.wr_u128("amm:hac", ph + hac_use)
+        self.wr_u128("amm:ds", pd + ds_use)
+        var lptkey = "lpt:" ++ main
+        var lpt = self.ld_u128(lptkey)
+        self.wr_u128(lptkey, lpt + mint_to_main)
+        self.wr_u128("lpt:tot", lpttot + share)
+        return 0
+    }
+
+    // external: remove liquidity (new in v4). Take back both sides pro rata by share:
+    // hac_out → bal:hac, ds_out → due. Settles LP rewards first, then burns the shares.
+    function external remove_liquidity(share_burn: u128, min_hac_out: u128, min_ds_out: u128, deadline: u128) -> u32 {
+        if share_burn == 0 { return 2 }
+        if deadline != 0 {
+            if block_height() > deadline { return 59 }
+        }
+        var main = tx_main_addr()
+        self.lp_settle(main)
+
+        var lptkey = "lpt:" ++ main
+        var lpt = self.ld_u128(lptkey)
+        if lpt < share_burn { return 25 }
+        var lpttot = self.ld_u128("lpt:tot")
+        if lpttot < share_burn { return 25 }
+        if lpttot == 0 { return 25 }
+
+        var ph = self.ld_u128("amm:hac")
+        var pd = self.ld_u128("amm:ds")
+        var hac_out = mul_div(ph, share_burn, lpttot)
+        var ds_out = mul_div(pd, share_burn, lpttot)
+
+        // slippage guard: roll back if the pool changed between signing and execution (§11.2)
+        if hac_out < min_hac_out { return 56 }
+        if ds_out < min_ds_out { return 56 }
+
+        // pool deduction + share burn
+        self.wr_u128("amm:hac", ph - hac_out)
+        self.wr_u128("amm:ds", pd - ds_out)
+        self.wr_u128(lptkey, lpt - share_burn)
+        self.wr_u128("lpt:tot", lpttot - share_burn)
+
+        // credit both sides' ledgers out of the pool (§8A.3: effective → nominal)
+        var hac_nom_out = self.hac_to_nominal(hac_out)
+        var balkey = "bal:hac:" ++ main
+        var bal = self.ld_u128(balkey)
+        self.settle_and_write(main, 0, bal + hac_nom_out)
+        self.total_add(0, hac_nom_out)
+        var duekey = "due:" ++ main
+        var due = self.ld_u128(duekey)
+        self.settle_and_write(main, 1, due + ds_out)
+        self.total_add(1, ds_out)
+        return 0
+    }
+
+    // external: materialize an LP's pending rewards (shares untouched; both legs fold into bal:hac / due).
+    // LPs may settle anytime even with unchanged shares — no need to move liquidity just to claim rewards.
+    function external lp_harvest() -> u32 {
+        var main = tx_main_addr()
+        self.lp_settle(main)
+        return 0
+    }
+
+    // LP reward lazy settlement (both legs): call before and after share changes.
+    // gain = lpt × (lpu − lch) / 10¹², merged into balances (settle_and_write already
+    // does total_add in sync, so conservation holds).
+    function lp_settle(who: address) -> u32 {
+        self.lp_settle_leg(who, 0)
+        self.lp_settle_leg(who, 1)
+        return 0
+    }
+
+    function lp_settle_leg(who: address, kind: u128) -> u32 {
+        var sfx = self.kind_suffix(kind)
+        var lptkey = "lpt:" ++ who
+        var lpt = self.ld_u128(lptkey)
+        var lpu = self.ld_u128("lpu:" ++ sfx)
+        var lchkey = "lch:" ++ sfx ++ who
+        var lch = self.ld_u128(lchkey)
+        if lpu > lch {
+            // lpu records **nominal** HAC per share (kind=0)
+            var gain_nom = mul_div(lpt, lpu - lch, RPU_SCALE)
+            if gain_nom > 0 {
+                if kind == 0 {
+                    // two-stage haircut, order matters: lcut first (socializes unsettled rewards),
+                    // then hcut (socializes depositors), finally convert to nominal and book.
+                    var gain_eff = self.lpr_to_effective(gain_nom)
+                    var lpr = self.ld_u128("lpr:hac:")
+                    if lpr >= gain_nom {
+                        self.wr_u128("lpr:hac:", lpr - gain_nom)
+                    } else {
+                        self.wr_u128("lpr:hac:", 0)
+                    }
+                    var gain_final = self.hac_to_nominal(gain_eff)
+                    var bal = self.ld_u128(self.bal_key(kind, who))
+                    self.settle_and_write(who, kind, bal + gain_final)
+                    self.total_add(kind, gain_final)
+                } else {
+                    // hacds side: no hcut/lcut, but the unsettled liability must be reduced in sync
+                    var lprd = self.ld_u128("lpr:ds:")
+                    if lprd >= gain_nom {
+                        self.wr_u128("lpr:ds:", lprd - gain_nom)
+                    } else {
+                        self.wr_u128("lpr:ds:", 0)
+                    }
+                    var bal2 = self.ld_u128(self.bal_key(kind, who))
+                    self.settle_and_write(who, kind, bal2 + gain_nom)
+                    self.total_add(kind, gain_nom)
+                }
+            }
+        }
+        self.wr_u128(lchkey, lpu)
+        return 0
+    }
+
+    // Integer square root (Newton iteration): bit length → seed 2^ceil(bits/2),
+    // next = (s + a/s) / 2 until convergence, then a tail correction.
+    function isqrt(a: u128) -> u128 {
+        if a == 0 { return 0 }
+        if a < 4 { return 1 }
+        // bit length
+        var bits = 0u128
+        var t = a
+        while t > 0 {
+            t = t / 2
+            bits = bits + 1
+        }
+        // seed = 2^ceil(bits/2)
+        var s = 1u128
+        var i = 0u128
+        var half = (bits + 1) / 2
+        while i < half {
+            s = s * 2
+            i = i + 1
+        }
+        // Newton iteration: s = (s + a/s) / 2 until it stops decreasing
+        var prev = 0u128
+        while s != prev {
+            prev = s
+            var q = a / s
+            s = (s + q) / 2
+            if s > prev {
+                s = prev
+                break
+            }
+        }
+        // tail correction: s may end up 1 above the true root
+        while s > 0 {
+            if s <= a / s { break }
+            s = s - 1
+        }
+        return s
+    }
+
+    // external view: current **spot** pool price (zhu per 1 hacds) — **for AMM display only**.
+    // decimal=0: 1 hacds = 1 atom, so the price is zhu per atom, **no more ×SCORE_SCALE**.
+    // Clients divide by 1e8 to show HAC; hacds counts need no division.
+    // ⚠ Loan/liquidation valuation always uses amm:ref (coll_to_hac), never this spot price.
+    function external pool_price() -> u128 {
+        var pool_hac = self.ld_u128("amm:hac")
+        var pool_ds = self.ld_u128("amm:ds")
+        if pool_ds == 0 { return 0 }
+        return mul_div(pool_hac, 1, pool_ds)
+    }
+
+    // ---------------- Collateralized lending (#3000: collateral = due quota) ----------------
+    //
+    // Borrow HAC against due quota; LTV 50%; interest accrues lazily; erosion past the line triggers liquidation.
+    // [A-2] valuation uses the **slow reference price amm:ref** (not the AMM spot price), resisting single-block manipulation.
+    // The spot price is only for AMM trades themselves; loan/liquidation valuation always goes through ref.
+    // Locking/unlocking leaves tot:ds alone (quota reclassification; Σdue + Σcoll is conserved).
+
+    // ---- A-2: single-anchor slow reference price (option 2) ----
+    // ref has the same scale as spot (zhu per atom) ×SCORE_SCALE; valuation uses ref only.
+    function ref_price() -> u128 {
+        return self.ld_u128("amm:ref")
+    }
+
+    // Try to refresh the reference price: update only when (a) initialized, (b) at least REF_WINDOW blocks since
+    // the last update, and (c) spot deviates from ref by ≤ REF_DEV_BPS. Call it first in every entry point (loan/liquidation/add-collateral).
+    // ⚠ The initial value (refh==0) is set explicitly by the deployment tx (see draft §2.4-①); never self-initialized here.
+    function ref_refresh() -> u32 {
+        var ph = self.ld_u128("amm:hac")
+        var pd = self.ld_u128("amm:ds")
+        if ph == 0 { return 0 }
+        if pd == 0 { return 0 }
+        var ref = self.ld_u128("amm:ref")
+        var refh = self.ld_u128("amm:refh")
+        if refh == 0 { return 0 }                 // uninitialized: do nothing (set at deployment)
+        var now = block_height()
+        if now < refh { return 0 }
+        if now - refh < REF_WINDOW { return 0 }   // window not reached
+        var spot = mul_div(ph, SCORE_SCALE, pd)
+        var lo = mul_div(ref, 10000 - REF_DEV_BPS, 10000)
+        var hi = mul_div(ref, 10000 + REF_DEV_BPS, 10000)
+        if spot < lo { return 0 }                 // deviation too large → refuse the update (blocks manipulation)
+        if spot > hi { return 0 }
+        self.wr_u128("amm:ref", spot)
+        self.wr_u128("amm:refh", now)
+        return 0
+    }
+
+    // Collateral value in HAC (zhu) — **uses the slow reference price** (A-2).
+    // coll × amm:ref / SCORE_SCALE (ref is already zhu-per-atom ×SCORE_SCALE)
+    function coll_to_hac(coll: u128) -> u128 {
+        var ref = self.ld_u128("amm:ref")
+        if ref == 0 { return 0 }
+        return mul_div(coll, ref, SCORE_SCALE)
+    }
+
+    // Conservative valuation for liquidation (§4.4): min(spot, ref), so collateral value is not overstated in crashes.
+    // spot = amm:hac × SCORE_SCALE / amm:ds; reference price = amm:ref. Same scale.
+    function coll_to_hac_liq(coll: u128) -> u128 {
+        var ref = self.ld_u128("amm:ref")
+        if ref == 0 { return 0 }
+        var ph = self.ld_u128("amm:hac")
+        var pd = self.ld_u128("amm:ds")
+        var liq = ref
+        if pd > 0 {
+            var spot = mul_div(ph, SCORE_SCALE, pd)
+            if spot > 0 and spot < liq { liq = spot }
+        }
+        return mul_div(coll, liq, SCORE_SCALE)
+    }
+
+    // Internal health (basis points): 10000 = exactly at the liquidation line; <10000 is liquidatable.
+    // Same measure as the loan_health view; feeds the close-factor decision.
+    function loan_health_bps(who: address) -> u128 {
+        var debt = self.ld_u128("loan:debt:" ++ who)
+        if debt == 0 { return 1000000 }
+        var coll = self.ld_u128("loan:coll:" ++ who)
+        var coll_hac = self.coll_to_hac_liq(coll)
+        var need = mul_div(debt, LIQ_COLL_RATIO_BPS, 10000)
+        if need == 0 { return 1000000 }
+        return mul_div(coll_hac, 10000, need)
+    }
+
+    // Lazy interest settlement: debt × (1 + rate × Δblocks/105120).
+    // Returns the new debt; interest is distributed through the fee pipeline along the way.
+    function accrue_interest(who: address) -> u32 {
+        var debtkey = "loan:debt:" ++ who
+        var debt = self.ld_u128(debtkey)
+        var lastkey = "loan:last:" ++ who
+        var last = self.ld_u128(lastkey)
+        var now = block_height()
+        if debt == 0 {
+            self.wr_u128(lastkey, now)
+            return 0
+        }
+        if now <= last { return 0 }
+        // Stage B: the rate is no longer a fixed constant; it comes from the utilization curve (§6.1)
+        // note: within an interval the U **at accrual time** is used as an approximation, acceptable in v1; time-weighting is a Phase 2 item.
+        var rate = self.rate_model_bps()
+        if rate == 0 {
+            self.wr_u128(lastkey, now)
+            return 0
+        }
+        // interest = debt × rate × Δblocks / (105120 × 10000) (rate is annualized bps)
+        // single-step MULDIV: x=debt, y=rate×delta, z=105120×10000.
+        // 256-bit intermediate debt×rate×delta: debt ≤ 10^25, rate ≤ 2000, delta ≤ 10^6
+        // → product ≤ 10^34 < 2^114: safe. Multiply first, divide after: no precision loss.
+        var delta = now - last
+        var interest = mul_div(debt, rate * delta, BLOCKS_PER_YEAR * 10000)
+        if interest == 0 {
+            self.wr_u128(lastkey, now)
+            return 0
+        }
+        // interest goes to the 80/20 allocator (HAC fee source; no LP involvement)
+        self.charge_fee_interest(0, interest)
+        self.wr_u128(debtkey, debt + interest)
+        // Stage A: Σloan:debt must stay in sync with tot:debt, or utilization / providers skew
+        self.wr_u128("tot:debt", self.ld_u128("tot:debt") + interest)
+        self.wr_u128(lastkey, now)
+        return 0
+    }
+
+    // external: add collateral (move due quota into loan:coll; tot:ds untouched)
+    function external loan_add_collateral(ds_amt: u128) -> u32 {
+        var main = tx_main_addr()
+        self.ref_refresh()                 // A-2: try refreshing the slow price before valuation
+        self.accrue_interest(main)
+        var duekey = "due:" ++ main
+        var due = self.ld_u128(duekey)
+        if due < ds_amt { return 11 }
+        self.settle_and_write(main, 1, due - ds_amt)
+        var collkey = "loan:coll:" ++ main
+        var coll = self.ld_u128(collkey)
+        self.wr_u128(collkey, coll + ds_amt)
+        return 0
+    }
+
+    // external: borrow (action1 MainCall borrow → action2 TransferHacFromTo out)
+    function external loan_borrow(hac_amt: u128) -> u32 {
+        var main = tx_main_addr()
+        self.ref_refresh()                 // A-2: try refreshing the slow price before valuation
+        self.accrue_interest(main)
+
+        var debtkey = "loan:debt:" ++ main
+        var debt = self.ld_u128(debtkey)
+        var collkey = "loan:coll:" ++ main
+        var coll = self.ld_u128(collkey)
+
+        // Stage B: borrow gates (§6.3)
+        // 51 circuit breaker / 52 single-borrower cap / 50 global utilization cap
+        if self.ld_u128("borrow:paused") != 0 { return 51 }
+        var prov = self.providers()
+        if prov > 0 {
+            // single borrower: loan:debt + new ≤ BORROWER_CAP_BPS × providers
+            if mul_div(debt + hac_amt, 10000, prov) > BORROWER_CAP_BPS { return 52 }
+            // global: tot:debt + new ≤ U_MAX_BPS × providers
+            var totd = self.ld_u128("tot:debt")
+            if mul_div(totd + hac_amt, 10000, prov) > U_MAX_BPS { return 50 }
+        }
+
+        // Check: the borrow line is independent of the liquidation line (§5.1).
+        // Borrow at a 200% collateral ratio (LTV 50%); liquidate at 160% → a 20% price buffer in between.
+        // Value at the conservative price min(spot, ref), same as liquidation, to avoid "borrowable yet liquidatable on entry".
+        var coll_hac = self.coll_to_hac_liq(coll)
+        if mul_div(debt + hac_amt, BORROW_RATIO_BPS, 10000) > coll_hac { return 40 }
+
+        // Borrow accounting: debt rises; the borrower also gets a matching HAC-points credit so the following
+        // TransferHacFromTo(contract → borrower) (design §9.2 action2) passes PermitHAC normally.
+        // Net effect: the borrower holds real HAC with unchanged points (borrow then transfer cancel out),
+        // and the debt stands; if no transfer happens in the same tx, the points stay parked (= a HAC claim on the contract).
+        // If the contract's real HAC (Σbal + amm + vault) falls short, action2 naturally fails and rolls back.
+        self.wr_u128(debtkey, debt + hac_amt)
+        self.wr_u128("tot:debt", self.ld_u128("tot:debt") + hac_amt)
+        // §8A.3: the points credit is in **nominal** shares (the following TransferHacFromTo debits them via PermitHAC)
+        var nom = self.hac_to_nominal(hac_amt)
+        var balkey = "bal:hac:" ++ main
+        var bal = self.ld_u128(balkey)
+        self.settle_and_write(main, 0, bal + nom)
+        self.total_add(0, nom)
+        return 0
+    }
+
+    // external: repay (action1 TransferHacTo credits HAC points → action2 MainCall repay)
+    // Repayment debits HAC points; when the debt clears, the collateral auto-unlocks back to due.
+    function external loan_repay(hac_amt: u128) -> u32 {
+        var main = tx_main_addr()
+        self.accrue_interest(main)
+
+        var debtkey = "loan:debt:" ++ main
+        var debt = self.ld_u128(debtkey)
+        if debt == 0 { return 41 }
+        var balkey = "bal:hac:" ++ main
+        var bal = self.ld_u128(balkey)
+
+        var pay = hac_amt
+        if pay > debt { pay = debt }
+        // §8A.3: repayment is effective HAC; debiting points needs nominal (rounded up)
+        var pay_nom = self.hac_to_nominal_up(pay)
+        if bal < pay_nom { return 11 }
+
+        self.settle_and_write(main, 0, bal - pay_nom)
+        self.total_sub(0, pay_nom)
+        var newdebt = debt - pay
+        self.wr_u128(debtkey, newdebt)
+        self.debt_total_sub(pay)
+
+        // fully repaid → unlock collateral back to due (tot:ds untouched)
+        if newdebt == 0 {
+            var collkey = "loan:coll:" ++ main
+            var coll = self.ld_u128(collkey)
+            if coll > 0 {
+                self.wr_u128(collkey, 0)
+                var duekey = "due:" ++ main
+                var due = self.ld_u128(duekey)
+                self.settle_and_write(main, 1, due + coll)
+            }
+        }
+        return 0
+    }
+
+    // external: liquidate (permissionless, anyone may start it)
+    // Trigger: debt > collateral HAC value / 2.
+    // external: liquidate (#3000 option A: the liquidator **pays real HAC** for the collateral; market pricing)
+    // tx layout: action1 TransferHacTo(contract, ≥pay) → action2 MainCall(loan_liquidate, borrower, repay, min_coll_out)
+    // A-6: supports **partial liquidation** (repay ≤ debt); the bonus is the market spread between pay and collateral value.
+    // A-3: real HAC enters the contract (refilling the lent reserves).
+    //   * collateral value ≥ debt: partial/full close pro rata to the payment; the spread = liquidator profit.
+    //   * collateral value < debt (deep underwater): the liquidator takes over ALL collateral at its market value;
+    //     the remaining debt is written off as bad:<borrower>, absorbed by the vault tre:hac.
+    //   * liquidation is disabled while amm:ref is uninitialized, to avoid misreading healthy positions as bad debt.
+    function external loan_liquidate(borrower: address, repay: u128, min_coll_out: u128) -> u32 {
+        self.ref_refresh()                 // A-2: valuation uses the slow price
+        self.accrue_interest(borrower)
+
+        var ref = self.ref_price()
+        if ref == 0 { return 47 }          // reference price uninitialized: reject liquidation
+
+        var debtkey = "loan:debt:" ++ borrower
+        var debt = self.ld_u128(debtkey)
+        if debt == 0 { return 42 }
+        var collkey = "loan:coll:" ++ borrower
+        var coll = self.ld_u128(collkey)
+        // Liquidation valuation uses the **conservative price** min(spot, ref), so the UI cannot overstate health in crashes (§4.4)
+        var coll_hac = self.coll_to_hac_liq(coll)
+
+        // Trigger: collateral ratio falls below 160%. Equivalent to debt × 16000 > coll_hac_liq × 10000
+        if mul_div(debt, LIQ_COLL_RATIO_BPS, 10000) <= coll_hac { return 43 }
+
+        var payer = tx_main_addr()
+        var pbal = self.ld_u128("bal:hac:" ++ payer)
+
+        // ---------------- deep-water branch: collateral value < 105% of debt ----------------
+        if mul_div(debt, DEEP_TRIGGER_BPS, 10000) > coll_hac {
+            if coll < min_coll_out { return 45 }
+            // the liquidator takes all collateral at 97% of market value (the 3% discount is the incentive)
+            var deep_pay = mul_div(coll_hac, 10000 - DEEP_DISCOUNT_BPS, 10000)
+            // ★ cap at debt: with coll/debt ∈ [1.031, 1.05], 0.97×coll > debt;
+            //   uncapped, debt - pay would underflow and the overpayment would have nowhere to go (§9.2)
+            if deep_pay > debt { deep_pay = debt }
+            if repay < deep_pay { return 46 }
+            if deep_pay < MIN_LIQ { return 44 }
+            var deep_nom = self.hac_to_nominal_up(deep_pay)
+            if pbal < deep_nom { return 11 }
+
+            self.settle_and_write(payer, 0, pbal - deep_nom)
+            self.total_sub(0, deep_nom)
+            self.wr_u128(debtkey, 0)
+            self.wr_u128(collkey, 0)
+            self.debt_total_sub(debt)
+            self.settle_and_write(payer, 1, self.ld_u128("due:" ++ payer) + coll)
+
+            // bad debt runs the socialization waterfall (the cap guarantees pay ≤ debt, so only the loss branch remains)
+            if deep_pay < debt {
+                var loss = debt - deep_pay
+                self.wr_u128("bad:" ++ borrower, self.ld_u128("bad:" ++ borrower) + loss)
+                self.apply_loss(loss)
+            }
+            return 0
+        }
+
+        // ---------------- normal branch: 105% ≤ collateral value < 160% ----------------
+        if repay == 0 { return 2 }
+        // close factor: health <90% allows a full close; otherwise at most 50%
+        var max_repay = mul_div(debt, CLOSE_FACTOR_BPS, 10000)
+        if self.loan_health_bps(borrower) < DEEP_WATER_BPS { max_repay = debt }
+        var pay = repay
+        if pay > max_repay { pay = max_repay }
+        if pay > debt { pay = debt }
+        if pay < MIN_LIQ { return 44 }
+
+        // liquidator payment = pay + protocol fee (fee on the payment amount, not on the debt)
+        var protocol_fee = mul_div(pay, LIQ_PROTOCOL_BPS, 10000)
+        var need_hac = pay + protocol_fee
+        var need_nom = self.hac_to_nominal_up(need_hac)
+        if pbal < need_nom { return 11 }
+
+        // Collateral delivery: the liquidator receives collateral worth **payment + 5% bonus**,
+        // not pro rata to debt (that would take nearly all borrower equity at a 160% ratio)
+        var take_value = mul_div(pay, 10000 + LIQ_BONUS_BPS, 10000)
+        var coll_take = mul_div(coll, take_value, coll_hac)
+        if coll_take > coll { coll_take = coll }
+        if coll_take < min_coll_out { return 45 }
+
+        // accounting
+        self.settle_and_write(payer, 0, pbal - need_nom)
+        self.total_sub(0, need_nom)
+        // protocol fee goes to the reserve (the first-loss layer)
+        self.wr_u128("res:hac:", self.ld_u128("res:hac:") + protocol_fee)
+
+        var newdebt = debt - pay
+        self.wr_u128(debtkey, newdebt)
+        self.debt_total_sub(pay)
+        self.wr_u128(collkey, coll - coll_take)
+        self.settle_and_write(payer, 1, self.ld_u128("due:" ++ payer) + coll_take)
+
+        // fully repaid → remaining collateral unlocks back to the borrower's due (tot:ds untouched)
+        if newdebt == 0 {
+            var left = self.ld_u128(collkey)
+            if left > 0 {
+                self.wr_u128(collkey, 0)
+                self.settle_and_write(borrower, 1, self.ld_u128("due:" ++ borrower) + left)
+            }
+        }
+        return 0
+    }
+
+    // external view: borrower state (debt zhu / collateral hacds / collateral HAC value / health×100)
+    // ⚠ This is the **legacy** measure (reference price, ×100). New UIs should use loan_health (conservative price,
+    //   basis points) and loan_debt_now (with accrued interest); kept for old-client compatibility.
+    function external loan_status(who: address) -> u128 {
+        var debt = self.ld_u128("loan:debt:" ++ who)
+        var coll = self.ld_u128("loan:coll:" ++ who)
+        var coll_hac = self.coll_to_hac(coll)
+        // health = coll_hac × 100 / debt (debt=0 → max 999)
+        if debt == 0 {
+            if coll_hac == 0 { return 0 }
+            return 999
+        }
+        return mul_div(coll_hac, 100, debt)
+    }
+
+    // ---------------- Administration and queries ----------------
+    //
+    // #3000 **removes the admin entirely** (§11): no cfg:admin / only_admin() / init_admin /
+    // set_oracle / set_fee / set_loan_rate / set_liquidate_bonus / set_paused.
+    // Fee = FEE_BPS (constant); the loan rate is decided automatically by the utilization curve rate_model_bps();
+    // there is no manual pause, but apply_loss sets borrow:paused automatically when socialization fails.
+    // Address-key read/write was removed along with the oracle (no address-type config).
+
+    // Permissionless rent renewal (A-5 keeper pattern): anyone may call it, **paying their own gas**,
+    // paying to keep the contract usable. keys are packed (fixed klen per key), one shared period.
+    // ⚠ Open question (implementation): whether to reward keepers from tre:hac (see draft §4b.3).
+    // #3000: anyone may call (no admin), pays own gas, and claims the reward from tre:hac.
+    // ⚠ Must be paired with a threshold: the original impl renewed unconditionally in both branches; paying
+    //   every time lets anyone re-call on the same key repeatedly, draining tre:hac (a zero-cost attack).
+    //   So renew and pay only when the remaining rent < RENT_THRESHOLD.
+    // ⚠ per-tx cap of 10 keys: the storage bucket is 111,911 measured; 11 keys need 118,841 → over the limit.
+    function external rent_keys(keys: bytes, klen: u128, period: u128) -> u32 {
+        if klen == 0 { return 2 }
+        if size(keys) % klen != 0 { return 3 }
+        var n = size(keys) / klen
+        if n > RENT_MAX_KEYS { return 60 }
+        var i = 0u128
+        var paid = 0u128
+        while i < n {
+            var k = buf_cut(keys, i * klen, klen)
+            var st = storage_stat(k)
+            if st is not nil {
+                var live = item_get(st, 0)
+                if live < RENT_THRESHOLD {
+                    storage_rent(k, period)
+                    paid = paid + 1
+                }
+            }
+            i = i + 1
+        }
+        // reward: tre:hac is effective HAC (single bucket) while the keeper's bal:hac is nominal → conversion needed
+        if paid > 0 {
+            var tre = self.ld_u128("tre:hac:")
+            var reward = paid * RENT_REWARD_HAC
+            if reward > tre { reward = tre }
+            if reward > 0 {
+                self.wr_u128("tre:hac:", tre - reward)
+                var keeper = tx_main_addr()
+                var balkey = "bal:hac:" ++ keeper
+                var bal = self.ld_u128(balkey)
+                var nom = self.hac_to_nominal(reward)
+                self.settle_and_write(keeper, 0, bal + nom)
+                self.total_add(0, nom)
+            }
+        }
+        return 0
+    }
+
+    // ---------------- Query views ----------------
+    // note: balance_hac is changed in the Stage A views below to return **effective** HAC (multiplied by hcut).
+
+    // v4: hacds-side balance = due quota (the on-chain asset balance is queried separately via balance_fungible)
+    function external balance_ds(who: address) -> u128 {
+        return self.ld_u128("due:" ++ who)
+    }
+
+    function external treasury_pending(kind: u128) -> u128 {
+        return self.ld_u128("tre:" ++ self.kind_suffix(kind))
+    }
+
+    function external amm_reserves() -> u128 {
+        // packed return: pool_hac × 10¹⁸ + pool_ds (joining two u128s numerically is awkward;
+        // approximated via pool_price; each side also has its own view)
+        return self.ld_u128("amm:hac")
+    }
+
+    function external amm_reserve_ds() -> u128 {
+        return self.ld_u128("amm:ds")
+    }
+
+    // Scoring quote: the caller supplies name, visual gene and number; no chain reads. Same kernel as deposit/redeem.
+    // num must fit in u64 (the width of on-chain diamond numbers).
+    function external quote_score(name: bytes, vg: bytes, num: u128) -> u128 {
+        if size(name) != 6 { return 0 }
+        if size(vg) != 10 { return 0 }
+        if num > 18446744073709551615 { return 0 }
+        return self.kernel_score(self::score_sum(name ++ self.u128_to_be8(num) ++ vg))
+    }
+
+    // raw loan account data (debt, coll, last — for frontend assembly)
+    function external loan_debt_of(who: address) -> u128 {
+        return self.ld_u128("loan:debt:" ++ who)
+    }
+
+    function external loan_coll_of(who: address) -> u128 {
+        return self.ld_u128("loan:coll:" ++ who)
+    }
+
+    // total staked
+    function external total_staked(kind: u128) -> u128 {
+        return self.ld_u128("tot:" ++ self.kind_suffix(kind))
+    }
+
+    // LP share and pending rewards (share / two pending legs; for frontend assembly)
+    function external lp_share_of(who: address) -> u128 {
+        return self.ld_u128("lpt:" ++ who)
+    }
+
+    function external lp_pending_hac(who: address) -> u128 {
+        var lpt = self.ld_u128("lpt:" ++ who)
+        var lpu = self.ld_u128("lpu:hac:")
+        var lch = self.ld_u128("lch:hac:" ++ who)
+        if lpu <= lch { return 0 }
+        return mul_div(lpt, lpu - lch, RPU_SCALE)
+    }
+
+    function external lp_pending_ds(who: address) -> u128 {
+        var lpt = self.ld_u128("lpt:" ++ who)
+        var lpu = self.ld_u128("lpu:ds:")
+        var lch = self.ld_u128("lch:ds:" ++ who)
+        if lpu <= lch { return 0 }
+        return mul_div(lpt, lpu - lch, RPU_SCALE)
+    }
+
+    // LP share total
+    function external lp_total() -> u128 {
+        return self.ld_u128("lpt:tot")
+    }
+
+    // ---- #3000 query views (companions to A-2 / A-3) ----
+
+    // Current slow reference price (amm:ref, zhu per atom ×SCORE_SCALE) — the valuation basis
+    // Internal unit: zhu per atom × SCORE_SCALE (pairs with coll_to_hac).
+    // Clients must ÷1e8 to show the HAC price; do not read it directly as "1 hacds = ? HAC".
+    function external ref_price_of() -> u128 {
+        return self.ld_u128("amm:ref")
+    }
+
+    // Last refresh height of the reference price
+    function external ref_height() -> u128 {
+        return self.ld_u128("amm:refh")
+    }
+
+    // One address's bad debt (atoms; absorbed by the vault)
+    function external bad_of(who: address) -> u128 {
+        return self.ld_u128("bad:" ++ who)
+    }
+
+    // Vault accrual awaiting sweep (kind: 0=HAC 1=DS) — #3000: anyone may trigger the sweep
+    function external treasury_ds() -> u128 {
+        return self.ld_u128("tre:ds:")
+    }
+
+    // ================= Stage A views (§8A.8 / §14) =================
+    //
+    // ⚠ Unit convention: **UIs show effective HAC by default**. Any view returning nominal has
+    //   `_nominal` in its name, so the frontend never displays nominal as effective (they differ by 1/hcut).
+
+    // Current hcut / lcut (fixed-point ×1e12). 1000000000000 = no socialization yet.
+    function external hcut() -> u128 { return self.hcut_of() }
+    function external lcut() -> u128 { return self.lcut_of() }
+
+    // An address's **effective** HAC balance (the UI should use this, not read bal:hac directly)
+    function external balance_hac(who: address) -> u128 {
+        return self.nominal_to_hac(self.ld_u128("bal:hac:" ++ who))
+    }
+
+    // Nominal balance (debug / reconciliation only; displaying it to users is off by 1/hcut)
+    function external balance_hac_nominal(who: address) -> u128 {
+        return self.ld_u128("bal:hac:" ++ who)
+    }
+
+    // totals: effective / nominal
+    function external tot_hac() -> u128 { return self.tot_hac_eff() }
+    function external tot_hac_nominal() -> u128 { return self.ld_u128("tot:hac:") }
+
+    // aggregate risk views
+    function external providers_total() -> u128 { return self.providers() }
+    function external lendable_amm() -> u128 { return self.lendable_amm_hac() }
+    function external utilization() -> u128 { return self.utilization_bps() }
+    function external total_debt() -> u128 { return self.ld_u128("tot:debt") }
+    function external net_claims() -> u128 { return self.net_claims_hac() }
+
+    // reserve / deficit / unsettled LP rewards
+    function external reserve_hac() -> u128 { return self.ld_u128("res:hac:") }
+    function external deficit_hac() -> u128 { return self.ld_u128("def:hac:") }
+    function external lpr_hac_effective() -> u128 {
+        return self.lpr_to_effective(self.ld_u128("lpr:hac:"))
+    }
+
+    // whether borrowing is halted (def overflow or a manual flag)
+    function external borrow_paused() -> u128 { return self.ld_u128("borrow:paused") }
+
+    // Real-time debt including accrued interest (§5.3: the UI's health must include accruals,
+    // otherwise "safe in the UI, liquidatable on chain" can happen).
+    function external loan_debt_now(who: address) -> u128 {
+        var debt = self.ld_u128("loan:debt:" ++ who)
+        if debt == 0 { return 0 }
+        var last = self.ld_u128("loan:last:" ++ who)
+        var now = block_height()
+        if now <= last { return debt }
+        var interest = mul_div(debt, self.rate_model_bps() * (now - last), BLOCKS_PER_YEAR * 10000)
+        return debt + interest
+    }
+
+    // Health (basis points): 10000 = exactly at the liquidation line; <10000 is liquidatable.
+    // Same measure as liquidation: coll_hac × 10000 / (debt_now × LIQ_COLL_RATIO / 10000)
+    // ⚠ Must use **coll_to_hac_liq (the conservative price min(spot, ref))**, the same source as loan_liquidate,
+    //   or the UI would show "healthy" in a crash while the position is already liquidatable.
+    function external loan_health(who: address) -> u128 {
+        var debt_now = self.loan_debt_now(who)
+        if debt_now == 0 { return 1000000 }        // no debt: treat as very healthy
+        var coll = self.ld_u128("loan:coll:" ++ who)
+        var coll_hac = self.coll_to_hac_liq(coll)
+        var need = mul_div(debt_now, LIQ_COLL_RATIO_BPS, 10000)
+        if need == 0 { return 1000000 }
+        return mul_div(coll_hac, 10000, need)
+    }
+
+    // Borrow-line collateral ratio (percent; 200 = 200%)
+    function external borrow_coll_ratio() -> u128 {
+        return mul_div(BORROW_RATIO_BPS, 100, 10000)
+    }
+
+    // ================= Stage F: ops self-check (§15) =================
+
+    // Fixed ledger key list (§15.3).
+    // ⚠ rent_keys requires keys in one batch to have **equal length** (klen is a single value), while on-chain
+    //   keys range from 6 to 14 bytes. Hence keys are grouped by length: call rent_keys_group(len) per group;
+    //   keys inside a group are equal-length and feed rent_keys(blob, len, period) directly.
+    // ⚠ per-tx cap of 10 keys (storage bucket 111,911); the 6/7/8-byte groups need splitting into two batches.
+    function external rent_keys_group(klen: u128) -> bytes {
+        var k = ""
+        if klen == 6 {
+            k = k ++ "amm:ds"
+            k = k ++ "tot:ds"
+        } else if klen == 7 {
+            k = k ++ "lpr:ds:"
+            k = k ++ "tre:ds:"
+            k = k ++ "amm:hac"
+            k = k ++ "amm:ref"
+            k = k ++ "lpt:tot"
+            k = k ++ "rpu:ds:"
+            k = k ++ "lpu:ds:"
+        } else if klen == 8 {
+            k = k ++ "res:hac:"
+            k = k ++ "def:hac:"
+            k = k ++ "lpr:hac:"
+            k = k ++ "tot:debt"
+            k = k ++ "tre:hac:"
+            k = k ++ "amm:refh"
+            k = k ++ "tot:hac:"
+            k = k ++ "rpu:hac:"
+            k = k ++ "lpu:hac:"
+        } else if klen == 9 {
+            k = k ++ "hcut:hac:"
+            k = k ++ "lcut:hac:"
+        } else if klen == 13 {
+            k = k ++ "borrow:paused"
+        } else if klen == 14 {
+            k = k ++ "res:hacd_score"
+            k = k ++ "res:hacd_count"
+        }
+        return k
+    }
+
+    // Key-group length list (6 groups: 6/7/8/9/13/14). Keepers call rent_keys_group in turn.
+    // Group lengths (6/7/8/9/13/14); keepers call rent_keys_group with these values in turn.
+    // Packing them into one u128 is impractical (no bitwise ops here), so: six fixed views plus a count.
+    function external rent_key_group_count() -> u128 { return 6 }
+    function external rent_key_len_at(idx: u128) -> u128 {
+        if idx == 0 { return 6 }
+        if idx == 1 { return 7 }
+        if idx == 2 { return 8 }
+        if idx == 3 { return 9 }
+        if idx == 4 { return 13 }
+        if idx == 5 { return 14 }
+        return 0
+    }
+
+    // Self-check: returns 8 invariant-check bits (0 = pass, nonzero = anomaly codes).
+    // Wallets / indexers may poll it periodically; any nonzero bit should raise an alarm.
+    //   bit0: tot:hac vs Σbal consistency cannot be enumerated on chain; check hcut validity instead
+    //   bit1: hcut below its floor (should never happen)
+    //   bit2: lcut below its floor
+    //   bit3: def > providers × 5% (DEF_ALERT_BPS)
+    //   bit4: coverage < 100%
+    //   bit5: utilization > U_MAX
+    //   bit6: lpr:hac over-issued (coarse check against the nominal-claims ceiling)
+    //   bit7: borrow:paused == 1
+    function external self_check() -> u128 {
+        var r = 0u128
+        var hc = self.hcut_of()
+        if hc < HCUT_MIN or hc > HCUT_SCALE { r = r + 2 }
+        var lc = self.lcut_of()
+        if lc < LCUT_MIN or lc > LCUT_SCALE { r = r + 4 }
+        var prov = self.providers()
+        if prov > 0 {
+            var d = self.ld_u128("def:hac:")
+            if mul_div(d, 10000, prov) > 500 { r = r + 8 }
+            if self.utilization_bps() > U_MAX_BPS { r = r + 32 }
+        }
+        if self.coverage_ds() < COVERAGE_MIN_BPS { r = r + 16 }
+        if self.ld_u128("borrow:paused") != 0 { r = r + 128 }
+        // bit8 (256): a totals key abnormally zeroed — total_sub's saturating fallback fired.
+        // tot:hac == 0 normally just means no deposits (legal), so we alarm only when
+        // "tot:hac == 0 while the AMM or loans still hold positions" — that is the real anomaly.
+        if self.ld_u128("tot:hac:") == 0 {
+            if self.ld_u128("amm:hac") > 0 { r = r + 256 }
+            if self.ld_u128("tot:debt") > 0 { r = r + 256 }
+        }
+        return r
+    }
+
+    // HACD pool: total score / gem count / average score / coverage
+    function external hacd_score_total() -> u128 { return self.ld_u128("res:hacd_score") }
+    function external hacd_count() -> u128 { return self.ld_u128("res:hacd_count") }
+    function external hacd_avg_score() -> u128 {
+        var c = self.ld_u128("res:hacd_count")
+        if c == 0 { return 0 }
+        return self.ld_u128("res:hacd_score") / c
+    }
+    function external hacd_coverage() -> u128 { return self.coverage_ds() }
+
+    // Redeem quote (view): for a score, returns tuple(charge, fee, premium_bps, ok).
+    //   ok = 1 means redeemable; 0 means the real tx would return 55 (no pool record / insufficient score).
+    // The checks **must stay in sync with PermitHACD**, or the wallet would show redeemable while the tx fails.
+    function external quote_redeem(sc: u128) -> tuple {
+        var gross = sc * SCORE_SCALE
+        var cnt = self.ld_u128("res:hacd_count")
+        var pool_score = self.ld_u128("res:hacd_score")
+        // same-source checks as PermitHACD
+        if cnt == 0 { return tuple(0u128, 0u128, 0u128, 0u128) }
+        if pool_score < gross { return tuple(0u128, 0u128, 0u128, 0u128) }
+        var premium_bps = 0u128
+        var avg = pool_score / cnt
+        if avg > 0 and gross > avg {
+            premium_bps = mul_div(gross - avg, CHERRY_SLOPE_BPS, avg)
+            if premium_bps > CHERRY_PREMIUM_MAX_BPS {
+                premium_bps = CHERRY_PREMIUM_MAX_BPS
+            }
+        }
+        var base_fee = mul_div(gross, REDEEM_FEE_BPS, 10000)
+        var premium = mul_div(gross, premium_bps, 10000)
+        return tuple(gross + base_fee + premium, base_fee + premium, premium_bps, 1u128)
+    }
+
+    // Liquidation-line collateral ratio (percent; 160 = 160%)
+    function external liq_coll_ratio() -> u128 {
+        return mul_div(LIQ_COLL_RATIO_BPS, 100, 10000)
+    }
+}

@@ -1,0 +1,53 @@
+pragma fitsh 1.0.0
+
+// 1 HACD = 1e8 units. Zero fees, no owner, no persistent contract state.
+// Mainnet HACDS serial. tests/localnet compiles a serial=1103 fixture variant.
+// One type-3 transaction: AssetCreate(issuer = predicted vault), then Deploy.
+// Exchanges: native transfer in, native transfer out, in the same transaction.
+contract HacdsFragment {
+    const SERIAL = 1028
+    const UNIT = 100000000
+    const TOTAL = 1677721600000000
+
+    // fold64(3) is the single byte 0x03: the HACD count slot in fungible views.
+    function check() {
+        bind key = 0x02 ++ u64_to_fold64(SERIAL) ++ 0x03
+        var b = balance_fungible_batch(context_address(), key)
+        bind stocks = buf_cut(b, 1, 8) as u64
+        bind diams = buf_cut(b, 9, 8) as u64
+        assert u64_mad(stocks, diams, UNIT) == TOTAL
+    }
+
+    abstract Deferred() {
+        self.check()
+    }
+
+    abstract PayableHACD(from: address, count: u32, names: bytes) {
+        if memory_init(0) { defer(nil) }
+    }
+
+    abstract PayableAsset(from: address, serial: u64, amount: u64) {
+        assert serial == SERIAL
+        if memory_init(0) { defer(nil) }
+    }
+
+    abstract PermitHACD(to: address, count: u32, names: bytes) {
+        self.check()
+    }
+
+    abstract PermitAsset(to: address, serial: u64, amount: u64) {
+        assert serial == SERIAL
+        self.check()
+    }
+
+    abstract Construct(data: bytes) {
+        var a = context_address()
+        var s = u64_to_fold64(SERIAL)
+        assert size(data) == 0
+        bind m = asset_meta(s)
+        assert asset_meta_require(m, 8, TOTAL, a)
+        assert balance_asset(a, s) == TOTAL
+        assert balance_fungible(a, 0x03) == 0
+    }
+
+}

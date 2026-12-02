@@ -1,0 +1,42 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+//
+//
+//      pair_sep=',' close='}'，key_class=6 LOWER，value_class=1 ALNUM，
+//
+//
+//
+//
+//
+//
+// ============================================================================
+
+contract DictDigest {
+
+    function external dict_digest(doc: bytes) -> bytes {
+        var t = ascii_parse_flat_kv(123, 61, 44, 125, 6, 1, 0, doc)
+        if t[0] != 0 {
+            return ""
+        }
+        var m = t[1]
+        var key = "start"
+        var acc = ""
+        var steps = 0
+        var done = false
+        while steps < 64 && (! done) {
+            steps = steps + 1
+            var val = m[key]
+            acc = acc ++ val
+            if val == "end" {
+                done = true
+            } else {
+                key = val
+            }
+        }
+        if (! done) {
+            return ""
+        }
+        return sha2(acc)
+    }
+}

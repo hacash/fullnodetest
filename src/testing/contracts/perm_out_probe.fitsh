@@ -1,0 +1,24 @@
+use pragma 0.1.0
+
+// OUTP.1 probe — a contract that DECLARES PermitHAC (inert allow) but has
+// NO PayableHAC at all. It answers two questions with its own money:
+//   1. can it be funded? (is the incoming PayableHAC hook optional?)
+//   2. does transfer_hac_from out of it demand PayableHAC too, or only
+//      PermitHAC as the direction model suggests?
+// whoami() exposes the contract's own address so the error-message address
+// of a failed outbound hook lookup can be attributed without guesswork.
+
+contract PermOutProbe {
+
+    abstract PermitHAC(to_addr: address, hacash: bytes) {
+        return 0
+    }
+
+    function external whoami() -> address {
+        return context_address()
+    }
+
+    function external marker() -> u64 {
+        return 1
+    }
+}

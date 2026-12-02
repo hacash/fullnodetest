@@ -1,0 +1,59 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//   cargo run --release -p fitshc --offline -- test \
+//     defi-tests/fragment/HACDFragment.negdec.test.fitsh \
+//     --state defi-tests/fragment/state.negdec.json [--bless | --locked]
+// ======================================================================
+
+debug negnegdec {
+
+    lib main = 255
+    lib test = 254
+    account alice
+
+    //
+    //
+    //
+    //
+    account HacdsFragment
+
+    //
+    // "HACDFragment.fitsh" by alice gas 60 construct 0x expect_revert
+    function construct_decimals_mismatch() {
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r = test.deploy("HACDFragment", 0x)
+        assert r[0] == false
+        assert test.fail_kind(r) == "require"
+        assert test.fail_code(r) == 150
+        assert test.fail_value(r) == 48
+    }
+}

@@ -1,0 +1,8 @@
+// AMM first deposit - extracted for standalone Pop empty stack repro
+// lib HacSwap = 1: <amm_addr>
+// Flow: prepare(sat, zhu, deadline) only (no EXTACTION)
+lib HacSwap = 1: emqjNS9PscqdBpMtnC3Jfuc4mvZUPYTPS
+
+var sat = 1000 as u64
+var zhu = HacSwap.prepare(sat, 100000000, 999999)
+return zhu

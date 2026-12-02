@@ -1,0 +1,80 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// FIX WP10 F10.2 fixture — same-tx multi-action minimal form (N2):
+// one main call + N transfers in one type-3 transaction.
+//
+// Roots (each forks the prelude chain):
+//   root_multi_ok       main call + HAC/SAT transfers succeed together;
+//                       one lock segment carries BOTH the transfers and the
+//                       contract storage writes (same tx)
+//   root_maincall_fails the main call reverts -> the attached transfers must
+//                       not take effect (whole-tx rollback, zero state change)
+//   root_transfer_fails the transfer is unaffordable -> the main call must
+//                       not take effect (whole-tx rollback, zero state change)
+// ============================================================================
+
+debug multi {
+
+    lib main = 255
+    lib test = 254
+    account alice = "wp10-alice-pass"
+    account bob = "wp10-bob-pass"
+
+    deploy MultiCounter = { src: "MultiCounter", by: alice, gas: 80 }
+
+    function add_ok() {
+        assert MultiCounter.add(5) == 5
+    }
+
+    function add_fail() {
+        MultiCounter.must_fail(5)
+    }
+
+    function root_multi_ok() {
+        test.new_tx()
+        test.by(alice); test.gas(80)
+        test.attach_transfer(bob, 2:248)
+        test.attach_transfer_sat(bob, 100)
+        test.attach_transfer_asset(bob, 36, 40)
+        var r = main.add_ok()
+        assert r[0]
+        assert test.balance_hac(bob) == unit_to_hac(248, 12)
+        assert test.balance_sat(bob) == 105
+        assert test.balance_fungible(bob, 36) == 40
+        assert test.balance_fungible(alice, 36) == 60
+        assert test.view(MultiCounter, "value") == 5
+    }
+
+    function root_post_transfer() {
+        test.new_tx()
+        test.by(alice); test.gas(80)
+        // the `_post` form sits AFTER the main call in the same transaction
+        test.attach_transfer_post(bob, 3:248)
+        var r = main.add_ok()
+        assert r[0]
+        assert test.balance_hac(bob) == unit_to_hac(248, 13)
+        assert test.view(MultiCounter, "value") == 5
+    }
+
+    function root_maincall_fails() {
+        test.new_tx()
+        test.by(alice); test.gas(80)
+        test.attach_transfer(bob, 2:248)
+        var r = main.add_fail()
+        assert r[0] == false
+        assert test.balance_hac(bob) == unit_to_hac(248, 10)
+        assert test.view(MultiCounter, "value") == 0
+    }
+
+    function root_transfer_fails() {
+        test.new_tx()
+        test.by(alice); test.gas(80)
+        // alice holds 1000 HAC: this transfer cannot be paid
+        test.attach_transfer(bob, 5000:248)
+        var r = main.add_ok()
+        assert r[0] == false
+        assert test.balance_hac(bob) == unit_to_hac(248, 10)
+        assert test.view(MultiCounter, "value") == 0
+    }
+}

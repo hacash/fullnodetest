@@ -1,0 +1,83 @@
+use pragma 0.1.0
+
+// Hook-time balance visibility + OutOfGas atomicity probe (TRA.16 / TXN.*).
+//
+// The PayableHAC hook records BOTH the transferred amount and the contract's
+// own balance AT HOOK TIME, pinning whether the credit is applied before the
+// receive hook runs. `plant_key` + `burn` drive an OutOfGas inside one
+// transaction: the planted storage key must be rolled back with the failed
+// tx (TXN.3).
+
+contract PermHookBalance {
+
+    abstract PayableHAC(from_addr: address, hacash: bytes) {
+        assert from_addr == tx_main_addr()
+        var __sv_pb1_k = "hb_from"
+        var __sv_pb1_v = from_addr
+        var __sv_pb1_old = storage_load(__sv_pb1_k)
+        if __sv_pb1_old is nil {
+            storage_new(__sv_pb1_k, __sv_pb1_v, 100)
+        } else {
+            storage_edit(__sv_pb1_k, __sv_pb1_v)
+        }
+        var __sv_pb2_k = "hb_zhu_at_hook"
+        var __sv_pb2_v = hac_to_zhu(hacash) as bytes
+        var __sv_pb2_old = storage_load(__sv_pb2_k)
+        if __sv_pb2_old is nil {
+            storage_new(__sv_pb2_k, __sv_pb2_v, 100)
+        } else {
+            storage_edit(__sv_pb2_k, __sv_pb2_v)
+        }
+        var __sv_pb3_k = "hb_self_zhu_at_hook"
+        var __sv_pb3_v = hac_to_zhu(buf_left_drop(12, balance_coin(context_address()))) as bytes
+        var __sv_pb3_old = storage_load(__sv_pb3_k)
+        if __sv_pb3_old is nil {
+            storage_new(__sv_pb3_k, __sv_pb3_v, 100)
+        } else {
+            storage_edit(__sv_pb3_k, __sv_pb3_v)
+        }
+        return 0
+    }
+
+    function external zhu_at_hook() -> u64 {
+        var v = storage_load("hb_zhu_at_hook")
+        if v is nil { return 0 }
+        return v as u64
+    }
+
+    function external self_zhu_at_hook() -> u64 {
+        var v = storage_load("hb_self_zhu_at_hook")
+        if v is nil { return 0 }
+        return v as u64
+    }
+
+    function external zhu_self() -> u64 {
+        return hac_to_zhu(buf_left_drop(12, balance_coin(context_address())))
+    }
+
+    function external plant_key() -> u64 {
+        var __sv_gk1_k = "gk"
+        var __sv_gk1_v = 1 as bytes
+        var __sv_gk1_old = storage_load(__sv_gk1_k)
+        if __sv_gk1_old is nil {
+            storage_new(__sv_gk1_k, __sv_gk1_v, 100)
+        } else {
+            storage_edit(__sv_gk1_k, __sv_gk1_v)
+        }
+        return 0
+    }
+
+    function external read_gk() -> u64 {
+        var v = storage_load("gk")
+        if v is nil { return 0 }
+        return v as u64
+    }
+
+    // Plain self-recursion: burn(30) at a tight gas_max must die with
+    // OutOfGas(31) strictly inside the call chain.
+    function external burn(n: u64) -> u64 {
+        if n == 0 { return 0 }
+        var r = self.burn(n - 1)
+        return r
+    }
+}

@@ -1,0 +1,70 @@
+[package]
+name = "fullnodetest"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+serde = { version = "1.0.215", features = ["derive"] }
+serde_json = "1.0"
+axum = "0.7.9"
+reqwest = { version = "0.11.27", default-features = false, features = ["blocking", "rustls"] }
+urlencoding = "2.1"
+lazy_static = "1.4"
+hex = "0.4"
+futures = "0.3"
+tokio = { version = "1.49.0", features = ["rt", "rt-multi-thread", "sync", "time"] }
+getrandom = "0.3.2"
+# fullnode 1.0 workspace
+sys      = {path = "../fullnode/sys"}
+field    = {path = "../fullnode/field"}
+base     = {path = "../fullnode/base"}
+protocol = {path = "../fullnode/protocol"}
+mint     = {path = "../fullnode/mint"}
+mint-core = {path = "../fullnode/mint-core"}
+db       = {path = "../fullnode/db", default-features = false}
+# `fast-same-second-blocks`: the simulation packs several blocks per second, each
+# sharing its parent's timestamp second. Only side/test chains may relax the
+# strict ordering rule, so the flag lives on the `chain` crate and is enabled
+# here, never in a mainnet build.
+chain    = {path = "../fullnode/chain", features = ["fast-same-second-blocks"]}
+node     = {path = "../fullnode/node"}
+server   = {path = "../fullnode/server"}
+vm       = {path = "../fullnode/vm"}
+app      = {path = "../fullnode/app"}
+x16rs    = {path = "../fullnode/x16rs"}
+hacash-params = {path = "../fullnode/hacash-params"}
+fitshc   = {path = "../fullnode/fitshc"}
+
+# crypto natives test vectors: hashes, P-256 and secp256k1 key/signature fixtures
+sha2 = "0.10.9"
+tiny-keccak = { version = "2.0.2", features = ["keccak"] }
+p256 = "0.13.2"
+libsecp256k1 = { version = "0.7.2", default-features = false, features = ["hmac", "static-context"] }
+# blake2s256 / blake2b256 native reference digests (same crate the VM uses)
+blake2 = "0.10"
+
+
+[[bin]]
+name = "hacd_transfer_test"
+path = "src/bin/hacd_transfer_test.rs"
+
+[features]
+default = ["db-leveldb-sys"]
+db-sled = ["db/db-sled"]
+db-rusty-leveldb = ["db/db-rusty-leveldb"]
+db-leveldb-sys = ["db/db-leveldb-sys"]
+db-rocksdb = ["db/db-rocksdb"]
+
+[dev-dependencies]
+testkit = {path = "../fullnode/testkit"}
+
+#
+#
+#
+#
+#
+#
+#
+#
+[workspace]
+members = [".", "fitshc-runner", "fitshc-tests", "vm-tests", "testkit-tests", "sdk-tests"]

@@ -1,0 +1,3 @@
+# Debug / `fitshc test` overlay. Lists append; maps and scalars override.
+[test]
+files = ["design.test.fitsh"]

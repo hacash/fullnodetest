@@ -1,0 +1,32 @@
+[package]
+name = "vm-tests"
+version = "1.0.0"
+edition = "2024"
+publish = false
+
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+#
+
+[dependencies]
+vm = { path = "../../fullnode/vm", features = ["calc-testkit"] }
+
+[dev-dependencies]
+base  = { path = "../../fullnode/base", default-features = false }
+field = { path = "../../fullnode/field" }
+sys   = { path = "../../fullnode/sys" }
+# Differential-testing oracles for the calc interpreter (never runtime deps).
+# ckb-vm: full-program differential engine (memory ops, MULH family).
+# softcore-rv64: instruction-level golden oracle (Sail RISC-V spec
+#   translation). Both hard-pinned, mirroring FN vm [dev-dependencies].
+ckb-vm = "=0.24.13"
+softcore-rv64 = "=0.6.0"

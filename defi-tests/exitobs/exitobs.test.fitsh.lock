@@ -1,0 +1,40 @@
+# fitshc test lock v2
+# fitshc 1.0.0  params mainnet d8bf7d160e305f3e  height 100000  kernels 
+
+[exitobs::bare_cross_require]
+gas = compute 0 resource 0 storage 0
+revert = require failed: 404u16
+result = ok
+
+[exitobs::nested_require]
+gas = compute 0 resource 0 storage 0
+revert = ActCallError(95): UserAbort(150): require failed: 404u16
+result = ok
+
+[exitobs::nonzero_return]
+gas = compute 0 resource 0 storage 0
+revert = call fV5TiTPfPcAawS4KtteArx8nH4pRfv9bt.Construct return error code 7
+height 100000
+result = ok
+
+[exitobs::positive]
+gas = compute 82 resource 35 storage 0
+hac alice 9998125397:240 -> 9998066896:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 3:240 -> 4:240
+result = ok
+
+[exitobs::precheck]
+hac bob = 1:240
+gas = compute 0 resource 0 storage 0
+revert = address "1MgYpezWA5xQLcwCDgmg5Vai4GaHqyoBai" balance 1:240 is insufficient, at least 559555:242
+result = ok
+
+[exitobs::top_require]
+gas = compute 0 resource 0 storage 0
+revert = require failed: 404u16
+result = ok
+
+[exitobs::top_throw]
+gas = compute 0 resource 0 storage 0
+revert = VM return failed: 42u8
+result = ok

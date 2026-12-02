@@ -1,0 +1,16 @@
+{
+  "height": 100000,
+  "author": "1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9",
+  "addr": {
+    "alice": { "pass": "fragment-alice-pass" },
+    "HacdsFragment": "kTfTUVgLA4xrRVfruvvsWZpGxhd877GXQ"
+  },
+  "asset_metas": {
+    "1028": { "issuer": "HacdsFragment", "cap": 1677721600000000, "decimals": 6 }
+  },
+  "balances": {
+    "alice": { "hac": "100:248" },
+    "HacdsFragment": { "assets": [{ "serial": 1028, "amount": 1677721600000000 }] }
+  },
+  "storage": {}
+}

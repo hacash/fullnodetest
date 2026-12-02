@@ -1,0 +1,171 @@
+use pragma 0.1.0
+
+// Covers the amount/unit native family that the fullnode VM added on top of the
+// fullnodedev VM:
+//   hac_to_unit(+checked), unit_to_hac, hac_is_exact_{mei,zhu,unit},
+//   hac_to_{mei,zhu}_checked, patches, and the fold64 codec.
+// The fullnodedev rows `hac_to_shuo` / `shuo_to_suo` are expressible here as
+// hac_to_unit(232, ..) / unit_to_hac(232, ..); both spellings are exercised.
+//
+// Amount arguments are canonical Amount wire bytes ([unit][dist][mantissa]), not
+// integers: 1 HAC is "\xF8\x01\x01", 1 zhu is "\xF0\x01\x01", canonical zero is
+// "\x00\x00".
+contract VmAmountUnit {
+    // 1 HAC read back at every unit the chain uses.
+    function external unit_table() -> u64 {
+        var one = mei_to_hac(1)
+        assert one == "\xF8\x01\x01"
+        assert hac_to_mei(one) == 1
+        assert hac_to_zhu(one) == 100000000
+        assert hac_to_unit(244, one) == 10000
+        assert hac_to_unit(240, one) == 100000000
+        assert hac_to_unit(238, one) == 10000000000
+        assert hac_to_unit(232, one) == 10000000000000000
+        assert hac_to_unit(224, one) == 1000000000000000000000000
+        assert hac_to_unit(216, one) == 100000000000000000000000000000000
+        assert hac_is_exact_unit(244, one)
+        assert hac_is_exact_unit(238, one)
+        assert hac_is_exact_unit(232, one)
+        assert hac_is_exact_unit(216, one)
+        assert hac_is_exact_mei(one)
+        assert hac_is_exact_zhu(one)
+        return 1
+    }
+
+    // unit_to_hac is the writer side and canonicalizes trailing zeros upward, so
+    // a value that is exactly 1 HAC comes back as the 1-HAC encoding.
+    function external unit_round_trip() -> u64 {
+        assert unit_to_hac(232, 10000000000000000) == mei_to_hac(1)
+        assert unit_to_hac(244, 10000) == mei_to_hac(1)
+        assert unit_to_hac(240, 100000000) == mei_to_hac(1)
+        // 549 at unit 244 == 0.0549 HAC -> [244, 2, 0x02, 0x25]
+        var partial = unit_to_hac(244, 549)
+        assert partial == "\xF4\x02\x02\x25"
+        assert unit_to_hac(248, 0) == "\x00\x00"
+        assert hac_to_unit(244, partial) == 549
+        assert hac_is_exact_unit(244, partial)
+        return 1
+    }
+
+    // The unit-232 pair replaces the removed fullnodedev natives hac_to_shuo and
+    // shuo_to_suo; the shuo unit is the one a pool books liquidity in.
+    function external shuo_unit_replaces_legacy_pair() -> u64 {
+        var shuo = unit_to_hac(232, 7)
+        assert shuo == "\xE8\x01\x07"
+        assert hac_to_unit(232, shuo) == 7
+        assert hac_is_exact_unit(232, shuo)
+        assert hac_to_unit(232, mei_to_hac(1)) == 10000000000000000
+        // zhu is the coarser unit, so one zhu reads back as 10^8 shuo and stays exact
+        assert hac_to_unit(232, zhu_to_hac(1)) == 100000000
+        assert hac_is_exact_unit(232, zhu_to_hac(1))
+        // a shuo amount is exact at its own unit but floors to zero zhu
+        assert hac_to_unit(240, shuo) == 0
+        assert hac_is_exact_unit(240, shuo) == false
+        return 1
+    }
+
+    // The truncating readers floor sub-unit dust; the predicates are what detects
+    // the loss, and hac_to_{mei,zhu}_checked refuses it outright.
+    function external dust_truncates_and_is_detected() -> u64 {
+        // 1 zhu sits below MEI precision.
+        var zhu = zhu_to_hac(1)
+        assert zhu == "\xF0\x01\x01"
+        assert hac_to_mei(zhu) == 0
+        assert hac_is_exact_mei(zhu) == false
+        assert hac_is_exact_zhu(zhu)
+        assert hac_to_zhu(zhu) == 1
+        // 10:239 is numerically 1 zhu even though its wire unit is finer.
+        var ten239 = "\xEF\x01\x0A"
+        assert hac_to_zhu(ten239) == 1
+        assert hac_is_exact_zhu(ten239)
+        assert hac_is_exact_mei(ten239) == false
+        // 1.00000001 HAC books as 1 HAC in the floor reader but has no sub-zhu part.
+        var leaky = "\xF0\x04\x05\xF5\xE1\x01"
+        assert hac_to_mei(leaky) == 1
+        assert hac_is_exact_mei(leaky) == false
+        assert hac_is_exact_zhu(leaky)
+        return 1
+    }
+
+    // hac_to_{unit,mei,zhu}_checked accept every amount that is exact at the
+    // requested unit, including the canonical zero.
+    function external checked_accepts_exact() -> u64 {
+        var one = mei_to_hac(1)
+        assert hac_to_mei_checked(one) == 1
+        assert hac_to_zhu_checked(one) == 100000000
+        assert hac_to_unit_checked(240, one) == 100000000
+        assert hac_to_unit_checked(238, one) == 10000000000
+        assert hac_to_unit_checked(232, one) == 10000000000000000
+        assert hac_to_mei_checked(zhu_to_hac(500000000)) == 5
+        assert hac_to_zhu_checked("\xEF\x01\x0A") == 1
+        assert hac_to_mei_checked("\x00\x00") == 0
+        return 1
+    }
+
+    // The predicate is the reverting sibling's verdict, checked without a revert:
+    // unit_to_hac canonicalizes, so every written value is exact at its unit.
+    function external exact_predicate_matches_written_value() -> u64 {
+        assert hac_is_exact_unit(244, unit_to_hac(244, 9999))
+        assert hac_is_exact_unit(238, unit_to_hac(238, 1234567890123))
+        assert hac_is_exact_unit(216, unit_to_hac(216, 9876543210))
+        assert hac_is_exact_unit(240, unit_to_hac(240, 1))
+        return 1
+    }
+
+    function external fold64_codec() -> u64 {
+        assert u64_to_fold64(0) == "\x00"
+        assert u64_to_fold64(31) == "\x1F"
+        assert u64_to_fold64(32) == "\x20\x20"
+        assert fold64_to_u64(u64_to_fold64(32)) == 32
+        assert fold64_to_u64("\x1F") == 31
+        assert fold64_to_u64(u64_to_fold64(2305843009213693951)) == 2305843009213693951
+        assert size(u64_to_fold64(2305843009213693951)) == 8
+        return 1
+    }
+
+    // patches() builds the compare-and-swap payload consumed by storage_patch.
+    function external patches_canonical_bytes() -> u64 {
+        assert patches([0, 0, 1]) == "\x01\x00\x00\x00\x00\x00\x01\x01"
+        assert patches([0, 1, "\xAA\xBB", 3, 1, "\xCC"]) == "\x02\x00\x00\x00\x01\x00\x02\xAA\xBB\x00\x03\x00\x01\x00\x01\xCC"
+        assert patches([2, 0, ""]) == "\x01\x00\x02\x00\x00\x00\x00"
+        return 1
+    }
+
+    // patches() refuses a delete-only record that overlaps the previous one.
+    function external patches_rejects_overlap() -> u64 {
+        return size(patches([0, 2, "\x01", 1, 1, "\x02"]))
+    }
+
+    // patches() refuses a record count that is not a multiple of three.
+    function external patches_rejects_ragged_list() -> u64 {
+        return size(patches([0, 1, "\x01", 2]))
+    }
+
+    // hac_to_mei_checked refuses an amount carrying sub-HAC digits
+    // (1.00000001 HAC) rather than flooring them.
+    function external checked_rejects_mei_dust() -> u64 {
+        return hac_to_mei_checked("\xF0\x04\x05\xF5\xE1\x01")
+    }
+
+    // hac_to_zhu_checked refuses an amount carrying sub-zhu digits
+    // (1.000000001 HAC) rather than flooring them.
+    function external checked_rejects_zhu_dust() -> u64 {
+        return hac_to_zhu_checked("\xEF\x04\x3B\x9A\xCA\x01")
+    }
+
+    // 10:239 is exactly 1 zhu, so the MEI reader is the one that must refuse it.
+    function external checked_rejects_mei_from_ten239() -> u64 {
+        return hac_to_mei_checked("\xEF\x01\x0A")
+    }
+
+    // fold64_to_u64 requires a canonical encoding; "\x20" claims a two-byte
+    // value but carries no payload.
+    function external fold64_rejects_truncated() -> u64 {
+        return fold64_to_u64("\x20")
+    }
+
+    // A bare integer is not a canonical Amount encoding.
+    function external amount_rejects_bare_integer() -> u64 {
+        return hac_to_mei(1)
+    }
+}

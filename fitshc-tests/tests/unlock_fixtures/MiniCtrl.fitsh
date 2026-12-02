@@ -1,0 +1,24 @@
+pragma fitsh 1.0.0
+
+// Minimal P2SH-shaped lockscript (the golden MultiAddrCtrl semantics,
+// self-contained: no library, no [addr] binding). Leaf index = source
+// order (0..); the script address is the merkle of that order.
+lockscript MiniCtrl {
+    const OWNER_A : address = 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9
+    const OWNER_B : address = 1EuGe2GU8tDKnHLNfBsgyffx66buK7PP6g
+
+    function inner signed(a: address) -> u32 {
+        if check_signature(a) { return 1 }
+        return 0
+    }
+
+    // 0
+    function single_a() {
+        require 1, signed(OWNER_A) == 1
+    }
+
+    // 1
+    function two_of_two() {
+        require 2, signed(OWNER_A) + signed(OWNER_B) == 2
+    }
+}

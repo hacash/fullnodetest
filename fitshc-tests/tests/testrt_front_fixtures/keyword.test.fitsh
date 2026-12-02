@@ -1,0 +1,36 @@
+pragma fitsh 1.0.0
+
+// TESTRT WP-H H1 fixture — all three keyword method spellings on the
+// `test` binding (§3.4.6: view / deploy / log are fitsh keywords; the
+// selector position must accept them) and the bridge-shaped splice
+// closure (an inline helper referencing a contract the main-call's
+// direct body never mentions).
+debug kw {
+
+    lib main = 255
+    lib test = 254
+    account alice = "h1-alice-pass"
+
+    deploy Counter = { src: "Counter", by: alice, gas: 99 }
+
+    function inline touch() -> u64 {
+        var v = Counter.doubler(1)
+        return v
+    }
+
+    function tx_via_helper() {
+        var v = touch()
+        assert v == 5
+    }
+
+    function root_keyword_hooks() {
+        test.log(1, "x")
+        var h = test.height()
+        test.gas(99)
+        test.deploy("Counter")
+        var r = main.tx_via_helper()
+        assert r[0]
+        var v = test.view(Counter, "doubler")
+        test.log(h, v)
+    }
+}

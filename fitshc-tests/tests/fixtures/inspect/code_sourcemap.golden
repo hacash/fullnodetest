@@ -1,0 +1,4 @@
+out/release/Pool.code: source map
+  calc               params 2   lib.fitsh
+  echo               params 1   lib.fitsh
+  pair               params 2   lib.fitsh

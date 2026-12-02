@@ -1,0 +1,117 @@
+pragma fitsh 1.0.0
+
+contract PrivacyNullifierRegistry {
+    abstract Construct(argv: bytes) {
+        status_put("admin", tx_main_addr())
+        status_put("spent_count", 0 as u64)
+        return 0
+    }
+
+    function external demo_consume() -> u32 {
+        return self.consume(0x6e756c6c69666965722d61, 0x766f75636865722d61)
+    }
+
+    function external ircode demo_spent() -> u64 {
+        return self.is_spent(0x6e756c6c69666965722d61)
+    }
+
+    function external consume(nullifier: bytes, context: bytes) -> u32 {
+        assert tx_main_addr() == self.status_address("admin")
+        assert size(nullifier) > 0
+        assert self.load_u64(nullifier ++ "_spent") == 0
+
+        self.save_u64(nullifier ++ "_spent", 1)
+        self.save_address(nullifier ++ "_spender", tx_main_addr())
+        self.save_bytes(nullifier ++ "_context", context)
+        self.save_u64(nullifier ++ "_block", block_height())
+        self.status_save_u64("spent_count", self.status_u64("spent_count") + 1)
+        return 0
+    }
+
+    function external ircode is_spent(nullifier: bytes) -> u64 {
+        return self.load_u64(nullifier ++ "_spent")
+    }
+
+    function external ircode spent_by(nullifier: bytes) -> address {
+        return self.load_address(nullifier ++ "_spender")
+    }
+
+    function external ircode spent_context(nullifier: bytes) -> bytes {
+        return self.load_bytes(nullifier ++ "_context")
+    }
+
+    function external ircode spent_count() -> u64 {
+        return self.status_u64("spent_count")
+    }
+
+    function load_bytes(key: bytes) -> bytes {
+        var val = storage_load(key)
+        if val is nil {
+            return ""
+        }
+        return val as bytes
+    }
+
+    function status_u64(key: bytes) -> u64 {
+        var val = status_get(key)
+        if val is nil {
+            return 0
+        }
+        return val as u64
+    }
+
+    function status_address(key: bytes) -> address {
+        var val = status_get(key)
+        assert val is not nil
+        return val as address
+    }
+
+    function status_save_u64(key: bytes, value: u64) -> u32 {
+        status_put(key, value)
+        return 0
+    }
+
+    function load_address(key: bytes) -> address {
+        var val = storage_load(key)
+        assert val is not nil
+        return val as address
+    }
+
+    function load_u64(key: bytes) -> u64 {
+        var val = storage_load(key)
+        if val is nil {
+            return 0
+        }
+        return val as u64
+    }
+
+    function save_bytes(key: bytes, value: bytes) -> u32 {
+        var old = storage_load(key)
+        if old is nil {
+            storage_new(key, value, 100)
+        } else {
+            storage_edit(key, value)
+        }
+        return 0
+    }
+
+    function save_address(key: bytes, value: address) -> u32 {
+        var old = storage_load(key)
+        if old is nil {
+            storage_new(key, value, 100)
+        } else {
+            storage_edit(key, value)
+        }
+        return 0
+    }
+
+    function save_u64(key: bytes, value: u64) -> u32 {
+        var old = storage_load(key)
+        if old is nil {
+            storage_new(key, value, 100)
+        } else {
+            storage_edit(key, value)
+        }
+        return 0
+    }
+}

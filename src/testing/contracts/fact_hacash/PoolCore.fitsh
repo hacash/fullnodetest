@@ -1,0 +1,66 @@
+pragma fitsh 1.0.0
+
+// Shared native transfer hooks. Each immutable pool inherits Core + one business base.
+// Intent p: i/o = optional actor binding; i/o ++ serial(u64be) = exact single-use
+// transfer leg. The first consume registers the pool Deferred (memory_init is the
+// once-guard; DeferredRegistry rejects duplicate registrations).
+contract PoolCore {
+    const KIND = "p"
+
+    // Bindings ride the same flat kv list as the legs: intent_new_flat_kv inserts
+    // key/value pairs, so no frame binding (intent_use/pop) is needed here.
+    function open(bind_from: bytes, bind_to: bytes, legs: list) {
+        if size(bind_from) > 0 {
+            bind from_legs = append(legs, "i")
+            legs = append(from_legs, bind_from as address)
+        }
+        if size(bind_to) > 0 {
+            bind to_legs = append(legs, "o")
+            legs = append(to_legs, bind_to as address)
+        }
+        intent_new_flat_kv(KIND, legs)
+    }
+
+    function consume(dir: bytes, serial: u64, amount: u64, actor: address) {
+        intent_use_kind(KIND)
+        // take keeps an empty intent alive until Deferred, including unbound routes.
+        bind asset_key = dir ++ serial
+        assert intent_take(asset_key) == amount
+        assert intent_get_or(dir, actor) == actor
+        if memory_init(0) { defer_current() }
+        intent_pop()
+    }
+
+    abstract PayableHAC(from: address, amount: bytes) {
+        bind amount_zhu = hac_to_zhu_checked(amount) as u64
+        self.consume("i", 1, amount_zhu, from)
+    }
+
+    abstract PermitHAC(to: address, amount: bytes) {
+        bind amount_zhu = hac_to_zhu_checked(amount) as u64
+        self.consume("o", 1, amount_zhu, to)
+    }
+
+    abstract PayableSAT(from: address, amount: u64) {
+        self.consume("i", 2, amount, from)
+    }
+
+    abstract PermitSAT(to: address, amount: u64) {
+        self.consume("o", 2, amount, to)
+    }
+
+    abstract PayableAsset(from: address, serial: u64, amount: u64) {
+        self.consume("i", serial, amount, from)
+    }
+
+    abstract PermitAsset(to: address, serial: u64, amount: u64) {
+        self.consume("o", serial, amount, to)
+    }
+
+    abstract Deferred() {
+        intent_take_or("i", nil)
+        intent_take_or("o", nil)
+        // Any unconsumed leg keeps the intent nonempty and reverts the transaction.
+        assert intent_destroy_if_empty()
+    }
+}

@@ -1,0 +1,5 @@
+[project]
+main = "PoolAssetPairCpmmBase.fitsh"
+
+[test]
+state = "state.json"

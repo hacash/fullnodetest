@@ -1,0 +1,15 @@
+pragma fitsh 1.0.0
+
+contract BaseVault {
+    library [LibMath]
+
+    abstract Construct(data: bytes) {
+        if size(data) != 0 {
+            assert size(data) == 8
+        }
+    }
+
+    function av() -> u64 {
+        return LibMath:add1(3)
+    }
+}

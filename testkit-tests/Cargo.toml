@@ -1,0 +1,44 @@
+[package]
+name = "testkit-tests"
+version = "1.0.0"
+edition = "2024"
+publish = false
+
+# Carrier package for the FN testkit integration tests (the full testkit/tests
+# set of the fullnode repo migrates here: 15 test targets, the tex-settlement
+# .hex fixtures and the rv64 size baseline). `cargo test -p testkit-tests`
+# runs the whole set; tests/ mirrors the original testkit/tests layout, so
+# CARGO_MANIFEST_DIR-relative fixture paths resolve unchanged.
+#
+# Semantics aligned with the FN testkit crate:
+# - `vm/calc-testkit` is enabled unconditionally (in FN it is injected through
+#   testkit's self dev-dependency), keeping gated calc APIs visible to every
+#   test target;
+# - the `calc-aot` feature mirrors `testkit/calc-aot` (mountable x86-64 AOT
+#   backend passed through to `vm`). Without it the AOT legs compile out and
+#   the tests run interpreter-only, same as `cargo test -p testkit` in FN;
+# - `dict_digest_three_paths` reads the sha256kernel fixture from the FN repo
+#   (`../../fullnode/vm/tests/fixtures/sha256kernel`): those five tracked
+#   files stay in FN because the vm crate's own unit tests consume them;
+# - the two fitsh kernel .inc files are copied from the corpus package
+#   vm-tests, which carries the `1u64 <<` shift-width fix for score_sum.
+
+[dependencies]
+testkit = { path = "../../fullnode/testkit" }
+vm = { path = "../../fullnode/vm", features = ["calc-testkit"] }
+sys = { path = "../../fullnode/sys" }
+field = { path = "../../fullnode/field", default-features = false }
+base = { path = "../../fullnode/base" }
+protocol = { path = "../../fullnode/protocol" }
+mint = { path = "../../fullnode/mint" }
+mint-core = { path = "../../fullnode/mint-core", default-features = false }
+app = { path = "../../fullnode/app" }
+hacash-params = { path = "../../fullnode/hacash-params" }
+hex = "0.4"
+serde_json = "1.0"
+
+[features]
+# Mirrors `testkit/calc-aot`: vm/calc-aot drives the AOT differential legs
+# (calc_aot_differential, arena_mapflow_differential, routine_tax_differential,
+# cmp_sqrt_differential, b11_c9_bufset_itemcat).
+calc-aot = ["vm/calc-aot"]

@@ -1,0 +1,214 @@
+use pragma 0.1.0
+
+// Covers the transaction-metadata surface the fullnode VM added on top of the
+// fullnodedev VM: the two new environment rows (tx_message_num, tx_blob_num),
+// the five new views (tx_message, tx_blob, tx_blob_size, sigset_count,
+// sigset_at_least) and the renamed balance reads (balance_coin / balance_asset).
+//
+// Message and blob counts are only observable inside a transaction that carries
+// those guard actions, and the signature views only see the transaction's own
+// signer set, so this contract is driven by CallContractFitshTxActions with the
+// message/blob actions and the extra signer attached.
+contract VmTxMeta {
+    // The message/blob readers mirror the transaction that carries them.
+    function external tx_payloads() -> u64 {
+        assert tx_message_num() == 1
+        assert tx_blob_num() == 1
+        assert tx_message(0 as u8) == "MSG-PAYLOAD"
+        assert tx_blob_size(0 as u8) == 5
+        // The syscall body is the concatenation of the arguments in their declared
+        // wire widths (Uint1 = 1 byte, Uint2 = 2 bytes), so each index/offset is
+        // passed at exactly that width. [start, end) is half-open.
+        assert tx_blob(0 as u8, 0 as u16, 5 as u16) == "BLOBS"
+        assert tx_blob(0 as u8, 1 as u16, 3 as u16) == "LO"
+        assert tx_blob(0 as u8, 2 as u16, 2 as u16) == ""
+        return 1
+    }
+
+    // A transaction without message/blob actions reports zero for both envs,
+    // which is the baseline the two rows above are measured against.
+    function external tx_payloads_empty() -> u64 {
+        assert tx_message_num() == 0
+        assert tx_blob_num() == 0
+        return 1
+    }
+
+    // Reading a message index the transaction does not carry must revert rather
+    // than return empty bytes.
+    function external tx_message_out_of_range() -> u64 {
+        var msg = tx_message(1 as u8)
+        return size(msg)
+    }
+
+    // A blob range that is inverted must revert rather than return bytes.
+    function external tx_blob_inverted_range() -> u64 {
+        var part = tx_blob(0 as u8, 3 as u16, 1 as u16)
+        return size(part)
+    }
+
+    // A blob range past the end of the blob must revert.
+    function external tx_blob_range_past_end() -> u64 {
+        var part = tx_blob(0 as u8, 0 as u16, 6 as u16)
+        return size(part)
+    }
+
+    // sigset_count counts how many of the supplied keys signed this transaction;
+    // sigset_at_least is the threshold form over the same key list. Both take the
+    // key set in its wire form: a one byte item count followed by that many 21
+    // byte addresses.
+    function external tx_sigset() -> u64 {
+        var whole = "\x02" ++ (tx_main_addr() as bytes) ++ ({outsider} as bytes)
+        assert check_signature(tx_main_addr())
+        assert sigset_count("\x01" ++ (tx_main_addr() as bytes)) == 1
+        assert sigset_at_least("\x01" ++ (tx_main_addr() as bytes), 1 as u8)
+        // the co-signer is in the key list, so the set has two members
+        assert check_signature({outsider})
+        assert sigset_count(whole) == 2
+        assert sigset_at_least(whole, 2 as u8)
+        // an address that did not sign is not in the set
+        assert check_signature({stranger}) == false
+        assert sigset_count("\x02" ++ (tx_main_addr() as bytes) ++ ({stranger} as bytes)) == 1
+        assert sigset_at_least("\x01" ++ ({stranger} as bytes), 1 as u8) == false
+        return 1
+    }
+
+    // The threshold form refuses a threshold of zero.
+    function external tx_sigset_zero_threshold() -> u64 {
+        var ok = sigset_at_least("\x01" ++ (tx_main_addr() as bytes), 0 as u8)
+        return 1
+    }
+
+    // A threshold above the key count is also refused.
+    function external tx_sigset_threshold_over_keys() -> u64 {
+        var ok = sigset_at_least("\x01" ++ (tx_main_addr() as bytes), 2 as u8)
+        return 1
+    }
+
+    // Duplicate keys in the set are refused.
+    function external tx_sigset_duplicate_key() -> u64 {
+        var n = sigset_count("\x02" ++ (tx_main_addr() as bytes) ++ (tx_main_addr() as bytes))
+        return 1
+    }
+
+    // The same transaction, but only the caller signed: the one-element-key forms
+    // report a single signer while the two-element list drops to one.
+    function external tx_sigset_single_signer() -> u64 {
+        assert sigset_count("\x01" ++ (tx_main_addr() as bytes)) == 1
+        assert sigset_count("\x02" ++ (tx_main_addr() as bytes) ++ ({outsider} as bytes)) == 1
+        assert check_signature({outsider}) == false
+        return 1
+    }
+
+    // balance_coin is 4 diamond-count bytes + 8 satoshi bytes + a canonical
+    // Amount, so this coin-free contract reads back as 14 bytes.
+    function external balance_coin_layout() -> u64 {
+        var bls = balance_coin(context_address())
+        assert size(bls) == 14
+        var dia_part = buf_left(4, bls)
+        assert dia_part == "\x00\x00\x00\x00"
+        var sat_part = buf_left(8, buf_left_drop(4, bls))
+        assert sat_part == "\x00\x00\x00\x00\x00\x00\x00\x00"
+        var hac_part = buf_left_drop(12, bls)
+        assert hac_part == "\x00\x00"
+        assert hac_to_zhu(hac_part) == 0
+        // the funded main account reports its coin balance in the same layout
+        var funded = balance_coin(tx_main_addr())
+        assert size(funded) > 14
+        assert hac_to_zhu(buf_left_drop(12, funded)) > 0
+        return 1
+    }
+
+    // balance_asset reads a serial balance for an address; a serial the address
+    // does not hold reads back as zero.
+    function external balance_asset_zero_for_unheld_serial() -> u64 {
+        assert balance_asset(context_address(), u64_to_fold64(1001)) == 0
+        assert balance_asset(context_address(), u64_to_fold64(9999)) == 0
+        return 1
+    }
+
+    // Serial zero is not a valid asset serial.
+    function external balance_asset_rejects_zero_serial() -> u64 {
+        var n = balance_asset(tx_main_addr(), u64_to_fold64(0))
+        return 1
+    }
+
+    // The environment rows: height is positive, the main address is the caller,
+    // the author address is the miner's, and the contract sees itself as its own
+    // context address.
+    function external env_layout() -> u64 {
+        assert block_height() > 0
+        assert tx_main_addr() == {main}
+        assert block_author_addr() == {author}
+        assert context_address() != tx_main_addr()
+        return 1
+    }
+
+    // hacd_name_list is paged by a 3-byte page/limit pair over the address's own
+    // diamond names, each of which is 6 bytes. A contract address owns no
+    // diamonds, while the genesis account owns thousands of them, so both the
+    // empty answer and real paging are observable.
+    function external hacd_name_list_paging() -> u64 {
+        // page and limit are 3-byte Uint3 on the wire
+        var page0 = "\x00\x00\x00"
+        var page1 = "\x00\x00\x01"
+        var farpage = "\x00\xff\xff"
+        var limit0 = "\x00\x00\x00"
+        var limit1 = "\x00\x00\x01"
+        var limit7 = "\x00\x00\x07"
+        var limit8 = "\x00\x00\x08"
+        // an address that owns no diamonds answers with the empty list
+        assert size(hacd_name_list(context_address(), page0, limit7)) == 0
+        assert size(hacd_name_list(context_address(), page1, limit7)) == 0
+        assert size(hacd_name_list({stranger}, page0, limit7)) == 0
+        // a zero limit short-circuits to the empty list
+        assert size(hacd_name_list(context_address(), page0, limit0)) == 0
+        assert hacd_name_list(context_address(), page0, limit7) == hacd_name_list({stranger}, page1, limit1)
+
+        // the genesis account owns HACD, so its pages are full
+        var one = hacd_name_list(18dekVcACnj6Tbd69SsexVMQ5KLBZZfn5K, page0, limit1)
+        assert size(one) == 6
+        var seven = hacd_name_list(18dekVcACnj6Tbd69SsexVMQ5KLBZZfn5K, page0, limit7)
+        assert size(seven) == 42
+        assert buf_left(6, seven) == one
+        var eight = hacd_name_list(18dekVcACnj6Tbd69SsexVMQ5KLBZZfn5K, page0, limit8)
+        assert size(eight) == 48
+        assert buf_left(42, eight) == seven
+        // page 1 resumes right after page 0's limit-7 window
+        var next7 = hacd_name_list(18dekVcACnj6Tbd69SsexVMQ5KLBZZfn5K, page1, limit7)
+        assert size(next7) == 42
+        assert buf_left(6, next7) == buf_left_drop(42, eight)
+        // a window that starts past the end of the list is empty
+        assert size(hacd_name_list(18dekVcACnj6Tbd69SsexVMQ5KLBZZfn5K, farpage, limit7)) == 0
+        return 1
+    }
+
+    // hacd_owner_addrs resolves a wire diamond name list (a one byte item count
+    // followed by the 6 byte names) to the owners' raw 21 byte addresses.
+    function external hacd_owner_addrs_resolves_owner() -> u64 {
+        var one = hacd_name_list(18dekVcACnj6Tbd69SsexVMQ5KLBZZfn5K, "\x00\x00\x00", "\x00\x00\x01")
+        assert size(one) == 6
+        var owners = hacd_owner_addrs("\x01" ++ one)
+        assert size(owners) == 21
+        // the genesis account is the owner of the diamonds it minted
+        assert owners == (18dekVcACnj6Tbd69SsexVMQ5KLBZZfn5K as bytes)
+        // two names of the same owner resolve to that owner twice
+        var two = hacd_name_list(18dekVcACnj6Tbd69SsexVMQ5KLBZZfn5K, "\x00\x00\x00", "\x00\x00\x02")
+        assert size(two) == 12
+        var both = hacd_owner_addrs("\x02" ++ two)
+        assert size(both) == 42
+        assert both == owners ++ owners
+        return 1
+    }
+
+    // A diamond name that does not exist cannot be resolved to an owner.
+    function external hacd_owner_addrs_unknown_name() -> u64 {
+        var owners = hacd_owner_addrs("\x01AAAAAA")
+        return size(owners)
+    }
+
+    // An empty diamond name list is refused rather than answering emptily.
+    function external hacd_owner_addrs_empty_list() -> u64 {
+        var owners = hacd_owner_addrs("\x00")
+        return size(owners)
+    }
+}

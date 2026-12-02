@@ -1,0 +1,141 @@
+pragma fitsh 1.0.0
+
+// Immutable code host; instances inherit Core + this base.
+// Construct argv: empty for the code host, otherwise [s0 u64][s1 u64][LP u64][fee u16].
+// Status is split by consumer: "c" = [s0][s1][fee] feeds swap, "l" = [LP][cap]
+// feeds the liquidity ops — swap never pays for LP/cap bytes and vice versa.
+// HVM arithmetic is fully checked (overflow aborts) and reserves stay > 0
+// whenever supply > 0, so add's required inputs are always >= 1: no guards needed.
+contract PoolAssetPairCpmmBase {
+    library [Core: {{PoolCore}}]
+
+    // Deploy-scope resolution target for the business functions' this.open: the
+    // standalone base has no inherit chain, so the call site must resolve inside
+    // this contract. In a pool (shell inherit [Core, base]) runtime dispatch finds
+    // Core.open first, so this tail-forward copy is shadowed there.
+    function bytecode open() {
+        code_call 0, 0xe85fde5d
+    }
+
+    define pool_balances($a, $b, $l, $lp_serial, $balances) {
+        var c = status_get("c")
+        var $a = buf_cut(c, 0, 8) as u64
+        var $b = buf_cut(c, 8, 8) as u64
+        var $l = status_get("l")
+        var $lp_serial = buf_cut($l, 0, 8) as u64
+        bind asset_a = u64_to_fold64($a)
+        bind asset_b = u64_to_fold64($b)
+        bind lp_asset = u64_to_fold64($lp_serial)
+        bind assets = 0x03 ++ asset_a ++ asset_b ++ lp_asset
+        var $balances = balance_fungible_batch(context_address(), assets)
+    }
+
+    function external swap(in_side: u64, amount_in: u64, bind_from: bytes, bind_to: bytes) -> u64 {
+        assert in_side <= 1
+        var c = status_get("c")
+        var a = buf_cut(c, in_side * 8, 8) as u64
+        var b = buf_cut(c, (1 - in_side) * 8, 8) as u64
+        bind assets = 0x02 ++ u64_to_fold64(a) ++ u64_to_fold64(b)
+        var balances = balance_fungible_batch(context_address(), assets)
+        var rin = buf_cut(balances, 1, 8) as u64
+        var rout = buf_cut(balances, 9, 8) as u64
+        assert rin > 0
+        bind fee_bps = buf_cut(c, 16, 2) as u16
+        bind fee_factor = (10000 - fee_bps) as u128
+        bind eff = (amount_in as u128) * fee_factor
+        bind rin_scaled = (rin as u128) * 10000
+        var out = mul_div_den_add_floor(rout as u128, eff, rin_scaled) as u64
+        assert out > 0
+        this.open(bind_from, bind_to, [
+            "i" ++ a, amount_in,
+            "o" ++ b, out
+        ])
+        return out
+    }
+
+    function external seed(amount0: u64, amount1: u64, bind_from: bytes, bind_to: bytes) -> u64 {
+        assert amount0 > 0 && amount1 > 0
+        macro pool_balances(a, b, l, lp_serial, balances)
+        bind lp_created = buf_cut(balances, 17, 8) as u64
+        bind lp_cap = buf_cut(l, 8, 8) as u64
+        assert lp_created == lp_cap
+        var lp = sqrt_mul_floor(amount0, amount1)
+        this.open(bind_from, bind_to, [
+            "i" ++ a, amount0,
+            "i" ++ b, amount1,
+            "o" ++ lp_serial, lp
+        ])
+        return lp
+    }
+
+    function external add(lp_out: u64, bind_from: bytes, bind_to: bytes) -> tuple {
+        assert lp_out > 0
+        macro pool_balances(a, b, l, lp_serial, balances)
+        var r0 = buf_cut(balances, 1, 8) as u64
+        var r1 = buf_cut(balances, 9, 8) as u64
+        bind lp_cap = buf_cut(l, 8, 8) as u64
+        bind lp_created = buf_cut(balances, 17, 8) as u64
+        var supply = lp_cap - lp_created
+        var i0 = mul_div_ceil(lp_out, r0, supply)
+        var i1 = mul_div_ceil(lp_out, r1, supply)
+        this.open(bind_from, bind_to, [
+            "i" ++ a, i0,
+            "i" ++ b, i1,
+            "o" ++ lp_serial, lp_out
+        ])
+        return tuple(i0, i1)
+    }
+
+    function external remove(lp_in: u64, bind_from: bytes, bind_to: bytes) -> tuple {
+        assert lp_in > 0
+        macro pool_balances(a, b, l, lp_serial, balances)
+        var r0 = buf_cut(balances, 1, 8) as u64
+        var r1 = buf_cut(balances, 9, 8) as u64
+        bind lp_cap = buf_cut(l, 8, 8) as u64
+        bind lp_created = buf_cut(balances, 17, 8) as u64
+        var supply = lp_cap - lp_created
+        assert lp_in <= supply
+        var o0 = mul_div_floor(lp_in, r0, supply)
+        var o1 = mul_div_floor(lp_in, r1, supply)
+        assert o0 > 0 || o1 > 0
+        var legs = ["i" ++ lp_serial, lp_in]
+        if o0 > 0 {
+            bind o0_key = "o" ++ a
+            bind o0_legs = append(legs, o0_key)
+            legs = append(o0_legs, o0)
+        }
+        if o1 > 0 {
+            bind o1_key = "o" ++ b
+            bind o1_legs = append(legs, o1_key)
+            legs = append(o1_legs, o1)
+        }
+        this.open(bind_from, bind_to, legs)
+        return tuple(o0, o1)
+    }
+
+    abstract Construct(data: bytes) {
+        if size(data) == 0 {
+            return 0
+        }
+        assert size(data) == 26
+        var s0 = buf_cut(data, 0, 8) as u64
+        var s1 = buf_cut(data, 8, 8) as u64
+        var lp = buf_cut(data, 16, 8) as u64
+        assert s0 != s1 && (s0 == 1 || s0 == 2 || s0 > 10)
+        assert s1 == 1 || s1 == 2 || s1 > 10
+        assert lp > 10 && lp != s0 && lp != s1
+        assert buf_cut(data, 24, 2) as u16 < 10000
+        bind lp_serial = u64_to_fold64(lp)
+        bind raw_meta = asset_meta(lp_serial)
+        var meta = asset_meta_fields(raw_meta)
+        var cap = meta[1] as u64
+        assert meta[2] == context_address()
+        bind lp_asset = pack_asset(lp, cap)
+        bind asset_0 = pack_asset(s0, 0)
+        bind asset_1 = pack_asset(s1, 0)
+        bind assets = 0x03 ++ lp_asset ++ asset_0 ++ asset_1
+        assert balance_table_check(context_address(), assets)
+        status_put("c", buf_cut(data, 0, 16) ++ buf_cut(data, 24, 2))
+        status_put("l", buf_cut(data, 16, 8) ++ cap)
+    }
+}

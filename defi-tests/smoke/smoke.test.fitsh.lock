@@ -1,0 +1,14 @@
+# fitshc test lock v2
+# fitshc 1.0.0  params mainnet d8bf7d160e305f3e  height 100000  kernels 
+
+[smoke::add_ok]
+gas = compute 303 resource 90 storage 161
+hac alice 9997208649:240 -> 9996931648:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+storage Counter 0x01 = 0x0200 -> 0x050000000000000007
+result = ok
+
+[smoke::add_zero_revert]
+gas = compute 0 resource 0 storage 0
+revert = require failed: 30u8
+result = ok

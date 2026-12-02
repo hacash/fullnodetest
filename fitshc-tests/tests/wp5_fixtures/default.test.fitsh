@@ -1,0 +1,37 @@
+pragma fitsh 1.0.0
+
+// WP5 (C-2) fixture — T8 sync: the contract assert/abort source-line
+// receipt (`require failed: <line>u8`) is the law with the switch OFF and
+// ON alike (the C-2 rewrite is unconditional now); this file pins the
+// switch-off leg.
+debug wp5off {
+
+    lib main = 255
+    lib test = 254
+    account alice = "wp5-alice-pass"
+
+    deploy Wp5Contract = { src: "Wp5Contract", by: alice, gas: 99 }
+
+    function mc_assert_fail() {
+        Wp5Contract.check(2)
+    }
+
+    function mc_abort() {
+        Wp5Contract.die()
+    }
+
+    function root_assert_fail() {
+        test.by(alice); test.gas(99)
+        var r = main.mc_assert_fail()
+        assert r[0] == false
+        assert r[1] == "require failed: 6u8"
+        // (the abort root below pins line 10)
+    }
+
+    function root_abort() {
+        test.by(alice); test.gas(99)
+        var r = main.mc_abort()
+        assert r[0] == false
+        assert r[1] == "require failed: 10u8"
+    }
+}

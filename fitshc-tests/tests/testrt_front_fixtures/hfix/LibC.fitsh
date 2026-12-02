@@ -1,0 +1,8 @@
+pragma fitsh 1.0.0
+
+// HFix fixture (DEF-TESTRT-1): the plain library member every shell links.
+contract LibC {
+    function cv() -> u64 {
+        return 3
+    }
+}

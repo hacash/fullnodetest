@@ -1,0 +1,231 @@
+use pragma 0.1.0
+
+// Covers the volatile/state opcodes whose behavior changed or was added in the
+// fullnode VM: memory_once (MONCE, new) and storage_patch (SPATCH, new) plus the
+// companions a contract needs around them (memory_take, status_put/status_get,
+// storage_stat, storage_rent, storage_recv, storage_load).
+//
+// memory and status both live in write mode, so every mutating entry point here
+// is driven by a real transaction; the read-back functions are plain views and
+// run through the sandbox endpoint.
+contract VmVolatile {
+    // memory_init is an idempotent lazy initializer: it inserts true only when
+    // absent, returns false for any existing value, and never overwrites it.
+    function external init_if_absent() -> u64 {
+        assert memory_init("init") == true
+        assert memory_get("init") == true
+        assert memory_init("init") == false
+        assert memory_get("init") == true
+
+        memory_put("existing_false", false)
+        assert memory_init("existing_false") == false
+        assert memory_get("existing_false") == false
+
+        memory_put("deleted", 7)
+        memory_put("deleted", nil)
+        assert memory_init("deleted") == true
+        assert memory_get("deleted") == true
+        return 1
+    }
+
+    // memory_once initializes a slot exactly once; a second initialization must
+    // revert (MemoryKeyExists) instead of overwriting, which is what makes it
+    // usable as a lazy initializer.
+    function external init_once() -> u64 {
+        memory_once("once", 41)
+        assert memory_get("once") == 41
+        // a distinct key initializes independently
+        memory_once("once_b", "\xAA\xBB")
+        assert memory_get("once_b") == "\xAA\xBB"
+        return 1
+    }
+
+    function external init_once_twice() -> u64 {
+        memory_once("once", 41)
+        // second call must revert: the slot is already initialized
+        memory_once("once", 42)
+        return 1
+    }
+
+    // memory_once refuses to initialize a slot with nil, so it can never be used
+    // to mark a key as deleted.
+    function external init_once_rejects_nil() -> u64 {
+        memory_once("once_nil", nil)
+        return 1
+    }
+
+    // memory_take reads and removes in one instruction.
+    function external mem_take() -> u64 {
+        memory_put("t", 9)
+        assert memory_take("t") == 9
+        assert memory_get("t") is nil
+        memory_put("t2", "payload")
+        assert memory_take("t2") == "payload"
+        assert memory_get("t2") is nil
+        return 1
+    }
+
+    function external mem_take_missing() -> u64 {
+        return memory_take("absent")
+    }
+
+    // memory_put with nil deletes, which is the escape hatch memory_once
+    // deliberately does not provide.
+    function external mem_put_nil_deletes() -> u64 {
+        memory_once("d", 1)
+        memory_put("d", nil)
+        assert memory_get("d") is nil
+        memory_once("d", 2)
+        assert memory_get("d") == 2
+        return 1
+    }
+
+    // status is contract-scoped state with a hard 128-byte budget for the whole
+    // key/value map. Values are scalars and can be overwritten in place.
+    function external status_flow() -> u64 {
+        status_put("s1", 5)
+        assert status_get("s1") == 5
+        status_put("s1", 6)
+        assert status_get("s1") == 6
+        status_put("s2", "\x01\x02")
+        assert status_get("s2") == "\x01\x02"
+        status_put("s3", 0)
+        assert status_get("s3") == 0
+        assert status_get("never_written") is nil
+        return 1
+    }
+
+    // status_put(nil) removes the entry and frees its budget.
+    function external status_put_nil_removes() -> u64 {
+        status_put("r1", 12)
+        assert status_get("r1") == 12
+        status_put("r1", nil)
+        assert status_get("r1") is nil
+        return 1
+    }
+
+    // The status map is capped at status_pure_size (128) bytes of keys+values.
+    // Each write here is small enough on its own, and only the running total
+    // trips the budget, so this proves the cap is on the whole map.
+    function external status_over_budget() -> u64 {
+        status_put("p1", "\x01\x01\x01\x01\x01\x01\x01\x01\x01\x01\x02\x02\x02\x02\x02\x02\x02\x02\x02\x02\x03\x03\x03\x03\x03\x03\x03\x03\x03\x03\x04\x04\x04\x04\x04\x04\x04\x04\x04\x04\x05\x05\x05\x05\x05\x05\x05\x05\x05\x05\x06\x06\x06\x06\x06\x06")
+        status_put("p2", "\x01\x01\x01\x01\x01\x01\x01\x01\x01\x01\x02\x02\x02\x02\x02\x02\x02\x02\x02\x02\x03\x03\x03\x03\x03\x03\x03\x03\x03\x03\x04\x04\x04\x04\x04\x04\x04\x04\x04\x04\x05\x05\x05\x05\x05\x05\x05\x05\x05\x05\x06\x06\x06\x06\x06\x06")
+        // 126 bytes are already committed; this write pushes the map over 128
+        status_put("p3", "\xAA\xBB\xCC\xDD\xEE\xFF\x11\x22\x33\x44\x55\x66\x77\x88\x99\xAA\xBB\xCC\xDD\xEE")
+        return 1
+    }
+
+    // storage_patch is a compare-and-swap: it applies a patch_set built by
+    // patches() only when the stored bytes still equal `expected`, and returns
+    // the sha256 of the final bytes.
+    function external patch_cas() -> u64 {
+        storage_new("cas", "\x01\x02\x03", 100)
+        assert storage_load("cas") == "\x01\x02\x03"
+        var digest = storage_patch("cas", "\x01\x02\x03", patches([1, 1, "\xFF"]))
+        assert digest == sha2("\x01\xFF\x03")
+        assert storage_load("cas") == "\x01\xFF\x03"
+        // a second, differently shaped patch on the already-patched value
+        var digest2 = storage_patch("cas", "\x01\xFF\x03", patches([1, 1, "\x10\x20"]))
+        assert digest2 == sha2("\x01\x10\x20\x03")
+        assert storage_load("cas") == "\x01\x10\x20\x03"
+        return 1
+    }
+
+    // An insert-only patch is the append case, and a multi-record patch_set is
+    // applied left to right against growing offsets.
+    function external patch_insert_only() -> u64 {
+        storage_new("ins", "\xAA\xBB", 100)
+        var digest = storage_patch("ins", "\xAA\xBB", patches([2, 0, "\xCC\xDD"]))
+        assert digest == sha2("\xAA\xBB\xCC\xDD")
+        assert storage_load("ins") == "\xAA\xBB\xCC\xDD"
+        // record offsets address the pre-patch bytes, so the surviving middle byte
+        // is copied from the original rather than from the partially patched result
+        var digest2 = storage_patch("ins", "\xAA\xBB\xCC\xDD", patches([0, 1, "\x01", 2, 2, "\x02\x03"]))
+        assert digest2 == sha2("\x01\xBB\x02\x03")
+        assert storage_load("ins") == "\x01\xBB\x02\x03"
+        return 1
+    }
+
+    // A CAS whose expectation no longer matches must revert with
+    // StoragePatchExpected and leave the stored bytes untouched.
+    function external patch_cas_mismatch() -> u64 {
+        storage_new("cas_m", "\x01\x02\x03", 100)
+        return size(storage_patch("cas_m", "\x09\x09\x09", patches([0, 0, "\x01"])))
+    }
+
+    // storage_patch on a key that does not exist must revert.
+    function external patch_missing_key() -> u64 {
+        return size(storage_patch("cas_absent", "\x01", patches([0, 0, "\x01"])))
+    }
+
+    // storage_stat reports (live_blocks, recover_blocks) and is Nil for a key
+    // that was never created.
+    function external stat_shape() -> u64 {
+        assert storage_stat("never_created") is nil
+        storage_new("st", 7, 100)
+        var live = storage_stat("st")
+        assert live is not nil
+        assert item_get(live, 0) > 0
+        assert item_get(live, 1) == 0
+        assert storage_load("st") == 7
+        return 1
+    }
+
+    // storage_rent adds live credit; each period of rent buys exactly
+    // storage_period (100) more live blocks.
+    function external rent_extends_live_blocks() -> u64 {
+        storage_new("rt", 7, 100)
+        var before = item_get(storage_stat("rt"), 0)
+        storage_rent("rt", 1)
+        var after = item_get(storage_stat("rt"), 0)
+        assert after == before + 100
+        storage_rent("rt", 2)
+        assert item_get(storage_stat("rt"), 0) == after + 200
+        // rent does not touch the recover budget
+        assert item_get(storage_stat("rt"), 1) == 0
+        return 1
+    }
+
+    // storage_recv buys recovery credit, accounted separately from the live
+    // budget: live_blocks stays put while recover_blocks grows.
+    function external recv_adds_recover_blocks() -> u64 {
+        storage_new("rc", 7, 100)
+        var live_before = item_get(storage_stat("rc"), 0)
+        storage_recv("rc", 1)
+        var st = storage_stat("rc")
+        assert item_get(st, 0) == live_before
+        assert item_get(st, 1) == 100
+        storage_recv("rc", 2)
+        assert item_get(storage_stat("rc"), 1) == 300
+        return 1
+    }
+
+    // storage_recv on a key that does not exist must revert.
+    function external recv_missing_key() -> u64 {
+        storage_recv("rc_absent", 1)
+        return 1
+    }
+
+    // Read-back half of the flows above. This runs in view mode, so it also
+    // proves the values were committed to contract state rather than left in the
+    // transaction that wrote them.
+    function external committed_snapshot() -> u64 {
+        assert status_get("s1") == 6
+        assert status_get("s2") == "\x01\x02"
+        assert status_get("s3") == 0
+        assert storage_load("cas") == "\x01\x10\x20\x03"
+        assert storage_load("ins") == "\x01\xBB\x02\x03"
+        assert storage_load("st") == 7
+        assert storage_load("rt") == 7
+        assert storage_load("rc") == 7
+        return 1
+    }
+
+    // memory is call-scoped: a fresh view call must not observe a slot written by
+    // an earlier transaction, which is why it cannot be used as persistence.
+    function external memory_is_call_scoped() -> u64 {
+        assert memory_get("once") is nil
+        assert memory_get("t") is nil
+        return 1
+    }
+}

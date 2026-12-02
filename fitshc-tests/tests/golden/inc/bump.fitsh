@@ -1,0 +1,3 @@
+function inline bump(x: u64) -> u64 {
+    return x + 1
+}

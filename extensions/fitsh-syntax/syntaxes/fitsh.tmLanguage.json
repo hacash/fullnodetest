@@ -1,0 +1,202 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Fitsh",
+  "scopeName": "source.fitsh",
+  "fileTypes": ["fitsh"],
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#string-literal" },
+    { "include": "#char-literal" },
+    { "include": "#number-literal" },
+    { "include": "#address-literal" },
+    { "include": "#slot-reference" },
+    { "include": "#test-hook" },
+    { "include": "#main-submit" },
+    { "include": "#keyword-pragma" },
+    { "include": "#keyword-declaration" },
+    { "include": "#prelude-balance" },
+    { "include": "#prelude-statement" },
+    { "include": "#keyword-control" },
+    { "include": "#keyword-expression" },
+    { "include": "#keyword-types" },
+    { "include": "#builtin-deploy" },
+    { "include": "#builtin-storage" },
+    { "include": "#builtin-memory-global" },
+    { "include": "#builtin-heap" },
+    { "include": "#builtin-buffer" },
+    { "include": "#builtin-datastruct" },
+    { "include": "#builtin-native" },
+    { "include": "#builtin-extaction" },
+    { "include": "#builtin-env" },
+    { "include": "#builtin-other" },
+    { "include": "#self-method" },
+    { "include": "#this-super-self" },
+    { "include": "#operators" },
+    { "include": "#colon" },
+    { "include": "#dot-accessor" },
+    { "include": "#brackets" }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        { "include": "#line-comment" },
+        { "include": "#block-comment" }
+      ]
+    },
+    "line-comment": {
+      "match": "//.*$",
+      "name": "comment.line.double-slash.fitsh"
+    },
+    "block-comment": {
+      "begin": "/\\*",
+      "end": "\\*/",
+      "name": "comment.block.fitsh"
+    },
+    "string-literal": {
+      "begin": "\"",
+      "end": "\"",
+      "name": "string.quoted.double.fitsh",
+      "patterns": [
+        { "match": "\\\\.",
+          "name": "constant.character.escape.fitsh" }
+      ]
+    },
+    "char-literal": {
+      "match": "'(?:[^'\\\\]|\\\\.)'",
+      "name": "string.quoted.single.fitsh"
+    },
+    "number-literal": {
+      "patterns": [
+        { "match": "\\b0x[0-9A-Fa-f_]+\\b",
+          "name": "constant.numeric.hex.fitsh" },
+        { "match": "\\b0b[01_]+\\b",
+          "name": "constant.numeric.binary.fitsh" },
+        { "match": "\\b[0-9][0-9_]*\\b",
+          "name": "constant.numeric.decimal.fitsh" }
+      ]
+    },
+    "address-literal": {
+      "match": "\\b[123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz]{30,34}\\b",
+      "name": "constant.other.address.fitsh"
+    },
+    "slot-reference": {
+      "match": "\\$[0-9]{1,3}\\b",
+      "name": "variable.parameter.slot.fitsh"
+    },
+    "test-hook": {
+      "comment": "New-track test DSL orchestration hooks, spelled `test.<hook>( … )` — the 20-hook selector table in fitshc/src/testrt.rs (HookSigns: deploy / advance / by / signers / gas / message / blob / set_hac / set_sat / set_asset / set_diamonds / set_storage / balance_hac / balance_sat / balance_fungible / balance_diamonds / view / height / log / new_tx). Matched before the keyword rules so `test.view(` wins over the `view` function modifier.",
+      "match": "\\btest\\.(?:new_tx|deploy|advance|by|signers|gas|message|blob|set_hac|set_sat|set_asset|set_diamonds|set_storage|balance_hac|balance_sat|balance_fungible|balance_diamonds|view|height|log)\\b(?=\\s*\\()",
+      "name": "support.function.testhook.fitsh"
+    },
+    "main-submit": {
+      "comment": "New-track main-call submit: `main.<fn>( … )` — the run submit slot that executes the section's main-call function (fitshc/src/testrt.rs).",
+      "match": "\\bmain\\.[A-Za-z_][A-Za-z0-9_]*(?=\\s*\\()",
+      "name": "support.function.maincall.fitsh"
+    },
+    "keyword-pragma": {
+      "match": "\\b(?:pragma|use)\\b",
+      "name": "keyword.other.directive.fitsh"
+    },
+    "keyword-declaration": {
+      "comment": "Keyword set mirrors the tokenizer's KwTy table (vm/src/rt/lang.rs keyword_define!): contract/function modifiers and declarations. Removed vs. the old file: public/private/u256/uint/progma — none of them tokenize as keywords.",
+      "match": "\\b(?:contract|library|inherit|abstract|external|inner|edit|view|pure|virtual|function|deploy|param|lib|ext|upper|call|callext|callextview|calluseview|callusepure|callthis|callself|callsuper|callselfview|callselfpure|codecall|bytecode|ircode|debug|release|bind|const|var|let)\\b",
+      "name": "keyword.other.declaration.fitsh"
+    },
+    "prelude-statement": {
+      "comment": "New-track debug-section prelude statements (fitshc/src/testdsl.rs): `account <name>`, `deploy <Name> = (<source>, <by>, <gas>, <construct>)`, `advance [by <account>] N`, `balance <who> hac|sat|asset|diamond = …`, `storage <name> <key> = <value>`. The bare-word rule excludes `(` so the `balance()` contract native keeps its function color.",
+      "match": "\\b(?:account|advance|balance|storage)\\b(?!\\s*\\()",
+      "name": "keyword.other.prelude.fitsh"
+    },
+    "prelude-balance": {
+      "comment": "`balance <who> <kind> = …` — the balance-kind word right after the account (fitshc/src/testdsl.rs BalanceKind).",
+      "match": "\\bbalance\\s+([A-Za-z_][A-Za-z0-9_]*)\\s+(hac|sat|asset|diamond)\\b",
+      "captures": {
+        "1": { "name": "variable.other.prelude-account.fitsh" },
+        "2": { "name": "support.constant.prelude-kind.fitsh" }
+      }
+    },
+    "keyword-control": {
+      "match": "\\b(?:if|else|while|break|continue|return|abort|require|throw|assert|print|log|end)\\b",
+      "name": "keyword.control.flow.fitsh"
+    },
+    "keyword-expression": {
+      "match": "\\b(?:and|or|not|as|is)\\b",
+      "name": "keyword.operator.logical.fitsh"
+    },
+    "keyword-types": {
+      "comment": "KwTy type words only — u256/uint are not tokenizer keywords and were removed.",
+      "match": "\\b(?:nil|bool|bytes|address|list|map|struct|tuple|u8|u16|u32|u64|u128|true|false)\\b",
+      "name": "storage.type.fitsh"
+    },
+    "builtin-deploy": {
+      "match": "\\b(?:protocol_cost|nonce|construct_argv)\\b",
+      "name": "support.constant.deploy.fitsh"
+    },
+    "builtin-storage": {
+      "match": "\\bstorage_(?:save|load|del|rest|rent)\\b",
+      "name": "support.function.storage.fitsh"
+    },
+    "builtin-memory-global": {
+      "match": "\\b(?:memory_put|memory_get|global_put|global_get)\\b",
+      "name": "support.function.memory.fitsh"
+    },
+    "builtin-heap": {
+      "match": "\\b(?:heap_grow|heap_write|heap_read|heap_read_uint|heap_read_uint_long|heap_write_x|heap_write_xl|heap_slice)\\b",
+      "name": "support.function.heap.fitsh"
+    },
+    "builtin-buffer": {
+      "match": "\\b(?:buf_cut|buf_left|buf_right|buf_left_drop|buf_right_drop|byte|size)\\b",
+      "name": "support.function.buffer.fitsh"
+    },
+    "builtin-datastruct": {
+      "match": "\\b(?:new_list|new_map|append|insert|remove|clear|merge|length|haskey|item_get|keys|values|head|back|clone|unpack_list)\\b",
+      "name": "support.function.datastruct.fitsh"
+    },
+    "builtin-native": {
+      "match": "\\b(?:context_address|hac_to_mei|hac_to_zhu|mei_to_hac|zhu_to_hac|address_ptr|sha2|sha3|ripemd160)\\b",
+      "name": "support.function.native.fitsh"
+    },
+    "builtin-extaction": {
+      "match": "\\b(?:transfer_hac_to|transfer_hac_from|transfer_hac_from_to|transfer_sat_to|transfer_sat_from|transfer_sat_from_to|transfer_hacd_single_to|transfer_hacd_to|transfer_hacd_from|transfer_hacd_from_to|transfer_asset_to|transfer_asset_from|transfer_asset_from_to)\\b",
+      "name": "support.function.extaction.fitsh"
+    },
+    "builtin-env": {
+      "match": "\\b(?:block_height|tx_main_address)\\b",
+      "name": "support.function.env.fitsh"
+    },
+    "builtin-other": {
+      "match": "\\b(?:balance|check_signature)\\b",
+      "name": "support.function.other.fitsh"
+    },
+    "self-method": {
+      "match": "\\b(?:self|this|super)\\s*\\.",
+      "name": "variable.language.self.fitsh"
+    },
+    "this-super-self": {
+      "match": "\\b(?:this|self|super)\\b",
+      "name": "variable.language.fitsh"
+    },
+    "operators": {
+      "match": "(->|::|\\+\\+|\\+=|-=|\\*=|/=|==|!=|<=|>=|&&|\\|\\||\\*\\*|<<|>>|\\||&|\\^|[+\\-*/%!<>])",
+      "name": "keyword.operator.fitsh"
+    },
+    "colon": {
+      "match": ":",
+      "name": "punctuation.separator.colon.fitsh"
+    },
+    "dot-accessor": {
+      "match": "\\.",
+      "name": "punctuation.accessor.dot.fitsh"
+    },
+    "brackets": {
+      "patterns": [
+        { "match": "\\{|\\}",
+          "name": "punctuation.section.block.fitsh" },
+        { "match": "\\[|\\]",
+          "name": "punctuation.section.bracket.fitsh" },
+        { "match": "\\(|\\)",
+          "name": "punctuation.section.parens.fitsh" }
+      ]
+    }
+  }
+}

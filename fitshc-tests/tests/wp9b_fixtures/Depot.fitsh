@@ -1,0 +1,18 @@
+pragma fitsh 1.0.0
+
+// WP9b fixture contract (FIX-PLAN WP9b F9.2): deposit logs `Deposit n`;
+// boom logs `BeforeBoom n` and then aborts, so the log is produced by a
+// transaction that SimChain discards (the F9.2 "failed tx logs" case).
+contract Depot {
+
+    function external deposit(n: u64) -> u64 {
+        log('Deposit', n)
+        return n
+    }
+
+    function external boom(n: u64) -> u64 {
+        log('BeforeBoom', n)
+        assert n == 0
+        return n
+    }
+}

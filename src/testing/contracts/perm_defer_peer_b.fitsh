@@ -1,0 +1,196 @@
+use pragma 0.1.0
+
+// Deep defer probes, receive-side contract (DEF.* second round).
+//
+// PermDeferPeerB is the TO side: PayableHAC pushes order digit 2 and
+// registers two defers in intent-visibility mode (bound to intents holding
+// "which" 1 and 2, so the shared drain body records the drain ORDER), can
+// throw after bumping its counter
+// (DEF.1), can count per-transfer registrations across transactions
+// (DEF.5: dedup must be per-tx), can run an ACTION transfer inside the
+// deferred frame (DEF.4), and can carry an intent binding into the drain
+// (DEF-ITX.4: deferred body reads the value the hook put).
+
+contract PermDeferPeerB {
+
+    library [
+        A: {{PermDeferDeepA}}
+    ]
+
+    abstract PayableHAC(from_addr: address, hacash: bytes) {
+        var on = memory_get("dd_pay_on")
+        if on is nil { return 0 }
+        var hb = self.hitsbump("hits_b")
+        var ordon = memory_get("dd_ord")
+        if ordon is nil {
+            var __nb1 = 0
+        } else {
+            var p2 = self.ordpush(2)
+        }
+        var iv = memory_get("dd_iv")
+        if iv is nil {
+            var d = intent_new("pb_d")
+            defer(d)
+        } else {
+            var h1 = intent_new("iv1")
+            intent_use(h1)
+            intent_put("ivk", 5 as u64)
+            intent_put("which", 1 as u64)
+            defer(h1)
+            var h2 = intent_new("iv2")
+            intent_use(h2)
+            intent_put("which", 2 as u64)
+            defer(h2)
+        }
+        var ht = memory_get("dd_hook_throw")
+        if ht is nil { return 0 }
+        assert 1 == 0
+        return 0
+    }
+
+    abstract Deferred() {
+        var hb = self.hitsbump("hits_b")
+        var iv = memory_get("dd_iv")
+        if iv is nil {
+            var __ni2 = 0
+        } else {
+            var w = intent_get("which")
+            if w is nil {
+                var p4 = self.ordpush(0)
+            } else {
+                var p5 = self.ordpush(w as u64)
+                if (w as u64) == 1 {
+                    var ivk = intent_get("ivk")
+                    if ivk is nil {
+                        var __sv_iv0_k = "iv_seen"
+                        var __sv_iv0_v = 0 as bytes
+                        var __sv_iv0_old = storage_load(__sv_iv0_k)
+                        if __sv_iv0_old is nil {
+                            storage_new(__sv_iv0_k, __sv_iv0_v, 100)
+                        } else {
+                            storage_edit(__sv_iv0_k, __sv_iv0_v)
+                        }
+                    } else {
+                        var __sv_iv1_k = "iv_seen"
+                        var __sv_iv1_v = (ivk as u64) as bytes
+                        var __sv_iv1_old = storage_load(__sv_iv1_k)
+                        if __sv_iv1_old is nil {
+                            storage_new(__sv_iv1_k, __sv_iv1_v, 100)
+                        } else {
+                            storage_edit(__sv_iv1_k, __sv_iv1_v)
+                        }
+                    }
+                }
+            }
+        }
+        var act = memory_get("dd_act")
+        if act is nil {
+            var thr = memory_get("dd_throw")
+            if thr is nil { return 0 }
+            assert 1 == 0
+            return 0
+        }
+        var to = memory_get("dd_to")
+        transfer_hac_to(to, zhu_to_hac(1 as u64))
+        return 0
+    }
+
+    function external ord() -> u64 {
+        var v = storage_load("pb_ord_val")
+        if v is nil { return 0 }
+        return v as u64
+    }
+
+    function external hits_b() -> u64 {
+        var v = storage_load("hits_b")
+        if v is nil { return 0 }
+        return v as u64
+    }
+
+    function external iv_seen() -> u64 {
+        var v = storage_load("iv_seen")
+        if v is nil { return 0 }
+        return v as u64
+    }
+
+    function external arm_pay(on: u64) -> u64 {
+        memory_put("dd_pay_on", on)
+        return 0
+    }
+
+    function external arm_ord(on: u64) -> u64 {
+        memory_put("dd_ord", on)
+        return 0
+    }
+
+    function external arm_iv(on: u64) -> u64 {
+        memory_put("dd_iv", on)
+        return 0
+    }
+
+    function external arm_throw(on: u64) -> u64 {
+        memory_put("dd_throw", on)
+        return 0
+    }
+
+    function external arm_hook_throw(on: u64) -> u64 {
+        memory_put("dd_hook_throw", on)
+        return 0
+    }
+
+    function external arm_act(to: address) -> u64 {
+        memory_put("dd_act", 1)
+        memory_put("dd_to", to)
+        return 0
+    }
+
+    // ---- shared storage helpers ----
+
+    function external ordpush(d: u64) -> u64 {
+        var o = storage_load("pb_ord_val")
+        if o is nil {
+            var __sv_ob1_k = "pb_ord_val"
+            var __sv_ob1_v = d as bytes
+            var __sv_ob1_old = storage_load(__sv_ob1_k)
+            if __sv_ob1_old is nil {
+                storage_new(__sv_ob1_k, __sv_ob1_v, 100)
+            } else {
+                storage_edit(__sv_ob1_k, __sv_ob1_v)
+            }
+        } else {
+            var __sv_ob2_k = "pb_ord_val"
+            var __sv_ob2_v = (((o as u64) * 10) + d) as bytes
+            var __sv_ob2_old = storage_load(__sv_ob2_k)
+            if __sv_ob2_old is nil {
+                storage_new(__sv_ob2_k, __sv_ob2_v, 100)
+            } else {
+                storage_edit(__sv_ob2_k, __sv_ob2_v)
+            }
+        }
+        return 0
+    }
+
+    function external hitsbump(k: bytes) -> u64 {
+        var v = storage_load(k)
+        if v is nil {
+            var __sv_hb1_k = k
+            var __sv_hb1_v = 1 as bytes
+            var __sv_hb1_old = storage_load(__sv_hb1_k)
+            if __sv_hb1_old is nil {
+                storage_new(__sv_hb1_k, __sv_hb1_v, 100)
+            } else {
+                storage_edit(__sv_hb1_k, __sv_hb1_v)
+            }
+        } else {
+            var __sv_hb2_k = k
+            var __sv_hb2_v = ((v as u64) + 1) as bytes
+            var __sv_hb2_old = storage_load(__sv_hb2_k)
+            if __sv_hb2_old is nil {
+                storage_new(__sv_hb2_k, __sv_hb2_v, 100)
+            } else {
+                storage_edit(__sv_hb2_k, __sv_hb2_v)
+            }
+        }
+        return 0
+    }
+}

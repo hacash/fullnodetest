@@ -1,0 +1,37 @@
+pragma fitsh 1.0.0
+
+contract StableAssetPairTemplate {
+    inherit [
+        StableAssetPoolCore: {{StableAssetPoolCore}},
+        StableAssetRentMixin: {{StableAssetRentMixin}}
+    ]
+
+    // Default template config (derived contracts should override):
+    // [asset_a, asset_b, min_a, min_b, fee_bps, amp, center_bps, band_bps]
+    function cfg() -> list {
+        return [1001, 1012, 100000, 100000, 3, 40, 10000, 100]
+    }
+
+    // Unified config query so concrete child pools can stay minimal.
+    function external pool_policy() -> list {
+        return this.cfg()
+    }
+
+    // Probe dispatch semantics for derived pools:
+    // - this.cfg() resolves from state context (child overrides visible)
+    // - self.cfg() resolves from current code owner (template defaults visible
+    //   when this function body is inherited and executed from template code)
+    function external this_self_cfg_probe() -> list {
+        var tc = this.cfg()
+        var sc = self.cfg()
+        return [tc[0] as u64, tc[1] as u64, sc[0] as u64, sc[1] as u64]
+    }
+
+    function external market_label() -> bytes {
+        return "TEMPLATE-STABLE-POOL"
+    }
+
+    function external derive_hint() -> bytes {
+        return "inherit template and override cfg(), then call base public APIs directly"
+    }
+}

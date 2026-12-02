@@ -1,0 +1,27 @@
+{
+  "height": 100000,
+  "author": "1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9",
+  "addr": {
+    "deployer": { "pass": "flash-deployer-pass" },
+    "pooler": { "pass": "flash-pooler-pass" },
+    "alice": { "pass": "flash-alice-pass" },
+    "bob": { "pass": "flash-bob-pass" }
+  },
+  "asset_metas": {
+    "31": { "issuer": "Y2gDu9Ku32w6jSPCjX8y3QzT5t3XdPNkM", "cap": "1000000000000", "decimals": 8 },
+    "33": { "issuer": "nWUm5oEre4dnztWeWKCcTu7ZeEqmF3vxY", "cap": "1000000000", "decimals": 8 },
+    "34": { "issuer": "X7BvtTneUmD8E9BgHrJG4aWLgKQNxhdCB", "cap": "1000000000", "decimals": 8 },
+    "35": { "issuer": "aZbRfX1Jit6hxWsRugFg7w5DbXSaUeXvy", "cap": "1000000000", "decimals": 8 }
+  },
+  "balances": {
+    "deployer": { "hac": "100:248" },
+    "pooler": { "hac": "100:248" },
+    "alice": { "hac": "1000:248" },
+    "bob": { "hac": "1000:248" },
+    "caller": { "hac": "10:248" },
+    "Y2gDu9Ku32w6jSPCjX8y3QzT5t3XdPNkM": { "assets": [{ "serial": 31, "amount": 1000000000000 }] },
+    "X7BvtTneUmD8E9BgHrJG4aWLgKQNxhdCB": { "assets": [{ "serial": 34, "amount": 1000000000 }] },
+    "aZbRfX1Jit6hxWsRugFg7w5DbXSaUeXvy": { "assets": [{ "serial": 35, "amount": 1000000000 }] }
+  },
+  "storage": {}
+}

@@ -1,0 +1,76 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//      `deploy FlashLoanBase = { by: alice, gas: 99, construct: 0x0000… }`
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//   cargo run --release -p fitshc-runner --offline -- test \
+//     defi-tests/assetmeta/FlashLoanBase.test.fitsh \
+//     --state defi-tests/assetmeta/amm.state.json [--bless | --locked]
+// ======================================================================
+
+debug flashloanbase {
+
+    //
+    lib main = 255
+    lib test = 254
+    account alice
+
+    //
+    // 18B construct argv = [asset u64=1(HAC)][LP u64=11][fee u16=30]；
+    //
+    //
+    deploy FlashLoanBase = { by: alice, gas: 99, construct: 0x0000000000000001000000000000000B001E }
+
+    //
+
+    //
+    //
+    //
+    function construct_issuer_is_pool_address_tx() {
+        FlashLoanBase.flash(1, "", "")
+    }
+
+    //
+
+    //
+    //
+    function construct_issuer_is_pool_address() {
+        test.new_tx()
+        test.by(alice); test.gas(60)
+        var r = main.construct_issuer_is_pool_address_tx()
+        assert r[0] == false
+    }
+}

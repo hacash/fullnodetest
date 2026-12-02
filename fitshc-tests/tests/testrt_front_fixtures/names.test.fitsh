@@ -1,0 +1,50 @@
+pragma fitsh 1.0.0
+
+// TESTRT WP-R4 fixture — world-layer names base consumption (REFACTOR-LIST
+// §4.8): anchor resolution / same-name override / render name / same-address
+// multi-name first-hit rendering. The state file is names-state.json (its
+// `names` section is the world base; balances keys ride the merged table).
+debug names {
+
+    // Overrides the world-layer "dup" (a DIFFERENT pass-derived identity
+    // there) with this declared identity: the balances key "dup" (10 hac)
+    // must land on the DECLARED address (merge = world base, declaration
+    // layer overrides in place).
+    lib main = 255
+    lib test = 254
+    account dup = "r4-dup-pass"
+
+    function touch() {
+        var v = 1
+    }
+
+    // (a) anchor resolution: the world pass-account "wacct" (50 hac via the
+    // balances key) submits and signs — key resolution + signing + render
+    // in one (the fee line renders `wacct`).
+    function root_anchor_resolution() {
+        test.by(1PiEqWshHDFWH7B57LJu2byJr4NjrmLySX)
+        var r = main.touch()
+        assert r[0]
+    }
+
+    // (b) same-name override: the declared identity wins; the world data
+    // rides onto it through the merged table.
+    function root_override() {
+        test.by(dup)
+        var r = main.touch()
+        assert r[0]
+    }
+
+    // (c) render name: the passless world anchor "vault" (the sim author
+    // address) renders BY NAME in the setting line (`hac vault = ..`).
+    function root_render_name() {
+        test.set_hac(1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9, 1:240)
+    }
+
+    // (d) same-address multi-name: "beta" precedes "alpha" in the world
+    // JSON order — the rendered name is the FIRST hit in merge order (not
+    // the alphabetically-first): `hac beta = ..`.
+    function root_multi_first() {
+        test.set_hac(31h1vYVSYuh2r9f8gPfqz4MbQuoU3Gqk1x, 2:240)
+    }
+}

@@ -1,0 +1,29 @@
+pragma fitsh 1.0.0
+
+// FIX WP10 F10.1 fixture — HooklessCounter with one replaced function
+// (`version` -> 2): a structural edit the hookless contract cannot authorize.
+
+contract HooklessCounter {
+
+    const RENT = 100
+
+    function load_u64(key: bytes) -> u64 {
+        var v = storage_load(key)
+        if v is nil { return 0 }
+        return v
+    }
+
+    function external add(n: u64) -> u64 {
+        var old = self:load_u64(0x01)
+        storage_edit(0x01, old + n)
+        return old + n
+    }
+
+    function version() -> u64 {
+        return 2
+    }
+
+    abstract Construct(data: bytes) {
+        storage_new(0x01, 0, RENT)
+    }
+}

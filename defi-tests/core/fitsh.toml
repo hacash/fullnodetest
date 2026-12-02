@@ -1,0 +1,9 @@
+[project]
+main = "PoolCore.fitsh"
+
+[test]
+state = "state.json"
+
+[addr]
+#
+Core = "n1C3QAVPduPCnWWMdbB8RvdaRrTPQj2AU"

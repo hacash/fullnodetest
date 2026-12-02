@@ -1,0 +1,17 @@
+== calc ==
+param { a, b }
+let t = a * b
+if t > 100 {
+  return t - 100
+}
+return t + 10
+
+== echo ==
+(bytecode-encoded function: only disassembly is available)
+
+== pair ==
+(bytecode-encoded function: only disassembly is available)
+
+== broken ==
+error: pool.fitsh:11:45: not find: missing_var
+

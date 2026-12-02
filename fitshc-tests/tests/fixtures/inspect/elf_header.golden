@@ -1,0 +1,8 @@
+ELF mini.elf
+  class: ELF64 (little endian)
+  type: 2
+  machine: 243
+  entry: 0x1000
+  program headers: 1 @ 0x40 (56 B each)
+  sections: 0 @ 0x0
+

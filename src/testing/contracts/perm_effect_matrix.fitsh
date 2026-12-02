@@ -1,0 +1,163 @@
+use pragma 0.1.0
+
+// ACTION / ACTVIEW / ACTENV effect-gate matrix (EFF.* advanced round).
+//
+// All transfer hosts are TopOnly (Main + Edit + depth 0). These entry points
+// are driven through CALLEXT (`.`), CALLEXTVIEW (`:`) and CALLUSEPURE (`::`)
+// so the three per-effect rejections carry their exact diagnostic:
+//   View  + ACTION  -> ActDisabled(23) "action not supported in current call context"
+//   Pure  + ACTION  -> ActDisabled(23) "ACTION not supported in pure call"
+//   Pure  + ACTVIEW -> ActDisabled(23) "ACTVIEW not supported in pure call"
+//   Pure  + ACTENV  -> ActDisabled(23) "ACTENV not supported in pure call"
+// plus the View-allowed and Pure-denied sides for the view/env hosts.
+
+contract PermEffectMatrix {
+
+    function external edit_transfer_hac() -> u64 {
+        transfer_hac_to(tx_main_addr(), zhu_to_hac(1))
+        return 0
+    }
+
+    function external view_transfer_hac() -> u64 {
+        transfer_hac_to(tx_main_addr(), zhu_to_hac(1))
+        return 0
+    }
+
+    function external pure_transfer_hac(to: address) -> u64 {
+        transfer_hac_to(to, zhu_to_hac(1))
+        return 0
+    }
+
+    function external view_transfer_sat() -> u64 {
+        transfer_sat_to(tx_main_addr(), 1 as u64)
+        return 0
+    }
+
+    function external pure_transfer_sat(to: address) -> u64 {
+        transfer_sat_to(to, 1 as u64)
+        return 0
+    }
+
+    function external view_transfer_hacd() -> u64 {
+        transfer_hacd_to(tx_main_addr(), 0x01 ++ "ZZZYBX")
+        return 0
+    }
+
+    function external pure_transfer_hacd(to: address) -> u64 {
+        transfer_hacd_to(to, 0x01 ++ "ZZZYBX")
+        return 0
+    }
+
+    function external view_transfer_asset() -> u64 {
+        transfer_asset_to(tx_main_addr(), pack_asset(1012 as u64, 1 as u64))
+        return 0
+    }
+
+    function external pure_transfer_asset(to: address) -> u64 {
+        transfer_asset_to(to, pack_asset(1012 as u64, 1 as u64))
+        return 0
+    }
+
+    function external view_balance_ok() -> u64 {
+        var b = balance_coin(tx_main_addr())
+        assert size(b) >= 12
+        return 1
+    }
+
+    function external pure_balance(who: address) -> u64 {
+        var b = balance_coin(who)
+        return 0
+    }
+
+    function external view_env_ok() -> u64 {
+        var h = block_height()
+        assert h > 0
+        return 1
+    }
+
+    function external pure_env() -> u64 {
+        var h = block_height()
+        return 0
+    }
+
+    function external get_view_ctx() -> address {
+        // Ext-target View calls switch the context too: the callee observes
+        // the CONTRACT address. Compared by the caller.
+        return context_address()
+    }
+
+    // ---- sandbox-discard and visibility probes ----
+
+    function external sb_write(key: bytes, val: u64) -> u64 {
+        var __sv_e1_k = key
+        var __sv_e1_v = val as bytes
+        var __sv_e1_old = storage_load(__sv_e1_k)
+        if __sv_e1_old is nil {
+            storage_new(__sv_e1_k, __sv_e1_v, 100)
+        } else {
+            storage_edit(__sv_e1_k, __sv_e1_v)
+        }
+        return val
+    }
+
+    function external sb_read(key: bytes) -> u64 {
+        var v = storage_load(key)
+        if v is nil {
+            return 0
+        }
+        return v as u64
+    }
+
+    // PayableHAC visibility probe: the main call (context = tx main) writes
+    // the same key through memory and global; this hook runs with the
+    // contract as context, so memory must miss while global must hit.
+    abstract PayableHAC(from_addr: address, hacash: bytes) {
+        var mem = memory_get("vis_k")
+        var mem_hit = 0 as u64
+        if mem is not nil {
+            mem_hit = 1
+        }
+        var glob = global_get("vis_k")
+        var glob_hit = 0 as u64
+        if glob is not nil {
+            glob_hit = 1
+        }
+        var glob_val = 0 as u64
+        if glob is not nil {
+            glob_val = glob as u64
+        }
+        var __sv_e2_k = "vis_mem_hit"
+        var __sv_e2_v = mem_hit as bytes
+        var __sv_e2_old = storage_load(__sv_e2_k)
+        if __sv_e2_old is nil {
+            storage_new(__sv_e2_k, __sv_e2_v, 100)
+        } else {
+            storage_edit(__sv_e2_k, __sv_e2_v)
+        }
+        var __sv_e3_k = "vis_glob_hit"
+        var __sv_e3_v = glob_hit as bytes
+        var __sv_e3_old = storage_load(__sv_e3_k)
+        if __sv_e3_old is nil {
+            storage_new(__sv_e3_k, __sv_e3_v, 100)
+        } else {
+            storage_edit(__sv_e3_k, __sv_e3_v)
+        }
+        var __sv_e4_k = "vis_glob_val"
+        var __sv_e4_v = glob_val as bytes
+        var __sv_e4_old = storage_load(__sv_e4_k)
+        if __sv_e4_old is nil {
+            storage_new(__sv_e4_k, __sv_e4_v, 100)
+        } else {
+            storage_edit(__sv_e4_k, __sv_e4_v)
+        }
+        return 0
+    }
+
+    function external read_u64(key: bytes) -> u64 {
+        var v = storage_load(key)
+        if v is nil {
+            return 0
+        }
+        return v as u64
+    }
+}

@@ -1,0 +1,160 @@
+pragma fitsh 1.0.0
+
+// Acceptance: P2SH develop / compile / debug-deploy / spend.
+// Gate: `fitshc test madr.test.fitsh` from this directory (or with this path).
+//
+// Negative cases assert r[2], the require code. r[1] stays the receipt text.
+debug TestMadr {
+    lib main = 255
+    lib test = 254
+    account alice = "p2sh-alice"
+    account bob   = "p2sh-bob"
+    account carol = "p2sh-carol"
+    account dave  = "p2sh-dave"
+
+    deploy SigLib = { by: alice }
+
+    account madr = MultiAddrCtrl {
+        OWNER_A: alice
+        OWNER_B: bob
+        OWNER_C: carol
+        RECOVER: dave
+    }
+
+    account early = MultiAddrCtrl {
+        OWNER_A: alice
+        OWNER_B: bob
+        OWNER_C: carol
+        RECOVER: dave
+        UNLOCK_HEIGHT: 100000
+    }
+
+    // GP-B1 T2: the declaration-area balance lines retired — the shared
+    // baseline rides a define+macro now, every root expands it as its first
+    // statement (the exact old amounts: 100:248 HAC / 200000 sat / 10:248
+    // HAC; GP-C1 T11 migrated the zhu_to_hac calls to amount literals,
+    // values unchanged, so every receipt stays byte-identical; only the
+    // setting lines enter the locks).
+    define FUND_LOCKSCRIPTS() {
+        test.set_hac(madr, 100:248)
+        test.set_sat(madr, 200000)
+        test.set_hac(early, 10:248)
+        test.set_hac(dave, 100:248)
+    }
+
+    function two_of_three_ok() {
+        macro FUND_LOCKSCRIPTS()
+        test.by(alice)
+        test.signers([alice, carol])
+        test.unlock(madr, "two_of_three")
+        test.attach_transfer(madr, carol, 30:240)
+        test.gas(48)
+        assert test.submit()[0]
+        assert hac_to_zhu(test.balance_hac(carol)) == 30:240
+    }
+
+    function one_sig_rejected() {
+        macro FUND_LOCKSCRIPTS()
+        test.by(alice)
+        test.unlock(madr, 1)
+        test.attach_transfer(madr, dave, 30:240)
+        test.gas(48)
+        var r = test.submit()
+        assert !r[0]
+        assert r[2] == 2
+    }
+
+    function single_a_ok() {
+        macro FUND_LOCKSCRIPTS()
+        test.by(alice)
+        test.unlock(madr, "single_a")
+        test.attach_transfer(madr, dave, 1:240)
+        assert test.submit()[0]
+    }
+
+    function recover_too_early() {
+        macro FUND_LOCKSCRIPTS()
+        test.by(dave)
+        test.unlock(madr, "recover")
+        test.attach_transfer(madr, dave, 1:240)
+        var r = test.submit()
+        assert !r[0]
+        assert r[2] == 3
+    }
+
+    function recover_wrong_to() {
+        macro FUND_LOCKSCRIPTS()
+        test.advance_to(100010)
+        test.by(dave)
+        test.unlock(madr, "recover")
+        test.attach_transfer(madr, bob, 1:240)
+        var r = test.submit()
+        assert !r[0]
+        assert r[2] == 4
+    }
+
+    function recover_ok() {
+        macro FUND_LOCKSCRIPTS()
+        test.advance_to(100010)
+        test.by(dave)
+        test.unlock(madr, "recover")
+        test.attach_transfer(madr, dave, 1:240)
+        assert test.submit()[0]
+    }
+
+    function small_sat_ok() {
+        macro FUND_LOCKSCRIPTS()
+        test.by(bob)
+        test.unlock(madr, "small_sat")
+        test.attach_transfer_sat(madr, carol, 40000)
+        assert test.submit()[0]
+        assert test.balance_sat(carol) == 40000
+    }
+
+    function recover_height_override() {
+        macro FUND_LOCKSCRIPTS()
+        test.by(dave)
+        test.unlock(early, "recover")
+        test.attach_transfer(early, dave, 1:240)
+        assert test.submit()[0]
+    }
+
+    function small_sat_rejects_hac() {
+        macro FUND_LOCKSCRIPTS()
+        test.by(bob)
+        test.unlock(madr, "small_sat")
+        test.attach_transfer(madr, carol, 1:240)
+        var r = test.submit()
+        assert !r[0]
+        assert r[2] == 8
+    }
+
+    function small_sat_over_cap() {
+        macro FUND_LOCKSCRIPTS()
+        test.by(bob)
+        test.unlock(madr, "small_sat")
+        test.attach_transfer_sat(madr, carol, 100001)
+        var r = test.submit()
+        assert !r[0]
+        assert r[2] == 6
+    }
+
+    function two_transfers_one_proof() {
+        macro FUND_LOCKSCRIPTS()
+        test.by(bob)
+        test.unlock(madr, "small_sat")
+        test.attach_transfer_sat(madr, carol, 40000)
+        test.attach_transfer_sat(madr, dave, 40000)
+        assert test.submit()[0]
+        assert test.balance_sat(carol) == 40000
+        assert test.balance_sat(dave) == 40000
+    }
+
+    function debug_anyone() {
+        macro FUND_LOCKSCRIPTS()
+        test.by(alice)
+        test.unlock(madr, "anyone")
+        test.attach_transfer(madr, dave, 1:240)
+        assert test.submit()[0]
+    }
+}

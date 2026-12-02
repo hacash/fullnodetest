@@ -1,0 +1,285 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//       abort / 151 / nil。
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//      deployer gas 60 construct 0x…162706` → `deploy BaseSolo =
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//
+//   cargo run --release -p fitshc-runner --offline -- test \
+//     defi-tests/cpmm/PoolAssetPair.test.fitsh \
+//     --state defi-tests/cpmm/state_shell.json [--bless | --locked]
+// ======================================================================
+
+debug cpmm {
+
+    //
+    //
+    //
+    lib main = 255
+    lib test = 254
+    account deployer
+    account alice
+    account bob
+
+    //
+    //
+    //
+    //
+    deploy BaseSolo = { src: "PoolAssetPairCpmmBase", by: deployer, gas: 60, construct: 0x000000000000000b000000000000000c00000000000000162706 }
+
+    //
+    //
+    account BadLpBal
+
+    //
+
+    //
+    //
+    //
+    //
+    function solo_swap() {
+        var out = BaseSolo.swap(0, 1000000, 0x, 0x)
+    }
+
+    //
+
+    //
+    //
+    function construct_len25_revert() {
+        test.new_tx()
+        test.by(deployer); test.gas(60)
+        var r = test.deploy("PoolAssetPairCpmmBase", 0x000000000000000b000000000000000c000000000000001500)
+        assert r[0] == false
+        assert test.fail_kind(r) == "require"
+        assert test.fail_code(r) == 150
+        assert test.fail_value(r) == 121
+    }
+
+    //
+    function construct_len27_revert() {
+        test.new_tx()
+        test.by(deployer); test.gas(60)
+        var r = test.deploy("PoolAssetPairCpmmBase", 0x000000000000000b000000000000000c0000000000000015001e00)
+        assert r[0] == false
+        assert test.fail_kind(r) == "require"
+        assert test.fail_code(r) == 150
+        assert test.fail_value(r) == 121
+    }
+
+    //
+    function construct_same_side_revert() {
+        test.new_tx()
+        test.by(deployer); test.gas(60)
+        var r = test.deploy("PoolAssetPairCpmmBase", 0x000000000000000b000000000000000b0000000000000015001e)
+        assert r[0] == false
+        assert test.fail_kind(r) == "require"
+        assert test.fail_code(r) == 150
+        assert test.fail_value(r) == 125
+    }
+
+    //
+    function construct_s0_range_revert() {
+        test.new_tx()
+        test.by(deployer); test.gas(60)
+        var r = test.deploy("PoolAssetPairCpmmBase", 0x0000000000000005000000000000000c0000000000000015001e)
+        assert r[0] == false
+        assert test.fail_kind(r) == "require"
+        assert test.fail_code(r) == 150
+        assert test.fail_value(r) == 125
+    }
+
+    //
+    function construct_s1_range_revert() {
+        test.new_tx()
+        test.by(deployer); test.gas(60)
+        var r = test.deploy("PoolAssetPairCpmmBase", 0x000000000000000b00000000000000050000000000000015001e)
+        assert r[0] == false
+        assert test.fail_kind(r) == "require"
+        assert test.fail_code(r) == 150
+        assert test.fail_value(r) == 126
+    }
+
+    //
+    function construct_lp_small_revert() {
+        test.new_tx()
+        test.by(deployer); test.gas(60)
+        var r = test.deploy("PoolAssetPairCpmmBase", 0x000000000000000b000000000000000c000000000000000a001e)
+        assert r[0] == false
+        assert test.fail_kind(r) == "require"
+        assert test.fail_code(r) == 150
+        assert test.fail_value(r) == 127
+    }
+
+    //
+    function construct_lp_eq_s0_revert() {
+        test.new_tx()
+        test.by(deployer); test.gas(60)
+        var r = test.deploy("PoolAssetPairCpmmBase", 0x000000000000000b000000000000000c000000000000000b001e)
+        assert r[0] == false
+        assert test.fail_kind(r) == "require"
+        assert test.fail_code(r) == 150
+        assert test.fail_value(r) == 127
+    }
+
+    //
+    function construct_lp_eq_s1_revert() {
+        test.new_tx()
+        test.by(deployer); test.gas(60)
+        var r = test.deploy("PoolAssetPairCpmmBase", 0x000000000000000b000000000000000c000000000000000c001e)
+        assert r[0] == false
+        assert test.fail_kind(r) == "require"
+        assert test.fail_code(r) == 150
+        assert test.fail_value(r) == 127
+    }
+
+    //
+    function construct_fee_10000_revert() {
+        test.new_tx()
+        test.by(deployer); test.gas(60)
+        var r = test.deploy("PoolAssetPairCpmmBase", 0x000000000000000b000000000000000c00000000000000152710)
+        assert r[0] == false
+        assert test.fail_kind(r) == "require"
+        assert test.fail_code(r) == 150
+        assert test.fail_value(r) == 128
+    }
+
+    //
+    function construct_fee_65535_revert() {
+        test.new_tx()
+        test.by(deployer); test.gas(60)
+        var r = test.deploy("PoolAssetPairCpmmBase", 0x000000000000000b000000000000000c0000000000000015ffff)
+        assert r[0] == false
+        assert test.fail_kind(r) == "require"
+        assert test.fail_code(r) == 150
+        assert test.fail_value(r) == 128
+    }
+
+    //
+    //
+    //
+    function construct_no_meta() {
+        test.new_tx()
+        test.by(deployer); test.gas(60)
+        var r = test.deploy("PoolAssetPairCpmmBase", 0x000000000000000b000000000000000c0000000000000015270f)
+        assert r[0] == false
+        assert r[1] == "ActCallError(95): asset serial 21 not found"
+    }
+
+    //
+    //
+    //
+    function construct_wrong_issuer_revert() {
+        test.new_tx()
+        test.by(deployer); test.gas(60)
+        var r = test.deploy("PoolAssetPairCpmmBase", 0x000000000000000b000000000000000c0000000000000018001e)
+        assert r[0] == false
+        assert test.fail_kind(r) == "require"
+        assert test.fail_code(r) == 150
+        assert test.fail_value(r) == 133
+    }
+
+    //
+    //
+    //
+    function construct_lp_insufficient_revert() {
+        test.new_tx()
+        test.by(deployer); test.gas(60)
+        var r = test.deploy("PoolAssetPairCpmmBase", 0x000000000000000b000000000000000c0000000000000019001e)
+        assert r[0] == false
+        assert test.fail_kind(r) == "require"
+        assert test.fail_code(r) == 150
+        assert test.fail_value(r) == 138
+    }
+
+    //
+    //
+    //
+    //
+    function solo_base_open_abort() {
+        test.set_asset(BaseSolo, 11, 10:248)
+        test.set_asset(BaseSolo, 12, 10:248)
+        test.new_tx()
+        test.by(alice); test.gas(99)
+        var r = main.solo_swap()
+        assert r[0] == false
+        //
+        //
+        assert test.fail_kind(r) == "abort"
+        assert test.fail_code(r) == 151
+        assert test.fail_value(r) is nil
+    }
+}
