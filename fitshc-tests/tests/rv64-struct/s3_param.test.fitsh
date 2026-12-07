@@ -1,0 +1,123 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// C3-B3 S3 pack test (runs at --guard-level L3 — the kernel param guard's
+// only armed tier; the lock header `guard L3` pins the true level, bare
+// runs without the flag execute at the default L2 and the lock reports
+// the mismatch). Driven by the pack run.sh; bless with the ht/c3-b1
+// branch binary ONLY.
+//
+// Receipt law (negative_decode's negative/contrast-root pattern):
+//   - good blobs pass through the guard and round-trip (assert r["ok"]);
+//   - a truncated wire faults the guard's length AST (assert !r["ok"]);
+//   - an over-length wire faults the same head (no trailing-residue
+//     concept at a fixed layout);
+//   - a non-canonical bool byte faults the C5-4 unit (assert !r["ok"]);
+//   - a bad address version byte faults the eager CTO (assert !r["ok"]).
+// ============================================================================
+
+include "s3_param.fitsh"
+
+debug S3ParamTests {
+    lib main = 255
+    lib test = 254
+    account alice = "s3-param-alice"
+
+    deploy S3Param = { by: alice, gas_max: 99 }
+
+    // ---------------- tx_* kernelside invocations ----------------
+
+    // S3-good: x=3, y=4 — the exact wire law roundtrip
+    function tx_point_ok() {
+        assert S3Param.point(0x00000000000000030000000000000004)
+            == 0x00000000000000030000000000000004
+    }
+
+    // S3-good: f=5, b=true — the canonical bool reads back 0x01
+    function tx_bool_ok() {
+        assert S3Param.bool_of(0x000000000000000501) == 0x01
+    }
+
+    // S3-good: address version 0x01 + 20×41 + f=1 — 29B roundtrip
+    function tx_addr_ok() {
+        assert S3Param.addr(
+            0x0141414141414141414141414141414141414141410000000000000001)
+            == 0x0141414141414141414141414141414141414141410000000000000001
+    }
+
+    // S3-neg (truncation): 15B = x complete + 7 residual bytes of y —
+    // the guard's length AST faults assert(1)
+    function tx_point_short() {
+        var p = S3Param.point(0x000000000000000100000000000002)
+    }
+
+    // S3-neg (over-length): valid 16B Point plus one trailing 0x00 —
+    // fixed width has no trailing-residue concept: total must be exact
+    function tx_point_over() {
+        var p = S3Param.point(0x0000000000000001000000000000000200)
+    }
+
+    // S3-neg (bad bool): f=5, b=0x02 — NOT a canonical bool; the C5-4
+    // unit faults assert(1)
+    function tx_bool_noncanon() {
+        var b = S3Param.bool_of(0x000000000000000502)
+    }
+
+    // S3-neg (bad address version): version byte 0x02 (the protocol
+    // supports {0x00, 0x01, 0x05}) — the eager CTO faults CastFail(71)
+    function tx_addr_bad_version() {
+        var a = S3Param.addr(
+            0x0241414141414141414141414141414141414141410000000000000001)
+    }
+
+    // ---------------- receipt roots (main_call) ----------------
+
+    function point_ok() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_point_ok()
+        assert r["ok"]
+    }
+
+    function bool_ok() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_bool_ok()
+        assert r["ok"]
+    }
+
+    function addr_ok() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_addr_ok()
+        assert r["ok"]
+    }
+
+    function point_short() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_point_short()
+        assert !r["ok"]
+    }
+
+    function point_over() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_point_over()
+        assert !r["ok"]
+    }
+
+    function bool_noncanon() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_bool_noncanon()
+        assert !r["ok"]
+    }
+
+    function addr_bad_version() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_addr_bad_version()
+        assert !r["ok"]
+    }
+}

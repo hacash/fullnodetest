@@ -1,0 +1,290 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// StructGuard — decode-failure negative standard (fifth golden source pair;
+// inert until the struct feature lands: not registered in fitsh.toml).
+//
+// The four pinned pairs (value_point / value_token / ref_semantics /
+// params_boundary) pin the POSITIVE face of struct decoding. This file pins
+// the NEGATIVE face: every decode-failure family of FITSH-HALF-TYPE-PLAN
+// §8.7 (runtime negatives DN1–DN13, catalogued in docs.loc/half-type/
+// negatives-plan.md) gets its own external entry plus a paired test root
+// asserting receipt failure (`assert !r[0]` in negative_decode.test.fitsh).
+//
+// Failure mechanisms (D-S14): both are unrecoverable `Error::fault`; the
+// only test-visible shape is a failed receipt.
+//   AST          structural guards (TIS / SIZE / TLIST / LENGTH / frame
+//                walk / CU8 cap / on-demand exit guard)
+//   CastFail(71) address-field version check (`CUT 21; CTO Address; POP`)
+//
+// Coverage table (root name -> DN -> mechanism -> entry):
+//
+//   dn01(+b)  DN1  fixed-width wrong total length (15B / 17B vs 16B)
+//                 AST (SIZE != 16)                    decode_bad_length
+//   dn02      DN2  bad address version byte in fixed-width Holder
+//                 CastFail(71)                        decode_holder
+//   dn02c     DN2  CONTRAST: version 0x00 decodes      decode_holder
+//   dn02b     G1   bad address version in a VARLEN frame (Cert)
+//                 CastFail(71) inside frame walk      decode_cert
+//   dn02d     G1   CONTRAST: version 0x00 decodes      decode_cert
+//   dn03      DN3  non-Bytes dynamic source (stored u128 as Point)
+//                 AST (TIS Bytes, 16B would pass SIZE) decode_dynamic_as_point
+//   dn04      DN4  truncated varlen frame (len8 lies)
+//                 AST (frame walk overrun)            decode_token_name
+//   dn05      DN5  trailing residue after a valid frame
+//                 AST (strict total consumption)      decode_token_name
+//   dn06      DN6  `nil as Struct` (never-written key)
+//                 AST (TIS Bytes)                     decode_nil_key
+//   dn07      DN7  bad blob into a framed `p: Point` parameter
+//                 AST (always-on entry guard)         decode_framed_raw
+//   dn08      DN8  map into `q: ref Point` parameter
+//                 AST (TLIST)                         bump_ref
+//   dn09      DN9  wrong-length list into `q: ref Point`
+//                 AST (LENGTH != 2)                   bump_ref
+//   dn10      DN10 wrong-element-type list into `q: ref Point`
+//                 AST (per-field TIS)                 bump_ref
+//   dn11      DN11 scalar `as ref Point`
+//                 AST (TLIST)                         decode_scalar_as_ref
+//   dn12      DN12 freeze with a 256B variable field (len8 cap)
+//                 AST (CU8 at freeze, D-S18)          freeze_overlong
+//   dn12b     G4   CONTRAST: total exactly 255 freezes and round-trips
+//                                                     freeze_at_total_cap
+//   dn12c     D3-a  freeze with total 256B (every field within the len8
+//                 cap) AST (assembly SIZE<=255, C1/D3-a) freeze_over_total_cap
+//   dn13      DN13 bad dynamic source at a `-> Point` exit (on-demand guard)
+//                 AST (exit guard before RET)         return_bad_point
+//   dn13b     DN13 CONTRAST: proven Point exits with 0 guard instructions
+//                                                     return_bad_point
+//
+// Contrast roots (dn01..dn13 suffixed c/b/d variants asserting `r[0]`) pin
+// that the guards are SELECTIVE: the same entry decodes a well-formed blob,
+// so M2 cannot pass by inserting a blanket failure.
+//
+// G-gap closure carried by this pair (negatives-plan.md §IV): G1 (address
+// fields: Holder fixed-width + Cert varlen), G2 (decode-failure runtime
+// negatives: this whole file), G3 (exit on-demand guard: dn13), G4 (freeze
+// >255 cap: dn12). Not carried here: G5 (nested Rect round trip stays a
+// POSITIVE pin for value_point), G6 (tuple/map literal syntax ->
+// conformance CN21/CN28), G7 (error-text wording -> M2 acceptance).
+// ============================================================================
+
+contract StructGuard {
+
+    const RENT = 100
+
+    // ---------------------------------------------------------------
+    // Declarations. Point/Token mirror the pinned sources (16B fixed /
+    // len8 varlen). Holder and Cert close the G1 gap: NO pinned source
+    // had an address field, so the eager `CTO Address` version check
+    // (D-S14, §9.6=A) had no test surface before this pair.
+    // ---------------------------------------------------------------
+
+    // 16B fixed: x(8B BE) ++ y(8B BE).
+    struct Point {
+        x: u64,
+        y: u64,
+    }
+
+    // 29B fixed: owner(21B address) ++ amount(8B BE). The decode guard
+    // asserts SIZE == 29 AND cuts 21 bytes at offset 0 with a version
+    // check (first byte must be 0x00) -> CastFail(71) otherwise.
+    struct Holder {
+        owner: address,
+        amount: u64,
+    }
+
+    // Varlen len8: id(8B BE) ++ issuer(21B address, fixed region) ++
+    // len8(note) ++ note. The address check runs inside the frame walk.
+    struct Cert {
+        serial: u64,
+        issuer: address,
+        note: bytes,
+    }
+
+    // Varlen len8 (same shape as the pinned Token): id(8B) ++ len8(name)
+    // ++ name ++ len8(meta) ++ meta.
+    struct Token {
+        id: u64,
+        name: bytes,
+        meta: bytes,
+    }
+
+    // ---------------------------------------------------------------
+    // DN1: fixed-width wrong total length. The guard is
+    //   DUP; SIZE; PU16 16; EQ; AST
+    // — a 15B blob (truncated y) and a 17B blob (one residue byte) both
+    // fail: fixed width has no trailing-residue concept, total length
+    // must equal the declared width exactly.
+    // ---------------------------------------------------------------
+
+    function external decode_bad_length(b: bytes) -> u64 {
+        var p = b as Point
+        return p.x
+    }
+
+    // ---------------------------------------------------------------
+    // DN2 + G1: address-typed fields. Version byte of the 21B address
+    // must be 0x00; anything else dies in `CUT 21; CTO Address; POP`
+    // with CastFail(71). decode_holder covers the fixed-width layout;
+    // decode_cert covers the same check inside a varlen frame walk
+    // (fixed region first, so the check fires at offset 8 there).
+    // ---------------------------------------------------------------
+
+    function external decode_holder(b: bytes) -> address {
+        var h = b as Holder
+        return h.owner
+    }
+
+    function external decode_cert(b: bytes) -> address {
+        var c = b as Cert
+        return c.issuer
+    }
+
+    // ---------------------------------------------------------------
+    // DN3: a non-Bytes dynamic source masquerading at the right width.
+    // A stored u128 IS 16 bytes — only the leading `DUP; TIS Bytes; AST`
+    // (D-S15) can reject it. Call store_u128 first, then decode.
+    // ---------------------------------------------------------------
+
+    function external store_u128(key: bytes, v: u128) {
+        storage_new(key, v, RENT)
+    }
+
+    function external decode_dynamic_as_point(key: bytes) -> u64 {
+        var v = storage_load(key)  // Dynamic holding exactly 16B
+        var p = v as Point  // TIS Bytes guard fires: not Bytes
+        return p.x
+    }
+
+    // ---------------------------------------------------------------
+    // DN4 + DN5: varlen frame walk. The walk asserts each len8 prefix is
+    // readable, no field overruns the buffer, and consumption is strictly
+    // total. DN4: len8 claims 5 while only 3 payload bytes remain
+    // (overrun). DN5: a fully consistent 12B Token plus one trailing
+    // 0xff byte (residue). decode_token_name serves both roots.
+    // ---------------------------------------------------------------
+
+    function external decode_token_name(b: bytes) -> bytes {
+        var t = b as Token
+        return t.name
+    }
+
+    // ---------------------------------------------------------------
+    // DN6: `nil as Struct` — an absent key loads nil and nil is not
+    // Bytes (same TIS Bytes guard as DN3). The positive sources always
+    // branch on nil first (absent_is_nil / name_of); this entry decodes
+    // bare, which is the designed decode failure.
+    // ---------------------------------------------------------------
+
+    function external decode_nil_key(key: bytes) -> u64 {
+        var v = storage_load(key)  // never written -> nil
+        var p = v as Point
+        return p.x
+    }
+
+    // ---------------------------------------------------------------
+    // DN7: framed-parameter entry guard (P2, always inserted). The
+    // caller feeds 15B of garbage straight into the `p: Point` wire —
+    // the callee body never runs; the guard fails at the boundary.
+    // ---------------------------------------------------------------
+
+    function external decode_framed_raw(p: Point) -> u64 {
+        return p.x
+    }
+
+    // ---------------------------------------------------------------
+    // DN8/DN9/DN10: `q: ref Point` entry guards (P6, always inserted):
+    //   TLIST  (map is not a list)                    -> dn08
+    //   LENGTH == 2 (3-item list)                     -> dn09
+    //   per-field TIS U64 (bytes elements)            -> dn10
+    // Same bridge as params_boundary.bump_ref; the negative roots differ
+    // only in the wire they feed.
+    // ---------------------------------------------------------------
+
+    function external bump_ref(p: ref Point, dx: u64) -> ref Point {
+        p.x += dx
+        return p
+    }
+
+    // ---------------------------------------------------------------
+    // DN11: scalar into `as ref Point` — the reference decode guard
+    //   DUP; TLIST; AST; ...
+    // rejects non-list sources before any LENGTH work (D-S2/D-S15).
+    // ---------------------------------------------------------------
+
+    function external decode_scalar_as_ref(x: u64) -> u64 {
+        var q = x as ref Point
+        return q.x
+    }
+
+    // ---------------------------------------------------------------
+    // DN12 + G4: freeze-time caps. The reference form holds variable
+    // fields as list items (uncapped), but freezing assembles the framed
+    // value form, whose len8 prefix caps a field at 255 AND whose
+    // assembly guard (C1/D3-a, a protocol-level assembly guard like the
+    // len8 CU8) caps the TOTAL at 255.
+    // freeze_overlong doubles a 16B chunk four times to exactly 256B;
+    // the `CU8` len8 cap must fail the freeze (AST).
+    // freeze_at_total_cap is the total-cap contrast: a 245B name puts
+    // the snapshot at exactly 255 total (8 + 1+245 + 1+0) — every len8
+    // prefix in range, the assembly SIZE<=255 assert exactly at its
+    // boundary: it freezes, round-trips, and returns the snapshot size.
+    // freeze_over_total_cap is the D3-a negative: a 246B name (still
+    // within the len8 cap) pushes the total to 256, so the assembly
+    // assert fires (AST) while every per-field check passes.
+    // ---------------------------------------------------------------
+
+    function external freeze_overlong() -> bytes {
+        var name = 0x000102030405060708090a0b0c0d0e0f  // 16B
+        name = name ++ name  // 32B
+        name = name ++ name  // 64B
+        name = name ++ name  // 128B
+        name = name ++ name  // 256B
+        var q = ref Token { id: 1, name: name, meta: "" }
+        return q as bytes  // freeze: len8 cap fires here (AST)
+    }
+
+    function external freeze_at_total_cap() -> u64 {
+        var name = 0x000102030405060708090a0b0c0d0e  // 15B
+        name = name ++ name  // 30B
+        name = name ++ name  // 60B
+        name = name ++ name  // 120B
+        name = name ++ name  // 240B
+        name = name ++ 0x0102030405  // 245B
+        var q = ref Token { id: 1, name: name, meta: "" }
+        var snap = q as bytes  // total 255 = 8 + 1+245 + 1+0: freezes
+        var back = snap as Token
+        assert back.id == 1
+        assert back.name == name
+        return size(snap)
+    }
+
+    function external freeze_over_total_cap() -> bytes {
+        var name = 0x000102030405060708090a0b0c0d0e  // 15B
+        name = name ++ name  // 30B
+        name = name ++ name  // 60B
+        name = name ++ name  // 120B
+        name = name ++ name  // 240B
+        name = name ++ 0x010203040506  // 246B
+        var q = ref Token { id: 1, name: name, meta: "" }
+        return q as bytes  // freeze: total 8+1+246+1+0 = 256 —
+        // the assembly SIZE<=255 assert fires
+        // here (AST; the len8 cap does NOT)
+    }
+
+    // ---------------------------------------------------------------
+    // DN13 + G3: exit guard ON DEMAND (P3/D-S12). Returning a proven
+    // Point compiles to zero guard instructions (the pinned positive
+    // face); returning a raw dynamic source (1B bytes here) makes the
+    // compiler insert the decode guard before RET — 1B != 16B -> AST.
+    // The bool flips between the negative and contrast roots, so both
+    // faces of "on demand" live in one function.
+    // ---------------------------------------------------------------
+
+    function external return_bad_point(flag: bool) -> Point {
+        if flag {
+            return 0x00  // dynamic source -> exit guard -> AST
+        }
+        return Point { x: 1, y: 2 }
+    }
+}

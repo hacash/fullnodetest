@@ -1,0 +1,8 @@
+# fitshc test lock v2
+# fitshc 1.0.0  params mainnet d8bf7d160e305f3e  height 100000  kernels   guard L2
+
+[InstMatrixL2::instance_plain]
+gas = compute 107 resource 60 storage 0
+hac alice 9999999015649:240 -> 9999998932148:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+result = ok

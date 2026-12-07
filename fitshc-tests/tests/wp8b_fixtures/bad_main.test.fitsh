@@ -10,6 +10,6 @@ debug sec {
     function root() {
         test.new_tx()
         var r = main.targett()
-        assert r[0]
+        assert r["ok"]
     }
 }

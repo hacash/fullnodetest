@@ -1,0 +1,23 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// guard-matrix/bool -- C4 registration table row C⑤: bool canonicalization / external (the L2+ domain of the
+// value-form decode bit; D1-a three-round revision: no decode at L0, the L1 skeleton does not include it --
+// any non-zero is true; at L2+ the entry/exit/as full-strength domains canonically normalize to 0x00/0x01).
+// ============================================================================
+
+contract FlagGate {
+
+    // 9B fixed: ok(1B bool) ++ pad(8B BE).
+    struct Flagged {
+        ok: bool,
+        pad: u64,
+    }
+
+    function external check(f: Flagged) -> u64 {
+        if f.ok {
+            return 1
+        }
+        return 0
+    }
+}

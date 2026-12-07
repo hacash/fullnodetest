@@ -45,7 +45,7 @@ debug negnometa {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = test.deploy("HACDFragment", 0x)
-        assert r[0] == false
-        assert r[1] == "ActCallError(95): asset serial 1028 not found"
+        assert r["ok"] == false
+        assert r["error"] == "ActCallError(95): asset serial 1028 not found"
     }
 }

@@ -74,8 +74,8 @@ debug poolcore {
     account alice
     account bob
 
-    deploy PoolCore = { by: alice, gas: 60 }        //
-    deploy Shell   = { by: alice, gas: 60 }         //
+    deploy PoolCore = { by: alice, gas_max: 60 }        //
+    deploy Shell   = { by: alice, gas_max: 60 }         //
 
     //
     function inline mk_legs(kind: bytes, serial: u64, amount: u64) -> list {
@@ -343,7 +343,7 @@ debug poolcore {
         test.new_tx()
         test.by(alice)
         var r = main.inherit_explicit_address_probe_tx()
-        assert r[0]
+        assert r["ok"]
     }
 
     //
@@ -351,7 +351,7 @@ debug poolcore {
         test.new_tx()
         test.by(alice)
         var r = main.standalone_deploy_zero_state_tx()
-        assert r[0]
+        assert r["ok"]
     }
 
     //
@@ -360,8 +360,8 @@ debug poolcore {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.standalone_payable_hac_no_intent_tx()
-        assert r[0] == false
-        assert r[1] == "ActCallError(95): IntentError(153): intent_use_kind found no open intent of this kind"
+        assert r["ok"] == false
+        assert r["error"] == "ActCallError(95): IntentError(153): intent_use_kind found no open intent of this kind"
     }
 
     //
@@ -369,8 +369,8 @@ debug poolcore {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.standalone_payable_sat_no_intent_tx()
-        assert r[0] == false
-        assert r[1] == "ActCallError(95): IntentError(153): intent_use_kind found no open intent of this kind"
+        assert r["ok"] == false
+        assert r["error"] == "ActCallError(95): IntentError(153): intent_use_kind found no open intent of this kind"
     }
 
     //
@@ -378,19 +378,19 @@ debug poolcore {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.standalone_payable_asset_no_intent_tx()
-        assert r[0] == false
-        assert r[1] == "ActCallError(95): IntentError(153): intent_use_kind found no open intent of this kind"
+        assert r["ok"] == false
+        assert r["error"] == "ActCallError(95): IntentError(153): intent_use_kind found no open intent of this kind"
     }
 
     //
     //
     function standalone_permit_hac_no_intent() {
-        test.set_hac(PoolCore, 1:248)
+        test.set_hac(PoolCore, 1hac)
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.standalone_permit_hac_no_intent_tx()
-        assert r[0] == false
-        assert r[1] == "ActCallError(95): IntentError(153): intent_use_kind found no open intent of this kind"
+        assert r["ok"] == false
+        assert r["error"] == "ActCallError(95): IntentError(153): intent_use_kind found no open intent of this kind"
     }
 
     //
@@ -399,19 +399,19 @@ debug poolcore {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.standalone_permit_sat_no_intent_tx()
-        assert r[0] == false
-        assert r[1] == "ActCallError(95): IntentError(153): intent_use_kind found no open intent of this kind"
+        assert r["ok"] == false
+        assert r["error"] == "ActCallError(95): IntentError(153): intent_use_kind found no open intent of this kind"
     }
 
     //
     //
     function standalone_permit_asset_no_intent() {
-        test.set_asset(PoolCore, 36, 10:248)
+        test.set_asset(PoolCore, 36, 10hac)
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.standalone_permit_asset_no_intent_tx()
-        assert r[0] == false
-        assert r[1] == "ActCallError(95): IntentError(153): intent_use_kind found no open intent of this kind"
+        assert r["ok"] == false
+        assert r["error"] == "ActCallError(95): IntentError(153): intent_use_kind found no open intent of this kind"
     }
 
     //
@@ -419,8 +419,8 @@ debug poolcore {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.standalone_hacd_hook_absent_tx()
-        assert r[0] == false
-        assert r[1] == "ActCallError(95): CallNotExist(51): abst call PayableHACD not found in n1C3QAVPduPCnWWMdbB8RvdaRrTPQj2AU"
+        assert r["ok"] == false
+        assert r["error"] == "ActCallError(95): CallNotExist(51): abst call PayableHACD not found in n1C3QAVPduPCnWWMdbB8RvdaRrTPQj2AU"
     }
 
     //
@@ -428,8 +428,8 @@ debug poolcore {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.standalone_call_open_not_external_tx()
-        assert r[0] == false
-        assert r[1] == "CallNotExternal(62): contract n1C3QAVPduPCnWWMdbB8RvdaRrTPQj2AU func sign e85fde5d"
+        assert r["ok"] == false
+        assert r["error"] == "CallNotExternal(62): contract n1C3QAVPduPCnWWMdbB8RvdaRrTPQj2AU func sign e85fde5d"
     }
 
     //
@@ -437,8 +437,8 @@ debug poolcore {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.standalone_view_open_edit_only_tx()
-        assert r[0] == false
-        assert r[1] == "IntentError(153): native ctl 'intent_new_flat_kv' not allowed in non-edit mode"
+        assert r["ok"] == false
+        assert r["error"] == "IntentError(153): native ctl 'intent_new_flat_kv' not allowed in non-edit mode"
     }
 
     //
@@ -447,8 +447,8 @@ debug poolcore {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.standalone_pure_consume_edit_only_tx()
-        assert r[0] == false
-        assert r[1] == "IntentError(153): native ctl 'intent_use_kind' not allowed in non-edit mode"
+        assert r["ok"] == false
+        assert r["error"] == "IntentError(153): native ctl 'intent_use_kind' not allowed in non-edit mode"
     }
 
     //
@@ -456,8 +456,8 @@ debug poolcore {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.inherit_shell_no_intent_revert_tx()
-        assert r[0] == false
-        assert r[1] == "ActCallError(95): IntentError(153): intent_use_kind found no open intent of this kind"
+        assert r["ok"] == false
+        assert r["error"] == "ActCallError(95): IntentError(153): intent_use_kind found no open intent of this kind"
     }
 
     //
@@ -465,7 +465,7 @@ debug poolcore {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.open_empty_dangling_ok_tx()
-        assert r[0]
+        assert r["ok"]
     }
 
     //
@@ -473,7 +473,7 @@ debug poolcore {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.open_unconsumed_leg_dangling_ok_tx()
-        assert r[0]
+        assert r["ok"]
     }
 
     //
@@ -482,7 +482,7 @@ debug poolcore {
         test.new_tx()
         test.by(alice); test.gas(99)
         var r = main.open_bindings_appended_ok_tx()
-        assert r[0]
+        assert r["ok"]
     }
 
     //
@@ -491,8 +491,8 @@ debug poolcore {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.open_bind_from_cast_revert_tx()
-        assert r[0] == false
-        assert r[1] == "CastFail(71): address bytes length 2 invalid, expected 21"
+        assert r["ok"] == false
+        assert r["error"] == "CastFail(71): address bytes length 2 invalid, expected 21"
     }
 
     //
@@ -500,8 +500,8 @@ debug poolcore {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.open_odd_legs_revert_tx()
-        assert r[0] == false
-        assert r[1] == "IntentError(153): native ctl 'intent_new_flat_kv' requires list(key,value,...)"
+        assert r["ok"] == false
+        assert r["error"] == "IntentError(153): native ctl 'intent_new_flat_kv' requires list(key,value,...)"
     }
 
     //
@@ -509,8 +509,8 @@ debug poolcore {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.open_duplicate_keys_revert_tx()
-        assert r[0] == false
-        assert r[1] == "IntentError(153): intent put_pairs duplicate key in batch"
+        assert r["ok"] == false
+        assert r["error"] == "IntentError(153): intent put_pairs duplicate key in batch"
     }
 
     //
@@ -519,8 +519,8 @@ debug poolcore {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.open_second_in_tx_revert_tx()
-        assert r[0] == false
-        assert r[1] == "IntentError(153): intent kind already open for this contract"
+        assert r["ok"] == false
+        assert r["error"] == "IntentError(153): intent kind already open for this contract"
     }
 
     //
@@ -529,8 +529,8 @@ debug poolcore {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.consume_missing_leg_revert_tx()
-        assert r[0] == false
-        assert r[1] == "ActCallError(95): IntentError(153): intent key not found"
+        assert r["ok"] == false
+        assert r["error"] == "ActCallError(95): IntentError(153): intent key not found"
     }
 
     //
@@ -541,7 +541,7 @@ debug poolcore {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.consume_amount_mismatch_revert_tx()
-        assert r[0] == false
+        assert r["ok"] == false
         assert test.fail_kind(r) == "require"
         assert test.fail_code(r) == 150
         assert test.fail_value(r) == 28
@@ -553,7 +553,7 @@ debug poolcore {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.consume_binding_mismatch_revert_tx()
-        assert r[0] == false
+        assert r["ok"] == false
         assert test.fail_kind(r) == "require"
         assert test.fail_code(r) == 150
         assert test.fail_value(r) == 29
@@ -564,7 +564,7 @@ debug poolcore {
         test.new_tx()
         test.by(alice); test.gas(99)
         var r = main.open_pay_hac_i1_100_check()
-        assert r[0]
+        assert r["ok"]
     }
 
     //
@@ -573,11 +573,11 @@ debug poolcore {
         test.new_tx()
         test.by(alice); test.gas(99)
         var r = main.open_pay_hac_i1_100()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(alice); test.gas(99)
         var r2 = main.permit_hac_unbound_ok_2()
-        assert r2[0]
+        assert r2["ok"]
     }
 
     //
@@ -585,11 +585,11 @@ debug poolcore {
         test.new_tx()
         test.by(alice); test.gas(99)
         var r = main.open_pay_hac_i1_100()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(alice); test.gas(99)
         var r2 = main.permit_hac_bound_to_ok_2()
-        assert r2[0]
+        assert r2["ok"]
     }
 
     //
@@ -597,7 +597,7 @@ debug poolcore {
         test.new_tx()
         test.by(alice); test.gas(99)
         var r = main.payable_sat_ok_tx()
-        assert r[0]
+        assert r["ok"]
     }
 
     //
@@ -605,11 +605,11 @@ debug poolcore {
         test.new_tx()
         test.by(alice); test.gas(99)
         var r = main.permit_sat_bound_to_ok_1()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(alice); test.gas(99)
         var r2 = main.permit_sat_bound_to_ok_2()
-        assert r2[0]
+        assert r2["ok"]
     }
 
     //
@@ -617,7 +617,7 @@ debug poolcore {
         test.new_tx()
         test.by(alice); test.gas(99)
         var r = main.payable_asset_ok_tx()
-        assert r[0]
+        assert r["ok"]
     }
 
     //
@@ -625,11 +625,11 @@ debug poolcore {
         test.new_tx()
         test.by(alice); test.gas(99)
         var r = main.permit_asset_ok_1()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(alice); test.gas(99)
         var r2 = main.permit_asset_ok_2()
-        assert r2[0]
+        assert r2["ok"]
     }
 
     //
@@ -637,7 +637,7 @@ debug poolcore {
         test.new_tx()
         test.by(alice); test.gas(99)
         var r = main.hooks_once_guard_multi_consume_ok_tx()
-        assert r[0]
+        assert r["ok"]
     }
 
     //
@@ -647,8 +647,8 @@ debug poolcore {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.payable_hac_subzhu_revert_tx()
-        assert r[0] == false
-        assert r[1] == "ActCallError(95): NativeFuncError(92): amount 1000000001:239 has precision below unit 240"
+        assert r["ok"] == false
+        assert r["error"] == "ActCallError(95): NativeFuncError(92): amount 1000000001:239 has precision below unit 240"
     }
 
     //
@@ -657,29 +657,29 @@ debug poolcore {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.permit_hac_subzhu_revert_tx()
-        assert r[0] == false
-        assert r[1] == "ActCallError(95): NativeFuncError(92): amount 1000000001:239 has precision below unit 240"
+        assert r["ok"] == false
+        assert r["error"] == "ActCallError(95): NativeFuncError(92): amount 1000000001:239 has precision below unit 240"
     }
 
     //
     //
     function payable_hac_zhu_cast_overflow_revert() {
-        test.set_hac(alice, 18446744075709551616:240)
+        test.set_hac(alice, 18446744075709551616h240)
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.payable_hac_zhu_cast_overflow_revert_tx()
-        assert r[0] == false
-        assert r[1] == "ActCallError(95): CastFail(71): cannot cast U128(18446744073709551616) to U64"
+        assert r["ok"] == false
+        assert r["error"] == "ActCallError(95): CastFail(71): cannot cast U128(18446744073709551616) to U64"
     }
 
     //
     function permit_hac_zhu_cast_overflow_revert() {
-        test.set_hac(Shell, 18446744075709551616:240)
+        test.set_hac(Shell, 18446744075709551616h240)
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.permit_hac_zhu_cast_overflow_revert_tx()
-        assert r[0] == false
-        assert r[1] == "ActCallError(95): CastFail(71): cannot cast U128(18446744073709551616) to U64"
+        assert r["ok"] == false
+        assert r["error"] == "ActCallError(95): CastFail(71): cannot cast U128(18446744073709551616) to U64"
     }
 
     //
@@ -689,15 +689,15 @@ debug poolcore {
         test.new_tx()
         test.by(alice); test.gas(99)
         var r = main.open_pay_hac_i1_100_check()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(alice); test.gas(99)
         var r2 = main.deferred_unconsumed_leg_rollback_2()
-        assert r2[0] == false
-        assert r2[1] == "require failed: 68u8"
+        assert r2["ok"] == false
+        assert r2["error"] == "require failed: 68u8"
         test.new_tx()
         test.by(alice)
         var r3 = main.deferred_unconsumed_leg_rollback_3()
-        assert r3[0]
+        assert r3["ok"]
     }
 }

@@ -1,0 +1,33 @@
+pragma fitsh 1.0.0
+
+// C9 task 7 certification fixture (fsr/c9g): uint families across encoding
+// bands on real if/while control flow. This is the corpus carrier for the
+// official (uint) value-slot path — the natural corpus carries its typed
+// uint slots almost exclusively inside lockscript units, whose relocation
+// tables are a wire-B deliverable, so without this pack the corpus-level
+// shape/differential sweeps would have nothing official to bite on.
+// Control-flow shape mirrors vm/src/fitshc/c9_wire_tests.rs CTRL_SRC (the
+// syntax that lane pinned): forward AND backward jumps around real regions.
+contract CertCtrl {
+    const U8V: u8 = 7
+    const U64V: u64 = 200
+    const U128V: u128 = 65536
+
+    function f(a: u64) -> u64 {
+        var t = 0
+        if a > U64V { t = U64V + a } else { t = a - 1 }
+        var i = U64V
+        while i > 0 {
+            i = i - U64V / 4
+            if i < a { t = t + i }
+        }
+        return t + U64V
+    }
+
+    // `as T` face on a narrow const: the compat gate must keep the burned
+    // value inside the DECLARED width (u8) regardless of the cast target.
+    function g(a: u128) -> u128 {
+        if a > U128V { return a - U128V }
+        return a + U128V + U8V as u128
+    }
+}

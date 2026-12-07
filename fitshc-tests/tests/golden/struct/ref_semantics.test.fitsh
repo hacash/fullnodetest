@@ -1,0 +1,131 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// Golden test entry pinning the reference-form struct standard
+// (ref_semantics.fitsh, semantics R1-R5, R7; R6 removed in v1).
+//
+// NOT registered in fitsh.toml yet: the struct feature is not implemented.
+// When it lands: add this file to [test].files, run
+//   fitshc test fitshc-tests/tests/golden/struct/ref_semantics.test.fitsh --bless
+// and commit the lock.
+// ============================================================================
+
+include "ref_semantics.fitsh"
+// The S5 anchor contract is deployed alongside: aliasing (R2) is only
+// meaningful as a mirror of deep-copy semantics.
+include "value_point.fitsh"
+
+debug RefSemanticsTests {
+    lib main = 255
+    lib test = 254
+    account alice = "struct-ref-alice"
+    account bob = "struct-value-bob"
+
+    deploy StructRef = { by: alice, gas_max: 99 }
+    deploy StructValue = { by: alice, gas_max: 99 }
+
+    // R2: shared aliasing — the mirror of value_point's copy_semantics
+    // (S5). Both must hold: copies isolate, aliases share.
+    function tx_alias_semantics() {
+        assert StructRef.alias_semantics() == 9
+        assert StructValue.copy_semantics() == 10
+    }
+
+    // R1: identical field syntax on both forms; the only observable
+    // difference is aliasing (asserted inside dual_form: 5 + 7).
+    function tx_dual_form() {
+        assert StructRef.dual_form() == 12
+    }
+
+    // R3: O(1) in-place variable field writes on the reference form.
+    function tx_fast_variable_rename() {
+        assert StructRef.fast_rename("gold") == "mutated"
+        assert StructRef.fast_rename("") == "mutated"
+    }
+
+    // C1: compound assignment on reference fields — in-place
+    // read-modify-write (returns 15 + 40).
+    function tx_compound_assignment_ref() {
+        assert StructRef.compound_ref() == 55
+    }
+
+    // R4: freeze — `ref as bytes` snapshots; later mutations leave the
+    // snapshot untouched (asserted inside freeze: returns the frozen id).
+    function tx_freeze_isolation() {
+        assert StructRef.freeze("gold") == 7
+    }
+
+    // R7: pass by reference through an inline function — callee writes
+    // penetrate back.
+    function tx_mutate_through_param() {
+        assert StructRef.mutate_through_param() == "abc"
+    }
+
+    // R7 contrast: value-form parameters deep-copy — callee writes are
+    // isolated.
+    function tx_value_param_isolation() {
+        assert StructRef.value_param_isolated() == "a"
+    }
+
+    // R4 wire-form pin: a frozen reference reproduces the exact framed
+    // layout (asserted inside freeze via snapshot decode).
+    function tx_freeze_wire_form() {
+        assert StructRef.freeze("g") == 7
+    }
+
+    function alias_semantics() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_alias_semantics()
+        assert r["ok"]
+    }
+
+    function dual_form() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_dual_form()
+        assert r["ok"]
+    }
+
+    function fast_variable_rename() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_fast_variable_rename()
+        assert r["ok"]
+    }
+
+    function compound_assignment_ref() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_compound_assignment_ref()
+        assert r["ok"]
+    }
+
+    function freeze_isolation() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_freeze_isolation()
+        assert r["ok"]
+    }
+
+    function mutate_through_param() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_mutate_through_param()
+        assert r["ok"]
+    }
+
+    function value_param_isolation() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_value_param_isolation()
+        assert r["ok"]
+    }
+
+    function freeze_wire_form() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_freeze_wire_form()
+        assert r["ok"]
+    }
+}

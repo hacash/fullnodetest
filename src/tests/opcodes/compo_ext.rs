@@ -72,7 +72,7 @@ contract CompoExtTest {
 
     // --- TUPLE2LIST conversion ---
     function external ircode test_tuple_to_list() -> u64 {
-        var t = tuple(5 as u64, 6 as u64)
+        var t = tuple { 5 as u64, 6 as u64 }
         var li = tuple_to_list(t)
         if li is nil { return 1 }
         if length(li) as u64 != 2 { return 2 }

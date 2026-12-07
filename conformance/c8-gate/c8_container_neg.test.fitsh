@@ -1,0 +1,29 @@
+pragma fitsh 1.0.0
+
+// CHANGES C8 corpus cell runner (see c8_container_neg.fitsh).
+// Expected: `fitshc test` fails at COMPILE time with the §3.6 D9
+// container exact-match rejection (`list<u64>` vs `list<u8>`).
+// (Pre-C8 this file compiled and the section ran green against the
+// silently mis-typed boundary.)
+include "c8_container_neg.fitsh"
+
+debug C8ContainerNeg {
+    lib main = 255
+    lib test = 254
+    account alice = "c8-container-neg-alice"
+    account bob = "c8-container-neg-bob"
+
+    deploy CalleeLib = { by: alice, gas_max: 99 }
+    deploy Caller = { by: alice, gas_max: 99 }
+
+    function tx_probe() {
+        assert Caller.probe() == 1
+    }
+
+    function probe() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_probe()
+        assert r["ok"]
+    }
+}

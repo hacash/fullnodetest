@@ -1,0 +1,28 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// guard-matrix family A cell: as_badaddr @ L0 (CHANGES C4 three-round registration table, row A).
+// The level L0 is injected via --guard-level L0 by the pack's run.sh; the lock header guard L0 pins the level.
+// Cell expectation: the bad version byte blob passes through (no decode guard at L0, zero-instruction retype)
+// ============================================================================
+
+include "matrix.fitsh"
+
+debug AsMatrixL0 {
+    lib main = 255
+    lib test = 254
+    account alice = "gm-as-alice"
+
+    deploy AsBox = { by: alice, gas_max: 99 }
+
+    function tx_badaddr() {
+        var v = AsBox.as_holder(0x0000000000000001024141414141414141414141414141414141414141)
+    }
+
+    function as_badaddr() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_badaddr()
+        assert r["ok"]
+    }
+}

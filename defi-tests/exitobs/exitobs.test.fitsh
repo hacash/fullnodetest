@@ -37,9 +37,9 @@ debug exitobs {
     account alice
     account bob
 
-    deploy Top = { src: "Top", by: alice, gas: 99 }
-    deploy Inner = { src: "Inner", by: alice, gas: 99 }
-    deploy Hooked = { src: "Hooked", by: alice, gas: 99 }
+    deploy Top = { src: "Top", by: alice, gas_max: 99 }
+    deploy Inner = { src: "Inner", by: alice, gas_max: 99 }
+    deploy Hooked = { src: "Hooked", by: alice, gas_max: 99 }
 
     //
 
@@ -78,7 +78,7 @@ debug exitobs {
         test.new_tx()
         test.by(alice); test.gas(99)
         var r = main.top_ok_tx()
-        assert r[0]
+        assert r["ok"]
         assert test.fail_kind(r) is nil
         assert test.fail_code(r) is nil
         assert test.fail_value(r) is nil
@@ -91,9 +91,9 @@ debug exitobs {
         test.new_tx()
         test.by(alice); test.gas(99)
         var r = main.top_require_tx()
-        assert r[0] == false
-        assert r[1] == "require failed: 404u16"
-        assert r[2] == 404
+        assert r["ok"] == false
+        assert r["error"] == "require failed: 404u16"
+        assert r["code"] == 404
         assert test.fail_kind(r) == "require"
         assert test.fail_code(r) == 150
         assert test.fail_value(r) == 404
@@ -105,9 +105,9 @@ debug exitobs {
         test.new_tx()
         test.by(alice); test.gas(99)
         var r = main.bare_require_tx()
-        assert r[0] == false
-        assert r[1] == "require failed: 404u16"
-        assert r[2] == 404
+        assert r["ok"] == false
+        assert r["error"] == "require failed: 404u16"
+        assert r["code"] == 404
         assert test.fail_kind(r) == "require"
         assert test.fail_code(r) == 150
         assert test.fail_value(r) == 404
@@ -121,9 +121,9 @@ debug exitobs {
         test.new_tx()
         test.by(alice); test.gas(99)
         var r = main.carrier_require_tx()
-        assert r[0] == false
-        assert r[1] == "ActCallError(95): UserAbort(150): require failed: 404u16"
-        assert r[2] is nil
+        assert r["ok"] == false
+        assert r["error"] == "ActCallError(95): UserAbort(150): require failed: 404u16"
+        assert r["code"] is nil
         assert test.fail_kind(r) == "require"
         assert test.fail_code(r) == 150
         assert test.fail_value(r) == 404
@@ -134,8 +134,8 @@ debug exitobs {
         test.new_tx()
         test.by(alice); test.gas(99)
         var r = main.top_throw_tx()
-        assert r[0] == false
-        assert r[1] == "VM return failed: 42u8"
+        assert r["ok"] == false
+        assert r["error"] == "VM return failed: 42u8"
         assert test.fail_kind(r) == "throw"
         assert test.fail_code(r) == 151
         assert test.fail_value(r) == 42
@@ -149,7 +149,7 @@ debug exitobs {
         test.new_tx()
         test.by(alice); test.gas(99)
         var r = test.deploy("NonZero")
-        assert r[0] == false
+        assert r["ok"] == false
         assert test.fail_kind(r) == "return"
         assert test.fail_code(r) == 0
         assert test.fail_value(r) == 7
@@ -162,7 +162,7 @@ debug exitobs {
         test.set_hac(bob, zhu_to_hac(1))
         test.by(bob); test.gas(99)
         var r = main.dust_tx()
-        assert r[0] == false
+        assert r["ok"] == false
         assert test.fail_kind(r) is nil
         assert test.fail_code(r) is nil
         assert test.fail_value(r) is nil

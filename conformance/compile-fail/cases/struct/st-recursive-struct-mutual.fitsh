@@ -1,0 +1,20 @@
+pragma fitsh 1.0.0
+
+// negatives-plan CN7 / §8.7 D-S7: the struct schema graph must be acyclic —
+// mutually recursive declarations (A needs B needs A) have no finite byte
+// width and are rejected. (st-recursive-struct.fitsh pins the direct
+// self-recursion.)
+
+contract RecursiveStructMutual {
+    struct A {
+        b: B,
+    }
+
+    struct B {
+        a: A,
+    }
+
+    function probe() -> u64 {
+        return 0
+    }
+}

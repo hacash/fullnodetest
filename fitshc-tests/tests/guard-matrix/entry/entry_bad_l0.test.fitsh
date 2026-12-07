@@ -1,0 +1,29 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// guard-matrix entry cell: entry_bad @ L0 (CHANGES C4 three-round guard registration table).
+// The level is injected via --guard-level L0 by the pack's run.sh; the lock header guard L0 pins the real level
+// (running this file bare without the flag executes at the default L2 -- the level fact is governed by the lock header).
+// Cell expectation: the 15B bad blob passes through (no entry guard at L0/L1; the body reads the first 8B as usual)
+// ============================================================================
+
+include "matrix.fitsh"
+
+debug GateL0 {
+    lib main = 255
+    lib test = 254
+    account alice = "gm-entry-alice"
+
+    deploy Gate = { by: alice, gas_max: 99 }
+
+    function tx_entry_bad() {
+        var v = Gate.put(0x000000000000000100000000000002)
+    }
+
+    function entry_bad() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_entry_bad()
+        assert r["ok"]
+    }
+}

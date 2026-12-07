@@ -8,9 +8,9 @@ debug Contract {
     account alice = "golden-alice"
     account bob = "golden-bob"
 
-    deploy LibMath = { by: alice, gas: 99 }
-    deploy BaseVault = { by: alice, gas: 99 }
-    deploy App = { by: alice, gas: 99 }
+    deploy LibMath = { by: alice, gas_max: 99 }
+    deploy BaseVault = { by: alice, gas_max: 99 }
+    deploy App = { by: alice, gas_max: 99 }
 
     // ping(5) = bump(5) + add1(5) = 6 + 6 = 12
     function tx_ping(n: u64) {
@@ -33,7 +33,7 @@ debug Contract {
         test.by(alice)
         test.gas(99)
         var r = main.tx_ping(5)
-        assert r[0]
+        assert r["ok"]
     }
 
     function ping_runtime() {
@@ -41,14 +41,14 @@ debug Contract {
         test.gas(99)
         var n = 5
         var r = main.tx_ping(n)
-        assert r[0]
+        assert r["ok"]
     }
 
     function inherit_parent() {
         test.by(alice)
         test.gas(99)
         var r = main.tx_parent()
-        assert r[0]
+        assert r["ok"]
     }
 
     // Default `fitshc test` compiles the debug artifact, so tag() emits
@@ -57,7 +57,7 @@ debug Contract {
         test.by(alice)
         test.gas(99)
         var r = main.tx_tag()
-        assert r[0]
+        assert r["ok"]
         test.expect_log("dbg")
     }
 
@@ -65,7 +65,7 @@ debug Contract {
         test.by(alice)
         test.gas(99)
         var r = test.deploy("App", 0x)
-        assert r[0]
+        assert r["ok"]
     }
 
     // ping is not viewable: log is InstDisabled in CALLEXTVIEW. plus_one is
@@ -88,17 +88,17 @@ debug Contract {
         test.by(alice)
         test.gas(99)
         var u = test.update(App, "AppV2")
-        assert u[0]
+        assert u["ok"]
         test.gas(99)
         var r = main.tx_ping_v2()
-        assert r[0]
+        assert r["ok"]
     }
 
     function ping_log() {
         test.by(alice)
         test.gas(99)
         var r = main.tx_ping(5)
-        assert r[0]
+        assert r["ok"]
         test.expect_log(App, "ping")
     }
 
@@ -111,7 +111,7 @@ debug Contract {
         test.by(alice)
         test.gas(99)
         var r = main.tx_ping(5)
-        assert r[0]
+        assert r["ok"]
         test.expect_log(r)
     }
 
@@ -123,8 +123,8 @@ debug Contract {
         test.by(alice)
         test.gas(99)
         var r = main.tx_ping(5)
-        assert r[0]
-        test.expect_log(r[0], r[1], r[2], r[3], r[4], r[5], App, "ping", 5)
+        assert r["ok"]
+        test.expect_log(r["ok"], r["error"], r["code"], r["gas_compute"], r["gas_resource"], r["gas_storage"], App, "ping", 5)
     }
 
     // The contains slot: the last pattern matches substring-wise across the
@@ -133,7 +133,7 @@ debug Contract {
         test.by(alice)
         test.gas(99)
         var r = main.tx_ping(5)
-        assert r[0]
+        assert r["ok"]
         test.expect_log(App, "ping", "5")
     }
 }

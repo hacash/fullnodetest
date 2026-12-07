@@ -190,86 +190,86 @@ contract HacdProtocolParserOptimized {
     function parse_protocol_value(value: bytes) -> tuple {
         var protocol_res = ascii_validate_transform(ASCII_CLASS_IDENT, ASCII_IDENT_LOWER_FLAGS, value)
         if protocol_res[0] as u64 != ASCII_ERR_OK {
-            return tuple(ERR_PROTOCOL_TYPE, "")
+            return tuple { ERR_PROTOCOL_TYPE, "" }
         }
         var raw = protocol_res[1]
         if size(raw) == 0 {
-            return tuple(ERR_OK, "")
+            return tuple { ERR_OK, "" }
         }
         if raw == "hnft" || raw == "hart" || raw == "hft" {
-            return tuple(ERR_OK, raw)
+            return tuple { ERR_OK, raw }
         }
-        return tuple(ERR_PROTOCOL_TYPE, "")
+        return tuple { ERR_PROTOCOL_TYPE, "" }
     }
 
     function parse_key_lower_value(value: bytes) -> tuple {
         var key_res = ascii_validate_transform(ASCII_CLASS_IDENT, ASCII_IDENT_LOWER_FLAGS, value)
         if key_res[0] as u64 != ASCII_ERR_OK {
-            return tuple(ERR_KEY_FORMAT, "")
+            return tuple { ERR_KEY_FORMAT, "" }
         }
-        return tuple(ERR_OK, key_res[1])
+        return tuple { ERR_OK, key_res[1] }
     }
 
     function parse_key_upper_value(value: bytes) -> tuple {
         var key_res = ascii_validate_transform(ASCII_CLASS_IDENT, ASCII_IDENT_UPPER_FLAGS, value)
         if key_res[0] as u64 != ASCII_ERR_OK {
-            return tuple(ERR_KEY_FORMAT, "")
+            return tuple { ERR_KEY_FORMAT, "" }
         }
-        return tuple(ERR_OK, key_res[1])
+        return tuple { ERR_OK, key_res[1] }
     }
 
     function parse_number_value(value: bytes) -> tuple {
         var num_res = ascii_u128_dec_unit(ASCII_UNIT_ALL, ASCII_DEC_UNIT_FLAGS, value)
         var errno = num_res[0] as u64
         if errno == ASCII_ERR_OK {
-            return tuple(ERR_OK, num_res[1] as u128)
+            return tuple { ERR_OK, num_res[1] as u128 }
         }
         if errno == ASCII_ERR_OVERFLOW {
-            return tuple(ERR_NUMBER_OVERFLOW, 0 as u128)
+            return tuple { ERR_NUMBER_OVERFLOW, 0 as u128 }
         }
-        return tuple(ERR_NUMBER_FORMAT, 0 as u128)
+        return tuple { ERR_NUMBER_FORMAT, 0 as u128 }
     }
 
     function parse_fee_value(value: bytes) -> tuple {
         var fee_num = self::parse_number_value(value)
         var errno = fee_num[0] as u64
         if errno != ERR_OK {
-            return tuple(errno, "")
+            return tuple { errno, "" }
         }
         var amount = fee_num[1] as u128
         if amount == 0 {
-            return tuple(ERR_OK, "")
+            return tuple { ERR_OK, "" }
         }
         var text = self::u128_to_dec(amount) ++ DEPLOY_FEE_UNIT
-        return tuple(ERR_OK, text)
+        return tuple { ERR_OK, text }
     }
 
     function parse_hex_value(value: bytes) -> tuple {
         var raw = self::trim_spaces_if_needed(value)
         if self::is_empty_or_dash(raw) {
-            return tuple(ERR_OK, "")
+            return tuple { ERR_OK, "" }
         }
         var hex_res = ascii_hex_lower(raw)
         if hex_res[0] as u64 != ASCII_ERR_OK {
-            return tuple(ERR_HEX_FORMAT, "")
+            return tuple { ERR_HEX_FORMAT, "" }
         }
-        return tuple(ERR_OK, hex_res[1])
+        return tuple { ERR_OK, hex_res[1] }
     }
 
     function parse_address_value(value: bytes) -> tuple {
         var raw = self::trim_spaces_if_needed(value)
         var n = size(raw) as u64
         if self::is_empty_or_dash(raw) {
-            return tuple(ERR_OK, "")
+            return tuple { ERR_OK, "" }
         }
         if n < 26 || n > 36 {
-            return tuple(ERR_ADDRESS_FORMAT, "")
+            return tuple { ERR_ADDRESS_FORMAT, "" }
         }
         var addr_res = ascii_base58_validate_or_echo(raw)
         if addr_res[0] as u64 != ASCII_ERR_OK {
-            return tuple(ERR_ADDRESS_FORMAT, "")
+            return tuple { ERR_ADDRESS_FORMAT, "" }
         }
-        return tuple(ERR_OK, addr_res[1])
+        return tuple { ERR_OK, addr_res[1] }
     }
 
     function is_diamond_name(name: bytes) -> bool {

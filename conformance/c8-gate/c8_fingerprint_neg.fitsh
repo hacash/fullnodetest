@@ -1,0 +1,33 @@
+pragma fitsh 1.0.0
+
+// CHANGES C8 (D8-a) corpus cell — G8/A9 layout-fingerprint NEGATIVE:
+// same struct NAME, different layout, across a framed library call from a
+// signature-free caller. The nominal check passes (names match), the
+// fingerprint check must reject. Both structs are block-level (per-block
+// isolation, D-S20), the callee's fingerprint rides the in-file block
+// merge; the master switch stays off (fitshc default).
+contract CalleeLib {
+    struct Point {
+        x: u64,
+        y: u64,
+    }
+
+    function external area(p: Point) -> u64 {
+        return p.x * p.y
+    }
+}
+
+contract Caller {
+    library [CalleeLib]
+
+    struct Point {
+        x: u64,
+        y: u64,
+        z: u64,
+    }
+
+    function external probe() -> u64 {
+        var p = Point { x: 2u64, y: 3u64, z: 4u64 }
+        return CalleeLib::area(p)
+    }
+}

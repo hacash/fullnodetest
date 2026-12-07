@@ -1,9 +1,17 @@
 {
-  "fitsh_toml_sha256": "2118eed7c305b73e42ed33156233797cb04e544b6a310f45eecf976ec2f05626",
+  "burn_relocation": {
+    "addrs": [],
+    "consts": [],
+    "funcs": [],
+    "function_reports": [],
+    "function_size": 16383
+  },
+  "fitsh_toml_sha256": "96bfc670753dbb93f736d5d8b4e83a21ac217ff1cc830ae35e377c72dc9cf568",
   "fitshc": "1.0.0",
   "flags": {
     "assert_as_require_line": true,
     "debug_flavor": true,
+    "guard_level": "L2",
     "header_check": false,
     "require_as_assert": false,
     "strict": false,
@@ -47,7 +55,7 @@
     },
     {
       "path": "fitsh.toml",
-      "sha256": "2118eed7c305b73e42ed33156233797cb04e544b6a310f45eecf976ec2f05626"
+      "sha256": "96bfc670753dbb93f736d5d8b4e83a21ac217ff1cc830ae35e377c72dc9cf568"
     }
   ],
   "unit": "Calc"

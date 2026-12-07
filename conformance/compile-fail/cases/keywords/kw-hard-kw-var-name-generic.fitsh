@@ -1,0 +1,15 @@
+pragma fitsh 1.0.0
+
+// G-08① (PP-01/G-08) — a HARD keyword at a var-name position keeps the
+// directed reserved-keyword message (same shape as the §7.3.1 K8 message
+// for the UPGRADED words, but this wording is the generic name-position
+// rejection shared by every keyword, hard or upgraded). Regression scope:
+// the K8 backtick-hint work must not change the directed name-position
+// rejection for keywords outside the upgraded eight — `include` is a hard
+// keyword (pre-§7.3), `var include` never compiled.
+contract HardKwVarName {
+    function probe() -> u64 {
+        var include = 1
+        return include
+    }
+}

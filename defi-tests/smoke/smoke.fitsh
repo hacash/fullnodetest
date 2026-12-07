@@ -6,11 +6,11 @@ pragma fitsh 1.0.0
 //
 //
 //
-//   cargo run --release -p fitshc-runner -- test defi-tests/smoke/smoke.fitsh \
+//   cargo run --release -p fitshc-runner -- test defi-tests/smoke/smoke.test.fitsh \
 //
-//   cargo run --release -p fitshc-runner -- test defi-tests/smoke/smoke.fitsh \
+//   cargo run --release -p fitshc-runner -- test defi-tests/smoke/smoke.test.fitsh \
 //
-//   cargo run --release -p fitshc-runner -- test defi-tests/smoke/smoke.fitsh \
+//   cargo run --release -p fitshc-runner -- test defi-tests/smoke/smoke.test.fitsh \
 //
 // ============================================================================
 
@@ -40,32 +40,5 @@ contract Counter {
     abstract Construct(data: bytes) {
         assert data == 0x01
         storage_new(0x01, 0, RENT)
-    }
-}
-
-// ============================================================================
-//
-// ============================================================================
-
-debug smoke {
-
-    account alice = "smoke-alice-pass"
-    account bob   = "smoke-bob-pass"
-
-    deploy Counter by alice gas 60 construct 0x01
-
-    //
-    test add_ok {
-        call by alice gas 60 {
-            assert Counter.add(7) == 7
-            assert Counter:value() == 7
-        }
-    }
-
-    //
-    test add_zero_revert {
-        call by alice expect_revert {
-            Counter.add(0)
-        }
     }
 }

@@ -1,0 +1,39 @@
+pragma fitsh 1.0.0
+
+// CHANGES C8 (D8-a) corpus cell — POSITIVE (zero false positives):
+// a signature-free caller making CORRECT framed calls to a typed same-file
+// callee — same-name same-layout struct (nominal + fingerprint pass) and
+// an exact `list<u64>` argument (container-exact pass) — compiles and
+// RUNS with the master switch off (the fitshc default). The checks are
+// zero-byte: this file's compiled code is identical to a pre-C8 build.
+contract CalleeLib {
+    struct Point {
+        x: u64,
+        y: u64,
+    }
+
+    function external scale(p: Point) -> u64 {
+        return p.x + p.y
+    }
+
+    function external total(l: list<u64>) -> u64 {
+        return length(l)
+    }
+}
+
+contract Caller {
+    library [CalleeLib]
+
+    struct Point {
+        x: u64,
+        y: u64,
+    }
+
+    function external probe() -> u64 {
+        var p = Point { x: 3u64, y: 4u64 }
+        var l: list<u64> = list { 1u64, 2u64 }
+        var a = CalleeLib::scale(p)
+        var b = CalleeLib::total(l)
+        return a * 10 + b
+    }
+}

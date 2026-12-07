@@ -1,0 +1,21 @@
+pragma fitsh 1.0.0
+
+// negatives-plan CN30 / §9.11 R5: storage_* scalar slots reject the
+// reference form — a `ref Point` is a list-backed Rc, not a scalar; the
+// sanctioned path is freezing first (`q as bytes` / `q as Point`), then
+// the existing storage builtins work unchanged.
+
+contract StorageRefRejected {
+    struct Point {
+        x: u64,
+        y: u64,
+    }
+
+    const RENT = 100
+
+    function probe() -> u64 {
+        var q = ref Point { x: 1u64, y: 2u64 }
+        storage_new(0x70, q, RENT)
+        return 0
+    }
+}

@@ -1,0 +1,13 @@
+pragma fitsh 1.0.0
+
+// §8.7 / §8.12 item 7: const annotation is tightened to the same-cluster
+// domain (M3) — `const X: u64 = true` crosses the bool->uint cluster and
+// must be a compile error.
+
+contract ConstCrossCluster {
+    const X: u64 = true
+
+    function probe() -> u64 {
+        return X
+    }
+}

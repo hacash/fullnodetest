@@ -29,7 +29,7 @@ debug selfdep {
     account alice
 
     // Prelude (setup) deploy of the entry file's own contract.
-    deploy SelfCounter = { by: alice, gas: 60, construct: 0x01 }
+    deploy SelfCounter = { by: alice, gas_max: 60, construct: 0x01 }
 
     function add_tx() {
         assert SelfCounter.add(7) == 7
@@ -40,7 +40,7 @@ debug selfdep {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.add_tx()
-        assert r[0]
+        assert r["ok"]
     }
 
     // Runtime `test.deploy` of the same file's contract, too.
@@ -48,6 +48,6 @@ debug selfdep {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = test.deploy("SelfCounter", 0x01)
-        assert r[0]
+        assert r["ok"]
     }
 }

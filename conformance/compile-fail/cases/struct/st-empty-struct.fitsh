@@ -1,0 +1,13 @@
+pragma fitsh 1.0.0
+
+// §8.7: an empty struct declaration (zero fields) is a compile error —
+// a schema with no layout cannot produce a decode guard or a width.
+
+contract EmptyStruct {
+    struct Void {
+    }
+
+    function probe() -> u64 {
+        return 0
+    }
+}

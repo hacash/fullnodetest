@@ -580,20 +580,16 @@ fn g6_types_nil_cbytes_71() {
 #[test]
 fn g6_types_div_pin_bool_uint_d5() {
     let _g = lock();
+    // C2/G4 retired the historical bool/uint divergence this pin recorded
+    // (A trapped 71, B computed 3+1): mixing a bool into u64 arithmetic is a
+    // compile-time cross-cluster error on every backend now, so no runtime
+    // face survives to compare.
     const BODY: &str = "var a = (byte(data, 0) as u64)\nvar r = (a + (!(a == 0u64)))\nreturn ((r as u64)) as bytes";
-    let input = [3u8];
-    let a = harness::fitsh_hvm_obs(BODY, "run", &input);
-    let b = harness::fitsh_rv64_obs(BODY, &input);
-    assert_eq!(
-        a,
-        Obs::Trap(71),
-        "D5 bool-uint: A(interp semantics) expected 71, got {}",
-        a.repr()
+    let err = must_reject(BODY);
+    assert!(
+        err.contains("bool") && err.contains("u64"),
+        "D5 bool-uint must be a cross-cluster compile error naming both clusters, got: {err}"
     );
-    match &b {
-        Obs::Ok(bytes) => assert_eq!(bytes, &be(4), "B computes 3+1=4: {bytes:02x?}"),
-        other => panic!("D5 bool-uint: B(rv64) expected Ok(4), got {}", other.repr()),
-    }
     hit(&["g:bool-uint-d5"], "g6.div_bool_uint_d5");
 }
 

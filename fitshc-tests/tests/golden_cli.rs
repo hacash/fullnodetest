@@ -949,16 +949,16 @@ debug rewrite {
         test.by(alice)
         test.gas(99)
         var r = main.tx_hit()
-        assert !r[0]
-        debug log('r', r[1])
+        assert !r["ok"]
+        debug log("r", r["error"])
     }
 
     function main_blow() {
         test.by(alice)
         test.gas(99)
         var r = main.tx_blow()
-        assert !r[0]
-        debug log('r', r[1])
+        assert !r["ok"]
+        debug log("r", r["error"])
     }
 }
 "#,
@@ -1495,13 +1495,13 @@ fn unlock_scratch(tag: &str, flavor: &str) -> (Scratch, PathBuf) {
         [
             "MultiAddrCtrl.lockscript",
             "MultiAddrCtrl.lockscript.json",
-            "3J5M1hxvhTr7QPEUA68js5G6CHp238QfN3.lockscript.json",
+            "3PBJ6TxGzAzDVpLzP6XHzXa4a6DqFVr7Am.lockscript.json",
         ]
     } else {
         [
             "MultiAddrCtrl.lockscript",
             "MultiAddrCtrl.lockscript.json",
-            "3Daget2NvTo25CQKz5RNdWqLL51qGPCzbE.lockscript.json",
+            "36BZwVaSxc4WoH4r59Bd5c6EB5Ri2wbu5a.lockscript.json",
         ]
     };
     for f in files {
@@ -1548,7 +1548,7 @@ fn unlock_cli_assembles_the_full_chain() {
     let stdout = stdout_of(&out);
     assert!(
         stdout.contains(
-            "Unlock MultiAddrCtrl leaf two_of_three: script 3Daget2NvTo25CQKz5RNdWqLL51qGPCzbE"
+            "Unlock MultiAddrCtrl leaf two_of_three: script 36BZwVaSxc4WoH4r59Bd5c6EB5Ri2wbu5a"
         ),
         "{stdout}"
     );
@@ -1558,7 +1558,7 @@ fn unlock_cli_assembles_the_full_chain() {
     assert_eq!(doc["leaf_index"], serde_json::json!(1));
     assert_eq!(
         doc["address"],
-        json_str("3Daget2NvTo25CQKz5RNdWqLL51qGPCzbE")
+        json_str("36BZwVaSxc4WoH4r59Bd5c6EB5Ri2wbu5a")
     );
     assert_eq!(doc["fee"], json_str("1:248"));
     assert_eq!(doc["gas_max"], serde_json::json!(8));
@@ -1597,7 +1597,7 @@ fn unlock_cli_assembles_the_full_chain() {
         &[
             "unlock",
             "--address",
-            "3Daget2NvTo25CQKz5RNdWqLL51qGPCzbE",
+            "36BZwVaSxc4WoH4r59Bd5c6EB5Ri2wbu5a",
             "--unit",
             "MultiAddrCtrl",
             "--leaf",
@@ -1822,7 +1822,7 @@ fn unlock_reads_toml_keys_and_the_debug_anyone_leaf() {
     assert_eq!(doc["flavor"], json_str("debug"));
     assert_eq!(
         doc["address"],
-        json_str("3J5M1hxvhTr7QPEUA68js5G6CHp238QfN3")
+        json_str("3PBJ6TxGzAzDVpLzP6XHzXa4a6DqFVr7Am")
     );
 }
 

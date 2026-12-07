@@ -1,0 +1,12 @@
+pragma fitsh 1.0.0
+
+// negatives-plan CN21 / §8.9 D-S9: an empty tuple literal is rejected at
+// parse time — tuples are anonymous positional products with no zero-width
+// instance; the composite production requires at least one item.
+
+contract TupleEmpty {
+    function probe() -> u64 {
+        var t = tuple { }
+        return 0
+    }
+}

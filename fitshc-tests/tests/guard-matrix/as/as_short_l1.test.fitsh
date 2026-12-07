@@ -1,0 +1,28 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// guard-matrix as cell: as_short @ L1 (CHANGES C4 three-round guard registration table).
+// The level is injected via --guard-level L1 by the pack's run.sh; the lock header guard L1 pins the real level
+// (running this file bare without the flag executes at the default L2 -- the level fact is governed by the lock header).
+// Cell expectation: 15B is rejected (L1 structural skeleton SIZE==29 → AST -- the structurally-bad failure cell of the skeleton tier)
+// ============================================================================
+
+include "matrix.fitsh"
+
+debug AsMatrixL1 {
+    lib main = 255
+    lib test = 254
+    account alice = "gm-as-alice"
+
+    deploy AsBox = { by: alice, gas_max: 99 }
+    function tx_short() {
+        var v = AsBox.as_holder(0x0000000000000001020304050607)
+    }
+
+    function as_short() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_short()
+        assert !r["ok"]
+    }
+}

@@ -1,0 +1,14 @@
+# fitshc test lock v2
+# fitshc 1.0.0  params mainnet d8bf7d160e305f3e  height 100000  kernels   guard L2
+
+[ExitPL2::exit_bad]
+gas = compute 102 resource 65 storage 0
+hac alice 9999999268699:240 -> 9999999185198:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+result = ok
+
+[ExitPL2::exit_good]
+gas = compute 108 resource 67 storage 0
+hac alice 9999999268699:240 -> 9999999181198:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+result = ok

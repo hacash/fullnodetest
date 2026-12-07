@@ -1,0 +1,18 @@
+pragma fitsh 1.0.0
+
+// negatives-plan CN23 / §8.11 D-S20: `ref Struct` cannot parameterize an
+// abstract hook — hooks cross contract-instance boundaries where the
+// reference form has no wire (Rc identity is instance-local). The VALUE
+// form IS legal as a hook parameter (maps to wire Bytes with its
+// compile-time identity carried as sideband). Sanctioned path: freeze to
+// bytes at the caller, decode inside the hook body.
+
+contract AbstractRefParam {
+    struct Point {
+        x: u64,
+        y: u64,
+    }
+
+    abstract Hook(q: ref Point) {
+    }
+}

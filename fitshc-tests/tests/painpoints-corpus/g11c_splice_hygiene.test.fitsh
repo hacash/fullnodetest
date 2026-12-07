@@ -1,0 +1,57 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// G-11c test roots (see g11c_splice_hygiene.fitsh).
+//
+// Root matrix (cell -> file -> expectation, mirrored in pack README.md):
+//   g11c1 splice hygiene with shadowing caller local  normal   assert r["ok"]
+//        (mk(3) = Point{4,3}, area 12, probe == 123)
+//   g11c2 splice value across framed argv boundary    boundary assert r["ok"]
+//        (wire Point{x:4,y:3} -> 7)
+//   g11c3 truncated wire into the framed entry        illegal  assert !r["ok"]
+//        (8B of a 16B Point -> entry-guard AST)
+// ============================================================================
+
+include "g11c_splice_hygiene.fitsh"
+
+debug G11cSpliceHygieneTests {
+    lib main = 255
+    lib test = 254
+    account alice = "pp-g11c-alice"
+    account bob = "pp-g11c-bob"
+
+    deploy SpliceHyg = { by: alice, gas_max: 99 }
+
+    function tx_g11c1_probe() {
+        assert SpliceHyg.probe() == 123
+    }
+
+    function tx_g11c2_framed_ok() {
+        assert SpliceHyg.framed(0x00000000000000040000000000000003) == 7
+    }
+
+    function tx_g11c3_framed_bad() {
+        assert SpliceHyg.framed(0x0000000000000004) == 7
+    }
+
+    function g11c1_hygiene_normal() {
+        test.by(alice)
+        test.gas(255)
+        var r = main.tx_g11c1_probe()
+        assert r["ok"]
+    }
+
+    function g11c2_framed_boundary() {
+        test.by(alice)
+        test.gas(255)
+        var r = main.tx_g11c2_framed_ok()
+        assert r["ok"]
+    }
+
+    function g11c3_framed_bad_wire_illegal() {
+        test.by(alice)
+        test.gas(255)
+        var r = main.tx_g11c3_framed_bad()
+        assert !r["ok"]
+    }
+}

@@ -1,0 +1,179 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// StructRef — reference-form struct design standard (golden source; inert
+// until the struct feature lands: not registered in fitsh.toml).
+//
+// This file pins reference-form semantics. `ref Point { .. }` creates a
+// list-backed reference object (`ref Point`): fields are list items, reads are
+// ITEMGET and writes are in-place ITEMSET.
+//
+// Locked semantics:
+//
+//   R1  Creation: `ref` + constructor literal = reference form (`ref T`);
+//       without `ref` = value form (`T`, bytes, see value_point/value_token).
+//       One struct declaration, two explicit types/forms, identical field
+//       read/write syntax; the compiler dispatches on `T` vs `ref T`.
+//   R2  Shared aliasing: reference assignment/parameter passing copies
+//       the reference (Rc), not the object — a field write through any
+//       alias is observable through all of them. This is THE essential
+//       difference from the value form and the first thing a user must
+//       understand.
+//   R3  O(1) field writes: reference-form field assignment replaces one
+//       list item in place — nothing moves, nothing rebuilds; variable
+//       field writes are O(1) too. This is the reason the reference form
+//       exists (value-tier variable writes rebuild the whole buffer).
+//   R4  Freeze & escape: `ref as bytes` / `ref as Point` freezes to an
+//       independent snapshot (afterwards the two evolve independently);
+//       `ref as list` is a zero-instruction live Rc alias to the backing list.
+//   R5  Boundary rules: `ref T` cannot be stored directly (`storage_*`
+//       rejects non-scalars; freeze first) and cannot enter containers/nested
+//       struct fields (VM list/map scalar invariant). `ref T` IS allowed
+//       across framed contract boundaries (see params_boundary.fitsh P6),
+//       while non-frame flattening boundaries (`rv64im`/`ACTION`/Concat-NTFUNC)
+//       require explicit `as bytes` or `as list`.
+//   R6  (Removed in v1 — VM lists/maps only hold scalars, so `ref T` cannot
+//       be placed in a list; container patch applies to value-form structs.)
+//   R7  Mutation through parameters: a `ref T` passed to an inline (or framed)
+//       function lets the callee's field writes be observed by the caller
+//       (pass by reference). Value-form parameters always deep-copy
+//       (contrast S5).
+//
+// Warning (documentation, not compiler): R2 is a defect class the type
+// checker cannot defend against in principle (aliasing = remote implicit
+// writes). `ref` is the explicit reference marker in both types and
+// constructors; code review should read `ref` as shared mutable state.
+// ============================================================================
+
+contract StructRef {
+
+    struct Point {
+        x: u64,
+        y: u64,
+    }
+
+    struct Token {
+        id: u64,
+        name: bytes,
+        meta: bytes,
+    }
+
+    // R1/R2: alias observability — the mirror of value_point's
+    // copy_semantics (S5); both assertion sets must hold.
+    function external alias_semantics() -> u64 {
+        var q = ref Point { x: 1, y: 2 }
+        var r = q
+        r.x = 9u64
+        // q and r are the same object: r's write is visible through q.
+        assert q.x == 9
+        assert r.x == 9
+        return q.x
+    }
+
+    // R1: same syntax, two forms — field read/write look identical on
+    // both; only aliasing can observe the difference (R2).
+    function external dual_form() -> u64 {
+        var v = Point { x: 1, y: 2 }
+        var r = ref Point { x: 1, y: 2 }
+        v.x = 5u64
+        r.x = 5u64
+        assert v.x == 5
+        assert r.x == 5
+        // The forms differ in exactly one observable place: aliasing.
+        var v2 = v
+        var r2 = r
+        v2.x = 7u64
+        r2.x = 7u64
+        assert v.x == 5
+        assert r.x == 7
+        return v.x + r.x
+    }
+
+    // R3: O(1) in-place variable field writes — the core reason the
+    // reference form exists. The value-tier equivalent rebuilds the whole
+    // buffer (value_token.rename).
+    function external fast_rename(name: bytes) -> bytes {
+        var w = ref Token { id: 1, name: "init", meta: "" }
+        w.name = name
+        w.meta = "mutated"
+        assert w.name == name
+        return w.meta
+    }
+
+    // C1: compound assignment on reference fields — read-modify-write
+    // fully in place (one list item replaced; nothing rebuilds).
+    function external compound_ref() -> u64 {
+        var q = ref Point { x: 10, y: 20 }
+        q.x += 5
+        q.y *= 2
+        assert q.x == 15
+        assert q.y == 40
+        return q.x + q.y
+    }
+
+    // D8/C2 base closure (reference form): raw list/bytes primitives directly
+    // on `q: ref Point` are compile errors. Reach the backing list explicitly
+    // via zero-cost live alias `q as list`, or freeze explicitly via
+    // `q as bytes` / `q as Point`:
+    //   var n = length(q as list)  // works: field count (0-inst escape)
+    //   var f0 = (q as list)[0]    // works: positional field read
+    //   var ok = size(q as bytes)  // sanctioned: explicit freeze
+    //   var bad1 = length(q)       // compile error: struct base closed
+    //   var bad2 = q[0]            // compile error: struct base closed
+    //   var bad3 = size(q)         // compile error: struct base closed
+    // C4: `ref` is exclusive to structs. list/map are born references and
+    // tuple is born immutable-value-like — no `ref list` / `ref map`.
+
+    // R4: freeze — reference -> value (framed bytes). Mutations after the
+    // freeze do not touch the snapshot.
+    function external freeze(name: bytes) -> u64 {
+        var w = ref Token { id: 7, name: name, meta: "" }
+        var snapshot = w as bytes
+        w.id = 8u64
+        w.name = name ++ "!"
+        var back = snapshot as Token
+        assert back.id == 7
+        assert back.name == name
+        return back.id
+    }
+
+    // R7: mutation through parameters — an inline function's field writes
+    // on a `ref Token` parameter are observed by the caller.
+    function inline grow(t: ref Token, suffix: bytes) {
+        t.name = t.name ++ suffix
+    }
+
+    function external mutate_through_param() -> bytes {
+        var w = ref Token { id: 1, name: "a", meta: "" }
+        grow(w, "bc")
+        // The callee's write penetrates back: R7.
+        assert w.name == "abc"
+        return w.name
+    }
+
+    // R7 contrast: value-form parameters deep-copy; writes inside the
+    // callee do not affect the caller (S5).
+    function inline try_grow_value(t: Token) {
+        t.name = t.name ++ "X"
+    }
+
+    function external value_param_isolated() -> bytes {
+        var w = Token { id: 1, name: "a", meta: "" }
+        try_grow_value(w)
+        assert w.name == "a"
+        return w.name
+    }
+
+    // R4/R5 combined: the sanctioned storage path for a reference is
+    // freeze first, then the existing storage_* builtins.
+    function inline save_frozen(key: bytes, w: ref Token, rent: u64) {
+        storage_new(key, w as bytes, rent)
+    }
+
+    // The dangerous face of R2 (documentation only, not executed here):
+    //   var p1 = ref Point { .. }
+    //   var p2 = p1            // p2 is NOT a copy — it is the same object
+    //   p2.x = 0u64            // p1.x changes with it
+    // The value form never does this; build an independent copy with
+    // `p1 as Point`, encode-freeze + decode, or a fresh `ref`.
+}

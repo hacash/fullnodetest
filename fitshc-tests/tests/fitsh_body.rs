@@ -91,7 +91,13 @@ fn body_kernel_builds_compiles_and_deploys() {
 #[test]
 fn body_kernel_run_and_image_paths() {
     let cap = SpaceCap::new(0);
-    let (name, bytes) = single_body_kernel(Path::new("Fold.fitsh"), BODY_CONTRACT, &cap).unwrap();
+    let (name, bytes) = single_body_kernel(
+        Path::new("Fold.fitsh"),
+        BODY_CONTRACT,
+        &cap,
+        vm::lang::syntax::GuardLevel::default(),
+    )
+    .unwrap();
     assert_eq!(name, "fold");
     let c = vm::fitshc::kernel::decode_container(&bytes).unwrap();
     let input: Vec<u8> = b"fitsh-body-kernel".to_vec();
@@ -107,12 +113,24 @@ fn body_kernel_meta_errors_carry_through() {
         "// fitshc: input_max = 4800",
         "// fitshc: profile = rv64imb\n// fitshc: input_max = 4800",
     );
-    let err = single_body_kernel(Path::new("Fold.fitsh"), &bad, &cap).unwrap_err();
+    let err = single_body_kernel(
+        Path::new("Fold.fitsh"),
+        &bad,
+        &cap,
+        vm::lang::syntax::GuardLevel::default(),
+    )
+    .unwrap_err();
     assert!(err.contains("rv64im/rv64imc"), "{err}");
 
     // unknown key
     let bad2 = BODY_CONTRACT.replace("// fitshc: input_max = 4800", "// fitshc: turbo = on");
-    let err2 = single_body_kernel(Path::new("Fold.fitsh"), &bad2, &cap).unwrap_err();
+    let err2 = single_body_kernel(
+        Path::new("Fold.fitsh"),
+        &bad2,
+        &cap,
+        vm::lang::syntax::GuardLevel::default(),
+    )
+    .unwrap_err();
     assert!(err2.contains("unknown '// fitshc:' key"), "{err2}");
 }
 
@@ -124,7 +142,12 @@ fn body_kernel_rejects_outside_subset() {
         "s = (s * 31 + byte(data, i)) % 1000000007",
         "s = fold(data) as u64 / 1",
     );
-    let err = match single_body_kernel(Path::new("Fold.fitsh"), &bad, &cap) {
+    let err = match single_body_kernel(
+        Path::new("Fold.fitsh"),
+        &bad,
+        &cap,
+        vm::lang::syntax::GuardLevel::default(),
+    ) {
         Ok(_) => panic!("expected subset rejection"),
         Err(e) => e,
     };
@@ -139,7 +162,13 @@ fn body_kernel_rejects_outside_subset() {
 fn no_body_kernel_reports_clearly() {
     let cap = SpaceCap::new(0);
     let src = "pragma fitsh 1.0.0\ncontract D {\n    function external f(x: bytes) -> bytes { return x }\n}\n";
-    let err = single_body_kernel(Path::new("D.fitsh"), src, &cap).unwrap_err();
+    let err = single_body_kernel(
+        Path::new("D.fitsh"),
+        src,
+        &cap,
+        vm::lang::syntax::GuardLevel::default(),
+    )
+    .unwrap_err();
     assert!(err.contains("no native fitsh kernel body"), "{err}");
 }
 
@@ -148,7 +177,13 @@ fn external_override_wins_over_body() {
     // A prebuilt container override redirects the body kernel to a file —
     // use the body-compiled container itself as the override (round trip).
     let cap = SpaceCap::new(0);
-    let (name, bytes) = single_body_kernel(Path::new("Fold.fitsh"), BODY_CONTRACT, &cap).unwrap();
+    let (name, bytes) = single_body_kernel(
+        Path::new("Fold.fitsh"),
+        BODY_CONTRACT,
+        &cap,
+        vm::lang::syntax::GuardLevel::default(),
+    )
+    .unwrap();
     let dir = std::env::temp_dir().join("fitshc-body-override");
     std::fs::create_dir_all(&dir).unwrap();
     let fitsh_path = dir.join("Fold.fitsh");

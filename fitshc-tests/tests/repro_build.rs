@@ -130,6 +130,7 @@ fn build_json_golden_no_toml_no_kernel_and_stable_across_runs() {
     assert_keys(
         &doc,
         &[
+            "burn_relocation",
             "fitshc",
             "fitsh_toml_sha256",
             "sources",

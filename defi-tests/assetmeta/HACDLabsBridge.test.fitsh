@@ -53,7 +53,7 @@ debug hacdlabsbridge {
     //
     // asset_meta_require(m, HUSD_DECIMAL, HUSD_SUPPLY, context_address())
     //
-    deploy HACDLabsBridge = { by: alice, gas: 99, construct: 0x0000000103e903000101010101010101010101010101010101010101000202020202020202020202020202020202020202000303030303030303030303030303030303030303 }
+    deploy HACDLabsBridge = { by: alice, gas_max: 99, construct: 0x0000000103e903000101010101010101010101010101010101010101000202020202020202020202020202020202020202000303030303030303030303030303030303030303 }
 
     //
 
@@ -70,6 +70,6 @@ debug hacdlabsbridge {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.construct_committed_root_tx()
-        assert r[0]
+        assert r["ok"]
     }
 }

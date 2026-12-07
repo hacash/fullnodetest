@@ -58,9 +58,9 @@ function external write_short(key: bytes) -> u64 {
 }
 function external ircode stat_marker(key: bytes) -> tuple {
     var st = storage_stat(key)
-    if st is nil { return tuple(0 as u64, 0 as u64) }
+    if st is nil { return tuple { 0 as u64, 0 as u64 } }
     var live = item_get(st, 0) as u64
-    return tuple(1 as u64, live)
+    return tuple { 1 as u64, live }
 }
 function external ircode recurse(n: u64) -> u64 {
     if n == 0 { return 0 }
@@ -89,8 +89,8 @@ function external ircode share_round(deposit: u64, total: u64) -> u64 {
 }
 function external ircode nil_tuple(key: bytes) -> tuple {
     var v = storage_load(key)
-    if v is nil { return tuple(0 as u64, 0 as u64) }
-    return tuple(1 as u64, 1 as u64)
+    if v is nil { return tuple { 0 as u64, 0 as u64 } }
+    return tuple { 1 as u64, 1 as u64 }
 }
 function external ircode log_then_fail() -> u64 { log("sec_log_dirty", 1) throw 701 }
 function external ircode memory_dirty_then_fail() -> u64 { memory_put("k", "v") throw 702 }
@@ -122,9 +122,9 @@ function external write_short(key: bytes) -> u64 {
 }
 function external ircode stat_marker(key: bytes) -> tuple {
     var st = storage_stat(key)
-    if st is nil { return tuple(0 as u64, 0 as u64) }
+    if st is nil { return tuple { 0 as u64, 0 as u64 } }
     var live = item_get(st, 0) as u64
-    return tuple(1 as u64, live)
+    return tuple { 1 as u64, live }
 }
 function external clamp_price(p: u64) -> u64 { return p }
 function external ircode repay(debt: u64, amount: u64) -> u64 {
@@ -137,8 +137,8 @@ function external ircode share_round(deposit: u64, total: u64) -> u64 {
 }
 function external ircode nil_tuple(key: bytes) -> tuple {
     var v = storage_load(key)
-    if v is nil { return tuple(0 as u64, 0 as u64) }
-    return tuple(1 as u64, 1 as u64)
+    if v is nil { return tuple { 0 as u64, 0 as u64 } }
+    return tuple { 1 as u64, 1 as u64 }
 }
 function external ircode big_return() -> list {
     return [1 as u64, 2 as u64, 3 as u64, 4 as u64, 5 as u64, 6 as u64, 7 as u64, 8 as u64]

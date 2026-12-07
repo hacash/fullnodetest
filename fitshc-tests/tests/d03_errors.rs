@@ -113,15 +113,20 @@ fn unknown_flag_names_flag_and_help() {
     fs::remove_dir_all(&dir).ok();
 }
 
-/// T4/E20: an arithmetic-fault kernel (`0u64 - 1u64` → exit code 90) must
-/// decode the exit code in the message (was: `Error: kernel run failed: Trap`).
+/// T4/E20: an arithmetic-fault kernel (`z - 1u64` with `z = 0u64` → exit
+/// code 90) must decode the exit code in the message (was: `Error: kernel
+/// run failed: Trap`). The fault goes through a variable read: plan C3 made
+/// a bare-literal underflow (`0u64 - 1u64`) a directed compile error —
+/// "constant underflow is a compile error, even in code that may not
+/// execute" — and the literal-pair fold law only folds bare-literal pairs,
+/// so the variable-read subtract stays a runtime op and faults at runtime.
 #[test]
 fn run_reports_arithmetic_fault_exit_code_90() {
     let dir = tmp_dir("exit90");
     let f = write(
         &dir,
         "ovf.fitsh",
-        "pragma fitsh 1.0.0\ncontract D {\n    function rv64im k() -> bytes {\n        var a = 0u64 - 1u64\n        return a as bytes\n    }\n}\n",
+        "pragma fitsh 1.0.0\ncontract D {\n    function rv64im k() -> bytes {\n        var z = 0u64\n        var a = z - 1u64\n        return a as bytes\n    }\n}\n",
     );
     let out = bin().arg("run").arg(&f).output().expect("spawn fitshc");
     let stderr = String::from_utf8_lossy(&out.stderr).to_string();

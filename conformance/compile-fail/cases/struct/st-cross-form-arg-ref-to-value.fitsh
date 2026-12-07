@@ -1,0 +1,23 @@
+pragma fitsh 1.0.0
+
+// negatives-plan CN2b / §8.7 A1: cross-form passing, second direction —
+// a `ref Point` argument at a `p: Point` (value-form) parameter site.
+// (st-cross-form-arg.fitsh pins the mirror direction: value argument at a
+// `ref Point` parameter.) No implicit freeze at call boundaries; the
+// sanctioned path is an explicit `q as Point`.
+
+contract CrossFormArgRefToValue {
+    struct Point {
+        x: u64,
+        y: u64,
+    }
+
+    function take_value(p: Point) -> u64 {
+        return p.x
+    }
+
+    function try_ref_form() -> u64 {
+        var q = ref Point { x: 1u64, y: 2u64 }
+        return self.take_value(q)
+    }
+}

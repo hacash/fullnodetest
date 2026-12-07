@@ -1,0 +1,38 @@
+# fitshc test lock v2
+# fitshc 1.0.0  params mainnet d8bf7d160e305f3e  height 100000  kernels 0dbb82648d3b170a2c5d4abf1541fc803ae2d46222ac0eca42c821c840ff84b0, 22a93455927e624f53aa9179faf7f6227526a93b8191d13d7fb65bca198beb8a, 4794bf441ba283164d0f393d715175226acf35a9cd45419fccfa1a7fc41c06ff, 656034f9a83e8784e1da619b88b1636fb2a86aec8652b3a2d0baf3eca41577d4, a7c8d0d4add55afae76c7f1f8ae00490198fbbf358a69ec9f59a64a9cd93b39e, f66481873af7f2bcbb12f374eeba8bbed2ff3f2df71f0ef845c7e13b7dc1e291  guard L2
+
+[S4ContainerTests::compound_ok]
+gas = compute 122 resource 251 storage 0
+hac alice 99973565049:240 -> 99973378548:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+result = ok
+
+[S4ContainerTests::loop_ok]
+gas = compute 130 resource 250 storage 0
+hac alice 99973565049:240 -> 99973375048:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+result = ok
+
+[S4ContainerTests::make_ok]
+gas = compute 131 resource 254 storage 0
+hac alice 99973565049:240 -> 99973372548:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+result = ok
+
+[S4ContainerTests::patch_ok]
+gas = compute 121 resource 251 storage 0
+hac alice 99973565049:240 -> 99973379048:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+result = ok
+
+[S4ContainerTests::read_ok]
+gas = compute 124 resource 250 storage 0
+hac alice 99973565049:240 -> 99973378048:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+result = ok
+
+[S4ContainerTests::store_ok]
+gas = compute 123 resource 251 storage 0
+hac alice 99973565049:240 -> 99973378048:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+result = ok

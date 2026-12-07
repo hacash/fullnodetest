@@ -1,0 +1,19 @@
+pragma fitsh 1.0.0
+
+// §8.7 / D3 (§9.1): field writes are exact-width — assigning an untyped
+// integer literal (u128 domain) to a u64 field without `u64` suffix is a
+// compile error (modification sites admit no implicit cluster cast;
+// the corpus precedent is value_point.fitsh `b.x = 9u64`).
+
+contract FieldWriteInexact {
+    struct Point {
+        x: u64,
+        y: u64,
+    }
+
+    function probe() -> u64 {
+        var p = Point { x: 1u64, y: 2u64 }
+        p.x = 9
+        return p.x
+    }
+}

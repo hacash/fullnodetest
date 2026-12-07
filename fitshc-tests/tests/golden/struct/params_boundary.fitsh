@@ -1,0 +1,188 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// StructParams — signatures and boundaries design standard (golden source;
+// inert until the struct feature lands: not registered in fitsh.toml).
+//
+// This file pins every rule for structs in function signatures and at
+// call boundaries.
+//
+// Locked semantics:
+//
+//   P1  inline (spliced) function struct parameters: the declared type is
+//       `Point` or `ref Point`. Splicing has no call boundary — argument
+//       types are checked with exact matching at compile time (nominal and
+//       form-distinct: Point, Vec2, and ref Point are mutually incompatible).
+//       Value-form arguments deep-copy; `ref` arguments pass by reference (R7).
+//   P2  External (framed) function struct parameters: value-form wire is
+//       bytes (`Point`), reference-form wire is list (`ref Point`). Declared
+//       parameters always carry compiler-generated entry decode guards.
+//   P3  Struct return types: same as P2 — the signature declares `Point` or
+//       `ref Point`; callers receive full field-type identity. Exit decode
+//       guards are inserted on demand (0 instructions when the returned
+//       expression is already proven to have the target struct type).
+//   P4  Nominal judgment: two structs with identical layouts are NOT
+//       interchangeable. Cross-struct mis-passing (same shape, different
+//       name) is a compile error.
+//   P5  Conversions follow the boundary-lattice rule: same-family casts at
+//       declared framed boundaries (`bytes <-> Point`, `list <-> ref Point`),
+//       explicit `as` elsewhere (unannotated contexts, inline/splice params,
+//       var/let annotations). `nil` cannot decode (assertion fails).
+//   P6  Reference-form structs across framed vs non-frame boundaries (v4.0):
+//       `ref Point` IS permitted across framed contract calls (entry guard
+//       validates list shape and field types; shared Rc mutation is an
+//       intended feature). Non-frame flattening boundaries (`rv64im`,
+//       `ACTION`, Concat-`NTFUNC`) retain bare `list` call-data assembly,
+//       while `ref Point` stays base-closed and must pass via explicit
+//       `q as bytes` (frozen frame) or `q as list` (explicit flattening).
+//
+// Compile-fail cases (P4 cross-struct passing, cross-form passing, base
+// closure) belong in the conformance suite, not in runtime golden tests —
+// see struct/README.md.
+// ============================================================================
+
+contract StructParams {
+
+    // Two structs with identical layouts — the P4 interception target.
+    struct Point {
+        x: u64,
+        y: u64,
+    }
+
+    struct Vec2 {
+        x: u64,
+        y: u64,
+    }
+
+    struct Token {
+        id: u64,
+        name: bytes,
+        meta: bytes,
+    }
+
+    // ---------------------------------------------------------------
+    // P1: inline function struct parameters (spliced, no boundary).
+    // ---------------------------------------------------------------
+
+    function inline area(p: Point) -> u64 {
+        return p.x * p.y
+    }
+
+    // Nominal: even with an identical layout, Vec2 must not substitute
+    // for Point (P4). This function only accepts Point; calling it with a
+    // Vec2 argument must fail to compile.
+    function inline diff(a: Point, b: Point) -> u64 {
+        return(a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y)
+    }
+
+    function external use_inline(x: u64, y: u64) -> u64 {
+        var p = Point { x: x, y: y }
+        // Value-form argument = deep copy (S5): writes inside the callee
+        // do not affect the caller.
+        var s = area(p)
+        // Mixing a Vec2 must fail to compile (uncomment to verify):
+        //   var v = Vec2 { x: x, y: y }
+        //   var bad = area(v)
+        return s + diff(p, Point { x: 0, y: 0 })
+    }
+
+    // ---------------------------------------------------------------
+    // P2: external struct parameters — signature declares the struct
+    // name, wire is bytes. P5: the declared parameter type carries a
+    // compiler-generated entry guard, so callers may pass wire bytes or
+    // Point values silently; a malformed blob fails at the boundary.
+    // ---------------------------------------------------------------
+
+    function external scale(p: Point, k: u64) -> Point {
+        var q = Point { x: p.x * k, y: p.y * k }
+        return q
+    }
+
+    // The pure-bytes view: the parameter is declared `bytes` because the
+    // body treats the data as opaque until it decodes explicitly. This is
+    // the audit-explicit style; prefer the typed-parameter style above
+    // for typed boundaries.
+    function external scale_bytes(b: bytes, k: u64) -> bytes {
+        return self.scale(b as Point, k) as bytes
+    }
+
+    // ---------------------------------------------------------------
+    // P3: struct return types. The caller's value carries full field
+    // identity.
+    // ---------------------------------------------------------------
+
+    function external midpoint(p: Point, q: Point) -> Point {
+        return Point {
+            x: (p.x + q.x) / 2,
+            y: (p.y + q.y) / 2,
+        }
+    }
+
+    function external use_midpoint(x: u64, y: u64) -> u64 {
+        var p = Point { x: x, y: y }
+        var q = Point { x: y, y: x }
+        var m = self.midpoint(p, q)
+        // The return value has identity: field reads and downstream
+        // checks work directly.
+        assert m.x == m.y
+        return m.x
+    }
+
+    // Variable-length struct boundary round trip: wire = framed bytes.
+    function external rename_token(t: Token, name: bytes) -> Token {
+        t.name = name
+        return t
+    }
+
+    function external use_rename_token() -> bytes {
+        var t = Token { id: 1, name: "old", meta: "" }
+        var t2 = self.rename_token(t, "new")
+        // P5 contrast face: value-form passing — the caller's t is
+        // unaffected (deep copy).
+        assert t.name == "old"
+        assert t2.name == "new"
+        return t2.name
+    }
+
+    // ---------------------------------------------------------------
+    // P5: trust boundary. bytes -> struct requires an explicit `as`;
+    // the decode assertions fire here.
+    // ---------------------------------------------------------------
+
+    function external area_from_blob(b: bytes) -> u64 {
+        // b of length != 16 fails right here: the transaction fails,
+        // nothing misparses silently.
+        var p = b as Point
+        return p.x * p.y
+    }
+
+    function external nil_is_not_point() -> bool {
+        var v = storage_load(0x50)
+        // nil cannot decode: the decode assertion fails. Callers branch
+        // on nil first (S7 idiom).
+        if v is nil {
+            return true
+        }
+        var p = v as Point
+        return p.x >= 0
+    }
+
+    // ---------------------------------------------------------------
+    // P6 (v4.0): framed `ref Point` boundary — entry guard checks the
+    // list shape and per-field types; in-place Rc writes inside the
+    // callee are visible to the caller.
+    // ---------------------------------------------------------------
+
+    function external bump_ref(p: ref Point, dx: u64) -> ref Point {
+        p.x += dx
+        return p
+    }
+
+    function external use_bump_ref(x: u64, dx: u64) -> u64 {
+        var p = ref Point { x: x, y: 2 }
+        var p2 = self.bump_ref(p, dx)
+        assert p.x == x + dx
+        assert p2.x == x + dx
+        return p.x
+    }
+}

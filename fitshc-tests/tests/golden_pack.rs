@@ -30,6 +30,8 @@ fn cli_test_opts(state: PathBuf, locked: bool) -> TestRtOptions {
         assert_lines: true,
         require_as_assert: false,
         verbose: false,
+        // C4/C7: the golden pack pins the compiler default (L2) explicitly.
+        guard_level: vm::lang::syntax::GuardLevel::default(),
         cli: Default::default(),
     }
 }

@@ -1,0 +1,30 @@
+pragma fitsh 1.0.0
+
+// CHANGES C1/D2-a (static half): a fixed-width struct over the 255-byte
+// value-form envelope is a compile error — total length is a compile-time
+// constant, so the trap is closed at the schema instead of at runtime.
+// 13 x address = 273B with every field start still inside the offset domain
+// (the last field starts at 252 and ends at 273): the message reports the
+// end-crossing field.
+
+contract FixedOver255 {
+    struct Wide {
+    f0: address,
+    f1: address,
+    f2: address,
+    f3: address,
+    f4: address,
+    f5: address,
+    f6: address,
+    f7: address,
+    f8: address,
+    f9: address,
+    f10: address,
+    f11: address,
+    f12: address
+    }
+
+    function probe() -> u64 {
+        return 0
+    }
+}

@@ -1,0 +1,103 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// C3-B2 S1 pack entry (independent pack: tests/rv64-struct/, own
+// fitsh.toml — NOT registered into the golden pack; the golden pack stays
+// pre-C3 and its locks are frozen by the D10-a common-bless law).
+//
+// testrt-style: deploy the S1 contract (its six native fitsh kernel
+// bodies pre-lower through the rv64 backend at build time) and assert
+// each kernel's receipt against the VM wire law. Locks are blessed and
+// verified with the ht/c3-b1 branch binary only (this repo's
+// ../../fullnode dependency points at the MAIN checkout — a pre-C3
+// compiler — so pack verification MUST use the branch-built binary; see
+// README.md).
+// ============================================================================
+
+include "s1_value.fitsh"
+
+debug S1ValueTests {
+    lib main = 255
+    lib test = 254
+    account alice = "s1-value-alice"
+
+    deploy S1Value = { by: alice, gas_max: 99 }
+
+    // S1-a: construction + freeze (the R3 fold, fixed layout)
+    function tx_make() {
+        var r = S1Value.make()
+        assert r == 0x00000000000000010000000000000002
+    }
+
+    // S1-b: field write + compound on the bytes slot (R4 chains)
+    function tx_write() {
+        var r = S1Value.write()
+        assert r == 0x0000000000000009000000000000000b
+    }
+
+    // S1-c: the body-level decode guard roundtrip
+    function tx_decode() {
+        var r = S1Value.decode()
+        assert r == 0x000000000000000b
+    }
+
+    // S1-d: varlen construction (the D-S18 frame segment)
+    function tx_varlen() {
+        var r = S1Value.varlen()
+        assert r == 0x000000000000000803010203
+    }
+
+    // S1-e: nested value-form struct + wrapped field reads
+    function tx_nested() {
+        var r = S1Value.nested()
+        assert r == 0x000000000000000607
+    }
+
+    // S1-f: the full chain (write + compound + decode + varlen + concat)
+    function tx_full() {
+        var r = S1Value.full()
+        assert r == 0x0000000000000009000000000000000b000000000000000b000000000000000803010203
+    }
+
+    function make_ok() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_make()
+        assert r["ok"]
+    }
+
+    function write_ok() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_write()
+        assert r["ok"]
+    }
+
+    function decode_ok() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_decode()
+        assert r["ok"]
+    }
+
+    function varlen_ok() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_varlen()
+        assert r["ok"]
+    }
+
+    function nested_ok() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_nested()
+        assert r["ok"]
+    }
+
+    function full_ok() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_full()
+        assert r["ok"]
+    }
+}

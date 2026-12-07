@@ -10,8 +10,8 @@ debug Design {
     account alice = "golden-alice"
     account bob = "golden-bob"
 
-    deploy Helper = { by: alice, gas: 99 }
-    deploy Client = { by: alice, gas: 99 }
+    deploy Helper = { by: alice, gas_max: 99 }
+    deploy Client = { by: alice, gas_max: 99 }
 
     function tx_get() {
         assert Client.get() == 7
@@ -21,6 +21,6 @@ debug Design {
         test.by(alice)
         test.gas(99)
         var r = main.tx_get()
-        assert r[0]
+        assert r["ok"]
     }
 }

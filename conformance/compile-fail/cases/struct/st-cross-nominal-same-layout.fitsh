@@ -1,0 +1,27 @@
+pragma fitsh 1.0.0
+
+// negatives-plan CN1 / §8.7 P4: two structs with IDENTICAL layouts are
+// still nominal-distinct — a Vec2 must not substitute for Point at an
+// inline (spliced) parameter site. Contrast: params_boundary.fitsh's
+// documented `var bad = area(v)` (same shape, kept as a comment there).
+
+contract CrossNominalSameLayout {
+    struct Point {
+        x: u64,
+        y: u64,
+    }
+
+    struct Vec2 {
+        x: u64,
+        y: u64,
+    }
+
+    function inline area(p: Point) -> u64 {
+        return p.x * p.y
+    }
+
+    function try_vec2() -> u64 {
+        var v = Vec2 { x: 3u64, y: 4u64 }
+        return area(v)
+    }
+}

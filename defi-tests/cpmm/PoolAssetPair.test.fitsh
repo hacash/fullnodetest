@@ -99,7 +99,7 @@ debug cpmm {
     //
     //
     //
-    deploy BaseSolo = { src: "PoolAssetPairCpmmBase", by: deployer, gas: 60, construct: 0x000000000000000b000000000000000c00000000000000162706 }
+    deploy BaseSolo = { src: "PoolAssetPairCpmmBase", by: deployer, gas_max: 60, construct: 0x000000000000000b000000000000000c00000000000000162706 }
 
     //
     //
@@ -123,7 +123,7 @@ debug cpmm {
         test.new_tx()
         test.by(deployer); test.gas(60)
         var r = test.deploy("PoolAssetPairCpmmBase", 0x000000000000000b000000000000000c000000000000001500)
-        assert r[0] == false
+        assert r["ok"] == false
         assert test.fail_kind(r) == "require"
         assert test.fail_code(r) == 150
         assert test.fail_value(r) == 121
@@ -134,7 +134,7 @@ debug cpmm {
         test.new_tx()
         test.by(deployer); test.gas(60)
         var r = test.deploy("PoolAssetPairCpmmBase", 0x000000000000000b000000000000000c0000000000000015001e00)
-        assert r[0] == false
+        assert r["ok"] == false
         assert test.fail_kind(r) == "require"
         assert test.fail_code(r) == 150
         assert test.fail_value(r) == 121
@@ -145,7 +145,7 @@ debug cpmm {
         test.new_tx()
         test.by(deployer); test.gas(60)
         var r = test.deploy("PoolAssetPairCpmmBase", 0x000000000000000b000000000000000b0000000000000015001e)
-        assert r[0] == false
+        assert r["ok"] == false
         assert test.fail_kind(r) == "require"
         assert test.fail_code(r) == 150
         assert test.fail_value(r) == 125
@@ -156,7 +156,7 @@ debug cpmm {
         test.new_tx()
         test.by(deployer); test.gas(60)
         var r = test.deploy("PoolAssetPairCpmmBase", 0x0000000000000005000000000000000c0000000000000015001e)
-        assert r[0] == false
+        assert r["ok"] == false
         assert test.fail_kind(r) == "require"
         assert test.fail_code(r) == 150
         assert test.fail_value(r) == 125
@@ -167,7 +167,7 @@ debug cpmm {
         test.new_tx()
         test.by(deployer); test.gas(60)
         var r = test.deploy("PoolAssetPairCpmmBase", 0x000000000000000b00000000000000050000000000000015001e)
-        assert r[0] == false
+        assert r["ok"] == false
         assert test.fail_kind(r) == "require"
         assert test.fail_code(r) == 150
         assert test.fail_value(r) == 126
@@ -178,7 +178,7 @@ debug cpmm {
         test.new_tx()
         test.by(deployer); test.gas(60)
         var r = test.deploy("PoolAssetPairCpmmBase", 0x000000000000000b000000000000000c000000000000000a001e)
-        assert r[0] == false
+        assert r["ok"] == false
         assert test.fail_kind(r) == "require"
         assert test.fail_code(r) == 150
         assert test.fail_value(r) == 127
@@ -189,7 +189,7 @@ debug cpmm {
         test.new_tx()
         test.by(deployer); test.gas(60)
         var r = test.deploy("PoolAssetPairCpmmBase", 0x000000000000000b000000000000000c000000000000000b001e)
-        assert r[0] == false
+        assert r["ok"] == false
         assert test.fail_kind(r) == "require"
         assert test.fail_code(r) == 150
         assert test.fail_value(r) == 127
@@ -200,7 +200,7 @@ debug cpmm {
         test.new_tx()
         test.by(deployer); test.gas(60)
         var r = test.deploy("PoolAssetPairCpmmBase", 0x000000000000000b000000000000000c000000000000000c001e)
-        assert r[0] == false
+        assert r["ok"] == false
         assert test.fail_kind(r) == "require"
         assert test.fail_code(r) == 150
         assert test.fail_value(r) == 127
@@ -211,7 +211,7 @@ debug cpmm {
         test.new_tx()
         test.by(deployer); test.gas(60)
         var r = test.deploy("PoolAssetPairCpmmBase", 0x000000000000000b000000000000000c00000000000000152710)
-        assert r[0] == false
+        assert r["ok"] == false
         assert test.fail_kind(r) == "require"
         assert test.fail_code(r) == 150
         assert test.fail_value(r) == 128
@@ -222,7 +222,7 @@ debug cpmm {
         test.new_tx()
         test.by(deployer); test.gas(60)
         var r = test.deploy("PoolAssetPairCpmmBase", 0x000000000000000b000000000000000c0000000000000015ffff)
-        assert r[0] == false
+        assert r["ok"] == false
         assert test.fail_kind(r) == "require"
         assert test.fail_code(r) == 150
         assert test.fail_value(r) == 128
@@ -235,8 +235,8 @@ debug cpmm {
         test.new_tx()
         test.by(deployer); test.gas(60)
         var r = test.deploy("PoolAssetPairCpmmBase", 0x000000000000000b000000000000000c0000000000000015270f)
-        assert r[0] == false
-        assert r[1] == "ActCallError(95): asset serial 21 not found"
+        assert r["ok"] == false
+        assert r["error"] == "ActCallError(95): asset serial 21 not found"
     }
 
     //
@@ -246,7 +246,7 @@ debug cpmm {
         test.new_tx()
         test.by(deployer); test.gas(60)
         var r = test.deploy("PoolAssetPairCpmmBase", 0x000000000000000b000000000000000c0000000000000018001e)
-        assert r[0] == false
+        assert r["ok"] == false
         assert test.fail_kind(r) == "require"
         assert test.fail_code(r) == 150
         assert test.fail_value(r) == 133
@@ -259,7 +259,7 @@ debug cpmm {
         test.new_tx()
         test.by(deployer); test.gas(60)
         var r = test.deploy("PoolAssetPairCpmmBase", 0x000000000000000b000000000000000c0000000000000019001e)
-        assert r[0] == false
+        assert r["ok"] == false
         assert test.fail_kind(r) == "require"
         assert test.fail_code(r) == 150
         assert test.fail_value(r) == 138
@@ -270,12 +270,12 @@ debug cpmm {
     //
     //
     function solo_base_open_abort() {
-        test.set_asset(BaseSolo, 11, 10:248)
-        test.set_asset(BaseSolo, 12, 10:248)
+        test.set_asset(BaseSolo, 11, 10hac)
+        test.set_asset(BaseSolo, 12, 10hac)
         test.new_tx()
         test.by(alice); test.gas(99)
         var r = main.solo_swap()
-        assert r[0] == false
+        assert r["ok"] == false
         //
         //
         assert test.fail_kind(r) == "abort"

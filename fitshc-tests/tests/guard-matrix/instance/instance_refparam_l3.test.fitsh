@@ -1,0 +1,37 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// guard-matrix/instance cell: instance_refparam @ L3 (the anti-misfire cell
+// for C7 ref-parameter internal calls -- the L3 insurance tier must not
+// reject a legitimate Rc).
+// The level is injected by pack run.sh via --guard-level L3; the lock header
+// guard L3 pins the real level.
+// Cell expectation: a canonical `ref Point { .. }` works normally through
+// the armed boundary (refhelper returns x=5, the receipt passes) -- the L3
+// ref entry guard (TLIST + LENGTH + field TIS, byte face = guard_level_tests
+// c7_l3_refparam_entry_guard_tlist_family) dispatches correctly on the
+// legitimate Rc shape with zero misfires. First verification of previously
+// unverified semantics (N18): measured, no misfire and zero compiler fixes.
+// ============================================================================
+
+include "matrix2.fitsh"
+
+debug RefPL3 {
+    lib main = 255
+    lib test = 254
+    account alice = "gm-instance-alice"
+
+    deploy RefP = { by: alice, gas_max: 99 }
+
+    function tx_ref_ok() {
+        var v = RefP.run()
+        assert v == 5
+    }
+
+    function ref_ok() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_ref_ok()
+        assert r["ok"]
+    }
+}

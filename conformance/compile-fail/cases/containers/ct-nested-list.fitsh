@@ -1,0 +1,12 @@
+pragma fitsh 1.0.0
+
+// §8.7 / §9.9: container element types are flat — list<list<u8>> is
+// illegal (no nested generics); nested structures need an explicit
+// struct field instead.
+
+contract NestedList {
+    function probe() -> u64 {
+        var l: list<list<u8>> = list { }
+        return 0
+    }
+}

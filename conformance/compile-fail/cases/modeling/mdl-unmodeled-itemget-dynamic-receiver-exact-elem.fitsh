@@ -1,0 +1,15 @@
+pragma fitsh 1.0.0
+
+// CHANGES C2 (Unknown/Opaque dichotomy): the receiver of `d[0]` is a bare dynamic `list`
+// (a legal dynamic container annotation) -- the ITEMGET modeling arm only covers List/Map
+// exact receivers; an unpinned-type receiver is a form not modeled in the table ->
+// Opaque (desc "opaque"), and the targeted `as u64` hint is still given at the container
+// element exact position. Contrast: `Point[0]` (a known but non-indexable receiver) takes
+// the parse-layer directed rejection and does not go through this boundary.
+
+contract UnmodeledItemgetDynamicRecv {
+    function probe(d: list) -> u64 {
+        var l: list<u64> = list { d[0] }
+        return l[0]
+    }
+}

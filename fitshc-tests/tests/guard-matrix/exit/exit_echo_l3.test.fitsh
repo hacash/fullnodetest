@@ -1,0 +1,32 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// guard-matrix exit cell: exit_echo @ L3 (CHANGES C4 three-round guard
+// registration table).
+// The level is injected by pack run.sh via --guard-level L3; the lock header
+// guard L3 pins the real level (running this file bare without the flag
+// executes at the default L2 -- the level fact is governed by the lock
+// header).
+// Cell expectation: same as L0
+// ============================================================================
+
+include "matrix.fitsh"
+
+debug ExiterL3 {
+    lib main = 255
+    lib test = 254
+    account alice = "gm-exit-alice"
+
+    deploy Exiter = { by: alice, gas_max: 99 }
+
+    function tx_exit_echo() {
+        var v = Exiter.echo(0x00000000000000070000000000000008)
+    }
+
+    function exit_echo() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_exit_echo()
+        assert r["ok"]
+    }
+}

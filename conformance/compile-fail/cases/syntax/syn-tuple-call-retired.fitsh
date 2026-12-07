@@ -1,0 +1,14 @@
+pragma fitsh 1.0.0
+
+// negatives-plan CN21 / §8.9 D-S9: the bare-name call form tuple(a, b) is
+// retired — the sole tuple literal is the composite production
+// `tuple { a, b }` (head + braces). The error must point at the brace
+// form. The id == "tuple" special case in bare-name call resolution is
+// removed with it.
+
+contract TupleCallRetired {
+    function probe() -> u64 {
+        var t = tuple(1, 2)
+        return t[0]
+    }
+}

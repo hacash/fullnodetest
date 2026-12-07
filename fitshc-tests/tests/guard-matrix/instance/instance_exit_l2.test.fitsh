@@ -1,0 +1,54 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// guard-matrix/instance cell: instance_exit @ L2 (the L2 penetration face
+// of the C7 internal exit receipt cell -- bad-value penetration under
+// state-isolation disarm).
+// The level is injected by pack run.sh via --guard-level L2; the lock header
+// guard L2 pins the real level.
+// Cell expectation: the 17B bad wire flows straight through the internal
+// function's `-> Point` return slot to the caller (at L2 the internal exit
+// has no guard -- p.x reads a garbage scalar but the receipt passes:
+// exactly the failure mode the guard exists to close); the good wire passes
+// with its value cross-checked.
+// ============================================================================
+// Shape verification (N18): the negative is the dn13 same-source shape (a
+// dynamic bytes parameter straight to the `-> Point` return slot) -- it
+// cannot be constructed via an explicit as (at L2+ the as would intercept
+// first, which is exactly the D1-a policy itself), so this cell is a clean
+// internal exit cell. self.produce = a true call (track B) -- bare-name
+// calls are the splice track (track D, the spliced return early-exits
+// before the exit slot), which does not constitute this cell.
+
+include "matrix2.fitsh"
+
+debug ExitPL2 {
+    lib main = 255
+    lib test = 254
+    account alice = "gm-instance-alice"
+
+    deploy ExitP = { by: alice, gas_max: 99 }
+
+    function tx_exit_bad() {
+        var v = ExitP.run(0x0000000000000001000000000000000002)
+    }
+
+    function tx_exit_good() {
+        var v = ExitP.run(0x00000000000000010000000000000002)
+        assert v == 1
+    }
+
+    function exit_bad() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_exit_bad()
+        assert r["ok"]
+    }
+
+    function exit_good() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_exit_good()
+        assert r["ok"]
+    }
+}

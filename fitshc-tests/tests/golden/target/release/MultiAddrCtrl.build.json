@@ -1,10 +1,164 @@
 {
-  "address": "3Daget2NvTo25CQKz5RNdWqLL51qGPCzbE",
-  "fitsh_toml_sha256": "2118eed7c305b73e42ed33156233797cb04e544b6a310f45eecf976ec2f05626",
+  "address": "36BZwVaSxc4WoH4r59Bd5c6EB5Ri2wbu5a",
+  "burn_relocation": {
+    "consts": [
+      {
+        "as_cast_tys": [],
+        "declared_ty": "address",
+        "has_ref_in_non_burnable_fn": false,
+        "name": "OWNER_A",
+        "referenced": true,
+        "refs_in_burnable_fns": 2
+      },
+      {
+        "as_cast_tys": [],
+        "declared_ty": "address",
+        "has_ref_in_non_burnable_fn": false,
+        "name": "OWNER_B",
+        "referenced": true,
+        "refs_in_burnable_fns": 2
+      },
+      {
+        "as_cast_tys": [],
+        "declared_ty": "address",
+        "has_ref_in_non_burnable_fn": false,
+        "name": "OWNER_C",
+        "referenced": true,
+        "refs_in_burnable_fns": 1
+      },
+      {
+        "as_cast_tys": [],
+        "declared_ty": "address",
+        "has_ref_in_non_burnable_fn": false,
+        "name": "RECOVER",
+        "referenced": true,
+        "refs_in_burnable_fns": 2
+      },
+      {
+        "as_cast_tys": [],
+        "declared_ty": "u64",
+        "has_ref_in_non_burnable_fn": false,
+        "name": "UNLOCK_HEIGHT",
+        "referenced": true,
+        "refs_in_burnable_fns": 1
+      },
+      {
+        "as_cast_tys": [],
+        "declared_ty": "u16",
+        "has_ref_in_non_burnable_fn": false,
+        "name": "KIND_SAT",
+        "referenced": true,
+        "refs_in_burnable_fns": 1
+      }
+    ],
+    "leaves": [
+      {
+        "jumps": [
+          {
+            "coefs": [
+              0
+            ],
+            "disp": 4,
+            "disp_off": 35
+          },
+          {
+            "coefs": [
+              0
+            ],
+            "disp": 6,
+            "disp_off": 39
+          },
+          {
+            "coefs": [
+              0
+            ],
+            "disp": 3,
+            "disp_off": 45
+          }
+        ],
+        "leaf_index": 0,
+        "regions": [
+          {
+            "end": 29,
+            "name": "OWNER_A",
+            "start": 4
+          }
+        ]
+      },
+      {
+        "jumps": [],
+        "leaf_index": 1,
+        "regions": [
+          {
+            "end": 28,
+            "name": "OWNER_A",
+            "start": 3
+          },
+          {
+            "end": 55,
+            "name": "OWNER_B",
+            "start": 30
+          },
+          {
+            "end": 82,
+            "name": "OWNER_C",
+            "start": 57
+          }
+        ]
+      },
+      {
+        "jumps": [],
+        "leaf_index": 2,
+        "regions": [
+          {
+            "end": 16,
+            "name": "UNLOCK_HEIGHT",
+            "start": 9
+          },
+          {
+            "end": 46,
+            "name": "RECOVER",
+            "start": 21
+          },
+          {
+            "end": 75,
+            "name": "RECOVER",
+            "start": 50
+          }
+        ]
+      },
+      {
+        "jumps": [],
+        "leaf_index": 3,
+        "regions": [
+          {
+            "end": 12,
+            "name": "KIND_SAT",
+            "start": 9
+          },
+          {
+            "end": 52,
+            "name": "OWNER_B",
+            "start": 27
+          }
+        ]
+      }
+    ],
+    "lib_slots": [
+      {
+        "default_addr": "QLbz7JHiBTtN3dkzAjuaRhnUFLgybGJom",
+        "leaf_index": 1,
+        "lib_index": 0,
+        "name": "SigLib"
+      }
+    ]
+  },
+  "fitsh_toml_sha256": "96bfc670753dbb93f736d5d8b4e83a21ac217ff1cc830ae35e377c72dc9cf568",
   "fitshc": "1.0.0",
   "flags": {
     "assert_as_require_line": false,
     "debug_flavor": false,
+    "guard_level": "L2",
     "header_check": false,
     "require_as_assert": false,
     "strict": false,
@@ -12,12 +166,12 @@
   },
   "kernels": [],
   "output": {
-    "sha256": "025098879301fe871703b925fea24d752eccc442635238c943810fee5ecbc72b"
+    "sha256": "3c667118ed3a3769ca795321d8afe8dd946a8bce5b7da3a22915dca3913c4897"
   },
   "sources": [
     {
       "path": "MultiAddrCtrl.fitsh",
-      "sha256": "cf2e3e0bbe4ee8f13f09ec462d42daeaf1675864b3383e1e61e2bb32c11f143f"
+      "sha256": "2b2304d0ebd8a8d0d3b370c391da0b189fe4f1de4ea1e90d6b1556bd95c18e53"
     },
     {
       "path": "fitsh.release.toml",
@@ -25,7 +179,7 @@
     },
     {
       "path": "fitsh.toml",
-      "sha256": "2118eed7c305b73e42ed33156233797cb04e544b6a310f45eecf976ec2f05626"
+      "sha256": "96bfc670753dbb93f736d5d8b4e83a21ac217ff1cc830ae35e377c72dc9cf568"
     }
   ],
   "unit": "MultiAddrCtrl"

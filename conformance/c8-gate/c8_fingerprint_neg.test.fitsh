@@ -1,0 +1,29 @@
+pragma fitsh 1.0.0
+
+// CHANGES C8 corpus cell runner (see c8_fingerprint_neg.fitsh).
+// Expected: `fitshc test` fails at COMPILE time with the G8/A9 layout
+// fingerprint rejection. (Pre-C8 this file compiled; at runtime the
+// callee's entry decode guard aborts the mis-sized payload — the silent
+// hole C8 closes moves the failure to compile time.)
+include "c8_fingerprint_neg.fitsh"
+
+debug C8FingerprintNeg {
+    lib main = 255
+    lib test = 254
+    account alice = "c8-fingerprint-neg-alice"
+    account bob = "c8-fingerprint-neg-bob"
+
+    deploy CalleeLib = { by: alice, gas_max: 99 }
+    deploy Caller = { by: alice, gas_max: 99 }
+
+    function tx_probe() {
+        assert Caller.probe() == 6
+    }
+
+    function probe() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_probe()
+        assert r["ok"]
+    }
+}

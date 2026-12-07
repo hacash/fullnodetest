@@ -1,0 +1,61 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// guard-matrix/instance -- C4 registration table row C7: the L3
+// instance-internal boundary guard (insurance tier)
+// + the C1 state-isolation contrast for the plain instance-internal entry.
+//
+// Shape verification facts (2026-12-05, see journal-N12 ruling 6):
+//   - `abstract Construct(p: Point)` is an instance-internal entry (a framed
+//     hook, not external) -- the abstract arm of parse_top.rs dispatches on
+//     framed_entry_arming(false): L0/L1/L2 do not arm it (state isolation,
+//     ruling II-2), L3 arms the full table (C7 insurance tier).
+//     Value-shaped structs are allowed in hook signatures (CN23 only bans
+//     ref); wire=Bytes -- the construct argv of `test.deploy` reaches this
+//     entry as bare bytes, the only reachable path for a bad instance-
+//     internal blob (this is the "deployment context" handed over by
+//     ruling N9-8).
+//   - `compute(p: Point)` is an ordinary (plain) contract function = an
+//     instance-internal entry; L2 has zero guard (state-isolation disarm),
+//     L3 armed (entry decode guard) -- the gas face pins down, inside the
+//     lock, the existence of the guard bytes (bad values are not statically
+//     constructible: at L2+ every bytes->struct path is intercepted first by
+//     the as/entry guards -- this is the policy itself, registered in the
+//     README).
+// ============================================================================
+
+contract Inst {
+
+    struct Point {
+        x: u64,
+        y: u64,
+    }
+
+    // Carrier of the C7 runtime receipt cell: the instance-internal entry
+    // reached directly by the deploy construct argv (bare bytes). At
+    // L0/L1/L2 bare bytes go straight in (empty body); at L3 the entry
+    // decode guard rejects.
+    abstract Construct(p: Point) {
+    }
+
+    // Carrier of the C1 plain / C7 gas contrast cells: an instance-internal
+    // plain function.
+    function compute(p: Point) -> u64 {
+        return p.x
+    }
+
+    function external ping() -> u64 {
+        return 42
+    }
+
+    // Instance-internal call chain: external run() (no params, unbounded)
+    // -> constructs a Point -> the plain function compute. Constructed
+    // values are always well-formed (bool/scalar construction-side
+    // normalization), so the receipt passes at all four levels; the L3
+    // difference is only the bytes of compute's entry guard (lock-face gas
+    // contrast).
+    function external run() -> u64 {
+        var p = Point { x: 5, y: 6 }
+        return compute(p)
+    }
+}

@@ -1,0 +1,60 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// C3-B3 S5 address-epilogue leg (N18, the G-05 tail closed): the BODY-level
+// `as` decode whose unit run ENDS at the eager ADDRESS-CTO unit —
+// `WithAddr { a: address, f: u64 }` has no trailing bool field, so the
+// guard block's last sub is the address unit's POP (no retval). Pre-fix
+// the rv64 lower refused EVERY downstream use ("block used as a value has
+// no value child": plan_kinds.rs node_res_ty typed the IRBLOCK arm through
+// subs.last()); the N18 fix types the recognized decode-guard block as its
+// wire value (bytes) — the bool-terminal twins (s5_ladder) always worked.
+//
+// Receipt law (the N17 a4–a7 minimal pair, flipped green):
+//   - a6  k_fieldread: the scalar field read consumes the address-terminal
+//     decode — the good wire's f reads back;
+//   - a5  k_freeze: an interleaved construction + the whole freeze — the
+//     29B wire refreezes byte-identical;
+//   - the same block's full-strength faces: a truncated wire faults the
+//     length head assert(1); a bad address version byte faults the eager
+//     CTO CastFail(71) AT RUNTIME (pre-fix this shape never reached the
+//     run — it died at the lower as a build refusal).
+//
+// Wire: WithAddr = 21B address (version byte + 20B content) ++ 8B BE(f)
+// = 29 bytes. Legal version set {0x00, 0x01, 0x05}. Pack default L2 (the
+// body `as` decode is full strength at L2+; the ladder's level faces stay
+// unit-test territory, r5_kernel_body_addr_terminal_decode_usable).
+// ============================================================================
+
+contract S5Addr {
+    struct WithAddr { a: address, f: u64 }
+    // the interleave carrier — u64-only (the kernel construction fold's
+    // fixed-element-width model cannot express a 21B address field in a
+    // constructed struct; the interleave only needs to sit BETWEEN the
+    // decode and the freeze, its species is irrelevant)
+    struct Twain { x: u64, y: u64 }
+
+    // S5-addr-a6: the field read over an address-terminal decode.
+    function rv64im k_fieldread(blob: bytes) -> bytes {
+        // fitshc: output_max = 64
+        var d = blob as WithAddr
+        return d.f as bytes
+    }
+
+    // S5-addr-a5: interleaved construction + whole freeze — byte-identical
+    // refreeze of the validated wire.
+    function rv64im k_freeze(blob: bytes) -> bytes {
+        // fitshc: output_max = 64
+        var d = blob as WithAddr
+        var r = Twain { x: 1u64, y: 2u64 }
+        r.y = r.x + 2u64
+        return d as bytes
+    }
+
+    // ---------------- the callable boundary ----------------
+    // Thin external wrappers (bytes params carry no struct guard at the
+    // wrapper — the receipt faces below are decided entirely by the kernel
+    // body's address-terminal `as` decode).
+    function external fieldread(blob: bytes) -> bytes { return self::k_fieldread(blob) }
+    function external freeze(blob: bytes) -> bytes { return self::k_freeze(blob) }
+}

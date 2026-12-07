@@ -14,7 +14,7 @@ lockscript MultiAddrCtrl {
     // keeps small_sat from spending any other asset.
     const KIND_SAT : u16 = 12
 
-    function inner signed(a: address) -> u32 {
+    function inline signed(a: address) -> u32 {
         if check_signature(a) { return 1 }
         return 0
     }

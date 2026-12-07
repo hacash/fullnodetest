@@ -1,0 +1,53 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// G-11c (PP-14 + PP-35 x PP-30/PP-22) — spliced-body container/field-name
+// hygiene, corpus cell.
+//
+// PP-14 (R5, two rounds): splice hygiene keeps struct field names and both
+// type names of `map<K, V>`-shaped annotations while renaming only the
+// caller's locals. The unit pins live in splice.rs `hygiene_keep_t` and
+// container_type_tests `r5_hygiene_keeps_both_type_names_in_map_annotation`;
+// this cell exercises them through CONTRACT-LEVEL `function inline` splice
+// units with a caller local that shadows the field names, then pushes the
+// spliced value across a real framed boundary.
+//
+//   normal    `mk` splices a typed `list<u64>` annotation and a struct
+//             construction; the caller local `x` shadows field names; the
+//             composed value must be Point{x: 4, y: 3} -> area 12 -> 123.
+//   boundary  the splice-produced value crosses the framed `p: Point`
+//             argv boundary (nominal + fingerprint checks armed from the
+//             in-file table — C8 D8-a; splice functions themselves are
+//             zero-guard at every level, PP-35).
+//   illegal   a truncated wire into the same framed entry: the ENTRY guard
+//             still fires (splice source is exempt, framed targets are
+//             not) -> AST, receipt asserted false.
+// ============================================================================
+
+contract SpliceHyg {
+    struct Point {
+        x: u64,
+        y: u64,
+    }
+
+    // spliced body: typed container annotation + struct construction +
+    // field reads, none of which may capture a caller local.
+    function inline mk(v: u64) -> Point {
+        var xs: list<u64> = list { v, v }
+        return Point { x: xs[0] + 1u64, y: xs[1] }
+    }
+
+    function inline area(p: Point) -> u64 {
+        return p.x * p.y
+    }
+
+    function external probe() -> u64 {
+        var x = 3u64
+        var p = mk(x)
+        return area(p) * 10u64 + x
+    }
+
+    function external framed(p: Point) -> u64 {
+        return p.x + p.y
+    }
+}

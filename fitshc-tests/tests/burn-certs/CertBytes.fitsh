@@ -1,0 +1,20 @@
+pragma fitsh 1.0.0
+
+// C9 task 7 certification fixture (fsr/c9g): the bytes family. A typed bytes
+// const (0x hex literal, value_point's KEY_P shape) compared against a param
+// inside a branch, plus a pass-through call argument. Corpus carrier for the
+// non-scalar family certification.
+contract CertBytes {
+    const TAG: bytes = 0xab12
+
+    function f(a: bytes) -> u64 {
+        if a == TAG { return 1 }
+        return 0
+    }
+
+    function g(b: bytes) -> u64 {
+        var t = 0
+        if b != TAG { t = 2 }
+        return t
+    }
+}

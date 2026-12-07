@@ -1,0 +1,18 @@
+pragma fitsh 1.0.0
+
+// negatives-plan CN17 / §8.7 A4 §3.5: constructor fields are same-cluster
+// checked — Bool into a u64 field crosses the cluster and is a compile
+// error even though construction (unlike modification) admits numeric
+// cluster casts (u128 literal -> u64 field is legal; bool never is).
+
+contract CtorFieldTypeMismatch {
+    struct Point {
+        x: u64,
+        y: u64,
+    }
+
+    function probe() -> u64 {
+        var p = Point { x: true, y: 2u64 }
+        return p.x
+    }
+}

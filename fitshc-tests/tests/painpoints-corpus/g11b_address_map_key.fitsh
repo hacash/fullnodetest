@@ -1,0 +1,62 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// G-11b (PP-33/PP-20) — Address-keyed map x key-shape/version CTO, corpus
+// cell.
+//
+// PP-33 (C5, D5-a): the KEYS projection returns CANONICALIZED key bytes,
+// so a key-side TIS type check is impossible; the map key-side walk checks
+// the DECLARED key SHAPE instead (uint width bounds / Address 21B + version
+// CTO / Bytes non-empty). Within the width bounds, U8(5) and U64(5) keys
+// collide informationally — that limit is REACHABILITY-documented (D5-a),
+// not testable, and deliberately has no leg here.
+//
+// PP-20: address version bytes are legal exactly as {0x00, 0x01, 0x05};
+// the 21-byte address shape is checked at the framed argv boundary.
+//
+// Corpus corners (probed against the baseline compiler):
+//   normal    an Address-keyed map literal built from a runtime address
+//             variable (the PP-09 variable-key fix) crosses a framed
+//             `map<address, u64>` argv boundary and answers lookups.
+//   boundary  the same map with a SECOND address key: two entries, both
+//             walks fine, canonical projection answers both.
+//   illegal   a 21-byte blob with version byte 0x02 (ILLEGAL — the legal
+//             set is {0x00, 0x01, 0x05}; 0x01 is CONTRACT, not a bad
+//             sample) into an `address` param fails at the framed argv
+//             shape check -> CastFail family, receipt asserted false.
+//
+// NOTE: lists/maps are not storable (probed CastBeValueFail(76)); this cell
+// keeps maps as framed parameters only.
+// ============================================================================
+
+contract AddrSink {
+    function external total(m: map<address, u64>, k: address) -> u64 {
+        return m[k] * 10u64 + length(m)
+    }
+
+    function external addr_size(a: address) -> u64 {
+        return size(a)
+    }
+}
+
+contract KeyKeeper {
+    library [AddrSink]
+
+    // runtime address variable -> map literal key (PP-09 variable-key).
+    function external map_round(k: address, v: u64) -> u64 {
+        var m: map<address, u64> = map { k: v }
+        return AddrSink::total(m, k)
+    }
+
+    // two runtime keys -> two entries (map writes need existing keys, so
+    // both entries come from the literal).
+    function external map_two(k1: address, k2: address) -> u64 {
+        var m: map<address, u64> = map { k1: 1u64, k2: 2u64 }
+        return AddrSink::total(m, k1) + m[k2]
+    }
+
+    // the address param shape check: 21B with a legal version byte passes.
+    function external addr_param(a: address) -> u64 {
+        return AddrSink::addr_size(a)
+    }
+}

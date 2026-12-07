@@ -1,0 +1,28 @@
+pragma fitsh 1.0.0
+
+// CHANGES C8 corpus cell runner (see c8_pos.fitsh).
+// Expected: `fitshc test` compiles clean (framed checks armed, zero false
+// positives) and every section passes: scale(Point{3,4}) = 7,
+// total(list{1u64,2u64}) = 2 -> probe() = 72.
+include "c8_pos.fitsh"
+
+debug C8Pos {
+    lib main = 255
+    lib test = 254
+    account alice = "c8-pos-alice"
+    account bob = "c8-pos-bob"
+
+    deploy CalleeLib = { by: alice, gas_max: 99 }
+    deploy Caller = { by: alice, gas_max: 99 }
+
+    function tx_probe() {
+        assert Caller.probe() == 72
+    }
+
+    function probe() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_probe()
+        assert r["ok"]
+    }
+}

@@ -101,7 +101,7 @@ Ctr = "ctr-rel.fitsh"
         r#"pragma fitsh 1.0.0
 contract Ctr {
     function external tag() {
-        log('dbg', 1)
+        log("dbg", 1)
     }
 }
 "#,
@@ -112,7 +112,7 @@ contract Ctr {
         r#"pragma fitsh 1.0.0
 contract Ctr {
     function external tag() {
-        log('rel', 1)
+        log("rel", 1)
     }
 }
 "#,
@@ -123,10 +123,10 @@ contract Ctr {
         r#"pragma fitsh 1.0.0
 contract V {
     function external debug tag() {
-        log('dbg', 1)
+        log("dbg", 1)
     }
     function external release tag() {
-        log('rel', 1)
+        log("rel", 1)
     }
 }
 "#,
@@ -151,7 +151,7 @@ debug SrcMap {
     lib test = 254
     account alice = "golden-alice"
 
-    deploy Ctr = { by: alice, gas: 99 }
+    deploy Ctr = { by: alice, gas_max: 99 }
 
     function ctr_tag() {
         Ctr.tag()
@@ -161,7 +161,7 @@ debug SrcMap {
         test.by(alice)
         test.gas(99)
         var r = main.ctr_tag()
-        assert r[0]
+        assert r["ok"]
         test.expect_log("dbg")
     }
 }
@@ -171,7 +171,7 @@ debug Flavor {
     lib test = 254
     account alice = "golden-alice"
 
-    deploy V = { by: alice, gas: 99 }
+    deploy V = { by: alice, gas_max: 99 }
 
     function tx_tag() {
         V.tag()
@@ -181,7 +181,7 @@ debug Flavor {
         test.by(alice)
         test.gas(99)
         var r = main.tx_tag()
-        assert r[0]
+        assert r["ok"]
         test.expect_log("rel")
     }
 }

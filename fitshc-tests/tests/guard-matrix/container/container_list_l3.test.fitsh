@@ -1,0 +1,34 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// guard-matrix/container cell: container_list @ L3 (C4 registration table
+// rows C3/C4: external container walkthrough entry side; bad containers are
+// passed through directly as section-side literals -- same shape as dn10
+// (the ref-shape precedent); compile-time container precision for
+// value-shaped containers does not block literals passed to parameters).
+// The level is injected by pack run.sh via --guard-level L3; the lock header
+// guard L3 pins the real level.
+// Cell expectation: same as L2
+// ============================================================================
+
+include "matrix.fitsh"
+
+debug CollL3 {
+    lib main = 255
+    lib test = 254
+    account alice = "gm-container-alice"
+
+    deploy Coll = { by: alice, gas_max: 99 }
+
+    function tx_container_list() {
+        var l = list { 1u64, 2u64 }
+        var s = Coll.total(l)
+    }
+
+    function container_list() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_container_list()
+        assert !r["ok"]
+    }
+}

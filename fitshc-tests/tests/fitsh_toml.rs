@@ -337,7 +337,7 @@ const MAIN_C: &str = "pragma fitsh 1.0.0\n\
      \n\
      debug smoke {\n\
      \x20   account alice = \"alice-pass\"\n\
-     \x20   deploy Simple = { by: alice, gas: 60 }\n\
+     \x20   deploy Simple = { by: alice, gas_max: 60 }\n\
      \n\
      \x20   function quote_ok() {\n\
      \x20       assert Simple:quote(100) == 300\n\
@@ -363,7 +363,7 @@ const MAIN_TEST_FITSH: &str = "pragma fitsh 1.0.0\n\
      \x20   lib main = 255\n\
      \x20   lib test = 254\n\
      \x20   account alice = \"alice-pass\"\n\
-     \x20   deploy Simple = { src: \"c\", by: alice, gas: 60 }\n\
+     \x20   deploy Simple = { src: \"c\", by: alice, gas_max: 60 }\n\
      \n\
      \x20   function tx_quote_ok() {\n\
      \x20       var v = Simple.quote(100)\n\
@@ -372,7 +372,7 @@ const MAIN_TEST_FITSH: &str = "pragma fitsh 1.0.0\n\
      \n\
      \x20   function root_quote_ok() {\n\
      \x20       var r = main.tx_quote_ok()\n\
-     \x20       assert r[0]\n\
+     \x20       assert r[\"ok\"]\n\
      \x20   }\n\
      }\n";
 

@@ -28,15 +28,15 @@ debug shellpre {
     lib test = 254
     account alice = "hfix-shell-alice-pass"
 
-    deploy LibC = { src: "LibC", by: alice, gas: 60 }
-    deploy BaseA = { src: "BaseA", by: alice, gas: 60, construct: 0x0000000000000005 }
-    deploy BaseB = { src: "BaseB", by: alice, gas: 60 }
-    deploy Shell = { src: "Shell", by: alice, gas: 60, construct: 0x0000000000000005 }
+    deploy LibC = { src: "LibC", by: alice, gas_max: 60 }
+    deploy BaseA = { src: "BaseA", by: alice, gas_max: 60, construct: 0x0000000000000005 }
+    deploy BaseB = { src: "BaseB", by: alice, gas_max: 60 }
+    deploy Shell = { src: "Shell", by: alice, gas_max: 60, construct: 0x0000000000000005 }
 
     function shell_dispatches_through_backfilled_chain() {
         test.by(alice); test.gas(60)
         var r = main.check_shell()
-        assert r[0]
+        assert r["ok"]
     }
 
     function check_shell() {
@@ -50,12 +50,12 @@ debug shellimpl {
     lib test = 254
     account alice = "hfix-shell-alice-pass"
 
-    deploy Shell = { src: "Shell", by: alice, gas: 60, construct: 0x0000000000000005 }
+    deploy Shell = { src: "Shell", by: alice, gas_max: 60, construct: 0x0000000000000005 }
 
     function implicit_dependencies_planned_first() {
         test.by(alice); test.gas(60)
         var r = main.check_implicit()
-        assert r[0]
+        assert r["ok"]
     }
 
     function check_implicit() {
@@ -69,15 +69,15 @@ debug shellrt {
     lib test = 254
     account alice = "hfix-shell-alice-pass"
 
-    deploy LibC = { src: "LibC", by: alice, gas: 60 }
-    deploy BaseA = { src: "BaseA", by: alice, gas: 60, construct: 0x0000000000000005 }
-    deploy BaseB = { src: "BaseB", by: alice, gas: 60 }
-    deploy Shell = { src: "Shell", by: alice, gas: 60, construct: 0x0000000000000005 }
+    deploy LibC = { src: "LibC", by: alice, gas_max: 60 }
+    deploy BaseA = { src: "BaseA", by: alice, gas_max: 60, construct: 0x0000000000000005 }
+    deploy BaseB = { src: "BaseB", by: alice, gas_max: 60 }
+    deploy Shell = { src: "Shell", by: alice, gas_max: 60, construct: 0x0000000000000005 }
 
     function rt_deploy_backfills_from_name_table() {
         test.by(alice); test.gas(60)
         var r = test.deploy("Shell", 0x0000000000000005)
-        assert r[0] == true
+        assert r["ok"] == true
     }
 }
 
@@ -86,21 +86,21 @@ debug shellrtfile {
     lib test = 254
     account alice = "hfix-shell-alice-pass"
 
-    deploy LibC = { src: "LibC", by: alice, gas: 60 }
-    deploy BaseA = { src: "BaseA", by: alice, gas: 60, construct: 0x0000000000000005 }
-    deploy BaseB = { src: "BaseB", by: alice, gas: 60 }
-    deploy Shell = { src: "Shell", by: alice, gas: 60, construct: 0x0000000000000005 }
+    deploy LibC = { src: "LibC", by: alice, gas_max: 60 }
+    deploy BaseA = { src: "BaseA", by: alice, gas_max: 60, construct: 0x0000000000000005 }
+    deploy BaseB = { src: "BaseB", by: alice, gas_max: 60 }
+    deploy Shell = { src: "Shell", by: alice, gas_max: 60, construct: 0x0000000000000005 }
 
     function rt_deploy_first() {
         test.by(alice); test.gas(60)
         var r = test.deploy("Shell", 0x0000000000000005)
-        assert r[0] == true
+        assert r["ok"] == true
     }
 
     function rt_deploy_second() {
         test.by(alice); test.gas(60)
         var r = test.deploy("Shell", 0x0000000000000005)
-        assert r[0] == true
+        assert r["ok"] == true
     }
 }
 
@@ -112,6 +112,6 @@ debug shellrtneg {
     function rt_deploy_unplanned_deps_fail_link_check() {
         test.by(alice); test.gas(60)
         var r = test.deploy("Shell", 0x0000000000000005)
-        assert r[0] == false
+        assert r["ok"] == false
     }
 }

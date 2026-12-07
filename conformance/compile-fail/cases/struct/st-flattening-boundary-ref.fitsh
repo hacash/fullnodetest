@@ -1,0 +1,22 @@
+pragma fitsh 1.0.0
+
+// negatives-plan CN25 / §8.7 A9 §8.5: non-frame flattening boundaries keep
+// bare list/bytes call-data assembly — a `ref Point` parameter at an
+// rv64im kernel declaration site must be rejected (the reference form is
+// base-closed there; the sanctioned paths are `q as bytes` frozen frame or
+// `q as list` explicit flattening). The same closure covers ACTION /
+// ACTVIEW / ACTENV / Concat-NTFUNC sites.
+//
+// NOTE (unlock wiring): the kernel artifact lookup ("no kernel found")
+// currently fires before any signature check; unlocking this case at M2
+// requires the struct signature check to precede kernel resolution (or a
+// stub kernel artifact shipped next to this file).
+
+contract FlatteningBoundaryRef {
+    struct Point {
+        x: u64,
+        y: u64,
+    }
+
+    function rv64im score(q: ref Point) -> bytes
+}

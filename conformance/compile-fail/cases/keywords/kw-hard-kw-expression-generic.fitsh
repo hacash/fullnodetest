@@ -1,0 +1,12 @@
+pragma fitsh 1.0.0
+
+// G-08① (PP-01/G-08) — the K8 hint is SCOPED to the §7.3-upgraded words:
+// a HARD keyword at an expression start keeps the generic
+// "unsupported token" error, NOT the backtick-escape hint (vm unit pin:
+// keyword_gate_tests `k8_hint_scoped_to_upgraded_words` — the include pin
+// depends on it). Upgraded words (e.g. `debug(1)`) answer the hint instead.
+contract HardKwExpressionGeneric {
+    function probe() -> u64 {
+        return include "x"
+    }
+}

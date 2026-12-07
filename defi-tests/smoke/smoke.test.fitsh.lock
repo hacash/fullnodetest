@@ -1,5 +1,5 @@
 # fitshc test lock v2
-# fitshc 1.0.0  params mainnet d8bf7d160e305f3e  height 100000  kernels 
+# fitshc 1.0.0  params mainnet d8bf7d160e305f3e  height 100000  kernels   guard L2
 
 [smoke::add_ok]
 gas = compute 303 resource 90 storage 161

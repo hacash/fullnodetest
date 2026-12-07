@@ -1,0 +1,23 @@
+pragma fitsh 1.0.0
+
+// CHANGES C3 N1 (the model-level authority): a heterogeneous-width `ref`
+// struct has no rv64im representation — the List-slot base fixes ONE element
+// width per slot and the interpreter keeps per-element widths. The boundary
+// answer (the R7 hint): declare the layout as a VALUE-FORM struct and cross
+// into the kernel through its `as bytes` freeze. This case pins the write
+// face; the construction face (rv64st-mixed-uint-bytes) pins the mixed
+// bytes+uint field law.
+
+contract N1HeteroWidth {
+    struct Mixed {
+        a: u64,
+        b: u8,
+    }
+
+    function rv64im probe() -> bytes {
+        // fitshc: output_max = 64
+        var q = ref Mixed { a: 1u64, b: 2u8 }
+        q.a += 7u64
+        return q as bytes
+    }
+}

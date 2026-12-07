@@ -1,0 +1,33 @@
+pragma fitsh 1.0.0
+
+// CHANGES C8 (D8-a) corpus cell — A9 cross-nominal NEGATIVE:
+// signature-free caller × typed same-file callee. `Caller` declares no
+// struct signatures of its own; its signatures for `CalleeLib` come only
+// from the in-file block merge. The framed call must reject the
+// same-layout / differently-named struct at compile time even with the
+// master switch off (the fitshc default) — before C8 this compiled
+// silently and mis-decoded at the boundary.
+contract CalleeLib {
+    struct Point {
+        x: u64,
+        y: u64,
+    }
+
+    function external scale(p: Point) -> u64 {
+        return p.x + p.y
+    }
+}
+
+contract Caller {
+    library [CalleeLib]
+
+    struct Vec2 {
+        x: u64,
+        y: u64,
+    }
+
+    function external probe() -> u64 {
+        var v = Vec2 { x: 3u64, y: 4u64 }
+        return CalleeLib::scale(v)
+    }
+}

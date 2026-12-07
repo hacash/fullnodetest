@@ -1,0 +1,106 @@
+{
+  "address": "3PBJ6TxGzAzDVpLzP6XHzXa4a6DqFVr7Am",
+  "codeconf": 0,
+  "leaves": [
+    {
+      "index": 0,
+      "leaf_hash": "0x4b20e677ef53ec9d95439edd43b26bd554ec6f7049d51df2525282efcce44a47",
+      "libs": [],
+      "lockbox": "0x7f024225221500e63c33a796b3032ce6b856f68fccf06608d9ed1837097c00800609e50004fee20006257c01e20003247c017b0125a2eaef",
+      "name": "single_a",
+      "proof": [
+        {
+          "hash": "0x9447db6bc6fc1cd367ca5c33db606a09a6e5dba52e7399d63426b65ca772141d",
+          "posi": 1
+        },
+        {
+          "hash": "0xb88dc256e7ffd524036a6b6b7cc62ff38f245064f135859d94c3c2a605a91ede",
+          "posi": 1
+        },
+        {
+          "hash": "0x66459c8cdde0b9c9a01ca76151b65d3b9e9bb51ad6127c1703e7ffc24ac94fdd",
+          "posi": 1
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "leaf_hash": "0x9447db6bc6fc1cd367ca5c33db606a09a6e5dba52e7399d63426b65ca772141d",
+      "libs": [
+        "QLbz7JHiBTtN3dkzAjuaRhnUFLgybGJom"
+      ],
+      "lockbox": "0x7f1842221500e63c33a796b3032ce6b856f68fccf06608d9ed1837097c14221500987c51c474678706bf5320bb2e22207a1ebf3f2937097c15221500f91f5f2ccad1a787399e62f972688b49e5375eaa37097c16247c172812007671eb3b",
+      "name": "two_of_three",
+      "proof": [
+        {
+          "hash": "0x4b20e677ef53ec9d95439edd43b26bd554ec6f7049d51df2525282efcce44a47",
+          "posi": 0
+        },
+        {
+          "hash": "0xb88dc256e7ffd524036a6b6b7cc62ff38f245064f135859d94c3c2a605a91ede",
+          "posi": 1
+        },
+        {
+          "hash": "0x66459c8cdde0b9c9a01ca76151b65d3b9e9bb51ad6127c1703e7ffc24ac94fdd",
+          "posi": 1
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "leaf_hash": "0x0073f4574b9e68e042c062acf571c8c7ebc1372c0883838d45966d497495ec22",
+      "libs": [],
+      "lockbox": "0x7f054424692707013322030186aa3233a7ea200482221500a02d96a0d9700e9d9c7e50b3c8c766cba46e1c4d3709a2ea2005221500a02d96a0d9700e9d9c7e50b3c8c766cba46e1c4d37090609eaef",
+      "name": "recover",
+      "proof": [
+        {
+          "hash": "0x64ec243f4f49ba8cacc71e49a85a897c4a05d126d3b23e4e0938786a12072dbc",
+          "posi": 1
+        },
+        {
+          "hash": "0xd4c43e0f05983674b81a03e24666d3cc75ac2143d326b55056ad6d1d7477f89c",
+          "posi": 0
+        },
+        {
+          "hash": "0x66459c8cdde0b9c9a01ca76151b65d3b9e9bb51ad6127c1703e7ffc24ac94fdd",
+          "posi": 1
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "leaf_hash": "0x64ec243f4f49ba8cacc71e49a85a897c4a05d126d3b23e4e0938786a12072dbc",
+      "libs": [],
+      "lockbox": "0x7f0544246920088131200c31a2ea20068322030186a032a6ea2007221500987c51c474678706bf5320bb2e22207a1ebf3f2937090609eaef",
+      "name": "small_sat",
+      "proof": [
+        {
+          "hash": "0x0073f4574b9e68e042c062acf571c8c7ebc1372c0883838d45966d497495ec22",
+          "posi": 0
+        },
+        {
+          "hash": "0xd4c43e0f05983674b81a03e24666d3cc75ac2143d326b55056ad6d1d7477f89c",
+          "posi": 0
+        },
+        {
+          "hash": "0x66459c8cdde0b9c9a01ca76151b65d3b9e9bb51ad6127c1703e7ffc24ac94fdd",
+          "posi": 1
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "leaf_hash": "0x66459c8cdde0b9c9a01ca76151b65d3b9e9bb51ad6127c1703e7ffc24ac94fdd",
+      "libs": [],
+      "lockbox": "0x42242aeaef",
+      "name": "anyone",
+      "proof": [
+        {
+          "hash": "0xcea994d06bc25917f79b24004af2e7040b48def83d167ae2886d7362c4f3df9b",
+          "posi": 0
+        }
+      ]
+    }
+  ],
+  "lockscript": "MultiAddrCtrl"
+}

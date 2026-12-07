@@ -1,0 +1,128 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// Golden test entry pinning the signature/boundary struct standard
+// (params_boundary.fitsh, semantics P1-P6).
+//
+// NOT registered in fitsh.toml yet: the struct feature is not implemented.
+// When it lands: add this file to [test].files, run
+//   fitshc test fitshc-tests/tests/golden/struct/params_boundary.test.fitsh --bless
+// and commit the lock.
+//
+// Compile-fail cases (P4 nominal mismatch, cross-form mismatch, base closure)
+// are NOT runtime tests — they belong in the conformance suite.
+// See struct/README.md.
+// ============================================================================
+
+include "params_boundary.fitsh"
+
+debug ParamsBoundaryTests {
+    lib main = 255
+    lib test = 254
+    account alice = "struct-params-alice"
+    account bob = "struct-value-bob"
+
+    deploy StructParams = { by: alice, gas_max: 99 }
+
+    // P1: inline spliced struct parameters — compile-time checked,
+    // nominal (P4 enforced at compile time, not here).
+    // use_inline(3, 4): area = 12, diff(p, origin) = 9 + 16 = 25.
+    function tx_inline_splice_params() {
+        assert StructParams.use_inline(3, 4) == 37
+        assert StructParams.use_inline(0, 0) == 0
+    }
+
+    // P2 byte-exact pin: external struct parameter + wire form.
+    // scale(Point{x:3,y:4}, 2) == Point{x:6,y:8}; the argument is the raw
+    // 16-byte wire form, the return compares against the exact literal.
+    function tx_scale_wire_form() {
+        assert StructParams.scale(0x00000000000000030000000000000004, 2)
+        == 0x00000000000000060000000000000008
+        assert StructParams.scale_bytes(0x00000000000000030000000000000004, 2)
+        == 0x00000000000000060000000000000008
+        assert StructParams.scale(0x00000000000000030000000000000004, 2)
+        == StructParams.scale_bytes(0x00000000000000030000000000000004, 2)
+    }
+
+    // P3: struct return with field identity (asserted inside
+    // use_midpoint: m.x == m.y).
+    function tx_struct_return() {
+        assert StructParams.use_midpoint(3, 7) == 5
+        assert StructParams.use_midpoint(0, 10) == 5
+    }
+
+    // P2/P3: variable-length struct boundary round trip; value-form
+    // argument isolation asserted inside (t stays "old").
+    function tx_varlen_boundary_roundtrip() {
+        assert StructParams.use_rename_token() == "new"
+    }
+
+    // P5: trust boundary — decode assertions fire on external bytes.
+    // area_from_blob(0x..03..04) == 3 * 4 == 12.
+    function tx_trust_boundary_decode() {
+        assert StructParams.area_from_blob(0x00000000000000030000000000000004) == 12
+        assert StructParams.area_from_blob(0x00000000000000000000000000000000) == 0
+    }
+
+    // P5: nil is not decodable — the contract branches on nil first and
+    // reports true.
+    function tx_nil_not_decodable() {
+        assert StructParams.nil_is_not_point()
+    }
+
+    // P6 (v4.0): framed `ref Point` boundary — entry guard validates list
+    // shape & field types; shared Rc write inside callee is visible to caller.
+    function tx_ref_boundary_mutation() {
+        assert StructParams.use_bump_ref(3, 5) == 8
+        assert StructParams.use_bump_ref(0, 10) == 10
+    }
+
+    function inline_splice_params() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_inline_splice_params()
+        assert r["ok"]
+    }
+
+    function scale_wire_form() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_scale_wire_form()
+        assert r["ok"]
+    }
+
+    function struct_return() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_struct_return()
+        assert r["ok"]
+    }
+
+    function varlen_boundary_roundtrip() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_varlen_boundary_roundtrip()
+        assert r["ok"]
+    }
+
+    function trust_boundary_decode() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_trust_boundary_decode()
+        assert r["ok"]
+    }
+
+    function nil_not_decodable() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_nil_not_decodable()
+        assert r["ok"]
+    }
+
+    function ref_boundary_mutation() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_ref_boundary_mutation()
+        assert r["ok"]
+    }
+}

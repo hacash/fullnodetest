@@ -1,0 +1,13 @@
+pragma fitsh 1.0.0
+
+// negatives-plan CN26 / §8.7 A6 §3.6: map keys are exact — a bytes key
+// ("k") into a map<u64, _> is a compile error (S_k ≡ K; the sanctioned
+// spelling is m[1u64]). Same law as m[1] against map<u64, _>.
+
+contract MapKeyTypeMismatch {
+    function probe() -> u64 {
+        var m: map<u64, u64> = map { }
+        m["k"] = 1u64
+        return 0
+    }
+}

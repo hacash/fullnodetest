@@ -1,0 +1,13 @@
+pragma fitsh 1.0.0
+
+// negatives-plan CN26 / §8.7 A6 §3.6: container element inserts are exact —
+// appending a bytes element to a list<u64> is a compile error (zero-cast
+// element law; the sanctioned spelling is append(l, 2u64)).
+
+contract AppendTypeMismatch {
+    function probe() -> u64 {
+        var l: list<u64> = list { 1u64 }
+        append(l, "a")
+        return 0
+    }
+}

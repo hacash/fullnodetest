@@ -266,7 +266,7 @@ contract HacdProtocolParser {
         var pair = self::parse_pair(item)
         var errno = pair[0] as u64
         if errno != ERR_OK {
-            return tuple(errno, SLOT_IGNORE as u8, "", 0 as u128)
+            return tuple { errno, SLOT_IGNORE as u8, "", 0 as u128 }
         }
         return self::parse_field_value(pair[1], pair[2])
     }
@@ -274,53 +274,53 @@ contract HacdProtocolParser {
     function parse_field_value(key: bytes, value: bytes) -> tuple {
         if key == "p" {
             var p_res = self::parse_protocol_value(value)
-            return tuple(p_res[0] as u64, SLOT_PROTOCOL as u8, p_res[1], 0 as u128)
+            return tuple { p_res[0] as u64, SLOT_PROTOCOL as u8, p_res[1], 0 as u128 }
         } else if key == "i" {
             var i_res = self::parse_key_lower_value(value)
-            return tuple(i_res[0] as u64, SLOT_IDENTIFIER as u8, i_res[1], 0 as u128)
+            return tuple { i_res[0] as u64, SLOT_IDENTIFIER as u8, i_res[1], 0 as u128 }
         } else if key == "t" {
             var t_res = self::parse_key_upper_value(value)
-            return tuple(t_res[0] as u64, SLOT_TICKET as u8, t_res[1], 0 as u128)
+            return tuple { t_res[0] as u64, SLOT_TICKET as u8, t_res[1], 0 as u128 }
         } else if key == "m" {
             var m_res = self::parse_number_value(value)
-            return tuple(m_res[0] as u64, SLOT_MAXIMUM as u8, "", m_res[1] as u128)
+            return tuple { m_res[0] as u64, SLOT_MAXIMUM as u8, "", m_res[1] as u128 }
         } else if key == "q" {
             var q_res = self::parse_number_value(value)
-            return tuple(q_res[0] as u64, SLOT_QUOTA as u8, "", q_res[1] as u128)
+            return tuple { q_res[0] as u64, SLOT_QUOTA as u8, "", q_res[1] as u128 }
         } else if key == "d" {
             var d_res = self::parse_address_value(value)
-            return tuple(d_res[0] as u64, SLOT_DEPLOY as u8, d_res[1], 0 as u128)
+            return tuple { d_res[0] as u64, SLOT_DEPLOY as u8, d_res[1], 0 as u128 }
         } else if key == "f" {
             var f_res = self::parse_fee_value(value)
-            return tuple(f_res[0] as u64, SLOT_FEE as u8, f_res[1], 0 as u128)
+            return tuple { f_res[0] as u64, SLOT_FEE as u8, f_res[1], 0 as u128 }
         } else if key == "op" {
             var op_res = self::parse_key_lower_value(value)
-            return tuple(op_res[0] as u64, SLOT_OPERAND as u8, op_res[1], 0 as u128)
+            return tuple { op_res[0] as u64, SLOT_OPERAND as u8, op_res[1], 0 as u128 }
         } else if key == "s" || key == "n" {
             var s_res = self::parse_number_value(value)
-            return tuple(s_res[0] as u64, SLOT_SERIAL as u8, "", s_res[1] as u128)
+            return tuple { s_res[0] as u64, SLOT_SERIAL as u8, "", s_res[1] as u128 }
         } else if key == "b" {
             var b_res = self::parse_number_value(value)
-            return tuple(b_res[0] as u64, SLOT_BATCH as u8, "", b_res[1] as u128)
+            return tuple { b_res[0] as u64, SLOT_BATCH as u8, "", b_res[1] as u128 }
         } else if key == "h" {
             var h_res = self::parse_hex_value(value)
-            return tuple(h_res[0] as u64, SLOT_HASH as u8, h_res[1], 0 as u128)
+            return tuple { h_res[0] as u64, SLOT_HASH as u8, h_res[1], 0 as u128 }
         }
-        return tuple(ERR_OK, SLOT_IGNORE as u8, "", 0 as u128)
+        return tuple { ERR_OK, SLOT_IGNORE as u8, "", 0 as u128 }
     }
 
     function parse_pair(item: bytes) -> tuple {
         var item_size = size(item) as u64
         if item_size == 0 {
-            return tuple(ERR_PAIR_FORMAT, "", "")
+            return tuple { ERR_PAIR_FORMAT, "", "" }
         }
         var split = self::find_byte(item, 0 as u64, 58)
         if split >= item_size {
-            return tuple(ERR_PAIR_FORMAT, "", "")
+            return tuple { ERR_PAIR_FORMAT, "", "" }
         }
         var next_split = self::find_byte(item, split + 1, 58)
         if next_split < item_size {
-            return tuple(ERR_PAIR_FORMAT, "", "")
+            return tuple { ERR_PAIR_FORMAT, "", "" }
         }
 
         var raw_key = buf_cut(item, 0, split)
@@ -328,64 +328,64 @@ contract HacdProtocolParser {
         var key = self::trim_spaces(raw_key)
         key = self::to_lower_ascii(key)
         var value = self::trim_spaces(raw_value)
-        return tuple(ERR_OK, key, value)
+        return tuple { ERR_OK, key, value }
     }
 
     function parse_protocol_value(value: bytes) -> tuple {
         var protocol = self::to_lower_ascii(value)
         if self::is_empty_or_dash(protocol) {
-            return tuple(ERR_OK, "")
+            return tuple { ERR_OK, "" }
         }
         if protocol == "hnft" || protocol == "hart" || protocol == "hft" {
-            return tuple(ERR_OK, protocol)
+            return tuple { ERR_OK, protocol }
         }
-        return tuple(ERR_PROTOCOL_TYPE, "")
+        return tuple { ERR_PROTOCOL_TYPE, "" }
     }
 
     function parse_key_lower_value(value: bytes) -> tuple {
         var key = self::to_lower_ascii(value)
         if self::is_empty_or_dash(key) {
-            return tuple(ERR_OK, "")
+            return tuple { ERR_OK, "" }
         }
         var i = 0 as u64
         var n = size(key) as u64
         while i < n {
             if !self::is_key_char(byte(key, i)) {
-                return tuple(ERR_KEY_FORMAT, "")
+                return tuple { ERR_KEY_FORMAT, "" }
             }
             i += 1
         }
-        return tuple(ERR_OK, key)
+        return tuple { ERR_OK, key }
     }
 
     function parse_key_upper_value(value: bytes) -> tuple {
         var key = value
         if self::is_empty_or_dash(key) {
-            return tuple(ERR_OK, "")
+            return tuple { ERR_OK, "" }
         }
         var i = 0 as u64
         var n = size(key) as u64
         while i < n {
             if !self::is_key_char(byte(key, i)) {
-                return tuple(ERR_KEY_FORMAT, "")
+                return tuple { ERR_KEY_FORMAT, "" }
             }
             i += 1
         }
-        return tuple(ERR_OK, self::to_upper_ascii(key))
+        return tuple { ERR_OK, self::to_upper_ascii(key) }
     }
 
     function parse_number_value(value: bytes) -> tuple {
         var raw = self::to_lower_ascii(value)
         if self::is_empty_or_dash(raw) {
-            return tuple(ERR_OK, 0 as u128)
+            return tuple { ERR_OK, 0 as u128 }
         }
 
         var has_digit = false
         var num = 0 as u128
         var mul = 1 as u128
         var errno = 0 as u64
-        var acc = tuple(ERR_OK, 0 as u128)
-        var mul_res = tuple(ERR_OK, 0 as u128)
+        var acc = tuple { ERR_OK, 0 as u128 }
+        var mul_res = tuple { ERR_OK, 0 as u128 }
         var i = 0 as u64
         var n = size(raw) as u64
         while i < n {
@@ -395,111 +395,111 @@ contract HacdProtocolParser {
                 acc = self::safe_dec_acc(num, ch)
                 errno = acc[0] as u64
                 if errno != ERR_OK {
-                    return tuple(errno, 0 as u128)
+                    return tuple { errno, 0 as u128 }
                 }
                 num = acc[1] as u128
             } else if ch == 104 {
                 mul_res = self::safe_mul(mul, 100 as u128)
                 errno = mul_res[0] as u64
                 if errno != ERR_OK {
-                    return tuple(errno, 0 as u128)
+                    return tuple { errno, 0 as u128 }
                 }
                 mul = mul_res[1] as u128
             } else if ch == 107 {
                 mul_res = self::safe_mul(mul, 1000 as u128)
                 errno = mul_res[0] as u64
                 if errno != ERR_OK {
-                    return tuple(errno, 0 as u128)
+                    return tuple { errno, 0 as u128 }
                 }
                 mul = mul_res[1] as u128
             } else if ch == 109 {
                 mul_res = self::safe_mul(mul, 1000000 as u128)
                 errno = mul_res[0] as u64
                 if errno != ERR_OK {
-                    return tuple(errno, 0 as u128)
+                    return tuple { errno, 0 as u128 }
                 }
                 mul = mul_res[1] as u128
             } else if ch == 98 {
                 mul_res = self::safe_mul(mul, 1000000000 as u128)
                 errno = mul_res[0] as u64
                 if errno != ERR_OK {
-                    return tuple(errno, 0 as u128)
+                    return tuple { errno, 0 as u128 }
                 }
                 mul = mul_res[1] as u128
             } else if ch == 116 {
                 mul_res = self::safe_mul(mul, 1000000000000 as u128)
                 errno = mul_res[0] as u64
                 if errno != ERR_OK {
-                    return tuple(errno, 0 as u128)
+                    return tuple { errno, 0 as u128 }
                 }
                 mul = mul_res[1] as u128
             } else {
-                return tuple(ERR_NUMBER_FORMAT, 0 as u128)
+                return tuple { ERR_NUMBER_FORMAT, 0 as u128 }
             }
             i += 1
         }
 
         if !has_digit {
-            return tuple(ERR_NUMBER_FORMAT, 0 as u128)
+            return tuple { ERR_NUMBER_FORMAT, 0 as u128 }
         }
 
         var final_num = self::safe_mul(num, mul)
         errno = final_num[0] as u64
         if errno != ERR_OK {
-            return tuple(errno, 0 as u128)
+            return tuple { errno, 0 as u128 }
         }
-        return tuple(ERR_OK, final_num[1] as u128)
+        return tuple { ERR_OK, final_num[1] as u128 }
     }
 
     function parse_fee_value(value: bytes) -> tuple {
         var fee_num = self::parse_number_value(value)
         var errno = fee_num[0] as u64
         if errno != ERR_OK {
-            return tuple(errno, "")
+            return tuple { errno, "" }
         }
         var amount = fee_num[1] as u128
         if amount == 0 {
-            return tuple(ERR_OK, "")
+            return tuple { ERR_OK, "" }
         }
         var text = self::u128_to_dec(amount) ++ DEPLOY_FEE_UNIT
-        return tuple(ERR_OK, text)
+        return tuple { ERR_OK, text }
     }
 
     function parse_hex_value(value: bytes) -> tuple {
         var raw = self::to_lower_ascii(value)
         if self::is_empty_or_dash(raw) {
-            return tuple(ERR_OK, "")
+            return tuple { ERR_OK, "" }
         }
         if size(raw) % 2 != 0 {
-            return tuple(ERR_HEX_FORMAT, "")
+            return tuple { ERR_HEX_FORMAT, "" }
         }
         var i = 0 as u64
         var n = size(raw) as u64
         while i < n {
             if !self::is_hex_char(byte(raw, i)) {
-                return tuple(ERR_HEX_FORMAT, "")
+                return tuple { ERR_HEX_FORMAT, "" }
             }
             i += 1
         }
-        return tuple(ERR_OK, raw)
+        return tuple { ERR_OK, raw }
     }
 
     function parse_address_value(value: bytes) -> tuple {
         var n = size(value) as u64
         if self::is_empty_or_dash(value) {
-            return tuple(ERR_OK, "")
+            return tuple { ERR_OK, "" }
         }
         if n < 26 || n > 36 {
-            return tuple(ERR_ADDRESS_FORMAT, "")
+            return tuple { ERR_ADDRESS_FORMAT, "" }
         }
         var i = 0 as u64
         while i < n {
             if !self::is_base58_char(byte(value, i)) {
-                return tuple(ERR_ADDRESS_FORMAT, "")
+                return tuple { ERR_ADDRESS_FORMAT, "" }
             }
             i += 1
         }
-        return tuple(ERR_OK, value)
+        return tuple { ERR_OK, value }
     }
 
     function is_diamond_name(name: bytes) -> bool {
@@ -579,26 +579,26 @@ contract HacdProtocolParser {
 
     function safe_mul(a: u128, b: u128) -> tuple {
         if a == 0 || b == 0 {
-            return tuple(ERR_OK, 0 as u128)
+            return tuple { ERR_OK, 0 as u128 }
         }
         if a > U128_MAX / b {
-            return tuple(ERR_NUMBER_OVERFLOW, 0 as u128)
+            return tuple { ERR_NUMBER_OVERFLOW, 0 as u128 }
         }
-        return tuple(ERR_OK, a * b)
+        return tuple { ERR_OK, a * b }
     }
 
     function safe_dec_acc(num: u128, ch: u8) -> tuple {
         if ch < 48 || ch > 57 {
-            return tuple(ERR_NUMBER_FORMAT, 0 as u128)
+            return tuple { ERR_NUMBER_FORMAT, 0 as u128 }
         }
         if num > U128_MAX_DIV10 {
-            return tuple(ERR_NUMBER_OVERFLOW, 0 as u128)
+            return tuple { ERR_NUMBER_OVERFLOW, 0 as u128 }
         }
         var digit = ch - 48
         if num == U128_MAX_DIV10 && digit > 5 {
-            return tuple(ERR_NUMBER_OVERFLOW, 0 as u128)
+            return tuple { ERR_NUMBER_OVERFLOW, 0 as u128 }
         }
-        return tuple(ERR_OK, num * 10 + digit as u128)
+        return tuple { ERR_OK, num * 10 + digit as u128 }
     }
 
     function u128_to_dec(num: u128) -> bytes {

@@ -126,7 +126,7 @@ fn switch_off_keeps_the_source_line_receipt() {
 
 /// CLI `--assert-as-require-line` (the renamed switch): contract
 /// assert/abort failures carry the CONTRACT source line (6 / 10) — the
-/// fixture's r[1] text assertions pass on a blessed and a locked run.
+/// fixture's r["error"] text assertions pass on a blessed and a locked run.
 #[test]
 fn cli_switch_reports_contract_source_lines() {
     let dir = project("cli-on");
@@ -225,9 +225,10 @@ fn call_body_assert_is_not_double_rewritten() {
     );
     for (tag, out) in [("off", &off), ("on", &on)] {
         assert_eq!(out.code, 0, "{tag}: {out:?}");
+        // C7: the receipt renders as the status map (BTree key order).
         assert!(
             out.stdout.contains(
-                r#"main.mc_bad_body() => {"$tuple":[false,"require failed: 13u8",13,0,0,0]}"#
+                r#"main.mc_bad_body() => {"code":13,"error":"require failed: 13u8","gas_compute":0,"gas_resource":0,"gas_storage":0,"ok":false}"#
             ),
             "{tag}: call-body receipt must carry the test-file line: {out:?}"
         );

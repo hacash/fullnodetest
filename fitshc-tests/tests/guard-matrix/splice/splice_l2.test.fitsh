@@ -1,0 +1,33 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// guard-matrix/splice cell: splice @ L2 (the C4 registration table splice
+// golden-law row).
+// The level is injected by pack run.sh via --guard-level L2; the lock header
+// guard L2 pins the real level.
+// Cell expectation: go()'s receipt passes at all four levels; the gas rows
+// of the four-level locks are identical (splice golden law: zero guard at
+// any level -- drift at any level makes --locked go red).
+// ============================================================================
+
+include "matrix.fitsh"
+
+debug SpliceMatrixL2 {
+    lib main = 255
+    lib test = 254
+    account alice = "gm-splice-alice"
+
+    deploy Splicer = { by: alice, gas_max: 99 }
+
+    function tx_go() {
+        var v = Splicer.go()
+        assert v == 12
+    }
+
+    function splice() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_go()
+        assert r["ok"]
+    }
+}

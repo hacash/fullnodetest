@@ -11,7 +11,7 @@ debug kw {
     lib test = 254
     account alice = "h1-alice-pass"
 
-    deploy Counter = { src: "Counter", by: alice, gas: 99 }
+    deploy Counter = { src: "Counter", by: alice, gas_max: 99 }
 
     function inline touch() -> u64 {
         var v = Counter.doubler(1)
@@ -29,7 +29,7 @@ debug kw {
         test.gas(99)
         test.deploy("Counter")
         var r = main.tx_via_helper()
-        assert r[0]
+        assert r["ok"]
         var v = test.view(Counter, "doubler")
         test.log(h, v)
     }

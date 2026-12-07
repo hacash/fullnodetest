@@ -1,0 +1,18 @@
+pragma fitsh 1.0.0
+
+// negatives-plan CN3 / §8.3 D8 C2: base primitives are closed for struct
+// value form — positional index p[0] must be rejected at compile time
+// (st-base-closure-index.fitsh pins the mirror ref-form q[0]); the unlock
+// is the explicit `p as bytes`.
+
+contract BaseClosureValueIndex {
+    struct Point {
+        x: u64,
+        y: u64,
+    }
+
+    function probe() -> u64 {
+        var p = Point { x: 1u64, y: 2u64 }
+        return p[0]
+    }
+}

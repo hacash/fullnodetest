@@ -1,0 +1,21 @@
+pragma fitsh 1.0.0
+
+// §8.7 compile-fail: cross-form argument — Point (value form, bytes) and
+// ref Point (reference form, list) are distinct families; passing one
+// where the other is declared is a compile error (D-S12).
+
+contract CrossFormArg {
+    struct Point {
+        x: u64,
+        y: u64,
+    }
+
+    function take_ref(q: ref Point) -> u64 {
+        return q.x
+    }
+
+    function try_value_form() -> u64 {
+        var p = Point { x: 1u64, y: 2u64 }
+        return self.take_ref(p)
+    }
+}

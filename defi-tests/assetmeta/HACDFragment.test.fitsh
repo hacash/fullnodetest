@@ -55,7 +55,7 @@ debug hacdsfragment {
     //
     //
     //
-    deploy HacdsFragment = { src: "HACDFragment", by: vault, gas: 99 }
+    deploy HacdsFragment = { src: "HACDFragment", by: vault, gas_max: 99 }
 
     //
 
@@ -72,6 +72,6 @@ debug hacdsfragment {
         test.new_tx()
         test.by(vault); test.gas(60)
         var r = main.construct_pass_and_supply_invariant_tx()
-        assert r[0]
+        assert r["ok"]
     }
 }

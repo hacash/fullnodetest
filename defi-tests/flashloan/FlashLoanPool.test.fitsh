@@ -34,7 +34,7 @@ pragma fitsh 1.0.0
 //
 //
 //      `deploy Core = "../core/PoolCore.fitsh" by deployer gas 60` →
-//      `deploy Core = { src: "../core/PoolCore", by: deployer, gas: 60 }`
+//      `deploy Core = { src: "../core/PoolCore", by: deployer, gas_max: 60 }`
 //
 //
 //
@@ -93,13 +93,13 @@ debug pool {
     //
     // deployer gas 60 / deploy Flash = "FlashLoanBase.fitsh" by deployer
     //
-    deploy Core = { src: "../core/PoolCore", by: deployer, gas: 60 }
-    deploy Flash = { src: "FlashLoanBase", by: deployer, gas: 60 }
+    deploy Core = { src: "../core/PoolCore", by: deployer, gas_max: 60 }
+    deploy Flash = { src: "FlashLoanBase", by: deployer, gas_max: 60 }
 
     //
     // 0x0000000000000001000000000000001F001E）——[asset=1][LP=31][fee=30]
     //
-    deploy FlashLoanPool = { src: "FlashLoanPool", by: pooler, gas: 60, construct: 0x0000000000000001000000000000001F001E }
+    deploy FlashLoanPool = { src: "FlashLoanPool", by: pooler, gas_max: 60, construct: 0x0000000000000001000000000000001F001E }
 
     //
 
@@ -114,7 +114,7 @@ debug pool {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.dispatch_add_zero_tx()
-        assert r[0] == false
+        assert r["ok"] == false
         assert test.fail_kind(r) == "require"
         assert test.fail_code(r) == 150
         assert test.fail_value(r) == 35
@@ -125,7 +125,7 @@ debug pool {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.dispatch_remove_zero_tx()
-        assert r[0] == false
+        assert r["ok"] == false
         assert test.fail_kind(r) == "require"
         assert test.fail_code(r) == 150
         assert test.fail_value(r) == 48
@@ -136,7 +136,7 @@ debug pool {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.dispatch_flash_zero_tx()
-        assert r[0] == false
+        assert r["ok"] == false
         assert test.fail_kind(r) == "require"
         assert test.fail_code(r) == 150
         assert test.fail_value(r) == 62
@@ -148,8 +148,8 @@ debug pool {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.dispatch_unknown_fn_tx()
-        assert r[0] == false
-        assert r[1] == "CallNotExist(51):"
+        assert r["ok"] == false
+        assert r["error"] == "CallNotExist(51):"
     }
 
     //
@@ -159,8 +159,8 @@ debug pool {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.hook_payable_no_intent_tx()
-        assert r[0] == false
-        assert r[1] == "ActCallError(95): IntentError(153): intent_use_kind found no open intent of this kind"
+        assert r["ok"] == false
+        assert r["error"] == "ActCallError(95): IntentError(153): intent_use_kind found no open intent of this kind"
     }
 
     // ------------------------------------------------------------------
@@ -179,7 +179,7 @@ debug pool {
         test.new_tx()
         test.by(pooler); test.gas(60)
         var r = test.deploy("FlashLoanPool", 0x00000000000000020000000000000022270F)
-        assert r[0]
+        assert r["ok"]
     }
 
     //
@@ -191,11 +191,11 @@ debug pool {
         test.new_tx()
         test.by(pooler); test.gas(60)
         var r = test.deploy("FlashLoanPool", 0x00000000000000020000000000000022270F)
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(pooler); test.gas(60)
         var r2 = test.deploy("FlashLoanPool", 0x000000000000000B0000000000000023001E)
-        assert r2[0]
+        assert r2["ok"]
     }
 
     //
@@ -204,7 +204,7 @@ debug pool {
         test.new_tx()
         test.by(pooler); test.gas(60)
         var r = test.deploy("FlashLoanPool", 0x0000000000000001000000000000001F001E)
-        assert r[0] == false
+        assert r["ok"] == false
         assert test.fail_kind(r) == "require"
         assert test.fail_code(r) == 150
         assert test.fail_value(r) == 91
@@ -217,7 +217,7 @@ debug pool {
         test.new_tx()
         test.by(pooler); test.gas(60)
         var r = test.deploy("FlashLoanPool", 0x00000000000000010000000000000021001E)
-        assert r[0] == false
+        assert r["ok"] == false
         assert test.fail_kind(r) == "require"
         assert test.fail_code(r) == 150
         assert test.fail_value(r) == 91
@@ -229,7 +229,7 @@ debug pool {
         test.new_tx()
         test.by(pooler); test.gas(60)
         var r = test.deploy("FlashLoanPool", 0x)
-        assert r[0]
+        assert r["ok"]
     }
 
     // ------------------------------------------------------------------
@@ -242,7 +242,7 @@ debug pool {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.flow_add_first_tx()
-        assert r[0]
+        assert r["ok"]
     }
 
     //
@@ -251,15 +251,15 @@ debug pool {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.flow_add_supply_100m()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(alice); test.gas(60)
         var r2 = main.flow_flash_1m()
-        assert r2[0]
+        assert r2["ok"]
         test.new_tx()
         test.by(alice); test.gas(60)
         var r3 = main.flow_add_proportional_3()
-        assert r3[0]
+        assert r3["ok"]
     }
 
     //
@@ -269,15 +269,15 @@ debug pool {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.flow_add_supply_100m()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(alice); test.gas(60)
         var r2 = main.flow_flash_1m()
-        assert r2[0]
+        assert r2["ok"]
         test.new_tx()
         test.by(alice); test.gas(60)
         var r3 = main.flow_add_ceil_up_3()
-        assert r3[0]
+        assert r3["ok"]
     }
 
     //
@@ -287,7 +287,7 @@ debug pool {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.flow_add_dangling_intent_tx()
-        assert r[0]
+        assert r["ok"]
     }
 
     //
@@ -297,11 +297,11 @@ debug pool {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.flow_add_supply_100m()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(alice); test.gas(60)
         var r2 = main.flow_flash_repay_2()
-        assert r2[0]
+        assert r2["ok"]
     }
 
     //
@@ -310,11 +310,11 @@ debug pool {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.flow_add_supply_100m()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(alice); test.gas(60)
         var r2 = main.flow_flash_fee_ceil_unit_2()
-        assert r2[0]
+        assert r2["ok"]
     }
 
     //
@@ -323,18 +323,18 @@ debug pool {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.flow_add_supply_100m()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(alice); test.gas(60)
         var r2 = main.flow_flash_no_repay_2()
-        assert r2[0] == false
+        assert r2["ok"] == false
         assert test.fail_kind(r2) == "require"
         assert test.fail_code(r2) == 150
         assert test.fail_value(r2) == 68
         test.new_tx()
         test.by(alice); test.gas(60)
         var r3 = main.flow_flash_no_repay_3()
-        assert r3[0]
+        assert r3["ok"]
     }
 
     //
@@ -343,11 +343,11 @@ debug pool {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.flow_add_supply_100m()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(alice); test.gas(60)
         var r2 = main.flow_flash_overborrow_2()
-        assert r2[0] == false
+        assert r2["ok"] == false
         assert test.fail_kind(r2) == "require"
         assert test.fail_code(r2) == 150
         assert test.fail_value(r2) == 67
@@ -361,19 +361,19 @@ debug pool {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.flow_add_supply_100m()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(alice); test.gas(60)
         var r2 = main.flow_flash_1m()
-        assert r2[0]
+        assert r2["ok"]
         test.new_tx()
         test.by(alice); test.gas(60)
         var r3 = main.flow_remove_floor_3()
-        assert r3[0]
+        assert r3["ok"]
         test.new_tx()
         test.by(alice); test.gas(60)
         var r4 = main.flow_remove_floor_4()
-        assert r4[0]
+        assert r4["ok"]
     }
 
     //
@@ -382,11 +382,11 @@ debug pool {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.flow_add_supply_100m()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(alice); test.gas(60)
         var r2 = main.flow_remove_over_supply_2()
-        assert r2[0] == false
+        assert r2["ok"] == false
         assert test.fail_kind(r2) == "require"
         assert test.fail_code(r2) == 150
         assert test.fail_value(r2) == 50
@@ -398,7 +398,7 @@ debug pool {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.flow_add_bound_tx()
-        assert r[0]
+        assert r["ok"]
     }
 
     //
@@ -409,14 +409,14 @@ debug pool {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.flow_add_missing_out_leg_1()
-        assert r[0] == false
+        assert r["ok"] == false
         assert test.fail_kind(r) == "require"
         assert test.fail_code(r) == 150
         assert test.fail_value(r) == 68
         test.new_tx()
         test.by(alice); test.gas(60)
         var r2 = main.flow_add_missing_out_leg_2()
-        assert r2[0]
+        assert r2["ok"]
     }
 
     //
@@ -426,7 +426,7 @@ debug pool {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.flow_bind_mismatch_tx()
-        assert r[0] == false
+        assert r["ok"] == false
         assert test.fail_kind(r) == "require"
         assert test.fail_code(r) == 150
         assert test.fail_value(r) == 29

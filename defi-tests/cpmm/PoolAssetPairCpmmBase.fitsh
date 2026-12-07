@@ -84,7 +84,7 @@ contract PoolAssetPairCpmmBase {
             "i" ++ b, i1,
             "o" ++ lp_serial, lp_out
         ])
-        return tuple(i0, i1)
+        return tuple { i0, i1 }
     }
 
     function external remove(lp_in: u64, bind_from: bytes, bind_to: bytes) -> tuple {
@@ -111,7 +111,7 @@ contract PoolAssetPairCpmmBase {
             legs = append(o1_legs, o1)
         }
         this.open(bind_from, bind_to, legs)
-        return tuple(o0, o1)
+        return tuple { o0, o1 }
     }
 
     abstract Construct(data: bytes) {

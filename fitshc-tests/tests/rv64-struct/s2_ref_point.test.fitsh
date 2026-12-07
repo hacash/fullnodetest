@@ -1,0 +1,76 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// C3-B1 S2 pack entry (independent pack: tests/rv64-struct/, own fitsh.toml
+// — NOT registered into the golden pack's [test].files; the golden pack
+// stays pre-C3 and its locks are frozen by the D10-a common-bless law).
+//
+// testrt-style: deploy the S2 contract (its four native fitsh kernel bodies
+// pre-lower through the rv64 backend at build time) and assert each
+// kernel's receipt against the VM list-freeze wire law. Locks are blessed
+// and verified with the ht/c3-b1 fitshc binary (this repo's ../../fullnode
+// dependency points at the MAIN checkout — a pre-C3 compiler — so pack
+// verification MUST use the branch-built binary; see README.md).
+// ============================================================================
+
+include "s2_ref_point.fitsh"
+
+debug S2RefTests {
+    lib main = 255
+    lib test = 254
+    account alice = "s2-ref-alice"
+
+    deploy S2Ref = { by: alice, gas_max: 99 }
+
+    // S2-a: construction + freeze = BE(1) ++ BE(2)
+    function tx_make() {
+        var r = S2Ref.make()
+        assert r == 0x00000000000000010000000000000002
+    }
+
+    // S2-b: compound assignment = BE(8) ++ BE(2)
+    function tx_compound() {
+        var r = S2Ref.compound()
+        assert r == 0x00000000000000080000000000000002
+    }
+
+    // S2-c: field write + dependent reads = BE(11) ++ BE(10)
+    function tx_write() {
+        var r = S2Ref.write()
+        assert r == 0x000000000000000b000000000000000a
+    }
+
+    // S2-d: looped field reads = BE(14)
+    function tx_sum() {
+        var r = S2Ref.sum()
+        assert r == 0x000000000000000e
+    }
+
+    function make_ok() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_make()
+        assert r["ok"]
+    }
+
+    function compound_ok() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_compound()
+        assert r["ok"]
+    }
+
+    function write_ok() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_write()
+        assert r["ok"]
+    }
+
+    function sum_ok() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_sum()
+        assert r["ok"]
+    }
+}

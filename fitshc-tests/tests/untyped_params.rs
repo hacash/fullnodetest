@@ -117,6 +117,7 @@ fn build_annotates_untyped_params_as_any() {
     assert_eq!(
         fields,
         vec![
+            "burn_relocation",
             "fitsh_toml_sha256",
             "fitshc",
             "flags",
@@ -167,10 +168,12 @@ fn untyped_function_deploys_identical_bytes_to_manual_param_block() {
     fs::remove_dir_all(&dir_b).ok();
 }
 
-/// Calling a `()` function with arguments warns under the opt-in call
-/// checks (golden T7 C2: the own-function shape checks arm only with
-/// `--header-check` — the default build is silent); calling an
-/// untyped-parameter function with any arity stays silent either way.
+/// Calling a `()` function with arguments warns on both build paths:
+/// fsr/c2 G3 un-gated the framed call argument checks ("no longer depend
+/// on --header-check" — argument counts can't fabricate false negatives
+/// against incomplete header sets; only the name-shape check keeps the
+/// switch), so the default build warns exactly like the flagged one.
+/// Calling an untyped-parameter function with any arity stays silent.
 #[test]
 fn calling_zero_param_function_with_args_warns_on_stdout() {
     let dir = tmp_dir("warn");
@@ -179,11 +182,18 @@ fn calling_zero_param_function_with_args_warns_on_stdout() {
         "warn.fitsh",
         "pragma fitsh 1.0.0\ncontract Warn {\n    function external take(x) {\n        return self.noargs(1, 2)\n    }\n    function external noargs() {\n        return 2\n    }\n}\n",
     );
-    // Default path: the whole feature is off — the misuse builds silently.
+    // Default path: fsr/c2 G3 — the `()` arity warning surfaces here too.
     let (ok, stdout, stderr) = run_build(&f);
     assert!(ok, "stdout={stdout} stderr={stderr}");
-    assert!(!stdout.contains("Warning:"), "stdout={stdout}");
-    // `--header-check`: the `()` arity warning surfaces on stdout.
+    assert!(
+        stdout.contains("Warning:")
+            && stdout.contains("'noargs'")
+            && stdout.contains("declared '()'")
+            && stdout.contains("2 argument"),
+        "stdout={stdout}"
+    );
+    // `--header-check`: same warning (the framed checks were never
+    // switch-gated after G3; this path just adds the name-shape checks).
     let (ok, stdout, stderr) = run_build_flagged(&f);
     assert!(ok, "stdout={stdout} stderr={stderr}");
     assert!(

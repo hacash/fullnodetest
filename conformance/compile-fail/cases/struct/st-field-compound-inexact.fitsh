@@ -1,0 +1,18 @@
+pragma fitsh 1.0.0
+
+// §8.7 / C1 / D4: compound field assignment must keep the field's exact
+// width — `p.x += 1u128` on a u64 field is a compile error even though
+// the arithmetic value fits (D-S16 order, D3/D4 width law).
+
+contract FieldCompoundInexact {
+    struct Point {
+        x: u64,
+        y: u64,
+    }
+
+    function probe() -> u64 {
+        var p = Point { x: 1u64, y: 2u64 }
+        p.x += 1u128
+        return p.x
+    }
+}

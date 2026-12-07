@@ -1,0 +1,80 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// C3-B3 S5 address-epilogue leg test (N18) — runs at the pack's default L2
+// (the body `as` decode is full strength at L2+).
+//
+// Receipt law:
+//   - a6 good: the 29B wire's f reads back (8B BE passthrough);
+//   - a5 good: the interleaved-construction freeze refreezes the validated
+//     wire byte-identical;
+//   - truncation: the length head faults assert(1) (negative_decode
+//     negative-root pattern);
+//   - bad version byte 0x03: the eager CTO faults CastFail(71) AT RUNTIME
+//     — the face the pre-fix lower refusal (build-time "no value child")
+//     never reached.
+// ============================================================================
+
+include "s5_addr.fitsh"
+
+debug S5AddrTests {
+    lib main = 255
+    lib test = 254
+    account alice = "s5-addr-alice"
+
+    deploy S5Addr = { by: alice, gas_max: 99 }
+
+    // good wire: version 0x01 + 20×0xAA + f=5
+    function tx_field_ok() {
+        assert S5Addr.fieldread(
+            0x01AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA0000000000000005)
+            == 0x0000000000000005
+    }
+
+    function tx_freeze_ok() {
+        assert S5Addr.freeze(
+            0x01AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA0000000000000005)
+            == 0x01AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA0000000000000005
+    }
+
+    // truncation: 8B — the length head faults assert(1)
+    function tx_field_short() {
+        var w = S5Addr.fieldread(0x01AAAAAAAAAAAAAAAA)
+    }
+
+    // bad version 0x03 — the eager CTO faults CastFail(71) at runtime
+    function tx_freeze_badver() {
+        var w = S5Addr.freeze(
+            0x03AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA0000000000000005)
+    }
+
+    // ---------------- receipt roots (main_call) ----------------
+
+    function field_ok() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_field_ok()
+        assert r["ok"]
+    }
+
+    function freeze_ok() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_freeze_ok()
+        assert r["ok"]
+    }
+
+    function field_short() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_field_short()
+        assert !r["ok"]
+    }
+
+    function freeze_badver() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_freeze_badver()
+        assert !r["ok"]
+    }
+}

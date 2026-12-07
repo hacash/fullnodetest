@@ -1,0 +1,93 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// C3-B2 S4 (CHANGES C3-R4): `list<Struct>` container + `coll[i].x` patch
+// chains on the rv64im kernel backend — the FrameBytes fixed-row model
+// (D11-a bytes law at container scale): N fixed-length wire rows in one
+// frame block, item_get yields a FRESH arena copy (no row alias), the
+// patch/compound/store chains write rows in place.
+//
+// Corpus facts (probed 2026-12-05, ht/c3-b1):
+//   - container variables MUST carry the `var coll: list<Point>` type
+//     annotation — an untyped `coll[i].x` parses as the dynamic
+//     field-by-name access (item_get(wire, b"x")), which the kernel
+//     subset directed-rejects;
+//   - element values must be inline fold-root constructions (the
+//     static_bytes_len oracle), bytes literals, or addresses — a bytes
+//     slot GET has no static length and is refused;
+//   - APPEND / CLEAR / container freeze (ITEMCAT-on-container) stay
+//     directed rejects (the B2 subset boundary, see README).
+//
+// Receipts pinned against the VM wire law; the machine-level twin is
+// d16a_s4_container_semantics_agree_on_both_backends (vm tests).
+// ============================================================================
+
+contract S4Container {
+    struct Point { x: u64, y: u64 }
+
+    // S4-a: creation from inline fold-root elements + whole-element
+    // reads. Expect BE(1)++BE(2) ++ BE(3)++BE(4).
+    function rv64im k_make() -> bytes {
+        // fitshc: output_max = 64
+        var coll: list<Point> = [Point { x: 1u64, y: 2u64 }, Point { x: 3u64, y: 4u64 }]
+        var a = coll[0]
+        var b = coll[1]
+        return (a as bytes) ++ (b as bytes)
+    }
+
+    // S4-b: element field read (constant index). Expect BE(3).
+    function rv64im k_read() -> bytes {
+        // fitshc: output_max = 64
+        var coll: list<Point> = [Point { x: 1u64, y: 2u64 }, Point { x: 3u64, y: 4u64 }]
+        return coll[1].x as bytes
+    }
+
+    // S4-c: the field patch `coll[i].x = v`. Expect BE(9) ++ BE(2).
+    function rv64im k_patch() -> bytes {
+        // fitshc: output_max = 64
+        var coll: list<Point> = [Point { x: 1u64, y: 2u64 }]
+        coll[0].x = 9u64
+        return coll[0] as bytes
+    }
+
+    // S4-d: the field compound `coll[i].x += v` (the checked op at the
+    // field width). Expect BE(6) ++ BE(2).
+    function rv64im k_compound() -> bytes {
+        // fitshc: output_max = 64
+        var coll: list<Point> = [Point { x: 1u64, y: 2u64 }]
+        coll[0].x += 5u64
+        return coll[0] as bytes
+    }
+
+    // S4-e: the whole-element store `coll[i] = wire` (the plan oracle
+    // proves the stored wire's static length == the row width).
+    // Expect BE(7) ++ BE(8).
+    function rv64im k_store() -> bytes {
+        // fitshc: output_max = 64
+        var coll: list<Point> = [Point { x: 1u64, y: 2u64 }]
+        coll[0] = Point { x: 7u64, y: 8u64 }
+        return coll[0] as bytes
+    }
+
+    // S4-f: looped field reads over a runtime index (the fresh-copy law
+    // under loop-carried reads). Expect BE((1+2)+(3+4)) = BE(10).
+    function rv64im k_loop() -> bytes {
+        // fitshc: output_max = 64
+        var coll: list<Point> = [Point { x: 1u64, y: 2u64 }, Point { x: 3u64, y: 4u64 }]
+        var i = 0u64
+        var s = 0u64
+        while i < 2u64 {
+            s += coll[i].x
+            s += coll[i].y
+            i += 1u64
+        }
+        return s as bytes
+    }
+
+    function external make() -> bytes { return self::k_make() }
+    function external read() -> bytes { return self::k_read() }
+    function external patch() -> bytes { return self::k_patch() }
+    function external compound() -> bytes { return self::k_compound() }
+    function external store() -> bytes { return self::k_store() }
+    function external loop() -> bytes { return self::k_loop() }
+}

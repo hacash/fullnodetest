@@ -1,0 +1,52 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// guard-matrix/instance cell: instance_as_source @ L3 (the L3 closing face
+// of the C7 value cell -- the same as-source path fails its receipt at L3).
+// The level is injected by pack run.sh via --guard-level L3; the lock header
+// guard L3 pins the real level.
+// Cell expectation: the 17B bad blob fails its receipt; the good blob
+// passes with its value cross-checked (selective guard).
+// ============================================================================
+// L3 failure-face forensics (N18 probe, revert trace): the failure is in
+// the P.run_as frame at pc 11 -- the first armed wall on the as-source path
+// = the caller's A-family full-strength decode (L2+); the helper's C7 entry
+// guard carries the identical full-strength shape right behind it
+// (indistinguishable in order on the receipt face).
+// The byte face of the helper body's arming = guard_level_tests
+// c7_l3_instance_internal_boundary_byte_pin (POINT_PLAIN); the pure C7
+// entry receipt (without the caller's as wall) = matrix.fitsh's
+// instance_construct cell.
+
+include "matrix2.fitsh"
+
+debug AsSrcL3 {
+    lib main = 255
+    lib test = 254
+    account alice = "gm-instance-alice"
+
+    deploy AsSrc = { by: alice, gas_max: 99 }
+
+    function tx_as_bad() {
+        var v = AsSrc.run(0x0000000000000001000000000000000002)
+    }
+
+    function tx_as_good() {
+        var v = AsSrc.run(0x00000000000000010000000000000002)
+        assert v == 1
+    }
+
+    function as_bad() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_as_bad()
+        assert !r["ok"]
+    }
+
+    function as_good() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_as_good()
+        assert r["ok"]
+    }
+}

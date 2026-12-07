@@ -1,0 +1,11 @@
+pragma fitsh 1.0.0
+
+// §7.3.1: an empty raw identifier (``) must fail with the dedicated
+// lexical error; content must match [A-Za-z_][A-Za-z0-9_]*, ASCII, non-empty.
+
+contract RawIdEmpty {
+    function probe() -> u64 {
+        var `` = 1
+        return ``
+    }
+}

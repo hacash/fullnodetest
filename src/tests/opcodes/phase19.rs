@@ -173,7 +173,7 @@ mod unit_tests {
     fn p3() {
         expect_err(
             "pragma fitsh 1.0.0\ncontract C { function external ircode f(return: u64) -> u64 { return 1 } }",
-            "expected arg name",
+            "expected parameter name",
             "p3",
         );
     }

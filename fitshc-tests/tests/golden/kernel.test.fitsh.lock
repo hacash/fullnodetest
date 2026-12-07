@@ -1,5 +1,5 @@
 # fitshc test lock v2
-# fitshc 1.0.0  params mainnet d8bf7d160e305f3e  height 100000  kernels aab3fe6a18dd2b692bad016dcfc6262d12cbd854f9e686a5284db23a2110f460, faf2593c3168873efda1c8d7198d5aedc1e680f18fecae2799f8bf5f022ef7ca
+# fitshc 1.0.0  params mainnet d8bf7d160e305f3e  height 100000  kernels aab3fe6a18dd2b692bad016dcfc6262d12cbd854f9e686a5284db23a2110f460, faf2593c3168873efda1c8d7198d5aedc1e680f18fecae2799f8bf5f022ef7ca  guard L2
 
 [Kernel::rust_checksum_roundtrip]
 gas = compute 123 resource 93 storage 11

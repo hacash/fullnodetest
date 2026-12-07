@@ -1,0 +1,18 @@
+pragma fitsh 1.0.0
+
+// negatives-plan CN22 / §8.8 C4: `ref` is exclusive to structs — list and
+// map are born references (list Rc / map Rc) and tuple is born
+// immutable-value; `ref list` / `ref map` have no meaning and must fail at
+// compile time (both the annotation site and the constructor head).
+
+contract RefNonStruct {
+    function probe_annot() -> u64 {
+        var rl: ref list<u64> = list { 1u64 }
+        return 0
+    }
+
+    function probe_ctor() -> u64 {
+        var rm = ref map { "a": 1u64 }
+        return 0
+    }
+}

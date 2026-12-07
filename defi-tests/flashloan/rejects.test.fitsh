@@ -73,7 +73,7 @@ debug creject {
         test.new_tx()
         test.by(deployer); test.gas(60)
         var r = test.deploy("FlashLoanBase", 0x0000000000000001000000000000001F1E)
-        assert r[0] == false
+        assert r["ok"] == false
         assert test.fail_kind(r) == "require"
         assert test.fail_code(r) == 150
         assert test.fail_value(r) == 81
@@ -84,7 +84,7 @@ debug creject {
         test.new_tx()
         test.by(deployer); test.gas(60)
         var r = test.deploy("FlashLoanBase", 0x0000000000000001000000000000001F001E00)
-        assert r[0] == false
+        assert r["ok"] == false
         assert test.fail_kind(r) == "require"
         assert test.fail_code(r) == 150
         assert test.fail_value(r) == 81
@@ -95,7 +95,7 @@ debug creject {
         test.new_tx()
         test.by(deployer); test.gas(60)
         var r = test.deploy("FlashLoanBase", 0x0000000000000000000000000000001F001E)
-        assert r[0] == false
+        assert r["ok"] == false
         assert test.fail_kind(r) == "require"
         assert test.fail_code(r) == 150
         assert test.fail_value(r) == 84
@@ -106,7 +106,7 @@ debug creject {
         test.new_tx()
         test.by(deployer); test.gas(60)
         var r = test.deploy("FlashLoanBase", 0x0000000000000005000000000000001F001E)
-        assert r[0] == false
+        assert r["ok"] == false
         assert test.fail_kind(r) == "require"
         assert test.fail_code(r) == 150
         assert test.fail_value(r) == 84
@@ -117,7 +117,7 @@ debug creject {
         test.new_tx()
         test.by(deployer); test.gas(60)
         var r = test.deploy("FlashLoanBase", 0x000000000000000A000000000000001F001E)
-        assert r[0] == false
+        assert r["ok"] == false
         assert test.fail_kind(r) == "require"
         assert test.fail_code(r) == 150
         assert test.fail_value(r) == 84
@@ -128,7 +128,7 @@ debug creject {
         test.new_tx()
         test.by(deployer); test.gas(60)
         var r = test.deploy("FlashLoanBase", 0x0000000000000001000000000000000A001E)
-        assert r[0] == false
+        assert r["ok"] == false
         assert test.fail_kind(r) == "require"
         assert test.fail_code(r) == 150
         assert test.fail_value(r) == 85
@@ -139,7 +139,7 @@ debug creject {
         test.new_tx()
         test.by(deployer); test.gas(60)
         var r = test.deploy("FlashLoanBase", 0x000000000000000B000000000000000B001E)
-        assert r[0] == false
+        assert r["ok"] == false
         assert test.fail_kind(r) == "require"
         assert test.fail_code(r) == 150
         assert test.fail_value(r) == 85
@@ -150,7 +150,7 @@ debug creject {
         test.new_tx()
         test.by(deployer); test.gas(60)
         var r = test.deploy("FlashLoanBase", 0x0000000000000001000000000000001F2710)
-        assert r[0] == false
+        assert r["ok"] == false
         assert test.fail_kind(r) == "require"
         assert test.fail_code(r) == 150
         assert test.fail_value(r) == 86
@@ -161,7 +161,7 @@ debug creject {
         test.new_tx()
         test.by(deployer); test.gas(60)
         var r = test.deploy("FlashLoanBase", 0x0000000000000001000000000000001FFFFF)
-        assert r[0] == false
+        assert r["ok"] == false
         assert test.fail_kind(r) == "require"
         assert test.fail_code(r) == 150
         assert test.fail_value(r) == 86
@@ -173,7 +173,7 @@ debug creject {
         test.new_tx()
         test.by(deployer); test.gas(60)
         var r = test.deploy("FlashLoanBase", 0x0000000000000001000000000000001F001E)
-        assert r[0] == false
+        assert r["ok"] == false
         assert test.fail_kind(r) == "require"
         assert test.fail_code(r) == 150
         assert test.fail_value(r) == 91
@@ -184,7 +184,7 @@ debug creject {
         test.new_tx()
         test.by(deployer); test.gas(60)
         var r = test.deploy("FlashLoanBase", 0x0000000000000002000000000000001F270F)
-        assert r[0] == false
+        assert r["ok"] == false
         assert test.fail_kind(r) == "require"
         assert test.fail_code(r) == 150
         assert test.fail_value(r) == 91
@@ -195,7 +195,7 @@ debug creject {
         test.new_tx()
         test.by(deployer); test.gas(60)
         var r = test.deploy("FlashLoanBase", 0x000000000000000B000000000000001F270F)
-        assert r[0] == false
+        assert r["ok"] == false
         assert test.fail_kind(r) == "require"
         assert test.fail_code(r) == 150
         assert test.fail_value(r) == 91
@@ -207,7 +207,7 @@ debug creject {
         test.new_tx()
         test.by(deployer); test.gas(60)
         var r = test.deploy("FlashLoanBase", 0x00000000000000010000000000000020001E)
-        assert r[0] == false
-        assert r[1] == "ActCallError(95): asset serial 32 not found"
+        assert r["ok"] == false
+        assert r["error"] == "ActCallError(95): asset serial 32 not found"
     }
 }

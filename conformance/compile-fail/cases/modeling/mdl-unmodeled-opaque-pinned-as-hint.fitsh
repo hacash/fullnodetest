@@ -1,0 +1,17 @@
+pragma fitsh 1.0.0
+
+// CHANGES C2 (Unknown/Opaque dichotomy): a form not modeled in the table = `Opaque` =
+// Dynamic treatment. The `take_first(l)` receiver is dependency-based (the inst-only
+// table cannot type it) -> Opaque; pinned/exact positions get the targeted `as T` hint
+// (the message desc is "opaque") rather than misreporting the unmodeled form as a rule
+// violation. This probe pins the "unmodeled form -> directed guidance, no misreport"
+// side of the boundary.
+
+contract UnmodeledOpaquePinned {
+    function probe() -> u64 {
+        var l = new_list()
+        append(l, 7u64)
+        var n: u64 = take_first(l)
+        return n
+    }
+}

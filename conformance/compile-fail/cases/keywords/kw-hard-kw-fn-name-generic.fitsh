@@ -1,0 +1,11 @@
+pragma fitsh 1.0.0
+
+// G-08① (PP-01/G-08) — a HARD keyword at the function-name position keeps
+// the directed reserved-keyword rejection (`contract` is a structural hard
+// keyword; `function contract()` never compiled). Companion to the
+// upgraded-word case kw-unescaped-fn-name (`release`).
+contract HardKwFnName {
+    function contract() -> u64 {
+        return 1
+    }
+}

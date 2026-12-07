@@ -10,7 +10,7 @@ debug wp5off {
     lib test = 254
     account alice = "wp5-alice-pass"
 
-    deploy Wp5Contract = { src: "Wp5Contract", by: alice, gas: 99 }
+    deploy Wp5Contract = { src: "Wp5Contract", by: alice, gas_max: 99 }
 
     function mc_assert_fail() {
         Wp5Contract.check(2)
@@ -23,15 +23,15 @@ debug wp5off {
     function root_assert_fail() {
         test.by(alice); test.gas(99)
         var r = main.mc_assert_fail()
-        assert r[0] == false
-        assert r[1] == "require failed: 6u8"
+        assert r["ok"] == false
+        assert r["error"] == "require failed: 6u8"
         // (the abort root below pins line 10)
     }
 
     function root_abort() {
         test.by(alice); test.gas(99)
         var r = main.mc_abort()
-        assert r[0] == false
-        assert r[1] == "require failed: 10u8"
+        assert r["ok"] == false
+        assert r["error"] == "require failed: 10u8"
     }
 }

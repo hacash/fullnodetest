@@ -1,0 +1,29 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// guard-matrix bool cell: bool_norm @ L1 (CHANGES C4 three-round guard registration table).
+// The level is injected via --guard-level L1 by the pack's run.sh; the lock header guard L1 pins the real level
+// (running this file bare without the flag executes at the default L2 -- the level fact is governed by the lock header).
+// Cell expectation: same as L0
+// ============================================================================
+
+include "matrix.fitsh"
+
+debug FlagGateL1 {
+    lib main = 255
+    lib test = 254
+    account alice = "gm-bool-alice"
+
+    deploy FlagGate = { by: alice, gas_max: 99 }
+
+    function tx_bool_norm() {
+        var v = FlagGate.check(0x05000000000000000001)
+    }
+
+    function bool_norm() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_bool_norm()
+        assert r["ok"]
+    }
+}

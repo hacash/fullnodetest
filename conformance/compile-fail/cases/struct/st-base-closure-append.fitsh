@@ -1,0 +1,19 @@
+pragma fitsh 1.0.0
+
+// §8.7 / C2: base primitives are closed for struct reference form —
+// append(q, other) must be rejected at compile time; the unlock is
+// `q as list` first (§9.10).
+
+contract BaseClosureAppend {
+    struct Point {
+        x: u64,
+        y: u64,
+    }
+
+    function probe() -> u64 {
+        var q = ref Point { x: 1u64, y: 2u64 }
+        var r = ref Point { x: 3u64, y: 4u64 }
+        append(q, r)
+        return q.x
+    }
+}

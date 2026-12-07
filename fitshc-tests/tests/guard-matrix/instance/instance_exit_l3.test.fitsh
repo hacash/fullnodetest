@@ -1,0 +1,47 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// guard-matrix/instance cell: instance_exit @ L3 (the L3 immediate-failure
+// face of the C7 internal exit receipt cell -- the insurance-tier internal
+// exit slot).
+// The level is injected by pack run.sh via --guard-level L3; the lock header
+// guard L3 pins the real level.
+// Cell expectation: the 17B bad wire fails its receipt -- the failure is in
+// the produce frame that produces the value (N18 probe revert trace:
+// P.produce pc 11, direct evidence that the exit guard sits in the callee
+// body); the good wire passes with its value cross-checked (the exit guard
+// lets legitimate wire through selectively).
+// ============================================================================
+
+include "matrix2.fitsh"
+
+debug ExitPL3 {
+    lib main = 255
+    lib test = 254
+    account alice = "gm-instance-alice"
+
+    deploy ExitP = { by: alice, gas_max: 99 }
+
+    function tx_exit_bad() {
+        var v = ExitP.run(0x0000000000000001000000000000000002)
+    }
+
+    function tx_exit_good() {
+        var v = ExitP.run(0x00000000000000010000000000000002)
+        assert v == 1
+    }
+
+    function exit_bad() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_exit_bad()
+        assert !r["ok"]
+    }
+
+    function exit_good() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_exit_good()
+        assert r["ok"]
+    }
+}

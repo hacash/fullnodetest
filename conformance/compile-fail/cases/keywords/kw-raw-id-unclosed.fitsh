@@ -1,0 +1,11 @@
+pragma fitsh 1.0.0
+
+// §7.3.1 K8: an unclosed raw identifier must fail with the dedicated
+// lexical error (not a generic syntax error downstream).
+
+contract RawIdUnclosed {
+    function probe() -> u64 {
+        var `release = 1
+        return `release
+    }
+}

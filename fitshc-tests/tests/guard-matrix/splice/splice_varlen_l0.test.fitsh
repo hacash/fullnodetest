@@ -1,0 +1,76 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// guard-matrix/splice cell: splice_varlen @ L0 (the splice golden-law
+// rewording cell -- no boundary guard on the spliced body; the construction
+// protocol machinery B2=L2+ follows the contract level).
+// The level is injected by pack run.sh via --guard-level L0; the lock header
+// guard L0 pins the real level.
+// Cell expectation: the 259B construction passes its receipt on both the
+// splice and hand-written paths (L0 has no B2 assert -- the assembly
+// protocol machinery is unarmed); the 75B contrast root always passes.
+// ============================================================================
+
+include "varlen.fitsh"
+
+debug Splicer2L0 {
+    lib main = 255
+    lib test = 254
+    account alice = "gm-splice-alice"
+
+    deploy Splicer2 = { by: alice, gas_max: 99 }
+
+    // 250B name -> Token total length 8+1+250 = 259 > 255 (a varlen total
+    // length uncheckable at schema time)
+    function tx_big_splice() {
+        var name = 0x00000000000000000000000000000000000000000000000000
+        name = name ++ name
+        name = name ++ name
+        name = name ++ name
+        name = name ++ 0x0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+        var v = Splicer2.go(name)
+    }
+
+    // Hand-written path: the same construction written without splicing in
+    // an external body -- at the same level its success/failure is identical
+    // to the splice path's (B2 is body machinery, identical on both sides
+    // regardless of call form; the call site itself has zero boundary guard)
+    function tx_big_direct() {
+        var name = 0x00000000000000000000000000000000000000000000000000
+        name = name ++ name
+        name = name ++ name
+        name = name ++ name
+        name = name ++ 0x0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+        var v = Splicer2.go2(name)
+    }
+
+    // Contrast root: 75B name -> total length 84 <= 255 -- B2 selectivity
+    // (passes at any level)
+    function tx_small() {
+        var name = 0x00000000000000000000000000000000000000000000000000
+        name = name ++ name
+        name = name ++ 0x00000000000000000000000000000000000000000000000000
+        var v = Splicer2.go(name)
+    }
+
+    function varlen_big_splice() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_big_splice()
+        assert r["ok"]
+    }
+
+    function varlen_big_direct() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_big_direct()
+        assert r["ok"]
+    }
+
+    function varlen_small() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_small()
+        assert r["ok"]
+    }
+}

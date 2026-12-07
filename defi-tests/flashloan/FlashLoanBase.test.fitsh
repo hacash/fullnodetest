@@ -68,7 +68,7 @@ debug flash {
 
     //
     //
-    deploy FlashLoanBase = { src: "FlashLoanBase", by: deployer, gas: 60 }
+    deploy FlashLoanBase = { src: "FlashLoanBase", by: deployer, gas_max: 60 }
 
     //
 
@@ -79,7 +79,7 @@ debug flash {
         test.new_tx()
         test.by(alice)
         var r = main.open_stub_aborts_tx()
-        assert r[0] == false
+        assert r["ok"] == false
         assert test.fail_kind(r) == "abort"
         assert test.fail_code(r) == 151
         assert test.fail_value(r) is nil
@@ -91,7 +91,7 @@ debug flash {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.codehost_add_zero_tx()
-        assert r[0] == false
+        assert r["ok"] == false
         assert test.fail_kind(r) == "require"
         assert test.fail_code(r) == 150
         assert test.fail_value(r) == 35
@@ -103,8 +103,8 @@ debug flash {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.codehost_add_nil_status_tx()
-        assert r[0] == false
-        assert r[1] == "BytesHandle(91):"
+        assert r["ok"] == false
+        assert r["error"] == "BytesHandle(91):"
     }
 
     //
@@ -112,7 +112,7 @@ debug flash {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.codehost_remove_zero_tx()
-        assert r[0] == false
+        assert r["ok"] == false
         assert test.fail_kind(r) == "require"
         assert test.fail_code(r) == 150
         assert test.fail_value(r) == 48
@@ -124,8 +124,8 @@ debug flash {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.codehost_remove_nil_status_tx()
-        assert r[0] == false
-        assert r[1] == "BytesHandle(91):"
+        assert r["ok"] == false
+        assert r["error"] == "BytesHandle(91):"
     }
 
     //
@@ -133,7 +133,7 @@ debug flash {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.codehost_flash_zero_tx()
-        assert r[0] == false
+        assert r["ok"] == false
         assert test.fail_kind(r) == "require"
         assert test.fail_code(r) == 150
         assert test.fail_value(r) == 62
@@ -144,8 +144,8 @@ debug flash {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.codehost_flash_nil_status_tx()
-        assert r[0] == false
-        assert r[1] == "BytesHandle(91):"
+        assert r["ok"] == false
+        assert r["error"] == "BytesHandle(91):"
     }
 
     //
@@ -155,8 +155,8 @@ debug flash {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.codehost_rejects_hac_no_hook_tx()
-        assert r[0] == false
-        assert r[1] == "ActCallError(95): CallNotExist(51): abst call PayableHAC not found in cdHk6TLDm2eGdmfxckXbGAddXK7Mp7vmS"
+        assert r["ok"] == false
+        assert r["error"] == "ActCallError(95): CallNotExist(51): abst call PayableHAC not found in cdHk6TLDm2eGdmfxckXbGAddXK7Mp7vmS"
     }
 
     //

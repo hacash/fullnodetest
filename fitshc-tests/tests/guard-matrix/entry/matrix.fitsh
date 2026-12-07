@@ -1,0 +1,21 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// guard-matrix/entry -- C4 registration table row C①: external entry decoding.
+// The external boundary (on-chain → instance) is the only unconditional guard boundary (second-round ruling: contract state
+// isolation); L2/L3 unconditionally decode at full §8.4 strength (address eager CTO / bool
+// canonicalization / strict walk), while L0/L1 have no boundary-injected guard (D13-a emits a loud warning, zero bytes).
+// ============================================================================
+
+contract Gate {
+
+    // 16B fixed: x(8B BE) ++ y(8B BE).
+    struct Point {
+        x: u64,
+        y: u64,
+    }
+
+    function external put(p: Point) -> u64 {
+        return p.x
+    }
+}

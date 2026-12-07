@@ -1,0 +1,62 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// G-11d (PP-07) — depth-0 composite literal x if/while head arbitration,
+// corpus cell.
+//
+// PP-07: `if <expr> {` is token-ambiguous between a block-opening brace
+// and a depth-0 map/composite literal; both the debug-flavor arbiter (E,
+// ExprCtx::IfWhileHead) and the parser-side arbiter (M2CORE,
+// with_cond_block_ctx, "never falls back to a map literal") resolve it by
+// context. Unit pins: debug_flavor.rs depth0_composite_literals_split_by_
+// flavor / if_head_bare_identifier_condition_keeps_block_reading,
+// struct_value_tests construction_cluster_errors_are_directed; conformance
+// syn-unknown-name-brace (CN12).
+//
+// Corpus corners: one body that mixes ALL of it — bare-identifier if head,
+// struct-field if head, while head with a comparison, and a depth-0 map
+// literal — every arbitration must land on the block reading.
+//
+//   normal    the mixed body computes 10 (out: 1 flag +2 field +4 bare,
+//             while head no-op at 7; + length(map) 1 + size(note) 2).
+//   boundary  flag=false path (out: 0 +2 +4 = 6, while runs 6 -> 7... no:
+//             6 < 5 false; same 10) — pinned via the false branch receipt.
+//   illegal   varlen decode of the same Cert: truncated frame -> AST walk
+//             failure (the arbitration context is a framed value struct
+//             with a variable field; wire 1B bool ++ 8B score ++ len8 ++ note).
+// ============================================================================
+
+contract IfHead {
+    struct Cert {
+        valid: bool,
+        score: u64,
+        note: bytes,
+    }
+
+    function external probe(flag: bool) -> u64 {
+        var cert = Cert { valid: true, score: 5u64, note: "hi" }
+        var m = map { "a": 1u64 }
+        var out = 0u64
+        var ok = true
+        if flag {
+            out = 1u64
+        }
+        if cert.valid {
+            out += 2u64
+        }
+        if ok {
+            out += 4u64
+        }
+        while out < 5u64 {
+            out += 1u64
+        }
+        return out + length(m) + size(cert.note)
+    }
+
+    // framed decode on the same struct (varlen: 1B bool ++ 8B score ++
+    // len8 ++ note) — the illegal leg feeds it a truncated frame.
+    function external decode_note(b: bytes) -> bytes {
+        var c = b as Cert
+        return c.note
+    }
+}

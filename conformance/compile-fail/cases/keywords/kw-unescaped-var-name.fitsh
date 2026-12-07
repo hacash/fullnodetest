@@ -1,0 +1,12 @@
+pragma fitsh 1.0.0
+
+// §7.3.1 K8: a promoted keyword used as a local variable name without
+// backtick escape must fail with a hint showing the escaped form `debug`
+// (the corpus precedent is HacdsDeFi4000 `var ref`, migrated to `ref`).
+
+contract UnescapedVarName {
+    function probe() -> u64 {
+        var debug = 1
+        return debug
+    }
+}

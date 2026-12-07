@@ -20,7 +20,7 @@ contract App {
     include "inc/bump.fitsh"
 
     function external ping(n: u64) -> u64 {
-        log('ping', n)
+        log("ping", n)
         return bump(n) + LibMath::add1(n)
     }
 
@@ -32,10 +32,10 @@ contract App {
     function external plus_one(n: u64) -> u64
 
     function external debug tag() {
-        log('dbg', 1)
+        log("dbg", 1)
     }
 
     function external release tag() {
-        log('rel', 1)
+        log("rel", 1)
     }
 }

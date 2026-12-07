@@ -375,9 +375,9 @@ contract Parent {
     function balance(a: u64) -> u64 { return a }
     debug in_or_out {
         account alice = "alice-pass"
-        deploy Parent by alice construct 0x01
-        test do_swap {
-            call by alice { Parent.balance(1) }
+        deploy Parent = { by: alice, construct: 0x01 }
+        function do_swap() {
+            test.height()
         }
     }
 }

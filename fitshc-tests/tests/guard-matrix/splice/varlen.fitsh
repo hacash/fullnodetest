@@ -1,0 +1,60 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// guard-matrix/splice varlen -- the splice golden-law rewording's corpus leg (N18,
+// the L3-normalize closure batch): NO boundary guard lives on a splice,
+// but the ASSEMBLY machinery INSIDE the spliced body (B2 SIZE≤255, L2+)
+// follows the CONTRACT level -- an inline splice is an in-contract
+// expansion and rides the contract's guard level by construction.
+//
+//   mk(name: bytes) constructs Token { id: u64, name: bytes } -- a varlen
+//   value form whose TOTAL length is schema-uncheckable -- and is called
+//   both via the splice point (go → bare-name mk) and written out by hand
+//   in an external body (go2, the same construction not spliced).
+//
+//   The 250B name makes the total 8 + 1 + 250 = 259 > 255: at L0 the B2
+//   assert is absent (both paths pass, the raw oversized token flows
+//   through); at L2 the B2 assert fires in BOTH paths (the spliced body
+//   and the hand-written body fail identically -- same level, same
+//   machinery, whatever the call form; the call form itself adds no
+//   guard either way). The small-token roots pin the assert's selectivity
+//   (134B total passes at every level).
+//
+//   (The guard-free face of the SPLICE CALL SITE itself -- zero boundary
+//   bytes at every level -- is the v1 splice cell's four-level gas-
+//   identity pin; this cell adds the body-machinery half of the reworded
+//   law. The splice frame's resource face differs from the hand-written
+//   frame by hygiene-copy overhead, not guards: at L0 -- where no guard
+//   bytes exist anywhere -- the two paths' receipt faces are identical.)
+// ============================================================================
+
+contract Splicer2 {
+
+    struct Token {
+        id: u64,
+        name: bytes,
+    }
+
+    // inline (spliced) function: varlen construction inside the body -- the
+    // B2 assembly assert follows the contract level (an inline splice is an
+    // in-contract expansion and rides the contract's level by construction)
+    function inline mk(name: bytes) -> bytes {
+        var t = Token { id: 1u64, name: name }
+        return t as bytes
+    }
+
+    // Splice-point path: go splices mk by bare name (track D -- zero
+    // boundary at the call site)
+    function external go(name: bytes) -> bytes {
+        return mk(name)
+    }
+
+    // Hand-written path: the same construction written by hand in an
+    // external body (not spliced) -- at the same level its behavior face is
+    // identical to the splice path's (success/failure moves in lockstep with
+    // the B2 assert)
+    function external go2(name: bytes) -> bytes {
+        var t = Token { id: 1u64, name: name }
+        return t as bytes
+    }
+}

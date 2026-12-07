@@ -1,0 +1,15 @@
+pragma fitsh 1.0.0
+
+// negatives-plan CN20 / §8.7 A3 §3.3: an unannotated const is pinned to its
+// inferred cluster at declaration (1 -> U8) — later use at a wider
+// annotation is a compile error; spell the const with an explicit
+// annotation (`const X: u64 = 1`) to pin the intended domain.
+
+contract ConstInferredCluster {
+    const X = 1
+
+    function probe() -> u64 {
+        var k: u64 = X
+        return k
+    }
+}

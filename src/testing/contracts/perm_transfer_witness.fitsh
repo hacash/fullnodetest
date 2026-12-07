@@ -173,12 +173,13 @@ contract PermTransferWitness {
     }
 
     // 1 when the recorded packed diamond names equal the expected bytes
+    // (PayableHACD's `diamonds` ABI: packed names WITHOUT a count prefix)
     function external hacd_names_recorded() -> u64 {
         var v = storage_load("pay_hacd_names")
         if v is nil {
             return 0
         }
-        if v == 0x01 ++ "ZZZYBX" {
+        if v == "ZZZYBX" {
             return 1
         }
         return 0

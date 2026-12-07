@@ -1,0 +1,129 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// Golden test entry pinning the variable-length struct standard
+// (value_token.fitsh, semantics V1-V7).
+//
+// NOT registered in fitsh.toml yet: the struct feature is not implemented.
+// When it lands: add this file to [test].files, run
+//   fitshc test fitshc-tests/tests/golden/struct/value_token.test.fitsh --bless
+// and commit the lock.
+// ============================================================================
+
+include "value_token.fitsh"
+
+debug ValueTokenTests {
+    lib main = 255
+    lib test = 254
+    account alice = "struct-varlen-alice"
+    account bob = "struct-value-bob"
+
+    deploy StructVarlen = { by: alice, gas_max: 99 }
+
+    // V5/V6: framed layout — 8(id) + 1+0(name) + 1+0(meta) = 10 bytes;
+    // empty strings are legal, decode round-trips them.
+    function tx_framing_and_empty_fields() {
+        assert StructVarlen.empty_fields() == 1
+    }
+
+    // V4: meta's offset walks over name's runtime length — the read must
+    // hold under short and long names alike.
+    function tx_prefix_chain_read() {
+        assert StructVarlen.read_meta(StructVarlen.mk_token(1, "abc")) == ""
+        assert StructVarlen.read_meta(StructVarlen.mk_token(2, "a-very-long-token-name")) == ""
+        assert StructVarlen.read_meta(StructVarlen.mk_token(3, "")) == ""
+    }
+
+    // V3: value-tier variable field assignment = whole-buffer rebuild;
+    // every other field keeps its value (asserted inside rename).
+    function tx_variable_field_rebuild() {
+        assert StructVarlen.rename(StructVarlen.mk_token(1, "a"), "bb") == "bb"
+        assert StructVarlen.rename(StructVarlen.mk_token(9, "original"), "") == ""
+    }
+
+    // V2/V5: single-key storage round trip of a framed record (internal
+    // asserts check id/name; the return value pins meta).
+    function tx_storage_roundtrip() {
+        assert StructVarlen.store_roundtrip(7, "gold") == "roundtrip"
+        // Same-tx reads back the record written above (KEY_T = 0x40).
+        assert StructVarlen.name_of(0x40) == "gold"
+        assert StructVarlen.meta_of(0x40) == "roundtrip"
+    }
+
+    // V5/V6: explicit-key mint + absent key reads "" (nil is branched on
+    // inside name_of; V6 says absent is not a Token).
+    function tx_mint_and_absent() {
+        assert StructVarlen.mint(0x41, 5, "x") == "x"
+        assert StructVarlen.name_of(0x41) == "x"
+        assert StructVarlen.meta_of(0x41) == ""
+        // Different key, different record — no cross-key bleed.
+        assert StructVarlen.name_of(0x42) == ""
+    }
+
+    // V1 byte-exact layout pin: Token { id: 1, name: "ab", meta: "" } is
+    // 8 + 1+2 + 1+0 = 12 bytes: id(8B BE) ++ 0x02 "ab" ++ 0x00.
+    function tx_wire_form_framing() {
+        assert StructVarlen.mk_token(1, "ab") == 0x000000000000000102616200
+    }
+
+    // V1/V4 wire-form pin with a populated trailing frame: id=2,
+    // name="xyz", meta="m" is 8 + 1+3 + 1+1 = 14 bytes.
+    function tx_wire_form_framing_chain() {
+        assert StructVarlen.mk_token_full(2, "xyz", "m")
+        == 0x00000000000000020378797a016d
+        // V3 corollary: rebuilding with the same fields reproduces
+        // the identical buffer.
+        var t = StructVarlen.mk_token_full(2, "xyz", "m")
+        var rebuilt = t as bytes
+        assert rebuilt == 0x00000000000000020378797a016d
+    }
+
+    function framing_and_empty_fields() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_framing_and_empty_fields()
+        assert r["ok"]
+    }
+
+    function prefix_chain_read() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_prefix_chain_read()
+        assert r["ok"]
+    }
+
+    function variable_field_rebuild() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_variable_field_rebuild()
+        assert r["ok"]
+    }
+
+    function storage_roundtrip() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_storage_roundtrip()
+        assert r["ok"]
+    }
+
+    function mint_and_absent() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_mint_and_absent()
+        assert r["ok"]
+    }
+
+    function wire_form_framing() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_wire_form_framing()
+        assert r["ok"]
+    }
+
+    function wire_form_framing_chain() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_wire_form_framing_chain()
+        assert r["ok"]
+    }
+}

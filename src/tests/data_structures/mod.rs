@@ -61,12 +61,12 @@ pragma fitsh 1.0.0
 
 contract Data2Provider {
     function external ircode empty_tuple_len() -> u64 {
-        var t = tuple(0 as u64)
+        var t = tuple { 0 as u64 }
         return length(t) as u64
     }
 
     function external ircode empty_tuple_item_get() -> u64 {
-        var t = tuple(0 as u64)
+        var t = tuple { 0 as u64 }
         bind v = item_get(t, 0)
         if v is nil {
             return 0
@@ -75,12 +75,12 @@ contract Data2Provider {
     }
 
     function external ircode tuple_len_3() -> u64 {
-        var t = tuple(1 as u64, 2 as u64, 3 as u64)
+        var t = tuple { 1 as u64, 2 as u64, 3 as u64 }
         return length(t) as u64
     }
 
     function external ircode tuple_item_2() -> u64 {
-        var t = tuple(100 as u64, 200 as u64, 300 as u64)
+        var t = tuple { 100 as u64, 200 as u64, 300 as u64 }
         return item_get(t, 2) as u64
     }
 }
@@ -190,28 +190,28 @@ fn data4_contract() -> String {
         r#"
     function external ircode list_in_tuple() -> u64 {
         var li = [10, 20, 30]
-        var t = tuple(li, 99 as u64)
+        var t = tuple { li, 99 as u64 }
         bind inner_list = item_get(t, 0)
         return item_get(inner_list, 1) as u64
     }
 
     function external ircode map_in_tuple() -> u64 {
         var mp = map { "secret": 42 }
-        var t = tuple(mp, 0 as u64)
+        var t = tuple { mp, 0 as u64 }
         bind inner_map = item_get(t, 0)
         return item_get(inner_map, "secret") as u64
     }
 
     function external ircode list_in_tuple_len() -> u64 {
         var li = [100, 200, 300]
-        var t = tuple(li, 99 as u64)
+        var t = tuple { li, 99 as u64 }
         bind inner_list = item_get(t, 0)
         return length(inner_list) as u64
     }
 
     function external ircode map_in_tuple_keys() -> u64 {
         var mp = map { "val": 77 }
-        var t = tuple(mp, 0 as u64)
+        var t = tuple { mp, 0 as u64 }
         bind inner_map = item_get(t, 0)
         return length(keys(inner_map)) as u64
     }
@@ -225,26 +225,26 @@ fn data5_contract() -> String {
         "Data5Contract",
         r#"
     function external ircode mixed_tuple_nil_u64_bytes() -> u64 {
-        var t = tuple(nil, 42 as u64, "hello")
+        var t = tuple { nil, 42 as u64, "hello" }
         bind second = item_get(t, 1)
         return second as u64
     }
 
     function external ircode mixed_tuple_get_bytes() -> u64 {
-        var t = tuple(1 as u64, "bytes_val")
+        var t = tuple { 1 as u64, "bytes_val" }
         bind b = item_get(t, 1)
         return size(b) as u64
     }
 
     function external ircode mixed_tuple_with_list() -> u64 {
         var li = [1, 2, 3]
-        var t = tuple(li, 5 as u64)
+        var t = tuple { li, 5 as u64 }
         bind inner_val = item_get(t, 0)
         return length(inner_val) as u64
     }
 
     function external ircode mixed_tuple_nil_check() -> u64 {
-        var t = tuple(nil, 100 as u64)
+        var t = tuple { nil, 100 as u64 }
         bind first = item_get(t, 0)
         if first is nil {
             return 1
@@ -253,7 +253,7 @@ fn data5_contract() -> String {
     }
 
     function external ircode mixed_tuple_all_types() -> u64 {
-        var t = tuple(nil, 42 as u64, "hello_bytes")
+        var t = tuple { nil, 42 as u64, "hello_bytes" }
         bind v1 = item_get(t, 0)
         bind v2 = item_get(t, 1)
         bind v3 = item_get(t, 2)
@@ -271,7 +271,7 @@ fn data5_contract() -> String {
     }
 
     function external ircode mixed_tuple_length() -> u64 {
-        var t = tuple(nil, 1 as u64, "abc")
+        var t = tuple { nil, 1 as u64, "abc" }
         return length(t) as u64
     }
 "#,
@@ -333,19 +333,19 @@ fn data7_contract() -> String {
         "Data7Contract",
         r#"
     function external ircode deep_nest_tuple_3() -> u64 {
-        var inner_val = tuple(1 as u64, 2 as u64)
-        var mid = tuple(inner_val, 3 as u64)
-        var outer = tuple(mid, 4 as u64)
+        var inner_val = tuple { 1 as u64, 2 as u64 }
+        var mid = tuple { inner_val, 3 as u64 }
+        var outer = tuple { mid, 4 as u64 }
         bind l1 = item_get(outer, 0)
         bind l2 = item_get(l1, 0)
         return item_get(l2, 1) as u64
     }
 
     function external ircode deep_nest_tuple_4() -> u64 {
-        var a = tuple(10 as u64, 20 as u64)
-        var b = tuple(a, 30 as u64)
-        var c = tuple(b, 40 as u64)
-        var d = tuple(c, 50 as u64)
+        var a = tuple { 10 as u64, 20 as u64 }
+        var b = tuple { a, 30 as u64 }
+        var c = tuple { b, 40 as u64 }
+        var d = tuple { c, 50 as u64 }
         bind d1 = item_get(d, 0)
         bind d2 = item_get(d1, 0)
         bind d3 = item_get(d2, 0)
@@ -353,11 +353,11 @@ fn data7_contract() -> String {
     }
 
     function external ircode deep_nest_tuple_5() -> u64 {
-        var a = tuple(1 as u64, 2 as u64)
-        var b = tuple(a, 3 as u64)
-        var c = tuple(b, 4 as u64)
-        var d = tuple(c, 5 as u64)
-        var e = tuple(d, 6 as u64)
+        var a = tuple { 1 as u64, 2 as u64 }
+        var b = tuple { a, 3 as u64 }
+        var c = tuple { b, 4 as u64 }
+        var d = tuple { c, 5 as u64 }
+        var e = tuple { d, 6 as u64 }
         bind e1 = item_get(e, 0)
         bind e2 = item_get(e1, 0)
         bind e3 = item_get(e2, 0)
@@ -366,18 +366,18 @@ fn data7_contract() -> String {
     }
 
     function external ircode deep_nest_tuple_reverse() -> u64 {
-        var a = tuple(10 as u64, 20 as u64)
-        var b = tuple(a, 30 as u64)
-        var c = tuple(b, 40 as u64)
+        var a = tuple { 10 as u64, 20 as u64 }
+        var b = tuple { a, 30 as u64 }
+        var c = tuple { b, 40 as u64 }
         bind c1 = item_get(c, 0)
         bind c2 = item_get(c1, 0)
         return item_get(c2, 0) as u64
     }
 
     function external ircode deep_nest_tuple_symmetric() -> u64 {
-        var a = tuple(1 as u64, 2 as u64)
-        var b = tuple(3 as u64, 4 as u64)
-        var c = tuple(a, b)
+        var a = tuple { 1 as u64, 2 as u64 }
+        var b = tuple { 3 as u64, 4 as u64 }
+        var c = tuple { a, b }
         bind outer = item_get(c, 0)
         return item_get(outer, 1) as u64
     }
@@ -495,7 +495,7 @@ fn data9_contract() -> String {
     }
 
     function external ircode test_clone_tuple() -> u64 {
-        var t = tuple(1 as u64, 2 as u64)
+        var t = tuple { 1 as u64, 2 as u64 }
         bind c = clone(t)
         return item_get(c, 0) as u64
     }
@@ -549,7 +549,7 @@ fn data10_contract() -> String {
     }
 
     function external ircode safe_empty_tuple_get() -> u64 {
-        var t = tuple(99 as u64)
+        var t = tuple { 99 as u64 }
         bind v = item_get(t, 1)
         if v is nil {
             return 0
@@ -568,7 +568,7 @@ fn data10_contract() -> String {
     }
 
     function external ircode unsafe_empty_tuple_return() -> u64 {
-        var t = tuple(99 as u64)
+        var t = tuple { 99 as u64 }
         return item_get(t, 1) as u64
     }
 
@@ -1798,8 +1798,8 @@ pub fn register(registry: &mut TestRegistry) {
                 "Data11TupleOuterScalar",
                 r#"
     function external ircode tuple_outer_scalar() -> u64 {
-        var inner_val = tuple(7 as u64, 8 as u64)
-        var outer = tuple(inner_val, 9 as u64)
+        var inner_val = tuple { 7 as u64, 8 as u64 }
+        var outer = tuple { inner_val, 9 as u64 }
         return item_get(outer, 1) as u64
     }
 "#,
@@ -1823,8 +1823,8 @@ pub fn register(registry: &mut TestRegistry) {
                 "Data12TupleInnerLen",
                 r#"
     function external ircode tuple_inner_len() -> u64 {
-        var inner_val = tuple(7 as u64, 8 as u64)
-        var outer = tuple(inner_val, 9 as u64)
+        var inner_val = tuple { 7 as u64, 8 as u64 }
+        var outer = tuple { inner_val, 9 as u64 }
         bind got = item_get(outer, 0)
         return length(got) as u64
     }
@@ -1849,8 +1849,8 @@ pub fn register(registry: &mut TestRegistry) {
                 "Data13TupleInnerItem",
                 r#"
     function external ircode tuple_inner_item() -> u64 {
-        var inner_val = tuple(7 as u64, 8 as u64)
-        var outer = tuple(inner_val, 9 as u64)
+        var inner_val = tuple { 7 as u64, 8 as u64 }
+        var outer = tuple { inner_val, 9 as u64 }
         bind got = item_get(outer, 0)
         return item_get(got, 1) as u64
     }
@@ -1876,7 +1876,7 @@ pub fn register(registry: &mut TestRegistry) {
                 r#"
     function external ircode list_inner_len() -> u64 {
         var li = [10, 20, 30]
-        var outer = tuple(li, 9 as u64)
+        var outer = tuple { li, 9 as u64 }
         bind got = item_get(outer, 0)
         return length(got) as u64
     }
@@ -1902,7 +1902,7 @@ pub fn register(registry: &mut TestRegistry) {
                 r#"
     function external ircode list_inner_item() -> u64 {
         var li = [10, 20, 30]
-        var outer = tuple(li, 9 as u64)
+        var outer = tuple { li, 9 as u64 }
         bind got = item_get(outer, 0)
         return item_get(got, 1) as u64
     }
@@ -1928,7 +1928,7 @@ pub fn register(registry: &mut TestRegistry) {
                 r#"
     function external ircode map_inner_keys_len() -> u64 {
         var mp = map { "a": 11, "b": 22 }
-        var outer = tuple(mp, 9 as u64)
+        var outer = tuple { mp, 9 as u64 }
         bind got = item_get(outer, 0)
         return length(keys(got)) as u64
     }
@@ -1954,7 +1954,7 @@ pub fn register(registry: &mut TestRegistry) {
                 r#"
     function external ircode map_inner_item() -> u64 {
         var mp = map { "a": 11, "b": 22 }
-        var outer = tuple(mp, 9 as u64)
+        var outer = tuple { mp, 9 as u64 }
         bind got = item_get(outer, 0)
         return item_get(got, "b") as u64
     }
@@ -1979,9 +1979,9 @@ pub fn register(registry: &mut TestRegistry) {
                 "Data18TupleTwoInnerItems",
                 r#"
     function external ircode tuple_two_inner_items_sum() -> u64 {
-        var left = tuple(1 as u64, 2 as u64)
-        var right = tuple(3 as u64, 4 as u64)
-        var outer = tuple(left, right)
+        var left = tuple { 1 as u64, 2 as u64 }
+        var right = tuple { 3 as u64, 4 as u64 }
+        var outer = tuple { left, right }
         bind got_left = item_get(outer, 0)
         bind got_right = item_get(outer, 1)
         bind lv = item_get(got_left, 1)
@@ -2016,7 +2016,7 @@ pub fn register(registry: &mut TestRegistry) {
                 "Data19ListContainsTuple",
                 r#"
     function external ircode list_contains_tuple() -> u64 {
-        var t = tuple(1 as u64, 2 as u64)
+        var t = tuple { 1 as u64, 2 as u64 }
         var li = [t, 9]
         return item_get(li, 1) as u64
     }
@@ -2071,7 +2071,7 @@ pub fn register(registry: &mut TestRegistry) {
                 "Data21MapContainsTuple",
                 r#"
     function external ircode map_contains_tuple() -> u64 {
-        var t = tuple(1 as u64, 2 as u64)
+        var t = tuple { 1 as u64, 2 as u64 }
         var mp = map { "bad": t, "ok": 9 }
         return item_get(mp, "ok") as u64
     }
@@ -2161,7 +2161,7 @@ pub fn register(registry: &mut TestRegistry) {
     }
 
     function external ircode tuple_param_chain() -> u64 {
-        var t = tuple(4 as u64, 6 as u64)
+        var t = tuple { 4 as u64, 6 as u64 }
         return self::stage1(t)
     }
 "#,
@@ -2185,7 +2185,7 @@ pub fn register(registry: &mut TestRegistry) {
                 "Data25TupleReturnChain",
                 r#"
     function make_tuple_value() -> tuple {
-        return tuple(8 as u64, 13 as u64)
+        return tuple { 8 as u64, 13 as u64 }
     }
 
     function relay2() -> tuple {
@@ -2380,7 +2380,7 @@ pub fn register(registry: &mut TestRegistry) {
     }
 
     function external ircode typed_tuple_param_rejected() -> u64 {
-        var t = tuple(1 as u64, 2 as u64)
+        var t = tuple { 1 as u64, 2 as u64 }
         return self::take_tuple(t)
     }
 "#,

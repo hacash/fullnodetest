@@ -2,11 +2,14 @@
 //!
 //! The golden fixtures observed three suspect renderings (G2): `inherit [`
 //! collapsed to `inherit[`, `100:248` split to `100: 248`, and
-//! `test.signers([` split to `signers( [`. These tests pin the corrected
-//! rules (README §fmt, refined wording) at the `format_source` level and
-//! re-verify the two hard invariants — semantic preservation (same vm token
-//! stream, same compiled bytecode) and idempotence — plus the `--check` CLI
-//! contract.
+//! `test.signers([` split to `signers( [`. The first and third pin the
+//! corrected rules (README §fmt, refined wording) at the `format_source`
+//! level; the second rule is gone since C4 — the digit-colon right-glue
+//! retired together with the tight `value:unit` amount spelling (the
+//! amount literal is now a single word face, `100hac`), so a colon always
+//! keeps its one space on the right. The tests re-verify the two hard
+//! invariants — semantic preservation (same vm token stream, same compiled
+//! bytecode) and idempotence — plus the `--check` CLI contract.
 
 use fitshc::inspect::format_source;
 
@@ -54,7 +57,7 @@ fn rule1_indexing_still_hugs() {
         "return arr[0] + LibA::calc(n)\n"
     );
     // Keywords followed by `(` still hug (log( x14, deploy( x3 in corpus).
-    assert_eq!(fmt("log('probe', n)"), "log('probe', n)\n");
+    assert_eq!(fmt("log(\"probe\", n)"), "log(\"probe\", n)\n");
     assert_eq!(
         fmt("deploy SigLib = { by: alice }"),
         "deploy SigLib = { by: alice }\n"
@@ -63,27 +66,34 @@ fn rule1_indexing_still_hugs() {
 
 // =====================================================================
 // Rule 2 — `:` attaches left; its right side keeps one space (annotation
-// style, the signature-renderer norm) except between two plain decimal
-// numbers, where the amount:asset pair stays glued (corpus: `100:248`
-// glued 7/7, `name: Type` spaced everywhere).
+// style, the signature-renderer norm). The former digit-colon right-glue
+// (`100:248` amount:asset) is retired with the tight amount spelling
+// since C4 — the amount literal is a single word face (`100hac`), so no
+// colon rule special-cases digits any more (`name: Type` and every other
+// colon is the same: attach left, space right).
 // =====================================================================
 
 #[test]
-fn rule2_amount_colon_glues() {
-    // GP-B1 T2: the golden balance lines retired; the glue rule pins on the
-    // hook-call amount spellings (the former p2sh.test/sections.test values).
+fn rule2_colon_right_side_keeps_space() {
+    // Amount faces are single words — fmt never touches them.
     assert_eq!(
-        fmt("test.set_hac(bob, 100:248)"),
-        "test.set_hac(bob, 100:248)\n"
+        fmt("test.set_hac(bob, 100hac)"),
+        "test.set_hac(bob, 100hac)\n"
     );
     assert_eq!(
-        fmt("test.set_asset(bob, 36, 1:248)"),
-        "test.set_asset(bob, 36, 1:248)\n"
+        fmt("test.set_asset(bob, 36, 1hac)"),
+        "test.set_asset(bob, 36, 1hac)\n"
     );
-    // Loose spacing normalizes to the glued pair.
+    // Annotation colons keep the right space (every golden signature).
+    assert_eq!(fmt("n: u64"), "n: u64\n");
+    // The legacy tight `value:unit` spelling now renders as the annotation
+    // style (attach left, space right) — and it no longer compiles anyway;
+    // this pins the print, not the syntax.
+    assert_eq!(fmt("100:248"), "100: 248\n");
+    // Loose spacing normalizes to the same annotation style.
     assert_eq!(
         fmt("test.set_hac(bob, 100 : 248)"),
-        "test.set_hac(bob, 100:248)\n"
+        "test.set_hac(bob, 100: 248)\n"
     );
 }
 
@@ -169,7 +179,7 @@ contract FmtProbe {
     // head comment stays verbatim
     function external probe(n: u64) -> u64 {
         let arr = [n, n + 1]
-        log('probe', [n, n + 1])
+        log(\"probe\", [n, n + 1])
         return arr[0] + LibA::calc(n)
     }
 }
@@ -188,7 +198,7 @@ contract FmtProbe {
     // head comment stays verbatim
     function external probe(n: u64) -> u64 {
         let arr = [n, n + 1]
-        log('probe', [n, n + 1])
+        log(\"probe\", [n, n + 1])
         return arr[0] + LibA::calc(n)
     }
 }
@@ -201,8 +211,8 @@ contract FmtProbe {
 
 #[test]
 fn test_grammar_source_canonical_form() {
-    // The debug/test grammar: amount:asset pairs, aligned assignments,
-    // signers lists — all four normalization rules in one file.
+    // The debug/test grammar: amount faces, aligned assignments, signers
+    // lists — all the normalization rules in one file.
     let src = "\
 debug P2sh {
     lib main = 255
@@ -212,8 +222,8 @@ debug P2sh {
     deploy SigLib = { by: alice }
     const K : u16 = 12
     function t2() {
-        test.set_hac(bob, 100 : 248)
-        test.set_asset(bob, 36, 1:248)
+        test.set_hac(bob, 100hac)
+        test.set_asset(bob, 36, 1hac)
     }
     function t() {
         test.signers( [alice, carol])
@@ -231,8 +241,8 @@ debug P2sh {
     deploy SigLib = { by: alice }
     const K: u16 = 12
     function t2() {
-        test.set_hac(bob, 100:248)
-        test.set_asset(bob, 36, 1:248)
+        test.set_hac(bob, 100hac)
+        test.set_asset(bob, 36, 1hac)
     }
     function t() {
         test.signers([alice, carol])
@@ -268,7 +278,7 @@ contract FmtProbe {
     }
     function external probe(n: u64) -> u64 {
         let arr = [n, n + 1]
-        log('probe', [n, n + 1])
+        log(\"probe\", [n, n + 1])
         return arr[0] + LibA::calc(n)
     }
 }
@@ -281,8 +291,8 @@ debug P2sh {
     deploy SigLib = { by: alice }
     const K : u16 = 12
     function t() {
-        test.set_hac(bob, 100:248)
-        test.set_asset(bob, 36, 1:248)
+        test.set_hac(bob, 100hac)
+        test.set_asset(bob, 36, 1hac)
         test.signers( [alice, carol])
         assert r[2] == 5
         // comment
@@ -345,7 +355,7 @@ contract FmtProbe {
     }
     function external probe(n: u64) -> u64 {
         let arr = [n, n + 1]
-        log('probe', [n, n + 1])
+        log(\"probe\", [n, n + 1])
         return arr[0] + LibA::calc(n)
     }
 }

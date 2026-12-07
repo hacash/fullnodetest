@@ -1,0 +1,16 @@
+pragma fitsh 1.0.0
+
+// §8.7 / C2: base primitives are closed for struct value form — size(p)
+// must be rejected at compile time; the unlock is the explicit `p as bytes`.
+
+contract BaseClosureSize {
+    struct Point {
+        x: u64,
+        y: u64,
+    }
+
+    function probe() -> u64 {
+        var p = Point { x: 1u64, y: 2u64 }
+        return size(p)
+    }
+}

@@ -47,6 +47,10 @@ fitshc-tests/tests/golden/target/**/*.tx
 conformance/*
 !conformance/dut/
 !conformance.lock
+# Language-level compile-fail negative corpus is source, not generated.
+!conformance/compile-fail/
+# CHANGES C8 (D8-a) framed-check gate corpus is source, not generated.
+!conformance/c8-gate/
 
 # Development docs live outside the repository (archived backups)
 docs/
@@ -61,3 +65,12 @@ defi-tests/*/PROGRESS.md
 # Python bytecode (swept in by the conformance/dut re-inclusion rule)
 __pycache__/
 *.pyc
+
+# campaign working docs (Chinese, local-only; not part of the published corpus)
+conformance/c8-gate/README.md
+conformance/compile-fail/README.md
+fitshc-tests/tests/guard-matrix/README.md
+fitshc-tests/tests/rv64-struct/README.md
+fitshc-tests/tests/painpoints-corpus/README.md
+fitshc-tests/tests/painpoints/PAINPOINTS.md
+fitshc-tests/tests/painpoints/README.md

@@ -1,0 +1,65 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// C3-B3 S5 residual leg (N17, the G-05 tail): the BODY-level `as` decode
+// guard at FULL strength on the rv64im kernel backend — the eager address
+// CTO unit (§9.6=A) and the C5-4 bool normalization unit, the A-family
+// ladder at the `as` position. The pack's existing S5 coverage is the
+// fixed-length head only (s1 k_decode's `as Point`) plus the param-entry
+// position at L3 (s3_param); the full-strength body ladder so far lived
+// only at the unit-test level (r5_kernel_body_a_family_ladder, the B3
+// a5cd9203 decode_guard_block_parts engine). This corpus pins the same
+// ladder end-to-end through deploy/call/receipt at the pack's default L2
+// (the body half of ruling IV-1: the kernel BODY follows the contract's
+// guard level with no special rule; the `as` decode is full strength at
+// L2+).
+//
+// Corpus facts (probed 2026-12-05, N17):
+//   - a decode whose unit run ends at the BOOL unit consumes fine
+//     (WithBool field read, Ladder whole freeze — the unit twin's shape);
+//   - a decode whose unit run ends at the ADDRESS unit (WithAddr, no
+//     trailing bool field) refuses at the rv64 lower with "block used as
+//     a value has no value child" for ANY downstream use (field read or
+//     whole freeze) — the address unit's POP tail leaves the block
+//     without a retval child (plan_kinds.rs node_res_ty IRBLOCK arm
+//     types through subs.last()). Registered for impl-side adjudication
+//     (fix the value-child accounting or direct-reject with a hint);
+//     the address unit's NEGATIVE face is pinned here through the
+//     Ladder shape (bad version → CastFail(71)).
+//
+// Wire laws mirror s3_param's shapes: WithBool 9B (f:8 BE ++ b:1),
+// Ladder 30B (a:21 ++ f:8 ++ b:1). Address version legal set
+// {0x00, 0x01, 0x05}; bool canonical {0x00, 0x01}.
+// ============================================================================
+
+contract S5Ladder {
+    struct WithBool { f: u64, b: bool }
+    struct Ladder { a: address, f: u64, b: bool }
+
+    // S5-body-a: the C5-4 bool unit alone at the body `as` position.
+    // Good wire (b=0x01) reads back 0x01; a non-canonical byte (0x02)
+    // faults the normalization unit (assert(1)).
+    function rv64im k_bool(blob: bytes) -> bytes {
+        // fitshc: output_max = 64
+        var d = blob as WithBool
+        return d.b as bytes
+    }
+
+    // S5-body-b: both units in ONE decode (the Ladder shape the
+    // unit-test k_ladder pins) + a pass-through refreeze — the decode
+    // consumes the length head, the eager address CTO, and the bool unit
+    // in builder order; the good wire refreezes byte-identical.
+    function rv64im k_ladder(blob: bytes) -> bytes {
+        // fitshc: output_max = 64
+        var d = blob as Ladder
+        return d as bytes
+    }
+
+    // ---------------- the callable boundary ----------------
+    // The test track's main_call only reaches `external` entries — the
+    // pack's thin-wrapper pattern; bytes params carry no struct guard at
+    // the wrapper, so the receipt faces below are decided entirely by the
+    // kernel body's `as` decode (the site this file pins).
+    function external bool_of(blob: bytes) -> bytes { return self::k_bool(blob) }
+    function external ladder(blob: bytes) -> bytes { return self::k_ladder(blob) }
+}

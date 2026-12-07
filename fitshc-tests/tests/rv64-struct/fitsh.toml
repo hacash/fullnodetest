@@ -1,0 +1,23 @@
+# fitsh.toml — C3-B1 S2 independent pack (tests/rv64-struct/)
+
+# Standalone pack: not registered in the golden pack's [test].files (the golden locks are
+# frozen by the D10-a common re-bless batch; C3 batches do not re-bless individually). This
+# pack's locks are blessed/verified with the fitshc binary built from the ht/c3-b1 branch --
+# this repo's ../../fullnode relative dependency points at the main checkout (the pre-C3
+# compiler); running this pack with it yields C3-family visibility errors at the struct
+# grammar (exactly the pre-B1-fix status quo).
+
+[project]
+main = "s1_value.fitsh"
+entries = ["s1_value.fitsh", "s2_ref_point.fitsh", "s3_param.fitsh", "s4_container.fitsh", "s5_ladder.fitsh", "s5_addr.fitsh"]
+
+[test]
+state = "state.json"
+files = ["s1_value.test.fitsh", "s2_ref_point.test.fitsh", "s3_param.test.fitsh", "s4_container.test.fitsh", "s5_ladder.test.fitsh", "s5_addr.test.fitsh"]
+
+[build]
+require_as_assert = false
+
+[deploy]
+by = "1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9"
+protocol_cost = "80701030927833:238"

@@ -12,31 +12,31 @@ debug Kernel {
     account alice = "golden-alice"
     account bob = "golden-bob"
 
-    deploy Calc = { by: alice, gas: 99 }
+    deploy Calc = { by: alice, gas_max: 99 }
 
     function tx_twice() {
         var r = Calc.twice(0xabcd)
-        log('twice', r)
+        log("twice", r)
     }
 
     // CRC32("123456789") = 0xCBF43926 — the classic check value, computed by
     // calc/checksum.rs's const-fn table. `crc` logs the 8 output bytes LE.
     function tx_checksum() {
         var r = Calc.csum(0x313233343536373839)
-        log('crc', r)
+        log("crc", r)
     }
 
     function rust_kernel_roundtrip() {
         test.by(alice)
         test.gas(99)
         var r = main.tx_twice()
-        assert r[0]
+        assert r["ok"]
     }
 
     function rust_checksum_roundtrip() {
         test.by(alice)
         test.gas(99)
         var r = main.tx_checksum()
-        assert r[0]
+        assert r["ok"]
     }
 }

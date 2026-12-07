@@ -1,0 +1,77 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// G-11b test roots (see g11b_address_map_key.fitsh).
+//
+// Address literals are 21 bytes: version byte ++ 20B body. Version 0x00 is
+// a legal PRIVAKEY shape here (key bytes need not name a real account).
+//
+// Root matrix (cell -> file -> expectation, mirrored in pack README.md):
+//   g11b1 map literal from runtime address key, framed round trip
+//        normal   assert r["ok"]  (7*10 + 1 == 71)
+//   g11b2 two-key map, second assigned through m[k2] = v
+//        boundary assert r["ok"]  (1*10 + 2 + 2 == 14)
+//   g11b3 21B version 0x00 address param      boundary assert r["ok"] (size 21)
+//   g11b4 21B version 0x02 address param      illegal  assert !r["ok"]
+//        (argv shape check; 0x02 is outside the legal {0x00,0x01,0x05} set)
+// ============================================================================
+
+include "g11b_address_map_key.fitsh"
+
+debug G11bAddressMapKeyTests {
+    lib main = 255
+    lib test = 254
+    account alice = "pp-g11b-alice"
+    account bob = "pp-g11b-bob"
+
+    deploy AddrSink = { by: alice, gas_max: 99 }
+    deploy KeyKeeper = { by: alice, gas_max: 99 }
+
+    function tx_g11b1_map_round() {
+        // m[k] = 7 -> 7 * 10 + 1 entry
+        assert KeyKeeper.map_round(0x00112233445566778899aabbccddeeff0011223344, 7) == 71
+    }
+
+    function tx_g11b2_map_two() {
+        var k1 = 0x00112233445566778899aabbccddeeff0011223344
+        var k2 = 0x055544444444444444444444444444444444444444
+        assert KeyKeeper.map_two(k1, k2) == 14
+    }
+
+    function tx_g11b3_addr_legal() {
+        assert KeyKeeper.addr_param(0x00112233445566778899aabbccddeeff0011223344) == 21
+    }
+
+    function tx_g11b4_addr_bad_version() {
+        // 21B, version byte 0x02: OUTSIDE the legal set -> shape check fails
+        assert KeyKeeper.addr_param(0x02112233445566778899aabbccddeeff0011223344) == 21
+    }
+
+    function g11b1_map_round_normal() {
+        test.by(alice)
+        test.gas(255)
+        var r = main.tx_g11b1_map_round()
+        assert r["ok"]
+    }
+
+    function g11b2_map_two_boundary() {
+        test.by(alice)
+        test.gas(255)
+        var r = main.tx_g11b2_map_two()
+        assert r["ok"]
+    }
+
+    function g11b3_addr_legal_boundary() {
+        test.by(alice)
+        test.gas(255)
+        var r = main.tx_g11b3_addr_legal()
+        assert r["ok"]
+    }
+
+    function g11b4_addr_bad_version_illegal() {
+        test.by(alice)
+        test.gas(255)
+        var r = main.tx_g11b4_addr_bad_version()
+        assert !r["ok"]
+    }
+}

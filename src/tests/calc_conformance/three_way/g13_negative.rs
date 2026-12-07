@@ -72,11 +72,7 @@ const FE_CASES: &[(&str, &str, &str)] = &[
         "var x =",
         "var initializer must be expressions",
     ),
-    (
-        "var-name-integer",
-        "var 7 = 3",
-        "var statement format invalid",
-    ),
+    ("var-name-integer", "var 7 = 3", "var name format invalid"),
     (
         "unclosed-brace",
         "var x = 1u64\nif (x == 1u64) {\nreturn x as bytes",
@@ -93,7 +89,7 @@ const FE_CASES: &[(&str, &str, &str)] = &[
         "require needs ',' between error value and condition",
     ),
     ("prefix-operator", "** 3", "cannot start expression"),
-    ("bind-no-name", "bind = 3", "bind statement format invalid"),
+    ("bind-no-name", "bind = 3", "expected bind name"),
     (
         "break-outside-loop",
         "break",

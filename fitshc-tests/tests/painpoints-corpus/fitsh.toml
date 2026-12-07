@@ -1,0 +1,34 @@
+# painpoints-corpus — C7 sweep pain-point corpus pack (standalone pack, own config; run from this directory)
+#
+# Works around PP-43 (fitsh.toml ancestor hijack): this pack is a standalone directory with
+# its own fitsh.toml; the run form is, executed from this directory's root:
+#   fitshc test <this dir> --state state.json
+# [addr] follows the c8-gate precedent, giving same-file `library [X]` bindings a backfilled
+# link address (only a format-legal CONTRACT address is needed; runtime instances come from
+# each test section's deploy lines, and the simulator redirects by name).
+[project]
+main = "g04_varlen_head0.fitsh"
+entries = ["g04_varlen_head0.fitsh"]
+
+[test]
+state = "state.json"
+# Full corpus root list (--locked reruns check the lock file-by-file against this).
+files = [
+    "g04_varlen_head0.test.fitsh",
+    "g06_guard_stack_rebuild.test.fitsh",
+    "g11a_pinned_list_join.test.fitsh",
+    "g11b_address_map_key.test.fitsh",
+    "g11c_splice_hygiene.test.fitsh",
+    "g11d_if_head_arbitration.test.fitsh",
+]
+
+[build]
+require_as_assert = false
+
+[deploy]
+by = "1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9"
+protocol_cost = "80701030927833:238"
+
+[addr]
+TypedSink = "Qo9NqVzymnbkpEw2SwxEtmXbwrMYhbis9"
+AddrSink = "QLbz7JHiBTtN3dkzAjuaRhnUFLgybGJom"

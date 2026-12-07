@@ -607,7 +607,7 @@ fn l21_out_of_shape_ops_reject_named() {
     let cases: &[(&str, &str, &str, bool)] = &[
         (
             "pack-tuple",
-            "var t = tuple(1u64, 2u64)\nreturn 0u64 as bytes",
+            "var t = tuple { 1u64, 2u64 }\nreturn 0u64 as bytes",
             "PACKTUPLE",
             true,
         ),

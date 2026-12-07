@@ -14,9 +14,9 @@ debug Release {
     // layer carries must be registered here too, even the unused one.
     account bob = "golden-bob"
 
-    deploy LibMath = { by: alice, gas: 99 }
-    deploy BaseVault = { by: alice, gas: 99 }
-    deploy App = { by: alice, gas: 99 }
+    deploy LibMath = { by: alice, gas_max: 99 }
+    deploy BaseVault = { by: alice, gas_max: 99 }
+    deploy App = { by: alice, gas_max: 99 }
 
     function tx_tag() {
         App.tag()
@@ -26,7 +26,7 @@ debug Release {
         test.by(alice)
         test.gas(99)
         var r = main.tx_tag()
-        assert r[0]
+        assert r["ok"]
         test.expect_log("rel")
     }
 }

@@ -248,14 +248,14 @@ debug sec {
     lib main = 255
     lib test = 254
     account alice
-    deploy Counter = { by: alice, gas: 60, construct: 0x01 }
+    deploy Counter = { by: alice, gas_max: 60, construct: 0x01 }
 
     function add_tx() { assert Counter.add(0) == 0 }
 
     function broken() {
         test.new_tx()
         var r = main.add_tx()
-        assert r[0]
+        assert r["ok"]
     }
 }
 "#;

@@ -4,7 +4,25 @@ entries = ["App.fitsh", "MultiAddrCtrl.fitsh", "Calc.fitsh"]
 
 [test]
 state = "state.json"
-files = ["contract.test.fitsh", "p2sh.test.fitsh", "harness.test.fitsh"]
+# M2 unlock (FITSH-HALF-TYPE-PLAN §8.7 / §8.12 SG1–SG7): when the struct
+# feature lands, uncomment the four entries below, verify each entry's
+# `include` resolves (contract sources stay unregistered — they are pulled
+# in by the test files), then bless and commit the new locks:
+#   cargo build -p fitshc-tests --bin fitshc
+#   ./target/debug/fitshc test fitshc-tests/tests/golden/struct --bless
+#   ./target/debug/fitshc test fitshc-tests/tests/golden --locked   # SG3
+# Keep them commented until then: the pack must stay --locked green with
+# the pre-struct compiler.
+files = [
+    "contract.test.fitsh",
+    "p2sh.test.fitsh",
+    "harness.test.fitsh",
+    "struct/value_point.test.fitsh",
+    "struct/value_token.test.fitsh",
+    "struct/ref_semantics.test.fitsh",
+    "struct/params_boundary.test.fitsh",
+    "struct/negative_decode.test.fitsh",
+]
 
 [build]
 require_as_assert = false

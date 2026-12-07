@@ -1,0 +1,70 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// guard-matrix/b2b1 -- C4 registration table rows B1/B2: assembly protocol guards.
+//   B2 SIZE≤255 assembly assertion: value-form variable-length struct construction (with bytes fields, total length
+//   not checkable at schema time) gets a runtime assertion inserted at L2+ (construction tail; B2 three-round ruling: inserted at L2+,
+//   not at L0/L1); at L0/L1 construction succeeds as usual and returns the original stream.
+//   B1 len8 CU8 framing: layout mechanics, inserted at every level -- 255/256 boundary behavior is identical per level
+//   (the two-level files and four-level locks in this directory pin down that identity).
+// ============================================================================
+
+contract Maker {
+
+    // Variable-length len8: head(8B) ++ len8(data) ++ data. Value-form total length = 9 + len(data).
+    struct Blob {
+        head: u64,
+        data: bytes,
+    }
+
+    // Variable-length len8 (same shape as dn12): id(8B) ++ len8(name) ++ name.
+    struct Token {
+        id: u64,
+        name: bytes,
+    }
+
+    // B2 cell: Blob total = 8 + 1 + 250 = 259 > 255. Not checkable at schema time (data
+    // is variable-length); the construction-tail SIZE≤255 assertion fails loudly at L2+; no assertion at L0/L1, construction succeeds.
+    function external make_big() -> bytes {
+        var data = 0x00000000000000000000000000000000000000000000000000   // 25B
+        data = data ++ data                                             // 50B
+        data = data ++ data                                             // 100B
+        data = data ++ data                                             // 200B
+        data = data ++ 0x000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 // 250B
+        var b = Blob { head: 7, data: data }
+        return b as bytes
+    }
+
+    // B1 cell (legal side of len8): name exactly 246B → the len8 encoding is legal and the snap total
+    // 8 + 1 + 246 = 255 lands exactly on the value-form total length cap (D2-a; the golden dn12b
+    // 255B name/snap 264 form is a known intermediate-state failure of D10-a; this cell takes its
+    // redefined form). The CU8 framing segment is inserted at every level; the four-level locks pin the identity.
+    function external freeze_cap() -> u64 {
+        var name = 0x000102030405060708090a0b0c0d0e       // 15B
+        name = name ++ name                               // 30B
+        name = name ++ name                               // 60B
+        name = name ++ name                               // 120B
+        name = name ++ name                               // 240B
+        name = name ++ 0x000102030405                     // 246B (240 + 6)
+        var q = ref Token { id: 1, name: name }
+        var snap = q as bytes
+        var back = snap as Token
+        assert back.id == 1
+        assert back.name == name
+        return size(snap)
+    }
+
+    // B1 cell (256 side): name 256B → the len8 CU8 cap of 255 fails loudly at the freeze boundary
+    // (AST) -- B1 is layout mechanics, not level-governed; it fails at all four levels (contrast b1_cap255, which passes at all four levels).
+    function external freeze256() -> bytes {
+        var name = 0x000102030405060708090a0b0c0d0e       // 15B
+        name = name ++ name                               // 30B
+        name = name ++ name                               // 60B
+        name = name ++ name                               // 120B
+        name = name ++ name                               // 240B
+        name = name ++ 0x000102030405060708090a0b0c0d0e0f // 256B
+        var q = ref Token { id: 1, name: name }
+        return q as bytes
+    }
+
+}

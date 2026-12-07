@@ -1,0 +1,81 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// G-04 (PP-41) — head==0 pure-varlen struct corpus.
+//
+// The ONLY corpus shape whose decode walk has NO fixed head: every field is
+// variable-length, so the walk starts at cursor 0 and the `SIZE >= head` GE
+// check is CONSTANTLY TRUE — R3 (C12 min) eliminates it by construction.
+// Until this pack, no golden corpus file carried a head==0 value struct, so
+// the R3 elimination had no corpus-level contrast (min-ledger §VII.2 deferred
+// it to C7; the Rust-side pin is min_cast_tests.rs
+// `head_zero_walk_still_rejects_bad_frames_and_accepts_good_ones`).
+//
+// Wire form (no fixed prefix): len8(text) ++ text. A well-formed EMPTY note
+// is the single byte 0x00.
+//
+// Sibling contrast: TaggedNote (tag: u8 first) is head==1 — its walk KEEPS
+// the GE check. The g04f root's lock pins the head=1 decode gas next to the
+// head==0 locks (g04b/g04c), so an R3 regression (GE re-emitted at head==0)
+// drifts the head==0 gas and fails --locked loudly.
+//
+// Expected line-number note (PP-42): compile diagnostics inside include
+// paths report line numbers offset by -1; no assertion in this pack pins an
+// error line number.
+// ============================================================================
+
+contract NoteKeeper {
+
+    // head==0: no fixed-width field, the walk cursor starts at 0.
+    struct Note {
+        text: bytes,
+    }
+
+    // head==1 sibling: one fixed u8 field in front of the variable region.
+    // Only used for the R3 gas contrast (g04f), never decoded negatively.
+    struct TaggedNote {
+        tag: u8,
+        text: bytes,
+    }
+
+    // `as` decode family on a head==0 struct: TIS Bytes + total-length
+    // assert + frame walk (with the R3-eliminated head GE absent).
+    function external decode_text(b: bytes) -> bytes {
+        var n = b as Note
+        return n.text
+    }
+
+    // Framed-parameter entry guard on a head==0 struct: the caller hands
+    // the raw wire; the guard walks it before the body runs.
+    function external framed_note(n: Note) -> u64 {
+        return size(n.text)
+    }
+
+    // Full positive circle: construct -> freeze -> decode back -> assert
+    // field identity, all inside the contract.
+    function external roundtrip(t: bytes) -> u64 {
+        var n = Note { text: t }
+        var snap = n as bytes
+        var back = snap as Note
+        assert back.text == t
+        assert size(snap) == 1 + size(t)
+        return size(snap)
+    }
+
+    // Empty-note boundary: the minimal well-formed head==0 frame is 0x00.
+    function external empty_roundtrip() -> u64 {
+        var n = Note { text: "" }
+        var snap = n as bytes
+        assert snap == 0x00
+        var back = snap as Note
+        assert back.text == ""
+        return size(back.text)
+    }
+
+    // head==1 sibling decode: the walk carries the head GE (R3 contrast).
+    // Wire: tag(1B) ++ len8(text) ++ text.
+    function external decode_tagged(b: bytes) -> u64 {
+        var t = b as TaggedNote
+        return t.tag * 100u64 + size(t.text)
+    }
+}

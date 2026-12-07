@@ -23,8 +23,8 @@ debug upd {
     account alice = "wp10-alice-pass"
     account bob = "wp10-bob-pass"
 
-    deploy UpdCounter = { src: "UpdCounter", by: alice, gas: 80 }
-    deploy Hookless = { src: "HooklessCounter", by: alice, gas: 80 }
+    deploy UpdCounter = { src: "UpdCounter", by: alice, gas_max: 80 }
+    deploy Hookless = { src: "HooklessCounter", by: alice, gas_max: 80 }
 
     // ---- maincalls: the updated code is observed through receipt success ----
 
@@ -37,13 +37,13 @@ debug upd {
         test.by(alice); test.gas(80)
         assert test.view(UpdCounter, "version") == 1
         var r = test.update(UpdCounter, "UpdCounterV2Change")
-        assert r[0]
+        assert r["ok"]
         assert test.view(UpdCounter, "version") == 2
         assert test.view(UpdCounter, "change_hits") == 1
         assert test.view(UpdCounter, "append_hits") == 0
         // the updated code is live: add() now doubles its argument
         var r2 = main.add_five_returns_ten()
-        assert r2[0]
+        assert r2["ok"]
         assert test.view(UpdCounter, "value") == 10
     }
 
@@ -51,7 +51,7 @@ debug upd {
         test.new_tx()
         test.by(alice); test.gas(80)
         var r = test.update(UpdCounter, "UpdCounterV2Append")
-        assert r[0]
+        assert r["ok"]
         assert test.view(UpdCounter, "version") == 1
         assert test.view(UpdCounter, "append_hits") == 1
         assert test.view(UpdCounter, "change_hits") == 0
@@ -63,8 +63,8 @@ debug upd {
         test.new_tx()
         test.by(bob); test.gas(80)
         var r = test.update(UpdCounter, "UpdCounterV2Change")
-        assert r[0] == false
-        assert r[1] == "require failed: 71u8"
+        assert r["ok"] == false
+        assert r["error"] == "require failed: 71u8"
         // zero state change: still version 1 behavior, no hook bookkeeping
         assert test.view(UpdCounter, "version") == 1
         assert test.view(UpdCounter, "change_hits") == 0
@@ -75,7 +75,7 @@ debug upd {
         test.new_tx()
         test.by(alice); test.gas(80)
         var r = test.update(Hookless, "HooklessCounterV2")
-        assert r[0] == false
+        assert r["ok"] == false
         assert test.view(Hookless, "version") == 1
     }
 }

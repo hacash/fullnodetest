@@ -1,0 +1,116 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// G-06 (PP-22/PP-36) test roots (see g06_guard_stack_rebuild.fitsh).
+//
+// Root matrix (cell -> file -> expectation, mirrored in pack README.md):
+//   g06a entry guard + all-fields read (stack balance)  positive assert r["ok"]
+//   g06b overrun rebuild -> trailing walk Arithmetic    negative assert !r["ok"]
+//   g06c overrun rebuild -> fixed-head read survives    positive assert r["ok"]
+//   g06d overrun rebuild -> re-decode AST total         negative assert !r["ok"]
+//   g06e construction total cap 255 ok                  boundary assert r["ok"]
+//
+// The 250B name is assembled by doubling 0x61 to 128B and appending a
+// 122B cut of itself; every len8 prefix stays legal, ONLY the rebuilt
+// total exceeds the C1 255-byte law. All values below were probed against
+// the baseline compiler before blessing.
+// ============================================================================
+
+include "g06_guard_stack_rebuild.fitsh"
+
+debug G06GuardStackRebuildTests {
+    lib main = 255
+    lib test = 254
+    account alice = "pp-g06-alice"
+    account bob = "pp-g06-bob"
+
+    deploy TokenGuard = { by: alice, gas_max: 99 }
+
+    function tx_g06a_framed_all() {
+        // id=7, name="ab", meta="c" -> 7 + 2*1000 + 1 = 2008
+        assert TokenGuard.framed_all(0x00000000000000070261620163) == 2008
+        // empty variable fields: 7 + 0 + 0
+        assert TokenGuard.framed_all(0x00000000000000070000) == 7
+        // id=7, name="a", meta="bc" -> 7 + 1*1000 + 2 = 1009
+        assert TokenGuard.framed_all(0x00000000000000070161026263) == 1009
+    }
+
+    function tx_g06b_rebuild_over_walk() {
+        var name = 0x61
+        var i = 0
+        while i < 7 {
+            name = name ++ name
+            i += 1
+        }
+        name = name ++ buf_cut(name, 0, 122)   // 250B
+        assert TokenGuard.rebuild_over_read_meta(name) == 0x02
+    }
+
+    function tx_g06c_fixed_head_survives() {
+        var name = 0x61
+        var i = 0
+        while i < 7 {
+            name = name ++ name
+            i += 1
+        }
+        name = name ++ buf_cut(name, 0, 122)   // 250B
+        assert TokenGuard.rebuild_over_read_id(name) == 7
+    }
+
+    function tx_g06d_redecode_total() {
+        var name = 0x61
+        var i = 0
+        while i < 7 {
+            name = name ++ name
+            i += 1
+        }
+        name = name ++ buf_cut(name, 0, 122)   // 250B
+        assert TokenGuard.rebuild_over_decode(name) == 7
+    }
+
+    function tx_g06e_build_total_cap() {
+        var name = 0x62
+        var i = 0
+        while i < 7 {
+            name = name ++ name
+            i += 1
+        }
+        name = name ++ buf_cut(name, 0, 117)   // 245B
+        assert TokenGuard.build_total_cap(name) == 255
+    }
+
+    function g06a_framed_all_fields() {
+        test.by(alice)
+        test.gas(255)
+        var r = main.tx_g06a_framed_all()
+        assert r["ok"]
+    }
+
+    function g06b_overrun_walk_arithmetic() {
+        test.by(alice)
+        test.gas(255)
+        var r = main.tx_g06b_rebuild_over_walk()
+        assert !r["ok"]
+    }
+
+    function g06c_fixed_head_read_survives() {
+        test.by(alice)
+        test.gas(255)
+        var r = main.tx_g06c_fixed_head_survives()
+        assert r["ok"]
+    }
+
+    function g06d_redecode_ast_total() {
+        test.by(alice)
+        test.gas(255)
+        var r = main.tx_g06d_redecode_total()
+        assert !r["ok"]
+    }
+
+    function g06e_build_total_cap_255() {
+        test.by(alice)
+        test.gas(255)
+        var r = main.tx_g06e_build_total_cap()
+        assert r["ok"]
+    }
+}

@@ -1,0 +1,36 @@
+# fitshc test lock v2
+# fitshc 1.0.0  params mainnet d8bf7d160e305f3e  height 100000  kernels   guard L2
+
+[G04VarlenHeadZeroTests::g04a_roundtrip]
+gas = compute 278 resource 212 storage 0
+hac alice 99996837899:240 -> 99996592898:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+result = ok
+
+[G04VarlenHeadZeroTests::g04b_empty_frame]
+gas = compute 285 resource 218 storage 0
+hac alice 99996837899:240 -> 99996586398:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+result = ok
+
+[G04VarlenHeadZeroTests::g04c_framed_guard]
+gas = compute 139 resource 98 storage 0
+hac alice 99996837899:240 -> 99996719398:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+result = ok
+
+[G04VarlenHeadZeroTests::g04d_truncated_frame]
+gas = compute 0 resource 0 storage 0
+revert = VM return failed: nil
+result = ok
+
+[G04VarlenHeadZeroTests::g04e_trailing_residue]
+gas = compute 0 resource 0 storage 0
+revert = VM return failed: nil
+result = ok
+
+[G04VarlenHeadZeroTests::g04f_head_one_contrast]
+gas = compute 160 resource 115 storage 0
+hac alice 99996837899:240 -> 99996700398:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+result = ok

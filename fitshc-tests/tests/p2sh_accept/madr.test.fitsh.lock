@@ -1,5 +1,5 @@
 # fitshc test lock v2
-# fitshc 1.0.0  params mainnet d8bf7d160e305f3e  height 100000  kernels 
+# fitshc 1.0.0  params mainnet d8bf7d160e305f3e  height 100000  kernels   guard L2
 
 [TestMadr::debug_anyone]
 hac madr = 1:250
@@ -27,8 +27,8 @@ hac madr = 1:250
 sat madr = 200000
 hac early = 1:249
 hac dave = 1:250
-gas = compute 201 resource 41 storage 0
-hac dave 1:250 -> 9999879:243
+gas = compute 202 resource 41 storage 0
+hac dave 1:250 -> 99998785:242
 hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
 hac early 1:249 -> 999999999:240
 result = ok
@@ -39,8 +39,8 @@ sat madr = 200000
 hac early = 1:249
 hac dave = 1:250
 hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 1100000001:240
-gas = compute 201 resource 41 storage 0
-hac dave 1:250 -> 9999879:243
+gas = compute 202 resource 41 storage 0
+hac dave 1:250 -> 99998785:242
 hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1100000001:240 -> 1100000002:240
 hac madr 1:250 -> 9999999999:240
 result = ok
@@ -81,9 +81,9 @@ hac madr = 1:250
 sat madr = 200000
 hac early = 1:249
 hac dave = 1:250
-gas = compute 173 resource 39 storage 0
+gas = compute 174 resource 39 storage 0
 sat carol 0 -> 40000
-hac bob 1:251 -> 99999893999:240
+hac bob 1:251 -> 99999893499:240
 hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
 sat madr 200000 -> 160000
 result = ok
@@ -123,9 +123,9 @@ hac madr = 1:250
 sat madr = 200000
 hac early = 1:249
 hac dave = 1:250
-gas = compute 297 resource 78 storage 0
+gas = compute 299 resource 78 storage 0
 sat carol 0 -> 40000
-hac bob 1:251 -> 99999812499:240
+hac bob 1:251 -> 99999811499:240
 sat dave 0 -> 40000
 hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
 sat madr 200000 -> 120000

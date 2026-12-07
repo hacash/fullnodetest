@@ -1,0 +1,18 @@
+pragma fitsh 1.0.0
+
+// CHANGES C3 N3: the bare `ref Point` kernel parameter stays grammar-
+// rejected (the reference form never enters the kernel ABI; the wire is
+// bytes). The R5 relaxation admits the VALUE-FORM struct name only —
+// `k(p: Point)` compiles, `k(q: ref Point)` does not.
+
+contract N3BareRefParam {
+    struct Point {
+        x: u64,
+        y: u64,
+    }
+
+    function rv64im probe(q: ref Point) -> bytes {
+        // fitshc: output_max = 64
+        return q as bytes
+    }
+}

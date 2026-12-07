@@ -3,7 +3,7 @@ pragma fitsh 1.0.0
 // Acceptance: P2SH develop / compile / debug-deploy / spend.
 // Gate: `fitshc test madr.test.fitsh` from this directory (or with this path).
 //
-// Negative cases assert r[2], the require code. r[1] stays the receipt text.
+// Negative cases assert r["code"], the require code. r["error"] stays the receipt text.
 debug TestMadr {
     lib main = 255
     lib test = 254
@@ -31,15 +31,15 @@ debug TestMadr {
 
     // GP-B1 T2: the declaration-area balance lines retired — the shared
     // baseline rides a define+macro now, every root expands it as its first
-    // statement (the exact old amounts: 100:248 HAC / 200000 sat / 10:248
+    // statement (the exact old amounts: 100 HAC / 200000 sat / 10 HAC
     // HAC; GP-C1 T11 migrated the zhu_to_hac calls to amount literals,
     // values unchanged, so every receipt stays byte-identical; only the
     // setting lines enter the locks).
     define FUND_LOCKSCRIPTS() {
-        test.set_hac(madr, 100:248)
+        test.set_hac(madr, 100hac)
         test.set_sat(madr, 200000)
-        test.set_hac(early, 10:248)
-        test.set_hac(dave, 100:248)
+        test.set_hac(early, 10hac)
+        test.set_hac(dave, 100hac)
     }
 
     function two_of_three_ok() {
@@ -47,39 +47,39 @@ debug TestMadr {
         test.by(alice)
         test.signers([alice, carol])
         test.unlock(madr, "two_of_three")
-        test.attach_transfer(madr, carol, 30:240)
+        test.attach_transfer(madr, carol, 30zhu)
         test.gas(48)
-        assert test.submit()[0]
-        assert hac_to_zhu(test.balance_hac(carol)) == 30:240
+        assert test.submit()["ok"]
+        assert hac_to_zhu(test.balance_hac(carol)) == 30
     }
 
     function one_sig_rejected() {
         macro FUND_LOCKSCRIPTS()
         test.by(alice)
         test.unlock(madr, 1)
-        test.attach_transfer(madr, dave, 30:240)
+        test.attach_transfer(madr, dave, 30zhu)
         test.gas(48)
         var r = test.submit()
-        assert !r[0]
-        assert r[2] == 2
+        assert !r["ok"]
+        assert r["code"] == 2
     }
 
     function single_a_ok() {
         macro FUND_LOCKSCRIPTS()
         test.by(alice)
         test.unlock(madr, "single_a")
-        test.attach_transfer(madr, dave, 1:240)
-        assert test.submit()[0]
+        test.attach_transfer(madr, dave, 1zhu)
+        assert test.submit()["ok"]
     }
 
     function recover_too_early() {
         macro FUND_LOCKSCRIPTS()
         test.by(dave)
         test.unlock(madr, "recover")
-        test.attach_transfer(madr, dave, 1:240)
+        test.attach_transfer(madr, dave, 1zhu)
         var r = test.submit()
-        assert !r[0]
-        assert r[2] == 3
+        assert !r["ok"]
+        assert r["code"] == 3
     }
 
     function recover_wrong_to() {
@@ -87,10 +87,10 @@ debug TestMadr {
         test.advance_to(100010)
         test.by(dave)
         test.unlock(madr, "recover")
-        test.attach_transfer(madr, bob, 1:240)
+        test.attach_transfer(madr, bob, 1zhu)
         var r = test.submit()
-        assert !r[0]
-        assert r[2] == 4
+        assert !r["ok"]
+        assert r["code"] == 4
     }
 
     function recover_ok() {
@@ -98,8 +98,8 @@ debug TestMadr {
         test.advance_to(100010)
         test.by(dave)
         test.unlock(madr, "recover")
-        test.attach_transfer(madr, dave, 1:240)
-        assert test.submit()[0]
+        test.attach_transfer(madr, dave, 1zhu)
+        assert test.submit()["ok"]
     }
 
     function small_sat_ok() {
@@ -107,7 +107,7 @@ debug TestMadr {
         test.by(bob)
         test.unlock(madr, "small_sat")
         test.attach_transfer_sat(madr, carol, 40000)
-        assert test.submit()[0]
+        assert test.submit()["ok"]
         assert test.balance_sat(carol) == 40000
     }
 
@@ -115,18 +115,18 @@ debug TestMadr {
         macro FUND_LOCKSCRIPTS()
         test.by(dave)
         test.unlock(early, "recover")
-        test.attach_transfer(early, dave, 1:240)
-        assert test.submit()[0]
+        test.attach_transfer(early, dave, 1zhu)
+        assert test.submit()["ok"]
     }
 
     function small_sat_rejects_hac() {
         macro FUND_LOCKSCRIPTS()
         test.by(bob)
         test.unlock(madr, "small_sat")
-        test.attach_transfer(madr, carol, 1:240)
+        test.attach_transfer(madr, carol, 1zhu)
         var r = test.submit()
-        assert !r[0]
-        assert r[2] == 8
+        assert !r["ok"]
+        assert r["code"] == 8
     }
 
     function small_sat_over_cap() {
@@ -135,8 +135,8 @@ debug TestMadr {
         test.unlock(madr, "small_sat")
         test.attach_transfer_sat(madr, carol, 100001)
         var r = test.submit()
-        assert !r[0]
-        assert r[2] == 6
+        assert !r["ok"]
+        assert r["code"] == 6
     }
 
     function two_transfers_one_proof() {
@@ -145,7 +145,7 @@ debug TestMadr {
         test.unlock(madr, "small_sat")
         test.attach_transfer_sat(madr, carol, 40000)
         test.attach_transfer_sat(madr, dave, 40000)
-        assert test.submit()[0]
+        assert test.submit()["ok"]
         assert test.balance_sat(carol) == 40000
         assert test.balance_sat(dave) == 40000
     }
@@ -154,7 +154,7 @@ debug TestMadr {
         macro FUND_LOCKSCRIPTS()
         test.by(alice)
         test.unlock(madr, "anyone")
-        test.attach_transfer(madr, dave, 1:240)
-        assert test.submit()[0]
+        test.attach_transfer(madr, dave, 1zhu)
+        assert test.submit()["ok"]
     }
 }

@@ -20,7 +20,7 @@ debug pick {
     account alice = "wp3-alice-pass"
     account bob = "wp3-bob-pass"
 
-    deploy Counter = { src: "Counter", by: alice, gas: 60, construct: 0x01 }
+    deploy Counter = { src: "Counter", by: alice, gas_max: 60, construct: 0x01 }
 
     function mc_add() {
         assert Counter.add(7) == 7
@@ -35,30 +35,30 @@ debug pick {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.mc_add()
-        assert r[0]
+        assert r["ok"]
     }
 
     function root_b() {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.mc_add()
-        assert r[0]
+        assert r["ok"]
     }
 
     function root_neg() {
         test.new_tx()
         test.by(alice)
         var r = main.mc_revert()
-        assert r[0] == false
+        assert r["ok"] == false
         // T8 sync: a contract assert lowers to a require whose failure text
         // carries the abort code (`Counter.add`'s `assert n > 0`).
-        assert r[1] == "require failed: 16u8"
+        assert r["error"] == "require failed: 16u8"
     }
 
     function root_fail() {
         test.new_tx()
         test.by(alice)
         var r = main.mc_revert()
-        assert r[0]
+        assert r["ok"]
     }
 }

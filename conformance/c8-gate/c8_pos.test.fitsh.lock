@@ -1,0 +1,8 @@
+# fitshc test lock v2
+# fitshc 1.0.0  params mainnet d8bf7d160e305f3e  height 100000  kernels   guard L2
+
+[C8Pos::probe]
+gas = compute 228 resource 155 storage 0
+hac alice 99998202648:240 -> 99998011147:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 2:240 -> 3:240
+result = ok

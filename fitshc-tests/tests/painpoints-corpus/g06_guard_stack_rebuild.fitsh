@@ -1,0 +1,86 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// G-06 (PP-22/PP-36) — entry-guard stack balance + write-rebuild overrun
+// behavior contrast.
+//
+// PP-22 (M2FIX 07b45d2d): the varlen branch of build_entry_decode_guard
+// used to leak one un-popped DUP plus a redundant buf temporary, leaking
+// operand-stack slots into every framed varlen entry. The fix made the
+// guard re-read the parameter slot directly (golden
+// params_boundary.test.fitsh `varlen_boundary_roundtrip` pins the gas
+// 317->314 drop). This file pins the balance BEHAVIORALLY: the framed
+// entry's body reads EVERY field (fixed head + both variable fields); any
+// residual stack garbage would surface as a wrong value or a fault, and
+// the lock pins the exact gas of a full guard + full-body read.
+//
+// PP-36 (C1 edge gap, accepted at C4-L0): the D3-a total-length assertion
+// is inserted only after CONSTRUCTION/FREEZE assembly. A value-form
+// VARIABLE FIELD WRITE rebuilds the whole buffer with NO total assertion,
+// so the rebuilt value can exceed the 255-byte total law. The overrun
+// value fails LOUDLY on the next walk that crosses the oversized region:
+// the U8 walk cursor advance `cur + 1 + len8` overflows -> Arithmetic(90)
+// (probed: U8(9) ADD U8(250)). A subsequent full RE-DECODE of the same
+// value instead hits the decode-side total assert -> AST. Both are the
+// accepted C4-L0 "naturally loud failure" semantics and are pinned here.
+//
+// Probe-verified precision (this is what the roots pin):
+//   rebuild_over_read_meta  250B name -> Arithmetic(90) at the meta walk
+//   rebuild_over_read_id    250B name -> the FIXED-head field read still
+//                           succeeds (the value is alive; only the walk
+//                           across the oversized varlen region faults)
+//   rebuild_over_decode     250B name -> AST (decode-side total check)
+//   build_total_cap         245B name -> construction at exactly 255B
+//                           total passes (the construction path HAS the
+//                           D3-a assert the write path lacks)
+// ============================================================================
+
+contract TokenGuard {
+
+    struct Token {
+        id: u64,
+        name: bytes,
+        meta: bytes,
+    }
+
+    // Framed entry (PP-22 positive face): entry guard walks the full
+    // varlen frame, then the body reads every field. Wire:
+    // id(8B BE) ++ len8(name) ++ name ++ len8(meta) ++ meta.
+    function external framed_all(t: Token) -> u64 {
+        return t.id + size(t.name) * 1000u64 + size(t.meta)
+    }
+
+    // PP-36: single field inside its len8 cap, rebuilt TOTAL over 255
+    // (8 + 1 + 250 + 1 + 1 = 261). Reading the trailing variable field
+    // walks across the oversized region -> Arithmetic(90).
+    function external rebuild_over_read_meta(name: bytes) -> bytes {
+        var t = Token { id: 7, name: 0x01, meta: 0x02 }
+        t.name = name
+        return t.meta
+    }
+
+    // Same overrun rebuild, fixed-head read: survives (precision contrast
+    // proving the fault is the varlen cursor advance, not generic death).
+    function external rebuild_over_read_id(name: bytes) -> u64 {
+        var t = Token { id: 7, name: 0x01, meta: 0x02 }
+        t.name = name
+        return t.id
+    }
+
+    // Same overrun rebuild, full re-decode of the erased value: the
+    // decode-side total <=255 assert fires -> AST.
+    function external rebuild_over_decode(name: bytes) -> u64 {
+        var t = Token { id: 7, name: 0x01, meta: 0x02 }
+        t.name = name
+        var snap = t as bytes
+        var back = snap as Token
+        return back.id
+    }
+
+    // Construction-side contrast: 8 + 1 + 245 + 1 + 0 = 255 total builds
+    // fine (the D3-a assembly assert accepts the cap value).
+    function external build_total_cap(name: bytes) -> u64 {
+        var t = Token { id: 7, name: name, meta: "" }
+        return size(t as bytes)
+    }
+}

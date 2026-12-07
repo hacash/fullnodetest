@@ -1471,11 +1471,13 @@ contract OverflowBoundaryTest {
         return a ** b
     }
 
-    // The same overflow written as constants. The compiler folds it to the u16
-    // constant 256, so no runtime pow runs and the declared u8 return type is
-    // what rejects the call.
+    // The same overflow written as constants. C3 folds a typed literal
+    // operation at the widest operand width, so the fold is spelled in u16
+    // (256) and the declared u8 return type is what rejects the call at
+    // runtime — the same face this probe pinned before the C3 width law made
+    // a u8-typed 256 a compile error.
     function external ircode u8_pow_folded_constant() -> u8 {
-        return (2 as u8) ** (8 as u8)
+        return (2 as u16) ** (8 as u16)
     }
     
     // u16 power overflow: 2 ** 16 = 65536 > 65535
@@ -1496,24 +1498,31 @@ contract OverflowBoundaryTest {
         return a + b
     }
 
-    // Constant form of the same sum, folded to the u16 constant 256.
+    // Constant form of the same sum. C3 folds typed literal ops at the widest
+    // operand width, so the fold is spelled in u16 (256) and the declared u8
+    // return type is what rejects the call at runtime.
     function external ircode u8_inc_folded_constant() -> u8 {
-        return (255 as u8) + (1 as u8)
+        return (255 as u16) + (1 as u16)
     }
     
-    // u8 decrement underflow: 0 - 1
-    function external ircode u8_dec_underflow() -> u8 {
-        return (0 as u8) - (1 as u8)
+    // u8 decrement underflow: 0 - 1. C3 turns a folded unsigned underflow
+    // into a compile error, so the face stays a runtime check with the
+    // operands supplied by the caller (same U8(0)/U8(1) receipt).
+    function external ircode u8_dec_underflow(a: u8, b: u8) -> u8 {
+        return a - b
     }
     
-    // u16 increment overflow
+    // u16 increment overflow. C3 folds typed literal ops at the widest
+    // operand width, so the fold is spelled in u32 (65536) and the declared
+    // u16 return type is what rejects the call at runtime.
     function external ircode u16_inc_overflow() -> u16 {
-        return (65535 as u16) + (1 as u16)
+        return (65535 as u32) + (1 as u32)
     }
     
-    // u16 decrement underflow
-    function external ircode u16_dec_underflow() -> u16 {
-        return (0 as u16) - (1 as u16)
+    // u16 decrement underflow. Like u8_dec_underflow the operands come from
+    // the caller: a folded unsigned underflow is a C3 compile error.
+    function external ircode u16_dec_underflow(a: u16, b: u16) -> u16 {
+        return a - b
     }
 }
 "#
@@ -1626,7 +1635,7 @@ contract DataStructureTest {
     }
 
     function external ircode test_tuple_item_get() -> u64 {
-        var t = tuple(11 as u64, 22 as u64, 33 as u64)
+        var t = tuple { 11 as u64, 22 as u64, 33 as u64 }
         return item_get(t, 1) as u64
     }
     
@@ -2359,7 +2368,7 @@ contract ContainerEdgeTest {
     }
 
     function external ircode tuple_to_list_roundtrip() -> u64 {
-        var t = tuple(10, 20, 30)
+        var t = tuple { 10, 20, 30 }
         var li = tuple_to_list(t)
         assert li is list
         assert length(li) == 3
@@ -2728,7 +2737,7 @@ contract CompoDeepTest {
     }
 
     function external ircode keys_on_tuple() -> u64 {
-        var t = tuple(1, 2)
+        var t = tuple { 1, 2 }
         var ks = keys(t)
         return 1
     }
@@ -2821,7 +2830,7 @@ contract CompoDeepTest {
     }
 
     function external ircode clone_tuple() -> u64 {
-        clone(tuple(1, 2))
+        clone(tuple { 1, 2 })
         return 1
     }
 
@@ -2870,14 +2879,14 @@ contract CompoDeepTest {
     // a tuple holding a container item passes call boundaries
     function external ircode tuple_container_item_ok() -> u64 {
         var li = [7, 8]
-        var t = tuple(li, 9)
+        var t = tuple { li, 9 }
         assert length(t) == 2
         return 1
     }
 
     // a 33-item tuple exceeds the tuple cap
     function external ircode tuple_over_cap() -> u64 {
-        var t = tuple(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33)
+        var t = tuple { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33 }
         return length(t) as u64
     }
 
@@ -3960,7 +3969,7 @@ contract RawMiscTest {
         assert type_id(1 as u64 == 1 as u64) == 1
         assert type_id("ab") == 8
         assert type_id(context_address()) == 9
-        assert type_id(tuple(1, 2)) == 13
+        assert type_id(tuple { 1, 2 }) == 13
         assert type_id([1]) == 14
         assert type_id(map { 1: 2 }) == 14
         return 1

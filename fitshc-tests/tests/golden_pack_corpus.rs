@@ -231,10 +231,15 @@ fn overlay_debug_appends_design_test() {
         Some("design.test.fitsh"),
         "the debug overlay appends design.test.fitsh last: {names:?}"
     );
-    for n in &names {
+    // Existence is checked on the RESOLVED entries, not on their
+    // file_name rejoined onto the pack root: the struct suites live in
+    // the `struct/` subdirectory (M2 unlock), so flattening through
+    // file_name() would look for them at the wrong level.
+    for p in &cfg.test_files {
         assert!(
-            golden().join(n).is_file(),
-            "resolved test entry is missing on disk: {n}"
+            p.is_file(),
+            "resolved test entry is missing on disk: {}",
+            p.display()
         );
     }
     assert!(

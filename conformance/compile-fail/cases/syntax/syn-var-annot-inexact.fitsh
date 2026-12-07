@@ -1,0 +1,12 @@
+pragma fitsh 1.0.0
+
+// negatives-plan CN18 / §8.7 A1 §3.2: var annotations are exact — an
+// untyped integer literal (u128 domain) bound to a `u64` annotation is a
+// compile error; the sanctioned spellings are `= 1u64` or `= 1 as u64`.
+
+contract VarAnnotInexact {
+    function probe() -> u64 {
+        var n: u64 = 1
+        return n
+    }
+}

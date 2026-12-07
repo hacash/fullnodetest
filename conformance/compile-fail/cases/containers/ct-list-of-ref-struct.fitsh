@@ -1,0 +1,17 @@
+pragma fitsh 1.0.0
+
+// negatives-plan CN14 / §8.7 §9.9 D9: container element types are flat and
+// scalar-or-value-struct only — `ref Point` inside a list annotation is a
+// compile error (the reference form never enters containers; R6 removed).
+
+contract ListOfRefStruct {
+    struct Point {
+        x: u64,
+        y: u64,
+    }
+
+    function probe() -> u64 {
+        var l: list<ref Point> = list { }
+        return 0
+    }
+}

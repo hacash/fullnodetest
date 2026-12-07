@@ -1,0 +1,34 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// guard-matrix/exit -- C4 registration table row C2: external exit decoding.
+// armed exits are unconditionally always inserted (C5-5/C12-R4: the
+// "provable-source 0-instruction" elimination does not apply -- same-shape
+// provable sources also pass the guard, ruling N9-2); L0/L1 have no exit
+// guard.
+//   - exit_bad: dynamic source (1B bytes literal) straight to the -> Point
+//     return slot -- at L0/L1 the original stream is returned (1B bytes
+//     acting as the Point wire); at L2/L3 exit decoding fails with SIZE==16.
+//     This is C2's statically constructible bad exit value (dn13 same-source
+//     shape, unreachable via the as path).
+//   - exit_echo: same-shape provable source (parameter p returned as-is) --
+//     the receipt passes at all four levels; the lock-face gas contrast pins
+//     "exits always inserted" (L2/L3 carry extra guard bytes; the L0/L1
+//     original stream has zero guard).
+// ============================================================================
+
+contract Exiter {
+
+    struct Point {
+        x: u64,
+        y: u64,
+    }
+
+    function external bad_exit() -> Point {
+        return 0x00
+    }
+
+    function external echo(p: Point) -> Point {
+        return p
+    }
+}

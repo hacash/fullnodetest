@@ -1,0 +1,17 @@
+pragma fitsh 1.0.0
+
+// negatives-plan CN28 / §8.9 D-S10: map keys are full expressions — there
+// is NO bareword string-key sugar, so `k` is a variable reference and an
+// undefined `k` is a compile error (`"k"` is the key spelling).
+//
+// Verifiable NOW (pre-struct): the current compiler rejects it with
+// "no lib binding 'k' found". The plan's target wording (`not find: k`)
+// is a G7 error-text convergence matter, so no `expect` anchor is pinned
+// yet — the hard assertion (compile fails) is the stable contract.
+
+contract MapBarewordKey {
+    function probe() -> u64 {
+        var m = map { k: 1 }
+        return 0
+    }
+}

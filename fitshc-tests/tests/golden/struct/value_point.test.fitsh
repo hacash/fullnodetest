@@ -1,0 +1,170 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// Golden test entry pinning the fixed-width struct standard
+// (value_point.fitsh, semantics S1-S9).
+//
+// NOT registered in fitsh.toml yet: the struct feature is not implemented.
+// When it lands: add this file to [test].files, run
+//   fitshc test fitshc-tests/tests/golden/struct/value_point.test.fitsh --bless
+// and commit the lock.
+//
+// Each test root forks fresh from the prelude; storage effects are asserted
+// within the same main-call transaction that produced them.
+// ============================================================================
+
+include "value_point.fitsh"
+
+debug ValuePointTests {
+    lib main = 255
+    lib test = 254
+    account alice = "struct-value-alice"
+    account bob = "struct-value-bob"
+
+    deploy StructValue = { by: alice, gas_max: 99 }
+
+    // S2/S3: construction, wire-form passing (Point -> bytes at framed
+    // boundary, S9), and the constant-offset read behind get_x.
+    function tx_construction_and_read() {
+        assert StructValue.get_x(StructValue.mk_point(1, 2)) == 1
+        assert StructValue.get_x(StructValue.mk_point(9, 8)) == 9
+    }
+
+    // S2 golden law: declaration-order and written-order constructions
+    // are byte-identical.
+    function tx_construction_order_law() {
+        assert StructValue.mk_point(1, 2) == StructValue.mk_point_reordered(1, 2)
+        assert StructValue.mk_point(3, 4) == StructValue.mk_point_reordered(3, 4)
+    }
+
+    // S4: field assignment patches this slot's copy.
+    function tx_patch_assignment() {
+        assert StructValue.patch_x(7) == 7
+        assert StructValue.patch_x(0) == 0
+    }
+
+    // C1: compound assignment joins the item left-value family —
+    // read-patch-writeback on the value form (returns (x+5) + 6).
+    function tx_compound_assignment() {
+        assert StructValue.compound(1) == 12
+        assert StructValue.compound(0) == 11
+    }
+
+    // S5: deep-copy semantics (the value-form anchor; ref_semantics pins
+    // the mirroring reference-form anchor).
+    function tx_copy_semantics() {
+        assert StructValue.copy_semantics() == 10
+    }
+
+    // S6: `as bytes` erasure is free; decode asserts length + attaches
+    // identity; round trip preserves both fields.
+    function tx_encode_decode() {
+        assert StructValue.encode_decode(3, 4) == 7
+        assert StructValue.encode_decode(0, 0) == 0
+    }
+
+    // S8: nested flattening — static offsets, nested patch, 32B size.
+    function tx_nested_flattening() {
+        assert StructValue.nested() == 30
+    }
+
+    // S7: storage round trip through the existing storage_* builtins,
+    // including patch-and-write-back.
+    function tx_storage_roundtrip() {
+        assert StructValue.store_roundtrip(5, 6) == 7
+    }
+
+    // S7 nil semantics: an unwritten key reads nil, not a zeroed struct.
+    function tx_absent_is_nil() {
+        assert StructValue.absent_is_nil()
+    }
+
+    // S9: Point explicit bytes escape — 0xff ++ (p as bytes) is 17 bytes.
+    function tx_bytes_interop() {
+        assert size(StructValue.interop(3)) == 17
+    }
+
+    // Byte-exact layout pin (S2): Point { x: 1, y: 2 } wire form is the
+    // 16-byte BE concatenation.
+    function tx_wire_form_bytes() {
+        assert StructValue.mk_point(1, 2) == 0x00000000000000010000000000000002
+        assert StructValue.mk_point(255, 1) == 0x00000000000000ff0000000000000001
+    }
+
+    function construction_and_read() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_construction_and_read()
+        assert r["ok"]
+    }
+
+    function construction_order_law() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_construction_order_law()
+        assert r["ok"]
+    }
+
+    function patch_assignment() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_patch_assignment()
+        assert r["ok"]
+    }
+
+    function compound_assignment() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_compound_assignment()
+        assert r["ok"]
+    }
+
+    function copy_semantics() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_copy_semantics()
+        assert r["ok"]
+    }
+
+    function encode_decode() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_encode_decode()
+        assert r["ok"]
+    }
+
+    function nested_flattening() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_nested_flattening()
+        assert r["ok"]
+    }
+
+    function storage_roundtrip() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_storage_roundtrip()
+        assert r["ok"]
+    }
+
+    function absent_is_nil() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_absent_is_nil()
+        assert r["ok"]
+    }
+
+    function bytes_interop() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_bytes_interop()
+        assert r["ok"]
+    }
+
+    function wire_form_bytes() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_wire_form_bytes()
+        assert r["ok"]
+    }
+}

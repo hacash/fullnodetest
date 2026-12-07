@@ -4,9 +4,9 @@ pragma fitsh 1.0.0
 // macro call, the deploy-only prelude (map form, and the fused src: slot
 // that finds the source by file stem), and the world writes as root-body
 // test.* hooks. GP-B1 T2 retired the declaration-area balance / storage /
-// advance lines: the coinbase-then-overwrite ORDER law the old prelude
-// pinned (advance by bob pays bob, then an exact set overwrites) now runs
-// inside the root, statement by statement.
+// advance lines: the coinbase-then-overwrite ORDER law the retired prelude
+// pinned (a coinbase-earning advance, then an exact set overwriting it)
+// now runs inside the root, statement by statement.
 debug Sections {
     lib main = 255
     lib test = 254
@@ -19,13 +19,13 @@ debug Sections {
         assert d == 10
     }
 
-    deploy LibMath = { by: alice, gas: 99 }
-    deploy BaseVault = { by: alice, gas: 99 }
-    deploy App = { by: alice, gas: 99 }
+    deploy LibMath = { by: alice, gas_max: 99 }
+    deploy BaseVault = { by: alice, gas_max: 99 }
+    deploy App = { by: alice, gas_max: 99 }
     // The fused slot: src: "App" names the SOURCE by file stem, so AppCopy
     // is a second live instance of App.fitsh at its own address (alice's
     // nonce advanced past the first App deploy).
-    deploy AppCopy = { src: "App", by: alice, gas: 99 }
+    deploy AppCopy = { src: "App", by: alice, gas_max: 99 }
 
     // k = 4 deploy transactions (GP-B1 T2: the declaration-area advance
     // retired, k counts deploys only); the world is written at H - (k + 1),
@@ -37,16 +37,16 @@ debug Sections {
         assert test.height() == 99999
         test.by(bob)
         test.advance(1)
-        // Amount literals (T11): 100:248 = 100 HAC = 10^10 zhu; the
-        // asset set 1:248 = 10^8 zhu.
-        test.set_hac(bob, 100:248)
+        // Amount literals (C4): 100hac = 100 HAC = 10^10 zhu; the
+        // asset set 1hac = 10^8 zhu.
+        test.set_hac(bob, 100hac)
         test.set_sat(bob, 250000)
-        test.set_asset(bob, 36, 1:248)
+        test.set_asset(bob, 36, 1hac)
         test.set_diamonds(bob, ["WTYUIA"])
         test.set_storage(App, 0x0102, 0x0304)
-        assert hac_to_zhu(test.balance_hac(bob)) == 100:248
+        assert hac_to_zhu(test.balance_hac(bob)) == 10000000000
         assert test.balance_sat(bob) == 250000
-        assert test.balance_fungible(bob, 36) == 1:248
+        assert test.balance_fungible(bob, 36) == 100000000
         assert test.balance_diamonds(bob) == ["WTYUIA"]
         macro twice(START)
     }
@@ -55,7 +55,7 @@ debug Sections {
         test.by(alice)
         test.gas(99)
         var r = main.tx_ping(5)
-        assert r[0]
+        assert r["ok"]
     }
 
     function tx_ping(n: u64) {

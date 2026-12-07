@@ -1,0 +1,29 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// guard-matrix b2b1 cell: b2_over @ L0 (CHANGES C4 three-round guard registration table).
+// The level is injected via --guard-level L0 by the pack's run.sh; the lock header guard L0 pins the real level
+// (running this file bare without the flag executes at the default L2 -- the level fact is governed by the lock header).
+// Cell expectation: the 259B value-form Blob is constructed successfully and returns the original stream (no B2 assertion at L0)
+// ============================================================================
+
+include "matrix.fitsh"
+
+debug MakerL0 {
+    lib main = 255
+    lib test = 254
+    account alice = "gm-b2b1-alice"
+
+    deploy Maker = { by: alice, gas_max: 99 }
+
+    function tx_b2_over() {
+        var v = Maker.make_big()
+    }
+
+    function b2_over() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_b2_over()
+        assert r["ok"]
+    }
+}

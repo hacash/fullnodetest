@@ -1,0 +1,103 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// G-04 (PP-41) test roots — head==0 pure-varlen struct (see
+// g04_varlen_head0.fitsh for the scenario and R3 contrast design).
+//
+// Root matrix (cell -> file -> expectation, mirrored in pack README.md):
+//   g04a construct/read/freeze round trip   positive  assert r["ok"]
+//   g04b empty frame (0x00) round trip      boundary  assert r["ok"]
+//   g04c framed entry guard, head==0 wire   positive  assert r["ok"]
+//   g04d truncated frame (len8 lies)        negative  assert !r["ok"]  (AST walk)
+//   g04e trailing residue after empty frame negative  assert !r["ok"]  (AST walk)
+//   g04f head==1 sibling decode (R3 GE gas contrast)  positive  assert r["ok"]
+//
+// Failure mechanisms: g04d/g04e are AST decode failures (unrecoverable
+// fault; lock records `revert = VM return failed: nil`), never Arithmetic —
+// the head==0 walk comparisons are width-agnostic (C1), so a hostile frame
+// cannot overflow the cursor.
+// ============================================================================
+
+include "g04_varlen_head0.fitsh"
+
+debug G04VarlenHeadZeroTests {
+    lib main = 255
+    lib test = 254
+    account alice = "pp-g04-alice"
+    account bob = "pp-g04-bob"
+
+    deploy NoteKeeper = { by: alice, gas_max: 99 }
+
+    function tx_g04a_roundtrip() {
+        assert NoteKeeper.roundtrip(0x616263) == 4
+        assert NoteKeeper.decode_text(0x03010203) == 0x010203
+    }
+
+    function tx_g04b_empty_frame() {
+        assert NoteKeeper.empty_roundtrip() == 0
+        assert NoteKeeper.decode_text(0x00) == ""
+    }
+
+    function tx_g04c_framed_guard() {
+        // wire len8(3) ++ "abc" -> body sees size(text) == 3
+        assert NoteKeeper.framed_note(0x03616263) == 3
+    }
+
+    function tx_g04d_truncated_frame() {
+        // len8 claims 2, only 1 payload byte follows: walk overrun -> AST
+        var t = NoteKeeper.decode_text(0x0261)
+    }
+
+    function tx_g04e_trailing_residue() {
+        // well-formed empty frame plus one residue byte: strict total
+        // consumption -> AST
+        var t = NoteKeeper.decode_text(0x00ff)
+    }
+
+    function tx_g04f_head_one_contrast() {
+        // wire: tag=0x2a ++ len8(2) ++ "be" -> 0x2a * 100 + 2 == 4202
+        assert NoteKeeper.decode_tagged(0x2a026265) == 4202
+    }
+
+    function g04a_roundtrip() {
+        test.by(alice)
+        test.gas(255)
+        var r = main.tx_g04a_roundtrip()
+        assert r["ok"]
+    }
+
+    function g04b_empty_frame() {
+        test.by(alice)
+        test.gas(255)
+        var r = main.tx_g04b_empty_frame()
+        assert r["ok"]
+    }
+
+    function g04c_framed_guard() {
+        test.by(alice)
+        test.gas(255)
+        var r = main.tx_g04c_framed_guard()
+        assert r["ok"]
+    }
+
+    function g04d_truncated_frame() {
+        test.by(alice)
+        test.gas(255)
+        var r = main.tx_g04d_truncated_frame()
+        assert !r["ok"]
+    }
+
+    function g04e_trailing_residue() {
+        test.by(alice)
+        test.gas(255)
+        var r = main.tx_g04e_trailing_residue()
+        assert !r["ok"]
+    }
+
+    function g04f_head_one_contrast() {
+        test.by(alice)
+        test.gas(255)
+        var r = main.tx_g04f_head_one_contrast()
+        assert r["ok"]
+    }
+}

@@ -1,0 +1,53 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// guard-matrix/as -- C4 registration table family A: the L0–L3 three-tier strength behavior
+// comparison of the user-syntax `as Struct` decode bit (CHANGES C4 three-round guard registration table, row A).
+//
+// Contract source (included by the four per-level *.test.fitsh files; the level is injected via
+// runtime --guard-level, see the pack root README and run.sh):
+//   - Holder  29B fixed width: owner(21B address) ++ amount(8B) -- the address version
+//     byte gets eager CTO under full-strength as at L2+ (absent from the L1 skeleton, no decode at L0).
+//   - Flagged 1B fixed width: ok(bool) -- the non-canonical bool 0x05 is rejected by the canonicality
+//     check at L2+ (L1 treats any non-zero as true, no decode at L0).
+//
+// Four cells × four levels (one level per file, assertion direction follows the level):
+//   as_badaddr_lN  bad version byte 0x02 blob → passes L0 / passes L1 / fails L2 / fails L3
+//   as_bool_lN     non-canonical bool 0x05    → passes L0 / passes L1 / fails L2 / fails L3
+//   as_short_lN    15B short blob (skeleton visibility) → passes L0 / fails L1 / fails L2 / fails L3
+//   as_good_lN     good blob (control root)   → passes at all four levels
+// ============================================================================
+
+contract AsBox {
+
+    // 29B fixed: amount(8B BE) ++ owner(21B address) -- amount comes first so that
+    // the L0 pass-through cell of as_short can genuinely read a field (a 15B blob reading the amount
+    // at offset 0..8 is reachable; owner is at 8..29, version byte at offset 8).
+    struct Holder {
+        amount: u64,
+        owner: address,
+    }
+
+    // 1B fixed: ok(bool).
+    struct Flagged {
+        ok: bool,
+    }
+
+    // Family A as decode bit: bytes -> Holder (user syntax, not boundary-injected).
+    // Only reads amount (offset 21..29), never touches owner in the body -- whether the bad
+    // version byte is rejected is decided entirely by the level dispatch of as decode strength.
+    function external as_holder(b: bytes) -> u64 {
+        var h = b as Holder
+        return h.amount
+    }
+
+    // Family A as decode bit: bytes -> Flagged. The bool field read is any-non-zero-as-true at L1,
+    // and at L2+ guaranteed 0x00/0x01 by decode canonicalization.
+    function external as_flag(b: bytes) -> u64 {
+        var f = b as Flagged
+        if f.ok {
+            return 1
+        }
+        return 0
+    }
+}

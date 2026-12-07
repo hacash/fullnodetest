@@ -10,7 +10,7 @@ fn base_contract() -> String {
         return 0
     }
     function external ircode tuple_ret() -> tuple {
-        return tuple(10 as u64, 20 as u64)
+        return tuple { 10 as u64, 20 as u64 }
     }
     function external ircode store_val(key: bytes, value: bytes) -> u64 {
         var old = storage_load(key)

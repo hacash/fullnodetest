@@ -1,0 +1,72 @@
+# fitsh.toml -- C7 guard-matrix independent pack (tests/guard-matrix/)
+#
+# Standalone pack: not registered into the golden pack's [test].files (the golden locks are frozen by
+# the D10-a shared re-pin batch; this pack is brand-new standalone corpus, its locks belong to this directory only).
+#
+# This pack's locks are blessed/verified with a fitshc binary built from the ht/c7-gmatrix branch --
+# this repo's ../../fullnode relative dependency points at the main checkout (no test-track --guard-level
+# pipeline; running this pack with the main-checkout binary fails with "unknown flag '--guard-level'",
+# which is exactly the state the C7 pipeline fix addresses; see the pack root README.md).
+#
+# Level injection: the _l0.._l3 suffix in matrix file names declares the level; run.sh injects it per file via
+# the `--guard-level L<N>` CLI (CHANGES C4/C7). This toml does not set
+# `[test] guard_level` -- a pack-root key cannot override a matrix layout with per-file levels and would
+# only mislead; the level fact is governed by the lock-header `guard L<N>` line.
+
+[project]
+main = "as/matrix.fitsh"
+
+[test]
+state = "state.json"
+files = [
+    "as/as_badaddr_l0.test.fitsh", "as/as_badaddr_l1.test.fitsh",
+    "as/as_badaddr_l2.test.fitsh", "as/as_badaddr_l3.test.fitsh",
+    "as/as_bool_l0.test.fitsh", "as/as_bool_l1.test.fitsh",
+    "as/as_bool_l2.test.fitsh", "as/as_bool_l3.test.fitsh",
+    "as/as_short_l0.test.fitsh", "as/as_short_l1.test.fitsh",
+    "as/as_short_l2.test.fitsh", "as/as_short_l3.test.fitsh",
+    "as/as_good_l0.test.fitsh", "as/as_good_l1.test.fitsh",
+    "as/as_good_l2.test.fitsh", "as/as_good_l3.test.fitsh",
+    "b2b1/b2_over_l0.test.fitsh", "b2b1/b2_over_l1.test.fitsh",
+    "b2b1/b2_over_l2.test.fitsh", "b2b1/b2_over_l3.test.fitsh",
+    "b2b1/b1_cap255_l0.test.fitsh", "b2b1/b1_cap255_l1.test.fitsh",
+    "b2b1/b1_cap255_l2.test.fitsh", "b2b1/b1_cap255_l3.test.fitsh",
+    "b2b1/b1_over256_l0.test.fitsh", "b2b1/b1_over256_l1.test.fitsh",
+    "b2b1/b1_over256_l2.test.fitsh", "b2b1/b1_over256_l3.test.fitsh",
+    "entry/entry_bad_l0.test.fitsh", "entry/entry_bad_l1.test.fitsh",
+    "entry/entry_bad_l2.test.fitsh", "entry/entry_bad_l3.test.fitsh",
+    "entry/entry_good_l0.test.fitsh", "entry/entry_good_l1.test.fitsh",
+    "entry/entry_good_l2.test.fitsh", "entry/entry_good_l3.test.fitsh",
+    "exit/exit_bad_l0.test.fitsh", "exit/exit_bad_l1.test.fitsh",
+    "exit/exit_bad_l2.test.fitsh", "exit/exit_bad_l3.test.fitsh",
+    "exit/exit_echo_l0.test.fitsh", "exit/exit_echo_l1.test.fitsh",
+    "exit/exit_echo_l2.test.fitsh", "exit/exit_echo_l3.test.fitsh",
+    "container/container_list_l0.test.fitsh", "container/container_list_l1.test.fitsh",
+    "container/container_list_l2.test.fitsh", "container/container_list_l3.test.fitsh",
+    "container/container_map_l0.test.fitsh", "container/container_map_l1.test.fitsh",
+    "container/container_map_l2.test.fitsh", "container/container_map_l3.test.fitsh",
+    "bool/bool_norm_l0.test.fitsh", "bool/bool_norm_l1.test.fitsh",
+    "bool/bool_norm_l2.test.fitsh", "bool/bool_norm_l3.test.fitsh",
+    "instance/instance_construct_l0.test.fitsh", "instance/instance_construct_l1.test.fitsh",
+    "instance/instance_construct_l2.test.fitsh", "instance/instance_construct_l3.test.fitsh",
+    "instance/instance_plain_l0.test.fitsh", "instance/instance_plain_l1.test.fitsh",
+    "instance/instance_plain_l2.test.fitsh", "instance/instance_plain_l3.test.fitsh",
+    "instance/instance_as_source_l0.test.fitsh", "instance/instance_as_source_l3.test.fitsh",
+    "instance/instance_container_l2.test.fitsh", "instance/instance_container_l3.test.fitsh",
+    "instance/instance_exit_l2.test.fitsh", "instance/instance_exit_l3.test.fitsh",
+    "instance/instance_refparam_l3.test.fitsh",
+    "splice/splice_l0.test.fitsh", "splice/splice_l1.test.fitsh",
+    "splice/splice_l2.test.fitsh", "splice/splice_l3.test.fitsh",
+    "splice/splice_varlen_l0.test.fitsh", "splice/splice_varlen_l2.test.fitsh",
+    "codecall/codecall_cc.test.fitsh",
+]
+
+[build]
+require_as_assert = false
+
+# G-14 codecall cell (N17): compile-time link-address backfill for the bare library binding of
+# `library [Target]` (the CN24 [addr] unlock precedent, same as c8-gate/golden). The runtime instance comes
+# from the deploy line in codecall_cc.test.fitsh -- the sim runtime redirects by name to the deployed
+# instance; the link address only needs to be a well-formed CONTRACT address (not used in runtime addressing).
+[addr]
+Target = "Qo9NqVzymnbkpEw2SwxEtmXbwrMYhbis9"

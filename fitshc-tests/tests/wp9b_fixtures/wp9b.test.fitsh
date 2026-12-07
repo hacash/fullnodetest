@@ -5,8 +5,8 @@ pragma fitsh 1.0.0
 // (advance_to). Green roots are blessed by the CLI integration test; the
 // negative roots are run one by one and must fail with the documented text.
 //
-//   root_fee                  — test.fee(1:250) = old "1:250";
-//   root_fee_reset            — test.new_tx() restores the 1:240 default;
+//   root_fee                  — test.fee(1h250) = old "1:250";
+//   root_fee_reset            — test.new_tx() restores the default (the 1:240 fin text);
 //   root_fee_insufficient     — set_hac leaves too little: whole tx fails,
 //                               zero fee/nonce/state (draft-discard);
 //   root_expect_log_hit       — successful-tx log is assertable;
@@ -24,7 +24,7 @@ debug wp9b {
     account alice = "wp9b-alice-pass"
     account bob = "wp9b-bob-pass"
 
-    deploy Depot = { by: alice, gas: 60 }
+    deploy Depot = { by: alice, gas_max: 60 }
 
     function mc_deposit(n: u64) {
         assert Depot.deposit(n) == n
@@ -39,28 +39,28 @@ debug wp9b {
     function root_fee() {
         test.new_tx()
         test.by(alice); test.gas(60)
-        test.fee(1:250)
+        test.fee(1h250)
         var r = main.mc_deposit(1)
-        assert r[0]
+        assert r["ok"]
     }
 
     function root_fee_reset() {
         test.new_tx()
         test.by(alice); test.gas(60)
-        test.fee(1:250)
+        test.fee(1h250)
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.mc_deposit(1)
-        assert r[0]
+        assert r["ok"]
     }
 
     function root_fee_insufficient() {
-        test.set_hac(alice, 5:240)
+        test.set_hac(alice, 5zhu)
         test.new_tx()
         test.by(alice); test.gas(60)
-        test.fee(1:250)
+        test.fee(1h250)
         var r = main.mc_deposit(1)
-        assert r[0] == false
+        assert r["ok"] == false
         // Draft-discard: the failed submit left no fee, no nonce, no state.
         assert test.balance_hac(alice) == zhu_to_hac(5)
         assert test.height() == 100000
@@ -72,7 +72,7 @@ debug wp9b {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.mc_deposit(123)
-        assert r[0]
+        assert r["ok"]
         test.expect_log(Depot, "Deposit", 123)
     }
 
@@ -80,7 +80,7 @@ debug wp9b {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.mc_boom(7)
-        assert r[0] == false
+        assert r["ok"] == false
         // The reverted tx's log (BeforeBoom 7) was captured before discard.
         test.expect_log(Depot, "BeforeBoom", 7)
     }
@@ -89,7 +89,7 @@ debug wp9b {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.mc_deposit(123)
-        assert r[0]
+        assert r["ok"]
         test.expect_log(Depot, "Withdrawal", 999)
     }
 
@@ -102,7 +102,7 @@ debug wp9b {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.mc_deposit(7)
-        assert r[0]
+        assert r["ok"]
         var h = test.height()
         test.advance_to(h + 5)
         assert test.height() == h + 5

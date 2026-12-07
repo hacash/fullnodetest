@@ -1,0 +1,20 @@
+pragma fitsh 1.0.0
+
+// §8.7 / D-S20: duplicate struct declaration inside the same contract
+// block is an error — no shadowing within a block level.
+
+contract DuplicateDecl {
+    struct Point {
+        x: u64,
+        y: u64,
+    }
+
+    struct Point {
+        x: u64,
+        y: u64,
+    }
+
+    function probe() -> u64 {
+        return 0
+    }
+}

@@ -1,0 +1,69 @@
+# fitshc test lock v2
+# fitshc 1.0.0  params mainnet d8bf7d160e305f3e  height 100000  kernels   guard L2
+
+[ValuePointTests::absent_is_nil]
+gas = compute 115 resource 51 storage 0
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+hac alice 99995637949:240 -> 99995554948:240
+result = ok
+
+[ValuePointTests::bytes_interop]
+gas = compute 109 resource 76 storage 0
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+hac alice 99995637949:240 -> 99995545448:240
+result = ok
+
+[ValuePointTests::compound_assignment]
+gas = compute 267 resource 139 storage 0
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+hac alice 99995637949:240 -> 99995434948:240
+result = ok
+
+[ValuePointTests::construction_and_read]
+gas = compute 267 resource 127 storage 0
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+hac alice 99995637949:240 -> 99995440948:240
+result = ok
+
+[ValuePointTests::construction_order_law]
+gas = compute 309 resource 137 storage 0
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+hac alice 99995637949:240 -> 99995414948:240
+result = ok
+
+[ValuePointTests::copy_semantics]
+gas = compute 137 resource 75 storage 0
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+hac alice 99995637949:240 -> 99995531948:240
+result = ok
+
+[ValuePointTests::encode_decode]
+gas = compute 273 resource 159 storage 0
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+hac alice 99995637949:240 -> 99995421948:240
+result = ok
+
+[ValuePointTests::nested_flattening]
+gas = compute 179 resource 89 storage 0
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+hac alice 99995637949:240 -> 99995503948:240
+result = ok
+
+[ValuePointTests::patch_assignment]
+gas = compute 167 resource 91 storage 0
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+hac alice 99995637949:240 -> 99995508948:240
+result = ok
+
+[ValuePointTests::storage_roundtrip]
+gas = compute 470 resource 141 storage 4840
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+hac alice 99995637949:240 -> 99992912448:240
+storage StructValue 0x30 = 0x -> 0x08001000000000000000050000000000000007
+result = ok
+
+[ValuePointTests::wire_form_bytes]
+gas = compute 185 resource 95 storage 0
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+hac alice 99995637949:240 -> 99995497948:240
+result = ok

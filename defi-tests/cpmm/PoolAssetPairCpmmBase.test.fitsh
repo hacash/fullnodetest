@@ -73,9 +73,9 @@ pragma fitsh 1.0.0
 //
 //
 //
-//      `deploy PoolCore = { src: "../core/PoolCore", by: deployer, gas: 60 }`
+//      `deploy PoolCore = { src: "../core/PoolCore", by: deployer, gas_max: 60 }`
 //
-//      { src: "PoolAssetPair", by: deployer, gas: 60, construct: … }`
+//      { src: "PoolAssetPair", by: deployer, gas_max: 60, construct: … }`
 //
 //
 //
@@ -111,30 +111,30 @@ debug cpmm {
     //
     //
     //
-    deploy PoolAssetPairCpmmBase = { by: deployer, gas: 60 }
+    deploy PoolAssetPairCpmmBase = { by: deployer, gas_max: 60 }
 
     //
     //
     //
-    deploy PoolCore = { src: "../core/PoolCore", by: deployer, gas: 60 }
+    deploy PoolCore = { src: "../core/PoolCore", by: deployer, gas_max: 60 }
 
     //
     //
     //
     //
-    deploy Pair = { src: "PoolAssetPair", by: deployer, gas: 60, construct: 0x000000000000000b000000000000000c0000000000000015001e }
+    deploy Pair = { src: "PoolAssetPair", by: deployer, gas_max: 60, construct: 0x000000000000000b000000000000000c0000000000000015001e }
 
     //
     //
-    deploy PairSat = { src: "PoolAssetPair", by: deployer, gas: 60, construct: 0x0000000000000002000000000000000b0000000000000017001e }
+    deploy PairSat = { src: "PoolAssetPair", by: deployer, gas_max: 60, construct: 0x0000000000000002000000000000000b0000000000000017001e }
 
     //
 
     //
     //
     function construct_pool_lp_funded_tx() {
-        assert balance_fungible(Pair, u64_to_fold64(21)) == 10000:248
-        assert balance_fungible(PairSat, u64_to_fold64(23)) == 10000:248
+        assert balance_fungible(Pair, u64_to_fold64(21)) == 1000000000000
+        assert balance_fungible(PairSat, u64_to_fold64(23)) == 1000000000000
     }
 
     //
@@ -546,7 +546,7 @@ debug cpmm {
     //
     //
     function read_pairsat_23_full() {
-        assert balance_fungible(PairSat, u64_to_fold64(23)) == 10000:248
+        assert balance_fungible(PairSat, u64_to_fold64(23)) == 1000000000000
     }
 
     //
@@ -556,7 +556,7 @@ debug cpmm {
     function construct_pool_lp_funded() {
         test.new_tx()
         var r = main.construct_pool_lp_funded_tx()
-        assert r[0]
+        assert r["ok"]
     }
 
     //
@@ -567,8 +567,8 @@ debug cpmm {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.codehost_seed()
-        assert r[0] == false
-        assert r[1] == "BytesHandle(91):"
+        assert r["ok"] == false
+        assert r["error"] == "BytesHandle(91):"
     }
 
     //
@@ -576,8 +576,8 @@ debug cpmm {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.codehost_swap()
-        assert r[0] == false
-        assert r[1] == "BytesHandle(91):"
+        assert r["ok"] == false
+        assert r["error"] == "BytesHandle(91):"
     }
 
     //
@@ -585,8 +585,8 @@ debug cpmm {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.codehost_add()
-        assert r[0] == false
-        assert r[1] == "BytesHandle(91):"
+        assert r["ok"] == false
+        assert r["error"] == "BytesHandle(91):"
     }
 
     //
@@ -594,8 +594,8 @@ debug cpmm {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.codehost_remove()
-        assert r[0] == false
-        assert r[1] == "BytesHandle(91):"
+        assert r["ok"] == false
+        assert r["error"] == "BytesHandle(91):"
     }
 
     //
@@ -604,7 +604,7 @@ debug cpmm {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.seed_zero_a0()
-        assert r[0] == false
+        assert r["ok"] == false
         assert test.fail_kind(r) == "require"
         assert test.fail_code(r) == 150
         assert test.fail_value(r) == 58
@@ -615,7 +615,7 @@ debug cpmm {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.seed_zero_a1()
-        assert r[0] == false
+        assert r["ok"] == false
         assert test.fail_kind(r) == "require"
         assert test.fail_code(r) == 150
         assert test.fail_value(r) == 58
@@ -626,7 +626,7 @@ debug cpmm {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.swap_side_over()
-        assert r[0] == false
+        assert r["ok"] == false
         assert test.fail_kind(r) == "require"
         assert test.fail_code(r) == 150
         assert test.fail_value(r) == 35
@@ -637,7 +637,7 @@ debug cpmm {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.add_zero_lp()
-        assert r[0] == false
+        assert r["ok"] == false
         assert test.fail_kind(r) == "require"
         assert test.fail_code(r) == 150
         assert test.fail_value(r) == 73
@@ -648,7 +648,7 @@ debug cpmm {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.remove_zero_lp()
-        assert r[0] == false
+        assert r["ok"] == false
         assert test.fail_kind(r) == "require"
         assert test.fail_code(r) == 150
         assert test.fail_value(r) == 91
@@ -660,8 +660,8 @@ debug cpmm {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.open_not_external_tx()
-        assert r[0] == false
-        assert r[1] == "CallNotExternal(62): contract RFpfVxKYBJxac35PgGBfbkLznhtjVk8Uw func sign e85fde5d"
+        assert r["ok"] == false
+        assert r["error"] == "CallNotExternal(62): contract RFpfVxKYBJxac35PgGBfbkLznhtjVk8Uw func sign e85fde5d"
     }
 
     //
@@ -671,7 +671,7 @@ debug cpmm {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.dispatch_swap_side_over()
-        assert r[0] == false
+        assert r["ok"] == false
         assert test.fail_kind(r) == "require"
         assert test.fail_code(r) == 150
         assert test.fail_value(r) == 35
@@ -683,7 +683,7 @@ debug cpmm {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.dispatch_swap_nil()
-        assert r[0] == false
+        assert r["ok"] == false
         assert test.fail_kind(r) == "require"
         assert test.fail_code(r) == 150
         assert test.fail_value(r) == 43
@@ -694,7 +694,7 @@ debug cpmm {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.dispatch_seed_zero()
-        assert r[0] == false
+        assert r["ok"] == false
         assert test.fail_kind(r) == "require"
         assert test.fail_code(r) == 150
         assert test.fail_value(r) == 58
@@ -705,8 +705,8 @@ debug cpmm {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.hook_asset_registered()
-        assert r[0] == false
-        assert r[1] == "ActCallError(95): IntentError(153): intent_use_kind found no open intent of this kind"
+        assert r["ok"] == false
+        assert r["error"] == "ActCallError(95): IntentError(153): intent_use_kind found no open intent of this kind"
     }
 
     //
@@ -714,8 +714,8 @@ debug cpmm {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.hook_sat_registered()
-        assert r[0] == false
-        assert r[1] == "ActCallError(95): IntentError(153): intent_use_kind found no open intent of this kind"
+        assert r["ok"] == false
+        assert r["error"] == "ActCallError(95): IntentError(153): intent_use_kind found no open intent of this kind"
     }
 
     //
@@ -723,8 +723,8 @@ debug cpmm {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.hook_hac_registered()
-        assert r[0] == false
-        assert r[1] == "ActCallError(95): IntentError(153): intent_use_kind found no open intent of this kind"
+        assert r["ok"] == false
+        assert r["error"] == "ActCallError(95): IntentError(153): intent_use_kind found no open intent of this kind"
     }
 
     //
@@ -734,7 +734,7 @@ debug cpmm {
         test.new_tx()
         test.by(alice); test.gas(99)
         var r = main.seed_ok_tx()
-        assert r[0]
+        assert r["ok"]
     }
 
     //
@@ -742,11 +742,11 @@ debug cpmm {
         test.new_tx()
         test.by(alice); test.gas(99)
         var r = main.seed_pair_5m_7m()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(alice); test.gas(99)
         var r2 = main.seed_100_100()
-        assert r2[0] == false
+        assert r2["ok"] == false
         assert test.fail_kind(r2) == "require"
         assert test.fail_code(r2) == 150
         assert test.fail_value(r2) == 62
@@ -757,11 +757,11 @@ debug cpmm {
         test.new_tx()
         test.by(alice); test.gas(99)
         var r = main.seed_pair_5m_7m()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(alice); test.gas(99)
         var r2 = main.swap_side0_u128()
-        assert r2[0]
+        assert r2["ok"]
     }
 
     //
@@ -769,11 +769,11 @@ debug cpmm {
         test.new_tx()
         test.by(alice); test.gas(99)
         var r = main.seed_pair_5m_7m()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(alice); test.gas(99)
         var r2 = main.swap_side1()
-        assert r2[0]
+        assert r2["ok"]
     }
 
     //
@@ -782,7 +782,7 @@ debug cpmm {
         test.new_tx()
         test.by(alice); test.gas(99)
         var r = main.swap_1m_bare()
-        assert r[0] == false
+        assert r["ok"] == false
         assert test.fail_kind(r) == "require"
         assert test.fail_code(r) == 150
         assert test.fail_value(r) == 43
@@ -793,11 +793,11 @@ debug cpmm {
         test.new_tx()
         test.by(alice); test.gas(99)
         var r = main.seed_pair_5m_1()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(alice); test.gas(99)
         var r2 = main.swap_dust()
-        assert r2[0] == false
+        assert r2["ok"] == false
         assert test.fail_kind(r2) == "require"
         assert test.fail_code(r2) == 150
         assert test.fail_value(r2) == 49
@@ -808,11 +808,11 @@ debug cpmm {
         test.new_tx()
         test.by(alice); test.gas(99)
         var r = main.seed_pair_5m_7m()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(alice); test.gas(99)
         var r2 = main.add_1000_assert()
-        assert r2[0]
+        assert r2["ok"]
     }
 
     //
@@ -820,15 +820,15 @@ debug cpmm {
         test.new_tx()
         test.by(alice); test.gas(99)
         var r = main.seed_pair_5m_7m()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(alice); test.gas(99)
         var r2 = main.add_1000_pay_req()
-        assert r2[0]
+        assert r2["ok"]
         test.new_tx()
         test.by(alice); test.gas(99)
         var r3 = main.remove_1000_assert()
-        assert r3[0]
+        assert r3["ok"]
     }
 
     //
@@ -837,11 +837,11 @@ debug cpmm {
         test.new_tx()
         test.by(alice); test.gas(99)
         var r = main.seed_pair_5m_7m()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(alice); test.gas(99)
         var r2 = main.remove_over_supply()
-        assert r2[0] == false
+        assert r2["ok"] == false
         assert test.fail_kind(r2) == "require"
         assert test.fail_code(r2) == 150
         assert test.fail_value(r2) == 98
@@ -852,11 +852,11 @@ debug cpmm {
         test.new_tx()
         test.by(alice); test.gas(99)
         var r = main.seed_pair_1_10k()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(alice); test.gas(99)
         var r2 = main.remove_99_o0()
-        assert r2[0]
+        assert r2["ok"]
     }
 
     //
@@ -864,11 +864,11 @@ debug cpmm {
         test.new_tx()
         test.by(alice); test.gas(99)
         var r = main.seed_pair_10k_1()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(alice); test.gas(99)
         var r2 = main.remove_99_o1()
-        assert r2[0]
+        assert r2["ok"]
     }
 
     //
@@ -878,17 +878,17 @@ debug cpmm {
         test.new_tx()
         test.by(alice); test.gas(99)
         var r = main.seed_pair_5m_7m()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(alice); test.gas(99)
         var r2 = main.swap_1m_pay_i11()
-        assert r2[0] == false
+        assert r2["ok"] == false
         assert test.fail_kind(r2) == "require"
         assert test.fail_code(r2) == 150
         assert test.fail_value(r2) == 68
         test.new_tx()
         var r3 = main.read_pair_11_12_5m_7m()
-        assert r3[0]
+        assert r3["ok"]
     }
 
     //
@@ -898,14 +898,14 @@ debug cpmm {
         test.new_tx()
         test.by(alice); test.gas(99)
         var r = main.seed_pair_5m_7m()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(alice); test.gas(99)
         var r2 = main.swap_1m_bound()
-        assert r2[0]
+        assert r2["ok"]
         test.new_tx()
         var r3 = main.read_pair_11_5m()
-        assert r3[0]
+        assert r3["ok"]
     }
 
     //
@@ -915,11 +915,11 @@ debug cpmm {
         test.new_tx()
         test.by(alice); test.gas(99)
         var r = main.seed_pair_5m_7m()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(bob); test.gas(99)
         var r2 = main.swap_bindfrom_bob()
-        assert r2[0]
+        assert r2["ok"]
     }
 
     //
@@ -928,11 +928,11 @@ debug cpmm {
         test.new_tx()
         test.by(alice); test.gas(99)
         var r = main.seed_pair_5m_7m()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(alice); test.gas(99)
         var r2 = main.swap_bindfrom_bob_pay_i11()
-        assert r2[0] == false
+        assert r2["ok"] == false
         //
         //
         assert test.fail_kind(r2) == "require"
@@ -945,15 +945,15 @@ debug cpmm {
         test.new_tx()
         test.by(alice); test.gas(99)
         var r = main.seed_pair_5m_7m()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(alice); test.gas(99)
         var r2 = main.swap_bindto_bob()
-        assert r2[0]
+        assert r2["ok"]
         test.new_tx()
         test.by(bob)
         var r3 = main.read_bob_12()
-        assert r3[0]
+        assert r3["ok"]
     }
 
     //
@@ -962,14 +962,14 @@ debug cpmm {
         test.new_tx()
         test.by(alice); test.gas(99)
         var r = main.seed_pair_5m_7m()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(bob); test.gas(99)
         var r2 = main.add_bind_bob()
-        assert r2[0]
+        assert r2["ok"]
         test.new_tx()
         var r3 = main.read_pair_21_post_bind_add()
-        assert r3[0]
+        assert r3["ok"]
     }
 
     //
@@ -977,15 +977,15 @@ debug cpmm {
         test.new_tx()
         test.by(alice); test.gas(99)
         var r = main.seed_pair_5m_7m()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(alice); test.gas(99)
         var r2 = main.remove_bindto_bob()
-        assert r2[0]
+        assert r2["ok"]
         test.new_tx()
         test.by(bob)
         var r3 = main.read_bob_11_12()
-        assert r3[0]
+        assert r3["ok"]
     }
 
     //
@@ -996,15 +996,15 @@ debug cpmm {
         test.new_tx()
         test.by(alice); test.gas(99)
         var r = main.seed_pairsat_1k_1e8()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(alice); test.gas(99)
         var r2 = main.pairsat_swap01_assert()
-        assert r2[0]
+        assert r2["ok"]
         test.new_tx()
         test.by(alice); test.gas(99)
         var r3 = main.pairsat_swap1_out2()
-        assert r3[0]
+        assert r3["ok"]
     }
 
     //
@@ -1012,15 +1012,15 @@ debug cpmm {
         test.new_tx()
         test.by(alice); test.gas(99)
         var r = main.seed_pairsat_1k_1e8_pay()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(alice); test.gas(99)
         var r2 = main.pairsat_swap01()
-        assert r2[0]
+        assert r2["ok"]
         test.new_tx()
         test.by(alice); test.gas(99)
         var r3 = main.pairsat_add100_assert()
-        assert r3[0]
+        assert r3["ok"]
     }
 
     //
@@ -1029,21 +1029,21 @@ debug cpmm {
         test.new_tx()
         test.by(alice); test.gas(99)
         var r = main.seed_pairsat_1k_1e8_pay()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(alice); test.gas(99)
         var r2 = main.pairsat_swap01()
-        assert r2[0]
+        assert r2["ok"]
         test.new_tx()
         test.by(alice); test.gas(99)
         var r3 = main.pairsat_add100_pay()
-        assert r3[0]
+        assert r3["ok"]
         test.new_tx()
         test.by(alice); test.gas(99)
         var r4 = main.pairsat_remove_full()
-        assert r4[0]
+        assert r4["ok"]
         test.new_tx()
         var r5 = main.read_pairsat_23_full()
-        assert r5[0]
+        assert r5["ok"]
     }
 }

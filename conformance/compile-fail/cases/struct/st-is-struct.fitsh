@@ -1,0 +1,17 @@
+pragma fitsh 1.0.0
+
+// §8.7 / §3.8: `is <Struct>` is a compile error — `is` is reserved for
+// the base type surface (bytes/list/scalars), struct identity is nominal
+// and static, there is no runtime struct tag to test.
+
+contract IsStruct {
+    struct Point {
+        x: u64,
+        y: u64,
+    }
+
+    function probe() -> bool {
+        var p = Point { x: 1u64, y: 2u64 }
+        return p is Point
+    }
+}

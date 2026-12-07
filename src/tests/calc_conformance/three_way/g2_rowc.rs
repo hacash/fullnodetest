@@ -359,29 +359,46 @@ fn g2_rowc_plain_ops_and_guards_three_modes() {
 
 #[test]
 fn g2_rowc_constant_overflow_probe() {
-    // the folded probe literals type at u128 (the u64 faces overflow), so the
-    // three arms must not share one block-scope slot with different widths.
-    let body = "var s = (byte(data, 0) as u64)\nvar r = (0u64) as bytes\nif (s == 0u64) { var t0 $3 = 18446744073709551615u64 * 2u64\nr = (t0) as bytes }\nif (s == 1u64) { var t1 $4 = 18446744073709551615u64 + 1u64\nr = (t1) as bytes }\nif (s == 2u64) { var t2 $5 = 0u64 - 1u64\nr = (t2) as bytes }\nreturn r";
-    let container = harness::compile_body_container(&body, &Rv64imBodyMeta::default());
-    for i in 0..3u8 {
-        let _g = chain_lock();
-        let a = harness::fitsh_hvm_obs(&body, "run", &[i]);
-        let b_native = harness::container_native_obs(&container, &[i], harness::DEFAULT_RUST_OBS.3);
-        let b = harness::fitsh_rv64_obs(&body, &[i]);
-        eprintln!(
-            "g2 const-fold probe face {i}: A={} B-chain={} B-native={}",
-            a.repr(),
-            b.repr(),
-            b_native.repr()
+    // C3 retired the runtime faces this probe used to compare: a typed
+    // literal operation takes the widest operand width, so the u64 faces
+    // (max*2, max+1, 0-1) no longer fold into a runtime trap — they are
+    // compile errors naming the width law. Pin that law instead of the old
+    // three-way runtime agreement.
+    let faces = [
+        ("mul", "18446744073709551615u64 * 2u64"),
+        ("add", "18446744073709551615u64 + 1u64"),
+        ("sub", "0u64 - 1u64"),
+    ];
+    for (name, expr) in faces {
+        let body = format!("var t = {expr}\nreturn ((t) as bytes)");
+        let err = compile_body_err(&body)
+            .unwrap_or_else(|| panic!("g2 const-fold face {name} must not compile"));
+        assert!(
+            err.contains("plan C3"),
+            "g2 const-fold face {name}: expected the C3 width law, got {err:?}"
         );
-
-        assert_eq!(a, b_native, "const-fold face {i}: A vs B-native diverged");
-        match (&a, &b) {
-            (Obs::Ok(_), Obs::Ok(_)) => {}
-            (Obs::Trap(_), Obs::Trap(_)) => {}
-            _ => panic!("const-fold face {i}: A vs B-chain class diverged"),
-        }
     }
+}
+
+/// Fallible twin of `harness::compile_body_container` for negative faces.
+fn compile_body_err(body: &str) -> Option<String> {
+    use vm::calc::SpaceCap;
+    use vm::fitshc::compile_rv64im_body_kernel;
+    use vm::lang::Tokenizer;
+    let tokens = Tokenizer::new(body.as_bytes()).parse().ok()?;
+    let cap = SpaceCap::new(0);
+    compile_rv64im_body_kernel(
+        "tw_kernel",
+        tokens,
+        Some("data"),
+        &[],
+        &[],
+        &[],
+        &Rv64imBodyMeta::default(),
+        &cap,
+    )
+    .err()
+    .map(|e| e.to_string())
 }
 
 fn mul_merges_of(body: &str) -> Vec<vm::ir::rv64::MulMergeRecord> {

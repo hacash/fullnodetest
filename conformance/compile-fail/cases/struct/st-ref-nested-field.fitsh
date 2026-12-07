@@ -1,0 +1,20 @@
+pragma fitsh 1.0.0
+
+// §8.7 / §9.7: `ref T` as a nested field type is removed in v1 (container
+// penetration R6 deleted) — reference form exists only at bindings,
+// parameters, returns, and `ref T { ... }` construction sites.
+
+contract RefNestedField {
+    struct Inner {
+        x: u64,
+    }
+
+    struct Outer {
+        `inner`: ref Inner,
+        y: u64,
+    }
+
+    function probe() -> u64 {
+        return 0
+    }
+}

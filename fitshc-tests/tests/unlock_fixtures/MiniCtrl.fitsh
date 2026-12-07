@@ -7,7 +7,7 @@ lockscript MiniCtrl {
     const OWNER_A : address = 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9
     const OWNER_B : address = 1EuGe2GU8tDKnHLNfBsgyffx66buK7PP6g
 
-    function inner signed(a: address) -> u32 {
+    function inline signed(a: address) -> u32 {
         if check_signature(a) { return 1 }
         return 0
     }

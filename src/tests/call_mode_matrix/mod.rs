@@ -69,7 +69,7 @@ fn clp3_pure_a() -> String {
         "Clp3PureA",
         r#"
     function external ircode make_tuple() -> u64 {
-        var t = tuple(11 as u64, 22 as u64, 33 as u64)
+        var t = tuple { 11 as u64, 22 as u64, 33 as u64 }
         return item_get(t, 0) as u64
     }
 "#,
@@ -81,7 +81,7 @@ fn clp3_pure_b() -> String {
         "Clp3PureB",
         r#"
     function external ircode read_tuple_idx(idx: u64) -> u64 {
-        var t = tuple(100 as u64, 200 as u64, 300 as u64)
+        var t = tuple { 100 as u64, 200 as u64, 300 as u64 }
         return item_get(t, idx) as u64
     }
 "#,
@@ -200,7 +200,7 @@ fn clp9_contract() -> String {
         return item_get(mp, "b") as u64
     }
     function external ircode return_tuple_elem() -> u64 {
-        var t = tuple(5 as u64, 15 as u64, 25 as u64)
+        var t = tuple { 5 as u64, 15 as u64, 25 as u64 }
         return item_get(t, 2) as u64
     }
 "#,
@@ -212,15 +212,15 @@ fn clp10_contract() -> String {
         "Clp10Contract",
         r#"
     function external ircode nested_tuple_2() -> u64 {
-        var inner_val = tuple(1 as u64, 2 as u64)
-        var outer = tuple(inner_val, 3 as u64)
+        var inner_val = tuple { 1 as u64, 2 as u64 }
+        var outer = tuple { inner_val, 3 as u64 }
         bind first = item_get(outer, 0)
         return item_get(first, 1) as u64
     }
     function external ircode nested_tuple_3() -> u64 {
-        var a = tuple(10 as u64, 20 as u64)
-        var b = tuple(a, 30 as u64)
-        var c = tuple(b, 40 as u64)
+        var a = tuple { 10 as u64, 20 as u64 }
+        var b = tuple { a, 30 as u64 }
+        var c = tuple { b, 40 as u64 }
         bind level1 = item_get(c, 0)
         bind level2 = item_get(level1, 0)
         return item_get(level2, 0) as u64

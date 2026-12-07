@@ -1,37 +1,28 @@
 pragma fitsh 1.0.0
 
 // TESTRT WP-R4 fixture — test-domain `define` macros (REFACTOR-LIST §0.3
-//
-// boundary: a main-call point hidden inside a macro body is invisible to
-// the static scans (roles / main points), so it answers at runtime.
-//
-// WP-R1 fixint note: the boundary case originally spelled
-//
-//
-// now a FIXED name `main.ghost()` (ghost is not a maincall — no
-// source-level main point ever references it).
+// decision 2). CHANGES C7: the expansion happens at the SEGMENT level
+// (parse), before the role scan — a main-call point hidden inside a macro
+// body is a COMPILE error now (the driver test pins the directed error on
+// a dedicated negative fixture; this file keeps the positive faces).
 debug macrosec {
 
     lib main = 255
     lib test = 254
     account alice = "r4-alice-pass"
 
-    //
+    // decision 2: a top-level macro declaration — same grammar as the contract
     // domain ($-prefixed params), one namespace with the section names.
     define bump($v) {
         var out = $v + 1
         assert out == 7
     }
 
-    // A macro whose body hides a main point from the static scan (the
-    // known boundary — no compile-time protection by design, §0.1).
-    define callhidden() {
-        var r = main.ghost()
-        assert r[0]
-    }
-
     // Positive: the macro expands inside a main-call body.
-    function macro() {
+    // (`macro` is a reserved keyword since the §7.3 promotion — the function
+    // name escapes via a raw identifier; the `main.macro()` selector below
+    // stays bare: selector positions after `.` accept both spellings.)
+    function `macro`() {
         var base = 6
         macro bump(base)
     }
@@ -39,14 +30,16 @@ debug macrosec {
     function root_macro_positive() {
         test.gas(99)
         var r = main.macro()
-        assert r[0]
+        assert r["ok"]
     }
 
-    // Boundary: "ghost" is not a maincall (no source-level main point
-    // ever referenced it) — the runtime main-slot dispatch faults naturally
-    // (selector reverse-lookup miss; the name itself is unrecoverable from
-    // the 4-byte selector).
-    function root_macro_boundary() {
-        macro callhidden()
+    // C7: the macro expands inside an INLINE helper too — the spliced body
+    // arrives at the unit compile already expanded.
+    function inline bump_helper(v: u64) {
+        macro bump(v)
+    }
+
+    function root_helper_expands() {
+        bump_helper(6u64)
     }
 }

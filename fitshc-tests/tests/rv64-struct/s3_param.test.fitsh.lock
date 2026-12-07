@@ -1,0 +1,40 @@
+# fitshc test lock v2
+# fitshc 1.0.0  params mainnet d8bf7d160e305f3e  height 100000  kernels 4f3e2e7203e3977f8173fb9f39528db0467d8151becdf77196cc89d13e4266c9, 503e70e19f16fceb0d3485daacf2db84e9f8814eecda2cdb36691d5f398c8a36, a5d0dabbe9205c6579c23b2d130b3a6d7f2c47318d17f80f950c09f0fc809dce  guard L3
+
+[S3ParamTests::addr_bad_version]
+gas = compute 0 resource 0 storage 0
+revert = CastFail(71): [normal] address version 2 invalid
+result = ok
+
+[S3ParamTests::addr_ok]
+gas = compute 133 resource 195 storage 0
+hac alice 99996183849:240 -> 99996019848:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+result = ok
+
+[S3ParamTests::bool_noncanon]
+gas = compute 0 resource 0 storage 0
+revert = VM return failed: nil
+result = ok
+
+[S3ParamTests::bool_ok]
+gas = compute 133 resource 190 storage 0
+hac alice 99996183849:240 -> 99996022348:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+result = ok
+
+[S3ParamTests::point_ok]
+gas = compute 125 resource 188 storage 0
+hac alice 99996183849:240 -> 99996027348:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+result = ok
+
+[S3ParamTests::point_over]
+gas = compute 0 resource 0 storage 0
+revert = VM return failed: nil
+result = ok
+
+[S3ParamTests::point_short]
+gas = compute 0 resource 0 storage 0
+revert = VM return failed: nil
+result = ok

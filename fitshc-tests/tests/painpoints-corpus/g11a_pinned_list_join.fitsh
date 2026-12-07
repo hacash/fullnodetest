@@ -1,0 +1,96 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// G-11a (PP-16/PP-17) — pinned list slot x control-flow join, corpus cell.
+//
+// Combination corners (the unit-level pins are var_pin_tests.rs
+// `a8_control_flow_if_else_join_degradation` /
+// `a8_control_flow_while_loop_degradation_and_homogeneous_preservation` and
+// container_type_tests m3_integ; this pack adds the corpus-level face
+// through a real framed cross-contract boundary, which the units do not
+// exercise):
+//
+//   normal    heterogeneous-length homogeneous join: an annotated
+//             `var l: list<u64>` slot re-assigned inside if/else with
+//             DIFFERENT lengths stays exactly list<u64> (P-pin wins over
+//             the join), and the joined value crosses the framed
+//             `l: list<u64>` argv boundary (container-exact check armed
+//             from the in-file library table, C8 D8-a).
+//   boundary  scalar accumulation across while (`sum += i`) stays u64 and
+//             crosses the same framed boundary inside a freshly pinned
+//             list value.
+//   illegal   heterogeneous join (u64 branch vs bool branch) degrades the
+//             un-annotated slot to Dynamic; the D9 exact-container error
+//             then FORCES an explicit `as list<u64>` cast at the call
+//             (compile-time, per the directed hint); the cast compiles and
+//             the framed boundary fails AT RUNTIME on the element type
+//             (per-element TIS) — the accepted two-sided Dynamic semantics.
+//   illegal2  out-of-range element read on the joined slot: runtime index
+//             fault, proving the joined slot holds real list data.
+//
+// NOTE: the scalar-typed-face of a heterogeneous join is a COMPILE error
+// (D9/dynamic pinned-position family, already covered by conformance
+// syn-var-annot-inexact and l1_modeling units); this pack only pins the
+// runtime side. Lists are not storable (storage CastBeValueFail(76),
+// probed) — no storage leg here by design.
+// ============================================================================
+
+contract TypedSink {
+    function external sum(l: list<u64>) -> u64 {
+        var acc = 0u64
+        var i = 0u64
+        while i < length(l) {
+            acc += l[i]
+            i += 1u64
+        }
+        return acc
+    }
+}
+
+contract JoinVault {
+    library [TypedSink]
+
+    // normal + boundary legs: the annotated slot survives both joins.
+    function external join_sum(flag: bool) -> u64 {
+        var l: list<u64> = list { 1u64, 2u64 }
+        if flag {
+            l = list { 3u64, 4u64 }
+        } else {
+            l = list { 5u64 }
+        }
+        return TypedSink::sum(l)
+    }
+
+    // scalar fixed point across while (PP-17 preserved shape).
+    function external loop_scalar(n: u64) -> u64 {
+        var sum = 0u64
+        var i = 0u64
+        while i < n {
+            sum += i
+            i += 1u64
+        }
+        var out: list<u64> = list { sum, 1u64 }
+        return TypedSink::sum(out)
+    }
+
+    // illegal leg: heterogeneous join degrades xs to Dynamic; the forced
+    // cast compiles, the framed element check fails at runtime.
+    function external join_hetero(flag: bool) -> u64 {
+        var xs = list { 1u64, 2u64 }
+        if flag {
+            xs = list { 3, 4 }
+        } else {
+            xs = list { true }
+        }
+        return TypedSink::sum(xs as list<u64>)
+    }
+
+    // illegal2 leg: index out of range on the joined slot.
+    function external join_then_oob(flag: bool) -> u64 {
+        var l: list<u64> = list { 1u64, 2u64 }
+        if flag {
+            l = list { 5u64 }
+        }
+        return l[1] + TypedSink::sum(l)
+    }
+}

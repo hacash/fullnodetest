@@ -1,0 +1,14 @@
+pragma fitsh 1.0.0
+
+// negatives-plan CN19 / §8.7 A2 §3.1 D4: compound assignment keeps the
+// variable's exact width — `n += 1u128` on a `u64` variable is a compile
+// error even though the arithmetic value fits (result width must equal
+// the target width exactly; zero implicit cast).
+
+contract CompoundAssignInexact {
+    function probe() -> u64 {
+        var n: u64 = 10u64
+        n += 1u128
+        return n
+    }
+}

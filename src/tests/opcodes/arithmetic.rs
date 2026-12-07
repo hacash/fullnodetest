@@ -1222,10 +1222,10 @@ pub fn register(registry: &mut TestRegistry) {
                 description: "Package deployment transaction".to_string(),
             },
             TestStep::SandboxCall {
-                description: "Call u8_dec_underflow() to trigger underflow".to_string(),
+                description: "Call u8_dec_underflow(0, 1) to trigger underflow".to_string(),
                 contract_key: "OverflowBoundaryTest".to_string(),
                 function: "u8_dec_underflow".to_string(),
-                params: "".to_string(),
+                params: "0:u8,1:u8".to_string(),
             },
             TestStep::Verify {
                 description: "Verify u8 decrement underflow error".to_string(),

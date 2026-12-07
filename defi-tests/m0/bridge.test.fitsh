@@ -40,7 +40,7 @@ debug bridge {
 
     //
     //
-    deploy Bridge = { src: "../bridge/HACDLabsBridge", by: vault, gas: 99, construct: 0x00007a69007a03006eaff95bc81a45ce538af037d6a112b60c27a6f70032093dddba34235eba39fc76629243832beaab70001a55811f6aaba81caf851d8de10aee5c208fcdcc }
+    deploy Bridge = { src: "../bridge/HACDLabsBridge", by: vault, gas_max: 99, construct: 0x00007a69007a03006eaff95bc81a45ce538af037d6a112b60c27a6f70032093dddba34235eba39fc76629243832beaab70001a55811f6aaba81caf851d8de10aee5c208fcdcc }
 
     //
     //
@@ -96,7 +96,7 @@ debug bridge {
         test.new_tx()
         test.gas(99)
         var r = main.construct_ok_min3_tx()
-        assert r[0]
+        assert r["ok"]
     }
 
     //
@@ -106,11 +106,11 @@ debug bridge {
         test.by(user); test.gas(99)
         test.message(0x4842443100007a69111111111111111111111111111111111111111100)
         var r = main.deposit_hac_100()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.gas(99)
         var r2 = main.read_after_deposit()
-        assert r2[0]
+        assert r2["ok"]
     }
 
     //
@@ -120,7 +120,7 @@ debug bridge {
         test.new_tx()
         test.by(user); test.gas(99)
         var r = main.renew_storage_0()
-        assert r[0] == false
+        assert r["ok"] == false
         assert test.fail_kind(r) == "require"
         assert test.fail_code(r) == 150
         assert test.fail_value(r) == 404

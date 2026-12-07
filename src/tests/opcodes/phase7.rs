@@ -193,7 +193,7 @@ mod unit_tests {
 
     #[test]
     fn compile_tuple_index() {
-        let s = "pragma fitsh 1.0.0\ncontract T{function external ircode f()->u64{var t=tuple(10,20);var v=item_get(t,1);return v as u64}}";
+        let s = "pragma fitsh 1.0.0\ncontract T{function external ircode f()->u64{var t=tuple { 10,20 };var v=item_get(t,1);return v as u64}}";
         assert!(crate::testing::compile_fitsh_contract(s).is_ok(), "tuple");
     }
 

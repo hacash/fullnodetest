@@ -1,0 +1,7 @@
+# fitshc test lock v2
+# fitshc 1.0.0  params mainnet d8bf7d160e305f3e  height 100000  kernels   guard L3
+
+[MakerL3::b1_over256]
+gas = compute 0 resource 0 storage 0
+revert = CastFail(71): cannot cast U16(256) to U8
+result = ok

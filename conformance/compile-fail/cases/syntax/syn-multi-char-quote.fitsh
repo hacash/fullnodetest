@@ -1,0 +1,11 @@
+pragma fitsh 1.0.0
+
+// §8.7 / D-S11: multi-character single-quoted literals ('abc') are
+// retired — single quotes are one character = U8; the error must point
+// at the double-quoted string form.
+
+contract MultiCharQuote {
+    function probe() -> bytes {
+        return 'abc'
+    }
+}

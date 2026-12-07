@@ -1,0 +1,16 @@
+pragma fitsh 1.0.0
+
+// §8.7: recursive struct declarations are rejected — a value-form struct
+// containing itself has no finite byte width; reference-form nesting was
+// removed with R6 (§9.7).
+
+contract RecursiveStruct {
+    struct Node {
+        payload: u64,
+        next: Node,
+    }
+
+    function probe() -> u64 {
+        return 0
+    }
+}

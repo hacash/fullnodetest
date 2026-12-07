@@ -1,0 +1,19 @@
+# fitshc test lock v2
+# fitshc 1.0.0  params mainnet d8bf7d160e305f3e  height 100000  kernels   guard L2
+
+[G11cSpliceHygieneTests::g11c1_hygiene_normal]
+gas = compute 145 resource 75 storage 0
+hac alice 99998990599:240 -> 99998880598:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+result = ok
+
+[G11cSpliceHygieneTests::g11c2_framed_boundary]
+gas = compute 103 resource 51 storage 0
+hac alice 99998990599:240 -> 99998913598:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+result = ok
+
+[G11cSpliceHygieneTests::g11c3_framed_bad_wire_illegal]
+gas = compute 0 resource 0 storage 0
+revert = VM return failed: nil
+result = ok

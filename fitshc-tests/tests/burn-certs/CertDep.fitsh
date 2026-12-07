@@ -1,0 +1,15 @@
+pragma fitsh 1.0.0
+
+// C9 task 7 fixture (fsr/c9g): the dependency-source law (plan C9 task 6:
+// `const DERIVED = BASE + 1` folds at compile time, so burning BASE must
+// leave DERIVED unchanged — BASE is excluded from the differential and the
+// gate's dependency-source detection must say exactly that).
+contract CertDep {
+    const BASE: u64 = 100
+    const DERIVED: u64 = BASE + 1
+
+    function f(a: u64) -> u64 {
+        if a > BASE { return DERIVED + a }
+        return a - BASE
+    }
+}

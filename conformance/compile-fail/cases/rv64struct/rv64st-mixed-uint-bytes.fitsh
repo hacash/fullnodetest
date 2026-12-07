@@ -1,0 +1,20 @@
+pragma fitsh 1.0.0
+
+// CHANGES C3 N1 family: a `ref` struct mixing uint and bytes fields — the
+// bytes field has no static element width in the fixed-stride slot model,
+// and the mixed-shape construction escapes the translatable subset. The
+// boundary answer: carry the layout as a value-form struct (wire = bytes)
+// or split it.
+
+contract N1MixedUintBytes {
+    struct Mixed2 {
+        a: u64,
+        s: bytes,
+    }
+
+    function rv64im probe() -> bytes {
+        // fitshc: output_max = 64
+        var q = ref Mixed2 { a: 1u64, s: 0x0102 }
+        return q as bytes
+    }
+}

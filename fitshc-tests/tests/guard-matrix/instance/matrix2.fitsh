@@ -1,0 +1,123 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// guard-matrix/instance matrix2 -- the C7 typed-param legs (N18, the
+// L3-normalize closure batch). The v1 matrix (matrix.fitsh) covers the
+// C7 runtime receipt through the DEPLOY-ARGV wire entry (construct hook)
+// and the plain/gas faces; these four carriers give the instance-internal
+// boundary its typed-param paths:
+//
+//   AsSrc  (instance_as_source_l0/l3) -- the `as`-sourced internal call:
+//       external run(b: bytes) → self.helper(b as Point). At L0 the as is
+//       a 0-instruction retype and the whole internal path is wide open
+//       (bad blob flows into the helper body unvalidated); at L3 the same
+//       source fails at the FIRST armed wall -- the caller's A-family
+//       decode (revert face: P.run_as frame; the helper's own entry guard
+//       has the identical full-strength shape right behind it -- the byte
+//       face of that armed body is guard_level_tests
+//       c7_l3_instance_internal_boundary_byte_pin / POINT_PLAIN, the pure
+//       C7 entry receipt is matrix.fitsh's construct cell).
+//   Cont   (instance_container_l2/l3) -- the internal container walk: the
+//       bare-`list` external entry carries NO walk ("nothing for the walk
+//       to start from"), the
+//       `as list<Point>` bridge is a compile-side retype with zero
+//       runtime checks at every level, so the ONLY walk on the path is
+//       the callee's own C7 container walk (L3; revert face: P.total
+//       frame). Compile-time container exactness closes the literal →
+//       internal-param route (probed: "requires exact type `Point`" at
+//       ALL levels -- the dn10 literal escape is external-wire-only), so
+//       the bare-list + retype bridge is the reachable corpus shape.
+//   ExitP  (instance_exit_l2/l3) -- the internal EXIT guard: the dynamic
+//       bytes param returns straight from the `-> Point` position (the
+//       dn13 shape -- NOT as-reachable: an explicit `as` would intercept
+//       at L2+ before the exit). L2: the internal exit is unguarded (ruling
+//       II-2
+//       state isolation) -- the bad wire flows through into the caller's
+//       frame (p.x reads garbage, receipt passes: the hazard the guard
+//       exists to close); L3: the exit fires in the PRODUCER's frame
+//       (C7 insurance -- revert face: P.produce pc 11).
+//   RefP   (instance_refparam_l3) -- the anti-false-positive leg: the L3
+//       ref-entry guard (TLIST + LENGTH + field TIS, byte face =
+//       c7_l3_refparam_entry_guard_tlist_family) must PASS a legitimate
+//       Rc -- a canonical `ref Point { .. }` flows through the armed
+//       boundary untouched (guard dispatch follows the ref shape; no
+//       value-decode misfire).
+// ============================================================================
+
+contract AsSrc {
+
+    struct Point {
+        x: u64,
+        y: u64,
+    }
+
+    // the typed-param internal function -- its body arms the C7 entry
+    // decode at L3 (byte face: guard_level_tests POINT_PLAIN)
+    function helper(p: Point) -> u64 {
+        return p.x
+    }
+
+    function external run(b: bytes) -> u64 {
+        return self.helper(b as Point)
+    }
+}
+
+contract Cont {
+
+    struct Point {
+        x: u64,
+        y: u64,
+    }
+
+    // the internal container-walk carrier -- body returns 0 without
+    // touching elements (success/failure is decided entirely by the
+    // walkthrough, same cell purity as container_list)
+    function total(l: list<Point>) -> u64 {
+        return 0
+    }
+
+    // bare `list` = no external walk at any level; the `as list<Point>`
+    // bridge adds zero runtime bytes (compile-side retype) -- the only
+    // element check on the path is the callee's C7 walk (L3)
+    function external entry(l: list) -> u64 {
+        return self.total(l as list<Point>)
+    }
+}
+
+contract ExitP {
+
+    struct Point {
+        x: u64,
+        y: u64,
+    }
+
+    // the internal exit carrier -- dynamic bytes param straight to the
+    // `-> Point` return position (dn13 shape; not as-reachable)
+    function produce(b: bytes) -> Point {
+        return b
+    }
+
+    function external run(b: bytes) -> u64 {
+        var p = self.produce(b)
+        return p.x
+    }
+}
+
+contract RefP {
+
+    struct Point {
+        x: u64,
+        y: u64,
+    }
+
+    // the ref-param internal function -- L3 arms the ref-entry guard
+    // (TLIST family); a legitimate Rc must pass untouched
+    function refhelper(q: ref Point) -> u64 {
+        return q.x
+    }
+
+    function external run() -> u64 {
+        var q = ref Point { x: 5, y: 6 }
+        return self.refhelper(q)
+    }
+}

@@ -1,0 +1,11 @@
+pragma fitsh 1.0.0
+
+// §7.2 I1: `function inner <name>` is fully retired; the error must name
+// `inline` as the replacement spelling (not a generic syntax error).
+
+lockscript InnerRetired {
+    function inner signed(a: address) -> u32 {
+        if check_signature(a) { return 1 }
+        return 0
+    }
+}

@@ -1,0 +1,25 @@
+# fitshc test lock v2
+# fitshc 1.0.0  params mainnet d8bf7d160e305f3e  height 100000  kernels   guard L2
+
+[G11dIfHeadArbitrationTests::g11d1_probe_true_normal]
+gas = compute 179 resource 112 storage 0
+hac alice 99998274749:240 -> 99998129248:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+result = ok
+
+[G11dIfHeadArbitrationTests::g11d2_probe_false_boundary]
+gas = compute 178 resource 111 storage 0
+hac alice 99998274749:240 -> 99998130248:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+result = ok
+
+[G11dIfHeadArbitrationTests::g11d3_decode_bad_illegal]
+gas = compute 0 resource 0 storage 0
+revert = VM return failed: nil
+result = ok
+
+[G11dIfHeadArbitrationTests::g11d4_decode_ok_boundary]
+gas = compute 158 resource 113 storage 0
+hac alice 99998274749:240 -> 99998139248:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+result = ok

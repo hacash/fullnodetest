@@ -14,6 +14,7 @@ function external write_then_assert() -> u64 {
     var old = storage_load(key)
     if old is nil { storage_new(key, val, 100) } else { storage_edit(key, val) }
     assert false
+    return 0
 }
 function external ircode check() -> u64 {
     var v = storage_load("m2")
@@ -107,6 +108,7 @@ function external write_and_fail() -> u64 {
     var old = storage_load(key)
     if old is nil { storage_new(key, "x", 100) } else { storage_edit(key, "x") }
     assert false
+    return 0
 }
 function external ircode check() -> u64 {
     var v = storage_load("m9")

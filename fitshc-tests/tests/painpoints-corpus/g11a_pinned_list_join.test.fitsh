@@ -1,0 +1,81 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// G-11a test roots (see g11a_pinned_list_join.fitsh for the cell design).
+//
+// Root matrix (cell -> file -> expectation, mirrored in pack README.md):
+//   g11a1 join false branch, length-1 list    normal   assert r["ok"]  (sum == 5)
+//   g11a2 join true branch, length-2 list     normal   assert r["ok"]  (sum == 7)
+//   g11a3 while scalar accumulation pinned    boundary assert r["ok"]  (sum == 11)
+//   g11a4 heterogeneous join through cast     illegal  assert !r["ok"] (framed
+//                                                             element TIS)
+//   g11a5 out-of-range index after join       illegal  assert !r["ok"] (index fault)
+// ============================================================================
+
+include "g11a_pinned_list_join.fitsh"
+
+debug G11aPinnedListJoinTests {
+    lib main = 255
+    lib test = 254
+    account alice = "pp-g11a-alice"
+    account bob = "pp-g11a-bob"
+
+    deploy TypedSink = { by: alice, gas_max: 99 }
+    deploy JoinVault = { by: alice, gas_max: 99 }
+
+    function tx_g11a1_join_false() {
+        assert JoinVault.join_sum(false) == 5
+    }
+
+    function tx_g11a2_join_true() {
+        assert JoinVault.join_sum(true) == 7
+    }
+
+    function tx_g11a3_loop_scalar() {
+        // sum(0..4) = 10, plus the pinned 1 -> 11
+        assert JoinVault.loop_scalar(5) == 11
+    }
+
+    function tx_g11a4_hetero_join() {
+        assert JoinVault.join_hetero(true) == 7
+    }
+
+    function tx_g11a5_join_oob() {
+        assert JoinVault.join_then_oob(true) == 6
+    }
+
+    function g11a1_join_false_normal() {
+        test.by(alice)
+        test.gas(255)
+        var r = main.tx_g11a1_join_false()
+        assert r["ok"]
+    }
+
+    function g11a2_join_true_normal() {
+        test.by(alice)
+        test.gas(255)
+        var r = main.tx_g11a2_join_true()
+        assert r["ok"]
+    }
+
+    function g11a3_loop_scalar_boundary() {
+        test.by(alice)
+        test.gas(255)
+        var r = main.tx_g11a3_loop_scalar()
+        assert r["ok"]
+    }
+
+    function g11a4_hetero_join_illegal() {
+        test.by(alice)
+        test.gas(255)
+        var r = main.tx_g11a4_hetero_join()
+        assert !r["ok"]
+    }
+
+    function g11a5_join_oob_illegal() {
+        test.by(alice)
+        test.gas(255)
+        var r = main.tx_g11a5_join_oob()
+        assert !r["ok"]
+    }
+}

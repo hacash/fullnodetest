@@ -182,8 +182,8 @@ fn closed_set_grammar_errors() {
         ),
         (
             "deploy_skip",
-            "debug s { account a = \"p\"\n deploy C = { by: a, gas: , construct: 0x } }\n",
-            "gas expects an integer",
+            "debug s { account a = \"p\"\n deploy C = { by: a, gas_max: , construct: 0x } }\n",
+            "gas_max expects an integer",
         ),
         (
             "library_by_name",
@@ -197,13 +197,16 @@ fn closed_set_grammar_errors() {
         ),
         (
             "addr_and_deploy",
-            "debug s { library C = 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9\n deploy C = { by: c, gas: 1 } }\n",
+            "debug s { library C = 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9\n deploy C = { by: c, gas_max: 1 } }\n",
             "closed set",
         ),
         (
+            // C8 const law: the initializer is const-evaluated, and a
+            // non-const name resolves as a const reference — a function
+            // name is just an unknown const there (vm const_expr.rs pin).
             "const_expr",
             "debug s { const X = f(1) }\n",
-            "compile-time literal",
+            "unknown const 'f' in a constant expression",
         ),
         (
             "dup_account",
@@ -307,7 +310,7 @@ fn bare_account_imports_and_default_by_three_level_fallback() {
 }
 
 /// REFACTOR-LIST §3.2 (the source-name deploy's `src:` slot of the GP-C T3
-/// map form `deploy X = { src: "stem", by: …, gas: …, construct: … }` —
+/// map form `deploy X = { src: "stem", by: …, gas_max: …, construct: … }` —
 /// stem resolution reuses the `{stem}.fitsh` → `{stem}.code` fallback) +
 /// §3.3 (the gas/construct map slots accept const references; bytes consts
 /// may derive through `++`) + the fused/tuple → map equivalence (§3.4;
@@ -347,7 +350,7 @@ fn fused_source_deploy_and_const_hoisting() {
     // (a) fused stem → `{stem}.fitsh` fallback (compiled contract payload).
     let pf_fused = prep(
         "a",
-        " deploy Counter = { src: \"Counter\", by: a, gas: 60 }",
+        " deploy Counter = { src: \"Counter\", by: a, gas_max: 60 }",
     )
     .expect("fitsh stem");
     let fused = pf_fused.sections[0]
@@ -361,17 +364,17 @@ fn fused_source_deploy_and_const_hoisting() {
     // (b) fused stem → `{stem}.code` fallback (raw byte load, no compile).
     let pf = prep(
         "b",
-        " deploy Prebuilt = { src: \"Prebuilt\", by: a, gas: 60 }",
+        " deploy Prebuilt = { src: \"Prebuilt\", by: a, gas_max: 60 }",
     )
     .expect("code stem");
     let dep = pf.sections[0].deploy_steps().next().expect("deploy step");
     assert_eq!(dep.code.as_deref(), Some(&code_bytes[..]));
     // (c) §3.4 equivalence: the fused stem and the no-source sibling
-    // fallback (`deploy Counter = { by: a, gas: 60 }` → sibling `Counter.fitsh`) plan
+    // fallback (`deploy Counter = { by: a, gas_max: 60 }` → sibling `Counter.fitsh`) plan
     // the SAME deterministic address (same source, same deployer, same
     // nonce stream position) — the retired two-line pairing resolved to the
     // identical payload.
-    let pf_sib = prep("c", " deploy Counter = { by: a, gas: 60 }").expect("sibling form");
+    let pf_sib = prep("c", " deploy Counter = { by: a, gas_max: 60 }").expect("sibling form");
     assert_eq!(
         pf_sib.sections[0]
             .deploy_steps()
@@ -385,7 +388,7 @@ fn fused_source_deploy_and_const_hoisting() {
     let pf = prep(
         "d",
         " const G = 60\n const C = 0x0011\n const CC = C ++ 0x22\n deploy Counter = \
-         { src: \"Counter\", by: a, gas: G, construct: CC }",
+         { src: \"Counter\", by: a, gas_max: G, construct: CC }",
     )
     .expect("const hoisting");
     let dep = pf.sections[0].deploy_steps().next().expect("deploy step");
@@ -398,7 +401,7 @@ fn fused_source_deploy_and_const_hoisting() {
     // (runtime; the main repo's t7_c6 proof test pins that face).
     let pf = prep(
         "neg-gasover",
-        " const G = 300\n deploy Counter = { src: \"Counter\", by: a, gas: G }",
+        " const G = 300\n deploy Counter = { src: \"Counter\", by: a, gas_max: G }",
     )
     .expect("wide gas const compiles (ceiling moved to runtime)");
     let dep = pf.sections[0].deploy_steps().next().expect("deploy step");
@@ -407,37 +410,49 @@ fn fused_source_deploy_and_const_hoisting() {
     let cases: &[(&str, &str, &str)] = &[
         (
             "gas_const_type",
-            "const G = 0xaa\n deploy C = { src: \"x\", by: a, gas: G }",
-            "gas expects an integer const, got Bytes",
+            "const G = 0xaa\n deploy C = { src: \"x\", by: a, gas_max: G }",
+            "gas_max expects an integer const, got Bytes",
         ),
         (
             "gas_const_unknown",
-            "deploy C = { src: \"x\", by: a, gas: NOSUCH }",
-            "gas — 'NOSUCH' is not a declared const",
+            "deploy C = { src: \"x\", by: a, gas_max: NOSUCH }",
+            "gas_max — 'NOSUCH' is not a declared const",
         ),
         (
             "ctor_const_type",
-            "const K = 5\n deploy C = { src: \"x\", by: a, gas: 60, construct: K }",
+            "const K = 5\n deploy C = { src: \"x\", by: a, gas_max: 60, construct: K }",
             "construct const 'K' must be bytes, got U8(5)",
         ),
         (
+            // C8 const law: the `++` typing rule reports against the
+            // const-expression face now (vm const_expr.rs: "in a constant
+            // expression expects bytes operands", typed as 'u8').
             "cat_operand_type",
             "const B = 5 ++ 0x22",
-            "'++' expects bytes operands, got integer 5",
+            "'++' in a constant expression expects bytes operands, got 'u8'",
         ),
         (
+            // C8 const law: an undeclared name is an unknown const
+            // reference in a constant expression (same face as const_expr
+            // above — vm const_expr.rs pin).
             "cat_operand_unknown",
             "const B = NOPE ++ 0x22",
-            "operand 'NOPE' is not a declared const",
+            "unknown const 'NOPE' in a constant expression",
         ),
         // GP-C T3: the old tuple-grammar `fused_stem_alone` negative
         // (`deploy C = ("x")`, "expected ','") is gone — a src-only map
         // deploy is the LEGAL all-defaults form now, so the shape negative
         // at this spot is an unknown map key instead.
         (
+            // wire-B (fsr/c9w f14837a2) re-homed the C6-era unknown-key
+            // face: a non-built-in brace key is a BINDING now, matched
+            // against the unit's slots at plan time (the plan-time
+            // unknown-name error is pinned fullnode-side in
+            // burn_wire_tests). What stays directed at parse is the
+            // binding value's const-override typing.
             "unknown_map_key",
             "deploy C = { frob: \"x\" }",
-            "unknown map key 'frob' (src / by / gas / construct)",
+            "const override expects an account name, integer, bool, or address",
         ),
     ];
     for (name, decls, needle) in cases {
@@ -546,7 +561,7 @@ fn reserved_binding_names_rejected() {
         ),
         (
             "deploy_test",
-            "debug s { account a = \"p\"\n deploy test = { by: a, gas: 99 }\n function t() { } }\n",
+            "debug s { account a = \"p\"\n deploy test = { by: a, gas_max: 99 }\n function t() { } }\n",
         ),
         (
             "function_main",
@@ -573,7 +588,7 @@ fn reserved_binding_names_rejected() {
     let p = scratch(
         "fn_main_prefixed_ok",
         "pragma fitsh 1.0.0\ndebug s {\n lib main = 255\n lib test = 254\n function maincall() { assert 1 == 1 }\n \
-         function t() { var r = main.maincall()\n assert r[0] }\n }\n",
+         function t() { var r = main.maincall()\n assert r[\"ok\"] }\n }\n",
     );
     let pf = prepare_file(&p, "{}");
     assert!(
@@ -689,6 +704,7 @@ fn const_and_variable_args_share_one_template_path() {
             assert_lines: false,
             require_as_assert: false,
             verbose: false,
+            guard_level: vm::lang::syntax::GuardLevel::default(),
             cli: Default::default(),
         },
     );
@@ -1304,6 +1320,7 @@ fn shellrt_runtime_deploys_address_identity_single_vs_full() {
         assert_lines: false,
         require_as_assert: false,
         verbose: false,
+        guard_level: vm::lang::syntax::GuardLevel::default(),
         cli: Default::default(),
     };
 
@@ -1533,8 +1550,10 @@ fn world_names_blind_use_stays_out_of_scope() {
 }
 
 ///
-/// expand inside compiled bodies (the template + root compile paths both
-/// carry the macro table).
+/// expand at the SEGMENT level since C7 (parse, before the role scan; the
+/// compile paths carry no macro table) — the positive fixture carries a
+/// root, a maincall body and an inline-helper body all expanding through
+/// the same table.
 #[test]
 fn test_domain_macros_declare_and_expand() {
     let entry = fixtures_dir().join("macro.test.fitsh");
@@ -1545,10 +1564,86 @@ fn test_domain_macros_declare_and_expand() {
         1,
         "macro is the run-referenced maincall"
     );
-    assert_eq!(sec.roots.len(), 2, "positive + boundary roots");
-    // Both roots compiled — the boundary root compiles fine (the hidden run
-    // point is a RUNTIME matter by design).
+    assert_eq!(sec.roots.len(), 2, "positive + helper-expansion roots");
     assert!(sec.roots.iter().all(|r| !r.codes.is_empty()));
+}
+
+/// C7 (the retired boundary): a main-call point hidden inside a macro body
+/// expands BEFORE the role scan, so the unknown maincall is the
+/// compile-time directed error — the old runtime selector-reverse-lookup
+/// miss is unreachable.
+#[test]
+fn macro_hidden_main_point_is_a_compile_error() {
+    let dir = std::env::temp_dir().join(format!(
+        "testrt-front-c7-macrohidden-{}-{}",
+        std::process::id(),
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos()
+    ));
+    std::fs::create_dir_all(&dir).unwrap();
+    let src = r#"pragma fitsh 1.0.0
+debug macrosec {
+    lib main = 255
+    lib test = 254
+    account alice = "r4-alice-pass"
+
+    define callhidden() {
+        var r = main.ghost()
+        assert r["ok"]
+    }
+
+    function root_macro_boundary() {
+        macro callhidden()
+    }
+}
+"#;
+    let entry = dir.join("macrohidden.test.fitsh");
+    std::fs::write(&entry, src).unwrap();
+    let err = match prepare_file(&entry, "{}") {
+        Ok(_) => panic!("hidden main point must be a compile error now"),
+        Err(e) => e,
+    };
+    assert!(
+        err.contains("main.ghost references no declared function"),
+        "directed role-scan error over the expanded body: {err}"
+    );
+}
+
+/// C7: a stray `macro f(..)` invocation with no `define f` is the same
+/// directed expansion error, at parse (the compile paths carry no table).
+#[test]
+fn unknown_macro_is_a_directed_parse_error() {
+    let dir = std::env::temp_dir().join(format!(
+        "testrt-front-c7-macrounknown-{}-{}",
+        std::process::id(),
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .unwrap()
+            .as_nanos()
+    ));
+    std::fs::create_dir_all(&dir).unwrap();
+    let src = r#"pragma fitsh 1.0.0
+debug sec {
+    lib main = 255
+    lib test = 254
+    account alice = "r4-alice-pass"
+    function root_unknown() {
+        macro nosuch()
+    }
+}
+"#;
+    let entry = dir.join("macrounknown.test.fitsh");
+    std::fs::write(&entry, src).unwrap();
+    let err = match prepare_file(&entry, "{}") {
+        Ok(_) => panic!("unknown macro must fail prepare"),
+        Err(e) => e,
+    };
+    assert!(
+        err.contains("unknown macro 'nosuch'"),
+        "directed expansion error: {err}"
+    );
 }
 
 /// Macro-name collisions are the ordinary redeclaration errors.
@@ -1673,7 +1768,7 @@ debug consts {
     function root_const_name() {
         test.by(alice); test.gas(99)
         var r = main.sat(N)
-        assert r[0]
+        assert r["ok"]
         assert test.balance_sat(bob) == 100
     }
 
@@ -1683,7 +1778,7 @@ debug consts {
     function root_literal() {
         test.by(alice); test.gas(99)
         var r = main.sat(100)
-        assert r[0]
+        assert r["ok"]
         assert test.balance_sat(bob) == 100
     }
 }
@@ -1717,6 +1812,7 @@ debug consts {
             assert_lines: false,
             require_as_assert: false,
             verbose: false,
+            guard_level: vm::lang::syntax::GuardLevel::default(),
             cli: Default::default(),
         },
     );

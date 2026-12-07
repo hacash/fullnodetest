@@ -1,7 +1,7 @@
 pragma fitsh 1.0.0
 
 // Library used by lockscript leaves via codecall. Compiled by the existing
-// contract pipeline; debug prelude deploys it.
+// contract pipeline; the test sections' preludes deploy it.
 //
 // The codecall splice shares the caller's frame: the three owner addresses
 // ride host slots $20-$22, and the guard's Nil return propagates out of the

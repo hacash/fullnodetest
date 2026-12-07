@@ -1,0 +1,46 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// guard-matrix/container -- C4 registration table rows C3/C4: external
+// container walkthrough (C5-2: both external sides, list elements / map
+// keys+values; effective at L2+; ruling N9-7: key-side walkthrough =
+// canonical key byte shape check -- the reachability bound for KEYS-projected
+// key bytes).
+// Bad containers are passed through directly as section-side literals (same
+// shape as dn10 -- the ref-shape precedent; the cell file comments record the
+// verified fact that value-shaped containers cannot be stored directly into
+// storage):
+//   - container_list: the list<Point> parameter receives list{u64,u64}
+//     scalar elements -- element TIS U64 != Bytes wire; the body does not
+//     touch elements, and success/failure is decided entirely by the
+//     walkthrough.
+//   - container_map: the map<u64,u64> parameter receives 16B-wide key
+//     literals -- the key byte shape check (the reachability bound of
+//     ruling N9-7: canonical key bytes under the KEYS projection); the body
+//     does not touch key values ([key] with a missing key is a fault, which
+//     would pollute the cell's direction).
+// ============================================================================
+
+contract Coll {
+
+    struct Point {
+        x: u64,
+        y: u64,
+    }
+
+    // C3 entry walkthrough cell: the body does not touch elements (success
+    // and failure are decided entirely by the walkthrough -- a purer cell
+    // than a counting loop; fitsh has no user-side for, so the compiler
+    // builds the walkthrough loop itself for the guard).
+    function external total(l: list<Point>) -> u64 {
+        return 0
+    }
+
+    // C4 entry walkthrough cell: the body does not touch key values ([key]
+    // with a missing key is a fault, not nil -- queries within the key domain
+    // would pollute the cell's direction); success and failure are decided
+    // entirely by the key-side shape check.
+    function external lookup(m: map<u64, u64>) -> u64 {
+        return 0
+    }
+}

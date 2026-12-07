@@ -1,0 +1,19 @@
+pragma fitsh 1.0.0
+
+// negatives-plan CN16 / §8.7 A2 A4: field writes are exact-width on BOTH
+// forms — an untyped integer literal (u128 domain) into a reference-form
+// u64 field is a compile error (in-place ITEMSET, no implicit cast;
+// D3 exact law). Contrast: `q.x = 9u64` is the sanctioned spelling.
+
+contract RefFieldWriteInexact {
+    struct Point {
+        x: u64,
+        y: u64,
+    }
+
+    function probe() -> u64 {
+        var q = ref Point { x: 1u64, y: 2u64 }
+        q.x = 9
+        return q.x
+    }
+}

@@ -24,7 +24,7 @@ pragma fitsh 1.0.0
 //
 //
 //
-//      `deploy FlashLoanBase = { by: alice, gas: 99, construct: 0x0000… }`
+//      `deploy FlashLoanBase = { by: alice, gas_max: 99, construct: 0x0000… }`
 //
 //
 //
@@ -52,7 +52,7 @@ debug flashloanbase {
     // 18B construct argv = [asset u64=1(HAC)][LP u64=11][fee u16=30]；
     //
     //
-    deploy FlashLoanBase = { by: alice, gas: 99, construct: 0x0000000000000001000000000000000B001E }
+    deploy FlashLoanBase = { by: alice, gas_max: 99, construct: 0x0000000000000001000000000000000B001E }
 
     //
 
@@ -71,6 +71,6 @@ debug flashloanbase {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.construct_issuer_is_pool_address_tx()
-        assert r[0] == false
+        assert r["ok"] == false
     }
 }

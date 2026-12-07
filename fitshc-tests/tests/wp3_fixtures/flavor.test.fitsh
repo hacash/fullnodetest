@@ -19,7 +19,7 @@ debug flavor {
     lib test = 254
     account alice = "wp3-flavor-alice"
 
-    deploy FlavorCounter = { src: "FlavorCounter", by: alice, gas: 99, construct: 0x01 }
+    deploy FlavorCounter = { src: "FlavorCounter", by: alice, gas_max: 99, construct: 0x01 }
 
     function mc_bump_release() {
         FlavorCounter.bump(5)
@@ -39,20 +39,20 @@ debug flavor {
         test.new_tx()
         test.by(alice); test.gas(99)
         var r = main.mc_bump_release()
-        assert r[0]
+        assert r["ok"]
     }
 
     function pair_debug_half() {
         test.new_tx()
         test.by(alice); test.gas(99)
         var r = main.mc_bump_debug()
-        assert r[0]
+        assert r["ok"]
     }
 
     function debug_only_root() {
         test.new_tx()
         test.by(alice); test.gas(99)
         var r = main.mc_only_debug()
-        assert r[0]
+        assert r["ok"]
     }
 }

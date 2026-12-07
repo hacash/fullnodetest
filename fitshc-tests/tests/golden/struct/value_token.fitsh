@@ -1,0 +1,151 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// StructVarlen — variable-length struct design standard (golden source;
+// inert until the struct feature lands: not registered in fitsh.toml).
+//
+// This file pins variable-length struct semantics. A variable-length field
+// is a bytes-typed field; the runtime form is still a single bytes buffer,
+// with length-prefixed framing:
+//   Token { id: 7, name: "gold", meta: "" }
+//     == id(8B BE) ++ len8("gold") ++ "gold" ++ len8("") ++ ""
+//
+// Locked semantics:
+//
+//   V1  Layout: fixed-width fields concatenate first (static offsets);
+//       each variable field is len8 prefix + data. The layout is decided
+//       statically by the declaration; the compiler fully generates the
+//       encode/decode/access code.
+//   V2  Single-key storage: a variable struct value is a legal scalar
+//       (Bytes) and stores under one key. No split-key / derived-key
+//       mechanism exists.
+//   V3  Value-tier variable field assignment = whole-buffer rebuild
+//       (a variable write shifts everything after it; no in-place patch
+//       exists). Update-heavy variable structs should use the reference
+//       form (`ref Token`, see ref_semantics.fitsh). This file pins the
+//       value-tier semantics only.
+//   V4  Variable field reads walk the prefix chain — offsets depend on
+//       the runtime lengths of preceding variable fields. That cost is
+//       the essential difference from fixed-width structs; the generated
+//       code carries it, the language surface does not.
+//   V5  Decode `as Token`: total-length assertion plus a frame walk
+//       (each len8 readable, no overrun, strict total consumption —
+//       trailing residue fails). Frame self-consistency is sufficient;
+//       data content is not semantically validated. `nil as Token` fails.
+//   V6  Empty strings are legal values (len8 = 0) and are not nil —
+//       value-tier structs have no missing-field concept; "unset" is
+//       expressed by empty string or a separate marker at the business
+//       layer.
+//   V7  Layout versioning is NOT a language concern: once deployed, the
+//       layout is locked by the deployer. Changing fields = new struct +
+//       new keys + a migration function (not demonstrated here).
+// ============================================================================
+
+contract StructVarlen {
+
+    const RENT = 100
+    const KEY_T = 0x40
+
+    struct Token {
+        id: u64,
+        name: bytes,
+        meta: bytes,
+    }
+
+    // V1: construction — fixed fields + per-field framing, declaration
+    // order.
+    function external mk_token(id: u64, name: bytes) -> Token {
+        return Token { id: id, name: name, meta: "" }
+    }
+
+    // V1: full-field construction — lets the byte-exact framing pin
+    // cover every field region including the trailing variable frame.
+    function external mk_token_full(id: u64, name: bytes, meta: bytes) -> Token {
+        return Token { id: id, name: name, meta: meta }
+    }
+
+    // V4: variable field read (compiler-generated prefix walk).
+    // meta's offset depends on name's runtime length — the assertion
+    // must hold under different name lengths.
+    function external read_meta(b: bytes) -> bytes {
+        var t = b as Token
+        return t.meta
+    }
+
+    // V3: value-tier variable field assignment = whole-buffer rebuild.
+    // Correctness first; update-heavy workloads use the reference form.
+    function external rename(b: bytes, name: bytes) -> bytes {
+        var t = b as Token
+        t.name = name
+        // After the rebuild every other field keeps its value.
+        var back = t as bytes
+        var check = back as Token
+        assert check.id == t.id
+        assert check.meta == t.meta
+        return check.name
+    }
+
+    // V5/V6: empty fields are legal; frame self-consistency round-trips.
+    function external empty_fields() -> u64 {
+        var t = Token { id: 1, name: "", meta: "" }
+        var raw = t as bytes
+        // 8(id) + 1+0(name) + 1+0(meta) = 10.
+        assert size(raw) == 10
+        var back = raw as Token
+        assert back.name == ""
+        assert back.id == 1
+        return back.id
+    }
+
+    // V2: single-key storage round trip (existing storage_* builtins).
+    function inline save_token(key: bytes, t: Token) {
+        var st = storage_stat(key)
+        if st is nil {
+            storage_new(key, t, RENT)
+        } else {
+            storage_edit(key, t)
+        }
+    }
+
+    function external store_roundtrip(id: u64, name: bytes) -> bytes {
+        var t = Token { id: id, name: name, meta: "roundtrip" }
+        save_token(KEY_T, t)
+        var back = storage_load(KEY_T) as Token
+        assert back.id == id
+        assert back.name == name
+        return back.meta
+    }
+
+    // V5: trust boundary — external bytes must be explicitly decoded with
+    // `as`; a non-self-consistent frame (truncated/overrun) fails the
+    // transaction, it never misparses silently. Layout compatibility (V7)
+    // is the deployer's contract: key and layout are bound together.
+    function external mint(key: bytes, id: u64, name: bytes) -> bytes {
+        var t = Token { id: id, name: name, meta: "" }
+        save_token(key, t)
+        return t.name
+    }
+
+    // V6: an absent key reads nil; nil is NOT a Token — callers branch on
+    // nil first. (`nil as Token` is a designed decode failure.)
+    function external name_of(key: bytes) -> bytes {
+        var v = storage_load(key)
+        if v is nil {
+            return ""
+        }
+        var t = v as Token
+        return t.name
+    }
+
+    // V4 cost demo: a variable field's read cost grows with the number of
+    // preceding variable fields. Update-heavy access belongs in the
+    // reference form (ref_semantics.fitsh).
+    function external meta_of(key: bytes) -> bytes {
+        var v = storage_load(key)
+        if v is nil {
+            return ""
+        }
+        var t = v as Token
+        return t.meta
+    }
+}

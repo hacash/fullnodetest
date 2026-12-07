@@ -1,0 +1,44 @@
+pragma fitsh 1.0.0
+
+// negatives-plan CN24 / §8.7 A9 §8.5: cross-contract nominal interception —
+// VecLib::scale receives Vec2 where its signature declares the SAME-LAYOUT
+// but differently NAMED Point; the HeaderSigTable must reject the mismatch
+// at the callee boundary (signatures carry struct identity, not layout).
+//
+// UNLOCK WIRING (c8-gate precedent, C7 sweep): the caller declares
+// `library [VecLib]`; the compile-fail directory fitsh.toml `[addr]`
+// section backfills the link address (well-formed CONTRACT address only —
+// the runtime instance comes from a deploy line in harness fixtures, and
+// the sim runtime redirects calls to deployed instances by name). Plain
+// `fitshc build` discovers the fitsh.toml upward from this file, so the
+// binding resolves and the check fires with the master switch off (the
+// fitshc default) — the same arming shape as conformance/c8-gate
+// (D8-a: parent/library tables alone enable the framed checks).
+//
+// Assertion target: "cross-nominal struct mismatch" (manifest expect) —
+// NOT the lib-binding error the pre-unlock file produced.
+
+contract VecLib {
+    struct Point {
+        x: u64,
+        y: u64,
+    }
+
+    function external scale(p: Point) -> Point {
+        return Point { x: p.x * 2, y: p.y * 2 }
+    }
+}
+
+contract VecUser {
+    library [VecLib]
+
+    struct Vec2 {
+        x: u64,
+        y: u64,
+    }
+
+    function probe() -> u64 {
+        var v = Vec2 { x: 3u64, y: 4u64 }
+        return VecLib::scale(v).x
+    }
+}

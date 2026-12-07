@@ -220,7 +220,7 @@ contract Lang12EmptyCollection {
     }
 
     function external ircode empty_tuple_cast() -> u64 {
-        var t = tuple(0 as u64)
+        var t = tuple { 0 as u64 }
         return length(t) as u64
     }
 

@@ -1,0 +1,16 @@
+pragma fitsh 1.0.0
+
+// CHANGES C2 (Unknown/Opaque dichotomy): an illegal combination under a modeled rule =
+// `Unknown` = hard compile error. `Point + 1`: the arithmetic rule's modeling arm
+// (uint widest) meets a value struct operand -> Unknown -> rejected at the pinned exact
+// position (the message desc is "unknown", with the targeted `as u64` hint). This probe
+// pins the "modeling violations must error" side of the boundary.
+
+contract ModeledViolationArith {
+    struct Point { x: u64, y: u64 }
+
+    function probe(p: Point) -> u64 {
+        var n: u64 = p + 1
+        return n
+    }
+}

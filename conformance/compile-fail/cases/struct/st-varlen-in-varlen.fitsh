@@ -1,0 +1,21 @@
+pragma fitsh 1.0.0
+
+// §8.7 / S8 boundary: a variable-length field inside a variable-length
+// struct field is rejected — varlen (bytes) nesting is only allowed one
+// level deep inside a value-form struct (varlen-in-varlen has no static
+// offset scheme).
+
+contract VarlenInVarlen {
+    struct Inner {
+        body: bytes,
+    }
+
+    struct Outer {
+        `inner`: Inner,      // Inner is varlen (has a bytes field)
+        tail: bytes,       // and Outer is varlen itself
+    }
+
+    function probe() -> u64 {
+        return 0
+    }
+}

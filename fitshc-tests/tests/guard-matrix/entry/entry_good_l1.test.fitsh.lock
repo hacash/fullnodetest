@@ -1,0 +1,8 @@
+# fitshc test lock v2
+# fitshc 1.0.0  params mainnet d8bf7d160e305f3e  height 100000  kernels   guard L1
+
+[GateL1::entry_good]
+gas = compute 91 resource 51 storage 0
+hac alice 9999999412899:240 -> 9999999341898:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+result = ok

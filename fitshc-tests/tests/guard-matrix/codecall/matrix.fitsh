@@ -1,0 +1,52 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// guard-matrix/codecall -- the C4 registration table codecall row (G-14:
+// the corpus-ized pinning of the ruling N9-9 probe, the N17 closing batch).
+//
+// codecall (VM CallSpec::Splice) is tail dispatch: the callee contract
+// function's **fully compiled body** (parameter prelude + compile-time
+// baked entry guard) replaces the current frame's codes and resets pc=0
+// (frame/frame.rs prepare_splice) -- the callee's entry guard necessarily
+// executes, so "the callee guards its own boundary" holds (ruling II-3 /
+// v5.0 §3.4 track C, calibrated by the ruling N9-9 probe). Guard strength =
+// **the callee's build level**; caller_output inheritance only affects
+// return type checking, not guard execution.
+//
+// This cell anchors at the default L2 (the callee's external boundary slot
+// is armed): a 16B good blob goes through codecall -> the callee's guard
+// lets it through; a 17B bad blob -> the callee's SIZE==16 entry guard
+// fires and the receipt fails. The level-differentiated face (at callee
+// L0/L1 the bad blob passes through) is jointly pinned by the entry cell's
+// four-level matrix (entry_bad_l0/l1 both "pass") + this cell -- registered
+// as semantically equivalent coverage; see the pack README.
+// ============================================================================
+
+contract Target {
+
+    struct Point {
+        x: u64,
+        y: u64,
+    }
+
+    // The callee's typed external: the guard is baked into this function's
+    // prelude at the callee's build level (a 16B fixed-width Point; at L2+
+    // the entry unconditionally decodes the SIZE==16 header).
+    function external get(p: Point) -> u64 {
+        return p.x
+    }
+}
+
+contract Probe {
+
+    library [Target]
+
+    // Caller: bytes goes straight into codecall (tail dispatch -- the
+    // Splice node has no return-value semantics; a bare `codecall f(x)` in
+    // the body is a tail return; `return codecall f(x)` is a compile
+    // error). The typed-signature guard lives in the callee: the caller
+    // side is compile-time checks only, zero runtime guard (ruling II-3).
+    function external run(blob: bytes) -> u64 {
+        codecall Target.get(blob)
+    }
+}

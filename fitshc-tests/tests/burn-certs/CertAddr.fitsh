@@ -1,0 +1,21 @@
+pragma fitsh 1.0.0
+
+// C9 task 7 certification fixture (fsr/c9g): the address family. A typed
+// address const passed as a call argument and compared inside a branch (the
+// MultiAddrCtrl usage shape, carried by a CONTRACT unit — the lockscript
+// carriers' relocation tables are a wire-B deliverable). Corpus carrier for
+// the non-scalar family certification.
+contract CertAddr {
+    const ADMIN: address = 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9
+
+    function f(a: address) -> u64 {
+        if a == ADMIN { return 1 }
+        return 0
+    }
+
+    function g(x: u64, a: address) -> u64 {
+        var t = x
+        if a != ADMIN { t = t + 1 }
+        return t
+    }
+}

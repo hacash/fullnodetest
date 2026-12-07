@@ -1,0 +1,8 @@
+# fitshc test lock v2
+# fitshc 1.0.0  params mainnet d8bf7d160e305f3e  height 100000  kernels   guard L3
+
+[InstMatrixL3::instance_construct]
+gas = compute 0 resource 0 storage 0
+revert = VM return failed: nil
+height 100000
+result = ok

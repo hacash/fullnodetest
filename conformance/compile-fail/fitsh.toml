@@ -1,0 +1,12 @@
+# conformance/compile-fail -- snippet-level fitsh.toml (C7 sweep addition, G-08(2)/CN24 unlock)
+#
+# Each compile-fail case is built file-by-file by run.sh with `fitshc build <snippet>`;
+# fitshcfg discovers this file by walking up from the snippet directory (load_for_entry).
+# This file only provides the `[addr]` library-binding backfill (the c8-gate precedent):
+# it gives `library [X]` snippets a format-legal CONTRACT link address so that binding
+# resolution passes and the target checks (e.g. the CN24 cross-nominal interception)
+# fire at compile time; runtime instances and address redirection belong to the test
+# frontend's deploy mechanism, not to this directory. Other snippets reference no lib
+# bindings, so this table has zero effect on them.
+[addr]
+VecLib = "Qo9NqVzymnbkpEw2SwxEtmXbwrMYhbis9"

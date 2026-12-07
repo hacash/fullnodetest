@@ -1,0 +1,17 @@
+pragma fitsh 1.0.0
+
+// negatives-plan CN3 / §8.3 D8 C2: base primitives are closed for struct
+// reference form — length(q) must be rejected at compile time; the unlock
+// is the zero-instruction live alias `q as list` first.
+
+contract BaseClosureLength {
+    struct Point {
+        x: u64,
+        y: u64,
+    }
+
+    function probe() -> u64 {
+        var q = ref Point { x: 1u64, y: 2u64 }
+        return length(q)
+    }
+}

@@ -485,10 +485,10 @@ fn storage_stat_boundary_contract(name: &str) -> String {
     function external ircode stat_tuple_marker(key: bytes) -> tuple {
         var st = storage_stat(key)
         if st is nil {
-            return tuple(0 as u64, 0 as u64)
+            return tuple { 0 as u64, 0 as u64 }
         }
         var live_left = item_get(st, 0) as u64
-        return tuple(1 as u64, live_left)
+        return tuple { 1 as u64, live_left }
     }
 
     function external ircode stat_list_marker(key: bytes) -> list {

@@ -1,0 +1,16 @@
+pragma fitsh 1.0.0
+
+// CHANGES C3 N2: u256 stays outside the type grammar (the existing N2
+// reject maintained — the C3 struct work does not widen the scalar set).
+
+contract N2U256 {
+    struct P {
+        x: u64,
+    }
+
+    function rv64im probe() -> bytes {
+        // fitshc: output_max = 64
+        var l = [1u256]
+        return 0x11
+    }
+}

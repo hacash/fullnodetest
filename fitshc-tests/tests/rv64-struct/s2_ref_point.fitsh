@@ -1,0 +1,68 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// C3-B1 S2 (CHANGES C3-R6): same-width fixed-width uint REF-STRUCT
+// full chain on the rv64im kernel backend.
+//
+// One contract, four native fitsh kernel bodies, each pinning one S2 leg
+// against the VM list-freeze wire law (element-wise big-endian u64):
+//   k_make     ref construction + `as bytes` freeze (2-instruction
+//              ITEMCAT fast path on the list slot)
+//   k_compound field compound assignment `q.x += v` (the D-S16 9-leaf
+//              statement array, native rv64 consumption)
+//   k_write    field write `q.y = v` + dependent field reads
+//   k_sum      field reads under a while loop (loop-carried slot events)
+//
+// The external wrappers mirror the Calc.fitsh pattern (`self::kernel`):
+// kernel functions are ABI-`bytes` by law (C3 N3 keeps bare `ref Point`
+// params grammar-rejected at parse_func.rs).
+// ============================================================================
+
+contract S2Ref {
+    struct Point { x: u64, y: u64 }
+
+    // S2-a: construction + freeze. Expect BE(1) ++ BE(2).
+    function rv64im k_make() -> bytes {
+        // fitshc: output_max = 64
+        var q = ref Point { x: 1u64, y: 2u64 }
+        return q as bytes
+    }
+
+    // S2-b: compound assignment on a field. Expect BE(8) ++ BE(2).
+    function rv64im k_compound() -> bytes {
+        // fitshc: output_max = 64
+        var q = ref Point { x: 1u64, y: 2u64 }
+        q.x += 7u64
+        return q as bytes
+    }
+
+    // S2-c: plain field write + dependent reads, both directions.
+    // y = x*2 = 10, x = y+1 = 11. Expect BE(11) ++ BE(10).
+    function rv64im k_write() -> bytes {
+        // fitshc: output_max = 64
+        var q = ref Point { x: 5u64, y: 6u64 }
+        q.y = q.x * 2u64
+        q.x = q.y + 1u64
+        return q as bytes
+    }
+
+    // S2-d: field reads under a while loop (2 iterations over both
+    // fields). Expect BE((3+4)*2 = 14).
+    function rv64im k_sum() -> bytes {
+        // fitshc: output_max = 64
+        var q = ref Point { x: 3u64, y: 4u64 }
+        var i = 0u64
+        var s = 0u64
+        while i < 2 {
+            s += q.x
+            s += q.y
+            i += 1
+        }
+        return s as bytes
+    }
+
+    function external make() -> bytes { return self::k_make() }
+    function external compound() -> bytes { return self::k_compound() }
+    function external write() -> bytes { return self::k_write() }
+    function external sum() -> bytes { return self::k_sum() }
+}

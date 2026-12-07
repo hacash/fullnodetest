@@ -1,0 +1,13 @@
+# fitshc test lock v2
+# fitshc 1.0.0  params mainnet d8bf7d160e305f3e  height 100000  kernels   guard L3
+
+[AsSrcL3::as_bad]
+gas = compute 0 resource 0 storage 0
+revert = VM return failed: nil
+result = ok
+
+[AsSrcL3::as_good]
+gas = compute 120 resource 65 storage 0
+hac alice 9999999212049:240 -> 9999999119548:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+result = ok

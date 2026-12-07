@@ -1,0 +1,16 @@
+pragma fitsh 1.0.0
+
+// negatives-plan CN10 / D-S7: container-typed struct fields are illegal —
+// struct fields are scalars or value-form structs only (the VM list/map
+// scalar invariant, check_scalar); R6 containers-of-refs were removed in
+// v1. Use explicit fields instead of embedding a list.
+
+contract ContainerField {
+    struct Bad {
+        items: list<u64>,
+    }
+
+    function probe() -> u64 {
+        return 0
+    }
+}

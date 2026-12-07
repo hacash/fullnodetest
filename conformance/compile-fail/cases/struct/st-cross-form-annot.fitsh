@@ -1,0 +1,18 @@
+pragma fitsh 1.0.0
+
+// negatives-plan CN2 / §8.7 A1: form orthogonality at an annotation site —
+// `Point` (value form, bytes) and `ref Point` (reference form, list Rc) are
+// distinct types; binding a reference construction to a value-form
+// annotation is a compile error (no implicit freeze).
+
+contract CrossFormAnnot {
+    struct Point {
+        x: u64,
+        y: u64,
+    }
+
+    function probe() -> u64 {
+        var p: Point = ref Point { x: 1u64, y: 2u64 }
+        return p.x
+    }
+}

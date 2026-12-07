@@ -11,6 +11,6 @@ debug sec {
         test.new_tx()
         test.gass(60)
         var r = main.target()
-        assert r[0]
+        assert r["ok"]
     }
 }

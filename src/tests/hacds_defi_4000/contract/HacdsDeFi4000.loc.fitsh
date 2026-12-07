@@ -1228,13 +1228,13 @@ contract HacdsDeFi {
     }
 
     // Deposit accounting core (the hook and the reconciliation view share one code path, keeping gas figures identical):
-    // returns tuple(error code, Σscore). Error-code semantics: see the original PayableHACD comment.
+    // returns tuple { error code, Σscore }. Error-code semantics: see the original PayableHACD comment.
     function deposit_credit(count: u128, names: bytes) -> tuple {
-        if !check_hacd_wire(count, names) { return tuple(2u128, 0u128) }
-        if count == 0 { return tuple(48u128, 0u128) }
+        if !check_hacd_wire(count, names) { return tuple { 2u128, 0u128 } }
+        if count == 0 { return tuple { 48u128, 0u128 } }
 
         var total = self.batch_score_total(count, names)  // on-chain gene read + calc scoring
-        if total == 0 { return tuple(5u128, 0u128) }
+        if total == 0 { return tuple { 5u128, 0u128 } }
         var gross = total * SCORE_SCALE
 
         // mint at 100%, no haircut (§12.5): S and C grow together; coverage stays 100%
@@ -1243,11 +1243,11 @@ contract HacdsDeFi {
         // supply cap: prevent due from exceeding the on-chain hacds asset total
         var claims = self.ld_u128("tot:ds") + self.ld_u128("amm:ds")
         claims = claims + self.ld_u128("tre:ds:") + self.ld_u128("lpr:ds:")
-        if claims + mint > HACDS_SUPPLY { return tuple(53u128, 0u128) }
+        if claims + mint > HACDS_SUPPLY { return tuple { 53u128, 0u128 } }
 
         // Coverage gate (§12.4): always 100% under 100% issuance and never fires in practice,
         // but kept as a fuse against the supply being drained.
-        if self.coverage_ds() < COVERAGE_MIN_BPS { return tuple(54u128, 0u128) }
+        if self.coverage_ds() < COVERAGE_MIN_BPS { return tuple { 54u128, 0u128 } }
 
         // Track the HACD pool's total score / gem count (the denominator of the redeem-side premium)
         self.wr_u128("res:hacd_score", self.ld_u128("res:hacd_score") + gross)
@@ -1259,7 +1259,7 @@ contract HacdsDeFi {
         var due = self.ld_u128(duekey)
         self.settle_and_write(main, 1, due + mint)
         self.total_add(1, mint)
-        return tuple(0u128, total)
+        return tuple { 0u128, total }
     }
 
     // Deposit accounting dry-run (external, callable from sandbox): shares deposit_credit with the hook,
@@ -1790,15 +1790,15 @@ contract HacdsDeFi {
         var pd = self.ld_u128("amm:ds")
         if ph == 0 { return 0 }
         if pd == 0 { return 0 }
-        var ref = self.ld_u128("amm:ref")
+        var `ref` = self.ld_u128("amm:ref")
         var refh = self.ld_u128("amm:refh")
         if refh == 0 { return 0 }                 // uninitialized: do nothing (set at deployment)
         var now = block_height()
         if now < refh { return 0 }
         if now - refh < REF_WINDOW { return 0 }   // window not reached
         var spot = mul_div(ph, SCORE_SCALE, pd)
-        var lo = mul_div(ref, 10000 - REF_DEV_BPS, 10000)
-        var hi = mul_div(ref, 10000 + REF_DEV_BPS, 10000)
+        var lo = mul_div(`ref`, 10000 - REF_DEV_BPS, 10000)
+        var hi = mul_div(`ref`, 10000 + REF_DEV_BPS, 10000)
         if spot < lo { return 0 }                 // deviation too large → refuse the update (blocks manipulation)
         if spot > hi { return 0 }
         self.wr_u128("amm:ref", spot)
@@ -1809,19 +1809,19 @@ contract HacdsDeFi {
     // Collateral value in HAC (zhu) — **uses the slow reference price** (A-2).
     // coll × amm:ref / SCORE_SCALE (ref is already zhu-per-atom ×SCORE_SCALE)
     function coll_to_hac(coll: u128) -> u128 {
-        var ref = self.ld_u128("amm:ref")
-        if ref == 0 { return 0 }
-        return mul_div(coll, ref, SCORE_SCALE)
+        var `ref` = self.ld_u128("amm:ref")
+        if `ref` == 0 { return 0 }
+        return mul_div(coll, `ref`, SCORE_SCALE)
     }
 
     // Conservative valuation for liquidation (§4.4): min(spot, ref), so collateral value is not overstated in crashes.
     // spot = amm:hac × SCORE_SCALE / amm:ds; reference price = amm:ref. Same scale.
     function coll_to_hac_liq(coll: u128) -> u128 {
-        var ref = self.ld_u128("amm:ref")
-        if ref == 0 { return 0 }
+        var `ref` = self.ld_u128("amm:ref")
+        if `ref` == 0 { return 0 }
         var ph = self.ld_u128("amm:hac")
         var pd = self.ld_u128("amm:ds")
-        var liq = ref
+        var liq = `ref`
         if pd > 0 {
             var spot = mul_div(ph, SCORE_SCALE, pd)
             if spot > 0 and spot < liq { liq = spot }
@@ -1992,8 +1992,8 @@ contract HacdsDeFi {
         self.ref_refresh()                 // A-2: valuation uses the slow price
         self.accrue_interest(borrower)
 
-        var ref = self.ref_price()
-        if ref == 0 { return 47 }          // reference price uninitialized: reject liquidation
+        var `ref` = self.ref_price()
+        if `ref` == 0 { return 47 }          // reference price uninitialized: reject liquidation
 
         var debtkey = "loan:debt:" ++ borrower
         var debt = self.ld_u128(debtkey)
@@ -2418,7 +2418,7 @@ contract HacdsDeFi {
     }
     function external hacd_coverage() -> u128 { return self.coverage_ds() }
 
-    // Redeem quote (view): for a score, returns tuple(charge, fee, premium_bps, ok).
+    // Redeem quote (view): for a score, returns tuple { charge, fee, premium_bps, ok }.
     //   ok = 1 means redeemable; 0 means the real tx would return 55 (no pool record / insufficient score).
     // The checks **must stay in sync with PermitHACD**, or the wallet would show redeemable while the tx fails.
     function external quote_redeem(sc: u128) -> tuple {
@@ -2426,8 +2426,8 @@ contract HacdsDeFi {
         var cnt = self.ld_u128("res:hacd_count")
         var pool_score = self.ld_u128("res:hacd_score")
         // same-source checks as PermitHACD
-        if cnt == 0 { return tuple(0u128, 0u128, 0u128, 0u128) }
-        if pool_score < gross { return tuple(0u128, 0u128, 0u128, 0u128) }
+        if cnt == 0 { return tuple { 0u128, 0u128, 0u128, 0u128 } }
+        if pool_score < gross { return tuple { 0u128, 0u128, 0u128, 0u128 } }
         var premium_bps = 0u128
         var avg = pool_score / cnt
         if avg > 0 and gross > avg {
@@ -2438,7 +2438,7 @@ contract HacdsDeFi {
         }
         var base_fee = mul_div(gross, REDEEM_FEE_BPS, 10000)
         var premium = mul_div(gross, premium_bps, 10000)
-        return tuple(gross + base_fee + premium, base_fee + premium, premium_bps, 1u128)
+        return tuple { gross + base_fee + premium, base_fee + premium, premium_bps, 1u128 }
     }
 
     // Liquidation-line collateral ratio (percent; 160 = 160%)

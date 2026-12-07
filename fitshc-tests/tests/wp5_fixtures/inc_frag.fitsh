@@ -4,5 +4,5 @@ function inline probe(x: u64) -> u64 {
 }
 
 function root_inc() {
-    var out = probe(1)
+    var out = probe(1u64)
 }

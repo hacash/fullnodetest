@@ -1,0 +1,476 @@
+# conformance/compile-fail manifest
+#
+# fields: id (stable case name) / file (relative to this dir) / category (coarse
+# classification for organization, see the README glossary) / expect (optional:
+# substring that must appear in stderr) / pending (true = depends on a feature
+# not yet landed, skipped by default by run.sh).
+#
+# For the unlock process see the README "pending unlock process".
+#
+# CN mapping (negatives-plan.md §II): the CN* number in each comment is the
+# plan's compile-negative number pinned by that case. CN11 =
+# st-unescaped-keyword-field (same class, different example field name);
+# CN31 (the control where same-name structs in twin contract blocks are legal)
+# is a positive control, pinned by the double include in golden
+# ref_semantics.test.fitsh and not part of this suite; CN29 is a reserved number.
+
+# ── keywords/ (runnable once M1 ht/m1-kw lands)──────────────────────────────
+
+[[case]]
+id = "kw-inner-retired"
+file = "cases/keywords/kw-inner-retired.fitsh"
+category = "retired-spelling"
+expect = "inline"          # §7.2 I1: the retirement error must point at inline
+pending = false
+
+[[case]]
+id = "kw-unescaped-fn-name"
+file = "cases/keywords/kw-unescaped-fn-name.fitsh"
+category = "keyword-escape"
+# expect: message must contain the backtick-migration hint (K8) -- anchor substring
+# to be added once the ht/m1-kw wording is finalized
+pending = false
+
+[[case]]
+id = "kw-unescaped-var-name"
+file = "cases/keywords/kw-unescaped-var-name.fitsh"
+category = "keyword-escape"
+pending = false
+
+[[case]]
+id = "kw-raw-id-unclosed"
+file = "cases/keywords/kw-raw-id-unclosed.fitsh"
+category = "lex"
+pending = false
+
+[[case]]
+id = "kw-raw-id-empty"
+file = "cases/keywords/kw-raw-id-empty.fitsh"
+category = "lex"
+pending = false
+
+# ── keywords/ hard-keyword generic messages (G-08(1)/C7 sweep additions; PP-01)────────────
+# The K8 backtick hint covers only the eight words upgraded in §7.3; hard keywords keep
+# the targeted reserved-word rejection in name positions and the generic unsupported
+# token message in expression positions (corpus-level regression pin for the vm unit
+# test k8_hint_scoped_to_upgraded_words).
+
+[[case]]
+id = "kw-hard-kw-var-name-generic"
+file = "cases/keywords/kw-hard-kw-var-name-generic.fitsh"
+category = "keyword-escape"  # hard keyword include in a var name position: targeted reserved-word rejection
+expect = "expected var name but got the reserved keyword 'include'"
+pending = false
+
+[[case]]
+id = "kw-hard-kw-fn-name-generic"
+file = "cases/keywords/kw-hard-kw-fn-name-generic.fitsh"
+category = "keyword-escape"  # hard keyword contract in a function name position: targeted reserved-word rejection
+expect = "expected function name but got the reserved keyword 'contract'"
+pending = false
+
+[[case]]
+id = "kw-hard-kw-expression-generic"
+file = "cases/keywords/kw-hard-kw-expression-generic.fitsh"
+category = "keyword-escape"  # hard keyword include in an expression position: generic unsupported token (not the K8 hint)
+expect = "unsupported token 'include'"
+pending = false
+
+# ── struct/ (M2 unlock)───────────────────────────────────────────────
+
+[[case]]
+id = "st-cross-nominal-arg"
+file = "cases/struct/st-cross-nominal-arg.fitsh"
+category = "nominal-type"  # cross-nominal generic form (u128 -> Point); the same-layout CN1 variant is listed separately
+pending = true
+
+[[case]]
+id = "st-cross-form-arg"
+file = "cases/struct/st-cross-form-arg.fitsh"
+category = "nominal-type"  # CN2b positive: Point argument -> q: ref Point parameter
+pending = true
+
+[[case]]
+id = "st-base-closure-size"
+file = "cases/struct/st-base-closure-size.fitsh"
+category = "base-closure"  # CN3: size(p)
+pending = true
+
+[[case]]
+id = "st-base-closure-index"
+file = "cases/struct/st-base-closure-index.fitsh"
+category = "base-closure"  # CN3: q[0]
+pending = true
+
+[[case]]
+id = "st-base-closure-append"
+file = "cases/struct/st-base-closure-append.fitsh"
+category = "base-closure"  # CN3: append(q, ..)
+pending = true
+
+[[case]]
+id = "st-is-struct"
+file = "cases/struct/st-is-struct.fitsh"
+category = "syntax"        # CN4 value form: p is Point
+pending = true
+
+[[case]]
+id = "st-duplicate-decl-same-block"
+file = "cases/struct/st-duplicate-decl-same-block.fitsh"
+category = "struct-schema" # CN5: redeclaration within one block
+pending = true
+
+[[case]]
+id = "st-shadow-across-blocks"
+file = "cases/struct/st-shadow-across-blocks.fitsh"
+category = "struct-schema" # CN5b: no shadowing between file level and block level
+pending = true
+
+[[case]]
+id = "st-empty-struct"
+file = "cases/struct/st-empty-struct.fitsh"
+category = "struct-schema" # CN6: empty struct
+pending = true
+
+[[case]]
+id = "st-recursive-struct"
+file = "cases/struct/st-recursive-struct.fitsh"
+category = "struct-schema" # CN7 self-recursion
+pending = true
+
+[[case]]
+id = "st-varlen-in-varlen"
+file = "cases/struct/st-varlen-in-varlen.fitsh"
+category = "struct-schema" # CN8: varlen nested in varlen
+pending = true
+
+[[case]]
+id = "st-over-128-fields"
+file = "cases/struct/st-over-128-fields.fitsh"
+category = "struct-schema" # CHANGES C10/D14-a: field count exceeds the PACKLIST compo cap (129 x u8 = 129B; the width gate stays silent to isolate this gate)
+expect = "over the 128-field limit"
+pending = false
+
+[[case]]
+id = "st-ref-over-255-fields"
+file = "cases/struct/st-ref-over-255-fields.fitsh"
+category = "struct-schema" # CHANGES C10/D14-a: >255-field ref form (the RefItem idx as u8 truncation face is closed by the field gate; the declaration gate fires before construction)
+expect = "declares 256 fields"
+pending = false
+
+[[case]]
+id = "st-fixed-width-over-255"
+file = "cases/struct/st-fixed-width-over-255.fitsh"
+category = "struct-schema" # CHANGES C1/D2-a static half: fixed-width total length out of bounds (13 x address = 273B, last field end 273)
+expect = "fixed-width struct of 273 bytes"
+pending = false
+
+[[case]]
+id = "st-field-offset-over-255"
+file = "cases/struct/st-field-offset-over-255.fitsh"
+category = "struct-schema" # CHANGES C1/D2-a static half: field offset out of bounds (40 x u64 = 320B, f32 starts at offset 256)
+expect = "starts at offset 256"
+pending = false
+
+[[case]]
+id = "st-ref-nested-field"
+file = "cases/struct/st-ref-nested-field.fitsh"
+category = "struct-schema" # CN9: nested ref Struct field
+pending = true
+
+[[case]]
+id = "st-unescaped-keyword-field"
+file = "cases/struct/st-unescaped-keyword-field.fitsh"
+category = "keyword-escape" # CN11: unescaped keyword field name (same class, example is release)
+pending = true
+
+[[case]]
+id = "st-field-write-inexact"
+file = "cases/struct/st-field-write-inexact.fitsh"
+category = "field-write"   # CN16: p.x = 9
+pending = true
+
+[[case]]
+id = "st-field-compound-inexact"
+file = "cases/struct/st-field-compound-inexact.fitsh"
+category = "field-write"   # CN16/CN27: p.x += 1u128
+pending = true
+
+[[case]]
+id = "st-cross-nominal-same-layout"
+file = "cases/struct/st-cross-nominal-same-layout.fitsh"
+category = "nominal-type"  # CN1: same-layout different-name Vec2 -> inline area(p: Point)
+pending = true
+
+[[case]]
+id = "st-cross-form-annot"
+file = "cases/struct/st-cross-form-annot.fitsh"
+category = "nominal-type"  # CN2: var p: Point = ref Point { .. }
+pending = true
+
+[[case]]
+id = "st-cross-form-arg-ref-to-value"
+file = "cases/struct/st-cross-form-arg-ref-to-value.fitsh"
+category = "nominal-type"  # CN2b reverse: ref Point argument -> p: Point parameter
+pending = true
+
+[[case]]
+id = "st-base-closure-length"
+file = "cases/struct/st-base-closure-length.fitsh"
+category = "base-closure"  # CN3: length(q)
+pending = true
+
+[[case]]
+id = "st-base-closure-value-index"
+file = "cases/struct/st-base-closure-value-index.fitsh"
+category = "base-closure"  # CN3: p[0] (value-form indexing)
+pending = true
+
+[[case]]
+id = "st-base-closure-clear"
+file = "cases/struct/st-base-closure-clear.fitsh"
+category = "base-closure"  # CN3: clear(q)
+pending = true
+
+[[case]]
+id = "st-base-closure-concat"
+file = "cases/struct/st-base-closure-concat.fitsh"
+category = "base-closure"  # CN3: 0xff ++ p
+pending = true
+
+[[case]]
+id = "st-base-closure-buf-cut"
+file = "cases/struct/st-base-closure-buf-cut.fitsh"
+category = "base-closure"  # CN3: buf_cut(p, 0, 1)
+pending = true
+
+[[case]]
+id = "st-is-ref-struct"
+file = "cases/struct/st-is-ref-struct.fitsh"
+category = "syntax"        # CN4: e is ref Point (st-is-struct pins the value form)
+pending = true
+
+[[case]]
+id = "st-recursive-struct-mutual"
+file = "cases/struct/st-recursive-struct-mutual.fitsh"
+category = "struct-schema" # CN7: A<->B mutual recursion
+pending = true
+
+[[case]]
+id = "st-container-field"
+file = "cases/struct/st-container-field.fitsh"
+category = "struct-schema" # CN10: list<u64> in a field position (VM check_scalar)
+pending = true
+
+[[case]]
+id = "st-ref-field-write-inexact"
+file = "cases/struct/st-ref-field-write-inexact.fitsh"
+category = "field-write"   # CN16: q.x = 9 (exact write in reference form)
+pending = true
+
+[[case]]
+id = "st-ctor-field-type-mismatch"
+file = "cases/struct/st-ctor-field-type-mismatch.fitsh"
+category = "exact-typing"  # CN17: Point { x: true, .. } cross-cluster construction
+pending = true
+
+[[case]]
+id = "st-abstract-ref-param"
+file = "cases/struct/st-abstract-ref-param.fitsh"
+category = "boundary"      # CN23: ref Point in an abstract hook parameter position
+pending = true
+
+[[case]]
+id = "st-cross-contract-nominal"
+file = "cases/struct/st-cross-contract-nominal.fitsh"
+category = "nominal-type"  # CN24: cross-contract HeaderSigTable interception (unlocked in the C7 sweep following the c8-gate [addr] precedent; wiring see the snippet header comment and this dir's fitsh.toml)
+expect = "cross-nominal struct mismatch"
+pending = false
+
+[[case]]
+id = "st-flattening-boundary-ref"
+file = "cases/struct/st-flattening-boundary-ref.fitsh"
+category = "boundary"      # CN25: bare ref Point in an rv64im position (unlock requires the check-order precursor, see the file header comment)
+pending = true
+
+[[case]]
+id = "st-storage-ref-rejected"
+file = "cases/struct/st-storage-ref-rejected.fitsh"
+category = "boundary"      # CN30: ref rejected in a storage scalar position (frozen first)
+pending = true
+
+# ── syntax/ (M2 unlock)───────────────────────────────────────────────
+
+[[case]]
+id = "syn-unknown-name-brace"
+file = "cases/syntax/syn-unknown-name-brace.fitsh"
+category = "syntax"        # CN12/C3: unknown name + { does not fall back to map (after M2 should give the dedicated "not a declared struct" message)
+pending = true
+
+[[case]]
+id = "syn-multi-char-quote"
+file = "cases/syntax/syn-multi-char-quote.fitsh"
+category = "literal"       # CN13/D-S11: 'abc' retired, the error points at double quotes
+pending = true             # note: the current compiler still absorbs 'abc' as bytes (probe p14); running --all early is a guaranteed false positive
+
+[[case]]
+id = "syn-var-annot-inexact"
+file = "cases/syntax/syn-var-annot-inexact.fitsh"
+category = "exact-typing"  # CN18: var n: u64 = 1
+pending = true
+
+[[case]]
+id = "syn-compound-assign-inexact"
+file = "cases/syntax/syn-compound-assign-inexact.fitsh"
+category = "exact-typing"  # CN19: n += 1u128 (compound assignment exactness at a variable position)
+pending = true
+
+[[case]]
+id = "syn-tuple-call-retired"
+file = "cases/syntax/syn-tuple-call-retired.fitsh"
+category = "literal"       # CN21a/D-S9: the tuple(a, b) call form is retired (the current compiler still supports this special case; must be unlocked with batch 2 exprfix)
+pending = true
+
+[[case]]
+id = "syn-tuple-empty"
+file = "cases/syntax/syn-tuple-empty.fitsh"
+category = "literal"       # CN21b/D-S9: empty tuple rejected at parse time
+pending = true
+
+[[case]]
+id = "syn-ref-non-struct"
+file = "cases/syntax/syn-ref-non-struct.fitsh"
+category = "syntax"        # CN22/C4: ref list / ref map illegal
+pending = true
+
+[[case]]
+id = "syn-map-bareword-key"
+file = "cases/syntax/syn-map-bareword-key.fitsh"
+category = "syntax"        # CN28/D-S10: the k in map { k: 1 } is a variable reference (currently reports no lib binding 'k'; message anchor awaits G7)
+pending = false
+
+# ── containers/ (M2 unlock)───────────────────────────────────────────
+
+[[case]]
+id = "ct-nested-list"
+file = "cases/containers/ct-nested-list.fitsh"
+category = "container"     # CN14: list<list<u8>> illegal (§9.9)
+pending = true
+
+[[case]]
+id = "ct-typed-list-mismatch"
+file = "cases/containers/ct-typed-list-mismatch.fitsh"
+category = "container"     # CN15: var l: list<u64> = list { 1, 2 } (element cluster mismatch)
+pending = true
+
+[[case]]
+id = "ct-list-of-ref-struct"
+file = "cases/containers/ct-list-of-ref-struct.fitsh"
+category = "container"     # CN14: list<ref Point> illegal (R6 removal face)
+pending = true
+
+[[case]]
+id = "ct-tuple-generic"
+file = "cases/containers/ct-tuple-generic.fitsh"
+category = "container"     # CN14: tuple<u64> annotation unsupported
+pending = true
+
+[[case]]
+id = "ct-append-type-mismatch"
+file = "cases/containers/ct-append-type-mismatch.fitsh"
+category = "container"     # CN26: append(l, "a") against list<u64>
+pending = true
+
+[[case]]
+id = "ct-map-key-type-mismatch"
+file = "cases/containers/ct-map-key-type-mismatch.fitsh"
+category = "container"     # CN26: m["k"] against map<u64, _> (key exactness)
+pending = true
+
+# ── const/ (M3 unlock)────────────────────────────────────────────────
+
+[[case]]
+id = "const-cross-cluster"
+file = "cases/const/const-cross-cluster.fitsh"
+category = "const-domain"  # CN20b: const X: u64 = true (§8.12 item 7)
+pending = true
+
+[[case]]
+id = "const-overflow"
+file = "cases/const/const-overflow.fitsh"
+category = "const-domain"  # CN20a: const X: u8 = 300 (same-cluster out of bounds)
+pending = true
+
+[[case]]
+id = "const-inferred-cluster"
+file = "cases/const/const-inferred-cluster.fitsh"
+category = "const-domain"  # CN20c: an unannotated const that settles to U8 is then incompatible with a u64 annotation
+pending = true
+
+# ── modeling/ (CHANGES C2: the Unknown/Opaque binary modeling boundary, ht/c2-l1)──────
+# Pins the three desc boundaries: "modeled-rule violation (Unknown hard error) /
+# form not modeled in the table (Opaque = Dynamic treatment: pinned / exact-position
+# targeted as T hint, framed boundary pass-through) / true polymorphic primitive
+# (Dynamic permanent resident)". The exhaustive-match obligation is itself a compile-time
+# guarantee (IrFn full 74-entry table + Bytecode full 256-entry table, no wildcards) and
+# stays out of this suite; the positive contrast (framed boundary pass-through) is pinned
+# by the vm unit test l1_modeling_tests (compile-fail takes negatives only). D7: the
+# Opaque exit guard follows the C4 level matrix; this batch leaves exit-guard bytes alone.
+
+[[case]]
+id = "mdl-modeled-violation-arith-pinned"
+file = "cases/modeling/mdl-modeled-violation-arith-pinned.fitsh"
+category = "modeling"      # C2: Point + 1 = modeled-rule violation -> Unknown hard error
+expect = "got unknown value"
+pending = false
+
+[[case]]
+id = "mdl-unmodeled-opaque-pinned-as-hint"
+file = "cases/modeling/mdl-unmodeled-opaque-pinned-as-hint.fitsh"
+category = "modeling"      # C2: take_first = not modeled in the table -> Opaque targeted as T hint
+expect = "got opaque value"
+pending = false
+
+[[case]]
+id = "mdl-unmodeled-itemget-dynamic-receiver-exact-elem"
+file = "cases/modeling/mdl-unmodeled-itemget-dynamic-receiver-exact-elem.fitsh"
+category = "modeling"      # C2: bare dynamic list receiver d[0] = not modeled -> Opaque
+expect = "got opaque"
+pending = false
+
+[[case]]
+id = "mdl-dynamic-resident-storage-load-pinned"
+file = "cases/modeling/mdl-dynamic-resident-storage-load-pinned.fitsh"
+category = "modeling"      # C2 negative list: storage_load = Dynamic permanent resident
+expect = "got dynamic value"
+pending = false
+
+# ── rv64struct/ (C3-B3 R7 unlock: kernel-body model-level rejection, final message anchored)──────
+
+[[case]]
+id = "rv64st-n1-hetero-width"
+file = "cases/rv64struct/rv64st-n1-hetero-width.fitsh"
+category = "rv64-struct"   # CHANGES C3 N1: heterogeneous-width ref struct (the R7 hint points at the value form; frozen entry)
+expect = "would mix element widths"
+pending = false
+
+[[case]]
+id = "rv64st-mixed-uint-bytes"
+file = "cases/rv64struct/rv64st-mixed-uint-bytes.fitsh"
+category = "rv64-struct"   # CHANGES C3 N1 family: uint+bytes mixed fields (inexpressible in fixed-width slots)
+expect = "outside the translatable kernel subset"
+pending = false
+
+[[case]]
+id = "rv64st-n2-u256"
+file = "cases/rv64struct/rv64st-n2-u256.fitsh"
+category = "rv64-struct"   # CHANGES C3 N2: u256 grammar rejection maintained
+expect = "integer type parse failed"
+pending = false
+
+[[case]]
+id = "rv64st-n3-bare-ref-param"
+file = "cases/rv64struct/rv64st-n3-bare-ref-param.fitsh"
+category = "rv64-struct"   # CHANGES C3 N3: bare ref Point kernel parameter grammar sealed off (R5 only admits value-form names)
+expect = "type must be bytes or a declared value-form struct"
+pending = false

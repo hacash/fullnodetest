@@ -1,0 +1,108 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// C3-B3 S5 residual leg test (N17) — runs at the pack's default L2 (the
+// body `as` decode is full strength at L2+; the ladder's L0/L1 faces stay
+// unit-test territory: r5_kernel_body_a_family_ladder pins the three-tier
+// byte ladder and the bad-source lenient/pass faces per tier).
+//
+// Receipt law (negative_decode's negative/contrast-root pattern):
+//   - good wires decode and refreeze byte-identical (assert r["ok"] + value);
+//   - a truncated wire faults the length head AST (assert !r["ok"]);
+//   - a non-canonical bool byte faults the C5-4 unit (assert !r["ok"]);
+//   - a bad address version byte faults the eager CTO CastFail(71)
+//     (assert !r["ok"], through the Ladder shape — see s5_ladder.fitsh for
+//     the address-terminal decode's separate lower refusal, registered).
+// ============================================================================
+
+include "s5_ladder.fitsh"
+
+debug S5LadderTests {
+    lib main = 255
+    lib test = 254
+    account alice = "s5-ladder-alice"
+
+    deploy S5Ladder = { by: alice, gas_max: 99 }
+
+    // ---------------- tx_* kernelside invocations ----------------
+
+    // bool good: f=5, b=0x01 — the canonical bool reads back 0x01
+    function tx_bool_ok() {
+        assert S5Ladder.bool_of(0x000000000000000501) == 0x01
+    }
+
+    // bool neg: f=5, b=0x02 — NOT canonical; the C5-4 unit faults
+    function tx_bool_noncanon() {
+        var b = S5Ladder.bool_of(0x000000000000000502)
+    }
+
+    // ladder good: version 0x01 + 20×0xAA + f=5 + b=0x01 — both units in
+    // one decode, the 30B wire refreezes byte-identical
+    function tx_ladder_ok() {
+        assert S5Ladder.ladder(
+            0x01AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA000000000000000501)
+            == 0x01AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA000000000000000501
+    }
+
+    // ladder neg (truncation): 8B — the length head faults assert(1)
+    function tx_ladder_short() {
+        var w = S5Ladder.ladder(0x01AAAAAAAAAAAAAAAA)
+    }
+
+    // ladder neg (bad bool): b=0x02 — the C5-4 unit faults
+    function tx_ladder_bad_bool() {
+        var w = S5Ladder.ladder(
+            0x01AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA000000000000000502)
+    }
+
+    // ladder neg (bad address version): version byte 0x03 (protocol
+    // supports {0x00, 0x01, 0x05}) — the eager CTO faults CastFail(71)
+    function tx_ladder_bad_addr() {
+        var w = S5Ladder.ladder(
+            0x03AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA000000000000000501)
+    }
+
+    // ---------------- receipt roots (main_call) ----------------
+
+    function bool_ok() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_bool_ok()
+        assert r["ok"]
+    }
+
+    function bool_noncanon() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_bool_noncanon()
+        assert !r["ok"]
+    }
+
+    function ladder_ok() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_ladder_ok()
+        assert r["ok"]
+    }
+
+    function ladder_short() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_ladder_short()
+        assert !r["ok"]
+    }
+
+    function ladder_bad_bool() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_ladder_bad_bool()
+        assert !r["ok"]
+    }
+
+    function ladder_bad_addr() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_ladder_bad_addr()
+        assert !r["ok"]
+    }
+}

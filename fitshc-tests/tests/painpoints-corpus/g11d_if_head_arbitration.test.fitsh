@@ -1,0 +1,71 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// G-11d test roots (see g11d_if_head_arbitration.fitsh).
+//
+// Cert wire: valid(1B bool) ++ score(8B BE) ++ len8(note) ++ note.
+//   probe(true):  out = 1 + 2 + 4 = 7; while (7 < 5) no-op; +1 +2 -> 10
+//   probe(false): out = 0 + 2 + 4 = 6; while (6 < 5) no-op; +1 +2 -> 9
+//
+// Root matrix (cell -> file -> expectation, mirrored in pack README.md):
+//   g11d1 mixed-body arbitration, flag=true   normal   assert r["ok"] (== 10)
+//   g11d2 mixed-body arbitration, flag=false  boundary assert r["ok"] (== 9)
+//   g11d3 truncated varlen frame decode       illegal  assert !r["ok"] (AST walk)
+//   g11d4 well-formed frame decodes           boundary assert r["ok"] (== "hi")
+// ============================================================================
+
+include "g11d_if_head_arbitration.fitsh"
+
+debug G11dIfHeadArbitrationTests {
+    lib main = 255
+    lib test = 254
+    account alice = "pp-g11d-alice"
+    account bob = "pp-g11d-bob"
+
+    deploy IfHead = { by: alice, gas_max: 99 }
+
+    function tx_g11d1_probe_true() {
+        assert IfHead.probe(true) == 10
+    }
+
+    function tx_g11d2_probe_false() {
+        assert IfHead.probe(false) == 9
+    }
+
+    function tx_g11d3_decode_bad() {
+        // len8 region unreadable: walk -> AST
+        assert IfHead.decode_note(0x01) == 0x01
+    }
+
+    function tx_g11d4_decode_ok() {
+        assert IfHead.decode_note(0x010000000000000005026869) == 0x6869
+    }
+
+    function g11d1_probe_true_normal() {
+        test.by(alice)
+        test.gas(255)
+        var r = main.tx_g11d1_probe_true()
+        assert r["ok"]
+    }
+
+    function g11d2_probe_false_boundary() {
+        test.by(alice)
+        test.gas(255)
+        var r = main.tx_g11d2_probe_false()
+        assert r["ok"]
+    }
+
+    function g11d3_decode_bad_illegal() {
+        test.by(alice)
+        test.gas(255)
+        var r = main.tx_g11d3_decode_bad()
+        assert !r["ok"]
+    }
+
+    function g11d4_decode_ok_boundary() {
+        test.by(alice)
+        test.gas(255)
+        var r = main.tx_g11d4_decode_ok()
+        assert r["ok"]
+    }
+}

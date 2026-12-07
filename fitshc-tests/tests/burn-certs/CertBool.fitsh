@@ -1,0 +1,16 @@
+pragma fitsh 1.0.0
+
+// C9 task 7 certification fixture (fsr/c9g): the bool family. A typed bool
+// const feeding two branch conditions — region + jump interplay on both
+// faces. Corpus carrier for the non-scalar family certification (task 6:
+// address/bool/bytes burn only after the task-7 gates pass).
+contract CertBool {
+    const FLAG: bool = true
+
+    function f(a: u64) -> u64 {
+        var t = 0
+        if FLAG { t = a + 1 } else { t = a - 1 }
+        if FLAG { t = t * 2 }
+        return t
+    }
+}

@@ -48,12 +48,13 @@ debug negnegdia {
     account HacdsFragment
 
     //
-    // "HACDFragment.fitsh" by alice gas 60 construct 0x expect_revert
+    // (the retired entry spelled this step as a positional deploy
+    // with a revert expectation; the hook form below is the one surface)
     function construct_prefunded_diamond() {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = test.deploy("HACDFragment", 0x)
-        assert r[0] == false
+        assert r["ok"] == false
         assert test.fail_kind(r) == "require"
         assert test.fail_code(r) == 150
         assert test.fail_value(r) == 50

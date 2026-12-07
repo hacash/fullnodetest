@@ -1,0 +1,35 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// guard-matrix/container cell: container_map @ L2 (C4 registration table
+// rows C3/C4: external container walkthrough entry side; bad containers are
+// passed through directly as section-side literals -- same shape as dn10
+// (the ref-shape precedent); compile-time container precision for
+// value-shaped containers does not block literals passed to parameters).
+// The level is injected by pack run.sh via --guard-level L2; the lock header
+// guard L2 pins the real level.
+// Cell expectation: the key shape check fails (L2 C4: the 16B key bytes
+// exceed the u64 key width domain)
+// ============================================================================
+
+include "matrix.fitsh"
+
+debug CollL2 {
+    lib main = 255
+    lib test = 254
+    account alice = "gm-container-alice"
+
+    deploy Coll = { by: alice, gas_max: 99 }
+
+    function tx_container_map() {
+        var m = map { 0x11111111111111111111111111111111: 1u64 }
+        var s = Coll.lookup(m)
+    }
+
+    function container_map() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_container_map()
+        assert !r["ok"]
+    }
+}

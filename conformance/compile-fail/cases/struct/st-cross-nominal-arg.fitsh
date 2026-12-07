@@ -1,0 +1,19 @@
+pragma fitsh 1.0.0
+
+// §8.7 compile-fail: cross-nominal argument — a declared u128 cannot be
+// passed where Point is the declared nominal type (no structural fallback).
+
+contract CrossNominalArg {
+    struct Point {
+        x: u64,
+        y: u64,
+    }
+
+    function take_point(p: Point) -> u64 {
+        return p.x
+    }
+
+    function try_nominal(w: u128) -> u64 {
+        return self.take_point(w)
+    }
+}

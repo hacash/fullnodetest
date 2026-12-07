@@ -1,0 +1,59 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// guard-matrix/instance cell: instance_as_source @ L0 (the L0 passthrough
+// face of the C7 value cell -- a typed-param internal function fed a bad
+// blob via the as source).
+// The level is injected by pack run.sh via --guard-level L0; the lock header
+// guard L0 pins the real level.
+// Cell expectation: the 17B bad blob passes through and the receipt passes
+// (at L0 the as is a 0-instruction retype and the internal boundary has
+// zero guard -- the bad value flows into the helper body unobstructed);
+// the good blob passes with its value cross-checked.
+// ============================================================================
+// NB correction-retraction record (N18): this cell is the typed-param path
+// not covered by matrix.fitsh's instance_plain -- the NB batch narrowed C7
+// to the "framed coverage face" based on its compute identity, which was
+// actually a measurement misreading of bare-name calls = the splice track
+// (track D, no boundary at the call site); a true call (self.) always
+// executes the callee body (the guard = instructions inherent to the
+// function body; the level only decides arming). CHANGES C4 has recorded
+// the erratum (core law); this cell and its l3 counterpart file are
+// behavior-face supplementary cells.
+
+include "matrix2.fitsh"
+
+debug AsSrcL0 {
+    lib main = 255
+    lib test = 254
+    account alice = "gm-instance-alice"
+
+    deploy AsSrc = { by: alice, gas_max: 99 }
+
+    // Bad blob: 17B (one extra byte past the 16B Point tail) -- L0
+    // passthrough (the helper body reads the first 8B)
+    function tx_as_bad() {
+        var v = AsSrc.run(0x0000000000000001000000000000000002)
+    }
+
+    // Good blob: 16B (x=1, y=2) -- the helper returns x=1 (selective-guard
+    // contrast)
+    function tx_as_good() {
+        var v = AsSrc.run(0x00000000000000010000000000000002)
+        assert v == 1
+    }
+
+    function as_bad() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_as_bad()
+        assert r["ok"]
+    }
+
+    function as_good() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_as_good()
+        assert r["ok"]
+    }
+}

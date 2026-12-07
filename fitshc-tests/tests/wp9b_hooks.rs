@@ -156,7 +156,7 @@ fn expect_log_matches_a_successful_transaction_log() {
     assert_eq!(o.code, 0, "{}\n{}", o.stdout, o.stderr);
     let lock = lock_text(&dir);
     let entry = block(&lock, "wp9b::root_expect_log_hit");
-    // `log('Deposit', 123)` — the topic renders as TEXT when the bytes are
+    // `log("Deposit", 123)` — the topic renders as TEXT when the bytes are
     // printable (the render law the corpus snapshot predates).
     assert!(entry.contains("log Depot Deposit 123"), "{entry}");
 }

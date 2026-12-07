@@ -69,7 +69,7 @@ debug bridge {
     //
     //
     //
-    deploy Bridge = { src: "HACDLabsBridge", by: vault, gas: 99, construct: 0x00007a69007a03006eaff95bc81a45ce538af037d6a112b60c27a6f70032093dddba34235eba39fc76629243832beaab70001a55811f6aaba81caf851d8de10aee5c208fcdcc }
+    deploy Bridge = { src: "HACDLabsBridge", by: vault, gas_max: 99, construct: 0x00007a69007a03006eaff95bc81a45ce538af037d6a112b60c27a6f70032093dddba34235eba39fc76629243832beaab70001a55811f6aaba81caf851d8de10aee5c208fcdcc }
 
     //
     //
@@ -100,7 +100,7 @@ debug bridge {
         assert buf_u32(b, 45) == 1
         assert buf_u16(b, 10) == 0
         assert buf_u32(b, 12) == 0
-        assert balance_fungible(Bridge, u64_to_fold64(1)) == 100:248
+        assert balance_fungible(Bridge, u64_to_fold64(1)) == 10000000000
         var vr = Bridge:view_rent()
         assert buf_u64(vr, 0) == 30098
     }
@@ -382,13 +382,13 @@ debug bridge {
     function read_slot2() {
         var b = Bridge:view_blob()
         assert buf_u32(b, 45) == 2
-        assert balance_fungible(Bridge, u64_to_fold64(1)) == 200:248
+        assert balance_fungible(Bridge, u64_to_fold64(1)) == 20000000000
     }
 
     //
     function read_max() {
         assert buf_u32(Bridge:view_blob(), 45) == 1
-        assert balance_fungible(Bridge, u64_to_fold64(1)) == 10000:248
+        assert balance_fungible(Bridge, u64_to_fold64(1)) == 1000000000000
     }
 
     //
@@ -480,7 +480,7 @@ debug bridge {
         assert buf_u32(b, 37) == 1
         assert buf_u16(b, 10) == 100
         assert buf_u32(b, 12) == (block_height() - 1) as u32
-        assert balance_fungible(s1, u64_to_fold64(1)) > 199:248
+        assert balance_fungible(s1, u64_to_fold64(1)) > 19900000000
         assert balance_fungible(Bridge, u64_to_fold64(1)) == 0
     }
 
@@ -496,7 +496,7 @@ debug bridge {
     function read_nosign() {
         var b = Bridge:view_blob()
         assert buf_u32(b, 37) == 0
-        assert balance_fungible(Bridge, u64_to_fold64(1)) == 100:248
+        assert balance_fungible(Bridge, u64_to_fold64(1)) == 10000000000
     }
 
     //
@@ -516,7 +516,7 @@ debug bridge {
         var b = Bridge:view_blob()
         assert buf_u32(b, 37) == 0
         assert buf_u32(b, 45) == 1
-        assert balance_fungible(Bridge, u64_to_fold64(1)) == 100:248
+        assert balance_fungible(Bridge, u64_to_fold64(1)) == 10000000000
     }
 
     //
@@ -539,8 +539,8 @@ debug bridge {
         assert buf_u32(b, 37) == 1
         assert buf_u16(b, 10) == 0
         assert buf_u32(b, 12) == 0
-        assert balance_fungible(s1, u64_to_fold64(1)) > 199:248
-        assert balance_fungible(redir, u64_to_fold64(1)) == 100:248
+        assert balance_fungible(s1, u64_to_fold64(1)) > 19900000000
+        assert balance_fungible(redir, u64_to_fold64(1)) == 10000000000
     }
 
     //
@@ -785,7 +785,7 @@ debug bridge {
         test.new_tx()
         test.gas(99)
         var r = main.construct_ok_min3_tx()
-        assert r[0]
+        assert r["ok"]
     }
 
     //
@@ -796,11 +796,11 @@ debug bridge {
         test.by(user); test.gas(99)
         test.message(0x4842443100007a69111111111111111111111111111111111111111100)
         var r = main.deposit_hac_100()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.gas(99)
         var r2 = main.read_after_deposit()
-        assert r2[0]
+        assert r2["ok"]
     }
 
     //
@@ -811,7 +811,7 @@ debug bridge {
         test.new_tx()
         test.by(user); test.gas(99)
         var r = main.renew_storage_0()
-        assert r[0] == false
+        assert r["ok"] == false
         assert test.fail_kind(r) == "require"
         assert test.fail_code(r) == 150
         assert test.fail_value(r) == 404
@@ -827,7 +827,7 @@ debug bridge {
         test.new_tx()
         test.by(vault); test.gas(99)
         var r = test.deploy("HACDLabsBridge", 0x00007a6900)
-        assert r[0] == false
+        assert r["ok"] == false
     }
 
     //
@@ -835,7 +835,7 @@ debug bridge {
         test.new_tx()
         test.by(vault); test.gas(99)
         var r = test.deploy("HACDLabsBridge", 0x00007a69007b03006eaff95bc81a45ce538af037d6a112b60c27a6f70032093dddba34235eba39fc76629243832beaab70001a55811f6aaba81caf851d8de10aee5c208fcdcc)
-        assert r[0] == false
+        assert r["ok"] == false
     }
 
     //
@@ -843,7 +843,7 @@ debug bridge {
         test.new_tx()
         test.by(vault); test.gas(99)
         var r = test.deploy("HACDLabsBridge", 0x00007a69007d03006eaff95bc81a45ce538af037d6a112b60c27a6f70032093dddba34235eba39fc76629243832beaab70001a55811f6aaba81caf851d8de10aee5c208fcdcc)
-        assert r[0] == false
+        assert r["ok"] == false
     }
 
     //
@@ -852,7 +852,7 @@ debug bridge {
         test.new_tx()
         test.by(vault); test.gas(99)
         var r = test.deploy("HACDLabsBridge", 0x00007a69007c03006eaff95bc81a45ce538af037d6a112b60c27a6f70032093dddba34235eba39fc76629243832beaab70001a55811f6aaba81caf851d8de10aee5c208fcdcc)
-        assert r[0] == false
+        assert r["ok"] == false
     }
 
     //
@@ -860,7 +860,7 @@ debug bridge {
         test.new_tx()
         test.by(vault); test.gas(99)
         var r = test.deploy("HACDLabsBridge", 0x00000000007a03006eaff95bc81a45ce538af037d6a112b60c27a6f70032093dddba34235eba39fc76629243832beaab70001a55811f6aaba81caf851d8de10aee5c208fcdcc)
-        assert r[0] == false
+        assert r["ok"] == false
     }
 
     //
@@ -868,7 +868,7 @@ debug bridge {
         test.new_tx()
         test.by(vault); test.gas(99)
         var r = test.deploy("HACDLabsBridge", 0x00007a69007a02006eaff95bc81a45ce538af037d6a112b60c27a6f70032093dddba34235eba39fc76629243832beaab70)
-        assert r[0] == false
+        assert r["ok"] == false
     }
 
     //
@@ -876,7 +876,7 @@ debug bridge {
         test.new_tx()
         test.by(vault); test.gas(99)
         var r = test.deploy("HACDLabsBridge", 0x00007a69007a16006eaff95bc81a45ce538af037d6a112b60c27a6f70032093dddba34235eba39fc76629243832beaab70001a55811f6aaba81caf851d8de10aee5c208fcdcc001e1bb146ea4d4db1e7be54abc308403e358fa77e006ad58f83b03787f4b8cca913bf220f8eb6d71fd5004ff764fb9c54fc7e237cc18839ababfe8d777e9300af0eb54f5d66602688f846d7c477125b3a07231100ab01cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdef00ab02cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdef00ab03cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdef00ab04cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdef00ab05cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdef00ab06cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdef00ab07cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdef00ab08cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdef00ab09cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdef00ab0acdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdef00ab0bcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdef00ab0ccdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdef00ab0dcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdef00ab0ecdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdef00ab0fcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdef)
-        assert r[0] == false
+        assert r["ok"] == false
     }
 
     //
@@ -884,7 +884,7 @@ debug bridge {
         test.new_tx()
         test.by(vault); test.gas(99)
         var r = test.deploy("HACDLabsBridge", 0x00007a69007a03006eaff95bc81a45ce538af037d6a112b60c27a6f7006eaff95bc81a45ce538af037d6a112b60c27a6f70032093dddba34235eba39fc76629243832beaab70)
-        assert r[0] == false
+        assert r["ok"] == false
     }
 
     //
@@ -892,7 +892,7 @@ debug bridge {
         test.new_tx()
         test.by(vault); test.gas(99)
         var r = test.deploy("HACDLabsBridge", 0x00007a69007a03006eaff95bc81a45ce538af037d6a112b60c27a6f70032093dddba34235eba39fc76629243832beaab70011111111111111111111111111111111111111111)
-        assert r[0] == false
+        assert r["ok"] == false
     }
 
     //
@@ -900,7 +900,7 @@ debug bridge {
         test.new_tx()
         test.by(vault); test.gas(99)
         var r = test.deploy("HACDLabsBridge", 0x00007a69007a03006eaff95bc81a45ce538af037d6a112b60c27a6f70032093dddba34235eba39fc76629243832beaab70001a55811f6aaba81caf851d8de10aee5c208fcdcc00)
-        assert r[0] == false
+        assert r["ok"] == false
     }
 
     // ========================================================================
@@ -913,22 +913,22 @@ debug bridge {
         test.new_tx()
         test.gas(99)
         var r = main.read_rent_live()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.advance(32100)
         test.new_tx()
         test.gas(99)
         var r3 = main.read_rent_gone()
-        assert r3[0]
+        assert r3["ok"]
         test.new_tx()
         test.by(user); test.gas(99)
         test.blob(0x006405640301007a03e800000000000000c8000000000000271000000000000000007a690000000000000000000000000000000000006eaff95bc81a45ce538af037d6a112b60c27a6f70032093dddba34235eba39fc76629243832beaab70001a55811f6aaba81caf851d8de10aee5c208fcdcc)
         var r4 = main.restore()
-        assert r4[0]
+        assert r4["ok"]
         test.new_tx()
         test.gas(99)
         var r5 = main.read_restored()
-        assert r5[0]
+        assert r5["ok"]
     }
 
     //
@@ -940,7 +940,7 @@ debug bridge {
         test.by(user); test.gas(99)
         test.blob(0x016405640301007a03e800000000000000c8000000000000271000000000000000007a690000000000000000000000000000000000006eaff95bc81a45ce538af037d6a112b60c27a6f70032093dddba34235eba39fc76629243832beaab70001a55811f6aaba81caf851d8de10aee5c208fcdcc)
         var r = main.restore()
-        assert r[0] == false
+        assert r["ok"] == false
     }
 
     //
@@ -950,7 +950,7 @@ debug bridge {
         test.new_tx()
         test.by(user); test.gas(99)
         var r = main.restore()
-        assert r[0] == false
+        assert r["ok"] == false
     }
 
     //
@@ -962,7 +962,7 @@ debug bridge {
         test.blob(0x00)
         test.blob(0x01)
         var r = main.restore()
-        assert r[0] == false
+        assert r["ok"] == false
     }
 
     //
@@ -973,7 +973,7 @@ debug bridge {
         test.by(user); test.gas(99)
         test.blob(0x000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000)
         var r = main.restore()
-        assert r[0] == false
+        assert r["ok"] == false
     }
 
     //
@@ -984,7 +984,7 @@ debug bridge {
         test.by(user); test.gas(99)
         test.blob(0x)
         var r = main.restore()
-        assert r[0] == false
+        assert r["ok"] == false
     }
 
     //
@@ -993,7 +993,7 @@ debug bridge {
         test.by(user); test.gas(99)
         test.blob(0x006405640301007a03e800000000000000c8000000000000271000000000000000007a690000000000000000000000000000000000006eaff95bc81a45ce538af037d6a112b60c27a6f70032093dddba34235eba39fc76629243832beaab70001a55811f6aaba81caf851d8de10aee5c208fcdcc)
         var r = main.restore()
-        assert r[0] == false
+        assert r["ok"] == false
     }
 
     //
@@ -1003,7 +1003,7 @@ debug bridge {
         test.new_tx()
         test.by(user); test.gas(99)
         var r = main.renew_1()
-        assert r[0] == false
+        assert r["ok"] == false
     }
 
     //
@@ -1014,15 +1014,15 @@ debug bridge {
         test.by(user); test.gas(99)
         test.message(0x4842443100007a69111111111111111111111111111111111111111100)
         var r = main.deposit_hac_100()
-        assert r[0] == false
+        assert r["ok"] == false
         test.new_tx()
         test.by(user); test.gas(99)
         var r2 = main.renew_1()
-        assert r2[0]
+        assert r2["ok"]
         test.new_tx()
         test.gas(99)
         var r3 = main.read_recover()
-        assert r3[0]
+        assert r3["ok"]
     }
 
     //
@@ -1030,11 +1030,11 @@ debug bridge {
         test.new_tx()
         test.by(user); test.gas(99)
         var r = main.renew_1()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.gas(99)
         var r2 = main.read_renewed()
-        assert r2[0]
+        assert r2["ok"]
     }
 
     // ========================================================================
@@ -1047,20 +1047,20 @@ debug bridge {
         test.new_tx()
         test.by(user); test.gas(99)
         var r = main.renew_705()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.gas(99)
         var r2 = main.read_rent_skip()
-        assert r2[0]
+        assert r2["ok"]
         test.new_tx()
         test.by(user); test.gas(99)
         test.message(0x4842443100007a69111111111111111111111111111111111111111100)
         var r3 = main.deposit_hac_100()
-        assert r3[0]
+        assert r3["ok"]
         test.new_tx()
         test.gas(99)
         var r4 = main.read_rent_100497()
-        assert r4[0]
+        assert r4["ok"]
     }
 
     //
@@ -1069,16 +1069,16 @@ debug bridge {
         test.by(user); test.gas(99)
         test.message(0x4842443100007a69111111111111111111111111111111111111111100)
         var r = main.deposit_hac_100()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(user); test.gas(99)
         test.message(0x4842443100007a69111111111111111111111111111111111111111100)
         var r2 = main.deposit_hac_100()
-        assert r2[0]
+        assert r2["ok"]
         test.new_tx()
         test.gas(99)
         var r3 = main.read_slot2()
-        assert r3[0]
+        assert r3["ok"]
     }
 
     //
@@ -1087,11 +1087,11 @@ debug bridge {
         test.by(user); test.gas(99)
         test.message(0x4842443100007a69111111111111111111111111111111111111111100)
         var r = main.dep_hac_10000()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.gas(99)
         var r2 = main.read_max()
-        assert r2[0]
+        assert r2["ok"]
     }
 
     //
@@ -1100,11 +1100,11 @@ debug bridge {
         test.by(user); test.gas(99)
         test.message(0x4842443100007a69111111111111111111111111111111111111111101)
         var r = main.dep_husd_100()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.gas(99)
         var r2 = main.read_husd_usdt()
-        assert r2[0]
+        assert r2["ok"]
     }
 
     //
@@ -1113,11 +1113,11 @@ debug bridge {
         test.by(user); test.gas(99)
         test.message(0x4842443100007a69111111111111111111111111111111111111111102)
         var r = main.dep_husd_100()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.gas(99)
         var r2 = main.read_lane49()
-        assert r2[0]
+        assert r2["ok"]
     }
 
     //
@@ -1125,16 +1125,16 @@ debug bridge {
         test.new_tx()
         test.by(s1); test.signers([s2, s3]); test.gas(99)
         var r = main.policy_std()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(user); test.gas(99)
         test.message(0x4842443100007a69111111111111111111111111111111111111111100)
         var r2 = main.dep_hacd_1()
-        assert r2[0]
+        assert r2["ok"]
         test.new_tx()
         test.gas(99)
         var r3 = main.read_hacd_min1()
-        assert r3[0]
+        assert r3["ok"]
     }
 
     //
@@ -1143,11 +1143,11 @@ debug bridge {
         test.by(user); test.gas(99)
         test.message(0x4842443100007a69111111111111111111111111111111111111111100)
         var r = main.dep_hacd_1()
-        assert r[0] == false
+        assert r["ok"] == false
         test.new_tx()
         test.gas(99)
         var r2 = main.read_hacd_zero()
-        assert r2[0]
+        assert r2["ok"]
     }
 
     //
@@ -1156,11 +1156,11 @@ debug bridge {
         test.by(user); test.gas(99)
         test.message(0x4842443100007a69111111111111111111111111111111111111111100)
         var r = main.dep_hacd_200()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.gas(99)
         var r2 = main.read_hacd_200()
-        assert r2[0]
+        assert r2["ok"]
     }
 
     //
@@ -1171,11 +1171,11 @@ debug bridge {
         test.by(user); test.gas(99)
         test.message(0x4842443100007a691111111111111111111111111111111111111111)
         var r = main.deposit_hac_100()
-        assert r[0] == false
+        assert r["ok"] == false
         test.new_tx()
         test.gas(99)
         var r2 = main.read_lane45_0()
-        assert r2[0]
+        assert r2["ok"]
     }
 
     //
@@ -1184,7 +1184,7 @@ debug bridge {
         test.by(user); test.gas(99)
         test.message(0x4842443100007a6911111111111111111111111111111111111111110000)
         var r = main.deposit_hac_100()
-        assert r[0] == false
+        assert r["ok"] == false
     }
 
     //
@@ -1193,7 +1193,7 @@ debug bridge {
         test.by(user); test.gas(99)
         test.message(0x4842443200007a69111111111111111111111111111111111111111100)
         var r = main.deposit_hac_100()
-        assert r[0] == false
+        assert r["ok"] == false
     }
 
     //
@@ -1202,7 +1202,7 @@ debug bridge {
         test.by(user); test.gas(99)
         test.message(0x4842443100007a69000000000000000000000000000000000000000000)
         var r = main.deposit_hac_100()
-        assert r[0] == false
+        assert r["ok"] == false
     }
 
     //
@@ -1211,7 +1211,7 @@ debug bridge {
         test.by(user); test.gas(99)
         test.message(0x4842443100007a6b111111111111111111111111111111111111111100)
         var r = main.deposit_hac_100()
-        assert r[0] == false
+        assert r["ok"] == false
     }
 
     //
@@ -1220,7 +1220,7 @@ debug bridge {
         test.by(user); test.gas(99)
         test.message(0x4842443100007a69111111111111111111111111111111111111111101)
         var r = main.deposit_hac_100()
-        assert r[0] == false
+        assert r["ok"] == false
     }
 
     //
@@ -1229,7 +1229,7 @@ debug bridge {
         test.by(user); test.gas(99)
         test.message(0x4842443100007a69111111111111111111111111111111111111111103)
         var r = main.dep_husd_100()
-        assert r[0] == false
+        assert r["ok"] == false
     }
 
     //
@@ -1238,7 +1238,7 @@ debug bridge {
         test.by(user); test.gas(99)
         test.message(0x4842443100007a69111111111111111111111111111111111111111100)
         var r = main.dep_hac_99()
-        assert r[0] == false
+        assert r["ok"] == false
     }
 
     //
@@ -1247,7 +1247,7 @@ debug bridge {
         test.by(user); test.gas(99)
         test.message(0x4842443100007a69111111111111111111111111111111111111111100)
         var r = main.dep_hac_10001()
-        assert r[0] == false
+        assert r["ok"] == false
     }
 
     //
@@ -1256,7 +1256,7 @@ debug bridge {
         test.by(user); test.gas(99)
         test.message(0x4842443100007a69111111111111111111111111111111111111111101)
         var r = main.dep_husd_frac()
-        assert r[0] == false
+        assert r["ok"] == false
     }
 
     //
@@ -1265,7 +1265,7 @@ debug bridge {
         test.by(user); test.gas(99)
         test.message(0x4842443100007a69111111111111111111111111111111111111111101)
         var r = main.dep_husd_99()
-        assert r[0] == false
+        assert r["ok"] == false
     }
 
     //
@@ -1274,7 +1274,7 @@ debug bridge {
         test.by(user); test.gas(99)
         test.message(0x4842443100007a69111111111111111111111111111111111111111101)
         var r = main.dep_husd_overmax()
-        assert r[0] == false
+        assert r["ok"] == false
     }
 
     //
@@ -1283,7 +1283,7 @@ debug bridge {
         test.by(user); test.gas(99)
         test.message(0x4842443100007a69111111111111111111111111111111111111111101)
         var r = main.dep_husd_serial123()
-        assert r[0] == false
+        assert r["ok"] == false
     }
 
     //
@@ -1292,7 +1292,7 @@ debug bridge {
         test.by(user); test.gas(99)
         test.message(0x4842443100007a69111111111111111111111111111111111111111100)
         var r = main.dep_hac_sub()
-        assert r[0] == false
+        assert r["ok"] == false
     }
 
     //
@@ -1300,16 +1300,16 @@ debug bridge {
         test.new_tx()
         test.by(s1); test.gas(99)
         var r = main.gov_pause_1()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(user); test.gas(99)
         test.message(0x4842443100007a69111111111111111111111111111111111111111100)
         var r2 = main.deposit_hac_100()
-        assert r2[0] == false
+        assert r2["ok"] == false
         test.new_tx()
         test.gas(99)
         var r3 = main.read_pause1()
-        assert r3[0]
+        assert r3["ok"]
     }
 
     //
@@ -1317,16 +1317,16 @@ debug bridge {
         test.new_tx()
         test.by(s1); test.gas(99)
         var r = main.gov_pause_2()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(user); test.gas(99)
         test.message(0x4842443100007a69111111111111111111111111111111111111111100)
         var r2 = main.deposit_hac_100()
-        assert r2[0] == false
+        assert r2["ok"] == false
         test.new_tx()
         test.gas(99)
         var r3 = main.read_pause2()
-        assert r3[0]
+        assert r3["ok"]
     }
 
     //
@@ -1334,16 +1334,16 @@ debug bridge {
         test.new_tx()
         test.by(s1); test.gas(99)
         var r = main.gov_pause_8()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(user); test.gas(99)
         test.message(0x4842443100007a69111111111111111111111111111111111111111101)
         var r2 = main.dep_husd_100()
-        assert r2[0] == false
+        assert r2["ok"] == false
         test.new_tx()
         test.gas(99)
         var r3 = main.read_lane49_0()
-        assert r3[0]
+        assert r3["ok"]
     }
 
     //
@@ -1351,12 +1351,12 @@ debug bridge {
         test.new_tx()
         test.by(s1); test.gas(99)
         var r = main.gov_pause_16()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(user); test.gas(99)
         test.message(0x4842443100007a69111111111111111111111111111111111111111102)
         var r2 = main.dep_husd_100()
-        assert r2[0] == false
+        assert r2["ok"] == false
     }
 
     //
@@ -1364,16 +1364,16 @@ debug bridge {
         test.new_tx()
         test.by(s1); test.gas(99)
         var r = main.gov_pause_32()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(user); test.gas(99)
         test.message(0x4842443100007a69111111111111111111111111111111111111111101)
         var r2 = main.dep_husd_100()
-        assert r2[0]
+        assert r2["ok"]
         test.new_tx()
         test.gas(99)
         var r3 = main.read_lane49()
-        assert r3[0]
+        assert r3["ok"]
     }
 
     //
@@ -1381,16 +1381,16 @@ debug bridge {
         test.new_tx()
         test.by(s1); test.signers([s2, s3]); test.gas(99)
         var r = main.spoke_pause_1()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(user); test.gas(99)
         test.message(0x4842443100007a69111111111111111111111111111111111111111100)
         var r2 = main.deposit_hac_100()
-        assert r2[0] == false
+        assert r2["ok"] == false
         test.new_tx()
         test.gas(99)
         var r3 = main.read_spokepause1_lane45_0()
-        assert r3[0]
+        assert r3["ok"]
     }
 
     // ========================================================================
@@ -1404,16 +1404,16 @@ debug bridge {
         test.by(user); test.gas(99)
         test.message(0x4842443100007a69111111111111111111111111111111111111111100)
         var r = main.deposit_hac_100()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(s1); test.gas(99)
         test.message(0x484252310000000001bff153a4)
         var r2 = main.rel_hac_100()
-        assert r2[0]
+        assert r2["ok"]
         test.new_tx()
         test.gas(99)
         var r3 = main.read_rel1()
-        assert r3[0]
+        assert r3["ok"]
     }
 
     //
@@ -1422,26 +1422,26 @@ debug bridge {
         test.by(user); test.gas(99)
         test.message(0x4842443100007a69111111111111111111111111111111111111111100)
         var r = main.deposit_hac_100()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(s1); test.gas(99)
         test.message(0x484252310000000001bff153a4)
         var r2 = main.rel_hac_100()
-        assert r2[0]
+        assert r2["ok"]
         test.new_tx()
         test.by(user); test.gas(99)
         test.message(0x4842443100007a69111111111111111111111111111111111111111100)
         var r3 = main.deposit_hac_100()
-        assert r3[0]
+        assert r3["ok"]
         test.new_tx()
         test.by(s1); test.gas(99)
         test.message(0x4842523100000000024bd3adc4)
         var r4 = main.rel_hac_100()
-        assert r4[0]
+        assert r4["ok"]
         test.new_tx()
         test.gas(99)
         var r5 = main.read_nonce2()
-        assert r5[0]
+        assert r5["ok"]
     }
 
     //
@@ -1450,25 +1450,25 @@ debug bridge {
         test.by(user); test.gas(99)
         test.message(0x4842443100007a69111111111111111111111111111111111111111100)
         var r = main.deposit_hac_100()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(user); test.gas(99)
         test.message(0x484252310000000001bff153a4)
         var r2 = main.rel_hac_100()
-        assert r2[0] == false
+        assert r2["ok"] == false
         test.new_tx()
         test.gas(99)
         var r3 = main.read_nosign()
-        assert r3[0]
+        assert r3["ok"]
         test.new_tx()
         test.by(s1); test.gas(99)
         test.message(0x484252310000000001bff153a4)
         var r4 = main.rel_hac_100()
-        assert r4[0]
+        assert r4["ok"]
         test.new_tx()
         test.gas(99)
         var r5 = main.read_lane37_1()
-        assert r5[0]
+        assert r5["ok"]
     }
 
     //
@@ -1477,21 +1477,21 @@ debug bridge {
         test.by(user); test.gas(99)
         test.message(0x4842443100007a69111111111111111111111111111111111111111100)
         var r = main.deposit_hac_100()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(s1); test.gas(99)
         test.message(0x484252310000000001bff153a4)
         var r2 = main.rel_hac_100()
-        assert r2[0]
+        assert r2["ok"]
         test.new_tx()
         test.by(s1); test.gas(99)
         test.message(0x4842523100000000057a96166d)
         var r3 = main.rel_hac_100()
-        assert r3[0] == false
+        assert r3["ok"] == false
         test.new_tx()
         test.gas(99)
         var r4 = main.read_nonce1_used100()
-        assert r4[0]
+        assert r4["ok"]
     }
 
     //
@@ -1500,25 +1500,25 @@ debug bridge {
         test.by(user); test.gas(99)
         test.message(0x4842443100007a69111111111111111111111111111111111111111100)
         var r = main.deposit_hac_100()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(s1); test.gas(99)
         test.message(0x484252310000000001f8d737e2)
         var r2 = main.rel_hac_100()
-        assert r2[0] == false
+        assert r2["ok"] == false
         test.new_tx()
         test.gas(99)
         var r3 = main.read_check4bad()
-        assert r3[0]
+        assert r3["ok"]
         test.new_tx()
         test.by(s1); test.gas(99)
         test.message(0x484252310000000001bff153a4)
         var r4 = main.rel_hac_100()
-        assert r4[0]
+        assert r4["ok"]
         test.new_tx()
         test.gas(99)
         var r5 = main.read_lane37_1()
-        assert r5[0]
+        assert r5["ok"]
     }
 
     //
@@ -1527,21 +1527,21 @@ debug bridge {
         test.by(user); test.gas(99)
         test.message(0x4842443100007a69111111111111111111111111111111111111111100)
         var r = main.dep_hac_1100()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(s1); test.gas(99)
         test.message(0x48425231000000000177a06358)
         var r2 = main.rel_hac_1100()
-        assert r2[0] == false
+        assert r2["ok"] == false
         test.new_tx()
         test.by(s1); test.signers([s2]); test.gas(99)
         test.message(0x48425231000000000177a06358)
         var r3 = main.rel_hac_1100()
-        assert r3[0]
+        assert r3["ok"]
         test.new_tx()
         test.gas(99)
         var r4 = main.read_overquota()
-        assert r4[0]
+        assert r4["ok"]
     }
 
     //
@@ -1550,28 +1550,28 @@ debug bridge {
         test.by(user); test.gas(99)
         test.message(0x4842443100007a69111111111111111111111111111111111111111100)
         var r = main.deposit_hac_100()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(s1); test.gas(99)
         test.message(0x484252310000000001bff153a4)
         var r2 = main.rel_hac_100()
-        assert r2[0]
+        assert r2["ok"]
         test.new_tx()
         test.advance(300)
         test.new_tx()
         test.by(user); test.gas(99)
         test.message(0x4842443100007a69111111111111111111111111111111111111111100)
         var r3 = main.deposit_hac_100()
-        assert r3[0]
+        assert r3["ok"]
         test.new_tx()
         test.by(s1); test.gas(99)
         test.message(0x4842523100000000024bd3adc4)
         var r4 = main.rel_hac_100()
-        assert r4[0]
+        assert r4["ok"]
         test.new_tx()
         test.gas(99)
         var r5 = main.read_window_reset()
-        assert r5[0]
+        assert r5["ok"]
     }
 
     //
@@ -1580,39 +1580,39 @@ debug bridge {
         test.by(user); test.gas(99)
         test.message(0x4842443100007a69111111111111111111111111111111111111111100)
         var r = main.dep_hac_1000()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(s1); test.gas(99)
         test.message(0x48425231000000000139f6aeef)
         var r2 = main.rel_hac_1000()
-        assert r2[0]
+        assert r2["ok"]
         test.new_tx()
         test.gas(99)
         var r3 = main.read_used1000()
-        assert r3[0]
+        assert r3["ok"]
         test.new_tx()
         test.by(s1); test.signers([s2, s3]); test.gas(99)
         var r4 = main.policy_lim1()
-        assert r4[0]
+        assert r4["ok"]
         test.new_tx()
         test.by(user); test.gas(99)
         test.message(0x4842443100007a69111111111111111111111111111111111111111100)
         var r5 = main.deposit_hac_100()
-        assert r5[0]
+        assert r5["ok"]
         test.new_tx()
         test.by(s1); test.gas(99)
         test.message(0x4842523100000000024bd3adc4)
         var r6 = main.rel_hac_100()
-        assert r6[0] == false
+        assert r6["ok"] == false
         test.new_tx()
         test.by(s1); test.signers([s2]); test.gas(99)
         test.message(0x4842523100000000024bd3adc4)
         var r7 = main.rel_hac_100()
-        assert r7[0]
+        assert r7["ok"]
         test.new_tx()
         test.gas(99)
         var r8 = main.read_minbranch()
-        assert r8[0]
+        assert r8["ok"]
     }
 
     //
@@ -1621,21 +1621,21 @@ debug bridge {
         test.by(user); test.gas(99)
         test.message(0x4842443100007a69111111111111111111111111111111111111111100)
         var r = main.deposit_hac_100()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(s1); test.signers([s2]); test.gas(99)
         test.message(0x48425231000000000132ee26540054c822e534615be38fb57453f887a9f7e39b3c97)
         var r2 = main.rel_hac_100()
-        assert r2[0] == false
+        assert r2["ok"] == false
         test.new_tx()
         test.by(s1); test.signers([s2, s3]); test.gas(99)
         test.message(0x48425231000000000132ee26540054c822e534615be38fb57453f887a9f7e39b3c97)
         var r3 = main.rel_hac_100()
-        assert r3[0]
+        assert r3["ok"]
         test.new_tx()
         test.gas(99)
         var r4 = main.read_redirect()
-        assert r4[0]
+        assert r4["ok"]
     }
 
     //
@@ -1644,16 +1644,16 @@ debug bridge {
         test.by(user); test.gas(99)
         test.message(0x4842443100007a69111111111111111111111111111111111111111100)
         var r = main.deposit_hac_100()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(s1); test.signers([s2, s3]); test.gas(99)
         test.message(0x484252310000000001bff153a4006eaff95bc81a45ce538af037d6a112b60c27a6f7)
         var r2 = main.rel_hac_100()
-        assert r2[0] == false
+        assert r2["ok"] == false
         test.new_tx()
         test.gas(99)
         var r3 = main.read_lane37_0()
-        assert r3[0]
+        assert r3["ok"]
     }
 
     //
@@ -1662,12 +1662,12 @@ debug bridge {
         test.by(user); test.gas(99)
         test.message(0x4842443100007a69111111111111111111111111111111111111111100)
         var r = main.deposit_hac_100()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(s1); test.signers([s2, s3]); test.gas(99)
         test.message(0x48425231000000000132ee2654011111111111111111111111111111111111111111)
         var r2 = main.rel_hac_100()
-        assert r2[0] == false
+        assert r2["ok"] == false
     }
 
     //
@@ -1675,21 +1675,21 @@ debug bridge {
         test.new_tx()
         test.by(s1); test.signers([s2, s3]); test.gas(99)
         var r = main.policy_std()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(user); test.gas(99)
         test.message(0x4842443100007a69111111111111111111111111111111111111111100)
         var r2 = main.dep_hacd_1()
-        assert r2[0]
+        assert r2["ok"]
         test.new_tx()
         test.by(s1); test.gas(99)
         test.message(0x484252310000000001019fb054)
         var r3 = main.rel_hacd_1()
-        assert r3[0]
+        assert r3["ok"]
         test.new_tx()
         test.gas(99)
         var r4 = main.read_hacd_rel()
-        assert r4[0]
+        assert r4["ok"]
     }
 
     //
@@ -1697,26 +1697,26 @@ debug bridge {
         test.new_tx()
         test.by(s1); test.signers([s2, s3]); test.gas(99)
         var r = main.policy_std()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(user); test.gas(99)
         test.message(0x4842443100007a69111111111111111111111111111111111111111100)
         var r2 = main.dep_hacd_1()
-        assert r2[0]
+        assert r2["ok"]
         test.new_tx()
         test.by(user); test.gas(99)
         test.message(0x4842443100007a69111111111111111111111111111111111111111100)
         var r3 = main.dep_hacd_1_b()
-        assert r3[0]
+        assert r3["ok"]
         test.new_tx()
         test.by(s1); test.gas(99)
         test.message(0x484252310000000001019fb054)
         var r4 = main.rel_hacd_1_b()
-        assert r4[0] == false
+        assert r4["ok"] == false
         test.new_tx()
         test.gas(99)
         var r5 = main.read_hacd_mismatch()
-        assert r5[0]
+        assert r5["ok"]
     }
 
     //
@@ -1725,16 +1725,16 @@ debug bridge {
         test.by(user); test.gas(99)
         test.message(0x4842443100007a69111111111111111111111111111111111111111101)
         var r = main.dep_husd_200()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(s1); test.gas(99)
         test.message(0x48425231000000000158b356a4)
         var r2 = main.rel_husd_200()
-        assert r2[0]
+        assert r2["ok"]
         test.new_tx()
         test.gas(99)
         var r3 = main.read_husd_rel()
-        assert r3[0]
+        assert r3["ok"]
     }
 
     //
@@ -1743,16 +1743,16 @@ debug bridge {
         test.by(user); test.gas(99)
         test.message(0x4842443100007a69111111111111111111111111111111111111111101)
         var r = main.dep_husd_200()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(s1); test.gas(99)
         test.message(0x48425231000000000158b356a4)
         var r2 = main.rel_husd_200_frac()
-        assert r2[0] == false
+        assert r2["ok"] == false
         test.new_tx()
         test.gas(99)
         var r3 = main.read_husd_scale()
-        assert r3[0]
+        assert r3["ok"]
     }
 
     //
@@ -1761,12 +1761,12 @@ debug bridge {
         test.by(user); test.gas(99)
         test.message(0x4842443100007a69111111111111111111111111111111111111111100)
         var r = main.deposit_hac_100()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(s1); test.signers([s2, s3]); test.gas(99)
         test.message(0x484252310200000001bff153a4)
         var r2 = main.rel_hac_100()
-        assert r2[0] == false
+        assert r2["ok"] == false
     }
 
     //
@@ -1774,21 +1774,21 @@ debug bridge {
         test.new_tx()
         test.by(s1); test.gas(99)
         var r = main.gov_pause_4()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(user); test.gas(99)
         test.message(0x4842443100007a69111111111111111111111111111111111111111100)
         var r2 = main.deposit_hac_100()
-        assert r2[0]
+        assert r2["ok"]
         test.new_tx()
         test.by(s1); test.signers([s2, s3]); test.gas(99)
         test.message(0x484252310000000001bff153a4)
         var r3 = main.rel_hac_100()
-        assert r3[0] == false
+        assert r3["ok"] == false
         test.new_tx()
         test.gas(99)
         var r4 = main.read_lane37_0_lane45_1()
-        assert r4[0]
+        assert r4["ok"]
     }
 
     //
@@ -1796,21 +1796,21 @@ debug bridge {
         test.new_tx()
         test.by(s1); test.gas(99)
         var r = main.gov_pause_128()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(user); test.gas(99)
         test.message(0x4842443100007a69111111111111111111111111111111111111111101)
         var r2 = main.dep_husd_200()
-        assert r2[0]
+        assert r2["ok"]
         test.new_tx()
         test.by(s1); test.signers([s2, s3]); test.gas(99)
         test.message(0x48425231000000000158b356a4)
         var r3 = main.rel_husd_200()
-        assert r3[0] == false
+        assert r3["ok"] == false
         test.new_tx()
         test.gas(99)
         var r4 = main.read_lane41_0()
-        assert r4[0]
+        assert r4["ok"]
     }
 
     //
@@ -1819,20 +1819,20 @@ debug bridge {
         test.by(user); test.gas(99)
         test.message(0x4842443100007a69111111111111111111111111111111111111111100)
         var r = main.deposit_hac_100()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(s1); test.signers([s2, s3]); test.gas(99)
         var r2 = main.spoke_pause_1()
-        assert r2[0]
+        assert r2["ok"]
         test.new_tx()
         test.by(s1); test.signers([s2, s3]); test.gas(99)
         test.message(0x484252310000000001bff153a4)
         var r3 = main.rel_hac_100()
-        assert r3[0] == false
+        assert r3["ok"] == false
         test.new_tx()
         test.gas(99)
         var r4 = main.read_lane37_0()
-        assert r4[0]
+        assert r4["ok"]
     }
 
     //
@@ -1840,21 +1840,21 @@ debug bridge {
         test.new_tx()
         test.by(s1); test.signers([s2, s3]); test.gas(99)
         var r = main.addspoke_a()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(user); test.gas(99)
         test.message(0x4842443100007a6a111111111111111111111111111111111111111100)
         var r2 = main.deposit_hac_100()
-        assert r2[0]
+        assert r2["ok"]
         test.new_tx()
         test.by(s1); test.gas(99)
         test.message(0x484252310100000001347e8e88)
         var r3 = main.rel_hac_100()
-        assert r3[0]
+        assert r3["ok"]
         test.new_tx()
         test.gas(99)
         var r4 = main.read_spoke2()
-        assert r4[0]
+        assert r4["ok"]
     }
 
     //
@@ -1863,16 +1863,16 @@ debug bridge {
         test.by(user); test.gas(99)
         test.message(0x4842443100007a69111111111111111111111111111111111111111100)
         var r = main.dep_hac_10000()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(s1); test.signers([s2]); test.gas(99)
         test.message(0x484252310000000001f7890032)
         var r2 = main.rel_hac_10000()
-        assert r2[0]
+        assert r2["ok"]
         test.new_tx()
         test.gas(99)
         var r3 = main.read_hacmax_rel()
-        assert r3[0]
+        assert r3["ok"]
     }
 
     //
@@ -1881,12 +1881,12 @@ debug bridge {
         test.by(user); test.gas(99)
         test.message(0x4842443100007a69111111111111111111111111111111111111111100)
         var r = main.deposit_hac_100()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(s1); test.gas(99)
         test.message(0x484252310000000001bff153)
         var r2 = main.rel_hac_100()
-        assert r2[0] == false
+        assert r2["ok"] == false
     }
 
     //
@@ -1895,12 +1895,12 @@ debug bridge {
         test.by(user); test.gas(99)
         test.message(0x4842443100007a69111111111111111111111111111111111111111100)
         var r = main.deposit_hac_100()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(s1); test.gas(99)
         test.message(0x484252310000000001bff153a400)
         var r2 = main.rel_hac_100()
-        assert r2[0] == false
+        assert r2["ok"] == false
     }
 
     //
@@ -1909,12 +1909,12 @@ debug bridge {
         test.by(user); test.gas(99)
         test.message(0x4842443100007a69111111111111111111111111111111111111111100)
         var r = main.deposit_hac_100()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(s1); test.signers([s2, s3]); test.gas(99)
         test.message(0x48425231000000000132ee26540054c822e534615be38fb57453f887a9f7e39b3c9700)
         var r2 = main.rel_hac_100()
-        assert r2[0] == false
+        assert r2["ok"] == false
     }
 
     //
@@ -1923,12 +1923,12 @@ debug bridge {
         test.by(user); test.gas(99)
         test.message(0x4842443100007a69111111111111111111111111111111111111111100)
         var r = main.deposit_hac_100()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(s1); test.gas(99)
         test.message(0x484252320000000001bff153a4)
         var r2 = main.rel_hac_100()
-        assert r2[0] == false
+        assert r2["ok"] == false
     }
 
     //
@@ -1937,7 +1937,7 @@ debug bridge {
         test.by(user); test.gas(99)
         test.message(0x4842443100007a69111111111111111111111111111111111111111100)
         var r = main.msg_double()
-        assert r[0] == false
+        assert r["ok"] == false
     }
 
     // ========================================================================
@@ -1949,15 +1949,15 @@ debug bridge {
         test.new_tx()
         test.by(s1); test.gas(99)
         var r = main.gov_pause_2()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(s1); test.gas(99)
         var r2 = main.gov_pause_3()
-        assert r2[0]
+        assert r2["ok"]
         test.new_tx()
         test.gas(99)
         var r3 = main.read_pause3()
-        assert r3[0]
+        assert r3["ok"]
     }
 
     //
@@ -1965,19 +1965,19 @@ debug bridge {
         test.new_tx()
         test.by(s1); test.gas(99)
         var r = main.gov_pause_2()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(s1); test.signers([s2]); test.gas(99)
         var r2 = main.gov_pause_0()
-        assert r2[0] == false
+        assert r2["ok"] == false
         test.new_tx()
         test.by(s1); test.signers([s2, s3]); test.gas(99)
         var r3 = main.gov_pause_0()
-        assert r3[0]
+        assert r3["ok"]
         test.new_tx()
         test.gas(99)
         var r4 = main.read_pause0()
-        assert r4[0]
+        assert r4["ok"]
     }
 
     //
@@ -1985,7 +1985,7 @@ debug bridge {
         test.new_tx()
         test.by(s1); test.signers([s2, s3]); test.gas(99)
         var r = main.gov_pause_256()
-        assert r[0] == false
+        assert r["ok"] == false
     }
 
     //
@@ -1993,7 +1993,7 @@ debug bridge {
         test.new_tx()
         test.by(s1); test.signers([s2, s3]); test.gas(99)
         var r = main.gov_pause_0()
-        assert r[0] == false
+        assert r["ok"] == false
     }
 
     //
@@ -2001,19 +2001,19 @@ debug bridge {
         test.new_tx()
         test.by(s1); test.signers([s2, s3]); test.gas(99)
         var r = main.spoke_pause_1()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.gas(99)
         var r2 = main.read_spokepause1()
-        assert r2[0]
+        assert r2["ok"]
         test.new_tx()
         test.by(s1); test.signers([s2, s3]); test.gas(99)
         var r3 = main.spoke_pause_0()
-        assert r3[0]
+        assert r3["ok"]
         test.new_tx()
         test.gas(99)
         var r4 = main.read_spokepause0()
-        assert r4[0]
+        assert r4["ok"]
     }
 
     //
@@ -2021,7 +2021,7 @@ debug bridge {
         test.new_tx()
         test.by(s1); test.signers([s2, s3]); test.gas(99)
         var r = main.spoke_pause_unk()
-        assert r[0] == false
+        assert r["ok"] == false
     }
 
     //
@@ -2029,11 +2029,11 @@ debug bridge {
         test.new_tx()
         test.by(s1); test.signers([s2, s3]); test.gas(99)
         var r = main.spoke_pause_1()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(s1); test.signers([s2, s3]); test.gas(99)
         var r2 = main.spoke_pause_1()
-        assert r2[0] == false
+        assert r2["ok"] == false
     }
 
     //
@@ -2041,7 +2041,7 @@ debug bridge {
         test.new_tx()
         test.by(s1); test.signers([s2, s3]); test.gas(99)
         var r = main.spoke_pause_2()
-        assert r[0] == false
+        assert r["ok"] == false
     }
 
     //
@@ -2049,30 +2049,30 @@ debug bridge {
         test.new_tx()
         test.by(s1); test.signers([s2, s3]); test.gas(99)
         var r = main.replace_rot()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.gas(99)
         var r2 = main.read_rot()
-        assert r2[0]
+        assert r2["ok"]
         test.new_tx()
         test.by(user); test.gas(99)
         test.message(0x4842443100007a69111111111111111111111111111111111111111100)
         var r3 = main.deposit_hac_100()
-        assert r3[0]
+        assert r3["ok"]
         test.new_tx()
         test.by(s3); test.gas(99)
         test.message(0x484252310000000001bff153a4)
         var r4 = main.rel_hac_100()
-        assert r4[0] == false
+        assert r4["ok"] == false
         test.new_tx()
         test.by(s4); test.gas(99)
         test.message(0x484252310000000001dac6e02d)
         var r5 = main.rel_hac_100()
-        assert r5[0]
+        assert r5["ok"]
         test.new_tx()
         test.gas(99)
         var r6 = main.read_lane37_1()
-        assert r6[0]
+        assert r6["ok"]
     }
 
     //
@@ -2080,7 +2080,7 @@ debug bridge {
         test.new_tx()
         test.by(s1); test.signers([s2, s3]); test.gas(99)
         var r = main.replace_dup()
-        assert r[0] == false
+        assert r["ok"] == false
     }
 
     //
@@ -2088,7 +2088,7 @@ debug bridge {
         test.new_tx()
         test.by(s1); test.signers([s2, s3]); test.gas(99)
         var r = main.replace_n2()
-        assert r[0] == false
+        assert r["ok"] == false
     }
 
     //
@@ -2096,7 +2096,7 @@ debug bridge {
         test.new_tx()
         test.by(s1); test.signers([s2, s3]); test.gas(99)
         var r = main.replace_n22()
-        assert r[0] == false
+        assert r["ok"] == false
     }
 
     //
@@ -2104,43 +2104,43 @@ debug bridge {
         test.new_tx()
         test.by(s1); test.signers([s2, s3]); test.gas(99)
         var r = main.replace_7()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.gas(99)
         var r2 = main.read_7()
-        assert r2[0]
+        assert r2["ok"]
         test.new_tx()
         test.by(user); test.gas(99)
         test.message(0x4842443100007a69111111111111111111111111111111111111111100)
         var r3 = main.deposit_hac_100()
-        assert r3[0]
+        assert r3["ok"]
         test.new_tx()
         test.by(user); test.gas(99)
         test.message(0x4842443100007a69111111111111111111111111111111111111111100)
         var r4 = main.deposit_hac_100()
-        assert r4[0]
+        assert r4["ok"]
         test.new_tx()
         test.by(s1); test.gas(99)
         test.message(0x484252310000000001bff153a4)
         var r5 = main.rel_hac_100()
-        assert r5[0] == false
+        assert r5["ok"] == false
         test.new_tx()
         test.by(s1); test.signers([s2]); test.gas(99)
         test.message(0x484252310000000001bff153a4)
         var r6 = main.rel_hac_100()
-        assert r6[0]
+        assert r6["ok"]
         test.new_tx()
         test.by(s1); test.signers([s2, s3, s4, s5]); test.gas(99)
         var r7 = main.policy_std()
-        assert r7[0] == false
+        assert r7["ok"] == false
         test.new_tx()
         test.by(s1); test.signers([s2, s3, s4, s5, s6]); test.gas(99)
         var r8 = main.policy_std()
-        assert r8[0]
+        assert r8["ok"]
         test.new_tx()
         test.gas(99)
         var r9 = main.read_byte2_1()
-        assert r9[0]
+        assert r9["ok"]
     }
 
     //
@@ -2148,11 +2148,11 @@ debug bridge {
         test.new_tx()
         test.by(s1); test.signers([s2, s3]); test.gas(99)
         var r = main.policy_std()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.gas(99)
         var r2 = main.read_policy()
-        assert r2[0]
+        assert r2["ok"]
     }
 
     //
@@ -2160,7 +2160,7 @@ debug bridge {
         test.new_tx()
         test.by(s1); test.signers([s2, s3]); test.gas(99)
         var r = main.policy_size8()
-        assert r[0] == false
+        assert r["ok"] == false
     }
 
     //
@@ -2168,7 +2168,7 @@ debug bridge {
         test.new_tx()
         test.by(s1); test.signers([s2, s3]); test.gas(99)
         var r = main.policy_lhac0()
-        assert r[0] == false
+        assert r["ok"] == false
     }
 
     //
@@ -2176,7 +2176,7 @@ debug bridge {
         test.new_tx()
         test.by(s1); test.signers([s2, s3]); test.gas(99)
         var r = main.policy_lhacd0()
-        assert r[0] == false
+        assert r["ok"] == false
     }
 
     //
@@ -2184,7 +2184,7 @@ debug bridge {
         test.new_tx()
         test.by(s1); test.signers([s2, s3]); test.gas(99)
         var r = main.policy_lhusd0()
-        assert r[0] == false
+        assert r["ok"] == false
     }
 
     //
@@ -2192,7 +2192,7 @@ debug bridge {
         test.new_tx()
         test.by(s1); test.signers([s2, s3]); test.gas(99)
         var r = main.policy_minhac0()
-        assert r[0] == false
+        assert r["ok"] == false
     }
 
     //
@@ -2200,7 +2200,7 @@ debug bridge {
         test.new_tx()
         test.by(s1); test.signers([s2, s3]); test.gas(99)
         var r = main.policy_minhacd0()
-        assert r[0] == false
+        assert r["ok"] == false
     }
 
     //
@@ -2208,7 +2208,7 @@ debug bridge {
         test.new_tx()
         test.by(s1); test.signers([s2, s3]); test.gas(99)
         var r = main.policy_minhacd201()
-        assert r[0] == false
+        assert r["ok"] == false
     }
 
     //
@@ -2216,7 +2216,7 @@ debug bridge {
         test.new_tx()
         test.by(s1); test.signers([s2, s3]); test.gas(99)
         var r = main.policy_minhusd0()
-        assert r[0] == false
+        assert r["ok"] == false
     }
 
     //
@@ -2224,11 +2224,11 @@ debug bridge {
         test.new_tx()
         test.by(s1); test.signers([s2, s3]); test.gas(99)
         var r = main.addspoke_a()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.gas(99)
         var r2 = main.read_addspoke()
-        assert r2[0]
+        assert r2["ok"]
     }
 
     //
@@ -2236,7 +2236,7 @@ debug bridge {
         test.new_tx()
         test.by(s1); test.signers([s2, s3]); test.gas(99)
         var r = main.addspoke_sz3()
-        assert r[0] == false
+        assert r["ok"] == false
     }
 
     //
@@ -2244,7 +2244,7 @@ debug bridge {
         test.new_tx()
         test.by(s1); test.signers([s2, s3]); test.gas(99)
         var r = main.addspoke_c0()
-        assert r[0] == false
+        assert r["ok"] == false
     }
 
     //
@@ -2252,7 +2252,7 @@ debug bridge {
         test.new_tx()
         test.by(s1); test.signers([s2, s3]); test.gas(99)
         var r = main.addspoke_dup()
-        assert r[0] == false
+        assert r["ok"] == false
     }
 
     //
@@ -2260,15 +2260,15 @@ debug bridge {
         test.new_tx()
         test.by(s1); test.signers([s2, s3]); test.gas(99)
         var r = main.addspoke_fill()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.gas(99)
         var r2 = main.read_fill6()
-        assert r2[0]
+        assert r2["ok"]
         test.new_tx()
         test.by(s1); test.signers([s2, s3]); test.gas(99)
         var r3 = main.addspoke_g()
-        assert r3[0] == false
+        assert r3["ok"] == false
     }
 
     // ========================================================================
@@ -2280,7 +2280,7 @@ debug bridge {
         test.new_tx()
         test.gas(99)
         var r = main.check4_width()
-        assert r[0]
+        assert r["ok"]
     }
 
     //
@@ -2289,7 +2289,7 @@ debug bridge {
         test.by(s1); test.gas(99)
         test.message(0x484252310000000001bff153a4)
         var r = main.check4_msg()
-        assert r[0]
+        assert r["ok"]
     }
 
     //
@@ -2297,7 +2297,7 @@ debug bridge {
         test.new_tx()
         test.by(s1); test.gas(60)
         var r = main.check4_dir2()
-        assert r[0] == false
+        assert r["ok"] == false
     }
 
     //
@@ -2305,7 +2305,7 @@ debug bridge {
         test.new_tx()
         test.by(s1); test.gas(60)
         var r = main.check4_asset0()
-        assert r[0] == false
+        assert r["ok"] == false
     }
 
     //
@@ -2313,7 +2313,7 @@ debug bridge {
         test.new_tx()
         test.by(s1); test.gas(60)
         var r = main.check4_asset4()
-        assert r[0] == false
+        assert r["ok"] == false
     }
 
     //
@@ -2321,7 +2321,7 @@ debug bridge {
         test.new_tx()
         test.by(s1); test.gas(60)
         var r = main.check4_token3()
-        assert r[0] == false
+        assert r["ok"] == false
     }
 
     // ========================================================================
@@ -2334,15 +2334,15 @@ debug bridge {
         test.by(user); test.gas(99)
         test.message(0x4842443100007a69111111111111111111111111111111111111111100)
         var r = main.deposit_hac_100()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(s1); test.signers([s2, s3]); test.gas(99)
         var r2 = main.halt()
-        assert r2[0] == false
+        assert r2["ok"] == false
         test.new_tx()
         test.gas(99)
         var r3 = main.read_hac_escrow()
-        assert r3[0]
+        assert r3["ok"]
     }
 
     //
@@ -2350,20 +2350,20 @@ debug bridge {
         test.new_tx()
         test.by(s1); test.signers([s2, s3]); test.gas(99)
         var r = main.policy_std()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(user); test.gas(99)
         test.message(0x4842443100007a69111111111111111111111111111111111111111100)
         var r2 = main.dep_hacd_1()
-        assert r2[0]
+        assert r2["ok"]
         test.new_tx()
         test.by(s1); test.signers([s2, s3]); test.gas(99)
         var r3 = main.halt()
-        assert r3[0] == false
+        assert r3["ok"] == false
         test.new_tx()
         test.gas(99)
         var r4 = main.read_hacd_escrow()
-        assert r4[0]
+        assert r4["ok"]
     }
 
     //
@@ -2371,19 +2371,19 @@ debug bridge {
         test.new_tx()
         test.by(s1); test.signers([s2, s3]); test.gas(99)
         var r = main.replace_7()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(s1); test.signers([s2, s3, s4, s5, s6]); test.gas(99)
         var r2 = main.halt()
-        assert r2[0] == false
+        assert r2["ok"] == false
         test.new_tx()
         test.by(s1); test.signers([s2, s3, s4, s5, s6, s7]); test.gas(99)
         var r3 = main.halt()
-        assert r3[0]
+        assert r3["ok"]
         test.new_tx()
         test.gas(99)
         var r4 = main.read_halt_all7()
-        assert r4[0]
+        assert r4["ok"]
     }
 
     //
@@ -2391,7 +2391,7 @@ debug bridge {
         test.new_tx()
         test.by(s1); test.signers([s2]); test.gas(99)
         var r = main.halt()
-        assert r[0] == false
+        assert r["ok"] == false
     }
 
     //
@@ -2399,11 +2399,11 @@ debug bridge {
         test.new_tx()
         test.by(s1); test.signers([s2, s3]); test.gas(99)
         var r = main.halt()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.gas(99)
         var r2 = main.read_halt()
-        assert r2[0]
+        assert r2["ok"]
     }
 
     //
@@ -2411,12 +2411,12 @@ debug bridge {
         test.new_tx()
         test.by(s1); test.signers([s2, s3]); test.gas(99)
         var r = main.halt()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(user); test.gas(99)
         test.message(0x4842443100007a69111111111111111111111111111111111111111100)
         var r2 = main.deposit_hac_100()
-        assert r2[0] == false
+        assert r2["ok"] == false
     }
 
     //
@@ -2424,12 +2424,12 @@ debug bridge {
         test.new_tx()
         test.by(s1); test.signers([s2, s3]); test.gas(99)
         var r = main.halt()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(s1); test.signers([s2, s3]); test.gas(99)
         test.message(0x484252310000000001bff153a4)
         var r2 = main.rel_hac_100()
-        assert r2[0] == false
+        assert r2["ok"] == false
     }
 
     //
@@ -2437,10 +2437,10 @@ debug bridge {
         test.new_tx()
         test.by(s1); test.signers([s2, s3]); test.gas(99)
         var r = main.halt()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(s1); test.signers([s2, s3]); test.gas(99)
         var r2 = main.gov_pause_1()
-        assert r2[0] == false
+        assert r2["ok"] == false
     }
 }

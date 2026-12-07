@@ -64,7 +64,7 @@ contract Escrow {
     }
 
     // Buyer confirms receipt (releases funds)
-    function external release(escrow_id: u64) -> u32 {
+    function external `release`(escrow_id: u64) -> u32 {
         var addr = tx_main_addr()
         var buyer = self.load_escrow_buyer(escrow_id)
         assert buyer == addr

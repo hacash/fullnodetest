@@ -1,0 +1,34 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// guard-matrix/instance cell: instance_construct @ L2 (the runtime receipt
+// face of C4 registration table row C7 -- the ruling N9-8 handover cell:
+// CALLSELF needs a deployment context; the test track reaches the
+// instance-internal entry directly via the construct argv of test.deploy;
+// test.* hooks are available only in the root (plan §domain-table: maincall
+// units have no test slot), so this cell skips the tx_* wrapper and calls
+// test.deploy directly inside the root).
+// The level is injected by pack run.sh via --guard-level L2; the lock header
+// guard L2 pins the real level.
+// Cell expectation: the bare-byte construct goes straight into the
+// instance-internal entry (no guard); the deployment succeeds
+// ============================================================================
+
+include "matrix.fitsh"
+
+debug InstMatrixL2 {
+    lib main = 255
+    lib test = 254
+    account alice = "gm-instance-alice"
+
+    // Note: no prelude deploy -- Inst is deployed via test.deploy only
+    // inside this root; the construct argv (1B bare byte) goes straight to
+    // abstract Construct(p: Point).
+
+    function instance_construct() {
+        test.by(alice)
+        test.gas(199)
+        var r = test.deploy("Inst", 0x01)
+        assert r["ok"]
+    }
+}

@@ -1,0 +1,21 @@
+pragma fitsh 1.0.0
+
+// CHANGES C8 (D8-a) corpus cell — M3 × C8 container-exact NEGATIVE:
+// signature-free caller passes a known `list<u8>` where the callee's
+// framed signature declares `list<u64>`. Container types are exact-match
+// with no covariance (plan §3.6 D9); the check must arm from the caller's
+// library tables alone, master switch off (fitshc default).
+contract CalleeLib {
+    function external total(l: list<u64>) -> u64 {
+        return length(l)
+    }
+}
+
+contract Caller {
+    library [CalleeLib]
+
+    function external probe() -> u64 {
+        var l: list<u8> = list { 1u8 }
+        return CalleeLib::total(l)
+    }
+}

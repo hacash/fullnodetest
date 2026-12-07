@@ -1,0 +1,14 @@
+pragma fitsh 1.0.0
+
+// negatives-plan CN20 / §8.7 A3 §3.3: const annotations are same-cluster
+// domain-checked AND range-checked — 300 does not fit the u8 domain and
+// must be a compile error (the cluster cast law applies to the const's
+// own annotation, not just cross-cluster values like bool -> u64).
+
+contract ConstOverflow {
+    const X: u8 = 300
+
+    function probe() -> u64 {
+        return X
+    }
+}

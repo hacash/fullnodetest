@@ -20,6 +20,6 @@ debug incsec {
     function root_include_positive() {
         test.by(carol)
         var r = main.inc(5)
-        assert r[0]
+        assert r["ok"]
     }
 }

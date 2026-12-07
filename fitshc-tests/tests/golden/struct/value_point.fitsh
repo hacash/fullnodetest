@@ -1,0 +1,205 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// StructValue — fixed-width struct design standard (golden source; inert
+// until the struct feature lands: not registered in fitsh.toml).
+//
+// This file pins ALL fixed-width struct semantics. Fixed-width = every
+// field is a fixed-size scalar (bool/u8/u16/u32/u64/u128/address); the
+// runtime form is a fixed-length bytes buffer in declaration order:
+//   Point { x: 1, y: 2 }  ==  x(8B BE) ++ y(8B BE)
+//
+// Locked semantics (an implementation is complete only when every rule
+// below and every assertion in the paired .test.fitsh holds):
+//
+//   S1  Declaration is schema: the struct declaration exists at compile
+//       time only and contributes zero bytes to the artifact.
+//   S2  Construction: all fields required, no extras; fields are
+//       reordered to declaration order then concatenated. The produced
+//       bytes are byte-identical to the hand-written equivalent buffer
+//       (the golden law).
+//   S3  Field read: constant-offset slice + cast, O(1), independent of
+//       other fields' runtime values.
+//   S4  Field assignment: BUFSET patch on this slot's own copy — O(1),
+//       independent of field count; invisible through other names
+//       (value semantics).
+//   S5  Value semantics: assignment and parameter passing deep-copy;
+//       writes through one copy are invisible through the other.
+//   S6  Conversions: `p as bytes` is identity erasure (free — the value
+//       already IS bytes); `expr as Point` is decode = length assertion
+//       + identity attach. Fixed-width decode is total except for the
+//       length check and address-typed fields (version check); every
+//       correctly-sized bytes is a valid value; no per-field validation.
+//   S7  Storage: a struct value is a legal scalar (Bytes); existing
+//       storage_* builtins work as-is. No new storage primitives.
+//   S8  Nesting: fixed-width struct fields flatten at compile time; a
+//       nested field occupies its sub-struct's byte width at a static
+//       offset. Construction/read/patch all use static offsets.
+//   S9  Interop: Point -> bytes is implicit at runtime/framed boundaries
+//       and storage_* builtins; base bytes primitives (size / ++ / CUT)
+//       require an explicit `p as bytes` (zero-cost erasure). bytes -> Point
+//       requires an explicit `as` outside declared framed boundaries.
+// ============================================================================
+
+contract StructValue {
+
+    const RENT = 100
+    const KEY_P = 0x30
+
+    // ---------------------------------------------------------------
+    // S1/S2: declaration and construction
+    // ---------------------------------------------------------------
+
+    struct Point {
+        x: u64,
+        y: u64,
+    }
+
+    // All fields fixed-width: layout x(8B) y(8B), total 16B.
+    struct Rect {
+        a: Point,
+        b: Point,
+    }
+
+    // S2: construction (declaration-order concatenation).
+    // C3: a `{`-braced literal whose head is not a declared struct name is
+    // a compile error ("not a declared struct") — it never falls back to a
+    // map literal. A typo'd constructor must not silently produce a
+    // runtime-keyed map and disable every field check.
+    function external mk_point(x: u64, y: u64) -> Point {
+        return Point { x: x, y: y }
+    }
+
+    // S2: out-of-order field writing produces byte-identical output to
+    // in-order writing.
+    function external mk_point_reordered(x: u64, y: u64) -> Point {
+        return Point { y: y, x: x }
+    }
+
+    // S3: field read = constant-offset slice + cast.
+    function external get_x(p: bytes) -> u64 {
+        var pt = p as Point
+        return pt.x
+    }
+
+    // S4: assignment = BUFSET patch, affects only this slot's copy.
+    function external patch_x(x: u64) -> u64 {
+        var p = Point { x: 1, y: 2 }
+        p.x = x
+        return p.x
+    }
+
+    // C1: compound assignment on fields joins the item left-value family
+    // (`l[i] += v`): read-patch-writeback on the value form.
+    function external compound(x: u64) -> u64 {
+        var p = Point { x: x, y: 2 }
+        p.x += 5
+        p.y *= 3
+        assert p.x == x + 5
+        assert p.y == 6
+        return p.x + p.y
+    }
+
+    // S5: value semantics — writes through copies are mutually invisible.
+    // This is the anchor contrasted by ref_semantics.fitsh (R2); both
+    // sets of assertions must hold simultaneously.
+    function external copy_semantics() -> u64 {
+        var a = Point { x: 1, y: 2 }
+        var b = a
+        b.x = 9u64
+        // a.x is still 1: b is a deep copy, not an alias.
+        assert a.x == 1
+        assert b.x == 9
+        return a.x + b.x
+    }
+
+    // S6: `as bytes` = identity erasure (free); `as Point` = length
+    // assertion + identity attach.
+    function external encode_decode(x: u64, y: u64) -> u64 {
+        var p = Point { x: x, y: y }
+        var raw = p as bytes
+        // Fixed-width size is a compile-time constant.
+        assert size(raw) == 16
+        var back = raw as Point
+        assert back.x == x
+        assert back.y == y
+        return back.x + back.y
+    }
+
+    // S8: nesting flattens. Rect layout = a.x(8B) a.y(8B) b.x(8B) b.y(8B),
+    // total 32B; static offsets a=0, b=16.
+    function external nested() -> u64 {
+        var r = Rect {
+            a: Point { x: 0, y: 0 },
+            b: Point { x: 3, y: 4 },
+        }
+        // Nested reads: static offsets.
+        assert r.a.x == 0
+        assert r.b.y == 4
+        // Nested patch: S4 semantics at the flattened offset.
+        r.b.x = 30u64
+        assert r.b.x == 30
+        assert r.a.x == 0
+        assert size(r as bytes) == 32
+        return r.b.x
+    }
+
+    // ---------------------------------------------------------------
+    // S7: storage round trip — p goes through the existing storage_*
+    // builtins directly, zero new primitives. Lifecycle follows the
+    // ammpool idiom (nil -> new / live -> edit).
+    // ---------------------------------------------------------------
+
+    // P1: struct parameters on inline (spliced) functions — no call
+    // boundary, compile-time type checking only.
+    function inline save_point(key: bytes, p: Point) {
+        var st = storage_stat(key)
+        if st is nil {
+            storage_new(key, p, RENT)
+        } else {
+            storage_edit(key, p)
+        }
+    }
+
+    function inline load_point(key: bytes) -> Point {
+        // An absent key reads nil; `nil as Point` is a designed decode
+        // failure — callers branch on nil first (see absent_is_nil).
+        return storage_load(key) as Point
+    }
+
+    function external store_roundtrip(x: u64, y: u64) -> u64 {
+        var p = Point { x: x, y: y }
+        save_point(KEY_P, p)
+        var back = load_point(KEY_P)
+        assert back.x == x
+        assert back.y == y
+        // S7 corollary: patch the loaded record and write it back (S4).
+        back.y = back.y + 1
+        save_point(KEY_P, back)
+        var again = load_point(KEY_P)
+        assert again.y == y + 1
+        return again.y
+    }
+
+    // Nil semantics: an unwritten key reads nil, not a zeroed struct —
+    // defaulting is the caller's decision.
+    function external absent_is_nil() -> bool {
+        var v = storage_load(0x31)
+        return v is nil
+    }
+
+    // S9 interop & base closure (D8/C2): a Point value passes implicitly to
+    // framed bytes boundaries and storage_* builtins, while raw bytes/list
+    // primitives on a Point receiver are rejected at compile time — reach
+    // the bytes surface explicitly via zero-cost `p as bytes`.
+    function external interop(x: u64) -> bytes {
+        var p = Point { x: x, y: x }
+        var blob = 0xff ++ (p as bytes)
+        assert size(blob) == 17
+        // Base closure examples (compile errors, verified in conformance):
+        //   var b0 = p[0]          // compile error: struct base closed
+        //   var n = length(p)      // compile error: struct base closed
+        //   var s = size(p)        // compile error: use size(p as bytes)
+        return blob
+    }
+}

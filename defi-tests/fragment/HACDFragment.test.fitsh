@@ -64,7 +64,7 @@ debug fragment {
     //
     //
     //
-    deploy HacdsFragment = { src: "HACDFragment", by: alice, gas: 99, construct: 0x }
+    deploy HacdsFragment = { src: "HACDFragment", by: alice, gas_max: 99, construct: 0x }
 
     //
 
@@ -220,7 +220,7 @@ debug fragment {
         test.new_tx()
         test.by(alice)
         var r = main.construct_ok_tx()
-        assert r[0]
+        assert r["ok"]
     }
 
     //
@@ -228,7 +228,7 @@ debug fragment {
         test.new_tx()
         test.by(alice)
         var r = main.check_view_and_wire_tx()
-        assert r[0]
+        assert r["ok"]
     }
 
     //
@@ -236,7 +236,7 @@ debug fragment {
         test.new_tx()
         test.by(alice); test.gas(99)
         var r = main.split_two_tx()
-        assert r[0]
+        assert r["ok"]
     }
 
     //
@@ -244,11 +244,11 @@ debug fragment {
         test.new_tx()
         test.by(alice); test.gas(99)
         var r = main.redeem_split()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(alice); test.gas(99)
         var r2 = main.redeem_back_tx()
-        assert r2[0]
+        assert r2["ok"]
     }
 
     //
@@ -256,7 +256,7 @@ debug fragment {
         test.new_tx()
         test.by(bob); test.gas(99)
         var r = main.split_one_bob_tx()
-        assert r[0]
+        assert r["ok"]
     }
 
     //
@@ -264,7 +264,7 @@ debug fragment {
         test.new_tx()
         test.by(alice); test.gas(99)
         var r = main.combined_two_ops_tx()
-        assert r[0]
+        assert r["ok"]
     }
 
     //
@@ -274,7 +274,7 @@ debug fragment {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.in_only_donation_tx()
-        assert r[0] == false
+        assert r["ok"] == false
         assert test.fail_kind(r) == "require"
         assert test.fail_code(r) == 150
         assert test.fail_value(r) == 18
@@ -287,7 +287,7 @@ debug fragment {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.redeem_in_only_tx()
-        assert r[0] == false
+        assert r["ok"] == false
     }
 
     //
@@ -296,7 +296,7 @@ debug fragment {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.split_underdraw_tx()
-        assert r[0] == false
+        assert r["ok"] == false
         assert test.fail_kind(r) == "require"
         assert test.fail_code(r) == 150
         assert test.fail_value(r) == 18
@@ -307,7 +307,7 @@ debug fragment {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.split_overdraw_tx()
-        assert r[0] == false
+        assert r["ok"] == false
         assert test.fail_kind(r) == "require"
         assert test.fail_code(r) == 150
         assert test.fail_value(r) == 18
@@ -318,7 +318,7 @@ debug fragment {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.out_only_steal_tx()
-        assert r[0] == false
+        assert r["ok"] == false
         assert test.fail_kind(r) == "require"
         assert test.fail_code(r) == 150
         assert test.fail_value(r) == 18
@@ -330,11 +330,11 @@ debug fragment {
         test.new_tx()
         test.by(alice); test.gas(99)
         var r = main.hacd_out_split()
-        assert r[0]
+        assert r["ok"]
         test.new_tx()
         test.by(alice); test.gas(60)
         var r2 = main.hacd_out_alone()
-        assert r2[0] == false
+        assert r2["ok"] == false
         assert test.fail_kind(r2) == "require"
         assert test.fail_code(r2) == 150
         assert test.fail_value(r2) == 18
@@ -347,7 +347,7 @@ debug fragment {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.redeem_subcoin_tx()
-        assert r[0] == false
+        assert r["ok"] == false
     }
 
     //
@@ -355,7 +355,7 @@ debug fragment {
         test.new_tx()
         test.by(bob); test.gas(60)
         var r = main.serial_mismatch_payable_tx()
-        assert r[0] == false
+        assert r["ok"] == false
         assert test.fail_kind(r) == "require"
         assert test.fail_code(r) == 150
         assert test.fail_value(r) == 30
@@ -365,11 +365,11 @@ debug fragment {
     //
     //
     function serial_mismatch_permit() {
-        test.set_asset(HacdsFragment, 1029, 100:248)
+        test.set_asset(HacdsFragment, 1029, 100hac)
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.serial_mismatch_permit_tx()
-        assert r[0] == false
+        assert r["ok"] == false
         assert test.fail_kind(r) == "require"
         assert test.fail_code(r) == 150
         assert test.fail_value(r) == 39
@@ -381,7 +381,7 @@ debug fragment {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.hac_in_rejected_tx()
-        assert r[0] == false
+        assert r["ok"] == false
     }
 
     //
@@ -389,7 +389,7 @@ debug fragment {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.sat_in_rejected_tx()
-        assert r[0] == false
+        assert r["ok"] == false
     }
 
     //
@@ -400,7 +400,7 @@ debug fragment {
         test.new_tx()
         test.by(bob); test.gas(60)
         var r = test.deploy("HacdsFragment.src", 0x01)
-        assert r[0] == false
+        assert r["ok"] == false
         assert test.fail_kind(r) == "require"
         assert test.fail_code(r) == 150
         assert test.fail_value(r) == 46
@@ -412,7 +412,7 @@ debug fragment {
         test.new_tx()
         test.by(bob); test.gas(60)
         var r = test.deploy("HacdsFragment.src", 0x)
-        assert r[0] == false
+        assert r["ok"] == false
         assert test.fail_kind(r) == "require"
         assert test.fail_code(r) == 150
         assert test.fail_value(r) == 48
@@ -424,8 +424,8 @@ debug fragment {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.zero_amount_out()
-        assert r[0] == false
-        assert r[1] == "ActCallError(95): asset sub amount cannot be empty"
+        assert r["ok"] == false
+        assert r["error"] == "ActCallError(95): asset sub amount cannot be empty"
     }
 
     //
@@ -433,7 +433,7 @@ debug fragment {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.zero_count_in()
-        assert r[0] == false
-        assert r[1] == "ActCallError(95): diamonds quantity cannot be zero"
+        assert r["ok"] == false
+        assert r["error"] == "ActCallError(95): diamonds quantity cannot be zero"
     }
 }

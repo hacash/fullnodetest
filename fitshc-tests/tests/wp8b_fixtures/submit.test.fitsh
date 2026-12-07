@@ -8,7 +8,7 @@ debug sec {
     lib main = 255
     lib test = 254
     account alice
-    deploy Counter = { by: alice, gas: 60, construct: 0x01 }
+    deploy Counter = { by: alice, gas_max: 60, construct: 0x01 }
 
     function add_tx() {
         assert Counter.add(7) == 7
@@ -19,11 +19,11 @@ debug sec {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.add_tx()
-        assert r[0]
+        assert r["ok"]
     }
 
     function inline_form() {
         var r = test.submit("add_tx", [], alice, 60)
-        assert r[0]
+        assert r["ok"]
     }
 }

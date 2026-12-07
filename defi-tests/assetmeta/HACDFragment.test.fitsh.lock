@@ -1,8 +1,8 @@
 # fitshc test lock v2
-# fitshc 1.0.0  params mainnet d8bf7d160e305f3e  height 100000  kernels 
+# fitshc 1.0.0  params mainnet d8bf7d160e305f3e  height 100000  kernels   guard L2
 
 [hacdsfragment::construct_pass_and_supply_invariant]
-gas = compute 173 resource 78 storage 0
-hac vault 99997886049:240 -> 99997760548:240
+gas = compute 174 resource 78 storage 0
+hac vault 99997864949:240 -> 99997738948:240
 hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
 result = ok

@@ -1,0 +1,15 @@
+pragma fitsh 1.0.0
+
+// CHANGES C2 (negative list): storage_load is a true polymorphic primitive, a `Dynamic`
+// permanent resident (declared types do not enter storage). pinned/exact positions
+// likewise get the targeted `as u64` hint (desc "dynamic"); the framed boundary passes
+// through (the contrast-side behavior is pinned by the vm unit test
+// l1_modeling_tests::dynamic_resident_storage_load_two_sided_behavior; the compile-fail
+// suite takes negatives only). This probe pins the permanent resident's desc boundary.
+
+contract DynamicResidentStorageLoad {
+    function probe() -> u64 {
+        var n: u64 = storage_load(0x01)
+        return n
+    }
+}

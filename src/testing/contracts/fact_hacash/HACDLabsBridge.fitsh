@@ -150,7 +150,7 @@ contract HACDLabsBridge {
     }
 
 
-    function release(asset: u8, to: address, amount: u64, serial: u64, names: bytes) {
+    function `release`(asset: u8, to: address, amount: u64, serial: u64, names: bytes) {
         var body = self.message(asset, amount, "HBR1", HBR1_BODY_LEN as u16, HBR1_REDIR_LEN as u16)
         var spoke = byte(body, 4)
         var nonce = buf_u32(body, 5)

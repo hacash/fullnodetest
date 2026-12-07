@@ -1,0 +1,44 @@
+# fitshc test lock v2
+# fitshc 1.0.0  params mainnet d8bf7d160e305f3e  height 100000  kernels   guard L2
+
+[ParamsBoundaryTests::inline_splice_params]
+gas = compute 365 resource 192 storage 0
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+hac alice 99994571899:240 -> 99994293398:240
+result = ok
+
+[ParamsBoundaryTests::nil_not_decodable]
+gas = compute 118 resource 59 storage 0
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+hac alice 99994571899:240 -> 99994483398:240
+result = ok
+
+[ParamsBoundaryTests::ref_boundary_mutation]
+gas = compute 397 resource 234 storage 0
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+hac alice 99994571899:240 -> 99994256398:240
+result = ok
+
+[ParamsBoundaryTests::scale_wire_form]
+gas = compute 501 resource 242 storage 0
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+hac alice 99994571899:240 -> 99994200398:240
+result = ok
+
+[ParamsBoundaryTests::struct_return]
+gas = compute 435 resource 222 storage 0
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+hac alice 99994571899:240 -> 99994243398:240
+result = ok
+
+[ParamsBoundaryTests::trust_boundary_decode]
+gas = compute 161 resource 92 storage 0
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+hac alice 99994571899:240 -> 99994445398:240
+result = ok
+
+[ParamsBoundaryTests::varlen_boundary_roundtrip]
+gas = compute 390 resource 304 storage 0
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+hac alice 99994571899:240 -> 99994224898:240
+result = ok

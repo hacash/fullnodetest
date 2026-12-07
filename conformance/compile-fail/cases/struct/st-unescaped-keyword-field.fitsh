@@ -1,0 +1,16 @@
+pragma fitsh 1.0.0
+
+// §8.7 / §7.3.1: a promoted keyword as an unescaped field name must fail
+// with the backtick hint (write `release`: u64 instead). Field names are
+// compile-time bare names; keyword conflicts escape via raw identifiers.
+
+contract UnescapedKeywordField {
+    struct Escrow {
+        release: u64,
+        holder: address,
+    }
+
+    function probe() -> u64 {
+        return 0
+    }
+}

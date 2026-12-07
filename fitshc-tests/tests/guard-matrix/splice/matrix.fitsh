@@ -1,0 +1,35 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// guard-matrix/splice -- the C4 registration table splice golden-law row
+// (v5.0 §3.4 track D): spliced functions have no call boundary and zero
+// guard at any level (the spliced return takes the IRNodeSpliceRet early
+// exit, naturally bypassing the exit guard; inline parameters are
+// exact-matched within the splice, with no entry slot).
+// Behavior face: go()'s receipt passes at all four levels + lock-face gas
+// identity across all four levels (the same-root same-gas row -- under
+// `--locked`, any guard-byte drift at any level goes red).
+// ============================================================================
+
+contract Splicer {
+
+    struct Point {
+        x: u64,
+        y: u64,
+    }
+
+    // inline (spliced) function: no boundary -- parameters are compile-time
+    // exact-matched, inlined at the call site.
+    function inline area(p: Point) -> u64 {
+        return p.x * p.y
+    }
+
+    // The external entry has no struct parameter/return (other cells of the
+    // guard matrix already cover that); any difference could only come from
+    // the splice point -- the bytes should be identical across all four
+    // levels.
+    function external go() -> u64 {
+        var p = Point { x: 3, y: 4 }
+        return area(p)
+    }
+}

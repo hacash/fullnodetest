@@ -1,0 +1,106 @@
+# fitshc test lock v2
+# fitshc 1.0.0  params mainnet d8bf7d160e305f3e  height 100000  kernels   guard L2
+
+[StructGuardTests::dn01_bad_total_length]
+gas = compute 0 resource 0 storage 0
+revert = VM return failed: nil
+result = ok
+
+[StructGuardTests::dn01b_total_length_extra_byte]
+gas = compute 0 resource 0 storage 0
+revert = VM return failed: nil
+result = ok
+
+[StructGuardTests::dn02_bad_address_version]
+gas = compute 0 resource 0 storage 0
+revert = CastFail(71): [normal] address version 2 invalid
+result = ok
+
+[StructGuardTests::dn02b_varlen_address_bad_version]
+gas = compute 0 resource 0 storage 0
+revert = CastFail(71): [normal] address version 2 invalid
+result = ok
+
+[StructGuardTests::dn02c_holder_decode_ok]
+gas = compute 99 resource 80 storage 0
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+hac alice 99994185649:240 -> 99994096148:240
+result = ok
+
+[StructGuardTests::dn02d_cert_decode_ok]
+gas = compute 142 resource 115 storage 0
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+hac alice 99994185649:240 -> 99994057148:240
+result = ok
+
+[StructGuardTests::dn03_u128_disguise_decode]
+gas = compute 0 resource 0 storage 0
+revert = CallArgvTypeFail(63): expected U128 but got Bytes
+result = ok
+
+[StructGuardTests::dn04_truncated_frame]
+gas = compute 0 resource 0 storage 0
+revert = VM return failed: nil
+result = ok
+
+[StructGuardTests::dn05_trailing_residue]
+gas = compute 0 resource 0 storage 0
+revert = VM return failed: nil
+result = ok
+
+[StructGuardTests::dn06_nil_decode]
+gas = compute 0 resource 0 storage 0
+revert = VM return failed: nil
+result = ok
+
+[StructGuardTests::dn07_bad_blob_framed_param]
+gas = compute 0 resource 0 storage 0
+revert = VM return failed: nil
+result = ok
+
+[StructGuardTests::dn08_map_as_ref_param]
+gas = compute 0 resource 0 storage 0
+revert = VM return failed: nil
+result = ok
+
+[StructGuardTests::dn09_wrong_length_list_as_ref]
+gas = compute 0 resource 0 storage 0
+revert = VM return failed: nil
+result = ok
+
+[StructGuardTests::dn10_wrong_element_list_as_ref]
+gas = compute 0 resource 0 storage 0
+revert = VM return failed: nil
+result = ok
+
+[StructGuardTests::dn11_scalar_as_ref_decode]
+gas = compute 0 resource 0 storage 0
+revert = VM return failed: nil
+result = ok
+
+[StructGuardTests::dn12_freeze_overlong_varlen_field]
+gas = compute 0 resource 0 storage 0
+revert = CastFail(71): cannot cast U16(256) to U8
+result = ok
+
+[StructGuardTests::dn12b_freeze_at_total_cap_ok]
+gas = compute 262 resource 585 storage 0
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+hac alice 99994185649:240 -> 99993762148:240
+result = ok
+
+[StructGuardTests::dn12c_freeze_over_total_cap]
+gas = compute 0 resource 0 storage 0
+revert = VM return failed: nil
+result = ok
+
+[StructGuardTests::dn13_exit_guard_bad_source]
+gas = compute 0 resource 0 storage 0
+revert = VM return failed: nil
+result = ok
+
+[StructGuardTests::dn13b_exit_guard_proven_point_ok]
+gas = compute 105 resource 68 storage 0
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+hac alice 99994185649:240 -> 99994099148:240
+result = ok

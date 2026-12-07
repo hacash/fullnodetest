@@ -8,7 +8,7 @@ debug lintsec {
     lib test = 254
     account alice = "h1-alice-pass"
 
-    deploy Counter = { src: "Counter", by: alice, gas: 99 }
+    deploy Counter = { src: "Counter", by: alice, gas_max: 99 }
 
     function n1() {
         var v = Counter.doubler(1)
@@ -24,8 +24,8 @@ debug lintsec {
     function lint_both_runs() {
         test.gas(99)
         var r = main.m1()
-        assert r[0]
+        assert r["ok"]
         var r2 = main.n1()
-        assert r2[0]
+        assert r2["ok"]
     }
 }

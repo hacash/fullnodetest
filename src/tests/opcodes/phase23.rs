@@ -167,14 +167,14 @@ mod unit_tests {
     #[test]
     fn c3_tuple() {
         ck(
-            "pragma fitsh 1.0.0\ncontract C{function external ircode f()->u64{var t=tuple(1,2);return item_get(t,0)as u64}}",
+            "pragma fitsh 1.0.0\ncontract C{function external ircode f()->u64{var t=tuple { 1,2 };return item_get(t,0)as u64}}",
             "tuple",
         );
     }
     #[test]
     fn c3b_mixed() {
         ck(
-            "pragma fitsh 1.0.0\ncontract C{function external ircode f()->u64{var t=tuple(\"a\",42);return 1}}",
+            "pragma fitsh 1.0.0\ncontract C{function external ircode f()->u64{var t=tuple { \"a\",42 };return 1}}",
             "mixed tuple",
         );
     }

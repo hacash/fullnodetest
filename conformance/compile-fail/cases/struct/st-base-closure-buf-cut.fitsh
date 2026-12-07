@@ -1,0 +1,17 @@
+pragma fitsh 1.0.0
+
+// negatives-plan CN3 / §8.3 D8 C2: base primitives are closed for struct
+// value form — buf_cut(p, ...) must be rejected at compile time; the
+// unlock is the explicit `p as bytes`.
+
+contract BaseClosureBufCut {
+    struct Point {
+        x: u64,
+        y: u64,
+    }
+
+    function probe() -> bytes {
+        var p = Point { x: 1u64, y: 2u64 }
+        return buf_cut(p, 0, 1)
+    }
+}

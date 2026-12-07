@@ -21,7 +21,7 @@ debug multi {
     account alice = "wp10-alice-pass"
     account bob = "wp10-bob-pass"
 
-    deploy MultiCounter = { src: "MultiCounter", by: alice, gas: 80 }
+    deploy MultiCounter = { src: "MultiCounter", by: alice, gas_max: 80 }
 
     function add_ok() {
         assert MultiCounter.add(5) == 5
@@ -34,11 +34,11 @@ debug multi {
     function root_multi_ok() {
         test.new_tx()
         test.by(alice); test.gas(80)
-        test.attach_transfer(bob, 2:248)
+        test.attach_transfer(bob, 2hac)
         test.attach_transfer_sat(bob, 100)
         test.attach_transfer_asset(bob, 36, 40)
         var r = main.add_ok()
-        assert r[0]
+        assert r["ok"]
         assert test.balance_hac(bob) == unit_to_hac(248, 12)
         assert test.balance_sat(bob) == 105
         assert test.balance_fungible(bob, 36) == 40
@@ -50,9 +50,9 @@ debug multi {
         test.new_tx()
         test.by(alice); test.gas(80)
         // the `_post` form sits AFTER the main call in the same transaction
-        test.attach_transfer_post(bob, 3:248)
+        test.attach_transfer_post(bob, 3hac)
         var r = main.add_ok()
-        assert r[0]
+        assert r["ok"]
         assert test.balance_hac(bob) == unit_to_hac(248, 13)
         assert test.view(MultiCounter, "value") == 5
     }
@@ -60,9 +60,9 @@ debug multi {
     function root_maincall_fails() {
         test.new_tx()
         test.by(alice); test.gas(80)
-        test.attach_transfer(bob, 2:248)
+        test.attach_transfer(bob, 2hac)
         var r = main.add_fail()
-        assert r[0] == false
+        assert r["ok"] == false
         assert test.balance_hac(bob) == unit_to_hac(248, 10)
         assert test.view(MultiCounter, "value") == 0
     }
@@ -71,9 +71,9 @@ debug multi {
         test.new_tx()
         test.by(alice); test.gas(80)
         // alice holds 1000 HAC: this transfer cannot be paid
-        test.attach_transfer(bob, 5000:248)
+        test.attach_transfer(bob, 5000hac)
         var r = main.add_ok()
-        assert r[0] == false
+        assert r["ok"] == false
         assert test.balance_hac(bob) == unit_to_hac(248, 10)
         assert test.view(MultiCounter, "value") == 0
     }

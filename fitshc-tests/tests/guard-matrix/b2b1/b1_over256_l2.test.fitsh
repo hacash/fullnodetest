@@ -1,0 +1,29 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// guard-matrix b2b1 cell: b1_over256 @ L2 (CHANGES C4 three-round guard registration table).
+// The level is injected via --guard-level L2 by the pack's run.sh; the lock header guard L2 pins the real level
+// (running this file bare without the flag executes at the default L2 -- the level fact is governed by the lock header).
+// Cell expectation: same as L0 (if B2 fails first, that is also a failure -- the cell only pins a constant failure)
+// ============================================================================
+
+include "matrix.fitsh"
+
+debug MakerL2 {
+    lib main = 255
+    lib test = 254
+    account alice = "gm-b2b1-alice"
+
+    deploy Maker = { by: alice, gas_max: 99 }
+
+    function tx_b1_over256() {
+        var v = Maker.freeze256()
+    }
+
+    function b1_over256() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_b1_over256()
+        assert !r["ok"]
+    }
+}

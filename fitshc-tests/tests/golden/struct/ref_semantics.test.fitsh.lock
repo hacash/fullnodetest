@@ -1,0 +1,50 @@
+# fitshc test lock v2
+# fitshc 1.0.0  params mainnet d8bf7d160e305f3e  height 100000  kernels   guard L2
+
+[RefSemanticsTests::alias_semantics]
+gas = compute 214 resource 149 storage 0
+hac alice 99991270748:240 -> 99991089247:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 2:240 -> 3:240
+result = ok
+
+[RefSemanticsTests::compound_assignment_ref]
+gas = compute 148 resource 87 storage 0
+hac alice 99991270748:240 -> 99991153247:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 2:240 -> 3:240
+result = ok
+
+[RefSemanticsTests::dual_form]
+gas = compute 191 resource 107 storage 0
+hac alice 99991270748:240 -> 99991121747:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 2:240 -> 3:240
+result = ok
+
+[RefSemanticsTests::fast_variable_rename]
+gas = compute 199 resource 112 storage 0
+hac alice 99991270748:240 -> 99991115247:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 2:240 -> 3:240
+result = ok
+
+[RefSemanticsTests::freeze_isolation]
+gas = compute 266 resource 189 storage 0
+hac alice 99991270748:240 -> 99991043247:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 2:240 -> 3:240
+result = ok
+
+[RefSemanticsTests::freeze_wire_form]
+gas = compute 266 resource 189 storage 0
+hac alice 99991270748:240 -> 99991043247:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 2:240 -> 3:240
+result = ok
+
+[RefSemanticsTests::mutate_through_param]
+gas = compute 123 resource 87 storage 0
+hac alice 99991270748:240 -> 99991165747:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 2:240 -> 3:240
+result = ok
+
+[RefSemanticsTests::value_param_isolation]
+gas = compute 205 resource 176 storage 0
+hac alice 99991270748:240 -> 99991080247:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 2:240 -> 3:240
+result = ok

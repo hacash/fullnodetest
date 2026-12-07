@@ -1,0 +1,331 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// Golden test entry pinning the decode-failure negative standard (fifth
+// pair; negative_decode.fitsh, runtime negatives DN1–DN13 + G-gap closure).
+//
+// NOT registered in fitsh.toml yet: the struct feature is not implemented.
+// When it lands: add this file to [test].files, run
+//   fitshc test fitshc-tests/tests/golden/struct/negative_decode.test.fitsh --bless
+// and commit the lock.
+//
+// Root convention (§8.7/SG7/D-S14): every decode failure is an
+// unrecoverable `Error::fault` — either a structural guard (`AST`, no
+// error code) or an address version check (`CTO Address`, CastFail(71)).
+// The only test-visible shape is a failed receipt, so negative roots
+// assert `!r["ok"]`. Roots named dn*_<failure> map 1:1 onto the DN table in
+// negatives-plan.md; roots with a c/b/d suffix and an `_ok` name are the
+// plan's CONTRAST roots: the same entry decodes a well-formed blob, pinning
+// that guards are selective rather than a blanket failure.
+//
+// Each test root forks fresh from the prelude; a faulted main-call leaves
+// the root alive so the receipt can be asserted (same idiom as
+// golden/p2sh.test.fitsh).
+// ============================================================================
+
+include "negative_decode.fitsh"
+
+debug StructGuardTests {
+    lib main = 255
+    lib test = 254
+    account alice = "struct-guard-alice"
+    account bob = "struct-value-bob"
+
+    deploy StructGuard = { by: alice, gas_max: 99 }
+
+    // ----------------------------------------------------------------
+    // tx_* contract-side invocations (one per negative/contrast root).
+    // ----------------------------------------------------------------
+
+    // DN1 variants: 15B = x complete + 7 residual bytes of y;
+    // 17B = valid 16B Point plus one trailing 0x00.
+    function tx_dn01_bad_total_length_15b() {
+        var p = StructGuard.decode_bad_length(0x000000000000000100000000000002)
+    }
+
+    function tx_dn01b_total_length_extra_byte() {
+        var p = StructGuard.decode_bad_length(0x0000000000000001000000000000000200)
+    }
+
+    // DN2: Holder blob = owner(21B) ++ amount(8B). Version byte 0x02
+    // (bad — the protocol supports {0x00, 0x01, 0x05}) vs 0x00 (contrast).
+    function tx_dn02_bad_holder_version() {
+        var a = StructGuard.decode_holder(
+        0x0241414141414141414141414141414141414141410000000000000001)
+    }
+
+    function tx_dn02c_holder_decode_ok() {
+        var a = StructGuard.decode_holder(
+        0x0041414141414141414141414141414141414141410000000000000001)
+    }
+
+    // DN2b (G1): Cert blob = serial(8B) ++ issuer(21B) ++ len8("")=0x00.
+    // Bad version byte at offset 8, inside the varlen frame walk.
+    function tx_dn02b_bad_cert_version() {
+        var a = StructGuard.decode_cert(
+        0x000000000000000202414141414141414141414141414141414141414100)
+    }
+
+    function tx_dn02d_cert_decode_ok() {
+        var a = StructGuard.decode_cert(
+        0x000000000000000100414141414141414141414141414141414141414100)
+    }
+
+    // DN3: store a u128 (exactly 16B — passes any SIZE check) under 0x60,
+    // then decode the dynamic slot as Point. Only TIS Bytes can reject it.
+    function tx_dn03_u128_disguise_decode() {
+        StructGuard.store_u128(0x60, 0xffffffffffffffffffffffffffffffff)
+        var p = StructGuard.decode_dynamic_as_point(0x60)
+    }
+
+    // DN4: len8 claims 5 bytes of name, only 3 ("abc") remain — overrun.
+    function tx_dn04_truncated_frame() {
+        var n = StructGuard.decode_token_name(0x000000000000000105616263)
+    }
+
+    // DN5: fully consistent Token { id: 1, name: "ab", meta: "" } (12B)
+    // plus one trailing 0xff residue byte (13B total).
+    function tx_dn05_trailing_residue() {
+        var n = StructGuard.decode_token_name(0x000000000000000102616200ff)
+    }
+
+    // DN6: key 0x61 was never written — the slot reads nil.
+    function tx_dn06_nil_decode() {
+        var p = StructGuard.decode_nil_key(0x61)
+    }
+
+    // DN7: 15B garbage fed straight into the framed `p: Point` wire.
+    function tx_dn07_bad_blob_framed_param() {
+        var x = StructGuard.decode_framed_raw(0x000000000000000100000000000002)
+    }
+
+    // DN8/DN9/DN10: wrong wire shapes into `q: ref Point`.
+    function tx_dn08_map_as_ref_param() {
+        var m = map { "x": 1u64, "y": 2u64 }
+        var x = StructGuard.bump_ref(m, 1u64)
+    }
+
+    function tx_dn09_wrong_length_list_as_ref() {
+        var l = list { 1u64, 2u64, 3u64 }
+        var x = StructGuard.bump_ref(l, 1u64)
+    }
+
+    function tx_dn10_wrong_element_list_as_ref() {
+        var l = list { "a", "b" }
+        var x = StructGuard.bump_ref(l, 1u64)
+    }
+
+    // DN11: scalar into `as ref Point`.
+    function tx_dn11_scalar_as_ref() {
+        var x = StructGuard.decode_scalar_as_ref(7)
+    }
+
+    // DN12: freeze a ref Token whose name grew to exactly 256B.
+    function tx_dn12_freeze_overlong() {
+        var s = StructGuard.freeze_overlong()
+    }
+
+    // DN12 contrast: 245B name, total exactly 255 (the C1 total cap) —
+    // freezes and round-trips (returns 255).
+    function tx_dn12b_freeze_at_total_cap() {
+        var n = StructGuard.freeze_at_total_cap()
+    }
+
+    // DN12/D3-a: total 256 (246B name, still within the len8 cap) — the
+    // assembly SIZE<=255 assert fires at the freeze (AST).
+    function tx_dn12c_freeze_over_total_cap() {
+        var s = StructGuard.freeze_over_total_cap()
+    }
+
+    // DN13: exit guard on demand — the true branch returns a 1B dynamic
+    // source, the guard fails before RET. Contrast: false branch returns
+    // a proven Point (0 guard instructions).
+    function tx_dn13_exit_bad_source() {
+        var p = StructGuard.return_bad_point(true)
+    }
+
+    function tx_dn13b_exit_proven_point() {
+        var p = StructGuard.return_bad_point(false)
+    }
+
+    // ----------------------------------------------------------------
+    // Test roots. Negative roots assert receipt failure (!r["ok"]);
+    // contrast roots assert r["ok"]. Each root carries its DN number and
+    // the failure mechanism in the comment.
+    // ----------------------------------------------------------------
+
+    // DN1: fixed-width total length != 16 (15B) -> AST (SIZE check).
+    function dn01_bad_total_length() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_dn01_bad_total_length_15b()
+        assert !r["ok"]
+    }
+
+    // DN1 variant: 17B (valid 16B + one residue byte) -> AST. Fixed
+    // width has no trailing-residue concept: total length must be exact.
+    function dn01b_total_length_extra_byte() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_dn01b_total_length_extra_byte()
+        assert !r["ok"]
+    }
+
+    // DN2: address version byte 0x02 (invalid; protocol supports {0x00, 0x01, 0x05}) in fixed-width Holder
+    // -> CTO Address -> CastFail(71).
+    function dn02_bad_address_version() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_dn02_bad_holder_version()
+        assert !r["ok"]
+    }
+
+    // DN2 CONTRAST: same layout, version 0x00 decodes — the CastFail(71)
+    // is selective about the version byte, not the whole type.
+    function dn02c_holder_decode_ok() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_dn02c_holder_decode_ok()
+        assert r["ok"]
+    }
+
+    // G1/DN2b: address version byte 0x02 inside a VARLEN frame (Cert)
+    // -> CastFail(71) from within the frame walk.
+    function dn02b_varlen_address_bad_version() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_dn02b_bad_cert_version()
+        assert !r["ok"]
+    }
+
+    // G1 CONTRAST: version 0x00 Cert (serial + address + empty note)
+    // decodes through the full frame walk.
+    function dn02d_cert_decode_ok() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_dn02d_cert_decode_ok()
+        assert r["ok"]
+    }
+
+    // DN3: stored u128 as Point — 16B would pass SIZE, only the TIS
+    // Bytes source guard fires -> AST.
+    function dn03_u128_disguise_decode() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_dn03_u128_disguise_decode()
+        assert !r["ok"]
+    }
+
+    // DN4: varlen frame walk — len8 overrun (claims 5, 3 remain) -> AST.
+    function dn04_truncated_frame() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_dn04_truncated_frame()
+        assert !r["ok"]
+    }
+
+    // DN5: varlen strict total consumption — trailing 0xff residue -> AST.
+    function dn05_trailing_residue() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_dn05_trailing_residue()
+        assert !r["ok"]
+    }
+
+    // DN6: `nil as Point` (absent key, no nil branch) -> AST (TIS Bytes).
+    function dn06_nil_decode() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_dn06_nil_decode()
+        assert !r["ok"]
+    }
+
+    // DN7: bad blob into a framed `p: Point` parameter — the always-on
+    // entry guard fires before the body runs -> AST.
+    function dn07_bad_blob_framed_param() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_dn07_bad_blob_framed_param()
+        assert !r["ok"]
+    }
+
+    // DN8: map into `q: ref Point` — TLIST entry guard -> AST.
+    function dn08_map_as_ref_param() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_dn08_map_as_ref_param()
+        assert !r["ok"]
+    }
+
+    // DN9: 3-item list into `q: ref Point` — LENGTH != 2 guard -> AST.
+    function dn09_wrong_length_list_as_ref() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_dn09_wrong_length_list_as_ref()
+        assert !r["ok"]
+    }
+
+    // DN10: bytes-element list into `q: ref Point` — per-field TIS U64
+    // guard -> AST (a 2-item list passes LENGTH; element types fail).
+    function dn10_wrong_element_list_as_ref() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_dn10_wrong_element_list_as_ref()
+        assert !r["ok"]
+    }
+
+    // DN11: scalar `as ref Point` — TLIST guard on a non-list -> AST.
+    function dn11_scalar_as_ref_decode() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_dn11_scalar_as_ref()
+        assert !r["ok"]
+    }
+
+    // DN12/G4: freeze with a 256B variable field — CU8 len8 cap at the
+    // freeze boundary -> AST (the reference form itself held the field).
+    function dn12_freeze_overlong_varlen_field() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_dn12_freeze_overlong()
+        assert !r["ok"]
+    }
+
+    // DN12 CONTRAST: total exactly 255 (245B name) freezes, round-trips,
+    // size 255 — the cap boundary is at 255/256 on the TOTAL, not
+    // "varlen fields never freeze".
+    function dn12b_freeze_at_total_cap_ok() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_dn12b_freeze_at_total_cap()
+        assert r["ok"]
+    }
+
+    // DN12/D3-a: total 256 with every len8 field within its cap — the
+    // assembly SIZE<=255 assert fires (AST), pinning the C1/D3-a
+    // total-length law as a distinct failure from the len8 CU8 cap.
+    function dn12c_freeze_over_total_cap() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_dn12c_freeze_over_total_cap()
+        assert !r["ok"]
+    }
+
+    // DN13/G3: `-> Point` exit guard on demand — a 1B dynamic source is
+    // decoded at the exit and fails -> AST before RET.
+    function dn13_exit_guard_bad_source() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_dn13_exit_bad_source()
+        assert !r["ok"]
+    }
+
+    // DN13 CONTRAST: returning a proven Point takes zero exit guard
+    // instructions and succeeds — pins the "on demand" in P3/D-S12.
+    function dn13b_exit_guard_proven_point_ok() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_dn13b_exit_proven_point()
+        assert r["ok"]
+    }
+}

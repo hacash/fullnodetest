@@ -1,0 +1,12 @@
+pragma fitsh 1.0.0
+
+// negatives-plan CN14 / §8.7 D9: tuple generic annotations are not
+// supported (`tuple<T...>` stays dynamic) — a tuple<T> annotation is a
+// compile error; tuple { .. } literals keep Dynamic elements.
+
+contract TupleGeneric {
+    function probe() -> u64 {
+        var t: tuple<u64> = tuple { 1 }
+        return 0
+    }
+}

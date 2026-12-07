@@ -16,7 +16,7 @@ debug wp5call {
     function root_call_assert() {
         test.by(alice); test.gas(99)
         var r = main.mc_bad_body()
-        assert r[0] == false
-        assert r[1] == "require failed: 13u8"
+        assert r["ok"] == false
+        assert r["error"] == "require failed: 13u8"
     }
 }

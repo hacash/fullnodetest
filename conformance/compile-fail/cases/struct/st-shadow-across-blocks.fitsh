@@ -1,0 +1,28 @@
+pragma fitsh 1.0.0
+
+// §8.7 / D-S20: file-scope struct table is shared across blocks — a second
+// block declaring the same name is a redeclaration error (cross-block
+// shadowing is forbidden; D-S20 allows per-block isolation only for
+// names declared inside those blocks themselves).
+
+struct Point {
+    x: u64,
+    y: u64,
+}
+
+contract ShadowOne {
+    function probe() -> u64 {
+        return 0
+    }
+}
+
+contract ShadowTwo {
+    struct Point {
+        x: u64,
+        y: u64,
+    }
+
+    function probe() -> u64 {
+        return 0
+    }
+}

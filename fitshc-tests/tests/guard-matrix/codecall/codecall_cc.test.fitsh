@@ -1,0 +1,58 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// guard-matrix/codecall cell: codecall_cc (G-14, the N17 closing batch).
+// Level: anchored at the default L2 (the callee guard = the external entry
+// slot) -- this file has no _lN suffix; pack run.sh injects it with an
+// explicit `--guard-level L2`; the lock header guard L2 pins the real level
+// (running this file bare without the flag is also the default L2, same
+// behavior).
+//
+// The corpus-ized pinning of the ruling N9-9 probe (/tmp/n9-probe, a
+// worktree-built binary): Splice executes the callee's entry prelude --
+//   - cc_good: a 16B good blob goes through codecall -> the callee's guard
+//    lets it through, the receipt passes (x=1 returns via tail dispatch;
+//    the return value is cross-checked);
+//   - cc_bad: a 17B bad blob (one extra byte past the 16B Point tail) ->
+//     the callee's SIZE==16 entry guard fires and the receipt fails (the
+//     bad source is rejected by the callee's prelude while still in the
+//     caller's frame).
+// ============================================================================
+
+include "matrix.fitsh"
+
+debug CCMatrix {
+    lib main = 255
+    lib test = 254
+    account alice = "gm-codecall-alice"
+
+    deploy Target = { by: alice, gas_max: 99 }
+    deploy Probe = { by: alice, gas_max: 99 }
+
+    // Good blob: a 16B fixed-width Point (x=1, y=2) -- the callee's guard
+    // lets it through and get returns x=1.
+    function tx_cc_good() {
+        var v = Probe.run(0x00000000000000010000000000000002)
+        assert v == 1
+    }
+
+    // Bad blob: 17B (one extra byte past the 16B Point tail) -- the
+    // callee's entry guard fails the receipt.
+    function tx_cc_bad() {
+        var v = Probe.run(0x0000000000000001000000000000000002)
+    }
+
+    function cc_good() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_cc_good()
+        assert r["ok"]
+    }
+
+    function cc_bad() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_cc_bad()
+        assert !r["ok"]
+    }
+}

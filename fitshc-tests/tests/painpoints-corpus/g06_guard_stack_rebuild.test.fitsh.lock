@@ -1,0 +1,30 @@
+# fitshc test lock v2
+# fitshc 1.0.0  params mainnet d8bf7d160e305f3e  height 100000  kernels   guard L2
+
+[G06GuardStackRebuildTests::g06a_framed_all_fields]
+gas = compute 559 resource 382 storage 0
+hac alice 99996096299:240 -> 99995625798:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+result = ok
+
+[G06GuardStackRebuildTests::g06b_overrun_walk_arithmetic]
+gas = compute 0 resource 0 storage 0
+revert = Arithmetic(90): arithmetic add check failed with U8(9) and U8(250)
+result = ok
+
+[G06GuardStackRebuildTests::g06c_fixed_head_read_survives]
+gas = compute 277 resource 340 storage 0
+hac alice 99996096299:240 -> 99995787798:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+result = ok
+
+[G06GuardStackRebuildTests::g06d_redecode_ast_total]
+gas = compute 0 resource 0 storage 0
+revert = VM return failed: nil
+result = ok
+
+[G06GuardStackRebuildTests::g06e_build_total_cap_255]
+gas = compute 232 resource 260 storage 0
+hac alice 99996096299:240 -> 99995850298:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+result = ok

@@ -1,0 +1,38 @@
+# fitshc test lock v2
+# fitshc 1.0.0  params mainnet d8bf7d160e305f3e  height 100000  kernels 1ab7754300dd9cceeb8b4602a0580ece39e774f29eadd5ec1c42c5d7c327c85e, 36efd2e715928363b25a86c38f3e85435769013e48e8cf352b825bab567a798c, 69f8e6415898a06c0ece0d14ce17e81b17793ae3a3d5585723eac284e15fc398, 861f0c69fce854d5c5a36414cd813ae2a1f5a65b20dad770f6444b77d03cf97a, 88cfa15119de779e40c48b54122d901304ed913d1885d97cd7a413f102495019, fbfcb44416a5c72116d0b176da654de0e4f30b4b55b98fb6812a825108885687  guard L2
+
+[S1ValueTests::decode_ok]
+gas = compute 121 resource 234 storage 0
+hac alice 99978642949:240 -> 99978465448:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+result = ok
+
+[S1ValueTests::full_ok]
+gas = compute 144 resource 241 storage 0
+hac alice 99978642949:240 -> 99978450448:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+result = ok
+
+[S1ValueTests::make_ok]
+gas = compute 119 resource 235 storage 0
+hac alice 99978642949:240 -> 99978465948:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+result = ok
+
+[S1ValueTests::nested_ok]
+gas = compute 126 resource 234 storage 0
+hac alice 99978642949:240 -> 99978462948:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+result = ok
+
+[S1ValueTests::varlen_ok]
+gas = compute 119 resource 234 storage 0
+hac alice 99978642949:240 -> 99978466448:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+result = ok
+
+[S1ValueTests::write_ok]
+gas = compute 129 resource 235 storage 0
+hac alice 99978642949:240 -> 99978460948:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+result = ok

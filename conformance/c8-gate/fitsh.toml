@@ -1,0 +1,10 @@
+# CHANGES C8 (D8-a) corpus fixtures.
+#
+# `[addr]` gives the same-file `library [CalleeLib]` bindings a link
+# address for the compile-time backfill (the same pattern as the golden
+# pack's Helper/Client fixtures). The runtime instances come from the
+# per-section `deploy` lines; the sim runtime redirects calls to the
+# deployed instances by name, so the link address only needs to be a
+# well-formed CONTRACT address.
+[addr]
+CalleeLib = "Qo9NqVzymnbkpEw2SwxEtmXbwrMYhbis9"

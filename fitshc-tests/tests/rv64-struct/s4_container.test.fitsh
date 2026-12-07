@@ -1,0 +1,100 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// C3-B2 S4 pack entry (independent pack: tests/rv64-struct/, own
+// fitsh.toml — NOT registered into the golden pack; the golden pack stays
+// pre-C3 and its locks are frozen by the D10-a common-bless law).
+//
+// testrt-style: deploy the S4 contract (its six native fitsh kernel
+// bodies pre-lower through the rv64 backend at build time) and assert
+// each kernel's receipt against the VM wire law. Locks are blessed and
+// verified with the ht/c3-b1 branch binary only (see README.md).
+// ============================================================================
+
+include "s4_container.fitsh"
+
+debug S4ContainerTests {
+    lib main = 255
+    lib test = 254
+    account alice = "s4-container-alice"
+
+    deploy S4Container = { by: alice, gas_max: 99 }
+
+    // S4-a: creation + whole-element reads
+    function tx_make() {
+        var r = S4Container.make()
+        assert r == 0x0000000000000001000000000000000200000000000000030000000000000004
+    }
+
+    // S4-b: element field read (constant index)
+    function tx_read() {
+        var r = S4Container.read()
+        assert r == 0x0000000000000003
+    }
+
+    // S4-c: the field patch `coll[i].x = v`
+    function tx_patch() {
+        var r = S4Container.patch()
+        assert r == 0x00000000000000090000000000000002
+    }
+
+    // S4-d: the field compound `coll[i].x += v`
+    function tx_compound() {
+        var r = S4Container.compound()
+        assert r == 0x00000000000000060000000000000002
+    }
+
+    // S4-e: the whole-element store `coll[i] = wire`
+    function tx_store() {
+        var r = S4Container.store()
+        assert r == 0x00000000000000070000000000000008
+    }
+
+    // S4-f: looped field reads over a runtime index
+    function tx_loop() {
+        var r = S4Container.loop()
+        assert r == 0x000000000000000a
+    }
+
+    function make_ok() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_make()
+        assert r["ok"]
+    }
+
+    function read_ok() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_read()
+        assert r["ok"]
+    }
+
+    function patch_ok() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_patch()
+        assert r["ok"]
+    }
+
+    function compound_ok() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_compound()
+        assert r["ok"]
+    }
+
+    function store_ok() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_store()
+        assert r["ok"]
+    }
+
+    function loop_ok() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_loop()
+        assert r["ok"]
+    }
+}

@@ -1,0 +1,25 @@
+# fitshc test lock v2
+# fitshc 1.0.0  params mainnet d8bf7d160e305f3e  height 100000  kernels   guard L2
+
+[G11bAddressMapKeyTests::g11b1_map_round_normal]
+gas = compute 243 resource 184 storage 0
+hac alice 99997754598:240 -> 99997541097:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 2:240 -> 3:240
+result = ok
+
+[G11bAddressMapKeyTests::g11b2_map_two_boundary]
+gas = compute 304 resource 230 storage 0
+hac alice 99997754598:240 -> 99997487597:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 2:240 -> 3:240
+result = ok
+
+[G11bAddressMapKeyTests::g11b3_addr_legal_boundary]
+gas = compute 102 resource 88 storage 0
+hac alice 99997754598:240 -> 99997659597:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 2:240 -> 3:240
+result = ok
+
+[G11bAddressMapKeyTests::g11b4_addr_bad_version_illegal]
+gas = compute 0 resource 0 storage 0
+revert = CallArgvTypeFail(63): [normal] address version 2 invalid
+result = ok

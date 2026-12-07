@@ -1,0 +1,46 @@
+# fitshc test lock v2
+# fitshc 1.0.0  params mainnet d8bf7d160e305f3e  height 100000  kernels   guard L2
+
+[ValueTokenTests::framing_and_empty_fields]
+gas = compute 234 resource 165 storage 0
+hac alice 99991229549:240 -> 99991030048:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+result = ok
+
+[ValueTokenTests::mint_and_absent]
+gas = compute 681 resource 387 storage 4186
+hac alice 99991229549:240 -> 99988602548:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+storage StructVarlen 0x41 = 0x -> 0x08000b0000000000000005017800
+result = ok
+
+[ValueTokenTests::prefix_chain_read]
+gas = compute 925 resource 605 storage 0
+hac alice 99991229549:240 -> 99990464548:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+result = ok
+
+[ValueTokenTests::storage_roundtrip]
+gas = compute 766 resource 454 storage 5453
+hac alice 99991229549:240 -> 99987893048:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+storage StructVarlen 0x40 = 0x -> 0x080017000000000000000704676f6c6409726f756e6474726970
+result = ok
+
+[ValueTokenTests::variable_field_rebuild]
+gas = compute 1035 resource 802 storage 0
+hac alice 99991229549:240 -> 99990311048:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+result = ok
+
+[ValueTokenTests::wire_form_framing]
+gas = compute 204 resource 137 storage 0
+hac alice 99991229549:240 -> 99991059048:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+result = ok
+
+[ValueTokenTests::wire_form_framing_chain]
+gas = compute 367 resource 252 storage 0
+hac alice 99991229549:240 -> 99990920048:240
+hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
+result = ok

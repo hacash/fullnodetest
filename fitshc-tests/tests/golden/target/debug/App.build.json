@@ -1,9 +1,36 @@
 {
-  "fitsh_toml_sha256": "2118eed7c305b73e42ed33156233797cb04e544b6a310f45eecf976ec2f05626",
+  "burn_relocation": {
+    "addrs": [
+      {
+        "default_addr": "d6xDeezwCY8JnoVtLDME15NJFKCM3deja",
+        "index": 0,
+        "name": "LibMath",
+        "table": "library"
+      },
+      {
+        "default_addr": "d6xDeezwCY8JnoVtLDME15NJFKCM3deja",
+        "index": 0,
+        "name": "LibMath",
+        "table": "inherit"
+      },
+      {
+        "default_addr": "ZYrR5xoGyXhaqt7y2fCUkeqNRRjBBUZiV",
+        "index": 1,
+        "name": "BaseVault",
+        "table": "inherit"
+      }
+    ],
+    "consts": [],
+    "funcs": [],
+    "function_reports": [],
+    "function_size": 16383
+  },
+  "fitsh_toml_sha256": "96bfc670753dbb93f736d5d8b4e83a21ac217ff1cc830ae35e377c72dc9cf568",
   "fitshc": "1.0.0",
   "flags": {
     "assert_as_require_line": true,
     "debug_flavor": true,
+    "guard_level": "L2",
     "header_check": false,
     "require_as_assert": false,
     "strict": false,
@@ -16,7 +43,7 @@
   "sources": [
     {
       "path": "App.fitsh",
-      "sha256": "eba9f5032e77bc6daab2bcb21521182098a6b2d2e7c05a66e0cc7df00a07e628"
+      "sha256": "09cb5b6577bf546752066035517a6fecb12658c80a9926486f4e9768d4a5a23f"
     },
     {
       "path": "fitsh.debug.toml",
@@ -24,7 +51,7 @@
     },
     {
       "path": "fitsh.toml",
-      "sha256": "2118eed7c305b73e42ed33156233797cb04e544b6a310f45eecf976ec2f05626"
+      "sha256": "96bfc670753dbb93f736d5d8b4e83a21ac217ff1cc830ae35e377c72dc9cf568"
     },
     {
       "path": "inc/bump.fitsh",

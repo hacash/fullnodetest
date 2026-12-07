@@ -1,0 +1,12 @@
+pragma fitsh 1.0.0
+
+// §8.7: a typed list annotation must match the literal's element cluster —
+// `var l: list<u64> = list { 1, 2 }` mixes u128-domain literals into a
+// list<u64> annotation (container elements are exact-match, zero-cast).
+
+contract TypedListMismatch {
+    function probe() -> u64 {
+        var l: list<u64> = list { 1, 2 }
+        return 0
+    }
+}

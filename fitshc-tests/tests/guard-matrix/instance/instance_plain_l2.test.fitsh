@@ -1,0 +1,39 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// guard-matrix/instance cell: instance_plain @ L2 (the C1 plain
+// instance-internal entry state-isolation contrast + the C7 gas-face
+// guard-existence pin).
+// The level is injected by pack run.sh via --guard-level L2; the lock header
+// guard L2 pins the real level.
+// Cell expectation: run()'s receipt passes at all four levels (constructed
+// values are always well-formed); lock-face gas contrast -- L0/L1/L2 have
+// the same gas (plain entry zero guard, state-isolation disarm); L3 compute
+// increases (compute's entry decode guard is armed).
+// ============================================================================
+
+include "matrix.fitsh"
+
+debug InstMatrixL2 {
+    lib main = 255
+    lib test = 254
+    account alice = "gm-instance-alice"
+
+    // The construct argv must be a valid Point wire (16B): at L3 the
+    // Construct entry is armed and the guard applies at deployment time as
+    // well (an empty argv would be rejected -- that is itself part of the
+    // C7 semantics; see the instance_construct cell).
+    deploy Inst = { by: alice, gas_max: 99, construct: 0x00000000000000050000000000000006 }
+
+    function tx_run() {
+        var v = Inst.run()
+        assert v == 5
+    }
+
+    function instance_plain() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_run()
+        assert r["ok"]
+    }
+}

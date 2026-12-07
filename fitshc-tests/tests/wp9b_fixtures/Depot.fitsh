@@ -6,12 +6,12 @@ pragma fitsh 1.0.0
 contract Depot {
 
     function external deposit(n: u64) -> u64 {
-        log('Deposit', n)
+        log("Deposit", n)
         return n
     }
 
     function external boom(n: u64) -> u64 {
-        log('BeforeBoom', n)
+        log("BeforeBoom", n)
         assert n == 0
         return n
     }
