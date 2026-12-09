@@ -1,0 +1,45 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// hard-h13 (plan H13.2) guard ladder @ L3: the OOB face is GUARDED — the
+// bad-version blob traps with the directed CastFail(71) text (full-strength
+// decode canonicalization, identical at L2 and L3), while the success path
+// answers identically to every other level. Assertion direction follows the
+// level (the guard-matrix law).
+// ============================================================================
+
+include "ladder.fitsh"
+
+debug LadderL3 {
+    lib main = 255
+    lib test = 254
+    account alice = "h13-ladder-pass"
+
+    deploy Ladder = { by: alice, gas_max: 99 }
+
+    function tx_success() {
+        assert Ladder.plain(4) == 14
+        assert Ladder.decode_amount(0x0000000000000001004141414141414141414141414141414141414141) == 1
+    }
+
+    function success_pin() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_success()
+        assert r["ok"]
+    }
+
+    function tx_oob_unguarded() {
+        var v = Ladder.decode_amount(0x0000000000000001024141414141414141414141414141414141414141)
+    }
+
+    function oob_pin() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_oob_unguarded()
+        // L3 law: the guarded decode REJECTS the bad version byte with the
+        // directed trap text (the same text the guard-matrix as-family pins).
+        assert !r["ok"]
+        assert r["error"] == "CastFail(71): [normal] address version 2 invalid"
+    }
+}

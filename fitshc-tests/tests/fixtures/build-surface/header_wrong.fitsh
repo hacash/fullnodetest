@@ -1,0 +1,4 @@
+pragma fitsh 1.0.0
+contract H {
+    function external wrong(x: bytes) -> u64
+}

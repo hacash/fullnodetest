@@ -42,5 +42,5 @@
   end
 
 == broken ==
-error: pool.fitsh:11:45: not find: missing_var
+error: pool.fitsh:11:45: not found: missing_var
 

@@ -1,0 +1,5 @@
+pragma fitsh 1.0.0
+contract HC {
+    library [H: emqjNS9PscqdBpMtnC3Jfuc4mvZUPYTPS]
+    function external g() -> u64 { return H::wrong(1) }
+}

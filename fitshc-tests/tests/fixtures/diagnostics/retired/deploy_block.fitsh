@@ -1,0 +1,5 @@
+pragma fitsh 1.0.0
+contract D {
+    deploy { }
+    function external f() -> u64 { return 1 }
+}

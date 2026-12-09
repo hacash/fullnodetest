@@ -1,0 +1,5 @@
+pragma fitsh 1.0.0
+contract CU {
+    const X = 200
+    function external f(a: u64) -> u64 { return a + X }
+}

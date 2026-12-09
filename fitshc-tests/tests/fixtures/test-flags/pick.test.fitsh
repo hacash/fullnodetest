@@ -1,0 +1,24 @@
+pragma fitsh 1.0.0
+
+// hard-h2 flag-matrix fixture: two green roots + one red root. The red root
+// is deliberate — the bless/locked/prune and json/junit laws need a run with
+// a controlled failure (its lock entry is withheld on bless, counted as
+// `not blessed`, and rendered as a failure node in both report shapes).
+debug pick {
+    lib main = 255
+    lib test = 254
+    account alice = "h2-pick-alice"
+
+    function green_a() {
+        test.advance(1)
+    }
+
+    function green_b() {
+        var x = 2
+        assert x == 2
+    }
+
+    function red() {
+        require 1, false
+    }
+}

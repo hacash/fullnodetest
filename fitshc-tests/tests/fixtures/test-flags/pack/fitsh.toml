@@ -1,0 +1,10 @@
+# hard-h2 flag-matrix pack: the directory form ([project] main fallback +
+# [test] files expansion — the streaming multi-file face).
+[project]
+main = "pack_a.test.fitsh"
+
+[test]
+files = [
+    "pack_a.test.fitsh",
+    "pack_b.test.fitsh",
+]

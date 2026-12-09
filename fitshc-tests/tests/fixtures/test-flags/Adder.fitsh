@@ -1,0 +1,32 @@
+pragma fitsh 1.0.0
+
+// hard-h2 flag-matrix fixture: gas workhorse. The contract call root pins
+// the gas buckets (compute/resource/storage) in its lock entry; the
+// orchestration-only root proves the sandbox budget is instruction-count
+// based (a tiny --sandbox-gas exhausts it without any chain call).
+contract Adder {
+    function external tri(n: u64) -> u64 {
+        return n * 3
+    }
+
+    // --verbose face: a contract-side log() the root observes live.
+    function external noisy(n: u64) -> u64 {
+        log("tri", n)
+        return n * 3
+    }
+
+    // --verbose face: a reverting call (the expected-negative shape — its
+    // `[testrt] reverted:` note prints live under --verbose, stays buffered
+    // otherwise on a green root).
+    function external boom() {
+        abort
+    }
+
+    // --require-as-assert face: the require carries an error immediate, so
+    // the REQ vs AST rewrite changes the compiled bytes (the receipt text
+    // stays identical — the pinned identity law).
+    function external check(n: u64) -> u64 {
+        require 7, n > 0
+        return n
+    }
+}

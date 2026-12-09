@@ -1,0 +1,7 @@
+pragma fitsh 1.0.0
+// H9 include-order carrier (order B): the same two fragments, swapped.
+contract IncOrder {
+    include "fb.fitsh"
+    include "fa.fitsh"
+    function external both(a: u64, b: u64) -> u64 { return fa_work(a) + fb_work(b) }
+}

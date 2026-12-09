@@ -123,7 +123,7 @@ const FE_CASES: &[(&str, &str, &str)] = &[
     (
         "unknown-function",
         "var x = frobnicate(1u64)\nreturn 0u64 as bytes",
-        "not find: frobnicate",
+        "not found: frobnicate",
     ),
     (
         "if-expr-missing-else",
@@ -133,12 +133,12 @@ const FE_CASES: &[(&str, &str, &str)] = &[
     (
         "macro-unknown-invocation",
         "var x = nosuchmacro(1u64)\nreturn 0u64 as bytes",
-        "not find: nosuchmacro",
+        "not found: nosuchmacro",
     ),
     (
         "macro-unterminated-invocation",
         "var x = 1u64\nvar y = (x + nosuchmacro(2u64\nreturn 0u64 as bytes",
-        "not find: nosuchmacro",
+        "not found: nosuchmacro",
     ),
 ];
 

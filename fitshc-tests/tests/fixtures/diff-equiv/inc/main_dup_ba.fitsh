@@ -1,0 +1,7 @@
+pragma fitsh 1.0.0
+// H9 include cover-law carrier (order two): dup_two before dup_one.
+contract Cover {
+    include "dup_two.fitsh"
+    include "dup_one.fitsh"
+    function external use() -> u64 { return dup() }
+}

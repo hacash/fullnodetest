@@ -1,0 +1,38 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// hard-h13 (plan H13.2) guard-ladder fixture: the `as Struct` decode bit,
+// exercised at L0→L3 by chain_consistency.rs task B.
+//
+// Law under test: raising the guard level must NOT change any SUCCESS-path
+// result (success_pin passes with the same pinned values at every level);
+// it only changes the OUT-OF-BOUNDS path's trap FORM (the bad-version blob
+// decodes at L0's zero-instruction retype and L1's skeleton walk, and traps
+// with the directed CastFail(71) text at L2/L3's full-strength canonical
+// decode). Family bit mirror: guard-matrix/as (the C4 registration table's
+// documented level dispatch for this decode).
+// ============================================================================
+
+contract Ladder {
+
+    // 29B fixed: amount(8B BE) ++ owner(21B address) — the address version
+    // byte is the guarded face (eager CTO under full-strength as at L2+).
+    struct Holder {
+        amount: u64,
+        owner: address,
+    }
+
+    // The out-of-bounds face: a blob whose address version byte is 0x02.
+    // L0 (no decode) and L1 (skeleton only) admit it; L2/L3 reject it.
+    function external decode_amount(b: bytes) -> u64 {
+        var h = b as Holder
+        return h.amount
+    }
+
+    // The success path: pure arithmetic, level-invariant by law.
+    function external plain(n: u64) -> u64 {
+        var t = 0
+        if n > 10 { t = n - 10 } else { t = n + 10 }
+        return t
+    }
+}

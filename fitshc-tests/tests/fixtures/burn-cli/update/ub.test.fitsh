@@ -1,0 +1,35 @@
+pragma fitsh 1.0.0
+
+// hard-h4 (plan H4.7, test.update reuse): the update chain driver. The
+// deployment carries NO brace binding for X — the value comes from
+// state.json ("const": {"X": 5}) through the burn law. Direct contract calls
+// live in a MAINCALL (`main.deployed_get`); the root observes through
+// test.view, updates to u2 (default X=9) and must STILL see 5: the runtime
+// reuses the recorded bindings.
+debug ub {
+    lib main = 255
+    lib test = 254
+    account alice = "h4-burn-update-pass"
+
+    deploy UB = { src: "ubase", by: alice, gas_max: 80 }
+
+    function deployed_get() {
+        assert UB.get() == 5
+    }
+
+    function root_update_reuses_recorded_bindings() {
+        test.new_tx()
+        test.by(alice)
+        test.gas(80)
+        // The deployment itself answered X=5 before the update.
+        assert test.view(UB, "get") == 5
+        var r = test.update(UB, "u2")
+        assert r["ok"]
+        // After the update to a source whose default is 9, the reused
+        // binding keeps get() at 5.
+        assert test.view(UB, "get") == 5
+        // And the direct-call face still answers 5 post-update.
+        var r2 = main.deployed_get()
+        assert r2["ok"]
+    }
+}

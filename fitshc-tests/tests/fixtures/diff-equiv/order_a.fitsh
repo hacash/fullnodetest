@@ -1,0 +1,8 @@
+pragma fitsh 1.0.0
+// H9 order-independence carrier (declaration order A): `first` before
+// `second`. Single-function bytes must not move; the whole-artifact
+// dispatch/address table MAY (the plan-documented exemption, logged).
+contract Ord {
+    function external first(a: u64) -> u64 { return a * 3 + 1 }
+    function external second(b: u64) -> u64 { return b - 7 }
+}

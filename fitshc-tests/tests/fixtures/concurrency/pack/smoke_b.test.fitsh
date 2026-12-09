@@ -1,0 +1,16 @@
+pragma fitsh 1.0.0
+
+// hard-h12 concurrency fixture: smoke pack root file B. A second root file
+// in the same pack: one `fitshc test pack` run renders TWO junit suites and
+// a two-file JSON document — the multi-root face of the report integrity
+// checks.
+debug smoke_b {
+    lib main = 255
+    lib test = 254
+    account alice = "h12-smoke-b-alice"
+
+    function kget_b_ok() {
+        var x = 2
+        assert x == 2
+    }
+}

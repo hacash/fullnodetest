@@ -1,0 +1,9 @@
+pragma fitsh 1.0.0
+
+// hard-h2 flag-matrix fixture: the K=1 twin of the addr-chain probe pair.
+contract Base {
+    const K = 1
+    function external kget() -> u64 {
+        return K
+    }
+}

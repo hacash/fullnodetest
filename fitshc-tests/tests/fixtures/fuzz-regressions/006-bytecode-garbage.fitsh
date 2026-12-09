@@ -1,0 +1,6 @@
+pragma fitsh 1.0.0
+contract B {
+    function f() {
+        bytecode { NOT_AN_OPCODE AT_ALL }
+    }
+}

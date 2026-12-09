@@ -1,0 +1,17 @@
+pragma fitsh 1.0.0
+
+// hard-h4 (plan H4.3, the as-cast face): the slot is declared u64 but one
+// reference site casts to u8. c9.md D2 ruling (option c): the compiler never
+// second-guesses the author — a binding that truncates at the as-site BURNS
+// as written (the former `as T` range gate is retired; only the DECLARED
+// width is checked).
+contract CS {
+    const X: u64 = 200
+    library [Callee: emqjNS9PscqdBpMtnC3Jfuc4mvZUPYTPS]
+
+    function external f(a: u64) -> u64 {
+        var t = X as u8
+        if a > X { t = t + 1 }
+        return a + t as u64
+    }
+}

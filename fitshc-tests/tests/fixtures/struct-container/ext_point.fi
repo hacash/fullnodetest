@@ -1,0 +1,3 @@
+function external ext_point(p: Point) -> u64 {
+    return p.x + p.y
+}

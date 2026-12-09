@@ -1,0 +1,6 @@
+pragma fitsh 1.0.0
+contract Doubler {
+    function external dbl(a: u64) -> u64 {
+        return a * 2
+    }
+}

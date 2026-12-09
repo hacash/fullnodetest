@@ -1,0 +1,10 @@
+pragma fitsh 1.0.0
+
+// hard-h2 flag-matrix fixture: the K=2 twin — a different Base instance so
+// the addr winner is observable through the returned const.
+contract Base {
+    const K = 2
+    function external kget() -> u64 {
+        return K
+    }
+}

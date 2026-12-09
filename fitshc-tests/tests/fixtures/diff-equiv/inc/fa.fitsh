@@ -1,0 +1,3 @@
+// H9 include-order carrier, fragment A: a bare top-level function spliced
+// into the including contract's block.
+function fa_work(x: u64) -> u64 { return x + 11 }

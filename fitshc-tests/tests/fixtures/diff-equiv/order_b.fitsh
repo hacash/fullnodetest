@@ -1,0 +1,7 @@
+pragma fitsh 1.0.0
+// H9 order-independence carrier (declaration order B): the same two
+// functions as order_a.fitsh, swapped.
+contract Ord {
+    function external second(b: u64) -> u64 { return b - 7 }
+    function external first(a: u64) -> u64 { return a * 3 + 1 }
+}

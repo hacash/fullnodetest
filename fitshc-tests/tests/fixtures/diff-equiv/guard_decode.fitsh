@@ -1,0 +1,12 @@
+pragma fitsh 1.0.0
+// H9 guard differential carrier: a `bytes as struct` decode crossing an
+// INSTANCE-INTERNAL boundary — the shape whose guard faces arm level by
+// level (A family retype at L0; the external boundary at L2; the internal
+// boundary ONLY at L3, vm guard_level_tests.rs C⑦). The same source at
+// L0..L3 compiles to four pairwise DISTINCT artifacts (the declared guard
+// byte face), each individually deterministic.
+contract Guarded {
+    struct Flag { on: bool, tag: u8 }
+    function helper(f: Flag) -> u64 { return f.tag }
+    function external run(b: bytes) -> u64 { return self.helper(b as Flag) }
+}

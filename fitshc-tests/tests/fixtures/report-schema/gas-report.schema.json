@@ -1,0 +1,66 @@
+{
+  "surface": "fitshc gas-report <lock|dir>... --json [--segments]",
+  "carrier": "stdout: exactly one JSON document",
+  "law": "Shape snapshot (plan §H14): keys + types only, never values. The field set is CLOSED — a key not listed here is a schema break and this snapshot must change in the same commit as the report change (变更即 diff). The `segments` array exists only under --segments.",
+  "type": "object",
+  "fields": {
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "fields": {
+          "path": { "type": "string" },
+          "roots": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "fields": {
+                "id": { "type": "string" },
+                "segments": { "type": "uint" },
+                "compute": { "type": "uint" },
+                "resource": { "type": "uint" },
+                "storage": { "type": "uint" },
+                "total": { "type": "uint" }
+              }
+            }
+          },
+          "totals": {
+            "type": "object",
+            "fields": {
+              "compute": { "type": "uint" },
+              "resource": { "type": "uint" },
+              "storage": { "type": "uint" },
+              "total": { "type": "uint" }
+            }
+          },
+          "segments": {
+            "type": "array",
+            "optional": true,
+            "items": {
+              "type": "object",
+              "fields": {
+                "id": { "type": "string" },
+                "has_gas_line": { "type": "boolean" },
+                "compute": { "type": "uint" },
+                "resource": { "type": "uint" },
+                "storage": { "type": "uint" },
+                "total": { "type": "uint" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "totals": {
+      "type": "object",
+      "fields": {
+        "compute": { "type": "uint" },
+        "resource": { "type": "uint" },
+        "storage": { "type": "uint" },
+        "total": { "type": "uint" }
+      }
+    },
+    "segments": { "type": "uint" },
+    "roots": { "type": "uint" }
+  }
+}

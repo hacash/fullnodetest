@@ -1,0 +1,10 @@
+pragma fitsh 1.0.0
+
+// hard-h2 flag-matrix fixture: const-chain probe. K's source default is 1;
+// the fitsh.toml [const] / state.json const / CLI --const layers override it.
+contract ConstBox {
+    const K = 1
+    function external kget() -> u64 {
+        return K
+    }
+}

@@ -1,0 +1,4 @@
+pragma fitsh 1.0.0
+contract D {
+    function rv64im f(data: bytes) -> bytes { var x: u64 = choose(1u64 == 1u64, 1u64, true); return data }
+}

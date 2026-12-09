@@ -1,0 +1,15 @@
+pragma fitsh 1.0.0
+contract Amounts {
+    const CAP = 100hac
+    function ircode pay(flag: u64) -> u64 {
+        var a = 100hac + 2mei + 3zhu
+        var c = 4shuo
+        var d = 5ai + 6miao + 1_000zhu + 3h248 + 255h255
+        var e =   1h0   +   12h12
+        if flag > 0 { return flag + a + c + d + e }
+        return 0
+    }
+    function external blob(x: bytes) -> bytes {
+        return "x" ++ "y" ++ x
+    }
+}

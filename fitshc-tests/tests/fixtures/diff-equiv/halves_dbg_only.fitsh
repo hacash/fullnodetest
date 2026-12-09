@@ -1,0 +1,8 @@
+pragma fitsh 1.0.0
+// H9: mechanical variant of halves.fitsh with the `function release` half
+// dropped. Its DEBUG build must equal the debug build of the full
+// halves.fitsh byte for byte.
+contract Halves {
+    function external echo(x: bytes) -> bytes { return x }
+    function debug pick(a: u64, b: u64) -> u64 { return a }
+}

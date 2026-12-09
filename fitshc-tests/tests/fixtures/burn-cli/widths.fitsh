@@ -1,0 +1,31 @@
+pragma fitsh 1.0.0
+
+// hard-h4 (plan H4.3): one slot per scalar encoding band — u8 / u16 / u64 /
+// u128 / bool / bytes — all referenced across branch and loop control flow so
+// every slot carries regions. The value-road family gate is OPEN
+// (NON_SCALAR_FAMILY_GATE_OPEN), so bool/bytes slots burn through the CLI.
+contract W {
+    const U8: u8 = 7
+    const U16: u16 = 300
+    const U64: u64 = 200
+    const U128: u128 = 65536
+    const FLAG: bool = true
+    const TAG: bytes = 0xab12
+
+    function external f(a: u64) -> u64 {
+        var t = 0
+        if a > U64 { t = U64 + a } else { t = a - U8 }
+        if FLAG { t = t + U16 }
+        var i = U64
+        while i > U8 {
+            i = i - U8
+            t = t + U16
+        }
+        return t + U128
+    }
+
+    function external g(b: bytes) -> u64 {
+        if b == TAG { return U128 }
+        return U16
+    }
+}

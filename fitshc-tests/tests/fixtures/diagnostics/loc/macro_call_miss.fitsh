@@ -1,0 +1,6 @@
+pragma fitsh 1.0.0
+contract D {
+    define m($v) { print $v }
+    function debug x() { m(1) }
+    function external f() -> u64 { return 1 }
+}

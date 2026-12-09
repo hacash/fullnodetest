@@ -1,0 +1,9 @@
+pragma fitsh 1.0.0
+// H9: mechanical variant of halves.fitsh with the `function debug` half
+// dropped (the contract name MUST stay — the unit name is part of the
+// artifact bytes). Its RELEASE build must equal the release build of the
+// full halves.fitsh byte for byte.
+contract Halves {
+    function external echo(x: bytes) -> bytes { return x }
+    function release pick(a: u64, b: u64) -> u64 { return b }
+}

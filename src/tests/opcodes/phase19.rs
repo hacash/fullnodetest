@@ -88,7 +88,7 @@ mod unit_tests {
     fn s2() {
         expect_err(
             "pragma fitsh 1.0.0\ncontract C { function f() -> u64 { return nonexistent_func() } }",
-            "not find: nonexistent_func",
+            "not found: nonexistent_func",
             "s2",
         );
     }
@@ -123,7 +123,7 @@ mod unit_tests {
     fn s3() {
         expect_err(
             "pragma fitsh 1.0.0\ncontract C { function external ircode f(a: u64) -> u64 { return a } function external ircode g() -> u64 { return f(1, 2) } }",
-            "not find: f",
+            "not found: f",
             "s3",
         );
     }

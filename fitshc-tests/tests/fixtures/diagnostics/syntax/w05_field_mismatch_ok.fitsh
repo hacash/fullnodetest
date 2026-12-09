@@ -1,0 +1,5 @@
+pragma fitsh 1.0.0
+contract D {
+    struct P { x: u64 }
+    function external f() { var p = P { x: 1u64 }; p.x = 2u64 }
+}

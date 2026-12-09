@@ -18,6 +18,19 @@ publish = false
 name = "fitshc"
 path = "../../fullnode/fitshc/src/bin/fitshc/main.rs"
 
+# hard-h1 (FITSHC-HARDENING H1): diagnostic manifest scanner, plan §H1.1.
+[[bin]]
+name = "diag_manifest"
+path = "src/bin/diag_manifest.rs"
+
+# hard-h10 (FITSHC-HARDENING H10): subprocess fuzz probe, plan §H10 / brief
+# hard-h10 phase 2 — one parser/loader entry per invocation, exit contract
+# 0=Ok / 1=directed error / 101=panic / kill=hang, so the fuzz lane can hold
+# every pinned sample against the 2s hard-hang budget (CONVENTIONS §2.9).
+[[bin]]
+name = "fuzz_probe"
+path = "src/bin/fuzz_probe.rs"
+
 #
 #
 [dependencies]

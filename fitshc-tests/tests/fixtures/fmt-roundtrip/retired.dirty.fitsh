@@ -1,0 +1,16 @@
+pragma   fitsh 1.0.0
+contract   Retro {
+        inherit[A,B]
+  library    [A]
+    const K : u16 = 12
+
+
+    function   f( a : u64 )->u64{
+        var   tight = 100:248
+        var  spaced = 100 : 248
+        var  path = Lib:add1( 3 )
+        if ! r[0] {   return 0 }
+        return a+1
+    }
+        function g(x: bytes)->bytes{ return x ++ "y" }
+}

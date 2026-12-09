@@ -1,0 +1,12 @@
+pragma fitsh 1.0.0
+// H9 fmt-roundtrip carrier: deliberately unformatted (missing spaces,
+// cramped arrows, doubled blank-ish indent). `fmt` must reformat it
+// without changing any compiled byte.
+contract Messy {
+    function external f( x:u64,y:u64 )->u64 {
+        var t=x
+        if t>y { t=t*2 } else {  t=y-t }
+        return   t
+    }
+    function external g(z: bytes) -> bytes { return z }
+}

@@ -503,7 +503,7 @@ fn role_and_main_static_errors() {
         (
             "root_bare_non_inline",
             "debug s { function f() { }\n function t() { f() } }\n",
-            "not find",
+            "not found",
         ),
         // (GP Phase A T4: the `maincall_test_hook` row retired — a main-call
         // body calling test.* compiles now; pinned by
@@ -1500,7 +1500,7 @@ fn world_names_four_projections() {
 ///
 /// world name does NOT enter the unit scopes — the bare use stays a compile
 /// error at the natural resolution-order miss point, post-processed into
-/// the spec's teaching text (`not find: X — world layer … import it with
+/// the spec's teaching text (`not found: X — world layer … import it with
 /// 'account X' …`). A name the world layer does NOT carry keeps the plain
 /// miss (the hint is not a blanket rewrite).
 #[test]
@@ -1524,7 +1524,7 @@ fn world_names_blind_use_stays_out_of_scope() {
     };
     assert!(
         err.contains(
-            "not find: wacct — world layer (state.json names) has identity 'wacct'; \
+            "not found: wacct — world layer (state.json names) has identity 'wacct'; \
                       import it with 'account wacct' or declare it locally"
         ),
         "teaching text: {err}"
@@ -1538,7 +1538,7 @@ fn world_names_blind_use_stays_out_of_scope() {
         Ok(_) => panic!("bare unknown name must not resolve"),
         Err(e) => e,
     };
-    assert!(err.contains("not find: ghostname"), "{err}");
+    assert!(err.contains("not found: ghostname"), "{err}");
     assert!(!err.contains("world layer (state.json names)"), "{err}");
     // The import removes the error (bare import joins the value scope).
     let p = scratch(

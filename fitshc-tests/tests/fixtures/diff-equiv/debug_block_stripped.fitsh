@@ -1,0 +1,9 @@
+pragma fitsh 1.0.0
+// H9: mechanical variant of debug_block.fitsh with the `debug { .. }`
+// block removed by hand — the control for "the release artifact is the
+// stripped source".
+contract Blk {
+    function external f(x: u64) -> u64 {
+        return x + 1
+    }
+}

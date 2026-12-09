@@ -1,0 +1,11 @@
+pragma fitsh 1.0.0
+// H9 flavor differential carrier: same-signature `function debug` /
+// `function release` halves of `pick`. The release artifact keeps ONLY the
+// release half; the debug artifact keeps ONLY the debug half — so the
+// release bytes must equal a build of the release-half-only source
+// (halves_rel_only.fitsh), the debug bytes the debug-half-only twin.
+contract Halves {
+    function external echo(x: bytes) -> bytes { return x }
+    function debug pick(a: u64, b: u64) -> u64 { return a }
+    function release pick(a: u64, b: u64) -> u64 { return b }
+}

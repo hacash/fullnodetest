@@ -1,0 +1,7 @@
+pragma fitsh 1.0.0
+contract Demo {
+    function rv64im hash(data: bytes) -> bytes {
+        return data
+    }
+    function external ping(x: bytes) -> bytes { return x }
+}

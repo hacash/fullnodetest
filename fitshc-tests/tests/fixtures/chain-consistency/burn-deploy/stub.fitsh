@@ -1,0 +1,11 @@
+pragma fitsh 1.0.0
+
+// hard-h13 (plan H13.3) the live library target: deployed at alice's nonce
+// 1 before C, so the burned/recompiled `Callee` binding names a contract
+// that exists on the chain (the deploy-time link check). Its deterministic
+// address is derived in the harness and fed to BOTH binding layers.
+contract Stub {
+    function external ping() -> u64 {
+        return 1
+    }
+}

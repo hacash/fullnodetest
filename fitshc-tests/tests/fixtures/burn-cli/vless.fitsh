@@ -1,0 +1,16 @@
+pragma fitsh 1.0.0
+
+// hard-h4 (fsr/c9d review D5, the unbound-placeholder face): a value-less
+// typed const. Unbound, the template pass serves placeholders and the burn
+// falls back — with no binding anywhere the strict recompile answers the
+// directed "no override provides one" error; bound, the burn proceeds
+// normally.
+contract VL {
+    const X: u64
+    library [Callee: emqjNS9PscqdBpMtnC3Jfuc4mvZUPYTPS]
+    function external f(a: u64) -> u64 {
+        var t = 0
+        if a > X { t = X + a } else { t = a - 1 }
+        return t + X
+    }
+}

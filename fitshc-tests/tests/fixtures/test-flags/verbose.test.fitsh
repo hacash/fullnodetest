@@ -1,0 +1,33 @@
+pragma fitsh 1.0.0
+
+// hard-h2 flag-matrix fixture: --verbose workhorse. One root observes a
+// contract log, one observes an expected-negative revert — the two live
+// surfaces the switch prints.
+debug verbose {
+    lib main = 255
+    lib test = 254
+    account alice = "h2-verbose-alice"
+
+    deploy Adder = { by: alice, gas_max: 99 }
+
+    function tx_noisy() {
+        var v = Adder.noisy(2)
+        assert v == 6
+    }
+
+    function tx_boom() {
+        Adder.boom()
+    }
+
+    function verbose_log_root() {
+        test.by(alice); test.gas(99)
+        var r = main.tx_noisy()
+        assert r["ok"]
+    }
+
+    function verbose_neg_root() {
+        test.by(alice); test.gas(99)
+        var r = main.tx_boom()
+        assert r["ok"] == false
+    }
+}

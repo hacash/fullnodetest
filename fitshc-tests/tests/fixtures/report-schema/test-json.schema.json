@@ -1,0 +1,39 @@
+{
+  "surface": "fitshc test --json",
+  "carrier": "stdout: exactly one JSON document per run (file headers stream to stderr)",
+  "law": "Shape snapshot (plan §H14): keys + types only, never values. The field set is CLOSED — a key not listed here is a schema break and this snapshot must change in the same commit as the report change (变更即 diff).",
+  "type": "object",
+  "fields": {
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "fields": {
+          "file": { "type": "string" },
+          "passed": { "type": "uint" },
+          "failed": { "type": "uint" },
+          "lock_mismatch": { "type": "uint" },
+          "error": { "type": "any_of", "of": [ { "type": "string" }, { "type": "null" } ] },
+          "roots": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "fields": {
+                "id": { "type": "string" },
+                "ok": { "type": "boolean" },
+                "failure": { "type": "string" }
+              }
+            }
+          },
+          "lock": { "type": "string", "optional": true },
+          "not_blessed": { "type": "uint", "optional": true }
+        }
+      }
+    },
+    "passed": { "type": "uint" },
+    "failed": { "type": "uint" },
+    "lock_mismatch": { "type": "uint" },
+    "errors": { "type": "uint" },
+    "not_blessed": { "type": "uint", "optional": true }
+  }
+}

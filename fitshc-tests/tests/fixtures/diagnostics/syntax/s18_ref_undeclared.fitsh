@@ -1,0 +1,4 @@
+pragma fitsh 1.0.0
+contract D {
+    function external f() -> u64 { var x: ref Ghost = 1u64; return x }
+}

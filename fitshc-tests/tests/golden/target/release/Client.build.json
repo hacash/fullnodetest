@@ -2,7 +2,7 @@
   "burn_relocation": {
     "addrs": [
       {
-        "default_addr": "QRw55if6eNVXspcHiAsRuR9isuk2SmcTg",
+        "default_addr": null,
         "index": 0,
         "name": "Helper",
         "table": "library"
@@ -11,7 +11,7 @@
     "consts": [],
     "funcs": [],
     "function_reports": [],
-    "function_size": 16383
+    "function_size": 65535
   },
   "fitsh_toml_sha256": "96bfc670753dbb93f736d5d8b4e83a21ac217ff1cc830ae35e377c72dc9cf568",
   "fitshc": "1.0.0",

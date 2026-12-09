@@ -1,0 +1,118 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// H6-A legal: `list<T>` / `map<K, V>` containers across every function kind
+// that can carry them — framed, ircode, inline splice, external signature,
+// rv64im kernel body (bracket-literal subset), plus the unit-splice face via
+// the framed caller `run`. Exact-match literals, width tiers with explicit
+// suffixes, empty-container forms, struct elements + item patches, struct
+// keyed maps, choose/ternary same-type arms, nested value-form struct
+// elements (flat element, nested fields, depth 2 and 4).
+//
+// Probed 2026-12-07 against fullnode b763451e via the CLI binary; every
+// shape below is the *legal* side of plan H6 item 1. Negative twins live in
+// tests/struct_container_containers.rs.
+// ============================================================================
+
+contract ContainersLegal {
+    struct Point { x: u64, y: u64 }
+    struct L1 { v: u64 }
+    struct L2 { a: L1, b: L1 }
+    struct L3 { a: L2, b: L2 }
+    struct L4 { w: L3, x: L3 }
+
+    // framed: container params + return, the whole exact-typed op set,
+    // empty-container forms, choose / ternary same-type arms.
+    function framed_ops(l: list<u64>, m: map<u64, bytes>) -> u64 {
+        append(l, 10u64)
+        insert(l, 0, 20u64)
+        l[0] = 30u64
+        l[0] += 5
+        insert(m, 1u64, "hi")
+        m[2u64] = "ho"
+        var has: bool = has_key(m, 1u64)
+        var ks: list<bytes> = keys(m)
+        var vs: list<bytes> = values(m)
+        var c: list<u64> = clone(l)
+        merge(c, list { 7u64 })
+        var h = take_first(l)
+        remove(m, 1u64)
+        clear(m)
+        var pick = choose(has, 1u64, 2u64)
+        var tern = has ? 3u64 : 4u64
+        return l[1] + h + pick + tern
+    }
+
+    // width tiers: every element-width slot with exact-suffix elements,
+    // plus all five empty/typed-container literal forms.
+    function framed_widths() -> u64 {
+        var a: list<u8> = list { 1u8, 255u8 }
+        var b: list<u16> = [65535u16]
+        var c: list<u32> = list { 4294967295u32 }
+        var d: list<u64> = []
+        var e: list<u128> = new_list()
+        var f: list<bool> = list { true, false }
+        var g: list<bytes> = list { "aa", "bb" }
+        var h: list<address> = list { }
+        var i: map<u8, u16> = map { 1u8: 2u16 }
+        var j: map<u32, u64> = map { }
+        var k: map<u128, bytes> = new_map()
+        append(d, 9u64)
+        append(e, 1u128)
+        insert(j, 3u32, 4u64)
+        insert(k, 1u128, "x")
+        var flag: bool = f[1]
+        return a[0] + b[0] + c[0] + d[0] + i[1u8] + j[3u32] + (flag ? 1u64 : 0u64)
+    }
+
+    // struct elements: item patches via `pts[0].x`, struct-keyed map reads.
+    function framed_struct_elems() -> u64 {
+        var pts: list<Point> = list { Point { x: 1, y: 2 } }
+        pts[0].x = 9u64
+        pts[0].y += 3
+        var bypt: map<Point, u64> = map { Point { x: 1, y: 2 }: 100u64 }
+        return pts[0].x + pts[0].y + bypt[Point { x: 1, y: 2 }]
+    }
+
+    // nested value-form struct inside a container: the element type is flat
+    // (the container sees L4), the *fields* nest 2/4 deep.
+    function framed_nested_depth() -> u64 {
+        var l4: list<L4> = list { }
+        append(l4, L4 {
+            w: L3 { a: L2 { a: L1 { v: 1 }, b: L1 { v: 2 } }, b: L2 { a: L1 { v: 3 }, b: L1 { v: 4 } } },
+            x: L3 { a: L2 { a: L1 { v: 5 }, b: L1 { v: 6 } }, b: L2 { a: L1 { v: 7 }, b: L1 { v: 8 } } },
+        })
+        return l4[0].w.a.a.v + l4[0].x.b.b.v
+    }
+
+    // ircode: containers through the IR encoder path.
+    function ircode irc_pick(xs: list<u64>) -> list<u64> {
+        return xs
+    }
+
+    // inline splice: a container crosses the splice boundary; the call site
+    // exact check sees the helper's `list<u64>` signature.
+    function inline head_of(xs: list<u64>) -> u64 {
+        return xs[0]
+    }
+
+    // external: containers ride the external ABI (bodyless decl, body file
+    // `ext_swap.fi` supplies the definition — the T2 resolution chain).
+    function external ext_swap(l: list<Point>) -> map<u64, Point>
+
+    // rv64im kernel: the kernel subset's container face — bracket literals.
+    function rv64im k_pts(data: bytes) -> bytes {
+        // fitshc: output_max = 64
+        var pts: list<Point> = [Point { x: 1, y: 2 }]
+        var v = pts[0].x + pts[0].y
+        return v as bytes
+    }
+
+    // framed driver: splice + ircode return + container return all compose.
+    function run(a: u64) -> u64 {
+        var l: list<u64> = [a, 2u64]
+        var xs = irc_pick(l)
+        var head = head_of(xs)
+        return framed_ops(l, map { }) + head + framed_nested_depth()
+    }
+}

@@ -1,0 +1,5 @@
+pragma fitsh 1.0.0
+contract KPack {
+    function rv64im k_pre(data: bytes) -> bytes { return data }
+    function rv64im k_calc(data: bytes) -> bytes { return data }
+}

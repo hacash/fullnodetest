@@ -1,0 +1,63 @@
+{
+  "surface": "fitshc test --junit <path>",
+  "carrier": "one XML document per run (whole run, one <testsuite> per file), written to the --junit path",
+  "law": "Shape snapshot (plan §H14): element/attribute signatures only, never values. Attribute and element sets are CLOSED — anything not listed here is a schema break and this snapshot must change in the same commit as the report change (变更即 diff).",
+  "attr_types": {
+    "uint": "digits only",
+    "secs": "seconds with millisecond resolution: ^[0-9]+\\.[0-9]{3}$",
+    "string": "any text (XML-escaped by the writer)",
+    "const:<v>": "exactly the literal <v>"
+  },
+  "element": "testsuites",
+  "attrs": {
+    "name": "const:fitshc",
+    "tests": "uint",
+    "failures": "uint",
+    "errors": "uint",
+    "time": "secs"
+  },
+  "text": false,
+  "children": [
+    {
+      "element": "testsuite",
+      "min": 0,
+      "attrs": {
+        "name": "string",
+        "tests": "uint",
+        "failures": "uint",
+        "errors": "uint",
+        "skipped": "const:0",
+        "time": "secs"
+      },
+      "text": false,
+      "children": [
+        {
+          "element": "testcase",
+          "min": 0,
+          "attrs": {
+            "classname": "string",
+            "name": "string",
+            "time": "secs"
+          },
+          "text": false,
+          "children": [
+            {
+              "element": "failure",
+              "min": 0,
+              "max": 1,
+              "attrs": { "message": "string" },
+              "text": true
+            },
+            {
+              "element": "error",
+              "min": 0,
+              "max": 1,
+              "attrs": { "message": "string" },
+              "text": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

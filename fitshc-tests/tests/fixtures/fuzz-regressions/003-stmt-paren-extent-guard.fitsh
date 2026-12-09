@@ -1,0 +1,10 @@
+pragma fitsh 1.0.0
+contract P {
+    function f() {
+        var y = g()
+        )
+    }
+    function g() -> u64 {
+        return 7
+    }
+}

@@ -1,0 +1,25 @@
+pragma fitsh 1.0.0
+
+// hard-h2 flag-matrix fixture: the const-chain probe. EXPECT's source
+// default 0 matches no candidate — every run carries --const EXPECT=<n>
+// naming the value K is EXPECTED to resolve to (source 1 / toml 2 / state
+// 3 / CLI 4); a green run proves which rung won.
+debug consts {
+    lib main = 255
+    lib test = 254
+    account alice = "h2-consts-alice"
+
+    const EXPECT = 0
+
+    deploy Box = { src: "ConstBox", by: alice, gas_max: 99 }
+
+    function tx_probe() {
+        assert Box.kget() == EXPECT
+    }
+
+    function const_chain_probe() {
+        test.by(alice); test.gas(99)
+        var r = main.tx_probe()
+        assert r["ok"]
+    }
+}

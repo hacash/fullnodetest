@@ -541,7 +541,7 @@ pub fn register(registry: &mut TestRegistry) {
                 },
             },
             // Direct maincall to a function that does not exist on the
-            // contract must be rejected at admission ("not find"). A CALLEXT
+            // contract must be rejected at admission ("not found"). A CALLEXT
             // (L:fn) into the pure-callee path swallows the missing-entry
             // error, so the call goes through the maincall body directly.
             TestStep::CallContractFitsh {
@@ -553,9 +553,9 @@ pub fn register(registry: &mut TestRegistry) {
                 fit_body: "nonexistent()\nreturn 0".to_string(),
             },
             TestStep::Verify {
-                description: "tx must fail with not find".to_string(),
+                description: "tx must fail with not found".to_string(),
                 assertion: Assertion::TxFailure {
-                    error_contains: Some("not find".to_string()),
+                    error_contains: Some("not found".to_string()),
                 },
             },
         ],

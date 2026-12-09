@@ -1,0 +1,7 @@
+pragma fitsh 1.0.0
+contract Caller {
+    library [Other: emqjNS9PscqdBpMtnC3Jfuc4mvZUPYTPS]
+    function external ping(a: u64) -> u64 {
+        return Other.balance(a)
+    }
+}

@@ -1,0 +1,6 @@
+pragma fitsh 1.0.0
+contract AI {
+    const X: u64 = 200
+    library [Callee: emqjNS9PscqdBpMtnC3Jfuc4mvZUPYTPS]
+    function external f(a: u64) -> u64 { if a > X { return X } return a }
+}

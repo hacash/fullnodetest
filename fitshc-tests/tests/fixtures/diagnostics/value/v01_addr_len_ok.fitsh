@@ -1,0 +1,4 @@
+pragma fitsh 1.0.0
+contract D {
+    function external f() -> address { return 0x001111111111111111111111111111111111111111 as address }
+}

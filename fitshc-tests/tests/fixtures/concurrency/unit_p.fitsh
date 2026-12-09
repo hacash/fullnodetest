@@ -1,0 +1,16 @@
+pragma fitsh 1.0.0
+
+// hard-h12 concurrency fixture: the plain build workhorse. Valued const,
+// one branch — small enough for load-jitter-immune rounds under 7-lane
+// machine contention, rich enough that the .code bytes depend on both the
+// const value and the code shape (a clobber/pollution cannot pass the
+// byte-equality checks).
+contract P {
+    const K: u64 = 11
+
+    function external f(a: u64) -> u64 {
+        var t = K * 3
+        if a > K { t = t + a } else { t = a - 1 }
+        return t
+    }
+}

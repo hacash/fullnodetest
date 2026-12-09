@@ -1,0 +1,5 @@
+// H9 include cover-law carrier, fragment two: declares the SAME signature
+// `dup` with a different body — including both is a directed duplicate
+// error in EITHER order (the cover law refuses ambiguity; it never picks a
+// silent winner).
+function dup() -> u64 { return 2 }

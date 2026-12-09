@@ -1,0 +1,6 @@
+pragma fitsh 1.0.0
+contract D {
+    function external f() -> u64 { var x: u8 = 1u8
+ x += 2u8
+ return x }
+}

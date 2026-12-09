@@ -1,0 +1,24 @@
+pragma fitsh 1.0.0
+
+// hard-h4 (plan H4.5): every CLI-reachable non-burnable value-slot shape in
+// one unit — a referenced untyped const (NoTypeAnnotation), the
+// definition-dependency fold source (DefinitionDependent), a reference
+// inside an `ircode` body and an immediate-operand consumption
+// (both RefInNonBurnableFunction). Each binding must take the recompile
+// fallback whose bytes equal the variant build.
+contract NB {
+    const W8: u8 = 7
+    const UNTYPED = 200
+    const BASE: u64 = 100
+    const DERIVED: u64 = BASE + 1
+    const IMM: u8 = 3
+
+    function external f(b: bytes) -> u64 {
+        var t = W8 + UNTYPED
+        buf_left(IMM, b)
+        if b == 0x00 { t = t + BASE } else { t = t + DERIVED }
+        return t
+    }
+
+    function ircode g() -> u64 { return W8 }
+}

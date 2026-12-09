@@ -1,0 +1,11 @@
+pragma fitsh 1.0.0
+struct P {
+    a: u64,
+    b: u64
+}
+contract StructCast {
+    function external ping(x: bytes) -> u64 {
+        var p = x as P
+        return p.a
+    }
+}

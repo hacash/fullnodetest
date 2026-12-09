@@ -1,0 +1,29 @@
+pragma fitsh 1.0.0
+
+// hard-h2 flag-matrix fixture: the addr-chain probe. EXPECT's source
+// default 0 matches no candidate — every run must carry --const EXPECT=<n>
+// naming the Base instance the link is EXPECTED to resolve to; a green run
+// proves both that the const reached the test unit AND which rung of the
+// addr chain answered.
+debug chain {
+    lib main = 255
+    lib test = 254
+    account alice = "h2-chain-alice"
+
+    const EXPECT = 0
+
+    deploy BaseA = { src: "BaseA", by: alice, gas_max: 99 }
+    deploy BaseB = { src: "BaseB", by: alice, gas_max: 99 }
+    deploy BaseC = { src: "BaseC", by: alice, gas_max: 99 }
+    deploy Link = { src: "LinkMain", by: alice, gas_max: 99 }
+
+    function tx_probe() {
+        assert Link.kget() == EXPECT
+    }
+
+    function addr_chain_probe() {
+        test.by(alice); test.gas(99)
+        var r = main.tx_probe()
+        assert r["ok"]
+    }
+}
