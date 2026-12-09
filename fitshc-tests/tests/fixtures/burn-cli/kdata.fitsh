@@ -1,0 +1,13 @@
+pragma fitsh 1.0.0
+
+// hard-h4 (c9.md D5, the kernel-data face): a value-less const feeding a
+// `rv64im function ... = CONST` container. The template compile answers a
+// DIRECTED error (an empty container is not a legal placeholder) and binds
+// to the const are refused (compile-time consumer).
+contract KD {
+    const KDATA: bytes
+    function rv64im kern = KDATA
+    function external wrap(x: bytes) -> bytes {
+        return self::kern(x)
+    }
+}

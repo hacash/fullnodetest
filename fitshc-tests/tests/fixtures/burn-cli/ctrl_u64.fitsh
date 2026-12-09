@@ -1,0 +1,16 @@
+pragma fitsh 1.0.0
+
+// hard-h4 burn CLI workhorse (plan H4.1/H4.8): a typed u64 slot referenced
+// across if/else control flow (regions + one forward and one backward jump)
+// with a name-only library slot. The differential variants are mechanical
+// string replacements of the two marked lines (the contract block name must
+// stay `C`: the unit name is part of the artifact bytes).
+contract C {
+    const X: u64 = 200
+    library [Callee]
+    function external f(a: u64) -> u64 {
+        var t = 0
+        if a > X { t = X + a } else { t = a - 1 }
+        return t + X
+    }
+}

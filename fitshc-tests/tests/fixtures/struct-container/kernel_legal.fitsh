@@ -1,0 +1,44 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// H6-D legal: the `function rv64im` resolution chains from the language
+// side — inline fitsh body, T2 body file (`<name>.fi`), explicit
+// `--body <name>=<path>`, prebuilt container discovery (`<name>.hcf1` via
+// `--use-cache`), explicit `--calc <name>=<path>` override — plus the
+// handwritten `bytecode {}` body faces: the action body (mnemonic form),
+// the G7-exempt raw exit (a declared-return bytecode body needs no RET;
+// the opcodes are the author's own) and the hex machine-byte form.
+//
+// Probed 2026-12-07 against fullnode b763451e; the negative twins and the
+// per-chain stdout assertions live in tests/struct_container_kernel.rs.
+// (h3's build_surface.rs pins the chain PRIORITY matrix; this fixture pins
+// that every chain RESOLVES and compiles.)
+// ============================================================================
+
+contract KernelChains {
+    // chain 1: inline fitsh body
+    function rv64im k_inline(data: bytes) -> bytes {
+        // fitshc: output_max = 64
+        return data
+    }
+    // chain 2: prebuilt `k_pre.hcf1` served by `--use-cache` discovery
+    function rv64im k_pre(data: bytes) -> bytes
+    // chain 3: explicit `--calc k_calc=<path>` override
+    function rv64im k_calc(data: bytes) -> bytes
+    // chain 4 (`.rs` source) is pinned on the tripwire side in
+    // struct_container_kernel.rs — a poisoned meta header proves the chain
+    // is reached and parsed without driving a rust toolchain.
+
+    // handwritten bytecode faces: the `open` action body (mnemonic form),
+    // a declared-return raw exit (G7 exemption: the implicit fall-off check
+    // does not apply to raw bytecode bodies), and the hex machine-byte form.
+    function bytecode open() {
+        abort
+    }
+    function bytecode hexret() -> u64 {
+        0xef
+    }
+    function bytecode asmcall() {
+        call edit self 0x11223344
+    }
+}

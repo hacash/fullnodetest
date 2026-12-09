@@ -1,0 +1,17 @@
+pragma fitsh 1.0.0
+
+contract Edges {
+    function external ping(n: u64) -> u64 { return n + 1 }
+}
+
+debug EdgeFix {
+    lib main = 255
+    lib test = 254
+    account alice = "edges-alice"
+
+    deploy Edges = { by: alice }
+
+    function tx_ping(n: u64) {
+        Edges.ping(n)
+    }
+}

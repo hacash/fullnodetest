@@ -1,0 +1,7 @@
+pragma fitsh 1.0.0
+contract A {
+    function f() -> u64 {
+        var x = 1h256
+        return x
+    }
+}

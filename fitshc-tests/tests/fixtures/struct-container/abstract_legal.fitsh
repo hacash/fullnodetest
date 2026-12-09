@@ -1,0 +1,38 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// H6-E legal: abstract hooks through the real binary — signature binding
+// against the fixed hook table (AbstCall names + param types), the ircode
+// modifier, zero-param hooks, omitted return types, the implicit-end body,
+// the T2 body-file chain, and a value-form struct riding the Bytes wire
+// slot. The C9 no-region pair (bytecode hook decodes regions / ircode hook
+// does not) is asserted in tests/struct_container_abstract.rs via
+// `build.json`'s burn_relocation.
+//
+// Probed 2026-12-07 against fullnode b763451e.
+// ============================================================================
+
+contract AbstractLegal {
+    const HELP: u64 = 7
+    struct Token { id: u64 }
+
+    // fixed-table hook: PermitHAC is (Address, Bytes); the Bytes slot can
+    // carry a declared value-form struct (wire unchanged).
+    abstract PermitHAC(to: address, data: Token) -> u64 {
+        return HELP + data.id
+    }
+
+    // ircode modifier hook, zero params.
+    abstract ircode Change() -> u64 {
+        return 3
+    }
+
+    // no return type at all; the implicit `end` terminates the body.
+    abstract Append() {
+        log('a', 1)
+    }
+
+    function external touch() -> u64 {
+        return 1
+    }
+}

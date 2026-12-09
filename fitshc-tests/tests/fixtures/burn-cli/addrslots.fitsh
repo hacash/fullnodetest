@@ -1,0 +1,19 @@
+pragma fitsh 1.0.0
+
+// hard-h4 (plan H4.4): the address-slot faces in one unit — an inline
+// default (`Inl`), a name-only slot with no source default (`Bare`), and two
+// name-only slots (`D1`/`D2`) for the resolved-duplicate law. Unused by the
+// function body on purpose: library slots enter the table whether or not the
+// body calls them (the bin-side SRC shape).
+contract AS {
+    const X: u64 = 200
+    library [Inl: emqjNS9PscqdBpMtnC3Jfuc4mvZUPYTPS]
+    library [Bare]
+    library [D1]
+    library [D2]
+    function external f(a: u64) -> u64 {
+        var t = 0
+        if a > X { t = X + a } else { t = a - 1 }
+        return t + X
+    }
+}

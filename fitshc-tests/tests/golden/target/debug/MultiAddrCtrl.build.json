@@ -3,48 +3,48 @@
   "burn_relocation": {
     "consts": [
       {
-        "as_cast_tys": [],
         "declared_ty": "address",
+        "has_compile_time_face": false,
         "has_ref_in_non_burnable_fn": false,
         "name": "OWNER_A",
         "referenced": true,
         "refs_in_burnable_fns": 2
       },
       {
-        "as_cast_tys": [],
         "declared_ty": "address",
+        "has_compile_time_face": false,
         "has_ref_in_non_burnable_fn": false,
         "name": "OWNER_B",
         "referenced": true,
         "refs_in_burnable_fns": 2
       },
       {
-        "as_cast_tys": [],
         "declared_ty": "address",
+        "has_compile_time_face": false,
         "has_ref_in_non_burnable_fn": false,
         "name": "OWNER_C",
         "referenced": true,
         "refs_in_burnable_fns": 1
       },
       {
-        "as_cast_tys": [],
         "declared_ty": "address",
+        "has_compile_time_face": false,
         "has_ref_in_non_burnable_fn": false,
         "name": "RECOVER",
         "referenced": true,
         "refs_in_burnable_fns": 2
       },
       {
-        "as_cast_tys": [],
         "declared_ty": "u64",
+        "has_compile_time_face": false,
         "has_ref_in_non_burnable_fn": false,
         "name": "UNLOCK_HEIGHT",
         "referenced": true,
         "refs_in_burnable_fns": 1
       },
       {
-        "as_cast_tys": [],
         "declared_ty": "u16",
+        "has_compile_time_face": false,
         "has_ref_in_non_burnable_fn": false,
         "name": "KIND_SAT",
         "referenced": true,
@@ -146,7 +146,7 @@
     ],
     "lib_slots": [
       {
-        "default_addr": "QLbz7JHiBTtN3dkzAjuaRhnUFLgybGJom",
+        "default_addr": null,
         "leaf_index": 1,
         "lib_index": 0,
         "name": "SigLib"

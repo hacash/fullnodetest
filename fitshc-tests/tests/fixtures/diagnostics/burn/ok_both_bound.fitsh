@@ -1,0 +1,6 @@
+pragma fitsh 1.0.0
+contract D {
+    const K: u64
+    const M: u64
+    function external f() -> u64 { return K + M }
+}

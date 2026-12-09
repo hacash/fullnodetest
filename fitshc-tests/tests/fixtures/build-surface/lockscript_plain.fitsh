@@ -1,0 +1,7 @@
+pragma fitsh 1.0.0
+lockscript lks {
+    function claim(w: bytes, kind: u16, to: address, sat) {
+        require 1, kind == 1
+        end
+    }
+}

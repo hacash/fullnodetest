@@ -1,0 +1,9 @@
+pragma fitsh 1.0.0
+// H9 differential family carrier: NO debug/release markers, NO bindable
+// slots — every ambient axis (flavor, guard level, --state) must leave the
+// artifact bytes untouched. Used by the determinism (A) and invariance
+// (B/E) faces of diff_equiv.rs.
+contract Plain {
+    function external ping(x: bytes) -> bytes { return x }
+    function external sum(a: u64, b: u64) -> u64 { return a + b }
+}

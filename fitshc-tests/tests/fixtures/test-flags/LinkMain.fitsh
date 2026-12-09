@@ -1,0 +1,13 @@
+pragma fitsh 1.0.0
+
+// hard-h2 flag-matrix fixture: a linker with an unresolved `library [Base]`
+// member (no default). The link address comes from the resolution chain:
+// this-run deploy > CLI --addr > state.json addr anchor > fitsh.toml [addr]
+// (a fresh-counter fallback fails the deploy's link check).
+contract LinkMain {
+    library [Base]
+
+    function external kget() -> u64 {
+        return Base::kget()
+    }
+}

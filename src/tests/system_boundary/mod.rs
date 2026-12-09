@@ -890,7 +890,7 @@ pub fn register(registry: &mut TestRegistry) {
             TestStep::Verify {
                 description: "Verify rejection: depth_recursive reference refused".to_string(),
                 assertion: Assertion::TxFailure {
-                    error_contains: Some("not find: depth_recursive".to_string()),
+                    error_contains: Some("not found: depth_recursive".to_string()),
                 },
             },
             TestStep::MintBlock {

@@ -1,0 +1,5 @@
+pragma fitsh 1.0.0
+contract D {
+    struct Point { x: u64, y: u64 }
+    function external f() -> u64 { var r = ref Point { x: 1u64, y: 2u64 }; return r.x }
+}

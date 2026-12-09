@@ -1,0 +1,8 @@
+pragma fitsh 1.0.0
+contract A {
+    const X: u64 = 1
+    function external fa(a: u64) -> u64 { return a + X }
+}
+contract B {
+    function external fb(a: u64) -> u64 { return a }
+}

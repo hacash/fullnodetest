@@ -1,0 +1,7 @@
+pragma fitsh 1.0.0
+contract BindingUnit {
+    const MAGIC: u64 = 7
+    function external ping(a: u64) -> u64 {
+        return a + MAGIC
+    }
+}

@@ -1,0 +1,20 @@
+pragma fitsh 1.0.0
+
+// hard-h12 concurrency fixture: smoke pack root file A. Two green
+// orchestration roots (the h2 pick.test.fitsh minimal shape — no state.json
+// needed, so concurrent runs exercise the runner/report face without a
+// state dependency).
+debug smoke_a {
+    lib main = 255
+    lib test = 254
+    account alice = "h12-smoke-a-alice"
+
+    function kget_ok() {
+        test.advance(1)
+    }
+
+    function kget_same() {
+        var x = 1
+        assert x == 1
+    }
+}

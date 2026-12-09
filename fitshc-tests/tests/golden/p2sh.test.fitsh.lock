@@ -1,5 +1,7 @@
 # fitshc test lock v2
 # fitshc 1.0.0  params mainnet d8bf7d160e305f3e  height 100000  kernels   guard L2
+# burn MultiAddrCtrl a88f3625 d5a8fdf3 6b55a6a8 burned
+# burn MultiAddrCtrl a88f3625 d5a8fdf3 278f02e3 burned
 
 [P2sh::debug_anyone]
 hac madr = 1:250

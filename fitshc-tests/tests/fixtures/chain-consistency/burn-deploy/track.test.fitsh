@@ -1,0 +1,39 @@
+pragma fitsh 1.0.0
+
+// hard-h13 (plan H13.3) shared track unit: deploys the Stub (the live
+// library target, nonce 1) and then `C` from the stem `C` — the harness
+// stages either the burned `.code` artifact (the burn face) or the
+// same-bindings variant `.fitsh` source (the recompile face) under that
+// stem, so BOTH deployments execute the identical roots and their receipts
+// compare pairwise. f()'s values are pinned in-source: X=5 → f(7) = 12+5
+// = 17, f(1) = 0+5 = 5.
+debug Track {
+    lib main = 255
+    lib test = 254
+    account alice = "h13-track-pass"
+
+    deploy Stub = { src: "Stub", by: alice, gas_max: 80 }
+    deploy C = { src: "C", by: alice, gas_max: 80 }
+
+    function tx_f_high() {
+        assert C.f(7) == 17
+    }
+
+    function f_high() {
+        test.by(alice)
+        test.gas(80)
+        var r = main.tx_f_high()
+        assert r["ok"]
+    }
+
+    function tx_f_low() {
+        assert C.f(1) == 5
+    }
+
+    function f_low() {
+        test.by(alice)
+        test.gas(80)
+        var r = main.tx_f_low()
+        assert r["ok"]
+    }
+}

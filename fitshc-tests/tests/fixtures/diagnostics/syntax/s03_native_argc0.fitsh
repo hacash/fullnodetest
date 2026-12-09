@@ -1,0 +1,4 @@
+pragma fitsh 1.0.0
+contract D {
+    function external f(data: bytes) -> u64 { return size() }
+}

@@ -1,0 +1,17 @@
+pragma fitsh 1.0.0
+
+// hard-h2 flag-matrix fixture: pack form file A (two green roots).
+debug packa {
+    lib main = 255
+    lib test = 254
+    account alice = "h2-packa-alice"
+
+    function one() {
+        var x = 1
+        assert x == 1
+    }
+
+    function two() {
+        test.advance(1)
+    }
+}

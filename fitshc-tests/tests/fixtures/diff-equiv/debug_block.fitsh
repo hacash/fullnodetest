@@ -1,0 +1,11 @@
+pragma fitsh 1.0.0
+// H9: `debug { .. }` statement block. The release artifact strips it (so
+// its release bytes must equal debug_block_stripped.fitsh); the debug
+// artifact keeps it and therefore differs from release. `log` takes the
+// 2–5 argv form (log(x, 0) → LOG1) per the vm log grammar.
+contract Blk {
+    function external f(x: u64) -> u64 {
+        debug { log(x, 0) }
+        return x + 1
+    }
+}

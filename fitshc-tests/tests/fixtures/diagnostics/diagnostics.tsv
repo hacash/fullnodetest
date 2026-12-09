@@ -1,0 +1,938 @@
+file:line	category	template	status
+fitshc/src/testrt/backend.rs:158	errf!::value_ir_nodes	cannot burn a handle value into a maincall payload	TODO
+fitshc/src/testrt/backend.rs:159	errf!::value_ir_nodes	cannot burn a non-list compo value	TODO
+fitshc/src/testrt/dispatch.rs:1216	errf!::gas_charge	sandbox budget exhausted (guard: {})	TODO
+fitshc/src/testrt/dispatch.rs:1245	errf!::action_call	orchestration VM: action {} has no chain side	TODO
+fitshc/src/testrt/dispatch.rs:1291	errf!::external_call	external dispatch outside the test/main libs ({})	TODO
+fitshc/src/testrt/dispatch.rs:1297	errf!::external_call	orchestration dispatch cap exceeded ({} > {}; guard, not truncation)	TODO
+fitshc/src/testrt/fault.rs:36	errf!::get	orchestration VM has no chain state view (§3.3.5) — contract state is readable only on the chain side: a test root must reach contracts indirectly through a main.<fn>() submit, never by calling the contract directly	TODO
+fitshc/src/testrt/fault.rs:43	errf!::get	orchestration VM has no chain state view (§3.3.5)	TODO
+fitshc/src/testrt/fault.rs:202	errf!::action_call	view context: action {} has no chain side	TODO
+vm/src/action/contract_exec.rs:35	errf!::contract_deploy_execute	marks bytes invalid	TODO
+vm/src/action/contract_exec.rs:43	errf!::contract_deploy_execute	contract {} already exists	TODO
+vm/src/action/contract_exec.rs:51	errf!::contract_deploy_execute	contract revision must be 0 on deploy	TODO
+vm/src/action/contract_exec.rs:57	errf!::contract_deploy_execute	construct argv size overflow	TODO
+vm/src/action/contract_exec.rs:60	errf!::contract_deploy_execute	construct argv provided but Construct hook not found	TODO
+vm/src/action/contract_exec.rs:63	errf!::contract_deploy_execute	contract content cannot be empty	TODO
+vm/src/action/contract_exec.rs:120	errf!::contract_update_execute	marks bytes invalid	TODO
+vm/src/action/contract_exec.rs:127	errf!::contract_update_execute	contract {} does not exist	TODO
+vm/src/action/contract_exec.rs:136	errf!::contract_update_execute	contract content cannot be empty	TODO
+vm/src/action/contract_exec.rs:195	errf!::check_contract_self_reference	contract cannot inherit itself {}	TODO
+vm/src/action/contract_exec.rs:198	errf!::check_contract_self_reference	contract cannot link itself as library {}	TODO
+vm/src/action/contract_exec.rs:246	errf!::analyze_contract_update	contract {} does not exist	TODO
+vm/src/action/contract_exec.rs:254	errf!::analyze_contract_update	contract content cannot be empty	TODO
+vm/src/action/contract_exec.rs:340	errf!::load_contract_for_check	{} contract {} does not exist	TODO
+vm/src/action/contract_exec.rs:424	errf!::check_static_inherit_parents	inherit parent {} cannot have parent inherit	TODO
+vm/src/action/contract_exec.rs:430	errf!::check_static_inherit_parents	inherit parent {} must be update-locked	TODO
+vm/src/action/contract_exec.rs:446	errf!::check_static_inherit_parents	invalid linked inherit composition: {}	TODO
+vm/src/action/contract_exec.rs:555	errf!::scan_call_sites	invalid bytecode {}	TODO
+vm/src/action/contract_exec.rs:560	errf!::scan_call_sites	instruction param overflow at {}	TODO
+vm/src/action/contract_exec.rs:570	errf!::scan_call_sites	PBUF overflow at {}	TODO
+vm/src/action/contract_exec.rs:577	errf!::scan_call_sites	PBUFL overflow at {}	TODO
+vm/src/action/contract_exec.rs:679	errf!::check_static_call_targets	{}: call target function 0x{} not found	TODO
+vm/src/action/contract_exec.rs:686	errf!::check_static_call_targets	{}: target function 0x{} resolved in {} is not external	TODO
+vm/src/action/contract_exec.rs:702	errf!::check_static_call_targets	{}: rv64im function 0x{} resolved in {} requires pure call	TODO
+vm/src/action/contract_exec.rs:740	errf!::0x	calc code type is only valid on contract user functions	TODO
+vm/src/action/contract_exec.rs:784	errf!::enforce_contract_storage_fee	protocol fee cannot be negative	TODO
+vm/src/action/contract_exec.rs:795	errf!::enforce_contract_storage_fee	protocol fee must be at least {} (bytes={}, periods={}) but got {}	TODO
+vm/src/action/contract_exec.rs:828	errf!::enforce_contract_storage_fee	protocol fee {} is below the storage fee minimum: at least {} at the current {}-period discount, or {} at full price (bytes={})	TODO
+vm/src/action/contract_exec.rs:865	errf!::calc_contract_protocol_cost_min_with_periods	contract protocol fee calculate failed: periods={} fee_purity={}	TODO
+vm/src/action/contract_exec.rs:873	errf!::calc_contract_protocol_cost_min_with_periods	contract protocol fee calculate failed: fee_purity * bytes overflow ({} * {})	TODO
+vm/src/action/contract_exec.rs:880	errf!::calc_contract_protocol_cost_min_with_periods	contract protocol fee calculate failed: required * periods overflow ({} * {})	TODO
+vm/src/action/maincall_exec.rs:15	errf!::contract_main_call_execute	marks bytes format invalid	TODO
+vm/src/action/p2sh.rs:187	errf!::calc_scriptmh_from_lockbox	p2sh Merkle position {} invalid, must be 0 or 1	TODO
+vm/src/action/p2sh.rs:191	errf!::calc_scriptmh_from_lockbox	p2sh Merkle self pair is not allowed	TODO
+vm/src/action/p2sh.rs:214	errf!::verify_adrlibs	p2sh libs overflow (>={})	TODO
+vm/src/action/p2sh.rs:217	errf!::verify_adrlibs	contract libs invalid	TODO
+vm/src/action/p2sh.rs:222	errf!::verify_adrlibs	duplicate p2sh lib address '{}'	TODO
+vm/src/action/p2sh.rs:259	errf!::verify_lockbox_bytes	p2sh lockbox bytes too long (>={})	TODO
+vm/src/action/p2sh.rs:270	errf!::verify_merkle_depth	p2sh merkle depth overflow (>={})	TODO
+vm/src/action/p2sh.rs:281	errf!::verify_witness_bytes	p2sh witness bytes too long	TODO
+vm/src/action/p2sh.rs:325	errf!::must_scriptmh	address {} is not scriptmh type	TODO
+vm/src/action/p2sh_exec.rs:13	errf!::p2sh_script_prove_execute	P2SHScriptProve can only run in TOP context, got {}	TODO
+vm/src/action/p2sh_exec.rs:19	errf!::p2sh_script_prove_execute	marks bytes format invalid	TODO
+vm/src/action/p2sh_exec.rs:25	errf!::p2sh_script_prove_execute	p2sh_set overflow (>={})	TODO
+vm/src/action/p2sh_tool.rs:60	errf!::build_canonical_tree	p2sh tool: leaf specs cannot be empty	TODO
+vm/src/action/p2sh_tool.rs:77	errf!::build_canonical_tree	p2sh tool: duplicate leaf hash {}	TODO
+vm/src/action/p2sh_tool.rs:90	errf!::build_source_order_tree	p2sh tool: leaf specs cannot be empty	TODO
+vm/src/action/p2sh_tool.rs:106	errf!::build_source_order_tree	p2sh tool: duplicate leaf hash {}	TODO
+vm/src/action/p2sh_tool.rs:122	errf!::build_canonical_tree_shared_libs	p2sh tool: lockbox list cannot be empty	TODO
+vm/src/action/p2sh_tool.rs:204	errf!::proof_for_index	p2sh tool: leaf index {} overflow (len={})	TODO
+vm/src/action/p2sh_tool.rs:286	errf!::build_unlock_script_prove_unchecked	p2sh tool: proof derived address {} mismatch tree address {}	TODO
+vm/src/contract/builder.rs:77	errf!::new	userfunc name cannot be empty	TODO
+vm/src/contract/builder.rs:80	errf!::new	userfunc name '{}' cannot start with uppercase	TODO
+vm/src/contract/builder.rs:148	errf!::rv64im_container_bytes_with_cap	calc container trailing bytes	TODO
+vm/src/contract/builder.rs:151	errf!::rv64im_container_bytes_with_cap	calcfunc input_max exceeds call_data_size	TODO
+vm/src/contract/builder.rs:154	errf!::rv64im_container_bytes_with_cap	calcfunc output_max exceeds HVM value_size	TODO
+vm/src/fitshc/call_body.rs:177	errf!::compile_call_body_unit_structs	too many call-body libs: max {}	TODO
+vm/src/fitshc/call_body.rs:208	errf!::compile_call_body_unit_structs	call body compiled to IR (internal: bytecode expected)	TODO
+vm/src/fitshc/collect.rs:65	errf!::validate_rv64im_param_types	{}rv64im function '{}': expected parameter name, got {}	TODO
+vm/src/fitshc/collect.rs:77	errf!::validate_rv64im_param_types	{}rv64im function '{}': expected ':' after parameter '{}', got {}	TODO
+vm/src/fitshc/collect.rs:102	errf!::validate_rv64im_param_types	{}rv64im function '{}': parameter '{}' type must be bytes or a declared value-form struct, got {}; rv64im kernels take at most one bytes parameter — the call data	TODO
+vm/src/fitshc/collect.rs:187	errf!::collect_calc_requests_tokens	{}rv64im function '{}' args list not closed	TODO
+vm/src/fitshc/collect.rs:251	errf!::collect_calc_requests_tokens	{}rv64im function '{}' body braces not closed	TODO
+vm/src/fitshc/collect.rs:1128	errf!::scan_unit_functions	{}function '{}' body braces not closed	TODO
+vm/src/fitshc/collect.rs:1296	errf!::collect_bodyless_functions_tokens	{}{} '{}' body braces not closed	TODO
+vm/src/fitshc/collect.rs:1712	errf!::check_struct_dup	duplicate struct '{}'	TODO
+vm/src/fitshc/collect.rs:1728	errf!::check_struct_shadow	redeclaration: struct '{}' is already declared at file level; a block declaration never shadows the file-level table (plan §8.11 D-S20)	TODO
+vm/src/fitshc/collect.rs:1772	errf!::scan_header_signatures	{}header file declares contract '{}' but the entry references it as '{}'	TODO
+vm/src/fitshc/collect.rs:1780	errf!::scan_header_signatures	{}header file has no contract name after 'contract'	TODO
+vm/src/fitshc/collect.rs:1815	errf!::scan_header_signatures	{}header contract '{}' must not declare inherit (a parent's own parents are not loaded)	TODO
+vm/src/fitshc/collect.rs:1822	errf!::scan_header_signatures	{}header contract '{}' declares function '{}' more than once	TODO
+vm/src/fitshc/collect.rs:1880	errf!::visit	header files form a cycle: {}	TODO
+vm/src/fitshc/compiler.rs:414	err_here::compile_stream	unexpected token {} after contract end	TODO
+vm/src/fitshc/compiler.rs:719	errf!::build_record_entry	C9 relocation: {} bytecode does not decode: {} (compiler bug)	TODO
+vm/src/fitshc/compiler.rs:760	errf!::build_record_entry	C9 relocation: {} jump at {} has no 2-byte displacement (compiler bug)	TODO
+vm/src/fitshc/compiler.rs:806	errf!::build_record_entry	C9 relocation: {} table geometry invalid: {} (compiler bug)	TODO
+vm/src/fitshc/compiler.rs:901	errf!::build_burn_relocation	C9 relocation: record for {} has no code container in the template (compiler bug)	exempt:compiler.rs-901
+vm/src/fitshc/compiler.rs:1020	errf!::build_burn_relocation	C9 relocation: const '{}' reference-count reconciliation failed: {} burnable-function references (minus immediate retires) but {} table regions (plan C9 task 2)	TODO
+vm/src/fitshc/compiler.rs:1082	errf!::build_burn_relocation	C9 relocation: template table invalid: {} (compiler bug)	exempt:compiler.rs-1082
+vm/src/fitshc/compiler.rs:1130	errf!::build_lockscript_burn_plan	C9 relocation: lockscript leaf record {} has no leaf in '{}'	TODO
+vm/src/fitshc/compiler.rs:1214	errf!::build_lockscript_burn_plan	C9 relocation: lockscript '{}' const '{}' reference-count reconciliation failed: {} burnable-leaf references (minus immediate retires) but {} table regions (plan C9 task 2)	TODO
+vm/src/fitshc/compiler.rs:1377	err_here::compile_only_fn_at	unexpected token {} after contract end	TODO
+vm/src/fitshc/debug_flavor.rs:315	errf!::check_function_pairs	{}function pair '{}' of contract '{}' signatures differ token by token (the {} half at line {} vs the {} half at line {}); modifiers, parameters and the return type must match exactly	TODO
+vm/src/fitshc/debug_flavor.rs:396	errf!::scan_define	{}macro definition has no '{' body	TODO
+vm/src/fitshc/debug_flavor.rs:425	errf!::scan_define	{}bracket mismatch: macro body not closed (missing '}')	TODO
+vm/src/fitshc/debug_flavor.rs:589	errf!::scan_function	{}a debug/release marked function requires an inline '{ .. }' body	TODO
+vm/src/fitshc/debug_flavor.rs:668	errf!::scan_funcbody	{}bracket mismatch: function body not closed (missing '}')	TODO
+vm/src/fitshc/debug_flavor.rs:721	errf!::scan_body_statement	{}statement scan did not advance (extent desync at statement position)	TODO
+vm/src/fitshc/debug_flavor.rs:736	errf!::scan_body_statement	{}statement scan did not advance (extent desync at statement position)	TODO
+vm/src/fitshc/debug_flavor.rs:784	errf!::emit_if	{}if statement missing '{' block	TODO
+vm/src/fitshc/debug_flavor.rs:795	errf!::emit_if	{}else branch missing '{' block	TODO
+vm/src/fitshc/debug_flavor.rs:811	errf!::emit_while	{}while statement missing '{' block	TODO
+vm/src/fitshc/debug_flavor.rs:834	errf!::emit_block_contents	{}block not closed (missing '}')	TODO
+vm/src/fitshc/debug_flavor.rs:1158	errf!::copy_balanced	internal: unsupported bracket	TODO
+vm/src/fitshc/debug_flavor.rs:1180	errf!::copy_balanced	{}bracket not closed (missing '{}')	TODO
+vm/src/fitshc/debug_section.rs:119	errf!::extract_top_level_tests	debug section '{}': span table missing (built through the spanless path)	TODO
+vm/src/fitshc/kernel.rs:239	errf!::compile_rv64im_body_kernel_at	rv64im kernel '{}': mem_kib {} leaves no arena room (need ≥ {} KiB total)	TODO
+vm/src/fitshc/kernel.rs:437	errf!::decode_container	calc container trailing bytes	TODO
+vm/src/fitshc/macro_expand.rs:175	errf!::invocation	mismatched delimiter in macro invocation	TODO
+vm/src/fitshc/macro_expand.rs:184	errf!::invocation	unterminated macro invocation '{}'	TODO
+vm/src/fitshc/parse_func.rs:54	errf!::parse_container_elem_shape	{}unexpected end of input: expected {} type inside `{}`	TODO
+vm/src/fitshc/parse_func.rs:65	errf!::parse_container_elem_shape	{}`ref {}` cannot be used as a {} type in `{}`: reference-form structs are forbidden inside containers (plan §3.6 D9 — store the value form `{}` instead)	TODO
+vm/src/fitshc/parse_func.rs:76	errf!::parse_container_elem_shape	{}nested container/tuple type {} is not allowed as a {} in `{}`: container element types are flat (plan §3.6 D9 — only scalars or value-form structs)	TODO
+vm/src/fitshc/parse_func.rs:84	errf!::parse_container_elem_shape	{}`nil` is not a valid {} type in `{}` (plan §3.6 D9)	TODO
+vm/src/fitshc/parse_func.rs:96	errf!::parse_container_elem_shape	{}`{}` is not a valid {} type in `{}` (plan §3.6 D9{})	TODO
+vm/src/fitshc/parse_func.rs:113	errf!::parse_container_elem_shape	{}unknown {} type '{}' in `{}`: expected a scalar or a declared value-form struct (plan §3.6 D9)	TODO
+vm/src/fitshc/parse_func.rs:122	errf!::parse_container_elem_shape	{}expected {} type in `{}`, got {} (plan §3.6 D9)	TODO
+vm/src/fitshc/parse_func.rs:135	errf!::expect_container_close_gt	{}unexpected '>>' closing `{}`: nested containers are not allowed (plan §3.6 D9)	TODO
+vm/src/fitshc/parse_func.rs:140	errf!::expect_container_close_gt	list	TODO
+vm/src/fitshc/parse_func.rs:145	errf!::expect_container_close_gt	{}expected '>' to close `{}`, got {}	TODO
+vm/src/fitshc/parse_func.rs:164	errf!::parse_type	{}`ref` is exclusive to struct types: '{}' is already a container type (plan §8.8 C4)	TODO
+vm/src/fitshc/parse_func.rs:174	errf!::parse_type	{}`ref {}`: '{}' is not a declared struct in scope	TODO
+vm/src/fitshc/parse_func.rs:186	errf!::parse_type	{}expected a declared struct name after `ref`, got {} (plan §8.8 C4)	TODO
+vm/src/fitshc/parse_func.rs:197	errf!::parse_type	{}`tuple<T...>` generic annotation is not supported (plan §3.6 D9): tuple remains dynamic — write plain `tuple` instead	TODO
+vm/src/fitshc/parse_func.rs:218	errf!::parse_type	{}expected ',' between key and value types in `map<K, V>`, got {}	TODO
+vm/src/fitshc/parse_func.rs:308	errf!::reject_reserved_modifier	reserved {} modifier 'inner' is not supported: the 'inner' spelling is retired — write `inline` instead (plan §7.2; a NAME `inner` escapes as ``inner``)	TODO
+vm/src/fitshc/parse_func.rs:316	errf!::reject_reserved_modifier	reserved {} modifier '{}' is not supported	TODO
+vm/src/fitshc/parse_func.rs:357	errf!::parse_optional_code_modifier	{} code modifier must appear at most once	TODO
+vm/src/fitshc/parse_func.rs:389	errf!::asm_token_text	invalid token {} in raw bytecode function	TODO
+vm/src/fitshc/parse_func.rs:399	errf!::raw_bytecode_function	raw bytecode function body cannot be empty	TODO
+vm/src/fitshc/parse_func.rs:450	errf!::parse_rv64im_param_type	{}rv64im function '{}' parameter type must be bytes or a declared value-form struct (got {}); rv64im kernels take at most one bytes parameter — the call data	TODO
+vm/src/fitshc/parse_func.rs:482	errf!::parse_rv64im_function	{}args list not closed (missing ')')	TODO
+vm/src/fitshc/parse_func.rs:491	errf!::parse_rv64im_function	rv64im function '{}' takes at most {} parameters	TODO
+vm/src/fitshc/parse_func.rs:503	errf!::parse_rv64im_function	{}expected ':' after arg name	TODO
+vm/src/fitshc/parse_func.rs:520	errf!::parse_rv64im_function	{}rv64im function '{}' params must be empty or one bytes	TODO
+vm/src/fitshc/parse_func.rs:537	errf!::parse_rv64im_function	{}rv64im function '{}' return type must be bytes	TODO
+vm/src/fitshc/parse_func.rs:559	errf!::parse_rv64im_function	{}unknown const '{}'	TODO
+vm/src/fitshc/parse_func.rs:572	errf!::parse_rv64im_function	{}rv64im function kernel data uses the value-less const '{}' — the template compile would bake an empty container. Give the const a source default (`const {}: bytes = 0x…`) or use a bytes literal (D5 ruling: kernel-data constants are not burnable)	TODO
+vm/src/fitshc/parse_func.rs:585	errf!::parse_rv64im_function	{}const '{}' is not bytes	TODO
+vm/src/fitshc/parse_func.rs:589	errf!::parse_rv64im_function	rv64im function '{}' requires bytes literal or const, got {}	TODO
+vm/src/fitshc/parse_func.rs:677	errf!::parse_inline_function	{}'function inner' is retired — write `function inline` instead (plan §7.2; 'inner' stays a reserved keyword: a function named inner is `function `inner`(..)`)	case:retired-function-inner
+vm/src/fitshc/parse_func.rs:685	errf!::parse_inline_function	{}expected 'inline' after 'function'	TODO
+vm/src/fitshc/parse_func.rs:695	errf!::parse_inline_function	{}function modifier conflict: '{}' cannot combine with 'external'/'ircode'/'bytecode'	TODO
+vm/src/fitshc/parse_func.rs:704	errf!::parse_inline_function	{}{} function '{}' parameter '{}' must declare its type: {} parameters each bind one spliced argument at the call site	TODO
+vm/src/fitshc/parse_func.rs:715	errf!::parse_inline_function	{}{} function '{}' requires an inline '{ .. }' body	TODO
+vm/src/fitshc/parse_func.rs:725	errf!::parse_inline_function	{}redeclaration: {} function '{}' is already declared as a const	TODO
+vm/src/fitshc/parse_func.rs:732	errf!::parse_inline_function	{}redeclaration: {} function '{}' is already declared as a macro	TODO
+vm/src/fitshc/parse_func.rs:740	errf!::parse_inline_function	{}redeclaration: '{}' is already declared as a function or {} function of this unit	TODO
+vm/src/fitshc/parse_func.rs:765	errf!::parse_function	{}'function inner' is retired — write `function inline` instead (plan §7.2; 'inner' stays a reserved keyword: a function named inner is `function `inner`(..)`)	TODO
+vm/src/fitshc/parse_func.rs:778	errf!::parse_function	{}'function inner' is retired — write `function inline` instead (plan §7.2); 'inline' and 'inner' never combine	TODO
+vm/src/fitshc/parse_func.rs:787	errf!::parse_function	{}'function external' is not allowed in a lockscript	TODO
+vm/src/fitshc/parse_func.rs:800	errf!::parse_function	{}function modifier 'external' must appear before code modifier	TODO
+vm/src/fitshc/parse_func.rs:818	errf!::parse_function	{}function modifier conflict: 'inline' must appear directly after 'function' and cannot combine with 'external'/'ircode'/'bytecode'	TODO
+vm/src/fitshc/parse_func.rs:889	errf!::parse_function	{}function '{}' mixes typed and untyped parameters: either annotate every parameter or omit every type	TODO
+vm/src/fitshc/parse_func.rs:899	errf!::parse_function	{}function '{}' omits parameter types, which requires the FitSH 'param { .. }' prelude; a 'bytecode' body is a raw assembly stream and cannot carry one	TODO
+vm/src/fitshc/parse_func.rs:1159	errf!::check_lockscript_leaf_params	{}lockscript leaf '{}': at most {} parameters (witness, kind, to, and two asset slots)	TODO
+vm/src/fitshc/parse_func.rs:1172	errf!::check_lockscript_leaf_params	{}lockscript leaf '{}': parameter '{}' is an asset payload and must not declare a type; compare the kind parameter to tell the assets apart	TODO
+vm/src/fitshc/parse_func.rs:1183	errf!::check_lockscript_leaf_params	{}lockscript leaf '{}': asset parameter {} requires a comparison on '{}' (the transfer action kind), for example `require N, {} == 12`	TODO
+vm/src/fitshc/parse_func.rs:1411	errf!::parse_func_sig	{}args list not closed (missing ')')	TODO
+vm/src/fitshc/parse_func.rs:1432	errf!::parse_func_sig	{}expected ':' or ',' after parameter '{}' (a parameter either declares 'name: type' or omits the type entirely)	TODO
+vm/src/fitshc/parse_func.rs:1447	errf!::parse_func_sig	{}unknown type for parameter '{}': got {} (supported: u8, u16, u32, u64, u128, address, bytes, bool, tuple, list, map, list<T>, map<K, V>, a declared struct name, `ref <StructName>`)	TODO
+vm/src/fitshc/parse_func.rs:1482	errf!::parse_func_sig	expected return type	TODO
+vm/src/fitshc/parse_func.rs:1491	errf!::parse_func_sig	unknown return type: got {} (supported: u8, u16, u32, u64, u128, address, bytes, bool, tuple, list, map, list<T>, map<K, V>, a declared struct name, `ref <StructName>`)	TODO
+vm/src/fitshc/parse_func.rs:1514	errf!::parse_func_sig	{}expected ')' after return type	TODO
+vm/src/fitshc/parse_func.rs:1553	err_here::parse_func_body_tokens_spans	bracket mismatch: function body not closed (missing '}')	TODO
+vm/src/fitshc/parse_top.rs:109	errf!::parse_top_level	{}duplicate {} '{}'	TODO
+vm/src/fitshc/parse_top.rs:233	errf!::parse_top_level	{}expected a contract or lockscript declaration	TODO
+vm/src/fitshc/parse_top.rs:254	errf!::parse_top_level	{}unexpected token {} after contract/lockscript end (expected 'debug <name> { .. }' or 'include "path"')	TODO
+vm/src/fitshc/parse_top.rs:286	errf!::parse_debug_section	{}duplicate debug section '{}'	TODO
+vm/src/fitshc/parse_top.rs:301	errf!::parse_debug_section	{}debug section '{}' not closed (missing '}')	TODO
+vm/src/fitshc/parse_top.rs:316	errf!::parse_include	{}expected "path" after 'include'	TODO
+vm/src/fitshc/parse_top.rs:341	errf!::parse_optional_pragma	expected 'fitsh' after pragma	TODO
+vm/src/fitshc/parse_top.rs:352	errf!::parse_u16_component	expected {} version number	TODO
+vm/src/fitshc/parse_top.rs:365	errf!::parse_version_dot	expected '.' in fitsh version	TODO
+vm/src/fitshc/parse_top.rs:381	errf!::check_pragma_version	unsupported fitsh major version {}; compiler supports {}	TODO
+vm/src/fitshc/parse_top.rs:388	errf!::check_pragma_version	fitsh source version {} requires newer compatible features; compiler supports {}	TODO
+vm/src/fitshc/parse_top.rs:414	errf!::parse_optional_const_type	{}const type invalid (expected u8/u16/u32/u64/u128/bytes/address/bool)	TODO
+vm/src/fitshc/parse_top.rs:538	errf!::parse_contract_body_item	{}const '{}' has no default value and no type annotation (plan C8: a value-less const must declare its type — write `const {}: u64`)	TODO
+vm/src/fitshc/parse_top.rs:566	errf!::parse_contract_body_item	{}const '{}' has no initial value and its type carries no burn placeholder (internal: value-less consts must declare a scalar type)	TODO
+vm/src/fitshc/parse_top.rs:577	errf!::parse_contract_body_item	{}const '{}' has no initial value and no override provides one (set [const] {} = … in fitsh.toml, pass --const {}=…, or add a state.json const/addr entry)	TODO
+vm/src/fitshc/parse_top.rs:598	errf!::parse_contract_body_item	{}duplicate const '{}'	TODO
+vm/src/fitshc/parse_top.rs:604	errf!::parse_contract_body_item	{}redeclaration: const '{}' is already declared as a library/inherit slot of this unit (a value slot and an address slot may not share a name — plan C9 task 9)	TODO
+vm/src/fitshc/parse_top.rs:615	errf!::parse_contract_body_item	{}redeclaration: const '{}' is already declared as a function or inline function of this unit	TODO
+vm/src/fitshc/parse_top.rs:631	errf!::parse_contract_body_item	{}'deploy { }' is no longer part of the fitsh language; put deploy options (fee, nonce, protocol_cost, construct_argv, periods) in the [deploy] section of a fitsh.toml next to (or above) the contract	case:retired-deploy-block
+vm/src/fitshc/parse_top.rs:645	errf!::parse_contract_body_item	{}'lib <name> = <slot>' declarations belong to debug segments only (plan §domain-table); contract lib rows are 'library [Names]' lines and their call slots are fixed at projection (0.. ascending), never written in source	TODO
+vm/src/fitshc/parse_top.rs:658	errf!::parse_contract_body_item	{}redeclaration: library '{}' is already declared as a function or inline function of this unit	TODO
+vm/src/fitshc/parse_top.rs:668	errf!::parse_contract_body_item	{}redeclaration: library '{}' is already declared as a const of this unit (an address slot and a value slot may not share a name — plan C9 task 9)	TODO
+vm/src/fitshc/parse_top.rs:684	errf!::parse_contract_body_item	{}too many contract libraries: the projected lib table tops at {} user slots (0..={}; chain caps are tighter still)	TODO
+vm/src/fitshc/parse_top.rs:696	errf!::parse_contract_body_item	{}duplicate library '{}': each library name binds once per contract block	TODO
+vm/src/fitshc/parse_top.rs:703	errf!::parse_contract_body_item	{}duplicate library address {}	TODO
+vm/src/fitshc/parse_top.rs:718	errf!::parse_contract_body_item	{}'inherit' is not allowed in a lockscript	TODO
+vm/src/fitshc/parse_top.rs:727	errf!::parse_contract_body_item	{}redeclaration: inherit '{}' is already declared as a const of this unit (an address slot and a value slot may not share a name — plan C9 task 9)	TODO
+vm/src/fitshc/parse_top.rs:738	errf!::parse_contract_body_item	{}too many inherit contracts: max {}	TODO
+vm/src/fitshc/parse_top.rs:745	errf!::parse_contract_body_item	{}duplicate inherit address {}	TODO
+vm/src/fitshc/parse_top.rs:760	errf!::parse_contract_body_item	{}'abstract' is not allowed in a lockscript	TODO
+vm/src/fitshc/parse_top.rs:781	errf!::parse_contract_body_item	{}modifier conflict: 'inline' cannot combine with 'abstract' (an abstract hook is never a spliceable unit function)	TODO
+vm/src/fitshc/parse_top.rs:799	errf!::parse_contract_body_item	{}abstract hook '{}': reference-form struct 'ref {}' is not allowed in abstract hook signatures (plan §8.11 D-S20/CN23 — use value-form '{}' instead)	TODO
+vm/src/fitshc/parse_top.rs:812	errf!::parse_contract_body_item	{}abstract '{}' parameter '{}' cannot omit its type	TODO
+vm/src/fitshc/parse_top.rs:826	errf!::parse_contract_body_item	{}abstract '{}' return type must be integer (error code)	TODO
+vm/src/fitshc/parse_top.rs:853	errf!::parse_contract_body_item	{}abstract '{}' params length mismatch: expected {}, got {}	TODO
+vm/src/fitshc/parse_top.rs:864	errf!::parse_contract_body_item	{}abstract '{}' param {} type mismatch: expected {}, got {}	TODO
+vm/src/fitshc/parse_top.rs:933	errf!::parse_contract_body_item	duplicate abstract '{}'	TODO
+vm/src/fitshc/parse_top.rs:953	errf!::parse_contract_body_item	{}'function rv64im' is not allowed in a lockscript	TODO
+vm/src/fitshc/parse_top.rs:986	errf!::target	{}duplicate function '{}' signature	TODO
+vm/src/fitshc/parse_top.rs:1024	errf!::target	{}unexpected token {} in contract body	TODO
+vm/src/fitshc/parse_top.rs:1038	errf!::target	{}unexpected EOF while parsing contract body; {} '{' never closed ({} '{' vs {} '}') — a function body or the contract block is missing its closing '}'	TODO
+vm/src/fitshc/parse_top.rs:1048	errf!::target	{}unexpected EOF while parsing contract body	TODO
+vm/src/fitshc/parse_top.rs:1247	errf!::apply_kernel_param_sideband	rv64im kernel '{}': parameter type '{}' is not a declared struct in scope (C3-B3 R5: the value-form wire law)	TODO
+vm/src/fitshc/parse_top.rs:1412	errf!::parse_struct_decl	{}struct '{}' is not closed (missing '}')	TODO
+vm/src/fitshc/parse_top.rs:1427	errf!::parse_struct_decl	{}expected ':' after struct field '{}' (a struct field is `name: type`)	TODO
+vm/src/fitshc/parse_top.rs:1467	errf!::parse_struct_field_ty	{}a struct field cannot be `ref <Name>`: the reference form never nests (plan §8.3 D-S7 / decision 9.7); nest the value form, or store the reference outside the struct	TODO
+vm/src/fitshc/parse_top.rs:1474	errf!::parse_struct_field_ty	{}a struct field cannot be a container or tuple: struct fields are fixed-width scalars, `bytes`, or nested fixed-width structs (plan §8.3 D-S7; the VM scalar slot law rejects containers)	TODO
+vm/src/fitshc/parse_top.rs:1483	err_here::parse_struct_field_ty	unsupported struct field type {} — struct fields are scalar type keywords (bool/u8/u16/u32/u64/u128/address/bytes) or declared struct names; a field named after a keyword needs the backtick escape `{}`	TODO
+vm/src/fitshc/parse_top.rs:1491	errf!::parse_struct_field_ty	{}struct field type format invalid	TODO
+vm/src/fitshc/parse_top.rs:1501	errf!::take_rv64im_func	{}duplicate rv64im function '{}' signature	TODO
+vm/src/fitshc/parse_top.rs:1712	errf!::parse_addr_list_kind	{}inline address {} for {} '{}' is not a contract address: {} slots take contract-type addresses only	TODO
+vm/src/fitshc/parse_top.rs:1726	errf!::parse_addr_list_kind	{}expected a contract address after '{}:' (write {} [{}: <contract address>])	TODO
+vm/src/fitshc/parse_top.rs:1748	errf!::parse_addr_list_kind	{}address for {} '{}' is not a contract address: {} — {} slots take contract-type addresses only	TODO
+vm/src/fitshc/parse_top.rs:1772	errf!::parse_addr_list_kind	{}no address for {} '{}' (write inline {} [{}: <contract address>], or set [addr] {} = "…" in fitsh.toml, or pass --addr {}=…)	TODO
+vm/src/fitshc/state.rs:740	err_here::err_here	?unfound	TODO
+vm/src/fitshc/state.rs:763	err_here::expected_ident_error	expected {} but got the reserved keyword '{}' — keywords cannot be used as names unescaped; write the name as `{}` (backtick raw identifier, plan §7.3.1) or rename it	TODO
+vm/src/fitshc/state.rs:769	err_here::expected_ident_error	expected {} but got {}	TODO
+vm/src/fitshc/state.rs:778	err_here::eat_partition	expected '{}' but got EOF	TODO
+vm/src/fitshc/state.rs:786	err_here::eat_partition	expected '{}' but got {}	TODO
+vm/src/ir/mod.rs:31	errf!::checkretval	IR build error: Inst {} ({}) does not have a return value	TODO
+vm/src/ir/mod.rs:303	errf!::push_bytes	bytes data too long	TODO
+vm/src/ir/mod.rs:317	errf!::push_user_invoke	invoke call spec required	TODO
+vm/src/ir/mod.rs:325	errf!::push_user_splice	splice call spec required	TODO
+vm/src/ir/mod.rs:333	errf!::drop_irblock_wrap	invalid serialized IR: length {} < 3	TODO
+vm/src/ir/mod.rs:337	errf!::drop_irblock_wrap	invalid serialized IR: expected IRBLOCK/IRBLOCKR header, got opcode {}	TODO
+vm/src/ir/node.rs:1774	errf!::codegen	IRNodeArray: invalid opcode {}	TODO
+vm/src/ir/node.rs:1785	errf!::codegen_into	IRNodeArray: invalid opcode {}	TODO
+vm/src/ir/node.rs:1864	errf!::with_capacity	IRNodeArray length cannot exceed {}	TODO
+vm/src/ir/node.rs:1873	errf!::from_vec	IRNodeArray length cannot exceed {}	TODO
+vm/src/ir/rv64/classify.rs:1708	errf!::list_receiver_slot	rv64 lower: opcode {} is outside the translatable kernel subset	TODO
+vm/src/ir/rv64/classify.rs:1736	errf!::list_any_receiver_slot	rv64 lower: opcode {} is outside the translatable kernel subset	TODO
+vm/src/ir/rv64/classify.rs:1758	errf!::map_receiver_slot	rv64 lower: opcode {} is outside the translatable kernel subset (the receiver must be a map variable)	TODO
+vm/src/ir/rv64/classify.rs:1782	errf!::bytes_receiver_slot	rv64 lower: opcode {} is outside the translatable kernel subset (the receiver is the read-only input parameter — copy it into a local first, e.g. `var t = data`, then {} into that)	TODO
+vm/src/ir/rv64/classify.rs:1787	errf!::bytes_receiver_slot	rv64 lower: opcode {} is outside the translatable kernel subset (the receiver must be a bytes variable)	TODO
+vm/src/ir/rv64/emit/arith.rs:93	errf!::emit_xop_stmt	rv64 lower: opcode XOP is outside the translatable kernel subset (a u128 compound result cannot fit a narrower slot — keep the slot's width uniform)	TODO
+vm/src/ir/rv64/emit/arith.rs:130	errf!::emit_xop_stmt	rv64 lower: opcode XOP is outside the translatable kernel subset (a u128 compound result cannot fit a narrower slot — keep the slot's width uniform)	TODO
+vm/src/ir/rv64/emit/arith.rs:157	errf!::emit_xop_stmt	rv64 lower: opcode XOP is outside the translatable kernel subset (compound % on a u128 slot — write `x = x % y` instead)	TODO
+vm/src/ir/rv64/emit/arith.rs:531	errf!::emit_arith	rv64 lower: internal: arithmetic op {} has no lowering (opcode outside the translatable kernel subset; plan should have rejected it)	exempt:arith.rs-531
+vm/src/ir/rv64/emit/arith.rs:597	errf!::emit_arith_commut	rv64 lower: internal: swapped-destination form requested for non-commutative op {}	exempt:arith.rs-597
+vm/src/ir/rv64/emit/arith.rs:840	errf!::triop_arith_width	rv64 lower: opcode {} is outside the translatable kernel subset (operands need static uint widths, got {}, {} and {})	TODO
+vm/src/ir/rv64/emit/bytes.rs:660	errf!::emit_heap_write	rv64 lower: opcode HWRITE is outside the translatable kernel subset (the written value's width is not static — the interpreter extracts its canonical bytes at the value's own width, a bool mixed with ints has none)	TODO
+vm/src/ir/rv64/emit/bytes.rs:773	errf!::emit_heap_write	rv64 lower: opcode HWRITE is outside the translatable kernel subset (the written value must be bytes or a uint scalar — the interpreter extracts its canonical bytes; {} values are not in the kernel subset)	TODO
+vm/src/ir/rv64/emit/bytes.rs:952	errf!::emit_fused_root	rv64 lower: internal: fused group mark lost	exempt:bytes.rs-952
+vm/src/ir/rv64/emit/bytes.rs:963	errf!::emit_fused_root	rv64 lower: internal: fused group mark lost	exempt:bytes.rs-963
+vm/src/ir/rv64/emit/eval.rs:175	errf!::eval	rv64 lower: literal {} overflows the cast target	TODO
+vm/src/ir/rv64/emit/eval.rs:278	errf!::eval	rv64 lower: `as u128` is outside the translatable kernel subset (the operand has no static uint width — pin bool or comparison values with `as u64` first)	TODO
+vm/src/ir/rv64/emit/eval.rs:356	errf!::eval	rv64 lower: `as bytes` is outside the translatable kernel subset (the operand has no static uint width — pin bool or comparison values with `as u64` before `as bytes`)	TODO
+vm/src/ir/rv64/emit/eval.rs:433	errf!::eval	rv64 lower: `as bool` is outside the translatable kernel subset (operand type {})	TODO
+vm/src/ir/rv64/emit/eval.rs:451	errf!::eval	rv64 lower: `as address` literal is not a decodable 21-byte address	TODO
+vm/src/ir/rv64/emit/eval.rs:480	errf!::eval	rv64 lower: `as address` is outside the translatable kernel subset (an {} operand can never be a 21-byte address — the interpreter faults CastFail 71)	TODO
+vm/src/ir/rv64/emit/eval.rs:490	errf!::eval	rv64 lower: opcode CTO is outside the translatable kernel subset (target type id {})	TODO
+vm/src/ir/rv64/emit/eval.rs:558	errf!::eval	rv64 lower: the input parameter cannot be assigned; the call-data argument is read-only — copy it into a local first (e.g. `var t = data`) and assign to that	TODO
+vm/src/ir/rv64/emit/eval.rs:610	errf!::eval	rv64 lower: opcode {} is outside the translatable kernel subset (the INC/DEC operand must be a definite uint value)	TODO
+vm/src/ir/rv64/emit/eval.rs:743	errf!::eval	rv64 lower: {} is outside the translatable kernel subset (cannot compare {} with {} — the interpreter faults Arithmetic 90)	TODO
+vm/src/ir/rv64/emit/eval.rs:1018	errf!::eval	rv64 lower: expression nesting exceeds the 8-value register pool (kernel subset limit)	TODO
+vm/src/ir/rv64/emit/eval.rs:1079	errf!::eval	rv64 lower: CLAMP is outside the translatable kernel subset at u128 width (a u128 bound with a narrower value — pin the value with `as u128` so the result width is uniform)	TODO
+vm/src/ir/rv64/emit/eval.rs:1103	errf!::eval	rv64 lower: expression nesting exceeds the 8-value register pool (kernel subset limit)	TODO
+vm/src/ir/rv64/emit/eval.rs:1518	errf!::eval	rv64 lower: CUT literal offset/length {} exceeds the u16 parameter space (the interpreter faults CastParamFail 72)	TODO
+vm/src/ir/rv64/emit/eval.rs:1529	errf!::eval	rv64 lower: CUT literal [{}..{}+{}] is out of bounds for a {}-byte literal	TODO
+vm/src/ir/rv64/emit/eval.rs:1573	errf!::eval	rv64 lower: {} literal count {} is out of bounds for a {}-byte literal	TODO
+vm/src/ir/rv64/emit/eval.rs:1689	errf!::eval	rv64 lower: choose arms must have the same result type (yes {} entries, no {})	TODO
+vm/src/ir/rv64/emit/eval.rs:1798	errf!::eval	rv64 lower: choose arms must have the same result type (yes {}, no {})	TODO
+vm/src/ir/rv64/emit/eval.rs:1878	errf!::eval	rv64 lower: expression nesting exceeds the 8-value register pool (kernel subset limit)	TODO
+vm/src/ir/rv64/emit/eval.rs:1990	errf!::eval	rv64 lower: opcode ITEMGET is outside the translatable kernel subset	TODO
+vm/src/ir/rv64/emit/eval.rs:2005	errf!::eval	rv64 lower: ITEMGET constant index {} exceeds the u32 index space	TODO
+vm/src/ir/rv64/emit/eval.rs:2015	errf!::eval	rv64 lower: ITEMGET constant index {} is out of bounds for a list of length {}	case:kernel-itemget-oob
+vm/src/ir/rv64/emit/eval.rs:2186	errf!::eval	rv64 lower: opcode LENGTH is outside the translatable kernel subset	TODO
+vm/src/ir/rv64/emit/eval.rs:2250	errf!::eval	rv64 lower: opcode HASKEY is outside the translatable kernel subset	TODO
+vm/src/ir/rv64/emit/eval.rs:2287	errf!::eval	rv64 lower: opcode HREADU is outside the translatable kernel subset (uint type {} not supported)	TODO
+vm/src/ir/rv64/emit/eval.rs:2321	errf!::eval	rv64 lower: opcode HREADUL is outside the translatable kernel subset (uint type {} not supported)	TODO
+vm/src/ir/rv64/emit/eval.rs:2353	errf!::eval	rv64 lower: opcode HREAD is outside the translatable kernel subset (the read start and length must be u64 values)	TODO
+vm/src/ir/rv64/emit/eval.rs:2407	errf!::eval	rv64 lower: opcode HWRITE is outside the translatable kernel subset (the write offset must be a u64 value)	TODO
+vm/src/ir/rv64/emit/eval.rs:2485	errf!::eval	rv64 lower: opcode {} is outside the translatable kernel subset (a list value cannot be used as a value)	TODO
+vm/src/ir/rv64/emit/eval.rs:2491	errf!::eval	rv64 lower: opcode {} is outside the translatable kernel subset	TODO
+vm/src/ir/rv64/emit/eval.rs:2503	errf!::eval_int	rv64 lower: expected an int value, got bytes	TODO
+vm/src/ir/rv64/emit/eval.rs:2533	errf!::eval_bytes	rv64 lower: expected a bytes value, got int	case:kernel-ret-int
+vm/src/ir/rv64/emit/fin.rs:201	errf!::emit_fin2	rv64 lower: fin kernel {} is outside the translatable kernel subset	TODO
+vm/src/ir/rv64/emit/fin.rs:409	errf!::emit_fin4	rv64 lower: fin kernel {} is outside the translatable kernel subset	TODO
+vm/src/ir/rv64/emit/fin.rs:427	errf!::emit_finpow3	rv64 lower: fin kernel {} is outside the translatable kernel subset	TODO
+vm/src/ir/rv64/emit/fin.rs:578	errf!::emit_finp3	rv64 lower: fin kernel {} is outside the translatable kernel subset	TODO
+vm/src/ir/rv64/emit/fin.rs:742	errf!::emit_finp4	rv64 lower: fin kernel {} is outside the translatable kernel subset	TODO
+vm/src/ir/rv64/emit/fin.rs:1096	errf!::emit_fin3	rv64 lower: fin kernel {} is outside the translatable kernel subset	TODO
+vm/src/ir/rv64/emit/list.rs:303	errf!::emit_list_bytes_itemget	rv64 lower: ITEMGET constant index {} exceeds the u32 index space	TODO
+vm/src/ir/rv64/emit/list.rs:332	errf!::emit_list_bytes_itemget	rv64 lower: opcode ITEMGET is outside the translatable kernel subset (internal: bytes-element list without an Arena class)	exempt:list.rs-332
+vm/src/ir/rv64/emit/list.rs:427	errf!::emit_itemset_write_homes	rv64 lower: opcode ITEMSET is outside the translatable kernel subset (internal: item_set on a non-growable storage class)	exempt:list.rs-427
+vm/src/ir/rv64/emit/list.rs:437	errf!::emit_itemset_write_homes	rv64 lower: opcode ITEMSET is outside the translatable kernel subset (the stored value may be Nil: the interpreter stores a Nil element and faults only when that element is later read, which a u64 frame block cannot represent — compute the value from definite assignments)	TODO
+vm/src/ir/rv64/emit/list.rs:605	errf!::emit_itemcat	rv64 lower: opcode ITEMCAT is outside the translatable kernel subset (item_concat over a struct container is not lowered — freeze the elements individually)	TODO
+vm/src/ir/rv64/emit/list.rs:616	errf!::emit_itemcat	rv64 lower: opcode ITEMCAT is outside the translatable kernel subset (the receiver list escapes into the arena container model; item_concat on an aliased list is not yet lowered)	TODO
+vm/src/ir/rv64/emit/list.rs:623	errf!::emit_itemcat	rv64 lower: opcode ITEMCAT is outside the translatable kernel subset	TODO
+vm/src/ir/rv64/emit/list.rs:837	errf!::emit_bufset	rv64 lower: buf_set is outside the translatable kernel subset (the written value has no static uint width — pin bool or comparison values with `as u64`)	TODO
+vm/src/ir/rv64/emit/list.rs:1009	errf!::emit_item_compound	rv64 lower: opcode ITEMSET is outside the translatable kernel subset (compound item assignment on an arena-model (aliased/cloned) list is not yet lowered — use item reads and item_set writes separately)	TODO
+vm/src/ir/rv64/emit/list.rs:1016	errf!::emit_item_compound	rv64 lower: opcode ITEMSET is outside the translatable kernel subset (internal: compound assignment on a non-growable storage class)	exempt:list.rs-1016
+vm/src/ir/rv64/emit/list.rs:1111	errf!::emit_item_compound	rv64 lower: internal: compound op {} has no u128 list lowering (plan should have rejected it)	exempt:list.rs-1111
+vm/src/ir/rv64/emit/list.rs:1252	errf!::emit_take	rv64 lower: opcode TAKEFIRST/TAKELAST is outside the translatable kernel subset (internal: take receiver without an Arena class)	exempt:list.rs-1252
+vm/src/ir/rv64/emit/list.rs:1365	errf!::emit_insert	rv64 lower: opcode INSERT is outside the translatable kernel subset (internal: insert receiver without an Arena class)	exempt:list.rs-1365
+vm/src/ir/rv64/emit/list.rs:1376	errf!::emit_insert	rv64 lower: opcode INSERT is outside the translatable kernel subset (a u128 insert index is not representable — use a u64 index)	TODO
+vm/src/ir/rv64/emit/list.rs:1386	errf!::emit_insert	rv64 lower: opcode INSERT is outside the translatable kernel subset (the inserted value may be Nil: the interpreter stores a Nil element and faults only when that element is later read, which a tagged scalar cell cannot represent — compute the value from definite assignments)	TODO
+vm/src/ir/rv64/emit/list.rs:1460	errf!::emit_remove	rv64 lower: opcode REMOVE is outside the translatable kernel subset (internal: remove receiver without an Arena class)	exempt:list.rs-1460
+vm/src/ir/rv64/emit/list.rs:1468	errf!::emit_remove	rv64 lower: opcode REMOVE is outside the translatable kernel subset (a u128 remove index is not representable — use a u64 index)	TODO
+vm/src/ir/rv64/emit/list.rs:1514	errf!::emit_list_eq	rv64 lower: opcode {} is outside the translatable kernel subset (internal: list operand without an Arena class)	exempt:list.rs-1514
+vm/src/ir/rv64/emit/list.rs:1578	errf!::emit_append	rv64 lower: opcode APPEND is outside the translatable kernel subset (internal: append on a non-growable storage class)	exempt:list.rs-1578
+vm/src/ir/rv64/emit/list.rs:1599	errf!::emit_append	rv64 lower: opcode APPEND is outside the translatable kernel subset (the appended value may be Nil: the interpreter stores a Nil element and faults only when that element is later read, which a u64 frame block cannot represent — compute the value from definite assignments)	TODO
+vm/src/ir/rv64/emit/list.rs:1696	errf!::emit_clear	rv64 lower: opcode CLEAR is outside the translatable kernel subset (internal: clear on a non-growable storage class)	exempt:list.rs-1696
+vm/src/ir/rv64/emit/list.rs:1762	errf!::emit_list_bind_mutation	rv64 lower: opcode {} is outside the translatable kernel subset (internal: not a receiver-yielding list mutation)	exempt:list.rs-1762
+vm/src/ir/rv64/emit/list.rs:1788	errf!::emit_put_list_bind	rv64 lower: opcode CLONE is outside the translatable kernel subset (internal: clone receiver without an Arena class)	exempt:list.rs-1788
+vm/src/ir/rv64/emit/list.rs:1881	errf!::emit_list_create_arena	rv64 lower: opcode PUT is outside the translatable kernel subset (internal: arena creation without an Arena storage class)	exempt:list.rs-1881
+vm/src/ir/rv64/emit/list.rs:1891	errf!::emit_list_create_arena	rv64 lower: opcode PUT is outside the translatable kernel subset (unsupported list creation shape)	TODO
+vm/src/ir/rv64/emit/list.rs:1930	errf!::emit_list_create_arena	rv64 lower: opcode PACKLIST is outside the translatable kernel subset (element {} may be Nil; bind list elements unconditionally first)	TODO
+vm/src/ir/rv64/emit/list.rs:1984	errf!::emit_list_create	rv64 lower: opcode PUT is outside the translatable kernel subset (internal: NEWLIST source with storage class {})	exempt:list.rs-1984
+vm/src/ir/rv64/emit/list.rs:2012	errf!::emit_list_create	rv64 lower: opcode PACKLIST is outside the translatable kernel subset (element {} may be Nil; bind list elements unconditionally first)	TODO
+vm/src/ir/rv64/emit/list.rs:2037	errf!::emit_list_create	rv64 lower: opcode PUT is outside the translatable kernel subset (internal: PACKLIST count {} vs plan {})	exempt:list.rs-2037
+vm/src/ir/rv64/emit/list.rs:2050	errf!::emit_list_create	rv64 lower: opcode PACKLIST is outside the translatable kernel subset (element {} may be Nil; bind list elements unconditionally first)	TODO
+vm/src/ir/rv64/emit/list.rs:2077	errf!::emit_list_create	rv64 lower: opcode PUT is outside the translatable kernel subset (internal: PACKLIST source with storage class {})	exempt:list.rs-2077
+vm/src/ir/rv64/emit/list.rs:2083	errf!::emit_list_create	rv64 lower: opcode PUT is outside the translatable kernel subset (unsupported list creation shape)	TODO
+vm/src/ir/rv64/emit/list.rs:2149	errf!::emit_framebytes_itemget	rv64 lower: opcode ITEMGET is outside the translatable kernel subset (internal: struct container read on a non-FrameBytes slot)	exempt:list.rs-2149
+vm/src/ir/rv64/emit/list.rs:2164	errf!::emit_framebytes_itemget	rv64 lower: ITEMGET constant index {} exceeds the u32 index space	TODO
+vm/src/ir/rv64/emit/list.rs:2167	errf!::emit_framebytes_itemget	rv64 lower: ITEMGET constant index {} is out of bounds for a struct container of length {}	TODO
+vm/src/ir/rv64/emit/list.rs:2248	errf!::emit_framebytes_itemset_write	rv64 lower: opcode ITEMSET is outside the translatable kernel subset (internal: struct container store on a non-FrameBytes slot)	exempt:list.rs-2248
+vm/src/ir/rv64/emit/list.rs:2313	errf!::framebytes_index	rv64 lower: ITEMGET constant index {} exceeds the u32 index space	TODO
+vm/src/ir/rv64/emit/list.rs:2316	errf!::framebytes_index	rv64 lower: ITEMGET constant index {} is out of bounds for a struct container of length {}	TODO
+vm/src/ir/rv64/emit/map.rs:106	errf!::emit_map_key_eval	rv64 lower: opcode {} is outside the translatable kernel subset (the map key must be a uint or bytes scalar, got {})	TODO
+vm/src/ir/rv64/emit/map.rs:235	errf!::emit_map_key_finish	rv64 lower: opcode {} is outside the translatable kernel subset (the map key has no static uint width)	TODO
+vm/src/ir/rv64/emit/map.rs:337	errf!::emit_map_value_stage	rv64 lower: opcode {} is outside the translatable kernel subset (the map value may be Nil: the interpreter stores a Nil entry and faults only when it is read back — compute the value from definite assignments)	TODO
+vm/src/ir/rv64/emit/map.rs:620	errf!::emit_map_create	rv64 lower: opcode PUT is outside the translatable kernel subset (internal: map creation shape lost)	exempt:map.rs-620
+vm/src/ir/rv64/emit/mod.rs:1154	errf!::emit_pair	rv64 lower: opcode REMOVE is outside the translatable kernel subset (internal: pair emission on an unmarked root)	exempt:mod.rs-1154
+vm/src/ir/rv64/emit/mod.rs:1160	errf!::emit_pair	rv64 lower: pair root node shape unexpected	TODO
+vm/src/ir/rv64/emit/mod.rs:1164	errf!::emit_pair	rv64 lower: pair sibling node shape unexpected	TODO
+vm/src/ir/rv64/emit/mod.rs:1179	errf!::emit_pair	rv64 lower: opcode REMOVE is outside the translatable kernel subset (internal: pair on a non-growable storage class)	exempt:mod.rs-1179
+vm/src/ir/rv64/emit/mod.rs:1190	errf!::emit_pair	rv64 lower: opcode REMOVE is outside the translatable kernel subset (the pair value may be Nil: the interpreter stores a Nil element and faults only when that element is later read, which a u64 frame block cannot represent — compute the value from definite assignments)	TODO
+vm/src/ir/rv64/emit/stmt.rs:16	errf!::emit_prologue_body_epilogue	rv64 lower: the constant heap_grow reserves {}B of frame for the heap and the locals frame {}B exceeds the 2040B kernel memory budget; hint: fewer simultaneously-live locals (or a smaller segment count) shrink the frame	TODO
+vm/src/ir/rv64/emit/stmt.rs:27	errf!::emit_prologue_body_epilogue	rv64 lower: locals frame {}B exceeds the addi range; hint: fewer simultaneously-live locals shrink the frame — reuse one name for values with disjoint lifetimes	TODO
+vm/src/ir/rv64/emit/stmt.rs:183	errf!::emit_prologue_body_epilogue	rv64 lower: value stack not empty at function end	TODO
+vm/src/ir/rv64/emit/stmt.rs:320	errf!::stmt_one_inner	rv64 lower: opcode ITEMSET is outside the translatable kernel subset (the compound-assignment result is a list value)	TODO
+vm/src/ir/rv64/emit/stmt.rs:345	errf!::stmt_one_inner	rv64 lower: opcode XOP is outside the translatable kernel subset (compound assignment on a list is not supported)	TODO
+vm/src/ir/rv64/emit/stmt.rs:387	errf!::stmt_one_inner	rv64 lower: opcode ITEMSET is outside the translatable kernel subset (the compound-assignment result is a list value)	TODO
+vm/src/ir/rv64/emit/stmt.rs:404	errf!::stmt_one_inner	rv64 lower: opcode ITEMSET is outside the translatable kernel subset (the item_set result is a container value)	TODO
+vm/src/ir/rv64/emit/stmt.rs:426	errf!::stmt_one_inner	rv64 lower: opcode ITEMSET is outside the translatable kernel subset (the compound-assignment result is a container value)	TODO
+vm/src/ir/rv64/emit/stmt.rs:435	errf!::stmt_one_inner	rv64 lower: opcode BUFSET is outside the translatable kernel subset (internal: field compound on a non-FrameBytes container)	exempt:stmt.rs-435
+vm/src/ir/rv64/emit/stmt.rs:508	errf!::stmt_one_inner	rv64 lower: opcode ITEMSET is outside the translatable kernel subset (the item_set result is a container value)	TODO
+vm/src/ir/rv64/emit/stmt.rs:517	errf!::stmt_one_inner	rv64 lower: opcode BUFSET is outside the translatable kernel subset (internal: field patch on a non-FrameBytes container)	exempt:stmt.rs-517
+vm/src/ir/rv64/emit/stmt.rs:584	errf!::stmt_one_inner	rv64 lower: opcode BUFSET is outside the translatable kernel subset (the patched buffer is a bytes value)	TODO
+vm/src/ir/rv64/emit/stmt.rs:609	errf!::stmt_one_inner	rv64 lower: opcode BUFSET is outside the translatable kernel subset (the compound field read of a u128 field has no lowering yet — the plain `p.x = v` patch lowers)	TODO
+vm/src/ir/rv64/emit/stmt.rs:706	errf!::stmt_one_inner	rv64 lower: opcode BUFSET is outside the translatable kernel subset (the patched buffer is a bytes value)	TODO
+vm/src/ir/rv64/emit/stmt.rs:921	errf!::stmt_one_inner	rv64 lower: while loop in expression position is not supported	TODO
+vm/src/ir/rv64/emit/stmt.rs:933	errf!::stmt_one_inner	rv64 lower: while body leaves values on the stack	TODO
+vm/src/ir/rv64/emit/stmt.rs:952	errf!::stmt_one_inner	rv64 lower: break outside a loop	TODO
+vm/src/ir/rv64/emit/stmt.rs:959	errf!::stmt_one_inner	rv64 lower: continue outside a loop	TODO
+vm/src/ir/rv64/emit/stmt.rs:985	errf!::stmt_one_inner	rv64 lower: a u128 error value is outside the translatable kernel subset (the kernel's exit channel is 64-bit — use a u64 error value or a u128 constant that fits u64)	TODO
+vm/src/ir/rv64/emit/stmt.rs:1037	errf!::stmt_one_inner	rv64 lower: a u128 error value is outside the translatable kernel subset (the kernel's exit channel is 64-bit — use a u64 error value or a u128 constant that fits u64)	TODO
+vm/src/ir/rv64/emit/stmt.rs:1087	errf!::stmt_one_inner	rv64 lower: opcode APPEND is outside the translatable kernel subset (the append result is a list value)	TODO
+vm/src/ir/rv64/emit/stmt.rs:1101	errf!::stmt_one_inner	rv64 lower: opcode CLEAR is outside the translatable kernel subset (the clear result is a list value)	TODO
+vm/src/ir/rv64/emit/stmt.rs:1137	errf!::stmt_one_inner	rv64 lower: opcode ITEMSET is outside the translatable kernel subset (the item_set result is a container value)	TODO
+vm/src/ir/rv64/emit/stmt.rs:1182	errf!::stmt_one_inner	rv64 lower: opcode INSERT is outside the translatable kernel subset (the insert result is a map value)	TODO
+vm/src/ir/rv64/emit/stmt.rs:1190	errf!::stmt_one_inner	rv64 lower: opcode INSERT is outside the translatable kernel subset (the insert result is a list value)	TODO
+vm/src/ir/rv64/emit/stmt.rs:1209	errf!::stmt_one_inner	rv64 lower: opcode REMOVE is outside the translatable kernel subset (the remove result is a map value)	TODO
+vm/src/ir/rv64/emit/stmt.rs:1217	errf!::stmt_one_inner	rv64 lower: opcode REMOVE is outside the translatable kernel subset (the remove result is a list value)	TODO
+vm/src/ir/rv64/emit/stmt.rs:1236	errf!::stmt_one_inner	rv64 lower: opcode MERGE is outside the translatable kernel subset (the merge result is a map value)	TODO
+vm/src/ir/rv64/emit/stmt.rs:1244	errf!::stmt_one_inner	rv64 lower: opcode MERGE is outside the translatable kernel subset (the merge result is a list value)	TODO
+vm/src/ir/rv64/emit/stmt.rs:1336	errf!::emit_get_slot	rv64 lower: opcode GET is outside the translatable kernel subset (a list value cannot be used as a value)	TODO
+vm/src/ir/rv64/emit/stmt.rs:1342	errf!::emit_get_slot	rv64 lower: opcode GET is outside the translatable kernel subset (a map value cannot be used as a value)	TODO
+vm/src/ir/rv64/emit/stmt.rs:1520	errf!::emit_put_slot	rv64 lower: the input parameter cannot be assigned; the call-data argument is read-only — copy it into a local first (e.g. `var t = data`) and assign to that	TODO
+vm/src/ir/rv64/emit/stmt.rs:1547	errf!::emit_put_slot	rv64 lower: opcode PUT is outside the translatable kernel subset (internal: map slot {} bound from a non-map expression)	exempt:stmt.rs-1547
+vm/src/ir/rv64/emit/types_test.rs:25	errf!::emit_type_test	rv64 lower: opcode TIS is outside the translatable kernel subset (unknown type id {} — InstParamsErr(25))	TODO
+vm/src/ir/rv64/emit/types_test.rs:51	errf!::emit_type_test	rv64 lower: opcode {} is outside the translatable kernel subset (a container value cannot be used as a value)	TODO
+vm/src/ir/rv64/emit/types_test.rs:64	errf!::emit_type_test	rv64 lower: opcode {} is outside the translatable kernel subset (the operand's static type is unknown — a bool-ish mixed flow cannot answer a type test)	TODO
+vm/src/ir/rv64/emit/types_test.rs:96	errf!::emit_type_test	rv64 lower: expression nesting exceeds the 8-value register pool (kernel subset limit)	TODO
+vm/src/ir/rv64/emit/types_test.rs:167	errf!::emit_sqrt	rv64 lower: opcode {} is outside the translatable kernel subset (the operand must be a statically sized uint — the interpreter's strict extract_u128 faults CastParamFail(72) on anything else)	TODO
+vm/src/ir/rv64/emit/types_test.rs:185	errf!::emit_sqrt	rv64 lower: expression nesting exceeds the 8-value register pool (kernel subset limit)	TODO
+vm/src/ir/rv64/emit/types_test.rs:287	errf!::emit_sqrt128	rv64 lower: expression nesting exceeds the 8-value register pool (kernel subset limit)	TODO
+vm/src/ir/rv64/emit/types_test.rs:553	errf!::emit_xlg	rv64 lower: opcode XLG is outside the translatable kernel subset (bytes truthiness scans the content — unsupported for the local logic ops)	TODO
+vm/src/ir/rv64/emit/types_test.rs:629	errf!::emit_xlg	rv64 lower: opcode XLG is outside the translatable kernel subset (bytes content equality is not supported for the local logic ops)	TODO
+vm/src/ir/rv64/emit/types_test.rs:637	errf!::emit_xlg	rv64 lower: opcode XLG is outside the translatable kernel subset (value_content_eq faults Arithmetic(90) on mixed bool/uint types)	TODO
+vm/src/ir/rv64/emit/types_test.rs:655	errf!::emit_xlg	rv64 lower: expression nesting exceeds the 8-value register pool (kernel subset limit)	TODO
+vm/src/ir/rv64/emit/types_test.rs:670	errf!::emit_xlg	rv64 lower: expression nesting exceeds the 8-value register pool (kernel subset limit)	TODO
+vm/src/ir/rv64/emit/types_test.rs:707	errf!::emit_xlg	rv64 lower: opcode XLG is outside the translatable kernel subset (the ordered local logic ops need uint operands — the interpreter faults Arithmetic(90) otherwise)	TODO
+vm/src/ir/rv64/emit/types_test.rs:720	errf!::emit_xlg	rv64 lower: expression nesting exceeds the 8-value register pool (kernel subset limit)	TODO
+vm/src/ir/rv64/finish.rs:111	errf!::rv_code_stats	rv64 lower: code stream does not end on an instruction boundary	TODO
+vm/src/ir/rv64/finish.rs:752	errf!::validate_branch_windows	rv64 lower: internal code/pool layout error	exempt:finish.rs-752
+vm/src/ir/rv64/finish.rs:764	errf!::validate_branch_windows	rv64 lower: internal code/pool layout error (baked branch {} rel {} out of window)	exempt:finish.rs-764
+vm/src/ir/rv64/lib_fin.rs:92	errf!::fin_nil_guards	rv64 lower: expression nesting exceeds the 8-value register pool (kernel subset limit)	TODO
+vm/src/ir/rv64/lib_fin.rs:153	errf!::fin_arg_width	rv64 lower: fin kernel {} is outside the translatable kernel subset (operands need static uint widths, got {})	TODO
+vm/src/ir/rv64/lib_u128.rs:55	errf!::stage_triop_pairs	rv64 lower: u256 triop staging needs the u256 frame workspace (body_needs_u256)	TODO
+vm/src/ir/rv64/lib_u128.rs:397	errf!::emit_bin128	rv64 lower: opcode {} is outside the translatable kernel subset (u128 arithmetic needs definite uint widths on both operands, got {} and {} — pin a widthless/bool operand with `as u128`; comparisons may stay mixed)	TODO
+vm/src/ir/rv64/lib_u128.rs:485	errf!::emit_bin128	rv64 lower: opcode {} is outside the translatable kernel subset at u128 width (operands need definite uint widths, got {} and {})	TODO
+vm/src/ir/rv64/lib_u128.rs:693	errf!::emit_bin128	rv64 lower: {} is outside the translatable kernel subset at u128 width (the kernel computes u128 add/sub/mul/div/mod, bitwise, shifts, pow, min/max/absdiff, div_up/div_exact and comparisons)	TODO
+vm/src/ir/rv64/lib_u128.rs:714	errf!::emit_clamp128	rv64 lower: CLAMP is outside the translatable kernel subset at u128 width (the bounds need definite uint widths, got {} and {})	TODO
+vm/src/ir/rv64/lib_u128.rs:1497	errf!::emit_xop128_k	rv64 lower: opcode XOP is outside the translatable kernel subset (compound {} on a u128 slot)	TODO
+vm/src/ir/rv64/lib_u256.rs:88	errf!::emit_u256_mul_wide	rv64 lower: u256 mul_wide needs the u256 frame workspace (body_needs_u256)	TODO
+vm/src/ir/rv64/lib_u256.rs:400	errf!::emit_u256_ws_store_n	rv64 lower: u256 workspace store needs the u256 frame workspace (body_needs_u256)	TODO
+vm/src/ir/rv64/lib_u256.rs:418	errf!::emit_u256_ws_load_n	rv64 lower: u256 workspace load needs the u256 frame workspace (body_needs_u256)	TODO
+vm/src/ir/rv64/lib_u256.rs:452	errf!::emit_u256_divmod_u128	rv64 lower: u256 division needs the u256 frame workspace (body_needs_u256)	TODO
+vm/src/ir/rv64/lib_u256.rs:496	errf!::emit_u256_divmod_u129	rv64 lower: u256 division needs the u256 frame workspace (body_needs_u256)	TODO
+vm/src/ir/rv64/lib_u256.rs:571	errf!::emit_u128_round_quot_call	rv64 lower: u256 rounding needs the u256 frame workspace (body_needs_u256)	TODO
+vm/src/ir/rv64/mod.rs:840	errf!::lower_body_mode_arena_impl	rv64 lower: expression nesting exceeds the 8-value register pool (kernel subset limit)	TODO
+vm/src/ir/rv64/mod.rs:887	errf!::lower_body_mode_arena_impl	{}	TODO
+vm/src/ir/rv64/mod.rs:892	errf!::lower_body_mode_arena_impl	rv64 lower: branch relaxation did not converge	TODO
+vm/src/ir/rv64/mod.rs:900	errf!::lower_body_mode_arena_impl	rv64 lower: c-slot relaxation did not converge	TODO
+vm/src/ir/rv64/mod.rs:906	errf!::lower_body_mode_arena_impl	rv64 lower: internal code/pool layout error	exempt:mod.rs-906
+vm/src/ir/rv64/plan.rs:183	errf!::map_join_kind	rv64 lower: opcode {} is outside the translatable kernel subset (a map slot holds mixed value species/widths; the arena entry cell fixes one scalar species per map)	TODO
+vm/src/ir/rv64/plan.rs:213	errf!::map_union	rv64 lower: opcode {} is outside the translatable kernel subset (aliasing maps with different value species/widths; the arena entry cell fixes one scalar species per map)	TODO
+vm/src/ir/rv64/plan.rs:276	errf!::walk_list_put	rv64 lower: opcode PUT is outside the translatable kernel subset (re-binding the list in slot {}; lists are single-assignment — mutate with append/clear instead)	TODO
+vm/src/ir/rv64/plan.rs:286	errf!::walk_list_put	rv64 lower: opcode PUT is outside the translatable kernel subset (slot {} is already {}; a list value cannot be stored into it)	TODO
+vm/src/ir/rv64/plan.rs:293	errf!::walk_list_put	rv64 lower: opcode PUT is outside the translatable kernel subset (list slot {} is declared under a conditional; declare lists unconditionally)	TODO
+vm/src/ir/rv64/plan.rs:311	errf!::walk_list_put	rv64 lower: opcode PACKLIST is outside the translatable kernel subset (zero-element pack; write `[]` for an empty list)	TODO
+vm/src/ir/rv64/plan.rs:349	errf!::walk_list_put	rv64 lower: opcode PACKLIST is outside the translatable kernel subset (element {} is a list value with effects; bind it to a variable and pack the variable)	TODO
+vm/src/ir/rv64/plan.rs:365	errf!::walk_list_put	rv64 lower: opcode PACKLIST is outside the translatable kernel subset (element {} is a bytes value without a static byte length — the struct container keeps every element at one compile-time wire width; bind computed-length values through a	TODO
+vm/src/ir/rv64/plan.rs:378	errf!::walk_list_put	rv64 lower: opcode PACKLIST is outside the translatable kernel subset (element {} is {}B wide but the container's first element fixed {}B — the same-width family keeps every element at one wire width)	TODO
+vm/src/ir/rv64/plan.rs:391	errf!::walk_list_put	rv64 lower: opcode PACKLIST is outside the translatable kernel subset (element {} is not a u64 value)	TODO
+vm/src/ir/rv64/plan.rs:424	errf!::walk_list_put	rv64 lower: opcode PACKLIST is outside the translatable kernel subset ({} × {}B struct elements exceed the {}B list block budget)	TODO
+vm/src/ir/rv64/plan.rs:440	errf!::walk_list_put	rv64 lower: opcode PUT is outside the translatable kernel subset (aliasing a list value into slot {}; list values cannot be copied)	TODO
+vm/src/ir/rv64/plan.rs:490	errf!::map_val_kind_at	rv64 lower: opcode {} is outside the translatable kernel subset (a bool value cannot be stored in a map — the arena entry cell carries uint/bytes scalars only)	TODO
+vm/src/ir/rv64/plan.rs:495	errf!::map_val_kind_at	rv64 lower: opcode {} is outside the translatable kernel subset (the map value has no static uint width; pin it with a literal suffix or an explicit cast)	TODO
+vm/src/ir/rv64/plan.rs:502	errf!::map_val_kind_at	rv64 lower: opcode {} is outside the translatable kernel subset (an address value is not yet supported as a map value)	TODO
+vm/src/ir/rv64/plan.rs:506	errf!::map_val_kind_at	rv64 lower: opcode {} is outside the translatable kernel subset (the map value must be a scalar, got {})	TODO
+vm/src/ir/rv64/plan.rs:525	errf!::map_val_kind_final	rv64 lower: opcode {} is outside the translatable kernel subset (the map value's uint width is not statically fixed)	TODO
+vm/src/ir/rv64/plan.rs:531	errf!::map_val_kind_final	rv64 lower: opcode {} is outside the translatable kernel subset (an address value is not yet supported as a map value)	TODO
+vm/src/ir/rv64/plan.rs:535	errf!::map_val_kind_final	rv64 lower: opcode {} is outside the translatable kernel subset (the map value must be a scalar, got {})	TODO
+vm/src/ir/rv64/plan.rs:559	errf!::map_key_check	rv64 lower: opcode {} is outside the translatable kernel subset (the map key's static type is unknown — a bool-ish mixed flow cannot be normalized; bind it to an explicitly typed local first)	TODO
+vm/src/ir/rv64/plan.rs:565	errf!::map_key_check	rv64 lower: opcode {} is outside the translatable kernel subset (the map key must be a uint or bytes scalar, got {})	TODO
+vm/src/ir/rv64/plan.rs:597	errf!::walk_map_put	rv64 lower: opcode PUT is outside the translatable kernel subset (re-binding map slot {} while an alias of it is live; the kernel models each alias group with one static value species)	TODO
+vm/src/ir/rv64/plan.rs:604	errf!::walk_map_put	rv64 lower: opcode PUT is outside the translatable kernel subset (slot {} is already {}; a map value cannot be stored into it)	TODO
+vm/src/ir/rv64/plan.rs:611	errf!::walk_map_put	rv64 lower: opcode PUT is outside the translatable kernel subset (map slot {} is declared under a conditional; declare maps unconditionally)	TODO
+vm/src/ir/rv64/plan.rs:620	errf!::walk_map_put	rv64 lower: opcode PUT is outside the translatable kernel subset (a conditional map re-bind changes the slot's value species on one path only; re-bind unconditionally or keep one species)	TODO
+vm/src/ir/rv64/plan.rs:656	errf!::walk_map_put	rv64 lower: opcode PACKMAP is outside the translatable kernel subset (mixed value species/widths in one map — the arena entry cell fixes one scalar species per map)	TODO
+vm/src/ir/rv64/plan.rs:665	errf!::walk_map_put	rv64 lower: opcode PUT is outside the translatable kernel subset (a conditional map re-bind changes the slot's value species on one path only; re-bind unconditionally or keep one species)	TODO
+vm/src/ir/rv64/plan.rs:678	errf!::walk_map_put	rv64 lower: opcode PUT is outside the translatable kernel subset (a map value cannot be copied into slot {})	TODO
+vm/src/ir/rv64/plan.rs:796	errf!::walk	rv64 lower: opcode ITEMSET is outside the translatable kernel subset (the list index must be a u64 value)	TODO
+vm/src/ir/rv64/plan.rs:803	errf!::walk	rv64 lower: opcode ITEMSET is outside the translatable kernel subset (the compound-assignment value must be a u64 value)	TODO
+vm/src/ir/rv64/plan.rs:852	errf!::walk	rv64 lower: opcode ITEMSET is outside the translatable kernel subset (the list index must be a u64 value)	TODO
+vm/src/ir/rv64/plan.rs:859	errf!::walk	rv64 lower: opcode ITEMSET is outside the translatable kernel subset (the compound-assignment value must be a u64 value)	TODO
+vm/src/ir/rv64/plan.rs:906	errf!::walk	rv64 lower: opcode ITEMSET is outside the translatable kernel subset (the list index must be a u64 value)	TODO
+vm/src/ir/rv64/plan.rs:916	errf!::walk	rv64 lower: opcode ITEMSET is outside the translatable kernel subset (the stored value is a list expression with effects; bind it to a variable first)	TODO
+vm/src/ir/rv64/plan.rs:927	errf!::walk	rv64 lower: opcode ITEMSET is outside the translatable kernel subset (the stored value must be a u64 value; the interpreter would store it and only a later read of the element faults)	TODO
+vm/src/ir/rv64/plan.rs:985	errf!::walk	rv64 lower: opcode BUFSET is outside the translatable kernel subset (the field write's GET/PUT tails name different slots)	TODO
+vm/src/ir/rv64/plan.rs:992	errf!::walk	rv64 lower: opcode BUFSET is outside the translatable kernel subset (the write start must be a u64 value)	TODO
+vm/src/ir/rv64/plan.rs:999	errf!::walk	rv64 lower: opcode BUFSET is outside the translatable kernel subset (the compound field value must be a uint scalar — the D3 exact-width law keeps the arithmetic in the field's own width)	TODO
+vm/src/ir/rv64/plan.rs:1049	errf!::walk	rv64 lower: opcode BUFSET is outside the translatable kernel subset (the field write's GET/PUT tails name different slots)	TODO
+vm/src/ir/rv64/plan.rs:1056	errf!::walk	rv64 lower: opcode BUFSET is outside the translatable kernel subset (the write start must be a u64 value)	TODO
+vm/src/ir/rv64/plan.rs:1063	errf!::walk	rv64 lower: opcode BUFSET is outside the translatable kernel subset (the written value must be bytes or a uint scalar — the interpreter extracts its canonical bytes; address values are not in the kernel subset)	TODO
+vm/src/ir/rv64/plan.rs:1126	errf!::walk	rv64 lower: opcode ITEMSET is outside the translatable kernel subset (the list index must be a u64 value)	TODO
+vm/src/ir/rv64/plan.rs:1133	errf!::walk	rv64 lower: opcode BUFSET is outside the translatable kernel subset (the compound field value must be a uint scalar — the D3 exact-width law keeps the arithmetic in the field's own width)	TODO
+vm/src/ir/rv64/plan.rs:1144	errf!::walk	rv64 lower: opcode BUFSET is outside the translatable kernel subset (the field offset {} is outside the {}B element wire)	TODO
+vm/src/ir/rv64/plan.rs:1193	errf!::walk	rv64 lower: opcode ITEMSET is outside the translatable kernel subset (the list index must be a u64 value)	TODO
+vm/src/ir/rv64/plan.rs:1203	errf!::walk	rv64 lower: opcode BUFSET is outside the translatable kernel subset (the field offset {} is outside the {}B element wire)	TODO
+vm/src/ir/rv64/plan.rs:1209	errf!::walk	rv64 lower: opcode BUFSET is outside the translatable kernel subset (the written value must be a uint scalar — a bytes value's runtime length would resize the row, and the same-width family keeps every row at the container's compile-time {}B wire width)	TODO
+vm/src/ir/rv64/plan.rs:1223	errf!::walk	rv64 lower: opcode BUFSET is outside the translatable kernel subset (the written value has no static width — pin it with an explicit cast; the row keeps its compile-time {}B wire width)	TODO
+vm/src/ir/rv64/plan.rs:1231	errf!::walk	rv64 lower: opcode BUFSET is outside the translatable kernel subset (a {}B value at offset {} would spill past the {}B element wire — the same-width family keeps every row inside its wire)	TODO
+vm/src/ir/rv64/plan.rs:1274	errf!::walk	rv64 lower: opcode XOP is outside the translatable kernel subset (slot {} holds a list; compound assignment on a list is not supported)	TODO
+vm/src/ir/rv64/plan.rs:1282	errf!::walk	rv64 lower: local slot {} mixes bytes with int (slot type {})	TODO
+vm/src/ir/rv64/plan.rs:1408	errf!::walk	rv64 lower: the input parameter cannot be assigned a non-bytes value — the call-data argument is read-only; copy it into a local first (e.g. `var t = data`) and assign to that	TODO
+vm/src/ir/rv64/plan.rs:1431	errf!::walk	rv64 lower: opcode PUT is outside the translatable kernel subset (a map value cannot be copied into slot {}; bind it from a map variable or a map literal)	TODO
+vm/src/ir/rv64/plan.rs:1438	errf!::walk	rv64 lower: opcode PUT is outside the translatable kernel subset (map slot {} is alias-bound under a conditional; the descriptor could be read before the binding runs — bind maps unconditionally)	TODO
+vm/src/ir/rv64/plan.rs:1445	errf!::walk	rv64 lower: opcode PUT is outside the translatable kernel subset (re-binding map slot {} while an alias of it is live)	TODO
+vm/src/ir/rv64/plan.rs:1451	errf!::walk	rv64 lower: opcode PUT is outside the translatable kernel subset (slot {} is already {}; a map value cannot be stored into it)	TODO
+vm/src/ir/rv64/plan.rs:1489	errf!::walk	rv64 lower: opcode PUT is outside the translatable kernel subset (slot {} is already {}; a map snapshot list cannot be re-bound)	TODO
+vm/src/ir/rv64/plan.rs:1539	errf!::walk	rv64 lower: opcode PUT is outside the translatable kernel subset (aliasing a list value into slot {}; list values cannot be copied)	TODO
+vm/src/ir/rv64/plan.rs:1550	errf!::walk	rv64 lower: opcode PUT is outside the translatable kernel subset (list slot {} is bound under a conditional; bind containers unconditionally)	TODO
+vm/src/ir/rv64/plan.rs:1557	errf!::walk	rv64 lower: opcode PUT is outside the translatable kernel subset (slot {} holds a list; only list-producing expressions may bind it)	TODO
+vm/src/ir/rv64/plan.rs:1567	errf!::walk	rv64 lower: opcode PUT is outside the translatable kernel subset (aliasing a list value into slot {}; list values cannot be copied)	TODO
+vm/src/ir/rv64/plan.rs:1643	errf!::walk	rv64 lower: local slot {} used with conflicting types {} vs {}	TODO
+vm/src/ir/rv64/plan.rs:1666	errf!::walk	rv64 lower: the input parameter cannot be assigned; the call-data argument is read-only — copy it into a local first (e.g. `var t = data`) and assign to that	TODO
+vm/src/ir/rv64/plan.rs:1681	errf!::walk	rv64 lower: opcode XOP is outside the translatable kernel subset (the compound-assignment value must be a u64 value)	TODO
+vm/src/ir/rv64/plan.rs:1693	errf!::walk	rv64 lower: local slot {} mixes bytes with int (slot type {})	TODO
+vm/src/ir/rv64/plan.rs:1737	errf!::walk	rv64 lower: opcode GETX is outside the translatable kernel subset (local index {} is outside the declared local frame — the interpreter faults OutOfStack(42))	TODO
+vm/src/ir/rv64/plan.rs:1748	errf!::walk	rv64 lower: opcode GETX is outside the translatable kernel subset (a list value cannot be used as a value)	TODO
+vm/src/ir/rv64/plan.rs:1766	errf!::walk	rv64 lower: opcode PUTX is outside the translatable kernel subset (local index {} is outside the declared local frame — the interpreter faults OutOfStack(42))	TODO
+vm/src/ir/rv64/plan.rs:1785	errf!::walk	rv64 lower: opcode PUTX is outside the translatable kernel subset (slot {} holds a list; only list-producing expressions may bind it)	TODO
+vm/src/ir/rv64/plan.rs:1792	errf!::walk	rv64 lower: opcode PUTX is outside the translatable kernel subset (aliasing a list value into slot {}; list values cannot be copied)	TODO
+vm/src/ir/rv64/plan.rs:1818	errf!::walk	rv64 lower: local slot {} used with conflicting types {} vs {}	TODO
+vm/src/ir/rv64/plan.rs:1837	errf!::walk	rv64 lower: opcode XLG is outside the translatable kernel subset (local index {} is outside the declared local frame — the interpreter faults OutOfStack(42))	TODO
+vm/src/ir/rv64/plan.rs:1845	errf!::walk	rv64 lower: opcode XLG is outside the translatable kernel subset (a list value cannot be used by XLG)	TODO
+vm/src/ir/rv64/plan.rs:1856	errf!::walk	rv64 lower: opcode XLG is outside the translatable kernel subset (slot {} is a {}; XLG needs an int local)	TODO
+vm/src/ir/rv64/plan.rs:1879	errf!::walk	rv64 lower: opcode APPEND is outside the translatable kernel subset (append needs a list variable; use insert(m, k, v) on maps)	TODO
+vm/src/ir/rv64/plan.rs:1888	errf!::walk	rv64 lower: opcode {} is outside the translatable kernel subset (the map key must be a uint or bytes scalar, got {})	TODO
+vm/src/ir/rv64/plan.rs:1909	errf!::walk	rv64 lower: opcode {} is outside the translatable kernel subset (the list index must be a u64 value)	TODO
+vm/src/ir/rv64/plan.rs:1921	errf!::walk	rv64 lower: opcode APPEND is outside the translatable kernel subset (the appended value is a list expression with effects; bind it to a variable first)	TODO
+vm/src/ir/rv64/plan.rs:1932	errf!::walk	rv64 lower: opcode APPEND is outside the translatable kernel subset (the appended value must be a u64 value)	TODO
+vm/src/ir/rv64/plan.rs:1968	errf!::walk	rv64 lower: opcode ITEMSET is outside the translatable kernel subset (the map key must be a uint or bytes scalar, got {})	TODO
+vm/src/ir/rv64/plan.rs:1995	errf!::walk	rv64 lower: opcode ITEMSET is outside the translatable kernel subset (the receiver must be a list variable)	case:kernel-itemset-bytes-receiver
+vm/src/ir/rv64/plan.rs:2003	errf!::walk	rv64 lower: opcode ITEMSET is outside the translatable kernel subset (the list index must be a u64 value)	TODO
+vm/src/ir/rv64/plan.rs:2013	errf!::walk	rv64 lower: opcode ITEMSET is outside the translatable kernel subset (the stored value is a list expression with effects; bind it to a variable first)	TODO
+vm/src/ir/rv64/plan.rs:2034	errf!::walk	rv64 lower: opcode ITEMSET is outside the translatable kernel subset (the stored wire has no static byte length — the struct container keeps every element at one compile-time width)	TODO
+vm/src/ir/rv64/plan.rs:2042	errf!::walk	rv64 lower: opcode ITEMSET is outside the translatable kernel subset (a {}B wire cannot store into a {}B struct container row — the same-width family keeps every element at one wire width)	TODO
+vm/src/ir/rv64/plan.rs:2074	errf!::walk	rv64 lower: opcode ITEMSET is outside the translatable kernel subset (the stored value must be a u64 value; the interpreter would store it and only a later read of the element faults)	TODO
+vm/src/ir/rv64/plan.rs:2120	errf!::walk	rv64 lower: opcode BUFSET is outside the translatable kernel subset (the write start must be a u64 value)	TODO
+vm/src/ir/rv64/plan.rs:2127	errf!::walk	rv64 lower: opcode BUFSET is outside the translatable kernel subset (the written value must be bytes or a uint scalar — the interpreter extracts its canonical bytes; address values are not in the kernel subset)	TODO
+vm/src/ir/rv64/plan.rs:2155	errf!::walk	rv64 lower: opcode ITEMCAT is outside the translatable kernel subset (the receiver list escapes into the arena container model; item_concat on an aliased list is not yet lowered)	TODO
+vm/src/ir/rv64/plan.rs:2177	errf!::walk	rv64 lower: opcode CLEAR is outside the translatable kernel subset (clearing a map is not in the subset; bind a fresh map)	TODO
+vm/src/ir/rv64/plan.rs:2187	errf!::walk	rv64 lower: opcode CLEAR is outside the translatable kernel subset (a map snapshot list cannot be cleared)	TODO
+vm/src/ir/rv64/plan.rs:2196	errf!::walk	rv64 lower: opcode CLEAR is outside the translatable kernel subset (a struct container's length is fixed by its creation — clear() has no in-frame form)	TODO
+vm/src/ir/rv64/plan.rs:2219	errf!::walk	rv64 lower: opcode CLONE is outside the translatable kernel subset	TODO
+vm/src/ir/rv64/plan.rs:2278	errf!::walk	rv64 lower: opcode INSERT is outside the translatable kernel subset (the map key must be a uint or bytes scalar, got {})	TODO
+vm/src/ir/rv64/plan.rs:2295	errf!::walk	rv64 lower: opcode INSERT is outside the translatable kernel subset (the insert index must be a u64 value)	TODO
+vm/src/ir/rv64/plan.rs:2305	errf!::walk	rv64 lower: opcode INSERT is outside the translatable kernel subset (the inserted value is a list expression with effects; bind it to a variable first)	TODO
+vm/src/ir/rv64/plan.rs:2312	errf!::walk	rv64 lower: opcode INSERT is outside the translatable kernel subset (the inserted value must be a u64 value)	TODO
+vm/src/ir/rv64/plan.rs:2339	errf!::walk	rv64 lower: opcode REMOVE is outside the translatable kernel subset (the map key must be a uint or bytes scalar, got {})	TODO
+vm/src/ir/rv64/plan.rs:2352	errf!::walk	rv64 lower: opcode REMOVE is outside the translatable kernel subset (the remove index must be a u64 value)	TODO
+vm/src/ir/rv64/plan.rs:2403	errf!::walk	rv64 lower: opcode {} is outside the translatable kernel subset (a list value cannot be used by {})	TODO
+vm/src/ir/rv64/plan.rs:2415	errf!::walk	rv64 lower: opcode {} is outside the translatable kernel subset (a map value cannot be used by {})	TODO
+vm/src/ir/rv64/plan.rs:2435	errf!::walk	rv64 lower: opcode {} is outside the translatable kernel subset (a list value cannot be used by {})	TODO
+vm/src/ir/rv64/plan.rs:2442	errf!::walk	rv64 lower: opcode {} is outside the translatable kernel subset (a map value cannot be used by {})	TODO
+vm/src/ir/rv64/plan.rs:2461	errf!::walk	rv64 lower: opcode {} is outside the translatable kernel subset (a list value cannot be used by {})	TODO
+vm/src/ir/rv64/plan.rs:2468	errf!::walk	rv64 lower: opcode {} is outside the translatable kernel subset (a map value cannot be used by {})	TODO
+vm/src/ir/rv64/plan.rs:2487	errf!::walk	rv64 lower: opcode CHOOSE is outside the translatable kernel subset (a list value cannot be used by CHOOSE)	TODO
+vm/src/ir/rv64/plan.rs:2493	errf!::walk	rv64 lower: opcode CHOOSE is outside the translatable kernel subset (the condition must be a u64 value)	TODO
+vm/src/ir/rv64/plan.rs:2501	errf!::walk	rv64 lower: opcode CHOOSE is outside the translatable kernel subset (a map value cannot be used by CHOOSE)	TODO
+vm/src/ir/rv64/plan.rs:2513	errf!::walk	rv64 lower: opcode {} is outside the translatable kernel subset	TODO
+vm/src/ir/rv64/plan.rs:2618	errf!::walk	rv64 lower: opcode {} is outside the translatable kernel subset (a list value cannot be used by {})	TODO
+vm/src/ir/rv64/plan.rs:2640	errf!::walk	rv64 lower: opcode {} is outside the translatable kernel subset (a map value cannot be used by {})	TODO
+vm/src/ir/rv64/plan.rs:2814	errf!::walk_try_packcat	rv64 lower: opcode PACKLIST is outside the translatable kernel subset (assembly element {} is a {} value — the folded construction build lowers scalar and bytes fields only)	TODO
+vm/src/ir/rv64/plan.rs:3118	errf!::walk_try_pair	rv64 lower: opcode MERGE is outside the translatable kernel subset (the receiver's element width is {} bits and the source's is {}; the arena object stores one element width per slot — merge lists of the same element width)	TODO
+vm/src/ir/rv64/plan.rs:3184	errf!::fix_ew_into	rv64 lower: list element store is outside the translatable kernel subset (the element value has no static uint width — the slot's fixed element stride cannot represent a bool or bool-ish value)	TODO
+vm/src/ir/rv64/plan.rs:3199	errf!::fix_ew_into	rv64 lower: list element store is outside the translatable kernel subset (the slot's element width is fixed at {} bits; a {}-bit store would mix element widths — the interpreter keeps per-element widths, the kernel block does not); hint: the heterogeneous-width struct is the N1 boundary — declare it as a	TODO
+vm/src/ir/rv64/plan.rs:3232	errf!::apply_width_op	rv64 lower: opcode PACKLIST is outside the translatable kernel subset (internal: the width replay lost the pack shape)	exempt:plan.rs-3232
+vm/src/ir/rv64/plan.rs:3257	errf!::apply_width_op	rv64 lower: opcode PACKLIST is outside the translatable kernel subset ({} × {}B elements exceed the {}B list block budget)	TODO
+vm/src/ir/rv64/plan.rs:3268	errf!::apply_width_op	rv64 lower: list element store is outside the translatable kernel subset (the compound-assignment value has no static uint width — the slot's fixed element stride cannot represent a bool or bool-ish value)	TODO
+vm/src/ir/rv64/plan.rs:3288	errf!::apply_width_op	rv64 lower: list element store is outside the translatable kernel subset (the compound result {} bits exceeds the slot's fixed {}-bit element stride — the interpreter stores the widened element, the kernel block does not)	TODO
+vm/src/ir/rv64/plan.rs:3325	errf!::apply_width_op	rv64 lower: opcode {} is outside the translatable kernel subset (the map value's uint width is fixed after the read sites were typed; pin the value with an explicit width cast so every flow agrees)	TODO
+vm/src/ir/rv64/plan.rs:3359	errf!::apply_width_op	rv64 lower: opcode PUT is outside the translatable kernel subset (a local slot mixes u128 and narrower values; the kernel subset needs one static width per slot — pin the narrower flows with `as u128` or keep the u128 flow in its own slot)	TODO
+vm/src/ir/rv64/plan.rs:3378	errf!::apply_width_op	rv64 lower: opcode PUT is outside the translatable kernel subset (local slot #{} mixes sub-128 static widths {} and {}; the kernel subset needs one static width per slot — keep each width in its own slot or pin the slot with an explicit `$<n>` alias)	TODO
+vm/src/ir/rv64/plan_kinds.rs:1017	errf!::walk	rv64 lower: opcode HGROW is outside the translatable kernel subset (a heap_grow inside a loop can execute more than once; the kernel admits exactly one constant heap_grow per body)	TODO
+vm/src/ir/rv64/plan_kinds.rs:1024	errf!::walk	rv64 lower: opcode HGROW is outside the translatable kernel subset (the kernel admits exactly one heap_grow per body — the frame reserves that single constant's segment bytes and the length semantics reference it; exclusive-path pairs reject)	TODO
+vm/src/ir/rv64/plan_kinds.rs:1037	errf!::walk	rv64 lower: opcode HGROW is outside the translatable kernel subset (the segment count {} exceeds SpaceCap::heap_grow_segment {})	TODO
+vm/src/ir/rv64/plan_kinds.rs:1126	errf!::node_res_ty	rv64 lower: opcode CTO is outside the translatable kernel subset (target type id {})	TODO
+vm/src/ir/rv64/plan_kinds.rs:1280	errf!::node_res_ty	rv64 lower: block used as a value has no value child	TODO
+vm/src/ir/rv64/plan_kinds.rs:1337	errf!::node_res_ty	rv64 lower: opcode {} is outside the translatable kernel subset	TODO
+vm/src/ir/rv64/web.rs:1664	errf!::local_x_slot_index	rv64 lower: opcode {} is outside the translatable kernel subset (a dynamic local index — the kernel frame is statically addressed)	TODO
+vm/src/ir/rv64/web.rs:1672	errf!::local_x_slot_index	rv64 lower: opcode {} is outside the translatable kernel subset (the local index must be a u16 literal)	TODO
+vm/src/ir/rv64/web.rs:1679	errf!::local_x_slot_index	rv64 lower: opcode {} is outside the translatable kernel subset (local index {} exceeds u16 — the interpreter faults CastParamFail(72))	TODO
+vm/src/ir/rv64/web.rs:1685	errf!::local_x_slot_index	rv64 lower: opcode {} is outside the translatable kernel subset (local index {} exceeds the kernel's 256-slot frame)	TODO
+vm/src/ir/struct_schema.rs:249	errf!::resolve_struct	struct '{}' cannot be empty: a struct needs at least one field (plan §8.3 D-S8)	TODO
+vm/src/ir/struct_schema.rs:257	errf!::resolve_struct	struct '{}' declares duplicate field '{}'	TODO
+vm/src/ir/struct_schema.rs:261	errf!::resolve_struct	struct '{}' declares {} fields, over the {}-field limit: construction lowers the field list to one packed component (`PACKLIST`) and the interpreter caps a packed component at {} items, faulting `OutOfCompoLen` at runtime — split the struct or merge fields (CHANGES C10/D14-a: schema-period gate over a runtime-only limit)	TODO
+vm/src/ir/struct_schema.rs:275	errf!::resolve_struct	recursive struct declaration detected: {} -> {} (plan §8.3 D-S7: the struct schema graph must be acyclic)	TODO
+vm/src/ir/struct_schema.rs:323	errf!::resolve_struct	struct '{}' nests '{}', which is not a declared struct in scope (plan §8.3 D-S7)	case:struct-nests-unknown
+vm/src/ir/struct_schema.rs:331	errf!::resolve_struct	struct '{}' nests '{}', which is variable-length (has a `bytes` field): variable-nests-variable is forbidden in v1 (plan §8.3 D-S7)	TODO
+vm/src/ir/struct_schema.rs:455	errf!::resolve_struct	struct '{}' is a fixed-width struct of {} bytes, over the {}-byte value-form envelope{}: total fixed length and every field offset must stay within {} — split the struct or move bulk fields behind `bytes` fields (CHANGES C1/D2-a: static gate over a compile-time-constant width)	TODO
+vm/src/ir/struct_schema.rs:783	errf!::resolve_struct_group_with_warnings	recursive struct declaration detected: {} -> {} (plan §8.3 D-S7: the struct schema graph must be acyclic)	TODO
+vm/src/lang/asm/ircode.rs:14	errf!::disassemble_ircode_asm	ircode trailing bytes at {}	TODO
+vm/src/lang/asm/ircode.rs:184	errf!::ir_parts	unsupported IR node for assembler print	TODO
+vm/src/lang/asm/ircode.rs:200	errf!::assemble_ircode_asm	trailing tokens after ir_block	TODO
+vm/src/lang/asm/ircode.rs:217	errf!::emit_ir_node	IR node over depth	TODO
+vm/src/lang/asm/ircode.rs:221	errf!::emit_ir_node	expected instruction, got {}	TODO
+vm/src/lang/asm/ircode.rs:224	errf!::emit_ir_node	bytecode {} not found	TODO
+vm/src/lang/asm/ircode.rs:227	errf!::emit_ir_node	{} is only valid inside a while loop body	TODO
+vm/src/lang/asm/ircode.rs:248	errf!::emit_ir_node	empty block expr	TODO
+vm/src/lang/asm/ircode.rs:251	errf!::emit_ir_node	too many IR children	TODO
+vm/src/lang/asm/ircode.rs:281	errf!::emit_ir_node	bytecode {} not found	TODO
+vm/src/lang/asm/ircode.rs:286	errf!::emit_ir_node	invalid irnode {} of ps={} i={}	TODO
+vm/src/lang/asm/mod.rs:49	errf!::validate_ircode_body	ircode body trailing bytes at {} (len {})	TODO
+vm/src/lang/const_literal.rs:41	errf!::check_const_uint_overflow	integer {} overflows u8 (max: {})	TODO
+vm/src/lang/const_literal.rs:44	errf!::check_const_uint_overflow	integer {} overflows u16 (max: {})	TODO
+vm/src/lang/const_literal.rs:47	errf!::check_const_uint_overflow	integer {} overflows u32 (max: {})	TODO
+vm/src/lang/const_literal.rs:50	errf!::check_const_uint_overflow	integer {} overflows u64 (max: {})	TODO
+vm/src/lang/const_literal.rs:83	errf!::check_const_value_same_cluster	const value '{}' (type '{}') is outside the same-cluster domain for '{}' (plan §3.1/§3.3 — no cross-cluster casts like bool->uint); use a matching literal or `as {}` in an expression	TODO
+vm/src/lang/const_literal.rs:121	errf!::cast_const_node_same_cluster	const type '{}' is not supported	TODO
+vm/src/lang/const_literal.rs:137	errf!::const_token_to_node	const literal type suffix invalid	TODO
+vm/src/lang/const_literal.rs:154	errf!::const_token_to_node	const literal must be integer, bool, bytes, char, or address	TODO
+vm/src/lang/mod.rs:358	errf!::format_ircode_to_review	irnode has trailing bytes after parsed block	TODO
+vm/src/lang/syntax/call.rs:33	err_here::parse_free_call	cannot call '{}': it is a local variable, not a function	case:syntax-call-local
+vm/src/lang/syntax/call.rs:38	err_here::parse_free_call	cannot call '{}': it is a constant, not a function	case:syntax-call-const
+vm/src/lang/syntax/call.rs:43	err_here::parse_free_call	cannot call '{}': it is a `bind` value, not a function	TODO
+vm/src/lang/syntax/call.rs:53	err_here::parse_free_call	cannot call '{}': it is a library binding; call it as {}.name(..) (edit), {}:name(..) (view) or {}::name(..) (pure)	TODO
+vm/src/lang/syntax/call.rs:62	errf!::parse_free_call	fin func call argv length must {} but got {}	TODO
+vm/src/lang/syntax/call.rs:91	errf!::parse_free_call	ir func call argv length must {} but got {}	case:syntax-ir-argv-len
+vm/src/lang/syntax/call.rs:98	errf!::parse_free_call	ir func '{}' has unsupported multi-value return ({})	TODO
+vm/src/lang/syntax/call.rs:118	errf!::parse_free_call	native func '{}' has no registered argument signature (internal dispatch gap)	TODO
+vm/src/lang/syntax/call.rs:124	errf!::parse_free_call	native func '{}' requires {} argument(s) but got {}	TODO
+vm/src/lang/syntax/call.rs:145	errf!::parse_free_call	native ctl '{}' has no registered argument signature (internal dispatch gap)	TODO
+vm/src/lang/syntax/call.rs:151	errf!::parse_free_call	native ctl '{}' requires {} argument(s) but got {}	TODO
+vm/src/lang/syntax/call.rs:164	errf!::parse_free_call	native env '{}' takes no arguments but got {}	TODO
+vm/src/lang/syntax/call.rs:181	errf!::parse_free_call	action function '{}' argv length must {} but got {}	TODO
+vm/src/lang/syntax/call.rs:212	err_here::parse_free_call	'{}' looks like a macro call, but no macro with this name was expanded in this body; macros are contract-level `define $name(..) { .. }` declarations expanded before compilation; hint: check the spelling, define the macro at contract level, or inline the macro body by hand	TODO
+vm/src/lang/syntax/call.rs:222	err_here::parse_free_call	not found: {}	case:loc-macro-invocation-site
+vm/src/lang/syntax/call.rs:234	errf!::track_special_ir_func	ir func call param error	TODO
+vm/src/lang/syntax/call.rs:286	err_here::check_struct_base_closure	'{}()' on a struct value: the struct base is closed (plan §8.8 C2/D8) — reach the bytes/list surface explicitly, e.g. `{}(p as bytes)`	TODO
+vm/src/lang/syntax/call.rs:292	err_here::check_struct_base_closure	'{}()' on a reference-form struct: the struct base is closed (plan §8.8 C2/D8) — reach the backing list explicitly with `{}(q as list)`, or freeze with `q as bytes`	TODO
+vm/src/lang/syntax/call.rs:306	err_here::check_struct_base_closure	'{}()' rejects reference-form struct 'ref {}': storage only holds scalars (plan §8.5 R5/CN30) — freeze first with `q as bytes`	TODO
+vm/src/lang/syntax/call.rs:355	err_here::check_builtin_unique_param_types	'{}()' argument {} expects '{}', got '{}' (plan G9/C2: builtin parameters with a unique declared type are checked at compile time; cast explicitly, e.g. `as {}`)	case:syntax-builtin-param
+vm/src/lang/syntax/call.rs:375	err_here::check_no_bare_ref_struct	bare reference-form struct 'ref {}' cannot cross a non-frame flattening boundary (plan §8.5 P6): pass `q as bytes` (frozen) or `q as list` (explicit flattening)	TODO
+vm/src/lang/syntax/call.rs:547	err_here::check_framed_call_args	call argument {}: literal {} overflows the parameter type '{}' (max {}) (plan G8/C2: literal argument overflow is a compile error at the framed boundary; narrow the value or widen the parameter — variable narrowing stays a runtime check)	TODO
+vm/src/lang/syntax/call.rs:584	err_here::check_same_cluster_param	call argument {} expects '{}', got '{}' (plan §3.1/§3.4: cross-cluster framed call argument; use `as {}`)	TODO
+vm/src/lang/syntax/call.rs:597	err_here::check_same_cluster_param	call argument {} expects '{}', got '{}' (plan §8.5/A9: cross-nominal struct mismatch)	TODO
+vm/src/lang/syntax/call.rs:606	err_here::check_same_cluster_param	call argument {} expects '{}' with matching layout, but local struct '{}' has a different layout fingerprint (plan G8/A9: same-name struct layout mismatch)	TODO
+vm/src/lang/syntax/call.rs:618	err_here::check_same_cluster_param	call argument {} expects '{}', got '{}' (plan §8.5/§3.4: nominal and form-distinct struct boundary; use `as {}`)	TODO
+vm/src/lang/syntax/call.rs:630	err_here::check_same_cluster_param	call argument {} expects 'ref {}', got 'ref {}' (plan §8.5/A9: cross-nominal struct mismatch)	TODO
+vm/src/lang/syntax/call.rs:639	err_here::check_same_cluster_param	call argument {} expects 'ref {}' with matching layout, but local struct '{}' has a different layout fingerprint (plan G8/A9: same-name struct layout mismatch)	TODO
+vm/src/lang/syntax/call.rs:649	err_here::check_same_cluster_param	call argument {} expects 'ref {}', got '{}' (plan §8.5/§3.4: nominal and form-distinct struct boundary; use `as ref {}`)	TODO
+vm/src/lang/syntax/call.rs:662	err_here::check_same_cluster_param	call argument {} expects `{}`, got `{}` (plan §3.6 D9: container types require exact match with no covariance)	TODO
+vm/src/lang/syntax/call.rs:725	err_here::check_codecall_return_compat	codecall target '{}' return type is incompatible with caller return type '{}' (plan §3.4/A5: codecall inherits caller_output)	TODO
+vm/src/lang/syntax/call.rs:801	err_here::check_call_against_declared_shape	function '{}' on {} declares {} parameter(s) but is called with {}	case:call-self-shape
+vm/src/lang/syntax/call.rs:812	err_here::check_call_against_declared_shape	function '{}' on {} declares {} parameter(s) but is called with {}	TODO
+vm/src/lang/syntax/call.rs:839	errf!::check_named_fn_on_target	{}: function '{}' not found in this contract (called as self.{})	TODO
+vm/src/lang/syntax/call.rs:853	errf!::check_named_fn_on_target	{}: function '{}' not found in this contract or its parent contracts	TODO
+vm/src/lang/syntax/call.rs:861	errf!::check_named_fn_on_target	{}: super.{}() but the contract declares no parent contracts (no inherit)	TODO
+vm/src/lang/syntax/call.rs:868	errf!::check_named_fn_on_target	{}: function '{}' not found in parent contracts ({})	TODO
+vm/src/lang/syntax/call.rs:876	errf!::check_named_fn_on_target	{}: function '{}' not found in library '{}' (header {}.fitsh)	TODO
+vm/src/lang/syntax/call.rs:932	errf!::parse_ext_receiver_call_spec	{}	TODO
+vm/src/lang/syntax/call.rs:975	errf!::parse_identifier_receiver_call_spec	call expression after identifier format invalid	TODO
+vm/src/lang/syntax/call.rs:1030	errf!::parse_named_selector	ambiguous selector '{}', use 0x{} for raw selector	TODO
+vm/src/lang/syntax/call.rs:1054	errf!::parse_raw_selector_token	function signature bytes must be exactly 4 bytes	TODO
+vm/src/lang/syntax/call.rs:1056	errf!::parse_raw_selector_token	function signature must be function name, decimal <u32>, or 4-byte literal	TODO
+vm/src/lang/syntax/call.rs:1067	errf!::parse_fixed_body_token	{} must be {} bytes	TODO
+vm/src/lang/syntax/call.rs:1068	errf!::parse_fixed_body_token	{} must be {}-byte literal	TODO
+vm/src/lang/syntax/call.rs:1078	errf!::parse_lib_index_token	call index must be an integer	TODO
+vm/src/lang/syntax/call.rs:1081	errf!::parse_lib_index_token	call index overflow	TODO
+vm/src/lang/syntax/call.rs:1099	errf!::parse_call_effect_token	{}	TODO
+vm/src/lang/syntax/call.rs:1115	errf!::parse_call_target_head	{}	TODO
+vm/src/lang/syntax/call.rs:1140	errf!::parse_codecall_target_selector	{}	TODO
+vm/src/lang/syntax/call.rs:1157	errf!::parse_shortcut_lib_selector	{}	TODO
+vm/src/lang/syntax/call.rs:1223	errf!::parse_short_local_call_spec	{} must use 0::selector	TODO
+vm/src/lang/syntax/call.rs:1308	errf!::build_log_irnode	log opcode invalid	TODO
+vm/src/lang/syntax/call.rs:1342	errf!::take_immediate_u8	ir func call param must be an immediate u8 literal	TODO
+vm/src/lang/syntax/call.rs:1350	errf!::take_immediate_u8	ir func call param must be an immediate u8 literal	TODO
+vm/src/lang/syntax/call.rs:1398	errf!::take_immediate_u8	cannot match ir call type: params({}), args({})	TODO
+vm/src/lang/syntax/call.rs:1411	errf!::take_immediate_u8	cannot match ir call type: params({}), args({})	TODO
+vm/src/lang/syntax/call.rs:1429	errf!::take_immediate_u8	cannot match ir call type: params({}), args({})	TODO
+vm/src/lang/syntax/call.rs:1432	errf!::take_immediate_u8	cannot match ir call type: params({}), args({})	TODO
+vm/src/lang/syntax/call.rs:1466	errf!::pack_explicit_tuple	tuple { } cannot be empty	case:syntax-tuple-empty
+vm/src/lang/syntax/container.rs:124	err_here::parse_local_type_annotation	expected type annotation after ':'	TODO
+vm/src/lang/syntax/container.rs:131	err_here::parse_local_type_annotation	`ref` is exclusive to struct types: {} is already a container type (plan §8.8 C4)	case:syntax-ref-exclusive
+vm/src/lang/syntax/container.rs:138	err_here::parse_local_type_annotation	expected a declared struct name after `ref`, got {} (plan §8.8 C4)	TODO
+vm/src/lang/syntax/container.rs:145	err_here::parse_local_type_annotation	`ref {}`: '{}' is not a declared struct in scope	case:syntax-ref-undeclared
+vm/src/lang/syntax/container.rs:157	err_here::parse_local_type_annotation	`tuple<T...>` generic annotation is not supported (plan §3.6 D9): tuple remains dynamic — write plain `tuple` instead	case:syntax-tuple-generic
+vm/src/lang/syntax/container.rs:188	err_here::parse_local_type_annotation	unknown type annotation {} (supported: u8, u16, u32, u64, u128, address, bytes, bool, tuple, list, map, list<T>, map<K, V>, a declared struct name, `ref <StructName>`)	case:syntax-annot-unknown
+vm/src/lang/syntax/container.rs:211	err_here::parse_container_type_args	expected ',' between key and value types in `map<K, V>`, got {}	case:syntax-map-comma
+vm/src/lang/syntax/container.rs:220	err_here::parse_container_type_args	`tuple<T...>` generic annotation is not supported (plan §3.6 D9): tuple remains dynamic — write plain `tuple` instead	TODO
+vm/src/lang/syntax/container.rs:224	err_here::parse_container_type_args	invalid container type head	TODO
+vm/src/lang/syntax/container.rs:234	err_here::expect_lt	expected '<' in `{}`, got {}	TODO
+vm/src/lang/syntax/container.rs:247	err_here::expect_gt	unexpected '>>' closing `{}`: nested containers are forbidden (plan §3.6 D9)	TODO
+vm/src/lang/syntax/container.rs:250	err_here::expect_gt	list	TODO
+vm/src/lang/syntax/container.rs:254	err_here::expect_gt	expected '>' to close `{}`, got {}	TODO
+vm/src/lang/syntax/container.rs:272	err_here::parse_container_elem_l1	unexpected end of input: expected {} type inside `{}`	TODO
+vm/src/lang/syntax/container.rs:282	err_here::parse_container_elem_l1	`ref {}` cannot be used as a {} type in `{}`: reference-form structs are forbidden inside containers (plan §3.6 D9 — store the value form `{}` instead)	TODO
+vm/src/lang/syntax/container.rs:292	err_here::parse_container_elem_l1	nested container/tuple type {} is not allowed as a {} in `{}`: container element types are flat (plan §3.6 D9 — only scalars or value-form structs)	case:syntax-nested-container
+vm/src/lang/syntax/container.rs:299	err_here::parse_container_elem_l1	`nil` is not a valid {} type in `{}` (plan §3.6 D9)	case:container-nil-elem
+vm/src/lang/syntax/container.rs:310	err_here::parse_container_elem_l1	`{}` is not a valid {} type in `{}` (plan §3.6 D9{})	TODO
+vm/src/lang/syntax/container.rs:326	err_here::parse_container_elem_l1	unknown {} type '{}' in `{}`: expected a scalar or a declared value-form struct (plan §3.6 D9)	TODO
+vm/src/lang/syntax/container.rs:334	err_here::parse_container_elem_l1	expected {} type in `{}`, got {} (plan §3.6 D9)	TODO
+vm/src/lang/syntax/container.rs:368	err_here::check_container_assign	{}: expects `{}`, got {} value (plan §3.6 D9: exact container match required; hint: cast with `as {}`)	TODO
+vm/src/lang/syntax/container.rs:377	err_here::check_container_assign	{}: expects `{}`, got `{}` (plan §3.6 D9: container types require exact match with no covariance)	case:container-covariance
+vm/src/lang/syntax/container.rs:406	err_here::check_container_literal	{}: expects `list<{}>`, got a `map` literal (plan §3.6 D9)	TODO
+vm/src/lang/syntax/container.rs:437	err_here::check_container_literal	{}: expects `map<{}, {}>`, got a `list` literal (plan §3.6 D9)	case:container-map-list-lit
+vm/src/lang/syntax/container.rs:451	err_here::check_exact_elem	{} requires exact type `{}`, got {} (plan §3.6 D9: zero implicit cast; hint: write a typed literal or `as {}`)	TODO
+vm/src/lang/syntax/container.rs:466	err_here::check_exact_elem	{} requires exact type `{}`, got `{}` (plan §3.6 D9: exact match required, zero implicit cast; hint: {})	case:container-elem-exact
+vm/src/lang/syntax/container.rs:484	err_here::check_list_index	{} on `list<{}>` expects an unsigned integer index, got `{}` (plan §3.6)	case:container-index-uint
+vm/src/lang/syntax/container.rs:531	err_here::check_container_index_write	compound assignment on `{}` requires a uint element type, but element type is `{}` (plan §3.6/§3.8 D4)	case:container-compound-uint-elem
+vm/src/lang/syntax/container.rs:539	err_here::check_container_index_write	compound assignment on `{}` requires a known uint RHS, got `{}` (plan §3.6/D3)	TODO
+vm/src/lang/syntax/container.rs:548	err_here::check_container_index_write	compound assignment on `{}` widens `{}` with `{}` to `{}`, which does not match `{}` exactly (plan §3.6/D3-D4)	TODO
+vm/src/lang/syntax/container.rs:589	err_here::check_container_ir_func	`append()` requires a `list`, got `map<{}, {}>` (use `insert(m, k, v)` for maps, plan §3.6)	case:container-append-map
+vm/src/lang/syntax/container.rs:635	err_here::check_container_ir_func	`keys()` requires a `map`, got `list<{}>` (plan §3.6)	case:container-keys-list
+vm/src/lang/syntax/container.rs:643	err_here::check_container_ir_func	`values()` requires a `map`, got `list<{}>` (plan §3.6)	TODO
+vm/src/lang/syntax/container.rs:651	err_here::check_container_ir_func	`{}()` requires a `list`, got `map<{}, {}>` (plan §3.6)	TODO
+vm/src/lang/syntax/container.rs:667	err_here::check_container_ir_func	`item_concat()` requires a `list`, got `map<{}, {}>` (plan §3.6)	TODO
+vm/src/lang/syntax/context.rs:79	errf!::build_param_prelude	at least one param required	TODO
+vm/src/lang/syntax/context.rs:92	err_here::expect_ident_name	expected {} but got the reserved keyword '{}' — keywords	TODO
+vm/src/lang/syntax/context.rs:133	err_here::bind_slot	slot {} exceeds limit (max slot index 255)	TODO
+vm/src/lang/syntax/context.rs:241	err_here::check_pinned_exact	{} requires an exact type match (plan §3.2/D3): expected '{}', got {} value; hint: {}	case:kernel-choose-dynamic-d3
+vm/src/lang/syntax/context.rs:253	err_here::check_pinned_exact	{} requires an exact type match (plan §3.2/D3): expected '{}', got '{}'{}; hint: {}	TODO
+vm/src/lang/syntax/context.rs:261	err_here::register_slot_symbol	symbol '{}' already bound; hint: rename the variable or drop the earlier binding	case:context-rebind
+vm/src/lang/syntax/context.rs:272	err_here::register_bind_symbol	symbol '{}' already bound; hint: rename the variable or drop the earlier binding	TODO
+vm/src/lang/syntax/context.rs:291	errf!::reserve_slot	slot {} already bound	TODO
+vm/src/lang/syntax/context.rs:336	err_here::resolve_symbol	not a value: '{}' is a function of this unit; call it as {}(..) (a bare-name call splices its body here)	case:context-bare-fn
+vm/src/lang/syntax/context.rs:340	err_here::resolve_symbol	not found: {}	TODO
+vm/src/lang/syntax/context.rs:354	errf!::resolve_lvalue_slot	cannot assign to non-slot symbol '{}'	TODO
+vm/src/lang/syntax/context.rs:365	err_here::save_local	cannot assign to immutable symbol '{}'; hint: declare it with `var` to make it mutable	case:context-immutable-assign
+vm/src/lang/syntax/context.rs:401	err_here::assign_local	cannot assign to immutable symbol '{}'; hint: declare it with `var` to make it mutable	TODO
+vm/src/lang/syntax/context.rs:411	errf!::assign_local	assign statement format invalid	TODO
+vm/src/lang/syntax/context.rs:418	err_here::assign_local	compound assignment `{} {}= ..` needs a uint target (plan §3.2/§3.8): '{}' is pinned as '{}', which does not support arithmetic	TODO
+vm/src/lang/syntax/context.rs:425	err_here::assign_local	compound assignment `{} {}= ..` on pinned '{}' cannot verify exact result width from {} right-hand side (plan §3.2/D3-D4); hint: cast explicitly with `as {}`	TODO
+vm/src/lang/syntax/context.rs:435	err_here::assign_local	compound assignment `{} {}= ..` requires a uint right-hand side (plan §3.2/§3.8): cannot apply '{}=' to '{}' and '{}'	case:walk-compound-uint-rhs
+vm/src/lang/syntax/context.rs:444	err_here::assign_local	compound assignment to `{}: {}` must keep its exact pinned width (plan §3.2/D3-D4): {} {}= {} widens to '{}', which is not '{}'; hint: write the right-hand side in '{}' width (e.g. `1{}`) or cast with `as {}`	case:types-d4-compound-width
+vm/src/lang/syntax/context.rs:491	errf!::bind_lib	lib '{}' already bound	TODO
+vm/src/lang/syntax/context.rs:494	errf!::bind_lib	lib index {} binding already exists	TODO
+vm/src/lang/syntax/context.rs:499	errf!::bind_lib	lib address {} is not a contract address	TODO
+vm/src/lang/syntax/context.rs:549	errf!::parse_sequence	{}	TODO
+vm/src/lang/syntax/context.rs:552	errf!::parse_sequence	{}	TODO
+vm/src/lang/syntax/context.rs:558	errf!::parse_sequence	{}	TODO
+vm/src/lang/syntax/context.rs:568	err_here::parse_sequence	unreachable code after terminal statement	case:context-unreachable
+vm/src/lang/syntax/context.rs:571	errf!::parse_sequence	{}	TODO
+vm/src/lang/syntax/context.rs:596	err_here::parse_sequence	block expression must return a value	TODO
+vm/src/lang/syntax/context.rs:597	err_here::parse_sequence	block expression cannot be empty	TODO
+vm/src/lang/syntax/context.rs:657	errf!::parse_key_value_container	{}	TODO
+vm/src/lang/syntax/context.rs:660	errf!::parse_key_value_container	{}	TODO
+vm/src/lang/syntax/context.rs:669	errf!::parse_key_value_container	{}	TODO
+vm/src/lang/syntax/context.rs:674	errf!::parse_key_value_container	{}	TODO
+vm/src/lang/syntax/context.rs:689	errf!::parse_group_block	block format invalid	TODO
+vm/src/lang/syntax/context.rs:711	errf!::parse_required_item	does not match next syntax node	TODO
+vm/src/lang/syntax/cursor.rs:120	errf!::expect_keyword	{}	TODO
+vm/src/lang/syntax/cursor.rs:123	errf!::expect_keyword	{}	TODO
+vm/src/lang/syntax/cursor.rs:131	errf!::expect_partition	{}	TODO
+vm/src/lang/syntax/cursor.rs:134	errf!::expect_partition	{}	TODO
+vm/src/lang/syntax/expr.rs:31	err_here::parse_expr_bp	a struct value has no `++` concat: the bytes base is closed (plan §8.8 C2/D8) — write `(p as bytes)` on the struct side	TODO
+vm/src/lang/syntax/expr.rs:37	err_here::parse_expr_bp	a reference-form struct has no `++` concat: the base is closed (plan §8.8 C2/D8) — freeze first with `(q as bytes)`	TODO
+vm/src/lang/syntax/expr.rs:72	err_here::parse_expr_bp	ternary expression missing ':' after '?'	case:syntax-ternary-colon
+vm/src/lang/syntax/expr.rs:151	err_here::check_scalar_cluster_compat	operator '{}' crosses scalar clusters: '{}' vs '{}' (plan G4/C2: cross-cluster arithmetic and comparison are compile errors at every guard level; hint: {})	case:types-g4-u64-bool-add
+vm/src/lang/syntax/expr.rs:181	errf!::fold_uint_literal_result	integer literal expression result {} does not fit '{}' (max {}) (plan C3: a typed literal operation takes the widest operand width; write a wider type)	case:types-c3-literal-cap
+vm/src/lang/syntax/expr.rs:248	errf!::fold_uint_pair_value	integer literal expression exceeds u128	TODO
+vm/src/lang/syntax/expr.rs:260	errf!::fold_uint_pair_value	integer literal expression divides by zero: {} {} 0 (plan C3: constant division by zero is a compile error, even in code that may not execute)	case:c3-const-div-zero
+vm/src/lang/syntax/expr.rs:279	errf!::fold_uint_pair_value	integer literal expression underflows: {} - {} is negative (plan C3: constant underflow is a compile error, even in code that may not execute)	case:c3-const-underflow
+vm/src/lang/syntax/expr.rs:284	errf!::fold_uint_pair_value	integer literal expression exceeds u128	TODO
+vm/src/lang/syntax/expr.rs:385	err_here::combine_uint_literals	?unfound	TODO
+vm/src/lang/syntax/expr.rs:388	err_here::combine_uint_literals	?unfound	TODO
+vm/src/lang/syntax/expr.rs:707	err_here::parse_prefix_expr	operator '{}' cannot start expression	case:syntax-op-start
+vm/src/lang/syntax/expr.rs:720	err_here::parse_prefix_expr	`ref` is exclusive to struct types: {} is already a container type (plan §8.8 C4)	TODO
+vm/src/lang/syntax/expr.rs:757	err_here::parse_prefix_expr	reserved keyword '{}' cannot be used here unescaped — '{}' is a reserved keyword (plan §7.3); write the name as `{}` (backtick raw identifier) or rename it	TODO
+vm/src/lang/syntax/expr.rs:763	err_here::parse_prefix_expr	unsupported token {}	TODO
+vm/src/lang/syntax/expr.rs:792	err_here::parse_identifier_expr	'{}' is not a declared struct — a '{'-braced literal after an undeclared name is a compile error and never falls back to a map literal (plan §8.8 C3); declare the struct, fix the spelling, or write map { .. } for a runtime-keyed map	TODO
+vm/src/lang/syntax/expr.rs:1126	err_here::parse_integer_with_suffix_literal	?unfound	TODO
+vm/src/lang/syntax/expr.rs:1174	err_here::parse_tuple_literal	'tuple(a, b)' is retired — write the composite literal `tuple {}` (plan §8.9 D-S9; `[a, b]` stays the list shorthand)	case:retired-tuple-call
+vm/src/lang/syntax/expr.rs:1181	err_here::parse_tuple_literal	tuple {} cannot be empty — a tuple needs at least one element (plan §8.9 D-S9)	TODO
+vm/src/lang/syntax/expr.rs:1233	err_here::parse_if_expr	if expression must have else branch; hint: add `else {}` or use the statement form	TODO
+vm/src/lang/syntax/expr.rs:1335	err_here::try_parse_postfix	a struct value has no index access: the bytes base is closed (plan §8.8 C2/D8) — reach it explicitly with `p as bytes`, e.g. (p as bytes)[0]	TODO
+vm/src/lang/syntax/expr.rs:1342	err_here::try_parse_postfix	a reference-form struct has no index access: the list base is closed (plan §8.8 C2/D8) — reach it explicitly with `q as list`, e.g. (q as list)[0]	TODO
+vm/src/lang/syntax/expr.rs:1400	errf!::try_parse_postfix	assign statement format invalid	TODO
+vm/src/lang/syntax/expr.rs:1412	err_here::try_parse_postfix	expected a declared struct name after `as ref`, got {}	TODO
+vm/src/lang/syntax/expr.rs:1418	err_here::try_parse_postfix	`as ref {}`: '{}' is not a declared struct in scope	TODO
+vm/src/lang/syntax/expr.rs:1452	err_here::try_parse_postfix	cannot cast `{}` to `{}` (plan §3.7: impossible runtime conversion)	TODO
+vm/src/lang/syntax/expr.rs:1480	err_here::try_parse_postfix	cannot cast value-form struct '{}' to `list`: its backing representation is `bytes` (plan §3.7)	TODO
+vm/src/lang/syntax/expr.rs:1487	errf!::try_parse_postfix	<as> expression format invalid	TODO
+vm/src/lang/syntax/expr.rs:1506	errf!::try_parse_postfix	<as> expression format invalid	TODO
+vm/src/lang/syntax/expr.rs:1536	err_here::try_parse_postfix	?unfound	TODO
+vm/src/lang/syntax/expr.rs:1571	err_here::try_parse_postfix	`is` does not support parameterized container type {}<...> (plan §3.6 D9 — container element types are compile-time only with no runtime tag); write plain `is list` or `is map` instead	TODO
+vm/src/lang/syntax/expr.rs:1587	err_here::try_parse_postfix	`is` does not support reference-form struct type 'ref {}' (plan §8.3 D11 — the reference form's identity is erasable); decode with `as ref {}` instead and let the shape assertion fail loudly	TODO
+vm/src/lang/syntax/expr.rs:1600	err_here::try_parse_postfix	'{}' is a struct: `is` does not support struct types (plan §8.3 D11 — the value form has no runtime type tag and the reference form's identity is erasable); decode with `as {}` instead and let the shape assertion fail loudly	TODO
+vm/src/lang/syntax/expr.rs:1608	errf!::try_parse_postfix	<is> expression format invalid	TODO
+vm/src/lang/syntax/expr.rs:1616	errf!::try_parse_postfix	<is> expression format invalid	TODO
+vm/src/lang/syntax/expr.rs:1730	errf!::assign_item	assign statement format invalid	TODO
+vm/src/lang/syntax/expr.rs:1798	errf!::parse_struct_construction	struct construction format invalid: missing '}'	TODO
+vm/src/lang/syntax/expr.rs:1827	err_here::parse_struct_construction	struct '{}' construction needs exactly its {} declared field(s); missing: [{}], unknown: [{}] (plan §3.5)	TODO
+vm/src/lang/syntax/expr.rs:1842	err_here::parse_struct_construction	duplicate field '{}' in struct '{}' construction	TODO
+vm/src/lang/syntax/expr.rs:1896	err_here::parse_struct_construction	field '{}' of struct '{}': nested struct is '{}' but the value is '{}' — same-layout different-name structs are not interchangeable (plan §8.3 D-S3 nominal typing)	TODO
+vm/src/lang/syntax/expr.rs:1904	err_here::parse_struct_construction	field '{}' of struct '{}': the nested struct value must be a \ known '{}' construction (plan §3.5); hint: construct it with \ {} { .. }	TODO
+vm/src/lang/syntax/expr.rs:1978	err_here::construction_field_cast	field '{}': the value's type is not known at compile time — a struct construction needs a known same-cluster value (plan §3.5); hint: cast it \ explicitly, e.g. `as {}`	TODO
+vm/src/lang/syntax/expr.rs:1995	err_here::construction_field_cast	field '{}': '{}' is outside the same-cluster construction domain for \ '{}' (plan §3.1/§3.5 — no cross-cluster casts like bool→uint); \ hint: write the literal in the field's width or cast with `as {}`	TODO
+vm/src/lang/syntax/expr.rs:2017	err_here::parse_ref_struct_literal	'{}' is not a declared struct in scope: `ref {} { .. }` never falls back to a map literal (plan §8.8 C3)	TODO
+vm/src/lang/syntax/expr.rs:2033	err_here::parse_ref_struct_literal	expected field name in `ref {}` construction, got {}	TODO
+vm/src/lang/syntax/expr.rs:2061	err_here::parse_ref_struct_literal	struct '{}' construction needs exactly its {} declared field(s); missing: [{}], unknown: [{}] (plan §3.5)	TODO
+vm/src/lang/syntax/expr.rs:2076	err_here::parse_ref_struct_literal	duplicate field '{}' in `ref {}` construction	TODO
+vm/src/lang/syntax/expr.rs:2098	err_here::parse_ref_struct_literal	field '{}': expected value-form struct '{}', got '{}' (plan §8.5 P4: nominal struct identity)	TODO
+vm/src/lang/syntax/expr.rs:2105	err_here::parse_ref_struct_literal	field '{}': expected value-form struct '{}', got '{}' (plan §8.5)	TODO
+vm/src/lang/syntax/expr.rs:2137	err_here::ref_struct_field_read	no field '{}' on ref struct '{}' (fields: {})	TODO
+vm/src/lang/syntax/expr.rs:2157	err_here::ref_struct_field_read	unknown nested struct '{}'	TODO
+vm/src/lang/syntax/expr.rs:2236	err_here::struct_field_read	no field '{}' on struct '{}' (fields: {})	TODO
+vm/src/lang/syntax/expr.rs:2351	errf!::build_var_field_read	internal: varlen field read on a fixed schema	TODO
+vm/src/lang/syntax/expr.rs:2449	err_here::assign_field	field write must match the field's type exactly (plan §3.5/D3): the field is '{}' but the value is '{}'; hint: write the literal in the field's width (e.g. 9{}) or cast with `as {}`	case:walk-field-write-exact
+vm/src/lang/syntax/expr.rs:2478	errf!::assign_field	assign statement format invalid	TODO
+vm/src/lang/syntax/expr.rs:2482	errf!::assign_field	compound assignment needs a uint field: '{}' fields have no arithmetic (plan §3.8/D4)	TODO
+vm/src/lang/syntax/expr.rs:2496	err_here::assign_field	compound field write must keep the field's exact width (plan §3.5/D3-D4): {} {}= {} widens to {}, which is not {}	TODO
+vm/src/lang/syntax/expr.rs:2556	errf!::assign_field	assign statement format invalid	TODO
+vm/src/lang/syntax/expr.rs:2560	errf!::assign_field	compound assignment needs a uint field: '{}' fields have no arithmetic (plan §3.8/D4)	TODO
+vm/src/lang/syntax/expr.rs:2574	err_here::assign_field	compound field write must keep the field's exact width (plan §3.5/D3-D4): {} {}= {} widens to {}, which is not {}	TODO
+vm/src/lang/syntax/expr.rs:2631	errf!::assign_field	field assignment needs a variable or container item receiver	TODO
+vm/src/lang/syntax/expr.rs:2681	errf!::assign_field	assign statement format invalid	TODO
+vm/src/lang/syntax/expr.rs:2684	errf!::assign_field	compound assignment on a variable-length (`bytes`) struct field is not a numeric operation (plan §3.8)	TODO
+vm/src/lang/syntax/expr.rs:2691	errf!::assign_field	compound assignment needs a uint field: '{}' fields have no arithmetic (plan §3.8/D4)	TODO
+vm/src/lang/syntax/expr.rs:2705	err_here::assign_field	compound field write must keep the field's exact width (plan §3.5/D3-D4): {} {}= {} widens to {}, which is not {}	TODO
+vm/src/lang/syntax/expr.rs:2760	errf!::assign_field	field assignment needs a variable receiver: a temporary struct value has no storage to write back into (plan §8.10 — assign through a `var` slot)	TODO
+vm/src/lang/syntax/expr.rs:2798	errf!::assign_field	assign statement format invalid	TODO
+vm/src/lang/syntax/expr.rs:2801	errf!::assign_field	compound assignment on a variable-length (`bytes`) struct field is not a \ numeric operation: `+=` on bytes has no arithmetic meaning (plan §3.8 — \ concat is `++` on `(t.name as bytes)` after a whole-buffer rebuild)	TODO
+vm/src/lang/syntax/expr.rs:2809	errf!::assign_field	compound assignment needs a uint field: '{}' fields have no arithmetic \ (plan §3.8/D4)	TODO
+vm/src/lang/syntax/expr.rs:2826	err_here::assign_field	compound field write must keep the field's exact width (plan §3.5/D3-D4): \ {} {}= {} widens to {}, which is not {}	TODO
+vm/src/lang/syntax/expr.rs:2886	errf!::build_var_field_write	field assignment needs a variable receiver	TODO
+vm/src/lang/syntax/expr.rs:2893	err_here::build_var_field_write	field write must match the field's type exactly (plan §3.5/D3): the field is \ bytes but the value is {}	TODO
+vm/src/lang/syntax/expr.rs:3143	err_here::build_ref_struct_decode	cannot decode value-form struct '{}' directly as `ref {}`: a value-form struct is `bytes`, not a `list` (plan §3.7)	TODO
+vm/src/lang/syntax/expr.rs:3187	err_here::build_struct_conversion	cannot freeze 'ref {}' directly as '{}': nominal struct mismatch (plan §3.7/P4 — freeze with `q as bytes` first if reinterpreting)	TODO
+vm/src/lang/syntax/expr.rs:3622	err_here::apply_fn_exit_guard	cannot freeze 'ref {}' directly as '{}': nominal struct mismatch (plan §3.7/P4 — freeze with `q as bytes` first if reinterpreting)	TODO
+vm/src/lang/syntax/expr.rs:3632	err_here::apply_fn_exit_guard	cannot decode value-form struct '{}' directly as `ref {}`: a value-form struct is `bytes`, not a `list` (plan §3.7)	TODO
+vm/src/lang/syntax/expr.rs:3660	err_here::apply_fn_exit_guard	return value expects '{}', got '{}' (plan G1/G2/C2: cross-cluster return at every guard level; use `as {}`)	case:walk-return-mismatch
+vm/src/lang/syntax/expr.rs:3838	err_here::build_container_boundary_walk	internal: container element walk on a non-container type	TODO
+vm/src/lang/syntax/expr.rs:4112	errf!::check_uint_literal_overflow	integer {} overflows u8 (max: {})	case:walk-lit-u8-overflow
+vm/src/lang/syntax/expr.rs:4115	errf!::check_uint_literal_overflow	integer {} overflows u16 (max: {})	TODO
+vm/src/lang/syntax/expr.rs:4118	errf!::check_uint_literal_overflow	integer {} overflows u32 (max: {})	TODO
+vm/src/lang/syntax/expr.rs:4121	errf!::check_uint_literal_overflow	integer {} overflows u64 (max: {})	TODO
+vm/src/lang/syntax/mod.rs:480	err_here::err_here	{}{}	TODO
+vm/src/lang/syntax/mod.rs:682	err_here::alloc_temp_slot	slot 255 exceeds limit (max slot index 255)	TODO
+vm/src/lang/syntax/mod.rs:789	errf!::install_injected_params	param index {} overflow	TODO
+vm/src/lang/syntax/splice.rs:73	err_here::splice_unit_fn	recursive inline splice detected: {} -> {} (a unit function cannot call itself, directly or through other unit functions, by bare name)	TODO
+vm/src/lang/syntax/splice.rs:85	err_here::splice_unit_fn	unit function '{}' declares {} parameter(s) but is called with {} argument(s)	TODO
+vm/src/lang/syntax/splice.rs:165	err_here::splice_unit_fn	inline function '{}': parameter '{}' references unknown struct '{}'	TODO
+vm/src/lang/syntax/splice.rs:174	err_here::splice_unit_fn	inline function '{}': parameter '{}' expects {}, got {} (plan §3.4/§8.5: splice struct parameters require exact nominal and form match)	TODO
+vm/src/lang/syntax/splice.rs:187	err_here::splice_unit_fn	inline function '{}': parameter '{}' references unknown struct in `{}`	TODO
+vm/src/lang/syntax/splice.rs:210	err_here::splice_unit_fn	inline function '{}': parameter '{}' expects '{}', got '{}' (plan §3.4/A5: splice call requires exact type match; hint: use a typed literal like `1{}` or `as {}`)	case:syntax-splice-param
+vm/src/lang/syntax/splice.rs:372	errf!::parse_spliced_body	return arguments must be expressions with return values	TODO
+vm/src/lang/syntax/splice.rs:390	err_here::parse_spliced_body	unreachable code after 'return' in spliced function body	TODO
+vm/src/lang/syntax/splice.rs:403	err_here::parse_spliced_body	unreachable code after 'end' in spliced function body	TODO
+vm/src/lang/syntax/splice.rs:415	err_here::parse_spliced_body	unreachable code after terminal statement	TODO
+vm/src/lang/syntax/splice.rs:430	err_here::parse_spliced_body	block expression must return a value	TODO
+vm/src/lang/syntax/splice.rs:433	err_here::parse_spliced_body	block expression cannot be empty	TODO
+vm/src/lang/syntax/stmt.rs:13	err_here::parse_item	source nests deeper than the parser depth cap of {} levels (parentheses, index chains, containers, nested blocks and chained assignments all count) — flatten it, e.g. bind intermediate values to locals	TODO
+vm/src/lang/syntax/stmt.rs:108	errf!::parse_item_nested	return arguments must be expressions with return values	TODO
+vm/src/lang/syntax/stmt.rs:131	errf!::parse_item_nested	return arguments must be expressions with return values	TODO
+vm/src/lang/syntax/stmt.rs:149	errf!::parse_item_nested	return arguments must be expressions with return values	TODO
+vm/src/lang/syntax/stmt.rs:175	errf!::parse_item_nested	{}'end' inside a nested block of a spliced (unit-function) body is not supported: the splice has no call frame to terminate; rewrite the block as a value-position if-else expression	TODO
+vm/src/lang/syntax/stmt.rs:197	err_here::parse_item_nested	function declares a return type ('{}') but execution falls off the end of the body: the implicit trailing `end` returns no value (plan G7/C2) — finish every fall-through path with `return <value>` (a tail `codecall`, `end`/`abort`/`throw`, or a fully-terminating if/else also terminates)	TODO
+vm/src/lang/syntax/stmt.rs:211	errf!::parse_item_nested	break statement cannot be used as expression	TODO
+vm/src/lang/syntax/stmt.rs:214	errf!::parse_item_nested	break can only be used inside while loop	TODO
+vm/src/lang/syntax/stmt.rs:221	errf!::parse_item_nested	continue statement cannot be used as expression	TODO
+vm/src/lang/syntax/stmt.rs:224	errf!::parse_item_nested	continue can only be used inside while loop	TODO
+vm/src/lang/syntax/stmt.rs:245	errf!::parse_param_stmt	param index overflow	TODO
+vm/src/lang/syntax/stmt.rs:251	errf!::parse_param_stmt	param format invalid	TODO
+vm/src/lang/syntax/stmt.rs:255	errf!::parse_param_stmt	at least one param required	TODO
+vm/src/lang/syntax/stmt.rs:283	errf!::parse_local_stmt	{} initializer must be expressions with return values; do not use bind/var/let declarations directly	TODO
+vm/src/lang/syntax/stmt.rs:296	err_here::parse_local_stmt	annotated `{}` declaration '{}: {}' must have an initializer (`{} {}: {} = <expr>`; plan §3.2/D11)	TODO
+vm/src/lang/syntax/stmt.rs:303	errf!::parse_local_stmt	{} statement format invalid	TODO
+vm/src/lang/syntax/stmt.rs:322	errf!::parse_const_stmt	const statement type invalid	TODO
+vm/src/lang/syntax/stmt.rs:355	errf!::parse_lib_stmt	lib statement format invalid	TODO
+vm/src/lang/syntax/stmt.rs:358	errf!::parse_lib_stmt	lib statement link index overflow	TODO
+vm/src/lang/syntax/stmt.rs:363	errf!::parse_lib_stmt	lib statement format invalid	TODO
+vm/src/lang/syntax/stmt.rs:379	errf!::parse_log_stmt	log argv number invalid	TODO
+vm/src/lang/syntax/stmt.rs:387	errf!::parse_log_stmt	log argv number invalid	case:walk-log-argv-empty
+vm/src/lang/syntax/stmt.rs:425	errf!::parse_assert_stmt	assert arguments must be expressions with return values	TODO
+vm/src/lang/syntax/stmt.rs:466	errf!::parse_single_value_stmt	{}	TODO
+vm/src/lang/syntax/stmt.rs:476	errf!::parse_require_stmt	require error value must be an expression with a return value	TODO
+vm/src/lang/syntax/stmt.rs:482	errf!::parse_require_stmt	require condition must be an expression with a return value	TODO
+vm/src/lang/syntax/stmt.rs:506	errf!::parse_bytecode_stmt	bytecode format invalid	TODO
+vm/src/machine/entry.rs:72	errf!::settle_entry_return_cost	{} gas cost invalid: {}	exempt:entry.rs-72
+vm/src/machine/host.rs:206	errf!::action_transfer_routing	action parse length mismatch: consumed {} but body length is {}	exempt:host.rs-206
+vm/src/machine/sandbox.rs:103	errf!::resolve_sandbox_gas	sandbox gas_max byte invalid: 0	exempt:sandbox.rs-103
+vm/src/machine/sandbox.rs:112	errf!::resolve_sandbox_gas	sandbox gas budget invalid: {}	exempt:sandbox.rs-112
+vm/src/machine/sandbox.rs:159	errf!::parse_sandbox_func_sign	sandbox function selector length invalid: expected {} hex chars	exempt:sandbox.rs-159
+vm/src/machine/sandbox.rs:213	errf!::append_push_value_code	sandbox tuple argument length overflow	exempt:sandbox.rs-213
+vm/src/machine/sandbox.rs:221	errf!::append_push_value_code	sandbox argument type {} not supported	exempt:sandbox.rs-221
+vm/src/machine/sandbox.rs:229	errf!::append_push_value_code	sandbox list argument length overflow	exempt:sandbox.rs-229
+vm/src/machine/sandbox.rs:236	errf!::append_push_value_code	sandbox argument type {} not supported	exempt:sandbox.rs-236
+vm/src/machine/sandbox.rs:262	errf!::parse_one_param	invalid bool argument '{}'	exempt:sandbox.rs-262
+vm/src/machine/sandbox.rs:297	errf!::parse_one_param	unsupported param type '{}'	exempt:sandbox.rs-297
+vm/src/machine/test_ctx.rs:87	errf!::decode_action	stub services: decode_action	exempt:test_ctx.rs-87
+vm/src/machine/test_ctx.rs:90	errf!::decode_transaction	stub services: decode_transaction	exempt:test_ctx.rs-90
+vm/src/machine/test_ctx.rs:93	errf!::decode_block	stub services: decode_block	exempt:test_ctx.rs-93
+vm/src/machine/test_ctx.rs:96	errf!::peek_block_size	stub services: peek_block_size	exempt:test_ctx.rs-96
+vm/src/machine/test_ctx.rs:108	errf!::decode_action_json	stub services: decode_action_json	exempt:test_ctx.rs-108
+vm/src/machine/test_ctx.rs:123	errf!::execution_profile	stub services: execution_profile	exempt:test_ctx.rs-123
+vm/src/machine/test_ctx.rs:131	errf!::create_context	stub services: create_context	exempt:test_ctx.rs-131
+vm/src/machine/test_ctx.rs:178	errf!::execute	stub tx: execute	exempt:test_ctx.rs-178
+vm/src/machine/test_ctx.rs:232	errf!::charge	test ctx out of gas	exempt:test_ctx.rs-232
+vm/src/machine/test_ctx.rs:282	errf!::action_call	stub ctx: action_call	exempt:test_ctx.rs-282
+vm/src/machine/test_ctx.rs:329	errf!::external_call	no external lib	exempt:test_ctx.rs-329
+vm/src/machine/test_ctx.rs:337	errf!::external_call	{}	exempt:test_ctx.rs-337
+vm/src/machine/transfer.rs:241	errf!::parse_p2sh_code_stuff	p2sh code stuff too short	exempt:transfer.rs-241
+vm/src/machine/transfer.rs:247	errf!::parse_p2sh_code_stuff	p2sh context address must be scriptmh	exempt:transfer.rs-247
+vm/src/machine/transfer.rs:253	errf!::parse_p2sh_code_stuff	p2sh library table truncated	exempt:transfer.rs-253
+vm/src/machine/transfer.rs:271	errf!::extract_p2sh_witness	p2sh param tuple is empty	exempt:transfer.rs-271
+vm/src/machine/transfer.rs:274	errf!::extract_p2sh_witness	p2sh witness must be the first tuple item as bytes	exempt:transfer.rs-274
+vm/src/machine/transfer.rs:278	errf!::extract_p2sh_witness	p2sh param must be bytes or a tuple starting with witness bytes	exempt:transfer.rs-278
+vm/src/rt/asm_decode.rs:22	errf!::decode_bytecode	invalid opcode 0x{} at {}	TODO
+vm/src/rt/asm_decode.rs:28	errf!::decode_bytecode	truncated PBUF length at {}	TODO
+vm/src/rt/asm_decode.rs:33	errf!::decode_bytecode	truncated PBUF payload at {}..{}	TODO
+vm/src/rt/asm_decode.rs:41	errf!::decode_bytecode	truncated PBUFL length at {}	TODO
+vm/src/rt/asm_decode.rs:46	errf!::decode_bytecode	truncated PBUFL payload at {}..{}	TODO
+vm/src/rt/asm_decode.rs:55	errf!::decode_bytecode	truncated {} params at {}..{}	TODO
+vm/src/rt/asm_decode.rs:80	errf!::disassemble_bytecode_raw	PBUF missing length prefix	TODO
+vm/src/rt/asm_decode.rs:89	errf!::disassemble_bytecode_raw	PBUFL missing length prefix	TODO
+vm/src/rt/asm_decode.rs:114	errf!::assemble_bytecode_raw	bytecode {} not found	TODO
+vm/src/rt/asm_decode.rs:120	errf!::assemble_bytecode_raw	raw assembler integer {} exceeds 255	TODO
+vm/src/rt/asm_decode.rs:125	errf!::assemble_bytecode_raw	raw assembler unexpected token {}	TODO
+vm/src/rt/asm_decode.rs:201	errf!::check_top_level_bytecode_indent	assembler: form-2 instructions must use 2-space indent	TODO
+vm/src/rt/asm_decode.rs:215	errf!::indent_rows	assembler: tab indent is not allowed, use 2 spaces (line {})	TODO
+vm/src/rt/asm_decode.rs:236	errf!::apply_indent_levels	assembler: indent under base at line {}	TODO
+vm/src/rt/asm_decode.rs:241	errf!::apply_indent_levels	assembler: indent underflow at line {}	TODO
+vm/src/rt/asm_decode.rs:246	errf!::apply_indent_levels	assembler: indent must be 2 spaces per level (line {})	TODO
+vm/src/rt/asm_lex.rs:49	errf!::lex_asm	assembler: lone '.' at {}	case:asm-lone-dot
+vm/src/rt/asm_lex.rs:63	errf!::lex_asm	assembler: empty hex literal at {}	case:asm-empty-hex
+vm/src/rt/asm_lex.rs:66	errf!::lex_asm	assembler: odd-length hex literal 0x{} at {}	TODO
+vm/src/rt/asm_lex.rs:88	errf!::lex_asm	assembler: unexpected character {} at {}	case:retired-register-r0
+vm/src/rt/asm_lex.rs:202	errf!::expect_lbrace	assembler: expected '{', got {}	TODO
+vm/src/rt/asm_lex.rs:209	errf!::expect_rbrace	assembler: expected '}', got {}	TODO
+vm/src/rt/asm_lex.rs:215	errf!::brace_inner_src	assembler: expected '{'	TODO
+vm/src/rt/asm_lex.rs:218	errf!::brace_inner_src	assembler: expected '{'	TODO
+vm/src/rt/asm_lex.rs:236	errf!::brace_inner_src	assembler: unclosed '{'	TODO
+vm/src/rt/asm_pretty.rs:57	errf!::print_operands	truncated push_u16	exempt:asm_pretty.rs-57
+vm/src/rt/asm_pretty.rs:63	errf!::print_operands	truncated push_buf	exempt:asm_pretty.rs-63
+vm/src/rt/asm_pretty.rs:73	errf!::print_operands	truncated push_buf_long	exempt:asm_pretty.rs-73
+vm/src/rt/asm_pretty.rs:106	errf!::print_operands	truncated jump immediate	exempt:asm_pretty.rs-106
+vm/src/rt/asm_pretty.rs:115	errf!::print_operands	truncated lib-call immediate	exempt:asm_pretty.rs-115
+vm/src/rt/asm_pretty.rs:178	errf!::print_generic_call	generic CALL decoded as splice	TODO
+vm/src/rt/asm_pretty.rs:251	errf!::assemble_form2_from	bytecode {} not found	case:asm-mnemonic-not-found
+vm/src/rt/asm_pretty.rs:256	errf!::assemble_form2_from	duplicate label .{}	TODO
+vm/src/rt/asm_pretty.rs:264	errf!::assemble_form2_from	assembler: unexpected token {}	case:asm-unexpected-token
+vm/src/rt/asm_pretty.rs:268	errf!::assemble_form2_from	duplicate label .{}	case:asm-duplicate-label
+vm/src/rt/asm_pretty.rs:303	errf!::encode_jump_imm	jump dest {} does not fit {} i8 offset from {}	TODO
+vm/src/rt/asm_pretty.rs:315	errf!::encode_jump_imm	jump dest {} does not fit {} i16 offset from {}	TODO
+vm/src/rt/asm_pretty.rs:326	errf!::encode_jump_imm	jump dest {} exceeds u16	TODO
+vm/src/rt/asm_pretty.rs:330	errf!::encode_jump_imm	not a jump opcode {}	TODO
+vm/src/rt/asm_pretty.rs:344	errf!::parse_asm_operands	push_buf payload {} exceeds 255; use push_buf_long	TODO
+vm/src/rt/asm_pretty.rs:356	errf!::parse_asm_operands	push_buf_long payload too long	TODO
+vm/src/rt/asm_pretty.rs:396	errf!::parse_asm_operands	expected jump dest, got {}	TODO
+vm/src/rt/asm_pretty.rs:419	errf!::parse_asm_operands	generic call cannot be splice	TODO
+vm/src/rt/asm_pretty.rs:474	errf!::parse_u8_operand	integer {} exceeds 255	case:asm-exceeds-u8
+vm/src/rt/asm_pretty.rs:478	errf!::parse_u8_operand	expected integer 0-255, got {}	TODO
+vm/src/rt/asm_pretty.rs:487	errf!::parse_u16_operand	integer {} exceeds 65535	TODO
+vm/src/rt/asm_pretty.rs:491	errf!::parse_u16_operand	expected integer 0-65535, got {}	TODO
+vm/src/rt/asm_pretty.rs:500	errf!::parse_usize_operand	integer {} exceeds usize	TODO
+vm/src/rt/asm_pretty.rs:504	errf!::parse_usize_operand	expected integer dest, got {}	TODO
+vm/src/rt/asm_pretty.rs:512	errf!::parse_hex_operand	expected 0x hex bytes, got {}	TODO
+vm/src/rt/asm_pretty.rs:527	errf!::parse_selector	selector must be {} bytes, got {}	TODO
+vm/src/rt/asm_pretty.rs:543	errf!::parse_op_symbol	expected operator symbol, got {}	TODO
+vm/src/rt/asm_pretty.rs:553	errf!::lxop_from_symbol	unknown local_operand symbol {}	TODO
+vm/src/rt/asm_pretty.rs:567	errf!::lxlg_from_symbol	unknown local_logic symbol {}	TODO
+vm/src/rt/asm_pretty.rs:581	errf!::parse_act_id	action id {} exceeds 255	TODO
+vm/src/rt/asm_pretty.rs:585	errf!::parse_act_id	expected action name or id, got {}	TODO
+vm/src/rt/asm_pretty.rs:594	errf!::parse_native_id	unknown native name {}	TODO
+vm/src/rt/asm_pretty.rs:598	errf!::parse_native_id	native id {} exceeds 255	TODO
+vm/src/rt/asm_pretty.rs:602	errf!::parse_native_id	expected native name or id, got {}	TODO
+vm/src/rt/asm_pretty.rs:613	errf!::parse_generic_call_spec	unknown call effect {}	TODO
+vm/src/rt/asm_pretty.rs:615	errf!::parse_generic_call_spec	expected call effect, got {}	TODO
+vm/src/rt/asm_pretty.rs:627	errf!::parse_call_target	expected call target, got {}	TODO
+vm/src/rt/asm_pretty.rs:633	errf!::parse_call_target	expected '(' after {}, got {}	TODO
+vm/src/rt/asm_pretty.rs:638	errf!::parse_call_target	lib index {} exceeds 255	TODO
+vm/src/rt/asm_pretty.rs:642	errf!::parse_call_target	expected lib index, got {}	TODO
+vm/src/rt/asm_pretty.rs:646	errf!::parse_call_target	expected ')' after lib index, got {}	TODO
+vm/src/rt/asm_pretty.rs:660	errf!::parse_call_target	unknown call target {}	TODO
+vm/src/rt/asm_pretty.rs:686	errf!::parse_ir_operands	labels are not valid in ircode tree operands; use ir_bytecode	TODO
+vm/src/rt/error.rs:350	errf!::map_ire_preserves_abort_classification	ordinary failure	TODO
+vm/src/rt/func_argv.rs:77	errf!::from_types	func types cannot exceed {}	TODO
+vm/src/rt/func_argv.rs:120	errf!::param_types	FuncArgvTypes to bytes conversion error	TODO
+vm/src/rt/lang.rs:19	errf!::build	unsupported keyword '{}'	TODO
+vm/src/rt/lang.rs:155	errf!::build	unsupported operator '{}'	TODO
+vm/src/rt/lang.rs:169	errf!::from_bytecode	cannot find OpTy {}	TODO
+vm/src/rt/sourcemap.rs:136	errf!::register_lib	lib index {} already in source map	TODO
+vm/src/rt/sourcemap.rs:433	errf!::from_json	source map function signature length invalid	TODO
+vm/src/rt/sourcemap.rs:512	errf!::from_json	source map json field {} is unknown	TODO
+vm/src/state/state.rs:755	errf!::get	injected backend read failure	exempt:state.rs-755
+vm/src/value/field.rs:53	errf!::decode	value buf too short	TODO
+vm/src/value/field.rs:93	errf!::decode	Tuple, handle, compo or slice value item cannot be parsed	TODO
+vm/src/value/field.rs:158	errf!::from_json	Value FromJSON not implemented	TODO
+vm/src/value/mod.rs:50	errf!::check	address version {} is not CONTRACT	TODO
+vm/src/value/mod.rs:57	errf!::from_addr	address version {} is not CONTRACT	TODO
+vm/src/value/mod.rs:135	errf!::address_from_bytes	address bytes length {} invalid, expected {}	case:value-addr-cast-len
+vm/src/value/type.rs:27	errf!::check_func_argv_type	Value Type {} cannot be func argv	TODO
+vm/src/value/type.rs:36	errf!::check_func_retv_type	Value Type {} cannot be func retval	TODO
+vm/src/value/type.rs:88	errf!::from_name	unknown type '{}'	TODO
+vm/src/value/type.rs:107	errf!::build	unknown type	TODO

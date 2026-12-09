@@ -1,0 +1,8 @@
+pragma fitsh 1.0.0
+contract N {
+    function f() -> u64 {
+        var x = 000000000000000000000000000000000001
+        var y = 0x
+        return x + y
+    }
+}

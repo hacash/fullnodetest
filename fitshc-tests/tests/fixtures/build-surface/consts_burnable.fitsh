@@ -1,0 +1,5 @@
+pragma fitsh 1.0.0
+contract CB {
+    const X: u64 = 200
+    function external f(a: u64) -> u64 { if a > X { return X } return a }
+}

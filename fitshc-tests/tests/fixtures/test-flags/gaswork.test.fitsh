@@ -1,0 +1,29 @@
+pragma fitsh 1.0.0
+
+// hard-h2 flag-matrix fixture: gas workhorse run file. `gas_buckets` has
+// exactly three hook dispatches (test.by, test.gas, the main submit) — the
+// --dispatch-cap ±1 ladder works on that count. `orch_only` runs pure
+// orchestration instructions (no chain call) so a tiny --sandbox-gas
+// exhausts the sandbox budget directly.
+debug gaswork {
+    lib main = 255
+    lib test = 254
+    account alice = "h2-gas-alice"
+
+    deploy Adder = { by: alice, gas_max: 99 }
+
+    function tx_tri() {
+        assert Adder.tri(2) == 6
+    }
+
+    function gas_buckets() {
+        test.by(alice); test.gas(99)
+        var r = main.tx_tri()
+        assert r["ok"]
+    }
+
+    function orch_only() {
+        var x = 1
+        assert x == 1
+    }
+}

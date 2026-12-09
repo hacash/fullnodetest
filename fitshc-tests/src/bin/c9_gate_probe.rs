@@ -246,6 +246,7 @@ fn cfg_for(ctx: &Ctx, debug_flavor: bool, guard: GuardLevel) -> Result<BuildConf
         no_cache: true,
         emit_artifacts: false,
         artifact_dir: None,
+        sim_addrlist: false,
         rustc_pin: fcfg.rustc.clone(),
         header_check: false,
         assert_lines,
@@ -863,7 +864,10 @@ fn plan_slots(
             samples,
             refused_samples,
             regions: s.regions,
-            as_cast: s.as_cast_tys.iter().map(|t| t.name().to_string()).collect(),
+            // upstream SlotBurnReport dropped `as_cast_tys` (b763451e
+            // burn-report slimming); the probe JSON key stays for schema
+            // stability and is always empty until a successor face returns.
+            as_cast: Vec::new(),
             immediate_face: immediate_faces.iter().any(|n| n == &s.name),
             directions: BTreeSet::new(),
         });

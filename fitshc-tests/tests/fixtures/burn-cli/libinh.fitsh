@@ -1,0 +1,12 @@
+pragma fitsh 1.0.0
+
+// hard-h4 (c9.md D1): the same name legally carried by BOTH tables —
+// `library [Dup]` and `inherit [Dup]`. One binding must rewrite all matching
+// slots exactly like the recompile does.
+contract LI {
+    library [Dup]
+    inherit [Dup]
+    function external f(a: u64) -> u64 {
+        return a
+    }
+}

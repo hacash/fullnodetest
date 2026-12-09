@@ -1,0 +1,4 @@
+pragma fitsh 1.0.0
+contract D {
+    function external f() { var l: list<u128> = new_list(); var k: list<u64> = l }
+}

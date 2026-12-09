@@ -1,0 +1,99 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// H6-C legal: inline splice laws through the real binary — expression and
+// statement positions, hygiene (counter slots, caller locals, R5 reserved
+// type names inside `map<Key, Val>` annotations staying whole), forward
+// references, early returns, explicit `end` at the splice top level,
+// diamond repetition, and container/struct values crossing the splice
+// boundary. The unit-splice face (test-track unit composition) lives in
+// unit_splice_legal.test.fitsh; the byte-identity twin and the negative
+// matrix live in tests/struct_container_splice.rs.
+//
+// Probed 2026-12-07 against fullnode b763451e via the CLI binary.
+// ============================================================================
+
+contract SpliceLegal {
+    struct Key { k: u64 }
+    struct Val { v: u64 }
+    struct Point { x: u64, y: u64 }
+
+    // the workhorse splice: expression position, one parameter.
+    function inline d2(x: u64) -> u64 {
+        return x * 2
+    }
+
+    // void helper: statement position (value discarded like a block).
+    function inline emit(x: u64) {
+        log('d', x)
+    }
+
+    // early return inside the splice (slot exit in expression position).
+    function inline pick(x: u64) -> u64 {
+        if x > 0 {
+            return x
+        }
+        return 7
+    }
+
+    // fully-terminating if/else helper.
+    function inline branch(x: u64) -> u64 {
+        if x > 0 {
+            return 1
+        } else {
+            return 2
+        }
+    }
+
+    // explicit `end` at the splice's own top level (frame-less terminator).
+    function inline emit_end(x: u64) {
+        log('d', x)
+        end
+    }
+
+    // container crossing the splice boundary (exact element law carries).
+    function inline head_of(xs: list<u64>) -> u64 {
+        return xs[0]
+    }
+
+    // struct crossing the splice boundary.
+    function inline double_x(p: Point) -> u64 {
+        return p.x * 2
+    }
+
+    // R5 hygiene: a parameter named `Val` inside `map<Key, Val>` — both type
+    // names in the annotation survive hygienic renaming untouched.
+    function inline make_map(Val: u64) -> map<Key, Val> {
+        var m: map<Key, Val> = map { }
+        var x = Val
+        return m
+    }
+
+    // forward reference is fine (the unit scan is file-wide).
+    function use_late(a: u64) -> u64 {
+        return late(a)
+    }
+    function inline late(x: u64) -> u64 {
+        return x + 100
+    }
+
+    // the spliced driver: expression, nested, diamond, void statement,
+    // early return, if/else return, container/struct crossing, hygiene
+    // (a caller local named exactly like the splice slot `__d2_x_0` would
+    // never collide — the counter renames; here we exercise plain locals).
+    function run(a: u64, pts: list<Point>) -> u64 {
+        var p = pts[0]
+        var doubled = d2(a) + d2(a + 3)
+        var nested = d2(d2(a))
+        emit(a)
+        emit(a + 1)
+        emit_end(a)
+        var early = pick(a)
+        var br = branch(a)
+        var head = head_of([10u64, 20u64])
+        var map_out = make_map(7u64)
+        insert(map_out, Key { k: 1 }, Val { v: 7 })
+        return doubled + nested + early + br + head + map_out[Key { k: 1 }].v + double_x(p)
+            + use_late(a)
+    }
+}

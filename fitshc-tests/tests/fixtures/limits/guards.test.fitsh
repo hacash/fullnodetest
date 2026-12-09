@@ -1,0 +1,43 @@
+pragma fitsh 1.0.0
+
+// hard-h11 limits fixture: the guard-flag workhorse run file. Root sizes
+// are pinned: `msg_1b` sends a 1-byte message, `msg_255b` the u8 wire
+// ceiling (255 bytes — the Rust side re-derives the literal below, so
+// fixture drift fails loudly), `blob_16b` a 16-byte blob, `cap_3` makes
+// exactly three external dispatches (test.by + test.gas + the main
+// submit), and `orch_only` runs pure orchestration instructions so a tiny
+// --sandbox-gas exhausts the budget directly.
+debug guards {
+    lib main = 255
+    lib test = 254
+    account alice = "h11-limits-alice"
+
+    deploy Doubler = { by: alice, gas_max: 99 }
+
+    function tx_dbl() {
+        assert Doubler.dbl(2) == 4
+    }
+
+    function msg_1b() {
+        test.message(0xaa)
+    }
+
+    function msg_255b() {
+        test.message(0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa)
+    }
+
+    function blob_16b() {
+        test.blob(0x000102030405060708090a0b0c0d0e0f)
+    }
+
+    function cap_3() {
+        test.by(alice); test.gas(99)
+        var r = main.tx_dbl()
+        assert r["ok"]
+    }
+
+    function orch_only() {
+        var x = 1
+        assert x == 1
+    }
+}

@@ -1,0 +1,5 @@
+pragma fitsh 1.0.0
+contract D {
+    function g(n: u8) -> u64 { return n as u64 }
+    function external f() -> u64 { return g(300) }
+}

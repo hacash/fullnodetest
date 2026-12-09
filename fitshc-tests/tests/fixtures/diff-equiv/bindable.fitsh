@@ -1,0 +1,9 @@
+pragma fitsh 1.0.0
+// H9 binding-face carrier: a typed const WITH a source default (5). The
+// plain build burns the default; `--state` may override it (positive
+// control for the state layer) while an unrelated or world-only state must
+// not move a byte.
+contract Bindable {
+    const X: u64 = 5
+    function external get() -> u64 { return X }
+}

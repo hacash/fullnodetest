@@ -1,0 +1,50 @@
+pragma fitsh 1.0.0
+
+// hard-h2 flag-matrix fixture: the --guard-level ladder contract. Carries
+// one function of each guard-relevant kind:
+//   - framed external with a user-syntax `as Struct` decode (structure
+//     guards: L0 none -> L1 skeleton -> L2 full strength incl. bool
+//     canonicalization) plus an internal call for the L3 boundary tier;
+//   - an `inline` function reached through a main-call splice (the splice
+//     golden law: zero guard bytes at every level).
+contract Guarded {
+    struct Flagged {
+        ok: bool,
+    }
+
+    struct Point {
+        x: u64,
+        y: u64,
+    }
+
+    // Plain instance-internal entry with a struct parameter: zero guard at
+    // L0/L1/L2 (state isolation disarms it), the L3 insurance tier arms its
+    // entry decode guard — the byte that makes L3 the strictest level.
+    function area(p: Point) -> u64 {
+        return p.x + p.y
+    }
+
+    // Family A as-decode bit: bytes -> Flagged. 0x05 is a non-canonical
+    // bool — rejected at L2+ (canonicalization), any-non-zero-true at
+    // L0/L1.
+    function external as_flag(b: bytes) -> u64 {
+        var f = b as Flagged
+        if f.ok {
+            var p = Point { x: 2, y: 0 }
+            return this.area(p)
+        }
+        return 0
+    }
+
+    // The inline face: spliced into `go_tri` at the call site — no
+    // boundary, zero guards at any level.
+    function inline tri(n: u64) -> u64 {
+        return n * 3
+    }
+
+    // External entry over the splice point: byte-identical artifacts at
+    // every level (the splice golden law).
+    function external go_tri() -> u64 {
+        return tri(4u64)
+    }
+}

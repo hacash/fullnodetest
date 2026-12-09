@@ -1,0 +1,5 @@
+pragma fitsh 1.0.0
+contract SpliceUnit {
+    function inline d2(x: u64) -> u64 { return x * 2 }
+    function external run(a: u64) -> u64 { return d2(a) + d2(a) }
+}

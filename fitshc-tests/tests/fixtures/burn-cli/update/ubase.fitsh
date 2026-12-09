@@ -1,0 +1,15 @@
+pragma fitsh 1.0.0
+
+// hard-h4 (plan H4.7, test.update reuse): v1 of the update chain. Both
+// authorization hooks are empty (empty success IS the authorization, the
+// App.fitsh law) so any classification of the v2 delta is admitted.
+contract UB {
+    const X: u64 = 200
+
+    abstract Change() { }
+    abstract Append() { }
+
+    function external get() -> u64 {
+        return X
+    }
+}

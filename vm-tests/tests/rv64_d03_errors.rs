@@ -96,9 +96,14 @@ fn rv64im_payload_position_names_the_token() {
 /// `unexpected token` channel with symbol-shaped keywords).
 #[test]
 fn keyword_desc_uses_source_spelling() {
-    // `->` in a position where a function name is expected.
+    // `->` in a position where a function name is expected. (b763451e
+    // upgraded the copy to name the reserved-keyword face and the escape
+    // hint; the old pin asserted the pre-upgrade bare form.)
     let err = compile_err("pragma fitsh 1.0.0\ncontract D {\n    function -> () { }\n}\n");
-    assert!(err.contains("expected function name but got '->'"), "{err}");
+    assert!(
+        err.contains("expected function name but got the reserved keyword '->'"),
+        "{err}"
+    );
     assert!(!err.contains("Arrow"), "Debug leak: {err}");
 }
 
@@ -160,14 +165,14 @@ fn rv64im_kernel_bad_param_type_rejected_at_prescan() {
         Err(e) => e.to_string(),
     };
     assert!(
-        err.contains("parameter 'x' type must be bytes, got 'u32'"),
+        err.contains("parameter 'x' type must be bytes or a declared value-form struct, got 'u32'"),
         "{err}"
     );
 
     // Library path: the full parser rejects with the named type.
     let err = compile_err(src);
     assert!(
-        err.contains("parameter type must be bytes (got 'u32')"),
+        err.contains("parameter type must be bytes or a declared value-form struct (got 'u32')"),
         "{err}"
     );
     assert!(
@@ -335,14 +340,14 @@ fn kernel_body_symbol_error_carries_position() {
     let src = "pragma fitsh 1.0.0\ncontract D {\n    function rv64im k(data: bytes) -> bytes {\n        return dat\n    }\n}\n";
     let err = compile_err(src);
     // `dat` sits on source line 4, col 16 (8 spaces + `return `).
-    assert!(err.contains("4:16: not find: dat"), "{err}");
+    assert!(err.contains("4:16: not found: dat"), "{err}");
 
     // File-aware entry prefixes the file too.
     let err = match vm::fitshc::compiler::compile_with_rv64im_at("t.fitsh", src, &[], &[], &[]) {
         Ok(_) => panic!("expected error"),
         Err(e) => e.to_string(),
     };
-    assert!(err.contains("t.fitsh:4:16: not find: dat"), "{err}");
+    assert!(err.contains("t.fitsh:4:16: not found: dat"), "{err}");
 }
 
 /// T1: the spanless paths (`parse()`, `compile_body`, `Syntax::new`) still
@@ -366,7 +371,7 @@ fn spanless_paths_unchanged() {
         Ok(_) => panic!("expected error"),
         Err(e) => e.to_string(),
     };
-    assert!(err.contains("not find: zz"), "{err}");
+    assert!(err.contains("not found: zz"), "{err}");
     assert!(
         !err.contains("1:"),
         "spanless path must not invent positions: {err}"
@@ -400,7 +405,7 @@ fn gt_c_slot_mix_names_the_type() {
     let err = compile_err(src);
     println!("mixes probe: {err}");
     assert!(
-        err.contains("used with conflicting types") || err.contains("mixes bytes with int"),
+        err.contains("crosses scalar clusters: 'bytes' vs 'u64'"),
         "{err}"
     );
     assert!(!err.contains("Bytes("), "Debug leak: {err}");

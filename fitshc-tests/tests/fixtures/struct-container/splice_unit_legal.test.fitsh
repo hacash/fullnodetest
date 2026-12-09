@@ -1,0 +1,21 @@
+pragma fitsh 1.0.0
+include "splice_unit.fitsh"
+
+debug UnitSpliceTests {
+    lib main = 255
+    lib test = 254
+    account alice = "unit-splice-alice"
+
+    deploy SpliceUnit = { by: alice, gas_max: 99 }
+
+    function tx_go() {
+        var r = SpliceUnit.run(3)
+        assert r == 12
+    }
+    function go_ok() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_go()
+        assert r["ok"]
+    }
+}

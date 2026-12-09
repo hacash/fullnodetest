@@ -1,0 +1,5 @@
+pragma fitsh 1.0.0
+contract D {
+    function inline g() -> u64 { return 1u64 }
+    function external f() -> u64 { return g }
+}

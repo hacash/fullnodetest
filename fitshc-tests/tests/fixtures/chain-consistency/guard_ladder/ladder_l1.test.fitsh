@@ -1,0 +1,43 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// hard-h13 (plan H13.2) guard ladder @ l1: the OOB face is UNGUARDED at
+// this level — the bad-version blob decodes (L0 zero-instruction retype /
+// L1 skeleton walk) and the success path answers identically to every other
+// level. Assertion direction follows the level (the guard-matrix law).
+// ============================================================================
+
+include "ladder.fitsh"
+
+debug LadderL1 {
+    lib main = 255
+    lib test = 254
+    account alice = "h13-ladder-pass"
+
+    deploy Ladder = { by: alice, gas_max: 99 }
+
+    function tx_success() {
+        assert Ladder.plain(4) == 14
+        assert Ladder.decode_amount(0x0000000000000001004141414141414141414141414141414141414141) == 1
+    }
+
+    function success_pin() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_success()
+        assert r["ok"]
+    }
+
+    function tx_oob_unguarded() {
+        var v = Ladder.decode_amount(0x0000000000000001024141414141414141414141414141414141414141)
+    }
+
+    function oob_pin() {
+        test.by(alice)
+        test.gas(99)
+        var r = main.tx_oob_unguarded()
+        // L0/L1 law: the unguarded decode ADMITS the bad version byte —
+        // the call succeeds (the trap form at THIS level is "no trap").
+        assert r["ok"]
+    }
+}

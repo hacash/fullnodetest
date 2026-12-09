@@ -1,0 +1,5 @@
+function external ext_swap(l: list<Point>) -> map<u64, Point> {
+    var m: map<u64, Point> = map { }
+    insert(m, 1u64, l[0])
+    return m
+}

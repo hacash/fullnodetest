@@ -1,0 +1,23 @@
+pragma fitsh 1.0.0
+
+// hard-h4 (plan H4.4, multi-leaf libs rebuild): a TWO-leaf lockscript whose
+// `Dep` lib slot appears in both leaves. The D-WC-5(4) fix made one lib-name
+// binding patch ALL leaf slots — the burned merkle (script address + proofs)
+// must equal the variant rebuild.
+lockscript mkl {
+    const K: u16 = 300
+    library [Dep]
+
+    function leaf1(w: bytes, kind: u16, to: address, sat) {
+        require 1, kind == K
+        require 1, sat <= 100
+        codecall Dep.guard
+        end
+    }
+
+    function leaf2(w: bytes, kind: u16, to: address, sat) {
+        require 2, kind == K
+        codecall Dep.guard
+        end
+    }
+}

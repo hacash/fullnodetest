@@ -1,0 +1,45 @@
+pragma fitsh 1.0.0
+
+// hard-h2 flag-matrix fixture: guard-level run file. Three roots:
+//   - as_good: control, green at every level;
+//   - as_bool05: the RECORDED per-level split (red at L0/L1 where 0x05
+//     reads as true, green at L2/L3 where canonicalization rejects it) —
+//     the one licensed verdict change across the ladder;
+//   - splice_face: inline-only, green at every level.
+debug guarded {
+    lib main = 255
+    lib test = 254
+    account alice = "h2-guarded-alice"
+
+    deploy Guarded = { by: alice, gas_max: 99 }
+
+    function tx_good() {
+        assert Guarded.as_flag(0x01) == 2
+    }
+
+    function tx_bool05() {
+        var v = Guarded.as_flag(0x05)
+    }
+
+    function tx_splice() {
+        assert Guarded.go_tri() == 12
+    }
+
+    function as_good() {
+        test.by(alice); test.gas(99)
+        var r = main.tx_good()
+        assert r["ok"]
+    }
+
+    function as_bool05() {
+        test.by(alice); test.gas(99)
+        var r = main.tx_bool05()
+        assert r["ok"] == false
+    }
+
+    function splice_face() {
+        test.by(alice); test.gas(99)
+        var r = main.tx_splice()
+        assert r["ok"]
+    }
+}

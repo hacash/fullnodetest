@@ -1,0 +1,2 @@
+// H9 include cover-law carrier, fragment one: declares `dup`.
+function dup() -> u64 { return 1 }

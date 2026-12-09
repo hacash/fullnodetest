@@ -1,0 +1,20 @@
+pragma fitsh 1.0.0
+
+// hard-h4 (plan H4.7, test.update reuse): v2 — the default X differs from v1
+// (9 vs 200) AND a function is appended. If the runtime failed to reuse the
+// deployment's recorded binding (state const X=5), get() would answer 9 after
+// the update; the reuse law keeps it at 5.
+contract UB {
+    const X: u64 = 9
+
+    abstract Change() { }
+    abstract Append() { }
+
+    function external get() -> u64 {
+        return X
+    }
+
+    function triple(n: u64) -> u64 {
+        return n * 3
+    }
+}

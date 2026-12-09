@@ -1,0 +1,147 @@
+pragma fitsh 1.0.0
+
+// ============================================================================
+// H6-B legal: value-form structs across every function kind that can carry
+// them — framed params/returns/field read-write, nested field chains to
+// depth 8, varlen (bytes) fields with whole-buffer rebuild writes,
+// reference forms (`ref P { .. }` construction, `as ref P` decode,
+// `r as P` rehydration) and address fields with the eager same-cluster
+// construction domain (address literals and `as address` casts).
+//
+// Probed 2026-12-07 against fullnode b763451e via the CLI binary; negative
+// twins live in tests/struct_container_structs.rs.
+// ============================================================================
+
+contract StructsLegal {
+    struct Point { x: u64, y: u64 }
+    struct W1 { v: u64 }
+    struct Token { id: u64, name: bytes }
+    struct WithAddr { to: address, n: u64 }
+    struct S1 { v: u8 }
+    struct S2 { a: S1, b: S1 }
+    struct S3 { a: S2, b: S2 }
+    struct S4 { a: S3, b: S3 }
+    struct S5 { a: S4, b: S4 }
+    struct S6 { a: S5, b: S5 }
+    struct S7 { a: S6, b: S6 }
+    struct S8 { a: S7, b: S7 }
+
+    // framed: struct param, struct return, field read/write, compound patch.
+    function framed_rw(p: Point) -> u64 {
+        var q = Point { x: p.x + 1, y: p.y }
+        q.x += 2
+        q.y = q.x + p.y
+        return q.x + q.y
+    }
+
+    // framed: nested struct construction + deep field chains (depth 8,
+    // written MULTI-LINE for readability).
+    function framed_deep() -> u64 {
+        var s8 = S8 {
+            a: S7 {
+                a: S6 {
+                    a: S5 {
+                        a: S4 { a: S3 { a: S2 { a: S1 { v: 1u8 }, b: S1 { v: 2u8 } }, b: S2 { a: S1 { v: 3u8 }, b: S1 { v: 4u8 } } }, b: S3 { a: S2 { a: S1 { v: 5u8 }, b: S1 { v: 6u8 } }, b: S2 { a: S1 { v: 7u8 }, b: S1 { v: 8u8 } } } },
+                        b: S4 { a: S3 { a: S2 { a: S1 { v: 9u8 }, b: S1 { v: 10u8 } }, b: S2 { a: S1 { v: 11u8 }, b: S1 { v: 12u8 } } }, b: S3 { a: S2 { a: S1 { v: 13u8 }, b: S1 { v: 14u8 } }, b: S2 { a: S1 { v: 15u8 }, b: S1 { v: 16u8 } } } },
+                    },
+                    b: S5 {
+                        a: S4 { a: S3 { a: S2 { a: S1 { v: 17u8 }, b: S1 { v: 18u8 } }, b: S2 { a: S1 { v: 19u8 }, b: S1 { v: 20u8 } } }, b: S3 { a: S2 { a: S1 { v: 21u8 }, b: S1 { v: 22u8 } }, b: S2 { a: S1 { v: 23u8 }, b: S1 { v: 24u8 } } } },
+                        b: S4 { a: S3 { a: S2 { a: S1 { v: 25u8 }, b: S1 { v: 26u8 } }, b: S2 { a: S1 { v: 27u8 }, b: S1 { v: 28u8 } } }, b: S3 { a: S2 { a: S1 { v: 29u8 }, b: S1 { v: 30u8 } }, b: S2 { a: S1 { v: 31u8 }, b: S1 { v: 32u8 } } } },
+                    },
+                },
+                b: S6 {
+                    a: S5 {
+                        a: S4 { a: S3 { a: S2 { a: S1 { v: 33u8 }, b: S1 { v: 34u8 } }, b: S2 { a: S1 { v: 35u8 }, b: S1 { v: 36u8 } } }, b: S3 { a: S2 { a: S1 { v: 37u8 }, b: S1 { v: 38u8 } }, b: S2 { a: S1 { v: 39u8 }, b: S1 { v: 40u8 } } } },
+                        b: S4 { a: S3 { a: S2 { a: S1 { v: 41u8 }, b: S1 { v: 42u8 } }, b: S2 { a: S1 { v: 43u8 }, b: S1 { v: 44u8 } } }, b: S3 { a: S2 { a: S1 { v: 45u8 }, b: S1 { v: 46u8 } }, b: S2 { a: S1 { v: 47u8 }, b: S1 { v: 48u8 } } } },
+                    },
+                    b: S5 {
+                        a: S4 { a: S3 { a: S2 { a: S1 { v: 49u8 }, b: S1 { v: 50u8 } }, b: S2 { a: S1 { v: 51u8 }, b: S1 { v: 52u8 } } }, b: S3 { a: S2 { a: S1 { v: 53u8 }, b: S1 { v: 54u8 } }, b: S2 { a: S1 { v: 55u8 }, b: S1 { v: 56u8 } } } },
+                        b: S4 { a: S3 { a: S2 { a: S1 { v: 57u8 }, b: S1 { v: 58u8 } }, b: S2 { a: S1 { v: 59u8 }, b: S1 { v: 60u8 } } }, b: S3 { a: S2 { a: S1 { v: 61u8 }, b: S1 { v: 62u8 } }, b: S2 { a: S1 { v: 63u8 }, b: S1 { v: 64u8 } } } },
+                    },
+                },
+            },
+            b: S7 {
+                a: S6 {
+                    a: S5 {
+                        a: S4 { a: S3 { a: S2 { a: S1 { v: 65u8 }, b: S1 { v: 66u8 } }, b: S2 { a: S1 { v: 67u8 }, b: S1 { v: 68u8 } } }, b: S3 { a: S2 { a: S1 { v: 69u8 }, b: S1 { v: 70u8 } }, b: S2 { a: S1 { v: 71u8 }, b: S1 { v: 72u8 } } } },
+                        b: S4 { a: S3 { a: S2 { a: S1 { v: 73u8 }, b: S1 { v: 74u8 } }, b: S2 { a: S1 { v: 75u8 }, b: S1 { v: 76u8 } } }, b: S3 { a: S2 { a: S1 { v: 77u8 }, b: S1 { v: 78u8 } }, b: S2 { a: S1 { v: 79u8 }, b: S1 { v: 80u8 } } } },
+                    },
+                    b: S5 {
+                        a: S4 { a: S3 { a: S2 { a: S1 { v: 81u8 }, b: S1 { v: 82u8 } }, b: S2 { a: S1 { v: 83u8 }, b: S1 { v: 84u8 } } }, b: S3 { a: S2 { a: S1 { v: 85u8 }, b: S1 { v: 86u8 } }, b: S2 { a: S1 { v: 87u8 }, b: S1 { v: 88u8 } } } },
+                        b: S4 { a: S3 { a: S2 { a: S1 { v: 89u8 }, b: S1 { v: 90u8 } }, b: S2 { a: S1 { v: 91u8 }, b: S1 { v: 92u8 } } }, b: S3 { a: S2 { a: S1 { v: 93u8 }, b: S1 { v: 94u8 } }, b: S2 { a: S1 { v: 95u8 }, b: S1 { v: 96u8 } } } },
+                    },
+                },
+                b: S6 {
+                    a: S5 {
+                        a: S4 { a: S3 { a: S2 { a: S1 { v: 97u8 }, b: S1 { v: 98u8 } }, b: S2 { a: S1 { v: 99u8 }, b: S1 { v: 100u8 } } }, b: S3 { a: S2 { a: S1 { v: 101u8 }, b: S1 { v: 102u8 } }, b: S2 { a: S1 { v: 103u8 }, b: S1 { v: 104u8 } } } },
+                        b: S4 { a: S3 { a: S2 { a: S1 { v: 105u8 }, b: S1 { v: 106u8 } }, b: S2 { a: S1 { v: 107u8 }, b: S1 { v: 108u8 } } }, b: S3 { a: S2 { a: S1 { v: 109u8 }, b: S1 { v: 110u8 } }, b: S2 { a: S1 { v: 111u8 }, b: S1 { v: 112u8 } } } },
+                    },
+                    b: S5 {
+                        a: S4 { a: S3 { a: S2 { a: S1 { v: 113u8 }, b: S1 { v: 114u8 } }, b: S2 { a: S1 { v: 115u8 }, b: S1 { v: 116u8 } } }, b: S3 { a: S2 { a: S1 { v: 117u8 }, b: S1 { v: 118u8 } }, b: S2 { a: S1 { v: 119u8 }, b: S1 { v: 120u8 } } } },
+                        b: S4 { a: S3 { a: S2 { a: S1 { v: 121u8 }, b: S1 { v: 122u8 } }, b: S2 { a: S1 { v: 123u8 }, b: S1 { v: 124u8 } } }, b: S3 { a: S2 { a: S1 { v: 125u8 }, b: S1 { v: 126u8 } }, b: S2 { a: S1 { v: 127u8 }, b: S1 { v: 128u8 } } } },
+                    },
+                },
+            },
+        }
+        return s8.a.a.a.a.a.a.a.v + s8.b.b.b.b.b.b.b.v
+    }
+
+    // framed: varlen (bytes) field — construction, whole-buffer rebuild
+    // write, wire rehydration via `as bytes`.
+    function framed_varlen() -> u64 {
+        var t = Token { id: 1, name: "aa" }
+        t.name = "bbbb"
+        var r = t as bytes
+        return t.id + r[0]
+    }
+
+    // framed: reference forms — direct construction, dynamic-wire decode
+    // (`raw as ref Point`, the legal decode source), rehydration (`as Point`).
+    function framed_ref(raw: list) -> u64 {
+        var r = ref Point { x: 1, y: 2 }
+        var d = raw as ref Point
+        var back = d as Point
+        var val = r as Point
+        return r.x + d.y + back.x + val.y
+    }
+
+    // framed: address fields — legal eager spellings (address literal,
+    // `as address` cast).
+    function framed_addr(to: bytes) -> u64 {
+        var via_lit = WithAddr { to: 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9, n: 1 }
+        var via_cast = WithAddr { to: to as address, n: 2 }
+        return via_lit.n + via_cast.n
+    }
+
+    // ircode: struct param + return through the IR encoder. NOTE: struct
+    // *construction* is not representable in ircode bodies (PACKLIST has no
+    // standalone IRNode — pinned as a directed error on the negative side);
+    // param pass-through and field reads are the ircode struct face.
+    function ircode irc_ident(p: Point) -> Point {
+        return p
+    }
+
+    // inline splice: a struct crosses the splice boundary.
+    function inline double_x(p: Point) -> u64 {
+        return p.x * 2
+    }
+
+    // external: struct rides the external ABI (body file supplies def).
+    function external ext_point(p: Point) -> u64
+
+    // rv64im: a value-form struct parameter rides wire bytes (C3-B3 R5:
+    // ABI unchanged, the call data IS the wire), and the body types field
+    // chains through the schema.
+    function rv64im k_point(p: Point) -> bytes {
+        // fitshc: output_max = 64
+        return p as bytes
+    }
+
+    // framed driver composing every kind. (external / rv64im are entry-ABI
+    // faces: `not found` from framed bare-name calls — pinned on the
+    // negative side; they ride the deploy/call edge instead.)
+    function run(p: Point, raw: list) -> u64 {
+        var ident = irc_ident(p)
+        return framed_rw(p) + double_x(ident) + framed_ref(raw)
+    }
+}

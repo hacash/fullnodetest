@@ -1,0 +1,7 @@
+pragma fitsh 1.0.0
+// H9 include-order carrier (order A): fa before fb.
+contract IncOrder {
+    include "fa.fitsh"
+    include "fb.fitsh"
+    function external both(a: u64, b: u64) -> u64 { return fa_work(a) + fb_work(b) }
+}

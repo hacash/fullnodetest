@@ -1,0 +1,10 @@
+pragma fitsh 1.0.0
+
+// hard-h2 flag-matrix fixture: the K=3 twin — the CLI/state/toml pin
+// target whose identity the addr winner probe reads back.
+contract Base {
+    const K = 3
+    function external kget() -> u64 {
+        return K
+    }
+}
