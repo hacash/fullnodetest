@@ -160,9 +160,11 @@ debug red {
 }
 
 // ---------------------------------------------------------------------------
-// IA-GOLD-17 — the directed-error flag table (21 rows; golden T7 C11: the
+// IA-GOLD-17 — the directed-error flag table (20 rows; golden T7 C11: the
 // retired-flag rows now assert the generic unknown-flag error — no rename /
-// removal hints anymore)
+// removal hints anymore). `--no-cache` left the retired set at B1
+// (84ae5017): it is a real flag again, pinned by
+// `no_cache_flag_forces_a_private_rebuild_into_a_scratch_target` below.
 // ---------------------------------------------------------------------------
 
 #[test]
@@ -193,10 +195,6 @@ fn directed_flag_errors() {
         (
             &["build", "App.fitsh", "--out-dir", "x"],
             "unknown flag '--out-dir' (try --help)",
-        ),
-        (
-            &["build", "App.fitsh", "--no-cache"],
-            "unknown flag '--no-cache' (try --help)",
         ),
         (
             &["build", "App.fitsh", "--no-build"],
@@ -290,6 +288,84 @@ fn directed_flag_errors() {
     assert!(
         err.contains("fitshc: 1 of 1 test file(s) failed: contract.test.fitsh"),
         "{err}"
+    );
+}
+
+// B1 (fullnode 84ae5017): `--no-cache` is a real flag again — it forces the
+// private rebuild path: with a WARM shared kernel cache the rv64im kernels
+// still rebuild from source (no ` [cache]` marker) and the shared cache
+// stays byte-untouched. Red line (aud-ftfix ruling 1): the build lands in a
+// scratch `--target`; sources are read (read-only) from the golden pack and
+// the committed golden artifact tree stays byte-identical — its
+// semantic-flags block would drift, and touching committed golden artifacts
+// is a bless-grade change forbidden this round.
+#[test]
+fn no_cache_flag_forces_a_private_rebuild_into_a_scratch_target() {
+    let scr = Scratch::new("no-cache");
+    let cache = scr.path().join("cache");
+    let target_of = |tag: &str| {
+        let p = scr.path().join(tag);
+        p.to_str().unwrap().to_string()
+    };
+    let cache_entries = || {
+        let mut names: Vec<String> = fs::read_dir(&cache)
+            .unwrap()
+            .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
+            .collect();
+        names.sort();
+        names
+    };
+    let run = |args: &[&str]| {
+        let mut cmd = Command::new(env!("CARGO_BIN_EXE_fitshc"));
+        cmd.current_dir(golden())
+            .args(args)
+            .env("FITSHC_CACHE", &cache);
+        cmd.output().expect("spawn the fitshc binary")
+    };
+    // The committed build fixture must survive both runs byte-for-byte.
+    let fixture_rel = "target/release/App.build.json";
+    let fixture_before = fs::read(golden().join(fixture_rel)).expect("committed fixture");
+
+    // Seed: one plain (cache-on) build. Cold cache → every kernel rebuilds
+    // from source (no ` [cache]` marker) and lands in the shared cache.
+    let out = run(&["build", "Calc.fitsh", "--target", &target_of("t1")]);
+    assert!(out.status.success(), "{}", stderr_of(&out));
+    let seed_stdout = stdout_of(&out);
+    assert!(
+        !seed_stdout.contains(" [cache]"),
+        "a cold-cache build must not claim cache hits: {seed_stdout}"
+    );
+    let seeded = cache_entries();
+    assert!(
+        seeded.iter().any(|n| n.starts_with("k-")),
+        "the seed build must populate the shared kernel cache: {seeded:?}"
+    );
+
+    // The law: `--no-cache` on the WARM cache rebuilds privately — no
+    // ` [cache]` marker, no shared-cache writes — into the scratch target.
+    let out = run(&[
+        "build",
+        "Calc.fitsh",
+        "--no-cache",
+        "--target",
+        &target_of("t2"),
+    ]);
+    assert!(out.status.success(), "{}", stderr_of(&out));
+    let stdout = stdout_of(&out);
+    assert!(!stdout.contains(" [cache]"), "{stdout}");
+    assert!(
+        stdout.contains("Calc kernel 'double': built from calc/double.rs"),
+        "the kernel must rebuild from source: {stdout}"
+    );
+    assert_eq!(cache_entries(), seeded, "the shared cache stays untouched");
+    // Same bytes from both paths (the cache must never change outcomes).
+    let code = |tag: &str| fs::read(scr.path().join(tag).join("release/Calc.code")).unwrap();
+    assert_eq!(code("t1"), code("t2"), "cache and private builds agree");
+    // Red line: the committed golden artifact tree is untouched.
+    assert_eq!(
+        fs::read(golden().join(fixture_rel)).unwrap(),
+        fixture_before,
+        "{fixture_rel} must stay byte-identical (bless-grade surface)"
     );
 }
 
@@ -1560,7 +1636,8 @@ fn unlock_cli_assembles_the_full_chain() {
         doc["address"],
         json_str("36BZwVaSxc4WoH4r59Bd5c6EB5Ri2wbu5a")
     );
-    assert_eq!(doc["fee"], json_str("1:248"));
+    // U9 amount_lit: fee entries render in the unit face ("1hac").
+    assert_eq!(doc["fee"], json_str("1hac"));
     assert_eq!(doc["gas_max"], serde_json::json!(8));
     assert_eq!(doc["flavor"], json_str("release"));
     assert!(doc["tx"].as_str().expect("tx hex").len() > 0);

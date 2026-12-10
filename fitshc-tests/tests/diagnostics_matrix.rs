@@ -524,7 +524,9 @@ static CASES: &[Case] = &[
     },
     Case {
         diag_key: "retired-toml-gas-key",
-        point: "fitshc/src/fitshcfg.rs:1310",
+        // Re-pinned (aud-ftfix): the copy moved with the merged fullnode
+        // lanes; 1307 is the live strict-schema/const-literal law line.
+        point: "fitshc/src/fitshcfg.rs:1307",
         doc: "fitsh.toml strict schema: the retired/unknown `gas` key names itself, the \
               offending line, and the full expected-key list (`gas_max` is the spelling).",
         neg: Spec {
@@ -669,7 +671,9 @@ static CASES: &[Case] = &[
     // ---- family 4: deploy / unlock directed errors
     Case {
         diag_key: "cli-deploy-no-code",
-        point: "fitshc/src/bin/fitshc/cli_common.rs:552",
+        // Re-pinned (aud-ftfix): `sole_stem` moved with the merged
+        // fullnode lanes; 574 is the live law line.
+        point: "fitshc/src/bin/fitshc/cli_common.rs:574",
         doc: "deploy into a target tree with no artifact names the missing directory and \
               points at build/--unit.",
         neg: Spec {

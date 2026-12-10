@@ -162,6 +162,8 @@ fn corpus_opts(state: PathBuf, bless: bool) -> TestRtOptions {
         state: Some(state),
         bless,
         locked: false,
+        // T15: strict lock compare (the corpus locks pin header heights).
+        ignore_lock_height: false,
         debug_mode: true,
         guards: GuardConfig::default(),
         selectors: Vec::new(),
@@ -534,16 +536,8 @@ fn wire_replay(
     let base_height = state_height(&pf.state_text).saturating_sub(k.saturating_add(1));
     let mut exec = SimExec::from_state_json_at(Some(&pf.state_text), &sec.state_names, base_height)
         .map_err(|e| format!("probe {}: sim chain: {e}", probe.root))?;
-    let mut ts = pf.base_timestamp;
-    execute_prelude(
-        &mut exec,
-        &sec.prelude_steps,
-        &sec.names,
-        &pf.fee,
-        &mut ts,
-        false,
-    )
-    .map_err(|e| format!("probe {}: prelude: {e}", probe.root))?;
+    execute_prelude(&mut exec, &sec.prelude_steps, &sec.names, &pf.fee, false)
+        .map_err(|e| format!("probe {}: prelude: {e}", probe.root))?;
     let by = probe.by.clone().unwrap_or_else(|| sec.default_by.clone());
     let by_addr = sec
         .names
@@ -871,6 +865,8 @@ fn run_ladder_level(level: GuardLevel, green_roots: usize) {
         state: Some(state),
         bless: true,
         locked: false,
+        // T15: strict lock compare (the corpus locks pin header heights).
+        ignore_lock_height: false,
         debug_mode: true,
         guards: GuardConfig::default(),
         selectors: Vec::new(),
@@ -1211,16 +1207,7 @@ fn driver_call_value(dir: &Path, state_text: &str, func: &str, arg: &str) -> Str
     let base_height = state_height(state_text).saturating_sub(k.saturating_add(1));
     let mut exec = SimExec::from_state_json_at(Some(state_text), &sec.state_names, base_height)
         .expect("sim chain");
-    let mut ts = pf.base_timestamp;
-    execute_prelude(
-        &mut exec,
-        &sec.prelude_steps,
-        &sec.names,
-        &pf.fee,
-        &mut ts,
-        false,
-    )
-    .expect("prelude");
+    execute_prelude(&mut exec, &sec.prelude_steps, &sec.names, &pf.fee, false).expect("prelude");
     let target_addr = sec
         .names
         .contracts

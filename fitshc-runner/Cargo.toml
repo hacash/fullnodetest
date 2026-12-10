@@ -27,3 +27,4 @@ hacash-params = { path = "../../fullnode/hacash-params" }
 vm = { path = "../../fullnode/vm" }
 serde_json = "1.0"
 hex = "0.4"
+toml = "0.8"

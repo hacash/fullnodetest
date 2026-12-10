@@ -383,7 +383,8 @@ fn build_json_field_set_snapshot_plain_contract() {
         keys_of(flags),
         BTreeSet::from([
             "header_check",
-            "use_cache",
+            // the retired `use_cache` face → `prefer_artifacts` (B1/84ae5017).
+            "prefer_artifacts",
             "strict",
             "assert_as_require_line",
             "guard_level",

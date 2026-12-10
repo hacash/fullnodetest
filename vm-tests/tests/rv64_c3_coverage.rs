@@ -319,12 +319,13 @@ const SITE_ITEMS: &[&str] = &[
 ];
 
 /// ⑥ error paths: frontend rejects (fe:), rv64 compile rejects (rx:),
-/// runtime budget (rt:). Sources: c2_negative_frontend_rejects (17 incl.
-/// the C3 u64-literal-overflow addition), c2_negative_rv64_compile_rejects
+/// runtime budget (rt:). Sources: c2_negative_frontend_rejects (18 incl.
+/// the C3 u64-literal-overflow addition; aud-vmfix added the fsr G4/C2
+/// cross-cluster pin), c2_negative_rv64_compile_rejects
 /// (task 3/B3 shrank the u128 family; T5/T6 removed the last four u128 rows
 /// — the mixed-width folds and the u128 shift now lower and agree in
 /// rv64_u128_arith.rs), budget row.
-const FRONTEND_ERR_ITEMS: [&str; 17] = [
+const FRONTEND_ERR_ITEMS: [&str; 18] = [
     "fe:truncated-var",
     "fe:var-name-integer",
     "fe:unclosed-brace",
@@ -342,6 +343,10 @@ const FRONTEND_ERR_ITEMS: [&str; 17] = [
     "fe:if-expr-missing-else",
     "fe:macro-unknown-invocation",
     "fe:macro-unterminated-invocation",
+    // aud-vmfix, fsr G4/C2: cross-cluster scalar arithmetic/comparison is a
+    // compile error at every guard level (the runtime cannot-compare faces
+    // moved behind the front end)
+    "fe:cross-cluster-arith",
 ];
 
 // T12 (pure-compute subset extension): rx:type-id left the negative
@@ -470,7 +475,10 @@ fn denom_items() -> Vec<&'static str> {
 // T17: 17→9 — the eight list-literal escape rows (alias/rebind/nested/eq/
 // ordered-cmp/cast/xop/choose-arm) left the reject universe; only the ABI
 // list return and the bytes-receiver itemget stay pinned
-pub const DENOM_LEN: usize = 78 * 3 + 38 + 27 + SITE_ITEMS.len() + 17 + 9 + 2;
+// aud-vmfix (fsr G4/C2): fe 17→18 — fe:cross-cluster-arith joins the
+// frontend-reject universe (the runtime cannot-compare faces moved behind
+// the compile-time G4/C2 wall)
+pub const DENOM_LEN: usize = 78 * 3 + 38 + 27 + SITE_ITEMS.len() + 18 + 9 + 2;
 
 /* ================================================================== */
 /* Section 2: detectors (IR walk, listing decode, LowerDbg, knocks).   */
@@ -1149,6 +1157,19 @@ fn measure_case(hits: &mut Hits, seed: u64, n_stmts: u64, label: &str) -> Vec<St
             {
                 return vec![];
             }
+            // fsr G4/C2 + C3 law (aud-vmfix migration): generated bodies
+            // mixing scalar clusters (nil/bool into uint arithmetic or
+            // comparison) or folding a typed literal pair past its width
+            // are COMPILE errors at the shared front end now — law-tagged,
+            // deterministic, engine-independent. Endorsed compile-only
+            // family (same skip semantics as the slot-face conflict above):
+            // not a divergence candidate.
+            Err(e)
+                if e.contains("crosses scalar clusters")
+                    || e.contains("integer literal expression") =>
+            {
+                return vec![];
+            }
             Err(e) => return vec![format!("seed {seed}: rv64 reject {e}")],
         }
     };
@@ -1577,13 +1598,17 @@ const GUARD_PROBES: &[(&str, &str, &[u8], &[&str])] = &[
         &[3],
         &["PinD1ShiftMask"],
     ),
-    // bool-uint arithmetic is a pinned D5 deviation (interp to_uint → 71,
-    // rv64 computes 0/1): the mixed-width add leaves `r` with no static
-    // uint width, so the A2 `as bytes` gate requires the `as u64` pin
-    // (runtime verdict unchanged — the class is keyed on the interp fault)
+    // bool→uint coercion is a pinned D5 deviation (interp to_uint → 71,
+    // rv64 computes 0/1). aud-vmfix re-pin, fsr G4/C2 law: bool-in-ARITHMETIC
+    // (`a + bool`) is a compile error at every guard level now, so the old
+    // add-shaped body no longer builds; the same runtime face (interp 71
+    // "cannot cast Bool", rv64 coerces 0/1) is preserved through the
+    // `max` builtin, whose parameter slots carry no unique declared type
+    // (outside G9) and whose operand mixing is therefore not a G4 face.
+    // The verdict class is unchanged (keyed on the interp fault text).
     (
         "g:bool-uint-d5",
-        "var a = (byte(data,0) as u64)\nvar r = (a + (!(a == 0u64)))\nreturn ((r as u64)) as bytes",
+        "var a = (byte(data,0) as u64)\nvar r = max((a == 0u64), 1u64)\nreturn ((r as u64)) as bytes",
         &[3],
         &["PinD5BoolUint"],
     ),
@@ -1727,7 +1752,7 @@ fn c3_denominator_pinned() {
     assert_eq!(ops, 78 * 3);
     assert_eq!(guards, GUARD_CLASSES.len());
     assert_eq!(tiers, 27);
-    assert_eq!(errs, 17 + 9 + 2);
+    assert_eq!(errs, 18 + 9 + 2);
     for (id, arg) in UNREACHABLE.iter() {
         assert!(set.contains(id), "unreachable id {id} not in denominator");
         assert!(arg.len() > 40, "unreachable {id} needs an argument");

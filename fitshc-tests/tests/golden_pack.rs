@@ -22,6 +22,9 @@ fn cli_test_opts(state: PathBuf, locked: bool) -> TestRtOptions {
         state: Some(state),
         bless: false,
         locked,
+        // T15: strict lock compare — the golden gates must red on any drift,
+        // header height included (the committed locks pin height 100000).
+        ignore_lock_height: false,
         debug_mode: true,
         guards: GuardConfig::default(),
         selectors: Vec::new(),
@@ -39,7 +42,6 @@ fn cli_test_opts(state: PathBuf, locked: bool) -> TestRtOptions {
 fn release_cfg(entry: &Path) -> BuildConfig {
     let toml = load_for_entry_flavor(entry, TomlFlavor::Release).expect("fitsh.toml");
     BuildConfig {
-        emit_artifacts: false,
         header_check: true,
         addr_overrides: merge_addrs(BTreeMap::new(), &toml.addr),
         const_overrides: const_scalar_overrides(&toml).unwrap(),
@@ -180,7 +182,6 @@ fn build_without_addr_is_a_hard_error() {
     let app = pack().join("App.fitsh");
     let src = std::fs::read_to_string(&app).unwrap();
     let cfg = BuildConfig {
-        emit_artifacts: false,
         src_map: load_for_entry_flavor(&app, TomlFlavor::Release)
             .unwrap()
             .src,

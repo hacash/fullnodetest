@@ -696,6 +696,8 @@ fn const_and_variable_args_share_one_template_path() {
             state: Some(state),
             bless: false,
             locked: false,
+            // T15: strict lock compare.
+            ignore_lock_height: false,
             debug_mode: true,
             guards: fitshc::testrt::GuardConfig::default(),
             selectors: Vec::new(),
@@ -1312,6 +1314,8 @@ fn shellrt_runtime_deploys_address_identity_single_vs_full() {
         state: Some(state.clone()),
         bless: true,
         locked: false,
+        // T15: strict lock compare.
+        ignore_lock_height: false,
         debug_mode: true,
         guards: fitshc::testrt::GuardConfig::default(),
         selectors,
@@ -1804,6 +1808,8 @@ debug consts {
             state: Some(state),
             bless: false,
             locked: false,
+            // T15: strict lock compare.
+            ignore_lock_height: false,
             debug_mode: true,
             guards: fitshc::testrt::GuardConfig::default(),
             selectors: Vec::new(),

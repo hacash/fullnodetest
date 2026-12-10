@@ -71,9 +71,19 @@ fn t1_shift_amount_beyond_u64_width() {
     let body = "var a = 1u64\nvar b = byte(data, 0) as u64\nreturn (a << b) as bytes";
     let inputs: Vec<Vec<u8>> = [63u8, 64, 65, 128, 255].iter().map(|&b| vec![b]).collect();
     agree4(body, &inputs);
-    // const form: `1u64 << 64` folds nothing, traps unconditionally
-    agree4("return (1u64 << 64) as bytes", &[vec![]]);
-    agree4("return (1u64 << 65) as bytes", &[vec![]]);
+    // const form (aud-vmfix re-pin, fsr C3 law): a TYPED literal shift caps
+    // at the widest operand width — `1u64 << 64` overflows u64 at fold time
+    // and is a compile error at the shared front end (was: folded nothing,
+    // trapped unconditionally at runtime). Text pinned verbatim from the
+    // current front end.
+    rv64_must_reject(
+        "return (1u64 << 64) as bytes",
+        "integer literal expression result 18446744073709551616 does not fit 'u64' (max 18446744073709551615) (plan C3: a typed literal operation takes the widest operand width; write a wider type)",
+    );
+    rv64_must_reject(
+        "return (1u64 << 65) as bytes",
+        "integer literal expression result 36893488147419103232 does not fit 'u64' (max 18446744073709551615) (plan C3: a typed literal operation takes the widest operand width; write a wider type)",
+    );
     agree4("var a = 7u64\nreturn (a >> 64) as bytes", &[vec![]]);
     // literal-slot form (the pre-study plan row): the amount lives in a
     // u64 slot, so the reg form's width check faults even though 64 is

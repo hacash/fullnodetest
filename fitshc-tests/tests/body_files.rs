@@ -318,7 +318,6 @@ fn body_override_beats_sibling_fi() {
     );
 
     let mut cfg = BuildConfig {
-        emit_artifacts: false,
         ..BuildConfig::default()
     };
     cfg.body_overrides

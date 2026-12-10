@@ -74,6 +74,27 @@ fn rv64_must_reject(body: &str, frag: &str) {
     );
 }
 
+/// Shared-front-end compile reject (aud-vmfix migration helper, fsr G4/C2 +
+/// C3 law families): the body is rejected at the front end on BOTH channels
+/// with an error naming `frag` — not a kernel-subset reject, so the
+/// canonical-text assertion of rv64_must_reject does not apply.
+fn frontend_must_reject(body: &str, frag: &str) {
+    let err = Interp::try_build(body)
+        .err()
+        .unwrap_or_else(|| panic!("frontend must reject: {body}"));
+    assert!(
+        err.contains(frag),
+        "reject text must contain {frag:?}: {err:?} (body: {body})"
+    );
+    let err_rv = Rv64::try_build(body)
+        .err()
+        .unwrap_or_else(|| panic!("rv64 must also reject: {body}"));
+    assert!(
+        err_rv.contains(frag),
+        "rv64 reject text must contain {frag:?}: {err_rv:?} (body: {body})"
+    );
+}
+
 /// Interpreter acceptance proof: compiles AND runs (any outcome).
 fn interp_accepts(body: &str, run: bool) {
     let it = Interp::try_build(body).unwrap_or_else(|e| panic!("interp must accept: {body}\n{e}"));
@@ -285,37 +306,46 @@ fn t5_mixed_width_arithmetic_agrees() {
     );
 }
 
-/// T5: the folded-past-u64 shapes that were the task-3 negative pins — the
-/// frontend's constant fold produces a u128-width literal and the mixed
-/// add now lowers (the u128→u64 return cast faults 71 for wide values).
+/// T5: the folded-past-u64 shapes under the fsr C3 law (aud-vmfix re-pin):
+/// typed u64 literal pairs whose result exceeds u64 are COMPILE errors now
+/// (ADD / POW faces — texts pinned verbatim); the MUL fold still produces
+/// the u128-width literal and the mixed add lowers (the u128→u64 return
+/// cast faults 71 for wide values, agreeing four-way).
 #[test]
-fn t5_mixed_folded_const_shapes_agree() {
-    agree4(
+fn t5_mixed_folded_const_shapes_follow_c3_law() {
+    frontend_must_reject(
         "var a = (byte(data, 0) as u64)\nvar r = (a + (18446744073709551615u64 + 1u64))\nreturn (r as u64) as bytes",
-        &[vec![0], vec![1], vec![200]],
+        "integer literal expression result 18446744073709551616 does not fit 'u64' (max 18446744073709551615) (plan C3: a typed literal operation takes the widest operand width; write a wider type)",
     );
     agree4(
         "var a = (byte(data, 0) as u64)\nvar r = (a + (4294967296u64 * 4294967296u64))\nreturn (r as u64) as bytes",
         &[vec![0], vec![1], vec![200]],
     );
-    agree4(
+    frontend_must_reject(
         "var a = (byte(data, 0) as u64)\nvar r = (a + (2u64 ** 64u64))\nreturn (r as u64) as bytes",
-        &[vec![0], vec![1], vec![200]],
+        "integer literal expression result 18446744073709551616 does not fit 'u64' (max 18446744073709551615) (plan C3: a typed literal operation takes the widest operand width; write a wider type)",
     );
     // the same fold on the LEFT of the pair
-    agree4(
+    frontend_must_reject(
         "var a = (byte(data, 0) as u64)\nvar r = ((18446744073709551615u64 + 1u64) - a)\nreturn (r as u64) as bytes",
-        &[vec![0], vec![1], vec![200]],
+        "integer literal expression result 18446744073709551616 does not fit 'u64' (max 18446744073709551615) (plan C3: a typed literal operation takes the widest operand width; write a wider type)",
     );
 }
 
-/// T5 boundary: a bool-ish/widthless operand has no reproducible face (the
-/// interpreter's to_uint faults 71 on bools) — still a compile reject.
+/// T5 boundary: a bool-ish operand mixed into uint arithmetic is a
+/// cross-cluster COMPILE error at every guard level (aud-vmfix re-pin, fsr
+/// G4/C2 law — was: canonical-subset reject "definite uint widths", with
+/// the interpreter accepting and faulting 71 at runtime; both channels
+/// share the front end, so the runtime 71 face is unreachable from this
+/// shape now. The legal bool-coercion divergence face lives on in
+/// rv64_c3_coverage's g:bool-uint-d5 probe via a builtin call.)
 #[test]
 fn t5_boolish_mixed_operand_rejects() {
     let body = "var a = (byte(data, 0) as u128)\nreturn ((a + (1u64 == 1u64)) as bytes)";
-    rv64_must_reject(body, "definite uint widths");
-    interp_accepts(body, true); // interpreter faults 71 (Bool to_uint)
+    frontend_must_reject(
+        body,
+        "operator '+' crosses scalar clusters: 'u128' vs 'bool' (plan G4/C2: cross-cluster arithmetic and comparison are compile errors at every guard level; hint: cast one side to the other's uint width or retype the value)",
+    );
 }
 
 #[test]
@@ -888,17 +918,20 @@ fn t7_xop_u128_constant_absorption_agrees() {
         &format!("var x = {MAX_U128}u128\nx += 1\nreturn (x as bytes)"),
         &[vec![], vec![1]],
     );
-    // a u64 slot widened by a u128 compound rhs: the XOP join grows the
-    // slot's static width to 128, so the initial u64 PUT is the mixed-width
-    // reject (same family as `var x = 1u64; x = <u128>` — the kernel frame
-    // cannot widen a cell mid-body)
+    // a u64 slot widened by a u128 compound rhs (aud-vmfix re-pin, fsr C3
+    // law): the typed literal pair inside the rhs is a compile error at the
+    // fold now — the reject moved upstream of the mixed-width PUT face
+    // (which stays live for runtime-widened rhs shapes, pinned by the
+    // `var x = 1u64; x = <u128>` family elsewhere). Text pinned verbatim.
     let body = "var x = 1u64\nx += (18446744073709551615u64 + 1u64)\nreturn (x as u64) as bytes";
     let err = Rv64::try_build(body)
         .err()
         .unwrap_or_else(|| panic!("rv64 must reject: {body}"))
         .to_string();
     assert!(
-        err.contains("mixes u128 and narrower values"),
-        "narrow-slot u128 compound must hit the mixed-width PUT reject: {err}"
+        err.contains(
+            "integer literal expression result 18446744073709551616 does not fit 'u64' (max 18446744073709551615) (plan C3: a typed literal operation takes the widest operand width; write a wider type)"
+        ),
+        "narrow-slot u128 compound must hit the C3 typed-cap compile error: {err}"
     );
 }

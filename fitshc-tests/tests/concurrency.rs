@@ -183,9 +183,11 @@ fn run_ok(cwd: &Path, argv: &[String], what: &str) -> Out {
 
 /// TRUE concurrency: spawn every worker at once, wait under a deadline
 /// watchdog, reap all. A deadline overrun kills the children and fails with
-/// a directed message (a hang is a defect — CONVENTIONS §2.9; the
-/// documented law is no cross-process lock, so nothing may legitimately
-/// block the batch).
+/// a directed message (a hang is a defect — CONVENTIONS §2.9). LAW UPDATE
+/// (aud-ftfix, U-loop publish lock): same-target invocations now contend on
+/// the publish lock (`target dir locked by another fitshc (pid=…)`,
+/// publish.rs — dead pid is stolen), so only separate-target groups may
+/// ride this batch; same-target groups migrated to [`run_seq`].
 fn run_batch(cwd: &Path, argsets: &[Vec<String>], what: &str) -> Vec<Out> {
     let mut children: Vec<Child> = argsets.iter().map(|a| spawn_one(cwd, a)).collect();
     let start = Instant::now();
@@ -209,9 +211,9 @@ fn run_batch(cwd: &Path, argsets: &[Vec<String>], what: &str) -> Vec<Out> {
             }
             panic!(
                 "{what}: batch of {} fitshc runs exceeded {}ms — the tool BLOCKED \
-                 under concurrency. Expected semantics: no cross-process lock exists \
-                 (publish.rs module docs), so no run may wait on a sibling; a hang is \
-                 a defect (CONVENTIONS §2.9)",
+                 under concurrency. Expected semantics: a separate-target batch is \
+                 never serialized by a sibling (the publish lock only rejects \
+                 SAME-target contention); a hang is a defect (CONVENTIONS §2.9)",
                 children.len(),
                 BATCH_DEADLINE_MS
             );
@@ -219,6 +221,17 @@ fn run_batch(cwd: &Path, argsets: &[Vec<String>], what: &str) -> Vec<Out> {
         std::thread::sleep(Duration::from_millis(5));
     }
     children.into_iter().map(reap).collect()
+}
+
+/// Sequential batch for SAME-target groups (aud-ftfix, U-loop publish lock):
+/// the publish lock rejects same-target contention ("target dir locked by
+/// another fitshc (pid=…)", publish.rs — dead pid is stolen), so the
+/// retired true-concurrency face of these chains is gone. The law under
+/// test is unchanged — distinct template instances / units sharing one
+/// target must not cross — pinned now on the serialized chain the lock law
+/// itself admits.
+fn run_seq(cwd: &Path, argsets: &[Vec<String>], what: &str) -> Vec<Out> {
+    argsets.iter().map(|a| run(cwd, a)).collect()
 }
 
 /// The fixture source with mechanical binding substitutions applied (the
@@ -490,7 +503,9 @@ fn a_parallel_build_burn_test_same_target() {
         ]),
         args(&["test", "pack", "--json"]),
     ];
-    let outs = run_batch(sc.path(), &argsets, "a: 5-way concurrent build/burn/test");
+    // Same-target group → sequential under the publish lock (the retired
+    // true-concurrency face is directed-rejected at publish time).
+    let outs = run_seq(sc.path(), &argsets, "a: same-target build/burn/test chain");
     for (w, out) in outs.iter().enumerate() {
         out.assert_ok(&format!("a: concurrent worker {w}"));
     }
@@ -672,11 +687,9 @@ fn b_template_instances_do_not_cross() {
             ])
         })
         .collect();
-    let outs = run_batch(
-        sc.path(),
-        &argsets,
-        "b: 3-way concurrent same-template burns",
-    );
+    // Same-target group → sequential under the publish lock (the retired
+    // true-concurrency face is directed-rejected at publish time).
+    let outs = run_seq(sc.path(), &argsets, "b: 3-way same-template burn chain");
     for (w, out) in outs.iter().enumerate() {
         out.assert_ok(&format!("b: concurrent burn worker {w} (binding {})", {
             let (x, a, _) = bindings[w];

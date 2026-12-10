@@ -1,9 +1,14 @@
 pragma fitsh 1.0.0
 
 // F8.10 fixture: the SAME maincall submitted two ways —
-//   - draft_form:  test.new_tx / test.by / test.gas + main.<name>()  (old law)
-//   - inline_form: test.submit("<name>", args, by?, gas?)            (new)
+//   - draft_form:  test.new_tx / test.by / test.gas + main.<name>()
+//   - inline_form: test.submit(map { "call": …, … })
 // Both must pass; the draft form is byte-for-byte the pre-F8.10 shape.
+// T5 retirement completed (rulings 5+6): every positional spelling of
+// test.submit is a directed COMPILE error. The three legal shapes:
+// submit a draft with main.<name>(..), name the maincall with
+// test.submit(map { "call": "<name>", … }), or submit envelope-only
+// with test.submit().
 debug sec {
     lib main = 255
     lib test = 254
@@ -23,7 +28,11 @@ debug sec {
     }
 
     function inline_form() {
-        var r = test.submit("add_tx", [], alice, 60)
+        // No "args" key: omitting it is the empty-args law (Nil -> no
+        // arguments). A list-typed VALUE inside a DSL map literal does not
+        // cross the VM boundary yet (CastBeValueFail(76)) — DEFECT, aud-ftfix
+        // lane log; the runtime hook itself takes "args" lists host-side.
+        var r = test.submit(map { "call": "add_tx", "by": alice, "gas": 60 })
         assert r["ok"]
     }
 }

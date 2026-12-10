@@ -162,6 +162,8 @@ fn build_and_run(tag: &str, profile: ProfileName, strict: bool) -> (Vec<u8>, boo
         cache_root: None,
         no_cache: false,
         rustc_pin: None,
+        // B10: None = build_at probes the toolchain itself (old behavior).
+        versions: None,
     }
     .build()
     .expect("kernel builds");
@@ -210,6 +212,8 @@ fn same_request_rebuilds_identical_bytes_and_meta_change_invalidates() {
             cache_root: Some(cache.clone()),
             no_cache: false,
             rustc_pin: None,
+            // B10: None = build_at probes the toolchain itself.
+            versions: None,
         }
         .build()
         .unwrap()
@@ -238,6 +242,7 @@ fn same_request_rebuilds_identical_bytes_and_meta_change_invalidates() {
         cache_root: Some(cache.clone()),
         no_cache: false,
         rustc_pin: None,
+        versions: None,
     }
     .build()
     .unwrap();
@@ -287,9 +292,9 @@ contract Demo {
         let a = by_name(n);
         assert_eq!(a.origin, "rust-source", "{n}");
         // WP3/WP4 sync: the lib compile writes nothing — no side artifacts
-        // next to the fitsh, no build dir anywhere.
-        assert!(a.hcf1_path.is_none(), "{n}");
-        assert!(a.build_dir.is_none(), "{n}");
+        // next to the fitsh, no build dir anywhere (the retired
+        // `hcf1_path`/`build_dir` fields are gone from KernelArtifact; the
+        // law is pinned by the fs absence check below).
         assert!(a.rustc_version.is_some(), "{n} is a rust-source kernel");
         assert!(a.container_bytes.starts_with(b"HCF1"), "{n}");
     }
@@ -379,7 +384,9 @@ fn use_cache_prefers_bin_built_hcf1_then_rebuilds_from_source() {
 
     // --use-cache: the prebuilt `.hcf1` jumps ahead of the source.
     let cfg_cache = BuildConfig {
-        use_cache: true,
+        // the retired `use_cache` face; `--prefer-artifacts` (alias
+        // `--use-cache`) is the successor law: prebuilt jumps the source.
+        prefer_artifacts: true,
         ..BuildConfig::default()
     };
     let (_, artifacts2, _, _, _) = compile_fitsh_with_calcs(&source, &fitsh, &cfg_cache).unwrap();
@@ -420,6 +427,7 @@ fn explicit_mem_kib_is_honored() {
         cache_root: None,
         no_cache: false,
         rustc_pin: None,
+        versions: None,
     }
     .build()
     .unwrap();
@@ -516,6 +524,7 @@ fn wrong_signature_reports_expected_contract() {
         cache_root: None,
         no_cache: false,
         rustc_pin: None,
+        versions: None,
     })
     .build()
     {
@@ -574,7 +583,9 @@ fn use_cache_moves_prebuilt_artifacts_ahead_of_sources() {
 
     // --use-cache: the sibling `.hcf1` wins over the source.
     let cfg_cache = BuildConfig {
-        use_cache: true,
+        // the retired `use_cache` face; `--prefer-artifacts` (alias
+        // `--use-cache`) is the successor law: prebuilt jumps the source.
+        prefer_artifacts: true,
         ..BuildConfig::default()
     };
     let (_, artifacts, _, _, _) = compile_fitsh_with_calcs(&source, &fitsh, &cfg_cache).unwrap();
@@ -720,12 +731,17 @@ fn use_cache_build_writes_target_artifacts_from_read_only_dir() {
     );
 
     // Per-key build.json facts (extra keys from other tooling must not
-    // matter): unit, the use_cache flag, the .code digest, the source list.
+    // matter): unit, the prefer_artifacts flag (the retired `use_cache`
+    // face), the .code digest, the source list.
     let code_bytes = std::fs::read(rel.join("Demo.code")).unwrap();
     let doc: serde_json::Value =
         serde_json::from_slice(&std::fs::read(rel.join("Demo.build.json")).unwrap()).unwrap();
     assert_eq!(doc["unit"], serde_json::json!("Demo"), "{doc}");
-    assert_eq!(doc["flags"]["use_cache"], serde_json::json!(true), "{doc}");
+    assert_eq!(
+        doc["flags"]["prefer_artifacts"],
+        serde_json::json!(true),
+        "{doc}"
+    );
     assert_eq!(
         doc["output"]["sha256"],
         serde_json::json!(hex::encode(vm::calc::sha256_bytes(&code_bytes))),
@@ -787,6 +803,7 @@ fn panic_path_kernel_builds_on_default_profile() {
             cache_root: None,
             no_cache: false,
             rustc_pin: None,
+            versions: None,
         }
         .build()
         .unwrap_or_else(|e| panic!("profile {profile:?}: {e}"));
@@ -823,6 +840,7 @@ fn helpers_change_changes_the_container_bytes() {
             cache_root: None,
             no_cache: false,
             rustc_pin: None,
+            versions: None,
         }
     }
     let first = request(&src, &meta, &cap).build().unwrap();
@@ -1022,8 +1040,11 @@ fn removed_flags_are_hard_errors_with_the_fitshc_prefix() {
     let exe = env!("CARGO_BIN_EXE_fitshc");
     for (args, needle) in [
         (
-            vec!["run", "/tmp/none.rs", "--no-cache"],
-            "unknown flag '--no-cache' (try --help)",
+            // B1: `--no-cache` is a real flag for build/image/run/burn —
+            // `test` still rejects it at parse time, before any file access
+            // (the test track's own unknown-flag message).
+            vec!["test", "/tmp/none.fitsh", "--no-cache"],
+            "unknown flag '--no-cache' for `fitshc test`",
         ),
         (
             vec!["run", "/tmp/none.rs", "--no-build"],

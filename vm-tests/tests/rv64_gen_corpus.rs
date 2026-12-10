@@ -1145,7 +1145,7 @@ fn c2_default_campaign_150() {
     let t0 = std::time::Instant::now();
     let (stats, cov) = campaign_with_coverage(150, seed0, 10, false, 0);
     println!(
-        "CAMPAIGN-150: {} cases / {} knocks in {:?} — budget {} frontend {} rv64 {} bug013 {} downsized {} depth_downsized {}",
+        "CAMPAIGN-150: {} cases / {} knocks in {:?} — budget {} frontend {} rv64 {} bug013 {} guard_law {} downsized {} depth_downsized {}",
         stats.cases,
         stats.knocks,
         t0.elapsed(),
@@ -1153,6 +1153,7 @@ fn c2_default_campaign_150() {
         stats.frontend_rejects,
         stats.rv64_rejects_unexpected,
         stats.bug013_rejects,
+        stats.guard_law_rejects,
         stats.downsized,
         stats.depth_downsized
     );
