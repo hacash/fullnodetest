@@ -782,6 +782,7 @@ dependencies = [
  "protocol",
  "serde_json",
  "sys",
+ "toml",
  "vm",
 ]
 
@@ -797,6 +798,7 @@ dependencies = [
  "protocol",
  "serde_json",
  "sys",
+ "toml",
  "vm",
 ]
 

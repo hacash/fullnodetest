@@ -2621,6 +2621,15 @@ pub struct CampaignStats {
     /// used with conflicting types X vs Y" — the boundary law). Endorsed
     /// compile-only family — counted, NOT unexpected.
     pub slot_face_conflict_rejects: u64,
+    /// aud-vmfix, fsr G4/C2 + C3 law: the generator can produce bodies that
+    /// are now COMPILE errors at the shared front end — cross-cluster
+    /// scalar arithmetic/comparison ("crosses scalar clusters", nil/bool
+    /// mixed into uint faces) and typed literal folds past the operand
+    /// width ("integer literal expression …"). Law-tagged, deterministic,
+    /// engine-independent. Endorsed compile-only family — counted, NOT
+    /// unexpected; any OTHER frontend reject stays a generator bug in
+    /// frontend_rejects.
+    pub guard_law_rejects: u64,
     pub downsized: u64,
     pub depth_downsized: u64,
     pub budget: u64,
@@ -2850,10 +2859,32 @@ pub fn run_campaign(
             let ib = Interp::try_build(&case.body);
             match (rb, ib) {
                 (Ok(rv), Ok(it)) => break Some((rv, it, case)),
+                (_, Err(e))
+                    if e.contains("crosses scalar clusters")
+                        || e.contains("integer literal expression") =>
+                {
+                    // aud-vmfix, fsr G4/C2 + C3 law: the generated body is a
+                    // compile error at the shared front end — cross-cluster
+                    // scalar arithmetic/comparison (nil/bool mixed into uint
+                    // faces) or a typed literal fold past the operand width.
+                    // Law-tagged, deterministic, engine-independent;
+                    // documented compile-only family, counted, NOT
+                    // unexpected, no downsizing retry (a property of the
+                    // body text, not of the knobs). Checked BEFORE the
+                    // generic frontend arm: both channels fail together.
+                    stats.guard_law_rejects += 1;
+                    println!(
+                        "[case {seed}] guard-law compile reject (fsr G4/C2 cross-cluster / C3 fold): {first_line}\n{}\n",
+                        case.body,
+                        first_line = first_line(&e)
+                    );
+                    break None;
+                }
                 (_, Err(e)) => {
-                    // the SHARED front end rejected → generator bug
-                    // (checked before the rv64 arms: both channels fail
-                    // together on a frontend reject)
+                    // the SHARED front end rejected outside the endorsed
+                    // law families → generator bug (checked before the
+                    // rv64 arms: both channels fail together on a
+                    // frontend reject)
                     stats.frontend_rejects += 1;
                     stats.unexpected.push((
                         seed,
@@ -3255,6 +3286,14 @@ pub fn frontend_negative_cases() -> Vec<(&'static str, String)> {
         (
             "macro-unterminated-invocation",
             "var x = 1u64\nvar y = (x + nosuchmacro(2u64\nreturn 0u64 as bytes".into(),
+        ),
+        // aud-vmfix, fsr G4/C2 law: cross-cluster scalar arithmetic is a
+        // compile error at every guard level — both channels reject at the
+        // shared front end (the old runtime cannot-compare/cast faces moved
+        // behind the compile-time wall)
+        (
+            "cross-cluster-arith",
+            "var x = 1u64\nvar y = (x + true)\nreturn 0u64 as bytes".into(),
         ),
     ]
 }

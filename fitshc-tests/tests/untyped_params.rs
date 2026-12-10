@@ -128,7 +128,8 @@ fn build_annotates_untyped_params_as_any() {
         ]
     );
     assert_eq!(build["unit"], "Untyped");
-    assert_eq!(build["flags"]["use_cache"], false);
+    // the retired `use_cache` face → `prefer_artifacts` (B1/84ae5017).
+    assert_eq!(build["flags"]["prefer_artifacts"], false);
     fs::remove_dir_all(&dir).ok();
 }
 

@@ -58,11 +58,11 @@ fn body_kernel_builds_compiles_and_deploys() {
     assert!(a.container_bytes.starts_with(b"HCF1"));
     assert_eq!(a.profile_byte, 0x02, "default lowering is compressed");
 
-    // BTP WP3/WP4 sync: the lib compile no longer writes files (the
-    // `hcf1_path` is None; artifacts go through the bin's publish
-    // transaction into `<target>/<flavor>/`). Drive the real bin for the
-    // on-disk contract: `<target>/release/fold.hcf1` == container bytes.
-    assert!(a.hcf1_path.is_none());
+    // BTP WP3/WP4 sync: the lib compile never writes files (the retired
+    // `hcf1_path` field is gone from KernelArtifact; artifacts go through
+    // the bin's publish transaction into `<target>/<flavor>/`). Drive the
+    // real bin for the on-disk contract: `<target>/release/fold.hcf1` ==
+    // container bytes.
     let bin_out = std::process::Command::new(env!("CARGO_BIN_EXE_fitshc"))
         .arg("build")
         .arg(&fitsh_path)

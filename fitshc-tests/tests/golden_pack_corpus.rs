@@ -292,7 +292,6 @@ fn overlay_release_appends_units_client() {
 fn release_cfg(entry: &Path) -> BuildConfig {
     let toml = load_for_entry_flavor(entry, TomlFlavor::Release).expect("fitsh.toml");
     BuildConfig {
-        emit_artifacts: false,
         header_check: true,
         addr_overrides: merge_addrs(std::collections::BTreeMap::new(), &toml.addr),
         const_overrides: const_scalar_overrides(&toml).unwrap(),
@@ -388,7 +387,6 @@ fn build_without_addr_is_a_hard_error() {
     let app = golden().join("App.fitsh");
     let src = std::fs::read_to_string(&app).unwrap();
     let cfg = BuildConfig {
-        emit_artifacts: false,
         src_map: load_for_entry_flavor(&app, TomlFlavor::Release)
             .unwrap()
             .src,

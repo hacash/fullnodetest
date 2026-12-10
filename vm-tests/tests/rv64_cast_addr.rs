@@ -373,15 +373,17 @@ fn t13_address_eq_in_branch() {
 
 #[test]
 fn t13_address_eq_int_mix_rejects() {
-    // int vs bytes/address: the interpreter faults 90 deterministically —
-    // compile-time fail-fast
+    // int vs bytes/address (aud-vmfix re-pin, fsr G4/C2 law): the mixed
+    // comparison is rejected at the shared front end as a cross-cluster
+    // compile error at every guard level (was: "cannot compare" runtime
+    // fail-fast). Texts pinned verbatim from the current front end.
     rv64_must_reject(
         "var r = (data == 1u64)\nreturn (r as u64) as bytes",
-        "cannot compare",
+        "operator '==' crosses scalar clusters: 'bytes' vs 'u64' (plan G4/C2: cross-cluster arithmetic and comparison are compile errors at every guard level; hint: cast one side explicitly (e.g. `as bytes` / `as u64`) or compare like with like)",
     );
     rv64_must_reject(
         &format!("var r = ({A_V1} == 1u64)\nreturn (r as u64) as bytes"),
-        "cannot compare",
+        "operator '==' crosses scalar clusters: 'address' vs 'u64' (plan G4/C2: cross-cluster arithmetic and comparison are compile errors at every guard level; hint: cast one side explicitly (e.g. `as bytes` / `as u64`) or compare like with like)",
     );
 }
 

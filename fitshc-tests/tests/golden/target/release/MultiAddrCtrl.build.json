@@ -160,9 +160,9 @@
     "debug_flavor": false,
     "guard_level": "L2",
     "header_check": false,
+    "prefer_artifacts": false,
     "require_as_assert": false,
-    "strict": false,
-    "use_cache": false
+    "strict": false
   },
   "kernels": [],
   "output": {

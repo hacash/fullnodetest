@@ -144,10 +144,8 @@ fn unlock_proves_a_leaf_by_name_and_writes_the_tx_and_report() {
         "the script address from the manifest"
     );
     assert_eq!(doc["by"], OWNER_A);
-    assert_eq!(
-        doc["fee"], "1:248",
-        "the [unlock]/[deploy]-less default fee"
-    );
+    // U9 amount_lit: fee entries render in the unit face ("1hac").
+    assert_eq!(doc["fee"], "1hac", "the [unlock]/[deploy]-less default fee");
     assert_eq!(doc["gas_max"], 8, "the default gas_max");
     assert_eq!(
         doc["flavor"], "release",

@@ -239,13 +239,18 @@ fn cfg_for(ctx: &Ctx, debug_flavor: bool, guard: GuardLevel) -> Result<BuildConf
     Ok(BuildConfig {
         overrides: ctx.pinned.clone(),
         body_overrides: fitshcfg::merge_bodies(BTreeMap::new(), &fcfg.body),
-        use_cache: false,
+        // fullnode@84ae5017 API alignment (aud-ftfix): the retired
+        // use_cache/emit_artifacts/artifact_dir fields are gone; the probe
+        // keeps its hermetic, no-prebuild semantics via no_cache + the
+        // neutral defaults below (no prebuilt preference, no pre-probed
+        // toolchain, fresh in-command reuse map).
+        prefer_artifacts: false,
+        toolchain_versions: None,
+        kernel_reuse: std::sync::Arc::new(std::sync::Mutex::new(std::collections::HashMap::new())),
         strict: fcfg.toolchain_strict.unwrap_or(false),
         elf_defaults: ElfDefaults::default(),
         cache_root: None,
         no_cache: true,
-        emit_artifacts: false,
-        artifact_dir: None,
         sim_addrlist: false,
         rustc_pin: fcfg.rustc.clone(),
         header_check: false,

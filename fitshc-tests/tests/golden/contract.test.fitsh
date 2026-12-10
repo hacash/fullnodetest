@@ -69,18 +69,20 @@ debug Contract {
     }
 
     // ping is not viewable: log is InstDisabled in CALLEXTVIEW. plus_one is
-    // a pure external. (BTP T5: `test.view` resolves even 4-byte names like
-    // "ping" BY NAME; raw selectors go through test.view_raw.)
+    // a pure external. (T6 law: `test.view(target, selector_or_name, …)` —
+    // a printable-ASCII name resolves BY NAME, even 4-byte names like
+    // "ping"; exactly 4 non-name bytes are taken as a raw selector.)
     function view_plus_one() {
         var v = test.view(App, "plus_one", 5)
         assert v == 6
     }
 
-    // The raw-selector read: the exact 4 bytes are never a UTF-8 name.
+    // The raw-selector read (T6 name-free form): the exact 4 bytes are
+    // never a UTF-8 name, so `test.view` takes them as a raw selector.
     // plus_one's selector is sha3-256("plus_one")[..4] (pinned by
     // `fitshc fn App.fitsh plus_one --stats` -> 0xe4f03a58).
     function view_raw_plus_one() {
-        var v = test.view_raw(App, 0xe4f03a58, 5)
+        var v = test.view(App, 0xe4f03a58, 5)
         assert v == 6
     }
 
@@ -115,16 +117,17 @@ debug Contract {
         test.expect_log(r)
     }
 
-    // D2 shape (b): the receipt's six items expanded in the leading
-    // position (a leading Bool — the receipt's ok — that no ordinary
-    // pattern can start with). The match is scoped to that transaction's
-    // logs only: emitter App, topic ping, contains 5.
+    // D2 shape (b): the whole receipt MAP in the leading position — the
+    // retired six-value expansion (r["ok"], … as separate arguments) is a
+    // directed fault since T10/W3; the map rides lookup_receipt's six
+    // status keys. The match is scoped to that transaction's logs only:
+    // emitter App, topic ping, contains 5.
     function ping_log_scoped_items() {
         test.by(alice)
         test.gas(99)
         var r = main.tx_ping(5)
         assert r["ok"]
-        test.expect_log(r["ok"], r["error"], r["code"], r["gas_compute"], r["gas_resource"], r["gas_storage"], App, "ping", 5)
+        test.expect_log(r, App, "ping", 5)
     }
 
     // The contains slot: the last pattern matches substring-wise across the

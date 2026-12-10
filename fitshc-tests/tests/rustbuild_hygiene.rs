@@ -67,6 +67,8 @@ fn build_kernel(path: &Path) -> Result<(), String> {
         cache_root: None,
         no_cache: true,
         rustc_pin: None,
+        // B10: None = build_at probes the toolchain itself.
+        versions: None,
     };
     req.build().map(|_| ())
 }

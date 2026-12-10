@@ -6,17 +6,18 @@
 //! Reachability note (probed before writing the pins): the fitsh frontend
 //! (`lang/syntax/expr.rs combine_uint_literals`) already folds double
 //! uint-literal ADD/SUB/MUL/DIV/MOD/POW/BAND/BXOR/BOR/BSHL/BSHR in u128
-//! arithmetic, widening the result type instead of faulting. The shapes
+//! arithmetic. (aud-vmfix re-pin, fsr C3 law: the fold is now a checked
+//! double law — untyped pairs widen, typed pairs cap at the widest operand
+//! width with overflow/underflow/div-zero as COMPILE errors.) The shapes
 //! that still reach the rv64 eval arms as double literals are:
 //!   * every comparison (kept, width-aligned),
 //!   * builtin 2-arg calls with literal args (max/min/abs_diff/div_up/
 //!     div_exact_op — call args never pass through combine_uint_literals),
-//!   * the kept fault forms: SUB underflow, DIV/MOD by literal zero,
-//!     shift amount ≥ width (the frontend keeps faults at runtime).
-//! The C3 backend fold therefore only fires on in-range shapes and leaves
-//! every deterministic-fault shape on its existing emission — the
-//! `1u64 << 64` "folds nothing, traps unconditionally" pin in
-//! rv64_width_semantics is the contract.
+//!   * in-range literal arithmetic (folded to a single literal).
+//! The literal-pair fault forms (SUB underflow, DIV/MOD by literal zero,
+//! typed shift ≥ width) are front-end compile errors now; the only
+//! deterministic-fault shapes that still reach the backend are the builtin
+//! call faces (div_exact/div_up with bad args).
 
 #[path = "c3lib/mod.rs"]
 mod c3lib;
@@ -25,6 +26,27 @@ use c3lib::{Interp, Rv64};
 
 fn interp_obs(it: &Interp, input: &[u8]) -> Result<Vec<u8>, u64> {
     it.run(input).map_err(|f| f.code as u64)
+}
+
+/// Shared-front-end compile reject (fsr C3 fold law family): the body must
+/// be rejected with an error naming `frag` (aud-vmfix migration helper —
+/// same assert shape as c3_cast_literal_overflow_still_rejects below).
+fn frontend_must_reject(body: &str, frag: &str) {
+    let err = Interp::try_build(body)
+        .err()
+        .unwrap_or_else(|| panic!("frontend must reject: {body}"));
+    assert!(
+        err.contains(frag),
+        "reject text must contain {frag:?}: {err:?} (body: {body})"
+    );
+    // rv64 shares the front end — the same body must fail there too
+    let err_rv = Rv64::try_build(body)
+        .err()
+        .unwrap_or_else(|| panic!("rv64 must also reject: {body}"));
+    assert!(
+        err_rv.contains(frag),
+        "rv64 reject text must contain {frag:?}: {err_rv:?} (body: {body})"
+    );
 }
 
 /// Four-way agreement on EVERY input: interpreter == all three rv64 modes.
@@ -120,19 +142,35 @@ fn c3_literal_builtin_pairs() {
 #[test]
 fn c3_frontend_folded_shapes_still_agree() {
     // end-to-end pins: the frontend folds these to single literals before
-    // the backend sees them — the four-way agreement guards the pipeline
+    // the backend sees them — the four-way agreement guards the pipeline.
+    // (aud-vmfix re-pin, fsr C3 law: typed literal pairs whose result
+    // exceeds the widest operand width are compile errors now — they moved
+    // to the reject pins below; these five shapes still fold and agree.)
     for body in [
         "return (2 + 3) as bytes",
         "return (2 ** 10) as bytes",
         "return ((2 as u64) ** 10) as bytes",
-        "return ((2 as u8) ** 10) as bytes",
-        "return ((255 as u8) + 1) as bytes",
-        "return ((200 as u8) + (100 as u8)) as bytes",
         "return ((250 as u8) + (10 as u16)) as bytes",
         "return ((70000 as u64) * 2) as bytes",
     ] {
         agree4(body, &[vec![]]);
     }
+    // typed-cap overflow faces (fsr C3: a typed literal operation takes the
+    // widest operand width; overflow is a compile error, was a folded
+    // widen-and-agree face). Texts pinned verbatim from the current front
+    // end.
+    frontend_must_reject(
+        "return ((2 as u8) ** 10) as bytes",
+        "integer literal expression result 1024 does not fit 'u8' (max 255) (plan C3: a typed literal operation takes the widest operand width; write a wider type)",
+    );
+    frontend_must_reject(
+        "return ((255 as u8) + 1) as bytes",
+        "integer literal expression result 256 does not fit 'u8' (max 255) (plan C3: a typed literal operation takes the widest operand width; write a wider type)",
+    );
+    frontend_must_reject(
+        "return ((200 as u8) + (100 as u8)) as bytes",
+        "integer literal expression result 300 does not fit 'u8' (max 255) (plan C3: a typed literal operation takes the widest operand width; write a wider type)",
+    );
 }
 
 #[test]
@@ -157,21 +195,41 @@ fn c3_fold_shrinks_the_compare_site() {
 }
 
 /* ================================================================== */
-/* C3: fault shapes keep their runtime Arithmetic-90 face              */
+/* C3: fault faces split by the fold law (aud-vmfix re-pin)            */
 /* ================================================================== */
 
 #[test]
-fn c3_fault_shapes_stay_runtime_traps() {
-    // NOT compile rejects — the emitted checked form faults 90 exactly
-    // like the interpreter (pinned contract, rv64_width_semantics)
-    for body in [
+fn c3_fault_shapes_literal_pairs_reject_builtins_trap() {
+    // fsr C3 law: literal-pair underflow / div-zero / typed-shift-cap are
+    // COMPILE errors at the shared front end now (was: runtime Arithmetic-90
+    // traps — the emitted checked form no longer exists for these shapes).
+    // Texts pinned verbatim from the current front end.
+    frontend_must_reject(
         "return ((1 - 2)) as bytes",
+        "integer literal expression underflows: 1 - 2 is negative (plan C3: constant underflow is a compile error, even in code that may not execute)",
+    );
+    frontend_must_reject(
         "return (((1 as u64) - (2 as u64))) as bytes",
+        "integer literal expression underflows: 1 - 2 is negative (plan C3: constant underflow is a compile error, even in code that may not execute)",
+    );
+    frontend_must_reject(
         "return (((5 as u64) / 0)) as bytes",
+        "integer literal expression divides by zero: 5 / 0 (plan C3: constant division by zero is a compile error, even in code that may not execute)",
+    );
+    frontend_must_reject(
         "return (((5 as u64) % 0)) as bytes",
+        "integer literal expression divides by zero: 5 % 0 (plan C3: constant division by zero is a compile error, even in code that may not execute)",
+    );
+    frontend_must_reject(
+        "return (1u64 << 64) as bytes",
+        "integer literal expression result 18446744073709551616 does not fit 'u64' (max 18446744073709551615) (plan C3: a typed literal operation takes the widest operand width; write a wider type)",
+    );
+    // the builtin call-arg fault faces keep their runtime Arithmetic-90 trap
+    // (call arguments never pass through combine_uint_literals) — the
+    // emitted checked form faults 90 exactly like the interpreter
+    for body in [
         "return (div_exact(8, 3) as u64) as bytes",
         "return (div_up(5, 0) as u64) as bytes",
-        "return (1u64 << 64) as bytes",
     ] {
         agree4(body, &[vec![]]);
     }
