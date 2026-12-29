@@ -1,8 +1,10 @@
-# fullnodetest for next
+# Hacash integration tests
 
-Run commands from this checkout under `next/`. Cargo resolves the sibling
-repositories `base`, `protocol`, `sdk`, `hvm`, `kit`, `fullnode` and `fitshc` by path.
-The original Rust fullnode checkout is not required.
+See the [workspace guide](WORKSPACE.md) to clone the pinned repositories,
+build the complete workspace and run the integration checks.
+Run the commands below from this checkout unless stated otherwise.
+Cargo resolves the sibling repositories by path. The original Rust fullnode
+checkout is not required.
 
 ## Rust tests
 
@@ -175,7 +177,7 @@ features. The Python checks build the node independently with production feature
 
 ## Rust workspace tests
 
-Run `bash ../tools/verify-runtime.sh --offline` for the independent host check. It exercises [transport isolation](kit-tests/transport/tests/runtime_isolation.rs) and a [two-node host](kit-tests/app/tests/full_node.rs) with the [alternate runtime](../adapters/runtime-async/src/lib.rs).
+Run `bash scripts/verify-runtime.sh --offline` for the independent host check. It exercises [transport isolation](kit-tests/transport/tests/runtime_isolation.rs) and a [two-node host](kit-tests/app/tests/full_node.rs) with the [alternate runtime](../kit/adapters/runtime-async/src/lib.rs).
 
 Run `bash scripts/test-workspaces.sh --offline` for the five Rust workspaces.
 To run a subset, pass a workspace name and a Cargo command to the runner.
@@ -211,4 +213,4 @@ removes the temporary workspace on exit and keeps build artifacts in
 
 ## Runtime isolation
 
-From the workspace root, run `bash tools/verify-explorer.sh --offline` to check the independent [Explorer and Hascan consumer](runtime-consumer/tests/embed.rs). The complete test dependency graph excludes Tokio, Axum and Reqwest. The [Desktop test](desktop-tests/tests/explorer_runtime.rs) exercises both selectable backends without a WebView.
+From the workspace root, run `bash fullnodetest/scripts/verify-explorer.sh --offline` to check the independent [Explorer and Hascan consumer](runtime-consumer/tests/embed.rs). The complete test dependency graph excludes Tokio, Axum and Reqwest. The [Desktop test](desktop-tests/tests/explorer_runtime.rs) exercises both selectable backends without a WebView.

@@ -1,0 +1,27 @@
+[workspace]
+
+[package]
+name = "derived-wallet"
+edition = "2021"
+version = "0.1.0"
+publish = false
+
+[lib]
+crate-type = ["rlib", "cdylib"]
+
+[dependencies]
+derived-actions = { path = "../actions" }
+sdk = { path = "../../../../sdk/core", default-features = false }
+base = { path = "../../../../protocol/base" }
+field = { path = "../../../../protocol/field" }
+sys = { path = "../../../../protocol/sys" }
+chain-policy = { path = "../../../../protocol/policy" }
+protocol = { path = "../../../../protocol/protocol" }
+hacash-params = { path = "../../../../mainnet/params", features = ["actions"] }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = "=0.2.100"
+
+[dev-dependencies]
+mainnet-tx = { path = "../../../../mainnet/tx" }
+serde_json = "1"

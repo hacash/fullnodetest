@@ -3,9 +3,12 @@
 # Needs rust-src and the rv64im custom target (no C, no B, no F/D, no A).
 # rustc does not hash -T scripts; the touch forces a relink.
 set -e
+# Match the compiler used to pin the ELF instruction counts.
+export RUSTUP_TOOLCHAIN=1.92.0
+export CARGO_TARGET_DIR=target
 cd "$(dirname "$0")/kernel"
 touch src/bin/*.rs src/*.rs
-RUSTC_BOOTSTRAP=1 cargo build \
+RUSTC_BOOTSTRAP=1 cargo build --locked \
   -Zbuild-std=core,compiler_builtins \
   -Zbuild-std-features=compiler-builtins-mem \
   --release

@@ -1,0 +1,28 @@
+[package]
+name = "oldblocks"
+version.workspace = true
+edition.workspace = true
+
+[workspace]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[dependencies]
+# Read-only LevelDB access for the old node's C++ leveldb (leveldb-sys) data
+# dirs. NOTE: rusty-leveldb 3.x has no `snappy` feature — snap is a mandatory
+# dependency and the snappy compressor is always available.
+rusty-leveldb = "3"
+
+[[bin]]
+name = "oldblocks"
+path = "src/main.rs"
+
+[lib]
+name = "oldblocks"
+path = "src/lib.rs"

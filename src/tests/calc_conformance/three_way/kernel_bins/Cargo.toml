@@ -33,3 +33,6 @@ path = "src/bin/stable_asset_math.rs"
 [[bin]]
 name = "options"
 path = "src/bin/options.rs"
+
+# Standalone bare-metal target with its own release profile.
+[workspace]

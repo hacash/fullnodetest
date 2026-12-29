@@ -1,0 +1,16 @@
+[workspace]
+
+[package]
+name = "derived-actions"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[features]
+execute = ["base/execute"]
+
+[dependencies]
+action-derive = { path = "../../../../protocol/action-derive" }
+base = { path = "../../../../protocol/base" }
+sys = { path = "../../../../protocol/sys" }
+field = { path = "../../../../protocol/field" }

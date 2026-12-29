@@ -123,7 +123,7 @@ fn devkit_engine_executes_the_golden_signed_bytes() {
     header.difficulty = 1;
     let mut block = BlockBuilder::new(header);
     let prelude = devchain::Prelude::new(
-        devchain::dev_producer(),
+        devchain::dev_producer(&sdk::mainnet_address_policy()),
         Amount::zero(),
         Fixed16::DEFAULT,
         Hash::DEFAULT,

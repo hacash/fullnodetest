@@ -96,7 +96,9 @@ fn signed_wire(main: u8, actions: Vec<SdkAction>, signer_order: &[u8]) -> Vec<u8
         .unwrap();
         assert_eq!(draft.signs().len(), index + 1);
         assert_eq!(
-            draft.verify_signature().is_ok(),
+            draft
+                .verify_signature(&sdk::mainnet_address_policy())
+                .is_ok(),
             index + 1 == signer_order.len()
         );
         assert_eq!(draft.id(), unsigned.id());
@@ -113,7 +115,7 @@ fn decoded(wire: &[u8]) -> devchain::TxRef {
     let (tx, consumed) =
         devchain::Transaction::decode(wire, sdk::mainnet_address_policy().context()).unwrap();
     assert_eq!(consumed, wire.len());
-    tx.verify_signature().unwrap();
+    tx.verify_signature(&sdk::mainnet_address_policy()).unwrap();
     devchain::TxRef::from_transaction(tx, sdk::mainnet_address_policy().context()).unwrap()
 }
 

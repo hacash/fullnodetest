@@ -24,7 +24,9 @@ fn devkit_executes_the_sponsored_three_account_example() {
         sdk::mainnet_address_policy().context(),
     )
     .expect("signs F then S");
-    signed.verify_signature().expect("complete before submit");
+    signed
+        .verify_signature(&sdk::mainnet_address_policy())
+        .expect("complete before submit");
     let bytes = sdk::txbuild::encode_transaction(&signed);
 
     // Devkit assembly with genesis funding rows for S (10 HAC) and F
@@ -70,7 +72,7 @@ fn devkit_executes_the_sponsored_three_account_example() {
     header.difficulty = 1;
     let mut block = BlockBuilder::new(header);
     let prelude = devchain::Prelude::new(
-        devchain::dev_producer(),
+        devchain::dev_producer(&sdk::mainnet_address_policy()),
         Amount::zero(),
         Fixed16::DEFAULT,
         Hash::DEFAULT,

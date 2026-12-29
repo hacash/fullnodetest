@@ -1,0 +1,26 @@
+[workspace]
+
+[package]
+name = "derived-hosts"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[features]
+default = []
+review = ["dep:hacash-sdk"]
+execute = ["dep:hvm", "dep:devchain", "dep:engine", "dep:protocol", "dep:base", "vmwire/actions"]
+
+[dependencies]
+vmwire = { path = "../../../../hvm/wire", default-features = false, features = ["program"] }
+fitsh-compiler = { path = "../../../../fitshc/compiler", features = ["deploy-action"] }
+fitsh-view = { path = "../../../../fitshc/view" }
+chain-policy = { path = "../../../../protocol/policy" }
+field = { path = "../../../../protocol/field" }
+sys = { path = "../../../../protocol/sys" }
+hacash-sdk = { path = "../../../../sdk", optional = true }
+devchain = { path = "../../../../fitshc/devchain", default-features = false, features = ["execute"], optional = true }
+engine = { path = "../../../../kit/engine", features = ["execute"], optional = true }
+hvm = { path = "../../../../hvm", features = ["builtin"], optional = true }
+protocol = { path = "../../../../protocol/protocol", default-features = false, features = ["execute"], optional = true }
+base = { path = "../../../../protocol/base", features = ["execute"], optional = true }

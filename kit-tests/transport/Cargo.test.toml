@@ -1,2 +1,2 @@
 [dev-dependencies]
-runtime-async = { path = "../../adapters/runtime-async" }
+runtime-async = { path = "../adapters/runtime-async" }

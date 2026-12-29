@@ -1,0 +1,30 @@
+[workspace]
+
+[package]
+name = "derived-mirror"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[features]
+default = ["execute"]
+execute = []
+
+[dependencies]
+base = { path = "../../../../protocol/base", features = ["execute"] }
+field = { path = "../../../../protocol/field" }
+sys = { path = "../../../../protocol/sys" }
+chain-policy = { path = "../../../../protocol/policy" }
+protocol = { path = "../../../../protocol/protocol", features = ["execute"] }
+hacash-params = { path = "../../../../mainnet/params", features = ["actions"] }
+hvm = { path = "../../../../hvm", features = ["builtin"] }
+mainnet = { path = "../../../../fullnode/mainnet", features = ["node"] }
+fullnode = { path = "../../../../fullnode", default-features = false, features = ["redb", "http-api", "tokio-host"] }
+
+[dev-dependencies]
+node = { path = "../../../../kit/node", features = ["execute"] }
+miner = { path = "../../../../fullnode/miner" }
+engine = { path = "../../../../kit/engine", features = ["execute"] }
+chain = { path = "../../../../kit/chain", features = ["execute"] }
+tempfile = "3.22"
+serde_json = "1"

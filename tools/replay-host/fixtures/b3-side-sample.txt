@@ -1,0 +1,100 @@
+# B3 historical side-branch sample
+#
+# Data: frozen LevelDB copy under /tmp (do NOT open replay-data/blk-snap while
+# another process holds the exclusive lock).
+#
+# Scan of the frozen store:
+#   body_count=809938 index_count=809922 extra_noncanonical_bodies=16 dangling=0
+#
+# Evidence path (old implementation):
+#   chain::ChainEngine::open
+#     -> boot canonical replay
+#     -> boot::replay_side (execute_block(..., fast_sync=false), skip admission)
+#     -> base::ChainView::state_at_session(side_tip)
+#   Complete key coverage:
+#     parent dump keys
+#     + StateChunkRef::frozen_state write/delete keys on every side chunk
+#     + new-engine dump keys
+#   Bidirectional compare of reconstructed old state vs new dump.
+#   Session get is checked against the reconstruction.
+#
+# Diagnostic accessor lives only on the /tmp old-source copy:
+#   fullnodetest/tools/replay-host/fixtures/b3-oldhost/prepare-oldsrc.sh
+#   patch: diagnostic-chunk.patch  (StateSnapSession::diagnostic_chunk)
+#   Old main source is not modified. Not a git worktree.
+#
+# Standalone host target: /tmp/hacash-b3-oldhost-target
+# --work-dir must be a fresh empty path; the host never remove_dir_all.
+#
+# ---------------------------------------------------------------------------
+# Sample A — one-block side branch
+#   side hash:   00000000003b961571cc5fef433fd29785f1c40018ff5fd1a646083a620e8998
+#   height:      807668
+#   parent:      canonical 807667
+#                000000000045a77729e8cd41187a4a5cd8f931e8b9fa7f5bec191c6747a0b9e9
+#
+# Sample B — two-block historical side chain
+#   807986 0000000000179f294f22a3d9cb082ef079d37e9d9d89a2270757344ab8fcac6a
+#          parent canonical 807985
+#          0000000000789579c331dd7447f22a40bc679a224f957a100609cd51c78b4313
+#   807987 00000000003581895e8c3d82afb2c0a328fb905e1ad2ac61c2bf87586128f6e1
+#          parent = 807986 side hash
+#
+# ---------------------------------------------------------------------------
+# Re-run
+#
+#   bash fullnodetest/tools/replay-host/fixtures/b3-oldhost/prepare-oldsrc.sh
+#     # if legacy-source exists and already has diagnostic_chunk, reuse;
+#     # otherwise refuse rather than delete. Never rm -rf the destination.
+#   bash fullnodetest/tools/replay-host/fixtures/b3-oldhost/run-807668.sh
+#     # each run: mktemp -d /tmp/hacash-b3-run.XXXXXX
+#     # reuses input dumps; copies the frozen store into the new workspace before opening it
+#     # 2026-12-20 repeat: workspace /tmp/hacash-b3-run.5SvUky
+#     # 807668 / 807986 / 807987 all diff_count=0
+#
+# pow / 10692:
+#   cargo test -p replay-host --offline --release --test pow_10692 -- --nocapture
+#     # default body: fixtures/pow-10692.hex (131 bytes)
+#     # opt-in external body: REPLAY_HOST_POW_10692_BODY=/path/to/10692.block
+#   /tmp/hacash-b3-oldhost-target/release/b3-oldhost pow-check \
+#     --block /tmp/hacash-b3-pow/10692.block --work-dir "$(mktemp -d)/old-engine"
+#
+# ---------------------------------------------------------------------------
+# Results (2026-12-20) — complete frozen_state coverage
+#
+# A 807668:
+#   frozen_deltas=1 put_keys=2 del_keys=2
+#   parent_rows=1180611 old_rows=1180611 expect_rows=1180611
+#   session_mismatch=0 value_diff=0 old_only=0 new_only=0 diff_count=0
+#   delta: put balance 0b005c34... and budget key 12; del
+#     _contract_storage_budget_start / _used (those two keys were absent
+#     from both parent and side dumps)
+#
+# B 807986:
+#   frozen_deltas=1 put_keys=13 del_keys=2
+#   parent_rows=1182111 old_rows=1182114 expect_rows=1182114
+#   session_mismatch=0 value_diff=0 old_only=0 new_only=0 diff_count=0
+#
+# B 807987 (two-block replay_side):
+#   frozen_deltas=2 put_keys=21 del_keys=5
+#     807986 puts=13 dels=2; 807987 puts=8 dels=3
+#   parent_rows=1182111 old_rows=1182114 expect_rows=1182114
+#   session_mismatch=0 value_diff=0 old_only=0 new_only=0 diff_count=0
+#
+# ---------------------------------------------------------------------------
+# Height 10692 PoW gate (same stored 131-byte body)
+#
+#   hash=00b29c6b288e3e81adde489f55adf18fcc5b15d6eda222c2b7045317189396cc
+#   difficulty=4154229475 tx_count=1
+#
+#   old Consensus::check_block_data:
+#     err "block data PoW check failed at height 10692: hash exceeds claimed difficulty target"
+#   new Engine::validate_stateless:
+#     err same text
+#   old check_intrinsic equivalent: tx_over=false size_over=false
+#
+#   Path distinction (old code, not a rule change):
+#     raw ingress (node/src/submit.rs): calls Consensus::check_block_data
+#     discover / strict sync: check_intrinsic (tx count + size), not check_block_data
+#     historical canonical replay: skips check_block_data, intrinsic, arrive/admission
+#

@@ -1,0 +1,18 @@
+[package]
+name = "b3-oldhost"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+# Standalone crate. Depends on an isolated copy of the old tree
+# (see prepare-oldsrc.sh). This fixture has an independent lockfile.
+[workspace]
+exclude = ["legacy-source"]
+
+[dependencies]
+sys = { path = "legacy-source/sys" }
+field = { path = "legacy-source/field" }
+base = { path = "legacy-source/base" }
+chain = { path = "legacy-source/chain" }
+mint = { path = "legacy-source/mint" }
+db = { path = "legacy-source/db", default-features = false, features = ["db-rusty-leveldb"] }

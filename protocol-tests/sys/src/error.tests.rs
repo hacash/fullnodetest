@@ -1,6 +1,36 @@
 #[cfg(test)]
 mod tests {
     use super::*;
+    use hacash_sys::{Error, ErrorKind, OriginClass};
+
+    #[test]
+    fn registry_errors_preserve_the_domain_and_raw_error_boundary() {
+        for domain in [
+            &OriginClass {
+                origin: 14,
+                class: "missing_registry_entry",
+            },
+            &OriginClass {
+                origin: 15,
+                class: "already_registered",
+            },
+        ] {
+            let (class, origin) = (domain.class, domain.origin);
+            // Raw errors have no protocol descriptor, even for a known origin.
+            let raw = Error::from_parts(ErrorKind::Fault, 0, origin, "row");
+            assert_eq!(raw.class(), None);
+            assert_eq!(hacash_sys::errc(class, "row").origin, 0);
+            let expected = raw.clone().with_origin_class(domain);
+            assert_ne!(raw, expected);
+            assert_eq!(errc(class, "row"), expected);
+            assert_eq!(fault_origin(origin, "row"), expected);
+            let revert = from_parts(ErrorKind::Revert, 605, origin, "row");
+            assert_eq!(revert.kind, ErrorKind::Revert);
+            assert_eq!((revert.origin, revert.code), (origin, 605));
+            assert_eq!(revert.class(), Some(class));
+            assert!(revert.is(class));
+        }
+    }
 
     #[test]
     fn stable_classes_round_trip_through_their_numeric_origins() {

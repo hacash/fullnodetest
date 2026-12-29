@@ -78,3 +78,4 @@ fitshc-tests/tests/painpoints/README.md
 /vm-tests/tests/fixtures/workloads/elf/*.elf
 /vm-tests/tests/fixtures/calckernel/*.elf
 /vm-tests/tests/fixtures/sha256kernel/*.elf
+/vm-tests/tests/fixtures/riscvtests/ldshim/

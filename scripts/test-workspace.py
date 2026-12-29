@@ -121,7 +121,7 @@ def main():
     os.environ["CARGO_TARGET_DIR"] = str(target.resolve())
     with TemporaryDirectory(prefix=f"{name}-tests-") as scratch:
         root = Path(scratch)
-        for dep in (*WORKSPACES, "adapters", "mainnet", "sdk", "doc"):
+        for dep in (*WORKSPACES, "mainnet", "sdk", "doc"):
             if dep != name and (ROOT / dep).is_dir():
                 (root / dep).symlink_to(ROOT / dep, target_is_directory=True)
         (root / "fullnodetest").symlink_to(SUITES, target_is_directory=True)

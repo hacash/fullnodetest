@@ -1,0 +1,12 @@
+--- a/base/src/chain/gate.rs
++++ b/base/src/chain/gate.rs
+@@ -149,3 +149,9 @@
++    /// Diagnostic-only: expose the session chunk so a host can walk
++    /// `StateChunkRef::frozen_state` write keys. Not used by consensus.
++    pub fn diagnostic_chunk(&self) -> &StateChunkRef {
++        &self.view
++    }
++
+     pub fn tip_hash(&self) -> Hash {
+         self.tip_hash
+     }

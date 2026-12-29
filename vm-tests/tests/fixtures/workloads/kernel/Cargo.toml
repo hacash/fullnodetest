@@ -73,3 +73,6 @@ path = "src/bin/poseidon.rs"
 [[bin]]
 name = "rsa2048"
 path = "src/bin/rsa2048.rs"
+
+# Standalone bare-metal target with its own release profile.
+[workspace]

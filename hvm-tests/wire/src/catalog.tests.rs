@@ -1,6 +1,31 @@
 #[cfg(test)]
 mod tests {
     use super::*;
+    use sys::{Error, OriginClass};
+
+    fn registry_fault(domain: &'static OriginClass, message: &str) -> Error {
+        Error::fault(message).with_origin_class(domain)
+    }
+
+    const DUPLICATE: &OriginClass = &OriginClass {
+        origin: 15,
+        class: "already_registered",
+    };
+
+    #[test]
+    fn missing_kind_retains_registry_error() {
+        let error = HostCatalogBuilder::new().seal_kinds(&[0x1234]).unwrap_err();
+        let expected = registry_fault(
+            &OriginClass {
+                origin: 14,
+                class: "missing_registry_entry",
+            },
+            "host catalog missing required row kind 0x1234",
+        );
+        assert_eq!(error, expected);
+        assert_eq!(error.class(), Some("missing_registry_entry"));
+        assert!(error.is(codes::MISSING_REGISTRY_ENTRY));
+    }
 
     fn row(id: u8, name: &'static str) -> HostRowDesc {
         HostRowDesc {
@@ -32,6 +57,10 @@ mod tests {
         let mut b = HostCatalogBuilder::new();
         b.add(row(1, "demo.one")).unwrap();
         let e = b.add(row(1, "demo.other")).unwrap_err();
+        assert_eq!(
+            e,
+            registry_fault(DUPLICATE, "host row 1 (demo.other) already registered")
+        );
         assert!(e.is(codes::ALREADY_REGISTERED), "got {e:?}");
         let cat = b.seal_kinds(&[1]).unwrap();
         assert_eq!(cat.len(), 1);
@@ -45,6 +74,13 @@ mod tests {
         let mut b = HostCatalogBuilder::new();
         b.add(row(1, "demo.dup")).unwrap();
         let e = b.add(row(2, "demo.dup")).unwrap_err();
+        assert_eq!(
+            e,
+            registry_fault(
+                DUPLICATE,
+                "host row name demo.dup already registered (id 1)"
+            )
+        );
         assert!(e.is(codes::ALREADY_REGISTERED), "got {e:?}");
         let cat = b.seal_kinds(&[1]).unwrap();
         assert_eq!(cat.len(), 1);

@@ -10,7 +10,7 @@ publish = false
 explorer = { path = "../../explorer" }
 explorer-http = { path = "../../explorer/adapters/http" }
 hascan = { path = "../../hascan", features = ["http-api"] }
-runtime-async = { path = "../../adapters/runtime-async" }
+runtime-async = { path = "../../kit/adapters/runtime-async" }
 futures-channel = "0.3"
 serde_json = "1"
 tempfile = "3"

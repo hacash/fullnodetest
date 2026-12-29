@@ -76,9 +76,9 @@ def prepare(root, update_lock):
     dest.mkdir()
     (dest / 'Cargo.toml').write_text(manifest())
     shutil.copyfile(DESKTOP / 'Cargo.lock' if update_lock else LOCK, dest / 'Cargo.lock')
-    for name in ('build.rs', 'tauri.conf.json', 'icons', 'permissions', 'capabilities'):
+    # Tauri generates permissions in the disposable app during the build.
+    for name in ('build.rs', 'tauri.conf.json', 'icons', 'capabilities'):
         src = APP / name
-        # Tauri writes generated permissions and schemas during builds.
         if src.is_dir():
             shutil.copytree(src, dest / name)
         else:

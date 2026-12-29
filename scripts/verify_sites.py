@@ -32,9 +32,9 @@ def instrument(work, rows):
     for name in ("base", "protocol", "hvm", "kit", "mainnet"):
         (work.parent / name).symlink_to(ROOT.parent / name, target_is_directory=True)
     work.mkdir()
-    for name in ("Cargo.toml", "Cargo.lock", "README.md"):
+    for name in ("Cargo.toml", "Cargo.lock"):
         shutil.copy(ROOT / name, work)
-    for name in ("src", "compiler", "devchain", "view", "tests"):
+    for name in ("src", "compiler", "devchain", "view", "shared"):
         shutil.copytree(ROOT / name, work / name, ignore=shutil.ignore_patterns("target", ".git"))
     sources = {}
     traced_forms = defaultdict(set)
@@ -94,8 +94,9 @@ def main():
         work = Path(tmp) / "fitshc"
         log = Path(tmp) / "hits"
         instrument(work, rows)
-        env = dict(os.environ, FITSH_SITE_LOG=str(log))
-        result = subprocess.run(["cargo", "test", "--locked", "--lib", "-p", "fitsh-compiler",
+        env = dict(os.environ, FITSH_SITE_LOG=str(log), HARDENING_FULLNODE_ROOT=tmp)
+        result = subprocess.run(["python3", SUITE / "scripts/test-workspace.py", "fitshc",
+                        "test", "--locked", "--lib", "-p", "fitsh-compiler",
                         "-p", "fitsh-view", "-p", "fitshc", "--no-fail-fast", "--", "--format", "pretty"],
                         cwd=work, env=env, stdout=subprocess.PIPE, text=True)
         print(result.stdout, end="")

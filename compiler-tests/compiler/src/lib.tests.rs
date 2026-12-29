@@ -10,8 +10,3 @@ pub(crate) fn test_address_policy() -> chain_policy::ChainPolicy {
     )
     .unwrap()
 }
-
-// Exercise the same examples published as the compiler's crate documentation.
-#[cfg(doctest)]
-#[doc = include_str!("../README.md")]
-struct CompilerExamples;

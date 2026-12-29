@@ -727,7 +727,7 @@ fn registry_with_real_devkit_serves_balance_and_gateway() {
     // Real balance read through watch_balance: the devkit producer is
     // funded at genesis, a stranger reads as zero — and only the
     // successful zero is shown (never a silent zero).
-    let producer = devchain::dev_producer();
+    let producer = devchain::dev_producer(&sdk::mainnet_address_policy());
     let producer_text = producer.to_readable();
     let dto = registry.watch_balance(&producer_text, 1_000).unwrap();
     assert_eq!(dto.state, BALANCE_STATE_VALUE);

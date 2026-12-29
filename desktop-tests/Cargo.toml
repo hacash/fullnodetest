@@ -27,7 +27,7 @@ runtime-tokio = { path = "../../fullnode/runtime-tokio" }
 explorer = { path = "../../explorer" }
 explorer-http = { path = "../../explorer/adapters/http" }
 explorer-tokio = { path = "../../explorer/adapters/tokio" }
-runtime-async = { path = "../../adapters/runtime-async" }
+runtime-async = { path = "../../kit/adapters/runtime-async" }
 serde = { version = "1", features = ["derive"] }
 http-axum = { path = "../../fullnode/http-axum" }
 fullnode = { path = "../../fullnode" }

@@ -2,15 +2,19 @@
 # Build the sha256 kernel fixture: container image + qemu oracle ELF.
 # See calckernel/build.sh for why the custom target + build-std is required.
 set -e
+# Match the compiler used to pin the ELF instruction counts.
+export RUSTUP_TOOLCHAIN=1.92.0
+export CARGO_TARGET_DIR=target
 cd "$(dirname "$0")"
 # rustc does not hash -T scripts; touch so a linker-script edit relinks.
 touch src/main.rs
-OBJCP=$(ls ~/.rustup/toolchains/*/lib/rustlib/x86_64-unknown-linux-gnu/bin/llvm-objcopy | head -1)
-NM=$(ls ~/.rustup/toolchains/*/lib/rustlib/x86_64-unknown-linux-gnu/bin/llvm-nm | head -1)
-OBJDUMP=$(ls ~/.rustup/toolchains/*/lib/rustlib/x86_64-unknown-linux-gnu/bin/llvm-objdump | head -1)
+LLVM_BIN="$(rustc --print sysroot)/lib/rustlib/$(rustc -vV | sed -n 's/^host: //p')/bin"
+OBJCP="$LLVM_BIN/llvm-objcopy"
+NM="$LLVM_BIN/llvm-nm"
+OBJDUMP="$LLVM_BIN/llvm-objdump"
 TARGET="$(pwd)/riscv64im_zicclsm.json"
 RUSTC_BOOTSTRAP=1 RUSTFLAGS="-C link-arg=-Tcontainer.ld -C link-arg=-n -C relocation-model=static" \
-  cargo build -Zbuild-std=core,compiler_builtins -Zbuild-std-features=compiler-builtins-mem --release --target "$TARGET"
+  cargo build --locked -Zbuild-std=core,compiler_builtins -Zbuild-std-features=compiler-builtins-mem --release --target "$TARGET"
 ELF=target/riscv64im_zicclsm/release/sha256kernel
 cp "$ELF" kernel.elf
 $OBJCP -O binary --only-section=.text $ELF image_code.bin
@@ -60,6 +64,6 @@ if bss_end > usable_end:
 print(f"layout ok: .text@0x1000 data_base={data_base:#x} bss_end={bss_end:#x}")
 PY
 RUSTC_BOOTSTRAP=1 RUSTFLAGS="-C link-arg=-Tqemu-oracle.ld -C relocation-model=static" \
-  cargo build -Zbuild-std=core,compiler_builtins -Zbuild-std-features=compiler-builtins-mem --release --features oracle --target "$TARGET"
+  cargo build --locked -Zbuild-std=core,compiler_builtins -Zbuild-std-features=compiler-builtins-mem --release --features oracle --target "$TARGET"
 cp target/riscv64im_zicclsm/release/sha256kernel oracle.elf
 echo "built sha256kernel fixtures"

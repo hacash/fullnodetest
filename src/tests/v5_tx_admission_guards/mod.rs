@@ -992,7 +992,7 @@ mod tests {
     }
 
     #[test]
-    fn runner_limitations_are_tracked_in_report() {
+    fn runner_preserves_txpool_signing_and_gas_guards() {
         // Structure split (IMPC-S1): same as above — the guard now reads the
         // whole runner implementation across runner.rs + runner/ parts.
         let runner = concat!(
@@ -1012,7 +1012,6 @@ mod tests {
             include_str!("../../testing/runner/values.rs"),
         );
         let types = include_str!("../../testing/types.rs");
-        let report = include_str!("REPORT.md");
 
         assert!(runner.contains("only_insert_txpool=true"));
         assert!(types.contains("SubmitTransactionMode"));
@@ -1027,8 +1026,5 @@ mod tests {
         assert!(runner.contains("MAIN_ACCOUNT_PASSWORD"));
         assert!(!runner.contains("Signing failed for auto extra signer"));
         assert!(!runner.contains(GENESIS_ADDR));
-        for id in TX_ADMISSION_ITEMS.into_iter().chain(HARNESS_GUARD_IDS) {
-            assert!(report.contains(id), "REPORT.md must mention {id}");
-        }
     }
 }

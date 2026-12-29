@@ -1,0 +1,12 @@
+[workspace]
+
+[package]
+name = "derived-parameters"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+hvm = { path = "../../../../hvm", default-features = false }
+field = { path = "../../../../protocol/field", default-features = false }
+base = { path = "../../../../protocol/base" }

@@ -8,22 +8,26 @@
 # prebuilt compiler-builtins that contain C. The custom target JSON
 # plus `-Zbuild-std=core` rebuilds core without C.
 set -e
+# Match the compiler used to pin the ELF instruction counts.
+export RUSTUP_TOOLCHAIN=1.92.0
+export CARGO_TARGET_DIR=target
 cd "$(dirname "$0")"
 # rustc does not hash -T scripts; touch so a linker-script edit relinks.
 touch src/main.rs
-OBJCP=$(ls ~/.rustup/toolchains/*/lib/rustlib/x86_64-unknown-linux-gnu/bin/llvm-objcopy | head -1)
-NM=$(ls ~/.rustup/toolchains/*/lib/rustlib/x86_64-unknown-linux-gnu/bin/llvm-nm | head -1)
+LLVM_BIN="$(rustc --print sysroot)/lib/rustlib/$(rustc -vV | sed -n 's/^host: //p')/bin"
+OBJCP="$LLVM_BIN/llvm-objcopy"
+NM="$LLVM_BIN/llvm-nm"
 TARGET="$(pwd)/riscv64im_zicclsm.json"
 # container image
 RUSTC_BOOTSTRAP=1 RUSTFLAGS="-C link-arg=-Tcontainer.ld -C link-arg=-n -C relocation-model=static" \
-  cargo build -Zbuild-std=core,compiler_builtins -Zbuild-std-features=compiler-builtins-mem --release --target "$TARGET"
+  cargo build --locked -Zbuild-std=core,compiler_builtins -Zbuild-std-features=compiler-builtins-mem --release --target "$TARGET"
 ELF=target/riscv64im_zicclsm/release/calckernel
 cp "$ELF" kernel.elf
 $OBJCP -O binary --only-section=.text $ELF image_code.bin
 $OBJCP -O binary --only-section=.rodata $ELF image_rodata.bin
 $OBJCP -O binary --only-section=.data $ELF image_init.bin
 $NM $ELF | awk '$3=="calc_entry"{printf "0x%s\n", $1}' > entry.txt
-OBJDUMP=$(ls ~/.rustup/toolchains/*/lib/rustlib/x86_64-unknown-linux-gnu/bin/llvm-objdump | head -1)
+OBJDUMP="$LLVM_BIN/llvm-objdump"
 python3 - "$OBJDUMP" "$ELF" <<'PY'
 import os, subprocess, re, sys
 objdump, elf = sys.argv[1], sys.argv[2]
@@ -66,6 +70,6 @@ print(f"layout ok: .text@0x1000 kernel.elf (bss stays off-chain, end={bss_end:#x
 PY
 # qemu oracle ELF (with `_start` harness)
 RUSTC_BOOTSTRAP=1 RUSTFLAGS="-C link-arg=-Tqemu-oracle.ld -C relocation-model=static" \
-  cargo build -Zbuild-std=core,compiler_builtins -Zbuild-std-features=compiler-builtins-mem --release --features oracle --target "$TARGET"
+  cargo build --locked -Zbuild-std=core,compiler_builtins -Zbuild-std-features=compiler-builtins-mem --release --features oracle --target "$TARGET"
 cp target/riscv64im_zicclsm/release/calckernel oracle.elf
 echo "built: kernel.elf image_code.bin image_rodata.bin image_init.bin entry.txt oracle.elf"

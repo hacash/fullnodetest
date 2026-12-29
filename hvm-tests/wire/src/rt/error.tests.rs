@@ -35,9 +35,9 @@ mod tests {
 
     #[test]
     fn rethrow_preserves_the_protocol_origin_and_vm_code() {
-        let e = from_itr(401, sys::origin::OUT_OF_GAS, "host");
+        let e = from_itr(401, sys::diagnostic::origin::OUT_OF_GAS, "host");
         assert_eq!(e.code, 401);
-        assert!(e.is(sys::codes::OUT_OF_GAS));
+        assert!(e.is(sys::diagnostic::codes::OUT_OF_GAS));
         assert_eq!(e.class(), Some("out_of_gas"));
     }
 

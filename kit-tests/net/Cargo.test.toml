@@ -2,4 +2,4 @@
 engine = { path = "../engine" }
 base = { path = "../../protocol/base" }
 leaf = { package = "kit-test-chain", path = "../chain/tests/leaf" }
-runtime-async = { path = "../../adapters/runtime-async" }
+runtime-async = { path = "../adapters/runtime-async" }

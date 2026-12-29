@@ -36,8 +36,8 @@ LD="clang --target=riscv64-unknown-elf -nostdlib -fuse-ld=lld -B$PWD/ldshim \
 # Zicclsm), and rvc.S in rv64uc (see above).
 EXCLUDE="fence_i ma_data rvc"
 mkdir -p "$OUT" ldshim
-RUST_LLD=$(find "$HOME/.rustup/toolchains" -path "*x86_64-unknown-linux-gnu/bin/rust-lld" 2>/dev/null | head -1)
-[ -n "$RUST_LLD" ] && ln -sf "$RUST_LLD" ldshim/ld.lld
+RUST_LLD="$(rustc --print sysroot)/lib/rustlib/$(rustc -vV | sed -n 's/^host: //p')/bin/rust-lld"
+[ -x "$RUST_LLD" ] && ln -sf "$RUST_LLD" ldshim/ld.lld
 rm -f "$OUT"/*.elf "$OUT"/profiles.txt
 build_suite() { # dir cc profile
   local dir=$1 cc=$2 prof=$3 t name skip
