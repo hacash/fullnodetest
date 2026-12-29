@@ -382,7 +382,7 @@ fn register_f5(r: &mut TestRegistry) {
             s.push(tx("LP", "var pool=address_ptr(1)\nC.prepare_borrow_fixed(100000000 as u64)\ntransfer_hac_from(pool,zhu_to_hac(100000000 as u64))\nreturn 0"));
             s.push(expect_reject(
                 "borrow over collateral ceiling",
-                "ThrowAbort(151): VM return failed: nil",
+                "ThrowAbort(652): VM return failed: nil",
             ));
             s
         },
@@ -505,7 +505,7 @@ fn register_g4(r: &mut TestRegistry) {
             });
             s.push(expect_reject(
                 "insufficient zhu for pool ratio",
-                "ThrowAbort(151): VM return failed: nil",
+                "ThrowAbort(652): VM return failed: nil",
             ));
             s
         },

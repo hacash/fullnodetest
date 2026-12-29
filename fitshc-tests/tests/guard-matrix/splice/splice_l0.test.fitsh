@@ -3,7 +3,7 @@ pragma fitsh 1.0.0
 // ============================================================================
 // guard-matrix/splice cell: splice @ L0 (the C4 registration table splice
 // golden-law row).
-// The level is injected by pack run.sh via --guard-level L0; the lock header
+// The level is injected by pack compat/run.py via --guard-level L0; the lock header
 // guard L0 pins the real level.
 // Cell expectation: go()'s receipt passes at all four levels; the gas rows
 // of the four-level locks are identical (splice golden law: zero guard at

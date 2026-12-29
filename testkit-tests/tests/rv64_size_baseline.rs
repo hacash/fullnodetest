@@ -73,9 +73,9 @@
 use std::collections::HashMap;
 use std::path::PathBuf;
 
-use vm::calc::container::{CALC_PROFILE_RV64IM, CALC_PROFILE_RV64IMC, CODE_BASE, CalcContainer};
-use vm::calc::verify::verify_container_with_cap;
-use vm::calc::{CALC_STACK_GUARD, CALC_STACK_SIZE, SpaceCap};
+use rv64::container::{CALC_PROFILE_RV64IM, CALC_PROFILE_RV64IMC, CODE_BASE, CalcContainer};
+use rv64::verify::verify_container_with_cap;
+use rv64::{CALC_STACK_GUARD, CALC_STACK_SIZE, SpaceCap};
 use vm::fitshc::compile_body;
 use vm::ir::rv64::{ARENA_BASE, ARENA_SIZE_MAX, Rv64Mode, lower_body_mode_arena_heap};
 use vm::lang::Tokenizer;
@@ -101,7 +101,7 @@ fn profile_byte(m: Rv64Mode) -> u8 {
 /// fitsh body source → IR, mirroring `compile_rv64im_body_kernel`'s front end
 /// (same tokenizer, same `(data: bytes)` argument, same `is_ircode=false`).
 fn body_to_ir(body: &str) -> IRNodeArray {
-    let tokens = Tokenizer::new(body.as_bytes())
+    let tokens = Tokenizer::new(body.as_bytes(), test_address_policy())
         .parse()
         .unwrap_or_else(|e| panic!("tokenize failed: {e}\nbody:\n{body}"));
     let (ir, _, _) = compile_body(
@@ -110,6 +110,7 @@ fn body_to_ir(body: &str) -> IRNodeArray {
         &[],
         &[],
         false,
+        &test_address_policy(),
     )
     .unwrap_or_else(|e| panic!("front end rejected body: {e}\nbody:\n{body}"));
     ir
@@ -140,8 +141,15 @@ fn lower_once(
     arena: u64,
     cap: &SpaceCap,
 ) -> vm::ir::rv64::Rv64Lowered {
-    lower_body_mode_arena_heap(ir, true, mode, arena, cap.heap_grow_segment)
-        .unwrap_or_else(|e| panic!("rv64 lowering failed (mode {}): {e}", mode_name(mode)))
+    lower_body_mode_arena_heap(
+        ir,
+        true,
+        mode,
+        arena,
+        cap.heap_grow_segment,
+        &test_address_policy(),
+    )
+    .unwrap_or_else(|e| panic!("rv64 lowering failed (mode {}): {e}", mode_name(mode)))
 }
 
 /* ==================================================================== */
@@ -2046,4 +2054,13 @@ fn render_baseline_md(
     }
     md.push('\n');
     md
+}
+
+fn test_address_policy() -> chain_policy::ChainPolicy {
+    hvm_address::VmPolicy::bind_versions(
+        chain_policy::ChainPolicy::from_bits(35, chain_policy::Signer::ReservedLow32(0)).unwrap(),
+        1,
+        5,
+    )
+    .unwrap()
 }

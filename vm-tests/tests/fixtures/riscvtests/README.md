@@ -44,7 +44,7 @@ conformance duty falls to three kernels assembled from THIS directory:
   c.and/c.subw/c.addw/c.j/c.beqz/c.bnez/c.slli/c.swsp+c.lwsp/c.sdsp+
   c.ldsp/c.jr/c.mv/c.jalr/c.add). Each case compares its result against
   the expected value and exits with the case number on mismatch.
-- `rvc_ebreak.S` — C.EBREAK trap probe: must abort with `CalcAbort2::Trap`.
+- `rvc_ebreak.S` — C.EBREAK trap probe: must abort with `CalcAbortKind::Trap`.
 - `rvc_unimp.S` — the all-zero halfword (canonical c.unimp, which LLVM
   emits on dead paths): admitted as a Trap instruction, ends execution.
 

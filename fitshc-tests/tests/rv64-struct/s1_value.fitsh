@@ -9,7 +9,7 @@ pragma fitsh 1.0.0
 // Every kernel's receipt is pinned against the VM list-freeze wire law;
 // the machine-level twin lives at vm/src/ir/rv64/tests/
 // d16a_wrapper_contract_tests.rs (d16a_s1_value_semantics_agree_on_both_
-// backends). Locks are blessed with the ht/c3-b1 branch binary only.
+// backends).
 // ============================================================================
 
 contract S1Value {

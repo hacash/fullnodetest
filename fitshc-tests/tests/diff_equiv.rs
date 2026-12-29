@@ -1,29 +1,4 @@
-//! hard-h9 · plan H9 — the differential-equivalence families (five new
-//! differential faces layered on top of the existing burn-vs-recompile
-//! gates (c9_gates) and the interpreter/rv64 three-way):
-//!
-//!   A. build determinism — the same source builds byte-identical
-//!      artifacts N=5 times; guard-level differences land ONLY in the
-//!      declared guard byte face (an unguarded source is level-invariant).
-//!   B. flavor — debug/release artifacts differ only where the debug /
-//!      release markers put them; a half's bytes equal the build of the
-//!      half-only source ("release-half-only" law).
-//!   C. path/order independence — declaration order (in-file and via
-//!      include) never moves single-function bytes; the whole-artifact
-//!      dispatch/address table is the plan-documented exemption (logged).
-//!   D. idempotence — `build → verify` is green (twice); `build → fmt →
-//!      build` is byte-identical; `burn(template, ∅) == build`.
-//!   E. state independence — `--state` only moves binding resolution: it
-//!      changes the bytes of a bound slot (positive control) and never the
-//!      bytes of an unbound unit.
-//!
-//! Every failure message carries the input fragment and the expected
-//! semantic (CONVENTIONS §2.8). A byte inequality here is a DEFECT
-//! (recorded in docs.loc/hardening/h9.md), never a relaxed assertion.
-//! All sources are kernel-free and tiny (7 hardening lanes compile
-//! concurrently); every subprocess runs under a hard kill cap so a hang
-//! costs the case, not the suite (CONVENTIONS §2.9). Fixtures:
-//! `tests/fixtures/diff-equiv/`.
+//! Equivalent build and invocation paths must agree on their results.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -112,6 +87,7 @@ struct Out {
 /// DEFECT: this case panics, the suite never hangs).
 fn run(dir: &Path, args: &[&str]) -> Out {
     let mut child = Command::new(EXE)
+        .args(["--address-policy", "35:0:1:5"])
         .args(args)
         .current_dir(dir)
         .stdout(Stdio::piped())
@@ -199,8 +175,6 @@ fn json_of(bytes: &[u8], ctx: &str) -> Value {
     serde_json::from_slice(bytes).unwrap_or_else(|e| panic!("{ctx}: not JSON: {e}"))
 }
 
-/// `fitshc fn <file> <name> --raw` — the single-function bytecode face
-/// (plan H9.4's exempted-from-nothing comparison unit).
 fn fn_raw(dir: &Path, file: &str, name: &str) -> String {
     let out = ok(
         run(dir, &["fn", file, name, "--raw"]),
@@ -260,13 +234,6 @@ fn assert_bytes_ne(a: &[u8], b: &[u8], what: &str) {
     );
 }
 
-// ---------------------------------------------------------------------------
-// A. build determinism — same source N=5 builds byte-identical; guard-level
-//    differences land only in the declared guard byte face.
-// ---------------------------------------------------------------------------
-
-/// A1/A2 shared body: N builds (fresh target dirs) of one source at one
-/// configuration; every artifact of every run equals run #1 byte for byte.
 fn n5_identical(tag: &str, fixture: &str, unit: &str, guard: Option<&str>) {
     const N: usize = 5;
     let s = Scratch::new(tag);
@@ -295,23 +262,16 @@ fn n5_identical(tag: &str, fixture: &str, unit: &str, guard: Option<&str>) {
     }
 }
 
-/// A1: five builds of the plain (unguarded, unbound) source.
 #[test]
 fn a_n5_plain_builds_byte_identical() {
     n5_identical("n5plain", "plain.fitsh", "Plain", None);
 }
 
-/// A2: five builds of the guard-sensitive source (determinism holds on the
-/// guarded face too — one fixed level, L2 default).
 #[test]
 fn a_n5_guarded_builds_byte_identical() {
     n5_identical("n5guarded", "guard_decode.fitsh", "Guarded", Some("L2"));
 }
 
-/// A3: the guarded source at L0..L3 compiles to four pairwise DISTINCT
-/// artifacts (the declared guard byte face), and each level is itself
-/// deterministic (a second build at the level reproduces it); build.json
-/// records the level that produced the artifact.
 #[test]
 fn a_guarded_levels_distinct_and_each_deterministic() {
     let s = Scratch::new("guardface");
@@ -346,9 +306,6 @@ fn a_guarded_levels_distinct_and_each_deterministic() {
     }
 }
 
-/// A4: the UNGUARDED source is level-invariant — L0..L3 all emit the same
-/// bytes (guard differences may only land in the declared guarded face,
-/// never in code without guardable constructs).
 #[test]
 fn a_unguarded_source_is_level_invariant() {
     let s = Scratch::new("guardinvar");
@@ -364,13 +321,6 @@ fn a_unguarded_source_is_level_invariant() {
     }
 }
 
-// ---------------------------------------------------------------------------
-// B. flavor — debug/release differences only where the markers put them.
-// ---------------------------------------------------------------------------
-
-/// B1: a source with NO debug/release markers compiles to the SAME .code
-/// and .contractmap.json under --debug and --release; the build record
-/// differs only in its flavor-recording flag fields.
 #[test]
 fn b_unmarked_source_flavors_identical() {
     let s = Scratch::new("flavplain");
@@ -409,8 +359,6 @@ fn b_unmarked_source_flavors_identical() {
     );
 }
 
-/// B2: "release-half-only" — the release artifact of the full halves source
-/// equals the release artifact of the release-half-only twin.
 #[test]
 fn b_release_half_isolation() {
     let s = Scratch::new("relhalf");
@@ -433,8 +381,6 @@ fn b_release_half_isolation() {
     );
 }
 
-/// B3: the mirror face — the debug artifact of the full halves source
-/// equals the debug artifact of the debug-half-only twin.
 #[test]
 fn b_debug_half_isolation() {
     let s = Scratch::new("dbghalf");
@@ -457,9 +403,6 @@ fn b_debug_half_isolation() {
     );
 }
 
-/// B4: the halves differential is non-vacuous — the two halves really
-/// differ (debug artifact != release artifact), and both flavors of the
-/// marked source build green.
 #[test]
 fn b_halves_differential_nonvacuous() {
     let s = Scratch::new("halvesnv");
@@ -475,9 +418,6 @@ fn b_halves_differential_nonvacuous() {
     );
 }
 
-/// B5: a `debug { .. }` statement block is stripped from the release
-/// artifact (release bytes == the hand-stripped twin) while the debug
-/// artifact keeps it and differs from release.
 #[test]
 fn b_debug_block_release_equals_stripped() {
     let s = Scratch::new("dbgblk");
@@ -513,14 +453,6 @@ fn b_debug_block_release_equals_stripped() {
     );
 }
 
-// ---------------------------------------------------------------------------
-// C. path/order independence — declaration order never moves
-//    single-function bytes; the dispatch table is the documented exemption.
-// ---------------------------------------------------------------------------
-
-/// C1: swapping the declaration order of two functions leaves every
-/// single-function byte identical (`fn --raw`) and the size table equal as
-/// a map (`fn --all --json`).
 #[test]
 fn c_function_order_single_function_bytes() {
     let s = Scratch::new("forder");
@@ -541,11 +473,6 @@ fn c_function_order_single_function_bytes() {
     );
 }
 
-/// C2: the plan-documented exemption face — the whole-artifact .code MAY
-/// move with declaration order (global dispatch/address table, slot
-/// allocation order); what must NOT move is the unit identity (name), the
-/// flag configuration, and the compile verdict. The observed table drift is
-/// recorded in the lane log as the exemption.
 #[test]
 fn c_function_order_whole_artifact_exemption() {
     let s = Scratch::new("fexempt");
@@ -576,8 +503,6 @@ fn c_function_order_whole_artifact_exemption() {
     );
 }
 
-/// C3: include order — swapping two fragments (distinct functions) leaves
-/// every single-function byte identical and the size table equal.
 #[test]
 fn c_include_order_single_function_bytes() {
     let s = Scratch::new("fincorder");
@@ -601,10 +526,6 @@ fn c_include_order_single_function_bytes() {
     );
 }
 
-/// C4: the declaration cover law is order-independent — two fragments
-/// declaring the same signature are a directed duplicate error in EITHER
-/// include order (the cover law refuses ambiguity; it never silently
-/// picks a winner).
 #[test]
 fn c_include_order_duplicate_is_directed_error_both_orders() {
     let s = Scratch::new("fincdup");
@@ -624,12 +545,6 @@ fn c_include_order_duplicate_is_directed_error_both_orders() {
     }
 }
 
-// ---------------------------------------------------------------------------
-// D. idempotence — build→verify green; build→fmt→build identical;
-//    burn(template, ∅) == build.
-// ---------------------------------------------------------------------------
-
-/// D1: `build → verify` is green, and stays green when run again (always-green).
 #[test]
 fn d_build_verify_green_and_stays_green() {
     let s = Scratch::new("idemverify");
@@ -648,9 +563,6 @@ fn d_build_verify_green_and_stays_green() {
     }
 }
 
-/// D2: `build → fmt → build` is byte-identical (formatting must never move
-/// a compiled byte), `fmt --check` flips 1 → 0 across the format, and
-/// `fmt` is idempotent (the second run is a no-op).
 #[test]
 fn d_fmt_roundtrip_byte_identical_and_idempotent() {
     let s = Scratch::new("idemfmt");
@@ -687,10 +599,6 @@ fn d_fmt_roundtrip_byte_identical_and_idempotent() {
     assert_bytes_eq(&twice, &once, "fmt(fmt(x)) == fmt(x)");
 }
 
-/// D3: `burn(template, ∅) == build` — burning with an EMPTY binding chain
-/// degrades to the template: the artifact equals a plain build byte for
-/// byte, the record shows zero bindings, no fallback recompile, and
-/// template hash == output hash.
 #[test]
 fn d_burn_empty_bindings_equals_build() {
     let s = Scratch::new("idemburn");
@@ -738,12 +646,6 @@ fn d_burn_empty_bindings_equals_build() {
     );
 }
 
-// ---------------------------------------------------------------------------
-// E. state independence — --state only moves binding resolution.
-// ---------------------------------------------------------------------------
-
-/// E3 (positive control): `--state` really is parsed — two states binding
-/// the unit's const slot to different values burn DIFFERENT artifacts.
 #[test]
 fn e_state_binding_moves_bound_slot_bytes() {
     let s = Scratch::new("statectl");
@@ -791,8 +693,6 @@ fn e_state_binding_moves_bound_slot_bytes() {
     );
 }
 
-/// E1: a state carrying only UNRELATED bindings must not change the bytes
-/// of a unit it does not bind — identical to the no-state burn.
 #[test]
 fn e_state_unrelated_binding_changes_nothing() {
     let s = Scratch::new("stateunrel");
@@ -841,8 +741,6 @@ fn e_state_unrelated_binding_changes_nothing() {
     );
 }
 
-/// E2/E4: a world-only state (height/author/balances — no const/addr
-/// layer at all) must not change the bytes of an unbound unit.
 #[test]
 fn e_state_world_only_changes_nothing() {
     let s = Scratch::new("stateworld");
@@ -892,8 +790,6 @@ fn e_state_world_only_changes_nothing() {
     );
 }
 
-/// E5: verify with `--state` on an unbound unit stays green — the state
-/// layer rides binding resolution only, it must not flip the compare.
 #[test]
 fn e_verify_with_state_stays_green_on_unbound_unit() {
     let s = Scratch::new("stateverify");

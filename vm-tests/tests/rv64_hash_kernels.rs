@@ -25,9 +25,9 @@
 mod c3lib;
 
 use c3lib::{Interp, Rv64, frontend};
-use vm::calc::CalcRunLimits;
 #[allow(unused_imports)]
-use vm::ir::rv64::{ARENA_SIZE_MAX, Rv64Mode, lower_body_mode_arena};
+use fitsh_compiler::ir::rv64::{ARENA_SIZE_MAX, Rv64Mode, lower_body_mode_arena};
+use rv64::CalcRunLimits;
 
 /* ================================================================== */
 /* Shared helpers.                                                     */
@@ -99,14 +99,14 @@ struct ModeImage {
 
 fn measure_modes(body: &str) -> Vec<(&'static str, ModeImage)> {
     let (ir, _) = frontend(body).unwrap_or_else(|e| panic!("frontend: {e}"));
-    let cap = vm::calc::SpaceCap::new(0);
+    let cap = vm::rt::calc::SpaceCap::new(0);
     let mut out = Vec::new();
     for &mode in c3lib::MODES.iter() {
-        let lo = lower_body_mode_arena(&ir, true, mode, RUN_ARENA)
+        let lo = lower_body_mode_arena(&ir, true, mode, RUN_ARENA, &test_address_policy())
             .unwrap_or_else(|e| panic!("lower {mode:?}: {e}"));
         let profile = match mode {
-            Rv64Mode::Im => vm::calc::container::CALC_PROFILE_RV64IM,
-            _ => vm::calc::container::CALC_PROFILE_RV64IMC,
+            Rv64Mode::Im => vm::rt::calc::container::CALC_PROFILE_RV64IM,
+            _ => vm::rt::calc::container::CALC_PROFILE_RV64IMC,
         };
         let container = lo
             .pack_segments_profile(&cap, 64, 4800, 64, profile)
@@ -1248,7 +1248,7 @@ fn h13_container_budget_includes_rodata() {
 /// in-file hand-written reference (no external crate, the M2-a precedent).
 #[test]
 fn gt_c_container_sha256_probe() {
-    let cap = vm::calc::SpaceCap::new(0);
+    let cap = vm::rt::calc::SpaceCap::new(0);
     for (name, src) in [
         ("sha256_single_block", sha256_single_block_src()),
         ("sha256_multi_block", sha256_multi_block_src()),
@@ -1256,11 +1256,11 @@ fn gt_c_container_sha256_probe() {
     ] {
         let (ir, _) = frontend(&src).unwrap_or_else(|e| panic!("frontend {name}: {e}"));
         for &mode in c3lib::MODES.iter() {
-            let lo = lower_body_mode_arena(&ir, true, mode, RUN_ARENA)
+            let lo = lower_body_mode_arena(&ir, true, mode, RUN_ARENA, &test_address_policy())
                 .unwrap_or_else(|e| panic!("lower {name} {mode:?}: {e}"));
             let profile = match mode {
-                Rv64Mode::Im => vm::calc::container::CALC_PROFILE_RV64IM,
-                _ => vm::calc::container::CALC_PROFILE_RV64IMC,
+                Rv64Mode::Im => vm::rt::calc::container::CALC_PROFILE_RV64IM,
+                _ => vm::rt::calc::container::CALC_PROFILE_RV64IMC,
             };
             let container = lo
                 .pack_segments_profile(&cap, 64, 4800, 64, profile)
@@ -1275,4 +1275,13 @@ fn gt_c_container_sha256_probe() {
             );
         }
     }
+}
+
+fn test_address_policy() -> chain_policy::ChainPolicy {
+    hvm_address::VmPolicy::bind_versions(
+        chain_policy::ChainPolicy::from_bits(35, chain_policy::Signer::ReservedLow32(0)).unwrap(),
+        1,
+        5,
+    )
+    .unwrap()
 }

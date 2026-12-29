@@ -7,8 +7,8 @@
 # internals, so mutation testing lives on the fullnode side):
 #
 #   default target files (override with MUTANT_FILES="a b c"):
-#     vm/src/fitshc/compiler.rs      (compiler core, 3.2k lines)
-#     fitshc/src/burn_wire.rs        (burn wire path, 0.8k lines)
+#     compiler/src/fitshc/compiler.rs      (compiler core, 3.2k lines)
+#     src/burn_wire.rs        (burn wire path, 0.8k lines)
 #
 # Behaviour:
 #   - mutants run in parallel `-j3`, whole run timeboxed by --minutes (default
@@ -23,7 +23,7 @@
 # anywhere really — the script locates itself via $0 and derives:
 #   FT_ROOT  = directory containing scripts/  (fullnodetest checkout)
 #   FN_ROOT  = HARDENING_FULLNODE_ROOT env override, else FT_ROOT/..
-#              (the fullnode workspace the ft checkout is nested in)
+#              (the fitshc workspace the ft checkout is nested in)
 #
 # Usage:
 #   bash scripts/mutants.sh [--enforce] [--minutes 30] [--jobs 3] [--files "f1 f2"]
@@ -34,7 +34,7 @@ set -u -o pipefail
 ENFORCE=0
 MINUTES=30
 JOBS=3
-FILES="${MUTANT_FILES:-vm/src/fitshc/compiler.rs fitshc/src/burn_wire.rs}"
+FILES="${MUTANT_FILES:-compiler/src/fitshc/compiler.rs src/burn_wire.rs}"
 while [ $# -gt 0 ]; do
   case "$1" in
     --enforce) ENFORCE=1; shift ;;
@@ -47,10 +47,10 @@ done
 
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd) || exit 2
 FT_ROOT=$(cd "$SCRIPT_DIR/.." && pwd) || exit 2
-FN_ROOT=$(cd "${HARDENING_FULLNODE_ROOT:-$FT_ROOT/..}" && pwd) || exit 2
-if [ ! -f "$FN_ROOT/vm/Cargo.toml" ]; then
-  echo "mutants.sh: $FN_ROOT does not look like the fullnode workspace" >&2
-  echo "  (set HARDENING_FULLNODE_ROOT to the fullnode checkout)" >&2
+FN_ROOT=$(cd "${HARDENING_FULLNODE_ROOT:-$FT_ROOT/..}/fitshc" && pwd) || exit 2
+if [ ! -f "$FN_ROOT/compiler/Cargo.toml" ]; then
+  echo "mutants.sh: $FN_ROOT does not look like the fitshc workspace" >&2
+  echo "  (set HARDENING_FULLNODE_ROOT to the next checkout)" >&2
   exit 2
 fi
 for f in $FILES; do

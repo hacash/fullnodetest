@@ -64,7 +64,7 @@ pub fn register(registry: &mut TestRegistry) {
                 description: "Verify the right operand evaluated: div fault, not a short-circuited 0".to_string(),
                 assertion: Assertion::TxFailure {
                     error_contains: Some(
-                        "Arithmetic(90): arithmetic div check failed with U64(5) and U64(0)"
+                        "Arithmetic(521): arithmetic div check failed with U64(5) and U64(0)"
                             .to_string(),
                     ),
                 },
@@ -135,7 +135,7 @@ pub fn register(registry: &mut TestRegistry) {
                 description: "Verify the right operand evaluated: div fault, not a short-circuited 1".to_string(),
                 assertion: Assertion::TxFailure {
                     error_contains: Some(
-                        "Arithmetic(90): arithmetic div check failed with U64(5) and U64(0)"
+                        "Arithmetic(521): arithmetic div check failed with U64(5) and U64(0)"
                             .to_string(),
                     ),
                 },

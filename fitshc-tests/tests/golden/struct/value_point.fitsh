@@ -1,8 +1,8 @@
 pragma fitsh 1.0.0
 
 // ============================================================================
-// StructValue — fixed-width struct design standard (golden source; inert
-// until the struct feature lands: not registered in fitsh.toml).
+// StructValue — fixed-width struct design standard.
+// Checked with the matching test entry in this directory.
 //
 // This file pins ALL fixed-width struct semantics. Fixed-width = every
 // field is a fixed-size scalar (bool/u8/u16/u32/u64/u128/address); the

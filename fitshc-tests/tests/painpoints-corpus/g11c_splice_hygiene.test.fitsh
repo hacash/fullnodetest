@@ -3,7 +3,7 @@ pragma fitsh 1.0.0
 // ============================================================================
 // G-11c test roots (see g11c_splice_hygiene.fitsh).
 //
-// Root matrix (cell -> file -> expectation, mirrored in pack README.md):
+// Root matrix (cell -> file -> expectation):
 //   g11c1 splice hygiene with shadowing caller local  normal   assert r["ok"]
 //        (mk(3) = Point{4,3}, area 12, probe == 123)
 //   g11c2 splice value across framed argv boundary    boundary assert r["ok"]

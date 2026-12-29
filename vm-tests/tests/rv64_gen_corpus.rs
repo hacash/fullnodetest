@@ -125,10 +125,10 @@ pub mod c3lib;
 
 use c3lib::*;
 
-use vm::ValueTy;
-use vm::fitshc::{CompiledCode, compile_body};
-use vm::ir::rv64::{ARENA_SIZE_MAX, lower_body_mode_arena};
-use vm::lang::Tokenizer;
+use fitsh_compiler::ValueTy;
+use fitsh_compiler::fitshc::{CompiledCode, compile_body};
+use fitsh_compiler::ir::rv64::{ARENA_SIZE_MAX, lower_body_mode_arena};
+use fitsh_compiler::lang::Tokenizer;
 
 /* The test tiers. All test bodies are verbatim from the P1-C2/P2-F2
  * deliverable; the generator/harness/classifier now live in c3lib
@@ -222,16 +222,14 @@ fn c2_probe_choose_arm_evaluation() {
 /// new D10 row and the widened any-rv64-outcome semantics.
 #[test]
 fn c2_probe_pinned_divergence_rows() {
-    // D1: shift ≥ 64 — interpreter Arithmetic(90), rv64 masks to 63 (Ok).
+    // D1: both backends must reject a count outside the left operand width.
     let body = "var c0 = (byte(data, 0) as u64)\nvar r = (c0 << 64u64)\nreturn r as bytes";
     let it = Interp::try_build(body).unwrap();
     let rv = Rv64::try_build(body).unwrap();
     let v = knock_one(&rv, &it, &Feat::default(), &[1u8]);
-    assert_eq!(v, Verdict::PinD1ShiftMask, "D1 row (90 vs Ok)");
+    assert_eq!(v, Verdict::AgreeTrap90, "D1 shift by 64");
 
-    // D1 widened: masked shift followed by a LATER rv64 trap (the interpreter
-    // died at the shift; rv64 continues into `require 5000000` → exit
-    // 5000000). Any rv64 outcome is the pinned semantics.
+    // Both backends must trap before the later require.
     let body_ls = format!(
         "{}var r = ((c0 << 100u64) != 0u64)\nrequire 5000000u64, r\nreturn 1u64 as bytes",
         word_dec("c0", 0)
@@ -241,8 +239,8 @@ fn c2_probe_pinned_divergence_rows() {
     let v_ls = knock_one(&rv_ls, &it_ls, &Feat::default(), &[1u8; 8]);
     assert_eq!(
         v_ls,
-        Verdict::PinD1ShiftMask,
-        "D1 widened row (90 vs later-trap)"
+        Verdict::AgreeTrap90,
+        "D1 shift must precede later trap"
     );
 
     // D2: byte OOB — empty input (42 vs 71) and index ≥ 2¹⁶ (72 vs 71).
@@ -516,7 +514,12 @@ fn c2_probe_candidate_bug_pins() {
         .as_ref()
         .expect_err("interpreter must Nil-fault on the uninit read");
     assert_eq!(f20.code, 90);
-    assert!(f20.msg.contains("Nil"), "uninit-use message: {}", f20.msg);
+    assert!(
+        f20.msg
+            .contains("cannot compare different types nil and 5u64"),
+        "uninit-use message: {}",
+        f20.msg
+    );
     for (mode, r) in &rr20 {
         assert_eq!(
             r.as_ref().err(),
@@ -644,7 +647,7 @@ fn c2_probe_bug013_xop_self_leak() {
     // lowering: all three modes must succeed (ImcRemap previously rejected)
     let (ir, _) = frontend(body).expect("frontend");
     for &mode in MODES.iter() {
-        let lo = lower_body_mode_arena(&ir, true, mode, ARENA_SIZE_MAX);
+        let lo = lower_body_mode_arena(&ir, true, mode, ARENA_SIZE_MAX, &test_address_policy());
         let lo = lo.unwrap_or_else(|e| {
             panic!("BUG-013 regression: {mode:?} must lower self-ref XOP: {e}")
         });
@@ -1214,25 +1217,31 @@ fn c2_determinism_quick() {
                 "seed {seed} mode {m1:?} containers differ across compiles"
             );
         }
-        let tokens = Tokenizer::new(case.body.as_bytes()).parse().expect("tok");
+        let tokens = Tokenizer::new(case.body.as_bytes(), test_address_policy())
+            .parse()
+            .expect("tok");
         let (_, c1, _) = compile_body(
             tokens,
             vec![("data".to_string(), ValueTy::Bytes)],
             &[],
             &[],
             false,
+            &test_address_policy(),
         )
         .expect("cb 1");
         let CompiledCode::Bytecode(b1) = c1 else {
             panic!("bytecode 1")
         };
-        let tokens = Tokenizer::new(case.body.as_bytes()).parse().expect("tok");
+        let tokens = Tokenizer::new(case.body.as_bytes(), test_address_policy())
+            .parse()
+            .expect("tok");
         let (_, c2, _) = compile_body(
             tokens,
             vec![("data".to_string(), ValueTy::Bytes)],
             &[],
             &[],
             false,
+            &test_address_policy(),
         )
         .expect("cb 2");
         let CompiledCode::Bytecode(b2) = c2 else {
@@ -1513,106 +1522,125 @@ fn c2_determinism_50() {
     println!("DETERMINISM: all {n} seeds regenerate + recompile byte-identical");
 }
 
-/// P2-C4 S4: cross-PROCESS determinism — phase 1 dumps the generated
-/// corpus artifacts (body text + per-mode packed container bytes) to a
-/// directory; phase 2 runs in a FRESH process, regenerates + recompiles
-/// the same seeds and byte-compares against the dump. This excludes
-/// in-process memoization false positives by construction (two separate
-/// `cargo test` invocations are two separate OS processes).
-/// Env: GEN_DET_CROSS_PHASE ("1" dump / "2" verify; unset = no-op),
-/// GEN_DET_CROSS_N (default 128 bodies), GEN_DET_CROSS_SEED0
-/// (default 0xDE7C_0000_0000_0001), GEN_DET_CROSS_DIR (default
-/// /tmp/c4_det_cross). Defaults keep every existing tier unchanged.
-#[test]
-#[ignore]
-fn c2_determinism_cross_process() {
-    let phase = std::env::var("GEN_DET_CROSS_PHASE").unwrap_or_default();
-    if phase != "1" && phase != "2" {
-        println!("GEN_DET_CROSS_PHASE unset: cross-process determinism disabled (default off)");
-        return;
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum CorpusPhase {
+    Record,
+    Compare,
+}
+
+/// Rebuild each seed once in each process. The second process always opens
+/// the first process's artifacts read-only, including the buildability map.
+fn cross_process_corpus(
+    phase: CorpusPhase,
+    dir: &std::path::Path,
+    seed0: u64,
+    n: u64,
+) -> std::io::Result<usize> {
+    use std::{fs, io};
+    if phase == CorpusPhase::Record {
+        fs::create_dir_all(dir)?;
     }
-    let n = env_u64("GEN_DET_CROSS_N", 128);
-    let seed0 = env_u64("GEN_DET_CROSS_SEED0", 0xDE7C_0000_0000_0001);
-    let dir = std::env::var("GEN_DET_CROSS_DIR").unwrap_or_else(|_| "/tmp/c4_det_cross".into());
-    std::fs::create_dir_all(&dir).expect("cross-process dir");
-    // buildable-flag manifest shared by both phases (mirror-overflow bodies
-    // are consistently unbuildable without downsizing — compare the flag)
-    let mut buildable = Vec::new();
+    let check = |name: &str, bytes: &[u8]| -> io::Result<()> {
+        let path = dir.join(name);
+        match phase {
+            CorpusPhase::Record => fs::write(path, bytes),
+            CorpusPhase::Compare => {
+                let saved = fs::read(&path)?;
+                if saved != bytes {
+                    return Err(io::Error::new(
+                        io::ErrorKind::InvalidData,
+                        format!("cross-process mismatch in {}", path.display()),
+                    ));
+                }
+                Ok(())
+            }
+        }
+    };
+
+    let mut manifest = String::new();
+    let mut buildable = 0;
     for i in 0..n {
         let seed = seed0.wrapping_add(i);
         let case = generate_case(seed, 10, GenBudget::default());
         let built = Rv64::try_build(&case.body);
-        buildable.push((seed, built.is_ok()));
-        match built {
-            Ok(rv) => {
-                let mut blob = Vec::new();
-                // containers follow c3lib MODES order: Im, Imc, ImcRemap
-                for (idx, (_m, c)) in rv.containers.iter().enumerate() {
-                    blob.extend_from_slice(&(idx as u8).to_le_bytes());
-                    blob.extend_from_slice(&(c.len() as u64).to_le_bytes());
-                    blob.extend_from_slice(c);
-                }
-                std::fs::write(format!("{dir}/{seed}.body"), &case.body).expect("write body");
-                std::fs::write(format!("{dir}/{seed}.bin"), &blob).expect("write containers");
-            }
-            Err(_) => {
-                let _ = std::fs::remove_file(format!("{dir}/{seed}.body"));
-                let _ = std::fs::remove_file(format!("{dir}/{seed}.bin"));
-            }
-        }
-    }
-    let manifest: String = buildable
-        .iter()
-        .map(|(seed, ok)| {
-            format!(
-                "{seed} {}
-",
-                if *ok { 1 } else { 0 }
-            )
-        })
-        .collect();
-    std::fs::write(format!("{dir}/manifest.txt"), &manifest).expect("write manifest");
-    if phase == "1" {
-        println!(
-            "CROSS-PROCESS PHASE 1: dumped {n} seeds to {dir} (buildable {})",
-            buildable.iter().filter(|(_, ok)| *ok).count()
-        );
-        return;
-    }
-    // phase 2: fresh process — REGENERATE from the seeds (no reuse of the
-    // dumped bodies) and byte-compare text + all three container encodings
-    let manifest_disk =
-        std::fs::read_to_string(format!("{dir}/manifest.txt")).expect("read manifest");
-    assert_eq!(
-        manifest, manifest_disk,
-        "cross-process: buildable flags differ"
-    );
-    for (seed, ok) in buildable.iter() {
-        let case = generate_case(*seed, 10, GenBudget::default());
-        if *ok {
-            let body_disk =
-                std::fs::read_to_string(format!("{dir}/{seed}.body")).expect("read body");
-            assert_eq!(
-                case.body, body_disk,
-                "seed {seed}: body text differs across processes"
-            );
-            let bin_disk = std::fs::read(format!("{dir}/{seed}.bin")).expect("read containers");
-            let rv = Rv64::try_build(&case.body).expect("phase-2 rebuild must succeed");
+        manifest.push_str(&format!("{seed} {}\n", u8::from(built.is_ok())));
+        if let Ok(rv) = built {
+            buildable += 1;
             let mut blob = Vec::new();
-            for (idx, (_m, c)) in rv.containers.iter().enumerate() {
-                blob.extend_from_slice(&(idx as u8).to_le_bytes());
-                blob.extend_from_slice(&(c.len() as u64).to_le_bytes());
-                blob.extend_from_slice(c);
+            // Containers follow c3lib MODES order (Im, Imc, ImcRemap).
+            for (idx, (_, container)) in rv.containers.iter().enumerate() {
+                blob.push(idx as u8);
+                blob.extend_from_slice(&(container.len() as u64).to_le_bytes());
+                blob.extend_from_slice(container);
             }
-            assert_eq!(
-                blob, bin_disk,
-                "seed {seed}: container bytes differ across processes"
-            );
+            check(&format!("{seed}.body"), case.body.as_bytes())?;
+            check(&format!("{seed}.bin"), &blob)?;
+        } else if phase == CorpusPhase::Record {
+            // A previous dump in this directory may have built this seed.
+            for ext in ["body", "bin"] {
+                let path = dir.join(format!("{seed}.{ext}"));
+                if path.try_exists()? {
+                    fs::remove_file(path)?;
+                }
+            }
         }
     }
-    println!(
-        "CROSS-PROCESS PHASE 2: {n} seeds regenerated + recompiled byte-identical in a fresh process"
-    );
+    check("manifest.txt", manifest.as_bytes())?;
+    Ok(buildable)
+}
+
+/// Run this test in two processes sharing GEN_DET_CROSS_DIR. Phase 1
+/// records 128 seeds by default. Phase 2 recompiles and checks all outputs.
+#[test]
+#[ignore]
+fn c2_determinism_cross_process() {
+    let phase = match std::env::var("GEN_DET_CROSS_PHASE").as_deref() {
+        Ok("1") => CorpusPhase::Record,
+        Ok("2") => CorpusPhase::Compare,
+        Err(_) => {
+            println!("GEN_DET_CROSS_PHASE unset: cross-process determinism disabled (default off)");
+            return;
+        }
+        _ => panic!("GEN_DET_CROSS_PHASE must be 1 or 2"),
+    };
+    let n = env_u64("GEN_DET_CROSS_N", 128);
+    let seed0 = env_u64("GEN_DET_CROSS_SEED0", 0xDE7C_0000_0000_0001);
+    let dir = std::env::var("GEN_DET_CROSS_DIR").unwrap_or_else(|_| "/tmp/c4_det_cross".into());
+    let built = cross_process_corpus(phase, std::path::Path::new(&dir), seed0, n).unwrap();
+    match phase {
+        CorpusPhase::Record => {
+            println!("CROSS-PROCESS PHASE 1: dumped {n} seeds to {dir} (buildable {built})")
+        }
+        CorpusPhase::Compare => println!(
+            "CROSS-PROCESS PHASE 2: {n} seeds regenerated, {built} byte-identical builds in a fresh process"
+        ),
+    }
+}
+
+#[test]
+fn c2_cross_process_compare_refuses_to_overwrite_differences() {
+    use std::fs;
+    let seed = 0xDE7C_0000_0000_0001;
+    let dir = std::env::temp_dir().join(format!("fitsh-corpus-test-{}", std::process::id()));
+    fs::create_dir(&dir).unwrap();
+    let run = |phase| cross_process_corpus(phase, &dir, seed, 1);
+    assert_eq!(run(CorpusPhase::Record).unwrap(), 1);
+    for file in [
+        format!("{seed}.body"),
+        format!("{seed}.bin"),
+        "manifest.txt".into(),
+    ] {
+        let path = dir.join(&file);
+        let original = fs::read(&path).unwrap();
+        fs::write(&path, b"changed").unwrap();
+        let error = run(CorpusPhase::Compare).unwrap_err();
+        assert_eq!(error.kind(), std::io::ErrorKind::InvalidData);
+        assert!(error.to_string().contains(&file), "{error}");
+        assert_eq!(fs::read(&path).unwrap(), b"changed");
+        fs::write(&path, original).unwrap();
+    }
+    assert_eq!(run(CorpusPhase::Compare).unwrap(), 1);
+    fs::remove_dir_all(dir).unwrap();
 }
 
 /// P2-C3 B1 — constraint ⑥ unfreeze probe: ≥200 randomized BYTES×BYTES
@@ -1736,4 +1764,13 @@ fn c2_probe_bytes_if_arms() {
     );
     assert!(stats.knocks > 1000, "probe must knock a real corpus");
     stats.assert_fixed_rows_zero("bytes-if-probe");
+}
+
+fn test_address_policy() -> chain_policy::ChainPolicy {
+    hvm_address::VmPolicy::bind_versions(
+        chain_policy::ChainPolicy::from_bits(35, chain_policy::Signer::ReservedLow32(0)).unwrap(),
+        1,
+        5,
+    )
+    .unwrap()
 }

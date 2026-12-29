@@ -1,5 +1,5 @@
-# fitshc test lock v2
-# fitshc 1.0.0  params mainnet d8bf7d160e305f3e  height 100000  kernels   guard L2
+# fitshc test lock
+# fitshc params mainnet b864d9eaa3f41105  height 100000  kernels   guard L2
 
 [fragment::check_view_and_wire]
 gas = compute 205 resource 95 storage 0
@@ -8,21 +8,21 @@ hac alice 9997864949:240 -> 9997714948:240
 result = ok
 
 [fragment::combined_two_ops]
-gas = compute 1093 resource 863 storage 0
+gas = compute 1290 resource 904 storage 0
 hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
 hac alice 9997864949:240 -> 9996767948:240
 hacd alice [VMMNZA, TUSETH] -> [TUSETH, VMMNZA]
 result = ok
 
 [fragment::construct_data_nonempty]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 46u8
+gas = compute 125 resource 75 storage 0
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":46,"type":"u8"},"vm":651}
 height 100000
 result = ok
 
 [fragment::construct_issuer_mismatch]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 48u8
+gas = compute 189 resource 98 storage 0
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":48,"type":"u8"},"vm":651}
 height 100000
 result = ok
 
@@ -33,12 +33,12 @@ hac alice 9997864949:240 -> 9997766448:240
 result = ok
 
 [fragment::hac_in_rejected]
-gas = compute 0 resource 0 storage 0
-revert = ActCallError(95): CallNotExist(51): abst call PayableHAC not found in kTfTUVgLA4xrRVfruvvsWZpGxhd877GXQ
+gas = compute 196 resource 51 storage 0
+failure = {"cause":451,"code":604,"exit":"fault","host":{"action":1,"class":null,"code":451,"origin":5,"revert":false},"kind":"other","origin":5,"stage":"host","vm":604}
 result = ok
 
 [fragment::hacd_out_only#1]
-gas = compute 578 resource 464 storage 0
+gas = compute 775 resource 505 storage 0
 hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
 hac alice 9997864949:240 -> 9997224948:240
 asset alice 1028 0:0 -> 1:248
@@ -48,22 +48,22 @@ hacd HacdsFragment [] -> [VMMNZA]
 result = ok
 
 [fragment::hacd_out_only#2]
-gas = compute 0 resource 0 storage 0
-revert = ActCallError(95): UserAbort(150): require failed: 18u8
+gas = compute 304 resource 107 storage 0
+failure = {"cause":651,"code":604,"depth":1,"exit":"fault","host":{"action":8,"class":null,"code":651,"origin":5,"revert":false},"kind":"require","origin":5,"stage":"host","value":{"data":18,"type":"u8"},"vm":604}
 result = ok
 
 [fragment::in_only_donation]
-gas = compute 230 resource 105 storage 0
-revert = require failed: 18u8
+gas = compute 424 resource 146 storage 0
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":18,"type":"u8"},"vm":651}
 result = ok
 
 [fragment::out_only_steal]
-gas = compute 0 resource 0 storage 0
-revert = ActCallError(95): UserAbort(150): require failed: 18u8
+gas = compute 336 resource 119 storage 0
+failure = {"cause":651,"code":604,"depth":1,"exit":"fault","host":{"action":18,"class":null,"code":651,"origin":5,"revert":false},"kind":"require","origin":5,"stage":"host","value":{"data":18,"type":"u8"},"vm":604}
 result = ok
 
 [fragment::redeem_back#1]
-gas = compute 586 resource 467 storage 0
+gas = compute 783 resource 508 storage 0
 hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
 hac alice 9997864949:240 -> 9997219448:240
 asset alice 1028 0:0 -> 2:248
@@ -73,7 +73,7 @@ hacd alice [VMMNZA, TUSETH] -> []
 result = ok
 
 [fragment::redeem_back#2]
-gas = compute 758 resource 515 storage 0
+gas = compute 955 resource 556 storage 0
 hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 2:240 -> 3:240
 hac alice 9997219448:240 -> 9996463947:240
 asset alice 1028 2:248 -> 0:0
@@ -83,33 +83,33 @@ hacd HacdsFragment [VMMNZA, TUSETH] -> []
 result = ok
 
 [fragment::redeem_in_only]
-gas = compute 0 resource 0 storage 0
-revert = ActCallRevert(96): address "1PQtTnSa3qqEBzewKfBAtX94Ws8dkW4EuB" asset is insufficient, at least 100000000
+gas = compute 127 resource 19 storage 0
+failure = {"cause":605,"code":605,"exit":"revert","host":{"action":17,"class":null,"code":0,"origin":0,"revert":true},"kind":"other","origin":5,"stage":"host","vm":605}
 result = ok
 
 [fragment::redeem_subcoin]
-gas = compute 0 resource 0 storage 0
-revert = ActCallRevert(96): address "1PQtTnSa3qqEBzewKfBAtX94Ws8dkW4EuB" asset is insufficient, at least 150000000
+gas = compute 136 resource 20 storage 0
+failure = {"cause":605,"code":605,"exit":"revert","host":{"action":17,"class":null,"code":0,"origin":0,"revert":true},"kind":"other","origin":5,"stage":"host","vm":605}
 result = ok
 
 [fragment::sat_in_rejected]
-gas = compute 0 resource 0 storage 0
-revert = ActCallError(95): [normal] buffer too short for Uint8
+gas = compute 100 resource 5 storage 0
+failure = {"cause":604,"code":604,"exit":"fault","host":{"action":10,"class":"invalid_format","code":0,"origin":11,"revert":false},"kind":"other","origin":5,"stage":"host","vm":604}
 result = ok
 
 [fragment::serial_mismatch_payable]
-gas = compute 0 resource 0 storage 0
-revert = ActCallError(95): UserAbort(150): require failed: 30u8
+gas = compute 222 resource 76 storage 0
+failure = {"cause":651,"code":604,"depth":1,"exit":"fault","host":{"action":17,"class":null,"code":651,"origin":5,"revert":false},"kind":"require","origin":5,"stage":"host","value":{"data":30,"type":"u8"},"vm":604}
 result = ok
 
 [fragment::serial_mismatch_permit]
 asset HacdsFragment = 1029 100
-gas = compute 0 resource 0 storage 0
-revert = ActCallError(95): UserAbort(150): require failed: 39u8
+gas = compute 222 resource 76 storage 0
+failure = {"cause":651,"code":604,"depth":1,"exit":"fault","host":{"action":18,"class":null,"code":651,"origin":5,"revert":false},"kind":"require","origin":5,"stage":"host","value":{"data":39,"type":"u8"},"vm":604}
 result = ok
 
 [fragment::split_one_bob]
-gas = compute 636 resource 481 storage 0
+gas = compute 833 resource 522 storage 0
 hac bob 1:250 -> 9999322499:240
 asset bob 1028 0:0 -> 1:248
 hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
@@ -119,12 +119,12 @@ hacd bob [WTYUIA] -> []
 result = ok
 
 [fragment::split_overdraw]
-gas = compute 0 resource 0 storage 0
-revert = ActCallError(95): UserAbort(150): require failed: 18u8
+gas = compute 520 resource 187 storage 0
+failure = {"cause":651,"code":604,"depth":1,"exit":"fault","host":{"action":18,"class":null,"code":651,"origin":5,"revert":false},"kind":"require","origin":5,"stage":"host","value":{"data":18,"type":"u8"},"vm":604}
 result = ok
 
 [fragment::split_two]
-gas = compute 762 resource 517 storage 0
+gas = compute 959 resource 558 storage 0
 hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
 hac alice 9997864949:240 -> 9997106448:240
 asset alice 1028 0:0 -> 2:248
@@ -134,16 +134,16 @@ hacd alice [VMMNZA, TUSETH] -> []
 result = ok
 
 [fragment::split_underdraw]
-gas = compute 0 resource 0 storage 0
-revert = ActCallError(95): UserAbort(150): require failed: 18u8
+gas = compute 520 resource 187 storage 0
+failure = {"cause":651,"code":604,"depth":1,"exit":"fault","host":{"action":18,"class":null,"code":651,"origin":5,"revert":false},"kind":"require","origin":5,"stage":"host","value":{"data":18,"type":"u8"},"vm":604}
 result = ok
 
 [fragment::zero_amount_out_rejected_by_ledger]
-gas = compute 0 resource 0 storage 0
-revert = ActCallError(95): asset sub amount cannot be empty
+gas = compute 126 resource 17 storage 0
+failure = {"cause":604,"code":604,"exit":"fault","host":{"action":18,"class":null,"code":0,"origin":0,"revert":false},"kind":"other","origin":5,"stage":"host","vm":604}
 result = ok
 
 [fragment::zero_count_rejected_by_ledger]
-gas = compute 0 resource 0 storage 0
-revert = ActCallError(95): diamonds quantity cannot be zero
+gas = compute 100 resource 6 storage 0
+failure = {"cause":604,"code":604,"exit":"fault","host":{"action":7,"class":null,"code":0,"origin":0,"revert":false},"kind":"other","origin":5,"stage":"host","vm":604}
 result = ok

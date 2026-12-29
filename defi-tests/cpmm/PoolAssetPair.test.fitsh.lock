@@ -1,87 +1,87 @@
-# fitshc test lock v2
-# fitshc 1.0.0  params mainnet d8bf7d160e305f3e  height 100000  kernels   guard L2
+# fitshc test lock
+# fitshc params mainnet b864d9eaa3f41105  height 100000  kernels   guard L2
 
 [cpmm::construct_fee_10000_revert]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 128u8
+gas = compute 187 resource 119 storage 0
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":128,"type":"u8"},"vm":651}
 height 100000
 result = ok
 
 [cpmm::construct_fee_65535_revert]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 128u8
+gas = compute 187 resource 119 storage 0
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":128,"type":"u8"},"vm":651}
 height 100000
 result = ok
 
 [cpmm::construct_len25_revert]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 121u8
+gas = compute 99 resource 84 storage 0
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":121,"type":"u8"},"vm":651}
 height 100000
 result = ok
 
 [cpmm::construct_len27_revert]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 121u8
+gas = compute 99 resource 84 storage 0
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":121,"type":"u8"},"vm":651}
 height 100000
 result = ok
 
 [cpmm::construct_lp_eq_s0_revert]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 127u8
+gas = compute 177 resource 116 storage 0
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":127,"type":"u8"},"vm":651}
 height 100000
 result = ok
 
 [cpmm::construct_lp_eq_s1_revert]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 127u8
+gas = compute 177 resource 116 storage 0
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":127,"type":"u8"},"vm":651}
 height 100000
 result = ok
 
 [cpmm::construct_lp_insufficient_revert]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 138u8
+gas = compute 417 resource 223 storage 0
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":138,"type":"u8"},"vm":651}
 height 100000
 result = ok
 
 [cpmm::construct_lp_small_revert]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 127u8
+gas = compute 177 resource 116 storage 0
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":127,"type":"u8"},"vm":651}
 height 100000
 result = ok
 
 [cpmm::construct_no_meta]
-gas = compute 0 resource 0 storage 0
-revert = ActCallError(95): asset serial 21 not found
+gas = compute 236 resource 130 storage 0
+failure = {"cause":604,"code":604,"exit":"fault","host":{"action":1540,"class":null,"code":0,"origin":0,"revert":false},"kind":"other","origin":5,"stage":"host","vm":604}
 height 100000
 result = ok
 
 [cpmm::construct_s0_range_revert]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 125u8
+gas = compute 141 resource 104 storage 0
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":125,"type":"u8"},"vm":651}
 height 100000
 result = ok
 
 [cpmm::construct_s1_range_revert]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 126u8
+gas = compute 159 resource 109 storage 0
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":126,"type":"u8"},"vm":651}
 height 100000
 result = ok
 
 [cpmm::construct_same_side_revert]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 125u8
+gas = compute 141 resource 104 storage 0
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":125,"type":"u8"},"vm":651}
 height 100000
 result = ok
 
 [cpmm::construct_wrong_issuer_revert]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 133u8
+gas = compute 281 resource 165 storage 0
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":133,"type":"u8"},"vm":651}
 height 100000
 result = ok
 
 [cpmm::solo_base_open_abort]
 asset BaseSolo = 11 10
 asset BaseSolo = 12 10
-gas = compute 0 resource 0 storage 0
-revert = VM return failed: nil
+gas = compute 385 resource 190 storage 144
+failure = {"cause":652,"code":652,"depth":0,"exit":"fault","kind":"abort","origin":5,"stage":"vm","vm":652}
 result = ok

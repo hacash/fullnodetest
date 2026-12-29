@@ -1,0 +1,14 @@
+[dev-dependencies]
+hvm-test-backend = { path = "test-backend" }
+hvm-exec = { path = "exec", default-features = false }
+vmwire = { path = "wire", features = ["actions", "program", "hash-kernels"] }
+hvm-codegen.workspace = true
+serde_json.workspace = true
+rv64.workspace = true
+sha2.workspace = true
+sha3.workspace = true
+ripemd.workspace = true
+blake2.workspace = true
+tiny-keccak.workspace = true
+p256.workspace = true
+base = { path = "../protocol/base", features = ["test-context", "execute"] }

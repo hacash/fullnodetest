@@ -3,7 +3,7 @@ use std::path::Path;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Mutex, OnceLock};
 
-use vm::calc::{CalcFnObj, CalcHostConfig, CalcRunLimits, SpaceCap};
+use rv64::{CalcFnObj, CalcHostConfig, CalcRunLimits, SpaceCap};
 use vm::fitshc::{Rv64imBodyMeta, compile_rv64im_body_kernel};
 use vm::lang::Tokenizer;
 
@@ -45,7 +45,7 @@ pub fn workload_elf(name: &str) -> std::path::PathBuf {
 
 pub fn container_native_obs(container: &[u8], input: &[u8], cycles: u64) -> Obs {
     let cap = SpaceCap::new(0);
-    let (c, _) = vm::calc::container::CalcContainer::decode(container).expect("container decodes");
+    let (c, _) = rv64::container::CalcContainer::decode(container).expect("container decodes");
     let fno = CalcFnObj::build(c, &cap, CalcHostConfig::new()).expect("verify+build");
     let ex = fno.run(
         input,
@@ -73,10 +73,8 @@ pub fn rust_rv64_obs(
     let cap = SpaceCap::new(0);
     let elf_bytes = std::fs::read(elf)
         .unwrap_or_else(|e| panic!("elf fixture {} unreadable: {e}", elf.display()));
-    let container =
-        vm::calc::pack_elf_min_mem(&cap, &elf_bytes, 0, in_max, out_max).expect("pack elf");
-    let fno =
-        vm::calc::CalcFnObj::build(container, &cap, CalcHostConfig::new()).expect("verify+build");
+    let container = rv64::pack_elf_min_mem(&cap, &elf_bytes, 0, in_max, out_max).expect("pack elf");
+    let fno = rv64::CalcFnObj::build(container, &cap, CalcHostConfig::new()).expect("verify+build");
     let ex = fno.run(
         input,
         CalcRunLimits {
@@ -107,34 +105,85 @@ fn http_client() -> &'static reqwest::blocking::Client {
 }
 
 fn http_get_with_retry(url: &str, transient: &[&str]) -> String {
-    for attempt in 0..5u32 {
-        let body = http_client()
+    let read = || {
+        http_client()
             .get(url)
             .send()
             .and_then(|r| r.text())
-            .unwrap_or_else(|e| format!("__transport_error__ {e}"));
+            .unwrap_or_else(|e| format!("__transport_error__ {e}"))
+    };
+    retry_sandbox_read(read, transient, chain_runner)
+}
+
+fn retry_sandbox_read<G>(
+    mut read: impl FnMut() -> String,
+    transient: &[&str],
+    pause_publication: impl Fn() -> G,
+) -> String {
+    // Gate B and the deployment helpers publish blocks through the shared
+    // runner. After a publication race, keep the original URL and height,
+    // and exclude those writers for just the next HTTP request.
+    let mut raced = false;
+    for attempt in 1..=15 {
+        let body = {
+            let _guard = raced.then(&pause_publication);
+            read()
+        };
         let transient_hit =
             body.starts_with("__transport_error__") || transient.iter().any(|m| body.contains(m));
-        if !transient_hit || attempt == 4 {
+        let publication_race = PUBLICATION_RACES.iter().any(|m| body.contains(m));
+        let max_attempts = if publication_race { 15 } else { 5 };
+        if (!transient_hit && !publication_race) || attempt >= max_attempts {
             return body;
         }
+        raced = publication_race;
         std::thread::sleep(std::time::Duration::from_millis(200));
     }
     unreachable!("retry loop always returns");
 }
 
+#[test]
+fn publication_retry_excludes_writers_and_preserves_vm_failures() {
+    let writer = Mutex::new(());
+    let mut replies = [
+        (false, "canonical head changed during read"),
+        (true, "sandbox busy"),
+        (false, "ThrowAbort(652)"),
+    ]
+    .into_iter();
+    let result = retry_sandbox_read(
+        || {
+            let (locked, response) = replies.next().expect("unexpected retry");
+            assert_eq!(writer.try_lock().is_err(), locked);
+            response.into()
+        },
+        SANDBOX_TRANSIENT,
+        || writer.lock().unwrap(),
+    );
+    assert_eq!(result, "ThrowAbort(652)");
+    assert!(writer.try_lock().is_ok());
+}
+
+const PUBLICATION_RACES: &[&str] = &[
+    "state changed during sandbox call",
+    "canonical head changed during read",
+    "stable root changed during read",
+    "stable publication is in progress",
+];
+
 /// Sandbox responses that mean "the node is busy / this call must be re-issued",
 /// not "the VM produced a different result". Retried, and still an infra
 /// failure (never a fake three-way divergence) if they outlast the budget.
 const SANDBOX_TRANSIENT: &[&str] = &[
-    "state changed during sandbox call",
+    "sandbox busy",
+    "server busy",
     "sandbox_per_ip_concurrency_exceeded",
     "sandbox_global_concurrency_exceeded",
     "sandbox_wall_clock_timeout",
 ];
 
 /// Process-local throttle on in-flight sandbox HTTP calls, sized to the
-/// server's per-IP cap (`base::api::DEFAULT_PER_IP_CONCURRENCY`). The parallel
+/// server's per-IP cap in base/api/src/http/sandbox.rs. The parallel
 /// cargo-test threads all share the 127.0.0.1 identity, so without this they
 /// trip `sandbox_per_ip_concurrency_exceeded` and masquerade as divergences.
 struct SandboxThrottle {
@@ -171,7 +220,7 @@ impl SandboxThrottle {
 fn sandbox_throttle() -> &'static SandboxThrottle {
     static T: OnceLock<SandboxThrottle> = OnceLock::new();
     T.get_or_init(|| SandboxThrottle {
-        free: Mutex::new(base::api::DEFAULT_PER_IP_CONCURRENCY.max(1)),
+        free: Mutex::new(2),
         cv: std::sync::Condvar::new(),
     })
 }
@@ -186,7 +235,7 @@ fn parse_height(body: &str) -> Option<u64> {
 }
 
 fn latest_height() -> u64 {
-    let url = format!("{}query/latest", gate_b::launch_node());
+    let url = format!("{}latest", gate_b::launch_node());
     for _attempt in 0..15u32 {
         let body = http_client()
             .get(&url)
@@ -199,7 +248,7 @@ fn latest_height() -> u64 {
         std::thread::sleep(std::time::Duration::from_millis(200));
     }
     panic!(
-        "three_way harness: query/latest carried no height after 15 attempts (node API unresponsive?)"
+        "three_way harness: latest carried no height after 15 attempts (node API unresponsive?)"
     );
 }
 
@@ -215,6 +264,11 @@ fn extract_main_call_error_code(err: &str) -> Option<u32> {
         }
     }
 
+    // Oversize parameters fail while constructing the synthetic call, before
+    // execution can render a numeric VM error.
+    if err.starts_with("ItrErr(InstParamsErr, ") {
+        return Some(25);
+    }
     let open = err.find('(')?;
     if !err[..open]
         .chars()
@@ -223,7 +277,22 @@ fn extract_main_call_error_code(err: &str) -> Option<u32> {
         return None;
     }
     let close = err[open..].find(')')? + open;
-    err[open + 1..close].trim().parse().ok()
+    // The HVM API uses namespaced VM faults. The compiled RV64 kernels
+    // still report the compact exit codes, as do the reference ELF images.
+    // Map only VM faults, never explicit return values from the contract.
+    let code: u32 = err[open + 1..close].trim().parse().ok()?;
+    Some(match code {
+        307 => 7,                            // CompileError
+        365 => 25,                           // InstParamsErr
+        401..=411 => code - 370,             // execution limits
+        421..=427 => code - 380,             // stack / memory errors
+        501..=509 => code - 430,             // value conversions
+        511..=516 | 521..=523 => code - 431, // compound and scalar operations
+        651 => 150,                          // UserAbort
+        652 => 151,                          // ThrowAbort
+        801 => 155,                          // CalcTrap
+        _ => code,
+    })
 }
 
 fn ret_val_to_bytes(v: &serde_json::Value) -> Vec<u8> {
@@ -271,7 +340,7 @@ pub fn chain_call_obs(contract_addr: &str, function: &str, input: &[u8]) -> Obs 
         format!("0x{}:bytes", hex::encode(input))
     };
     let url = format!(
-        "{}query/contract/sandboxcall?contract={}&function={}&params={}&height={}",
+        "{}contract/call?address={}&function={}&params={}&height={}",
         gate_b::launch_node(),
         urlencoding::encode(contract_addr),
         urlencoding::encode(function),
@@ -280,7 +349,11 @@ pub fn chain_call_obs(contract_addr: &str, function: &str, input: &[u8]) -> Obs 
     );
     let _slot = sandbox_throttle().acquire();
     let body = http_get_with_retry(&url, SANDBOX_TRANSIENT);
-    if let Some(hit) = SANDBOX_TRANSIENT.iter().find(|m| body.contains(*m)) {
+    if let Some(hit) = SANDBOX_TRANSIENT
+        .iter()
+        .chain(PUBLICATION_RACES)
+        .find(|m| body.contains(*m))
+    {
         panic!(
             "three_way harness: sandbox call still throttled after retries ({hit}); infra limit, not a VM divergence"
         );
@@ -294,7 +367,13 @@ pub fn chain_call_obs(contract_addr: &str, function: &str, input: &[u8]) -> Obs 
 fn parse_sandbox_obs(body: &str) -> Obs {
     let v: serde_json::Value = serde_json::from_str(body).expect("sandbox json");
     if v["ret"].as_i64() == Some(0) {
-        let ret = v.get("ret_val").unwrap_or(&serde_json::Value::Null);
+        if let Some(ret) = v.get("return_value") {
+            assert_eq!(ret["type"], "bytes", "expected bytes from sandbox: {v}");
+            return Obs::Ok(
+                hex::decode(ret["value"].as_str().expect("hex bytes")).expect("valid hex"),
+            );
+        }
+        let ret = v.get("ret_val").expect("missing sandbox result");
         Obs::Ok(ret_val_to_bytes(ret))
     } else {
         let err = v["err"].as_str().unwrap_or("sandbox call failed");
@@ -400,10 +479,22 @@ pub fn fitsh_rv64_obs_with_meta(body: &str, input: &[u8], meta: &Rv64imBodyMeta)
 }
 
 pub fn compile_body_container(body: &str, meta: &Rv64imBodyMeta) -> Vec<u8> {
-    let tokens = Tokenizer::new(body.as_bytes()).parse().expect("tokenize");
+    let tokens = Tokenizer::new(body.as_bytes(), mainnet::params::address_policy())
+        .parse()
+        .expect("tokenize");
     let cap = SpaceCap::new(0);
-    compile_rv64im_body_kernel("tw_kernel", tokens, Some("data"), &[], &[], &[], meta, &cap)
-        .expect("fitsh body compiles to rv64im container")
+    compile_rv64im_body_kernel(
+        "tw_kernel",
+        tokens,
+        Some("data"),
+        &[],
+        &[],
+        &[],
+        meta,
+        &cap,
+        &mainnet::params::address_policy(),
+    )
+    .expect("fitsh body compiles to rv64im container")
 }
 
 fn rv64_wrapper_src(name: &str, container_hex: &str) -> String {
@@ -505,6 +596,22 @@ mod tests {
 
     #[test]
     fn sandbox_obs_parsing_roundtrip() {
+        assert_eq!(
+            parse_sandbox_obs(r#"{"ret":0,"return_value":{"type":"bytes","value":"deadbeef"}}"#),
+            Obs::Ok(vec![0xde, 0xad, 0xbe, 0xef])
+        );
+        assert_eq!(
+            extract_main_call_error_code("Arithmetic(521): overflow"),
+            Some(90)
+        );
+        assert_eq!(
+            extract_main_call_error_code(r#"ItrErr(InstParamsErr, "PBUFL size 1281 too large")"#),
+            Some(25)
+        );
+        assert_eq!(
+            extract_main_call_error_code("main call return error code 521"),
+            Some(521)
+        );
         assert_eq!(
             parse_sandbox_obs(r#"{"ret":0,"ret_val":{"$bytes_hex":"deadbeef"}}"#),
             Obs::Ok(vec![0xde, 0xad, 0xbe, 0xef])

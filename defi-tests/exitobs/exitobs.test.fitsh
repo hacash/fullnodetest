@@ -1,37 +1,7 @@
 pragma fitsh 1.0.0
 
-// ============================================================================
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//   throw              throw（hooks throw/151/42）
-//
-//                      fail_kind=="return"、fail_code==0（DIAG_CODE_NONE
-//
-//
-//
-//
-//
-//
-//
-//   cargo run --release -p fitshc-runner --offline -- \
-//     test defi-tests/exitobs/exitobs.test.fitsh \
-//     --state defi-tests/exitobs/state.json [--bless | --locked]
-// ======================================================================
-
 debug exitobs {
 
-    //
     lib main = 255
     lib test = 254
     account alice
@@ -40,8 +10,6 @@ debug exitobs {
     deploy Top = { src: "Top", by: alice, gas_max: 99 }
     deploy Inner = { src: "Inner", by: alice, gas_max: 99 }
     deploy Hooked = { src: "Hooked", by: alice, gas_max: 99 }
-
-    //
 
     function top_require_tx() {
         Top.require404()
@@ -55,25 +23,18 @@ debug exitobs {
         assert Top.ok() == 7
     }
 
-    //
-    //
     function bare_require_tx() {
         Inner::need(99)
     }
 
-    //
     function carrier_require_tx() {
         transfer_hac_to(Hooked, zhu_to_hac(2))
     }
 
-    //
     function dust_tx() {
         assert Top.ok() == 7
     }
 
-    //
-
-    //
     function positive() {
         test.new_tx()
         test.by(alice); test.gas(99)
@@ -82,69 +43,66 @@ debug exitobs {
         assert test.fail_kind(r) is nil
         assert test.fail_code(r) is nil
         assert test.fail_value(r) is nil
+        assert test.fail_stage(r) is nil
+        assert test.fail_host(r) is nil
+        assert test.fail_cause(r) is nil
     }
 
-    //
-    //
-    //
     function top_require() {
         test.new_tx()
         test.by(alice); test.gas(99)
         var r = main.top_require_tx()
         assert r["ok"] == false
-        assert r["error"] == "require failed: 404u16"
+        assert test.fail_stage(r) == "vm"
+        assert test.fail_host(r) is nil
+        assert test.fail_cause(r) == 651
         assert r["code"] == 404
         assert test.fail_kind(r) == "require"
-        assert test.fail_code(r) == 150
+        assert test.fail_code(r) == 651
         assert test.fail_value(r) == 404
     }
 
-    //
-    //
     function bare_cross_require() {
         test.new_tx()
         test.by(alice); test.gas(99)
         var r = main.bare_require_tx()
         assert r["ok"] == false
-        assert r["error"] == "require failed: 404u16"
+        assert test.fail_stage(r) == "vm"
+        assert test.fail_host(r) is nil
+        assert test.fail_cause(r) == 651
         assert r["code"] == 404
         assert test.fail_kind(r) == "require"
-        assert test.fail_code(r) == 150
+        assert test.fail_code(r) == 651
         assert test.fail_value(r) == 404
     }
 
-    //
-    //
-    //
-    //
     function nested_require() {
         test.new_tx()
         test.by(alice); test.gas(99)
         var r = main.carrier_require_tx()
         assert r["ok"] == false
-        assert r["error"] == "ActCallError(95): UserAbort(150): require failed: 404u16"
+        assert test.fail_stage(r) == "host"
+        assert test.fail_host(r) == 1  // transfer_hac_to
+        assert test.fail_cause(r) == 651
         assert r["code"] is nil
         assert test.fail_kind(r) == "require"
-        assert test.fail_code(r) == 150
+        assert test.fail_code(r) == 651
         assert test.fail_value(r) == 404
     }
 
-    //
     function top_throw() {
         test.new_tx()
         test.by(alice); test.gas(99)
         var r = main.top_throw_tx()
         assert r["ok"] == false
-        assert r["error"] == "VM return failed: 42u8"
+        assert test.fail_stage(r) == "vm"
+        assert test.fail_host(r) is nil
+        assert test.fail_cause(r) == 652
         assert test.fail_kind(r) == "throw"
-        assert test.fail_code(r) == 151
+        assert test.fail_code(r) == 652
         assert test.fail_value(r) == 42
     }
 
-    //
-    //
-    //
-    //
     function nonzero_return() {
         test.new_tx()
         test.by(alice); test.gas(99)
@@ -155,8 +113,6 @@ debug exitobs {
         assert test.fail_value(r) == 7
     }
 
-    //
-    //
     function precheck() {
         test.new_tx()
         test.set_hac(bob, zhu_to_hac(1))
@@ -166,5 +122,8 @@ debug exitobs {
         assert test.fail_kind(r) is nil
         assert test.fail_code(r) is nil
         assert test.fail_value(r) is nil
+        assert test.fail_stage(r) == "transaction"
+        assert test.fail_host(r) is nil
+        assert test.fail_cause(r) is nil
     }
 }

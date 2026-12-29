@@ -1,15 +1,4 @@
-//! HARDENING H6 lane · plan item H6-5 — abstract hooks at CLI level: the
-//! signature binding against the fixed hook table (names, arity, param
-//! types, integer error-code returns), typed-only parameters, the CN23
-//! reference-form rejection, modifier conflicts, duplicates, error
-//! POSITIONING inside hook bodies, and the C9 no-region law pair: a
-//! bytecode hook's reference table decodes burn regions (its const stays
-//! burnable) while an `abstract ircode` hook carries NO regions — its
-//! references are invisible to the burn table (RefInNonBurnableFunction).
-//!
-//! Laws probed 2026-12-07 against fullnode `b763451e`
-//! (`vm/src/fitshc/parse_top.rs` abstract arm + `vm/src/fitshc/burn.rs` are
-//! the L0 authorities).
+//! Abstract methods on contracts with structured values.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -54,6 +43,7 @@ impl Proj {
 
     fn build(&self, args: &[&str]) -> (Option<i32>, String, String) {
         let out = Command::new(EXE)
+            .args(["--address-policy", "35:0:1:5"])
             .arg("build")
             .args(args)
             .current_dir(&self.dir)
@@ -103,10 +93,6 @@ impl Proj {
     }
 }
 
-// ---------------------------------------------------------------------------
-// E-positive · legal hook shapes (fixture)
-// ---------------------------------------------------------------------------
-
 #[test]
 fn legal_abstract_hooks_build() {
     let p = Proj::new("legal");
@@ -115,10 +101,6 @@ fn legal_abstract_hooks_build() {
     let code = std::fs::read(p.dir.join("target/release/AbstractLegal.code")).expect("artifact");
     assert!(!code.is_empty());
 }
-
-// ---------------------------------------------------------------------------
-// E-negative · signature binding against the fixed table
-// ---------------------------------------------------------------------------
 
 #[test]
 fn signature_binding_directed_errors() {
@@ -165,10 +147,6 @@ fn signature_binding_directed_errors() {
     }
 }
 
-// ---------------------------------------------------------------------------
-// E-negative · hook body error POSITIONING (file:line:col lands in the body)
-// ---------------------------------------------------------------------------
-
 #[test]
 fn hook_body_errors_carry_body_positions() {
     let p = Proj::new("loc");
@@ -183,10 +161,6 @@ fn hook_body_errors_carry_body_positions() {
         "hook body errors must carry the body's own file:line:col, got: {err}"
     );
 }
-
-// ---------------------------------------------------------------------------
-// E-cross · C9 no-region law: bytecode hook decodes, ircode hook does not
-// ---------------------------------------------------------------------------
 
 /// `const HELP: u64 = 7` referenced ONLY inside a hook:
 /// - bytecode hook: the reference decodes into a burn region → burnable.

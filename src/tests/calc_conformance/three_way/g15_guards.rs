@@ -2,7 +2,7 @@ use std::sync::{Mutex, MutexGuard};
 
 use super::census;
 use super::harness::{self, Obs};
-use vm::calc::{CalcFnObj, CalcHostConfig, CalcRunLimits, SpaceCap};
+use rv64::{CalcFnObj, CalcHostConfig, CalcRunLimits, SpaceCap};
 use vm::fitshc::Rv64imBodyMeta;
 
 static G15_GUARDS_LOCK: Mutex<()> = Mutex::new(());
@@ -23,7 +23,7 @@ fn b_native_abort_class(
     cycles: u64,
 ) -> Result<Vec<u8>, &'static str> {
     let cap = SpaceCap::new(0);
-    let (c, _) = vm::calc::container::CalcContainer::decode(container).expect("container decodes");
+    let (c, _) = rv64::container::CalcContainer::decode(container).expect("container decodes");
     let fno = CalcFnObj::build(c, &cap, CalcHostConfig::new()).expect("verify+build");
     let ex = fno.run(
         input,
@@ -36,11 +36,11 @@ fn b_native_abort_class(
     match ex.result {
         Ok(o) => Ok(o),
         Err(e) => Err(match e {
-            vm::calc::CalcAbort2::OutOfGas => "OutOfGas",
-            vm::calc::CalcAbort2::Trap => "Trap",
-            vm::calc::CalcAbort2::Deadline => "Deadline",
-            vm::calc::CalcAbort2::OutOfResource => "OutOfResource",
-            vm::calc::CalcAbort2::EngineMismatch => "EngineMismatch",
+            rv64::CalcAbortKind::OutOfGas => "OutOfGas",
+            rv64::CalcAbortKind::Trap => "Trap",
+            rv64::CalcAbortKind::Deadline => "Deadline",
+            rv64::CalcAbortKind::OutOfResource => "OutOfResource",
+            rv64::CalcAbortKind::EngineMismatch => "EngineMismatch",
         }),
     }
 }
@@ -239,9 +239,9 @@ fn g15_rt_budget_exhaustion() {
     let _g = lock();
     const BODY: &str = "var i = 0u64\nwhile i == 0u64 { i = 0u64 }\nreturn (i) as bytes";
     let a = harness::fitsh_hvm_obs(BODY, "run", &[1]);
-    assert_eq!(a, Obs::Trap(31), "A chain OutOfGas(31): {}", a.repr());
+    assert_eq!(a, Obs::Trap(31), "A chain OutOfGas(401): {}", a.repr());
     let b = harness::fitsh_rv64_obs(BODY, &[1]);
-    assert_eq!(b, Obs::Trap(31), "B chain OutOfGas(31): {}", b.repr());
+    assert_eq!(b, Obs::Trap(31), "B chain OutOfGas(401): {}", b.repr());
     let container = harness::compile_body_container(BODY, &Rv64imBodyMeta::default());
     assert_eq!(
         b_native_abort_class(&container, &[1], 100_000),

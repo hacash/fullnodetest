@@ -79,7 +79,7 @@ while IFS=$'\037' read -r id file category expect pending; do
         FAIL=$((FAIL + 1))
         continue
     fi
-    err="$("$FITSHC" build "$path" 2>&1 >/dev/null)"
+    err="$("$FITSHC" --address-policy 35:0:1:5 build "$path" 2>&1 >/dev/null)"
     status=$?
     if [ "$status" -eq 0 ]; then
         printf 'FAIL  %-32s expected compile error, got success\n' "$id"

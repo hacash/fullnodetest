@@ -1,0 +1,15 @@
+[package]
+name = "gpu-tests"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[features]
+opencl = ["dep:worker-opencl"]
+
+[dependencies]
+worker-opencl = { path = "../../fullnode/apps/worker/gpu", optional = true, features = ["test-support"] }
+
+[[test]]
+name = "gpu"
+required-features = ["opencl"]

@@ -6,8 +6,6 @@ use std::path::{Path, PathBuf};
 pub struct AutoTestConfig {
     pub auto_test_enabled: bool,
 
-    pub clear_data_on_start: bool,
-
     pub test_categories: Vec<String>,
 
     pub test_priorities: Vec<String>,
@@ -35,7 +33,6 @@ impl Default for AutoTestConfig {
     fn default() -> Self {
         Self {
             auto_test_enabled: false,
-            clear_data_on_start: false,
             test_categories: vec![],
             test_priorities: vec![],
             test_expected: None,
@@ -70,10 +67,6 @@ impl AutoTestConfig {
 
         if let Some(v) = values.get("enabled") {
             config.auto_test_enabled = v == "true" || v == "1" || v == "yes";
-        }
-
-        if let Some(v) = values.get("clear_data") {
-            config.clear_data_on_start = v == "true" || v == "1" || v == "yes";
         }
 
         if let Some(v) = values.get("categories") {
@@ -169,18 +162,6 @@ pub fn resolve_config_path() -> String {
     }
 
     cwd_path.to_string_lossy().into_owned()
-}
-
-pub fn engine_data_dir_from_ini(ini_path: &str) -> PathBuf {
-    let content = match fs::read_to_string(ini_path) {
-        Ok(content) => content,
-        Err(_) => return PathBuf::from("./testnet_data"),
-    };
-    parse_ini_section(&content, "engine")
-        .get("data_dir")
-        .map(|value| PathBuf::from(value.trim()))
-        .filter(|path| !path.as_os_str().is_empty())
-        .unwrap_or_else(|| PathBuf::from("./testnet_data"))
 }
 
 pub fn local_api_base_from_ini(ini_path: &str) -> String {
@@ -348,4 +329,43 @@ api_base = http://127.0.0.1:19090
 
         let _ = fs::remove_file(path);
     }
+}
+
+pub(crate) fn simulation_server(path: &str) -> sys::Ret<server::http::ServerConfig> {
+    let ini = fs::read_to_string(path).map_err(|e| sys::errf!("read {path}: {e}"))?;
+    Ok(server::http::ServerConfig {
+        enable: true,
+        debug_routes: true,
+        listen_ip: std::net::Ipv4Addr::LOCALHOST.into(),
+        listen_port: parse_server_port(&ini).unwrap_or(8088),
+        ..Default::default()
+    })
+}
+
+pub(crate) fn history_blocks(path: &str) -> sys::Ret<u64> {
+    let ini = fs::read_to_string(path).map_err(|e| sys::errf!("read {path}: {e}"))?;
+    let values = parse_ini_section(&ini, "simulation");
+    match values.get("history_blocks") {
+        None => Ok(0),
+        Some(value) => value
+            .split(';')
+            .next()
+            .unwrap_or_default()
+            .trim()
+            .parse()
+            .map_err(|_| sys::err("invalid [simulation] history_blocks")),
+    }
+}
+
+pub(crate) fn miner_reward(path: &str) -> sys::Ret<field::Address> {
+    let ini = fs::read_to_string(path).map_err(|e| sys::errf!("read {path}: {e}"))?;
+    let values = parse_ini_section(&ini, "miner");
+    let value = values
+        .get("reward")
+        .map(String::as_str)
+        .unwrap_or("1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9");
+    field::Address::from_readable(
+        value.split(';').next().unwrap_or_default().trim(),
+        mainnet::params::address_policy().context(),
+    )
 }

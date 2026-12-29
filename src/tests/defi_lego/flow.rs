@@ -363,7 +363,7 @@ return 0
     n4_steps.push(TestStep::Verify {
         description: "N4 was rejected before an unbacked fragment outflow could settle".into(),
         assertion: Assertion::TxFailure {
-            error_contains: Some("ThrowAbort(151): VM return failed: nil".to_string()),
+            error_contains: Some("ThrowAbort(652): VM return failed: nil".to_string()),
         },
     });
     n4_steps.push(TestStep::VerifyBalancesUnchanged {

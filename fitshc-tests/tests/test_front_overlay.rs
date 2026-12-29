@@ -1,22 +1,4 @@
-//! IA-TESTFR-01: the test track anchors its fitsh.toml reads to the DEBUG
-//! overlay — state, the compile-side [src]/[addr]/[const] and the rewrite
-//! switches all come from the SAME overlay (`fitsh.debug.toml`), so a
-//! `fitsh.release.toml` difference key can never split them. `--release`
-//! decides ONLY which of the dbg/rel build artifacts deploys and executes
-//! (and the `<file>.release.lock` name).
-//!
-//! Pinned against the REAL binary on a fixture whose overlays disagree on
-//! two keys:
-//! - `[test] state`: debug → `state-debug.json` (alice 1000 HAC), release →
-//!   `state-release.json` (alice 7 HAC). The `State` section asserts the
-//!   debug figure — red if the release overlay's state were read.
-//! - `[src] Ctr`: debug → `ctr-debug.fitsh` (logs `dbg`), release →
-//!   `ctr-rel.fitsh` (logs `rel`). The `SrcMap` section expects `dbg` — red
-//!   if the compile read the release overlay.
-//! The `Flavor` section pins the other half of the contract (the G1 law):
-//! under `--release` the RELEASE artifact deploys (its `rel` variant logs
-//! `rel`), under the default debug flavor the debug artifact deploys and
-//! the same root is red BY DESIGN.
+//! Debug configuration for the test runner and artifact flavor overrides.
 
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
@@ -192,6 +174,7 @@ debug Flavor {
 
 fn run_test(dir: &Path, extra: &[&str]) -> Output {
     Command::new(env!("CARGO_BIN_EXE_fitshc"))
+        .args(["--address-policy", "35:0:1:5"])
         .current_dir(dir)
         .args(["test", "ov.test.fitsh"])
         .args(extra)
@@ -233,9 +216,6 @@ fn release_run_anchors_toml_reads_to_the_debug_overlay() {
     );
 }
 
-/// The default debug flavor keeps the G1 law: the debug artifact deploys,
-/// the `rel`-expecting root is red BY DESIGN while the debug-overlay reads
-/// (state, src) stay green.
 #[test]
 fn debug_run_deploys_the_debug_artifact_and_stays_debug_anchored() {
     let dir = build_fixture("debug");

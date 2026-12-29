@@ -64,7 +64,7 @@ pub fn register(r: &mut TestRegistry) {
             TestStep::Verify {
                 description: "Verify rejection: failing tx refused at admission".into(),
                 assertion: Assertion::TxFailure {
-                    error_contains: Some("ThrowAbort(151): VM return failed: 99u8".into()),
+                    error_contains: Some("ThrowAbort(652): VM return failed: 99u8".into()),
                 },
             },
         ],

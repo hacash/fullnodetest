@@ -1,7 +1,7 @@
-//! hard-h10 subprocess fuzz probe (plan §H10, brief hard-h10 phase 2).
+//! Isolated parser and loader probe.
 //!
 //! Drives ONE parser/loader entry against ONE input file so the fuzz lane
-//! can put a hard out-of-process 2s kill budget (CONVENTIONS §2.9) around
+//! can put a hard out-of-process 2s kill budget around
 //! every pinned regression sample and every dynamic finding.
 //!
 //! Exit contract:
@@ -66,20 +66,29 @@ fn run(mode: &str, path: &std::path::Path) -> Result<(), String> {
     match mode {
         "compile" => {
             let src = std::fs::read_to_string(path).map_err(|e| format!("reading: {e}"))?;
-            vm::fitshc::compile_with_rv64im_flavor_at(None, &src, &[], &[], &[], true, &[])
-                .map_err(err_text)
-                .map(|_| ())
+            vm::fitshc::compile_with_rv64im_flavor_at(
+                None,
+                &src,
+                &[],
+                &[],
+                &[],
+                true,
+                &[],
+                &hacash_params::address_policy(),
+            )
+            .map_err(err_text)
+            .map(|_| ())
         }
         "tokenize" => {
             let bytes = std::fs::read(path).map_err(|e| format!("reading: {e}"))?;
-            vm::lang::Tokenizer::new(&bytes)
+            vm::lang::Tokenizer::new(&bytes, hacash_params::address_policy())
                 .parse_with_spans()
                 .map_err(err_text)
                 .map(|_| ())
         }
         "strip" => {
             let bytes = std::fs::read(path).map_err(|e| format!("reading: {e}"))?;
-            let (tokens, spans) = vm::lang::Tokenizer::new(&bytes)
+            let (tokens, spans) = vm::lang::Tokenizer::new(&bytes, hacash_params::address_policy())
                 .parse_with_spans()
                 .map_err(|e| format!("tokenize: {e}"))?;
             vm::fitshc::debug_flavor::strip_for_flavor(
@@ -91,7 +100,7 @@ fn run(mode: &str, path: &std::path::Path) -> Result<(), String> {
             .map_err(err_text)
             .map(|_| ())?;
             // Re-tokenize for the release pass (tokens are consumed).
-            let (tokens, spans) = vm::lang::Tokenizer::new(&bytes)
+            let (tokens, spans) = vm::lang::Tokenizer::new(&bytes, hacash_params::address_policy())
                 .parse_with_spans()
                 .map_err(|e| format!("tokenize: {e}"))?;
             vm::fitshc::debug_flavor::strip_for_flavor(
@@ -118,9 +127,12 @@ fn run(mode: &str, path: &std::path::Path) -> Result<(), String> {
         }
         "decode-code" => {
             let bytes = std::fs::read(path).map_err(|e| format!("reading: {e}"))?;
-            <vm::contract::ContractSto as field::Decode>::decode(&bytes)
-                .map_err(err_text)
-                .map(|_| ())
+            <vm::contract::ContractSto as field::Decode<chain_policy::DecodeContext<'_>>>::decode(
+                &bytes,
+                hacash_params::address_policy().context(),
+            )
+            .map_err(err_text)
+            .map(|_| ())
         }
         "decode-hcf1" => {
             let bytes = std::fs::read(path).map_err(|e| format!("reading: {e}"))?;

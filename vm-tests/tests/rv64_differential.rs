@@ -7,26 +7,31 @@
 //! visible: any lowering-mode divergence or model mismatch fails with the
 //! offending body and input.
 
-use vm::ValueTy;
-use vm::calc::{CalcFnObj, CalcHostConfig, CalcRunLimits, SpaceCap};
-use vm::fitshc::{CompiledCode, compile_body};
-use vm::ir::rv64::{ARENA_SIZE, ARENA_SIZE_MAX, Rv64Mode, lower_body_mode_arena};
-use vm::lang::Tokenizer;
+use fitsh_compiler::ValueTy;
+use fitsh_compiler::fitshc::{CompiledCode, compile_body};
+use fitsh_compiler::ir::rv64::{ARENA_SIZE, ARENA_SIZE_MAX, Rv64Mode, lower_body_mode_arena};
+use fitsh_compiler::lang::Tokenizer;
+use rv64::{CalcFnObj, CalcHostConfig, CalcRunLimits};
+use vm::rt::calc::SpaceCap;
 
 const MODES: [Rv64Mode; 3] = [Rv64Mode::Im, Rv64Mode::Imc, Rv64Mode::ImcRemap];
 
-fn lower(body: &str, has_input: bool, mode: Rv64Mode) -> vm::calc::container::CalcContainer {
-    let tokens = Tokenizer::new(body.as_bytes()).parse().expect("tokenize");
+fn lower(body: &str, has_input: bool, mode: Rv64Mode) -> vm::rt::calc::container::CalcContainer {
+    let tokens = Tokenizer::new(body.as_bytes(), test_address_policy())
+        .parse()
+        .expect("tokenize");
     let args: Vec<(String, ValueTy)> = has_input
         .then(|| vec![("data".to_string(), ValueTy::Bytes)])
         .unwrap_or_default();
-    let (ir, compiled, _) = compile_body(tokens, args, &[], &[], false).expect("compile body");
+    let (ir, compiled, _) =
+        compile_body(tokens, args, &[], &[], false, &test_address_policy()).expect("compile body");
     assert!(matches!(compiled, CompiledCode::Bytecode(_)));
-    let lo = lower_body_mode_arena(&ir, has_input, mode, ARENA_SIZE_MAX).expect("lower");
+    let lo = lower_body_mode_arena(&ir, has_input, mode, ARENA_SIZE_MAX, &test_address_policy())
+        .expect("lower");
     let cap = SpaceCap::new(0);
     let profile = match mode {
-        Rv64Mode::Im => vm::calc::container::CALC_PROFILE_RV64IM,
-        _ => vm::calc::container::CALC_PROFILE_RV64IMC,
+        Rv64Mode::Im => vm::rt::calc::container::CALC_PROFILE_RV64IM,
+        _ => vm::rt::calc::container::CALC_PROFILE_RV64IMC,
     };
     lo.pack_segments_profile(&cap, 64, 4800, 16, profile)
         .expect("pack")
@@ -296,19 +301,23 @@ fn bytes_ops_roundtrip() {
 /// under MAX-arena the 4800 B input alone budgets the window down to 16 B.
 fn exec_bytes(body: &str, input: &[u8], mode: Rv64Mode) -> Result<Vec<u8>, u32> {
     let cap = SpaceCap::new(0);
-    let tokens = Tokenizer::new(body.as_bytes()).parse().expect("tokenize");
+    let tokens = Tokenizer::new(body.as_bytes(), test_address_policy())
+        .parse()
+        .expect("tokenize");
     let (ir, _, _) = compile_body(
         tokens,
         vec![("data".to_string(), ValueTy::Bytes)],
         &[],
         &[],
         false,
+        &test_address_policy(),
     )
     .expect("compile body");
-    let lo = lower_body_mode_arena(&ir, true, mode, ARENA_SIZE).expect("lower");
+    let lo =
+        lower_body_mode_arena(&ir, true, mode, ARENA_SIZE, &test_address_policy()).expect("lower");
     let profile = match mode {
-        Rv64Mode::Im => vm::calc::container::CALC_PROFILE_RV64IM,
-        _ => vm::calc::container::CALC_PROFILE_RV64IMC,
+        Rv64Mode::Im => vm::rt::calc::container::CALC_PROFILE_RV64IM,
+        _ => vm::rt::calc::container::CALC_PROFILE_RV64IMC,
     };
     let container = lo
         .pack_segments_profile(&cap, 64, 4800, 512, profile)
@@ -616,7 +625,8 @@ while q < 12 {
     }
     q += 1
 }
-var px = 65535u64
+// Keep the u64 popcount separate from the loop's u8 slots c1 and c0.
+var px $7 = 65535u64
 px = px - ((px >> 1) & 21845)
 px = (px & 13107) + ((px >> 2) & 13107)
 px = (px + (px >> 4)) & 3855
@@ -731,12 +741,14 @@ fn expression_depth_ladder() {
 }
 
 fn lower_err(body: &str, has_input: bool, mode: Rv64Mode) -> String {
-    let tokens = Tokenizer::new(body.as_bytes()).parse().unwrap();
+    let tokens = Tokenizer::new(body.as_bytes(), test_address_policy())
+        .parse()
+        .unwrap();
     let args: Vec<(String, ValueTy)> = has_input
         .then(|| vec![("data".to_string(), ValueTy::Bytes)])
         .unwrap_or_default();
-    let (ir, _, _) = compile_body(tokens, args, &[], &[], false).unwrap();
-    match lower_body_mode_arena(&ir, has_input, mode, ARENA_SIZE_MAX) {
+    let (ir, _, _) = compile_body(tokens, args, &[], &[], false, &test_address_policy()).unwrap();
+    match lower_body_mode_arena(&ir, has_input, mode, ARENA_SIZE_MAX, &test_address_policy()) {
         Ok(_) => "no error".to_string(),
         Err(e) => e.to_string(),
     }
@@ -833,7 +845,7 @@ fn malformed_probe() {
         "/tests/fixtures/pinned/out/score_sum.hcf1"
     ))
     .unwrap();
-    let (c, _) = vm::calc::container::CalcContainer::decode(&bytes).unwrap();
+    let (c, _) = vm::rt::calc::container::CalcContainer::decode(&bytes).unwrap();
     let cap = SpaceCap::new(0);
     let fno = CalcFnObj::build(c, &cap, CalcHostConfig::new()).unwrap();
     for len in [0usize, 23, 25, 47, 48] {
@@ -851,4 +863,13 @@ fn malformed_probe() {
             ex.exit_code
         );
     }
+}
+
+fn test_address_policy() -> chain_policy::ChainPolicy {
+    hvm_address::VmPolicy::bind_versions(
+        chain_policy::ChainPolicy::from_bits(35, chain_policy::Signer::ReservedLow32(0)).unwrap(),
+        1,
+        5,
+    )
+    .unwrap()
 }

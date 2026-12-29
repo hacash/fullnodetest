@@ -1,50 +1,13 @@
 #!/usr/bin/env bash
-# Run the simulation suite against a locally built fullnodetest.
-# Stops leftovers (the node thread never exits and would keep serving an old
-# chain on these ports) and clears the configured data dir first.
+# Every simulation starts a fresh in-memory node. A busy listener fails startup.
 set -euo pipefail
-
 cd "$(dirname "$0")/.."
-
 config="${1:-fullnodetest.sim.ini}"
-if [[ ! -f "$config" ]]; then
-    echo "config not found: $config" >&2
-    exit 1
+[[ -f "$config" ]] || { echo "config not found: $config" >&2; exit 1; }
+export FULLNODETEST_CONFIG="$(realpath "$config")"
+# The simulation submits blocks serially, but successive commits may run on
+# different HTTP workers. Share glibc's arena so they can reuse freed rows.
+if [[ "$OSTYPE" == linux* ]]; then
+    export MALLOC_ARENA_MAX="${MALLOC_ARENA_MAX-1}"
 fi
-
-pkill -f '^\./target/debug/fullnodetest$' 2>/dev/null || true
-sleep 1
-
-if ss -ltn 2>/dev/null | grep -qE ':(18088|3031|8090)\b'; then
-    echo "ports 18088/3031/8090 are still in use:" >&2
-    ss -ltnp 2>/dev/null | grep -E ':(18088|3031|8090)\b' || true
-    exit 1
-fi
-
-# data_dir resolves from the project root, like the fullnode does.
-data_dir="$({
-    awk '
-        /^\[engine\][[:space:]]*$/ { in_engine=1; next }
-        /^\[/ { in_engine=0 }
-        in_engine && /^[[:space:]]*data_dir[[:space:]]*=/ {
-            sub(/^[^=]*=[[:space:]]*/, "")
-            sub(/[[:space:]]*;.*/, "")
-            print
-            exit
-        }
-    ' "$config"
-} | sed 's/[[:space:]]*$//')"
-data_dir="${data_dir:-testnet_data}"
-if [[ "$data_dir" != /* ]]; then
-    data_dir="$PWD/$data_dir"
-fi
-case "$data_dir" in
-    "$PWD"/*) ;;
-    *) echo "refusing to clear data outside project root: $data_dir" >&2; exit 1 ;;
-esac
-echo "clearing simulation data: $data_dir"
-rm -rf -- "$data_dir"
-
-export FULLNODETEST_CONFIG="$PWD/$config"
-echo "running with $FULLNODETEST_CONFIG"
-exec ./target/debug/fullnodetest
+exec "${FULLNODETEST_BIN:-${CARGO_TARGET_DIR:-target}/debug/fullnodetest}"

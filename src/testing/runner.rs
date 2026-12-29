@@ -27,12 +27,14 @@ use std::collections::{HashMap, HashSet};
 use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
 use std::time::{Duration, Instant};
 
-use ::protocol::action_std as paction;
-use ::protocol::tx_std::StdTransaction;
-use base::*;
+use crate::wire::*;
+use ::protocol::mainnet::inscription as maction;
+use base::types::{TxProtocol, TxSign};
 use field::DiamondNameListMax200;
 use field::*;
-use mint_core::inscription as maction;
+use hvm::gas::GasBuckets;
+use mainnet::MainnetAction as Action;
+use protocol::action_std as paction;
 use sys::*;
 
 use super::contracts::normalize_fitsh_source;
@@ -89,36 +91,29 @@ use tex::*;
 use values::*;
 
 mod protocol {
-    pub use ::protocol::action_std;
+    pub mod action_std {
+        pub use ::protocol::{guard::*, tex::*, transfer::*};
+        pub use mainnet::{AstIf, AstSelect};
+    }
 
     pub mod action {
-        use std::sync::Arc;
-
-        use base::{Action, ActionRef};
+        use super::action_std;
         use field::{Address, Amount};
-
-        fn refs(actions: Vec<Box<dyn Action>>) -> Vec<ActionRef> {
-            actions.into_iter().map(Arc::from).collect()
-        }
+        use mainnet::MainnetAction as Action;
 
         pub struct AstSelect;
 
         impl AstSelect {
-            pub fn create_by(
-                min: u8,
-                max: u8,
-                actions: Vec<Box<dyn Action>>,
-            ) -> ::protocol::action_std::AstSelect {
-                ::protocol::action_std::AstSelect::create_by(min, max, refs(actions))
-                    .expect("test AST action list")
+            pub fn create_by(min: u8, max: u8, actions: Vec<Action>) -> action_std::AstSelect {
+                action_std::AstSelect::new(min, max, actions).expect("test AST action list")
             }
 
-            pub fn create_list(actions: Vec<Box<dyn Action>>) -> ::protocol::action_std::AstSelect {
+            pub fn create_list(actions: Vec<Action>) -> action_std::AstSelect {
                 let len = actions.len().min(u8::MAX as usize) as u8;
                 Self::create_by(len, len, actions)
             }
 
-            pub fn nop() -> ::protocol::action_std::AstSelect {
+            pub fn nop() -> action_std::AstSelect {
                 Self::create_by(0, 0, vec![])
             }
         }
@@ -127,24 +122,24 @@ mod protocol {
 
         impl AstIf {
             pub fn create_by(
-                cond: ::protocol::action_std::AstSelect,
-                br_if: ::protocol::action_std::AstSelect,
-                br_else: ::protocol::action_std::AstSelect,
-            ) -> ::protocol::action_std::AstIf {
-                ::protocol::action_std::AstIf::create_by(cond, br_if, br_else)
+                cond: action_std::AstSelect,
+                br_if: action_std::AstSelect,
+                br_else: action_std::AstSelect,
+            ) -> action_std::AstIf {
+                action_std::AstIf::new(cond, br_if, br_else)
             }
         }
 
         pub struct HacToTrs;
 
         impl HacToTrs {
-            pub fn create_by(to: Address, hacash: Amount) -> ::protocol::action_std::TransferHacTo {
-                ::protocol::action_std::TransferHacTo::new(to, hacash)
+            pub fn create_by(to: Address, hacash: Amount) -> action_std::TransferHacTo {
+                action_std::TransferHacTo::new(to.into(), hacash)
             }
         }
 
-        pub type HacFromToTrs = ::protocol::action_std::TransferHacFromTo;
-        pub type DiaFromToTrs = ::protocol::action_std::TransferHacdFromTo;
+        pub type HacFromToTrs = action_std::TransferHacFromTo;
+        pub type DiaFromToTrs = action_std::TransferHacdFromTo;
     }
 }
 
@@ -167,9 +162,9 @@ pub struct TestRunner {
 
     // Issued tx timestamps. Every build takes `now`, or walks backwards
     // past already-issued values, so each submission encodes to a unique
-    // hash (chain dedup rejects an identical already-mined tx). Past
+    // transaction ID (chain dedup rejects an identical already-mined tx). Past
     // timestamps are admission-legal; only future ones are rejected.
-    tx_timestamps_issued: std::sync::Mutex<std::collections::HashSet<u64>>,
+    tx_timestamps_issued: std::sync::Mutex<session::IssuedTimestamps>,
 }
 
 const MAIN_ACCOUNT_PASSWORD: &str = "123457";
@@ -180,7 +175,7 @@ struct DeployContractResult {
     contract_address: String,
     tx_json: String,
     tx_hex: String,
-    tx_hash: String,
+    tx_id: String,
     contract_hex: String,
     contract_size: u64,
 }
@@ -188,7 +183,7 @@ struct DeployContractResult {
 struct UpdateContractResult {
     tx_json: String,
     tx_hex: String,
-    tx_hash: String,
+    tx_id: String,
     contract_hex: String,
     contract_size: u64,
 }
@@ -196,7 +191,7 @@ struct UpdateContractResult {
 struct SubmitTxResult {
     tx_json: String,
     tx_hex: String,
-    tx_hash: String,
+    tx_id: String,
 }
 
 struct SandboxCallResult {
@@ -226,13 +221,11 @@ mod tests {
 
         assert!(!result.success);
         assert_eq!(result.actual_outcome.as_str(), "Failure");
-        assert!(
-            result
-                .error_message
-                .as_deref()
-                .unwrap_or_default()
-                .contains("no executable steps")
-        );
+        assert!(result
+            .error_message
+            .as_deref()
+            .unwrap_or_default()
+            .contains("no executable steps"));
     }
 }
 
@@ -257,8 +250,8 @@ mod action_dialect_tests {
     #[test]
     fn dialect_kinds_mirror_protocol_kinds() {
         assert_eq!(protocol::action_std::TexCellExecute::KIND, 22);
-        assert_eq!(mint_core::inscription::HacdInscMove::KIND, 35);
-        assert_eq!(mint_core::inscription::HacdInscPush::KIND, 32);
+        assert_eq!(maction::HacdInscMove::KIND, 35);
+        assert_eq!(maction::HacdInscPush::KIND, 32);
     }
 
     #[test]

@@ -1007,7 +1007,13 @@ mod tests {
     fn dummy_contract_addr() -> String {
         let acc = Account::create_by_password(PASSWORD).expect("dummy account");
         let addr = Address::from(*acc.address());
-        vm::ContractAddress::calculate(&addr, &Uint4::from(777u32)).to_readable()
+        vm::ContractAddress::calculate(
+            &addr,
+            &Uint4::from(777u32),
+            &mainnet::params::address_policy(),
+        )
+        .unwrap()
+        .to_readable()
     }
 
     #[test]

@@ -1,51 +1,13 @@
 pragma fitsh 1.0.0
 
-// ============================================================================
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//   cargo run --release -p fitshc --offline -- test \
-//     defi-tests/fragment/HACDFragment.negdec.test.fitsh \
-//     --state defi-tests/fragment/state.negdec.json [--bless | --locked]
-// ======================================================================
-
 debug negnegdec {
 
     lib main = 255
     lib test = 254
     account alice
 
-    //
-    //
-    //
-    //
     account HacdsFragment
 
-    //
     // (the retired entry spelled this step as a positional deploy
     // with a revert expectation; the hook form below is the one surface)
     function construct_decimals_mismatch() {
@@ -54,7 +16,7 @@ debug negnegdec {
         var r = test.deploy("HACDFragment", 0x)
         assert r["ok"] == false
         assert test.fail_kind(r) == "require"
-        assert test.fail_code(r) == 150
+        assert test.fail_code(r) == 651
         assert test.fail_value(r) == 48
     }
 }

@@ -1,8 +1,8 @@
-# fitshc test lock v2
-# fitshc 1.0.0  params mainnet d8bf7d160e305f3e  height 100000  kernels   guard L2
+# fitshc test lock
+# fitshc params mainnet b864d9eaa3f41105  height 100000  kernels   guard L2
 
 [negnometa::construct_meta_missing]
-gas = compute 0 resource 0 storage 0
-revert = ActCallError(95): asset serial 1028 not found
+gas = compute 159 resource 75 storage 0
+failure = {"cause":604,"code":604,"exit":"fault","host":{"action":1540,"class":null,"code":0,"origin":0,"revert":false},"kind":"other","origin":5,"stage":"host","vm":604}
 height 100000
 result = ok

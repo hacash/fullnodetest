@@ -19,11 +19,11 @@
 //!   appears as `CalcAbort::GuestExit(code)` — the fitsh front end encodes
 //!   the consensus fault code into the nonzero a0 of the guest HALT, and both
 //!   engines' `exit_code` is the engine-level code. This suite pins each
-//!   case: matching `CalcAbort2` class + `exit_code` equal case-by-case
+//!   case: matching `CalcAbortKind` class + `exit_code` equal case-by-case
 //!   (= the consensus codes pinned by the campaign's HVM channel:
 //!   90/71/85/72/40/76/80/81/83/91/73/84) + cycles_used identical + full
 //!   register/memory state identical. The interpreter's trap message text is
-//!   not compared (AOT does not carry it; the `CalcAbort2` docs say "without
+//!   not compared (AOT does not carry it; the `CalcAbortKind` docs say "without
 //!   the message payload" — non-consensus data). I.e. **the code level is
 //!   pinnable, and pinned**.
 //! * **OutOfGas / precheck faces**: `calc_aot_out_of_gas_boundary_parity`
@@ -59,11 +59,10 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use vm::calc::aot::{AotFunc, aot_compile};
-use vm::calc::container::CalcContainer;
-use vm::calc::interp::{self, CalcAbort};
-use vm::calc::verify::{CalcModule, verify_container_with_cap};
-use vm::calc::{CalcAbort2, CalcFnObj, CalcHostConfig, CalcRunLimits, SpaceCap};
+use rv64::container::CalcContainer;
+use rv64::interp::{self, CalcAbort};
+use rv64::verify::{CalcModule, verify_container_with_cap};
+use rv64::{CalcAbortKind, CalcFnObj, CalcHostConfig, CalcRunLimits, SpaceCap};
 use vm::fitshc::{Rv64imBodyMeta, compile_rv64im_body_kernel};
 use vm::ir::rv64::Rv64Mode;
 use vm::lang::Tokenizer;
@@ -110,7 +109,7 @@ enum Want {
     /// The campaign pinned values as BE integers (like g8 `expect_be`: width-independent).
     OkInt(u128),
     /// The campaign pinned traps (`code` = the HVM channel's consensus fault
-    /// code; at the calc container engine level, pinned as CalcAbort2::Trap
+    /// code; at the calc container engine level, pinned as CalcAbortKind::Trap
     /// class + exit_code 0 — see the code-level pinning note in the module header).
     Trap(u32),
     /// The campaign only required three-way agreement (values unpinned) — here interp/AOT full-state must agree.
@@ -208,11 +207,13 @@ struct Engines {
     container_bytes: Vec<u8>,
     container: CalcContainer,
     module: CalcModule,
-    aot: AotFunc,
+    aot: rv64_probe::Probe,
 }
 
 fn compile_body(body: &str, m: Rv64Mode) -> Vec<u8> {
-    let tokens = Tokenizer::new(body.as_bytes()).parse().expect("tokenize");
+    let tokens = Tokenizer::new(body.as_bytes(), test_address_policy())
+        .parse()
+        .expect("tokenize");
     compile_rv64im_body_kernel(
         "aot_diff_kernel",
         tokens,
@@ -222,6 +223,7 @@ fn compile_body(body: &str, m: Rv64Mode) -> Vec<u8> {
         &[],
         &meta(m),
         &cap(),
+        &test_address_policy(),
     )
     .unwrap_or_else(|e| panic!("body must compile ({m:?}): {e}\n{body}"))
 }
@@ -230,7 +232,7 @@ fn build_engines(body: &str, m: Rv64Mode) -> Arc<Engines> {
     let container_bytes = compile_body(body, m);
     let (container, _) = CalcContainer::decode(&container_bytes).expect("container decodes");
     let module = verify_container_with_cap(&container, &cap()).expect("verify");
-    let aot = aot_compile(&module).expect("aot compiles");
+    let aot = rv64_probe::Probe::new(&container, &cap()).expect("aot compiles");
     Arc::new(Engines {
         container_bytes,
         container,
@@ -254,7 +256,7 @@ fn engines_for(cache: &mut EnginesCache, body: &str, m: Rv64Mode) -> Arc<Engines
 /// One engine's consensus-comparable face (= the dual of vm's `EngineOut`) + full machine state.
 struct Face {
     ok: Option<Vec<u8>>,
-    abort: Option<CalcAbort2>,
+    abort: Option<CalcAbortKind>,
     exit_code: u64,
     cycles_used: u64,
     regs: [u64; 32],
@@ -279,7 +281,7 @@ fn interp_face(eng: &Engines, input: &[u8]) -> (Face, Option<String>) {
             CalcAbort::Trap(m) => (
                 Face {
                     ok: None,
-                    abort: Some(CalcAbort2::Trap),
+                    abort: Some(CalcAbortKind::Trap),
                     exit_code: 0,
                     cycles_used: used,
                     regs,
@@ -290,7 +292,7 @@ fn interp_face(eng: &Engines, input: &[u8]) -> (Face, Option<String>) {
             CalcAbort::GuestExit(code) => (
                 Face {
                     ok: None,
-                    abort: Some(CalcAbort2::Trap),
+                    abort: Some(CalcAbortKind::Trap),
                     exit_code: code,
                     cycles_used: used,
                     regs,
@@ -301,7 +303,7 @@ fn interp_face(eng: &Engines, input: &[u8]) -> (Face, Option<String>) {
             CalcAbort::OutOfGas => (
                 Face {
                     ok: None,
-                    abort: Some(CalcAbort2::OutOfGas),
+                    abort: Some(CalcAbortKind::OutOfGas),
                     exit_code: 0,
                     cycles_used: used,
                     regs,
@@ -316,9 +318,7 @@ fn interp_face(eng: &Engines, input: &[u8]) -> (Face, Option<String>) {
 }
 
 fn aot_face(eng: &Engines, input: &[u8]) -> Face {
-    let (out, regs, mem) = eng
-        .aot
-        .run_with_state(&eng.module, &eng.container, input, BUDGET);
+    let (out, regs, mem) = eng.aot.run_with_state(input, BUDGET);
     Face {
         ok: if out.abort.is_none() {
             Some(out.output.unwrap_or_default())
@@ -334,7 +334,7 @@ fn aot_face(eng: &Engines, input: &[u8]) -> Face {
 }
 
 /// Production mounting face: the CalcFnObj (path-2 interpreter vs path-3 AOT mount) consensus face.
-fn fnobj_pair(eng: &Engines, input: &[u8]) -> (vm::calc::CalcExec, vm::calc::CalcExec) {
+fn fnobj_pair(eng: &Engines, input: &[u8]) -> (rv64::CalcExec, rv64::CalcExec) {
     let interp_only = CalcFnObj::build(
         CalcContainer::decode(&eng.container_bytes)
             .expect("decode")
@@ -722,9 +722,12 @@ fn g1_cases() -> Vec<Case> {
         "g1.mixed.bshl.u8u16",
         "var a = 1u8\nvar b = (byte(data, 0) as u16)\nreturn ((a << b) as bytes)",
         vec![
-            (vec![0], ok_int(1)),
-            (vec![9], ok_int(512)),
-            (vec![15], ok_int(32768)),
+            // The shift count never widens the left operand.
+            (vec![0], ok_bytes(&[1])),
+            (vec![7], ok_bytes(&[128])),
+            (vec![8], trap(ARITH)),
+            (vec![9], trap(ARITH)),
+            (vec![15], trap(ARITH)),
             (vec![16], trap(ARITH)),
             (vec![200], trap(ARITH)),
         ],
@@ -1268,7 +1271,7 @@ fn g4_cases() -> Vec<Case> {
     ));
 
     // nil bytes faces: size(nil) = Ok 0 (aligned semantics); byte(nil,0) = 91; nil as bytes = 71.
-    const NILSZ: &str = "if byte(data, 0) == 1u64 { var u = buf_left(2, data) }\nvar r = size(local_x(1))\nreturn (r as bytes)";
+    const NILSZ: &str = "var u $1\nif byte(data, 0) == 1u64 { u = buf_left(2, data) }\nvar r = size(local_x(1))\nreturn (r as bytes)";
     v.push(case("g4.nil.size", NILSZ, &[0], ok_bytes(&[0, 0])));
     v.push(case(
         "g4.nil.size.taken",
@@ -1276,7 +1279,7 @@ fn g4_cases() -> Vec<Case> {
         &[1, 5, 6],
         ok_bytes(&[0, 2]),
     ));
-    const NILBYTE: &str = "if byte(data, 0) == 1u64 { var u = buf_left(2, data) }\nvar r = byte(local_x(1), 0)\nreturn (r as bytes)";
+    const NILBYTE: &str = "var u $1\nif byte(data, 0) == 1u64 { u = buf_left(2, data) }\nvar r = byte(local_x(1), 0)\nreturn (r as bytes)";
     v.push(case("g4.nil.byte", NILBYTE, &[0], trap(91)));
     v.push(case(
         "g4.nil.byte.taken",
@@ -1284,7 +1287,7 @@ fn g4_cases() -> Vec<Case> {
         &[1, 5, 6],
         ok_bytes(&[1]),
     ));
-    const NILCB: &str = "if byte(data, 0) == 1u64 { var u = buf_left(2, data) }\nvar r = (local_x(1) as bytes)\nreturn r";
+    const NILCB: &str = "var u $1\nif byte(data, 0) == 1u64 { u = buf_left(2, data) }\nvar r = (local_x(1) as bytes)\nreturn r";
     v.push(case("g4.nil.cbytes", NILCB, &[0], trap(71)));
     v.push(case(
         "g4.nil.cbytes.taken",
@@ -1559,7 +1562,7 @@ fn g6_cases() -> Vec<Case> {
     c6(&mut v, "g6.logic8.eq", LOGIC8, &[3, 3], ok_int(1), false);
     c6(&mut v, "g6.logic8.lt", LOGIC8, &[3, 4], ok_int(2), false);
 
-    const NILCMP: &str = "var q = (byte(data, 0) as u64)\nif (q == 1u64) { var n = 5u64 }\nvar r = (n == 5u64)\nreturn (r as u64) as bytes";
+    const NILCMP: &str = "var q = (byte(data, 0) as u64)\nvar n $2\nif (q == 1u64) { n = 5u64 }\nvar r = (n == 5u64)\nreturn (r as u64) as bytes";
     c6(&mut v, "g6.nilcmp.eq", NILCMP, &[0], trap(90), false);
     c6(&mut v, "g6.nilcmp.taken", NILCMP, &[1], ok_int(1), false);
 
@@ -1677,8 +1680,7 @@ fn g6_cases() -> Vec<Case> {
     c6(&mut v, "g6.cast8.ovf", CAST8, &[9], trap(71), false);
     c6(&mut v, "g6.cast8.fit", CAST8, &[2], ok_int(200), false);
 
-    const NILCB: &str =
-        "var q = (byte(data, 0) as u64)\nif (q == 1u64) { var n = 5u64 }\nreturn (n) as bytes";
+    const NILCB: &str = "var q = (byte(data, 0) as u64)\nvar n $2\nif (q == 1u64) { n = 5u64 }\nreturn (n) as bytes";
     c6(&mut v, "g6.nilcbytes", NILCB, &[0], trap(71), false);
     c6(&mut v, "g6.nilcbytes.taken", NILCB, &[1], ok_int(5), false);
 
@@ -2214,7 +2216,7 @@ fn g9_cases() -> Vec<Case> {
     c9(
         &mut v,
         "g9.bufset.nil",
-        "var q = 0u64\nif q == 1u64 { var t = \"ab\" }\nbuf_set(t, 0u64, 5u8)\nreturn 0u64 as bytes",
+        "var q = 0u64\nvar t $2\nif q == 1u64 { t = \"ab\" }\nbuf_set(t, 0u64, 5u8)\nreturn 0u64 as bytes",
         &[1, 2, 3, 4],
         trap(91),
         false,
@@ -2314,14 +2316,19 @@ fn calc_aot_differential_suite() {
                     n_golden += 1;
                 }
                 Want::OkInt(v) => {
-                    let o = i.ok.as_ref().expect("[{c.id}] golden expects Ok output");
+                    let o = i.ok.as_ref().unwrap_or_else(|| {
+                        panic!(
+                            "[{} mode {m:?}] expected Ok output, got {:?} exit {}",
+                            c.id, i.abort, i.exit_code
+                        )
+                    });
                     let got = o.iter().fold(0u128, |acc, x| (acc << 8) | *x as u128);
                     assert_eq!(got, *v, "[{} mode {m:?}] golden BE-int drifted", c.id);
                     n_golden += 1;
                 }
                 Want::Trap(code) => {
                     assert!(
-                        matches!(i.abort, Some(CalcAbort2::Trap)),
+                        matches!(i.abort, Some(CalcAbortKind::Trap)),
                         "[{} mode {:?}] golden expects a Trap-class abort, got {}",
                         c.id,
                         m,
@@ -2370,7 +2377,7 @@ fn calc_aot_differential_suite() {
     );
     println!("golden value checks: {n_golden}");
     println!(
-        "trap-face executions: {n_traps} (pinned to CODE level: CalcAbort2::Trap class + exit_code == campaign consensus fault code, on both engines, + cycles + full state)"
+        "trap-face executions: {n_traps} (pinned to CODE level: CalcAbortKind::Trap class + exit_code == campaign consensus fault code, on both engines, + cycles + full state)"
     );
     println!(
         "trap-face table (code-level pin: engine exit_code == consensus fault code per case):"
@@ -2411,15 +2418,13 @@ fn calc_aot_out_of_gas_boundary_parity() {
     ] {
         let (ires, aregs, amem) =
             interp::run_lockstep(&eng.module, &eng.container, &input, budget, None);
-        let (aout, aregs2, amem2) =
-            eng.aot
-                .run_with_state(&eng.module, &eng.container, &input, budget);
+        let (aout, aregs2, amem2) = eng.aot.run_with_state(&input, budget);
         let icls = match &ires {
             Ok(_) => None,
             Err((a, _)) => Some(match a {
-                CalcAbort::Trap(_) => CalcAbort2::Trap,
-                CalcAbort::GuestExit(_) => CalcAbort2::Trap,
-                CalcAbort::OutOfGas => CalcAbort2::OutOfGas,
+                CalcAbort::Trap(_) => CalcAbortKind::Trap,
+                CalcAbort::GuestExit(_) => CalcAbortKind::Trap,
+                CalcAbort::OutOfGas => CalcAbortKind::OutOfGas,
                 CalcAbort::Deadline => panic!("no deadline"),
             }),
         };
@@ -2445,7 +2450,7 @@ fn calc_aot_out_of_gas_boundary_parity() {
             amem, amem2,
             "budget {budget}: memory image mismatch at stop point"
         );
-        if icls == Some(CalcAbort2::OutOfGas) {
+        if icls == Some(CalcAbortKind::OutOfGas) {
             println!(
                 "out-of-gas face: budget={budget} cycles_used={icycles} (interp == aot, class + gas + state pinned)"
             );
@@ -2458,7 +2463,9 @@ fn calc_aot_out_of_gas_boundary_parity() {
 #[test]
 fn calc_aot_input_overflow_face() {
     let body = "return (byte(data, 0) as u64) as bytes";
-    let tokens = Tokenizer::new(body.as_bytes()).parse().expect("tokenize");
+    let tokens = Tokenizer::new(body.as_bytes(), test_address_policy())
+        .parse()
+        .expect("tokenize");
     let m = Rv64imBodyMeta {
         input_max: 4,
         ..Rv64imBodyMeta::default()
@@ -2472,21 +2479,22 @@ fn calc_aot_input_overflow_face() {
         &[],
         &m,
         &cap(),
+        &test_address_policy(),
     )
     .expect("compiles");
     let (container, _) = CalcContainer::decode(&bytes).expect("decodes");
     let module = verify_container_with_cap(&container, &cap()).expect("verify");
-    let aot = aot_compile(&module).expect("aot compiles");
+    let aot = rv64_probe::Probe::new(&container, &cap()).expect("aot compiles");
     let input = [0u8; 8];
 
     let (ires, iregs, imem) = interp::run_lockstep(&module, &container, &input, BUDGET, None);
-    let (aout, aregs, amem) = aot.run_with_state(&module, &container, &input, BUDGET);
+    let (aout, aregs, amem) = aot.run_with_state(&input, BUDGET);
     let err = ires.expect_err("interp must reject oversized input");
     assert!(matches!(err.0, CalcAbort::Trap(_)));
     assert_eq!(err.1, 0, "interp oversized-input cycles must be 0");
     assert_eq!(
         aout.abort,
-        Some(CalcAbort2::Trap),
+        Some(CalcAbortKind::Trap),
         "aot must reject oversized input"
     );
     assert_eq!(aout.cycles_used, 0, "aot oversized-input cycles must be 0");
@@ -2501,6 +2509,15 @@ fn calc_aot_input_overflow_face() {
     )
     .expect("build");
     let ex = fno.run(&input, limits());
-    assert_eq!(ex.result, Err(CalcAbort2::Trap), "preflight must Trap");
+    assert_eq!(ex.result, Err(CalcAbortKind::Trap), "preflight must Trap");
     assert_eq!(ex.cycles_used, 0, "preflight charges no cycles");
+}
+
+fn test_address_policy() -> chain_policy::ChainPolicy {
+    hvm_address::VmPolicy::bind_versions(
+        chain_policy::ChainPolicy::from_bits(35, chain_policy::Signer::ReservedLow32(0)).unwrap(),
+        1,
+        5,
+    )
+    .unwrap()
 }

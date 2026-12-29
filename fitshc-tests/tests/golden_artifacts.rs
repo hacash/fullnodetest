@@ -1,27 +1,16 @@
-//!
-//!
-//!
-//!
-//!
-//!
-//!
-//!
-//! * `build --all fitshc-tests/tests/golden --debug`;
-//!
-//!
-//!
-//!
-//!
-//!
-//!
-//!
+//! Compare every golden build product with a fresh build.
+
+#[path = "support/golden.rs"]
+mod golden;
 
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::process::Command;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde_json::Value;
+
+#[path = "support/transaction.rs"]
+mod transaction;
 
 fn repo_root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -63,7 +52,7 @@ impl Drop for TempTarget {
 }
 
 fn run_fitshc(cwd: &Path, args: &[&str], target: &Path) {
-    let out = Command::new(env!("CARGO_BIN_EXE_fitshc"))
+    let out = golden::fitshc()
         .current_dir(cwd)
         .args(args)
         .arg("--target")
@@ -149,14 +138,12 @@ fn golden_artifacts_match_a_fresh_build() {
                 let mut fresh_doc: Value =
                     serde_json::from_slice(&fs::read(&fresh_path).unwrap()).unwrap();
                 for doc in [&mut expected_doc, &mut fresh_doc] {
-                    let obj = doc.as_object_mut().expect("submit.json is an object");
-                    obj.remove("tx");
-                    obj.remove("sign_hash");
+                    transaction::check_submit(doc);
                 }
                 assert_eq!(
                     expected_doc,
                     fresh_doc,
-                    "{}: submit.json differs beyond tx/sign_hash",
+                    "{}: submit.json metadata differs",
                     fixture_path.display()
                 );
             } else {

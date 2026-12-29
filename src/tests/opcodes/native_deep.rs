@@ -504,7 +504,7 @@ pub fn register(registry: &mut TestRegistry) {
             },
             expect_reject(
                 "empty signature argv refused",
-                "NativeFuncError(92)",
+                "NativeFuncError(601)",
             ),
         ],
     }));
@@ -536,7 +536,7 @@ pub fn register(registry: &mut TestRegistry) {
             },
             expect_reject(
                 "malformed signature argv refused",
-                "NativeFuncError(92)",
+                "NativeFuncError(601)",
             ),
         ],
     }));

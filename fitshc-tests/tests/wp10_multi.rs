@@ -1,15 +1,4 @@
-//! FIX WP10 F10.2 — same-tx multi-action minimal form (N2) acceptance.
-//!
-//! One submission = 1 main call + N transfers (HAC / SAT / asset), packed in a
-//! single type-3 transaction in declaration order. Driven through the real
-//! `fitshc` binary against a scratch copy of `tests/wp10_fixtures/`.
-//!
-//! Acceptance (FIX-PLAN WP10 F10.2):
-//!   1. main call + transfers both succeed, action count/order as declared
-//!      (the order half is pinned in `txbuild::txbuild_tests::*`);
-//!   2. a failing main call leaves the transfers without effect (whole-tx
-//!      rollback, zero state change);
-//!   3. an unaffordable transfer leaves the main call without effect.
+//! Execution of multiple actions in a single transaction.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -53,6 +42,7 @@ struct Out {
 
 fn run(dir: &Path, args: &[&str]) -> Out {
     let out = Command::new(env!("CARGO_BIN_EXE_fitshc"))
+        .args(["--address-policy", "35:0:1:5"])
         .arg("test")
         .arg("multi.test.fitsh")
         .arg("--state")
@@ -96,10 +86,6 @@ fn blessed_and_locked(tag: &str) -> (PathBuf, String, String) {
     assert_eq!(locked.code, 0, "{}\n{}", locked.stdout, locked.stderr);
     (dir, bless.stdout, lock)
 }
-
-// ---------------------------------------------------------------------------
-// 1: one transaction carries the main call AND all transfers
-// ---------------------------------------------------------------------------
 
 #[test]
 fn maincall_and_attached_transfers_land_in_one_segment() {
@@ -177,10 +163,6 @@ fn project_publication_is_race_free_under_concurrency() {
         "100 calls must land in 100 distinct directories"
     );
 }
-
-// ---------------------------------------------------------------------------
-// 2 + 3: whole-transaction atomicity in both failure directions
-// ---------------------------------------------------------------------------
 
 #[test]
 fn failing_maincall_rolls_back_the_transfers() {

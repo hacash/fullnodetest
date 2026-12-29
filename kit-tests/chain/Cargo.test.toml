@@ -1,0 +1,4 @@
+[dev-dependencies]
+db = { path = "../db", features = ["redb"] }
+action-derive = { path = "../../protocol/action-derive" }
+protocol = { default-features = false, path = "../../protocol/protocol" }

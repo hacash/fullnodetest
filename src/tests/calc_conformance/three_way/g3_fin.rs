@@ -784,6 +784,6 @@ fn g3_finpow3_catalog() {
 fn g3_fin_unknown_id_trap25_unreachable() {
     census::mark_unreachable(
         "fin:unknown-id-25",
-        "fitsh frontend resolves FIN calls BY NAME via fin_source_call_spec (lang/syntax/call.rs parse_fin_func_spec); an unknown name is a compile-time fe:unknown-function rejection shared by both A and B channels, and the rv64 lowering only emits (family,id) pairs from the same FIN_SPECS table, so no fitsh body can reach the runtime fin_spec_lookup InstParamsErr(25) site. Hand-carried bytecode (the only route to an unknown id) is rejected on the rv64 channel as rx:bytecode-splice.",
+        "fitsh frontend resolves FIN calls BY NAME via fin_source_call_spec (lang/syntax/call.rs parse_fin_func_spec); an unknown name is a compile-time fe:unknown-function rejection shared by both A and B channels, and the rv64 lowering only emits (family,id) pairs from the same FIN_SPECS table, so no fitsh body can reach the runtime fin_spec_lookup InstParamsErr(365) site. Hand-carried bytecode (the only route to an unknown id) is rejected on the rv64 channel as rx:bytecode-splice.",
     );
 }

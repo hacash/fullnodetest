@@ -1,23 +1,4 @@
-//! hard-h14 (FITSHC-HARDENING plan §H14) — the REPORT CONTRACT: `--json`,
-//! `--junit` and `gas-report --json` are machine-facing surfaces, so their
-//! shape is law. Every test here drives the REAL binary
-//! (`env!("CARGO_BIN_EXE_fitshc")`) against fixtures copied into
-//! self-deleting scratch dirs; no repo file is ever written.
-//!
-//! Groups (plan §H14 items 1–4 + snapshot law):
-//!   A `--json` top-level + nested schema pinned by strict typed parsing
-//!     (closed field sets — the whitelist-comparison form of
-//!     `deny_unknown_fields`, no new dev-dependency)
-//!   B `--junit` counts / time fields / escaping round trip (quotes, angle
-//!     brackets, control characters) in test names and failure texts
-//!   C `gas-report --json --segments` bucket aggregation vs the lock file
-//!     source (crafted locks + the committed `defi-tests` corpus)
-//!   D path-leak scan: no absolute path in any report carrier
-//!   E committed schema snapshots (`tests/fixtures/report-schema/`) —
-//!     actual outputs must conform; a report change without a snapshot
-//!     change is a red test (a change is a diff)
-//!   F cross-surface: `--json` + `--junit` together stay consistent;
-//!     directory-form per-file shards are independently parseable
+//! Test JSON, JUnit and gas reports checked against the underlying results.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -25,10 +6,6 @@ use std::process::Command;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde_json::{Map, Value, json};
-
-// ===========================================================================
-// Harness (same pattern as test_flag_matrix.rs)
-// ===========================================================================
 
 fn fixtures_src() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures")
@@ -108,6 +85,7 @@ struct Out {
 
 fn run_in(dir: &Path, args: &[&str]) -> Out {
     let out = Command::new(env!("CARGO_BIN_EXE_fitshc"))
+        .args(["--address-policy", "35:0:1:5"])
         .args(args)
         .current_dir(dir)
         .output()
@@ -131,10 +109,6 @@ fn json_stdout(out: &Out, ctx: &str) -> Value {
         .unwrap_or_else(|e| panic!("{ctx}: stdout is one JSON document: {e}\n{}", out.stdout))
 }
 
-// ===========================================================================
-// Shared fixture: the h2 pick pack (2 green roots + 1 red root).
-// ===========================================================================
-
 fn pick_scratch(tag: &str) -> Scratch {
     let scratch = Scratch::new(tag);
     scratch.stage(&["test-flags/pick.test.fitsh", "test-flags/state.json"]);
@@ -152,20 +126,11 @@ fn pick_scratch(tag: &str) -> Scratch {
     scratch
 }
 
-// ===========================================================================
-// A — strict typed parsing of the `--json` document (closed field sets).
-// The hand-rolled whitelist comparison below is the same contract serde's
-// `deny_unknown_fields` gives (plus exact key sets, so a MISSING required
-// key is a failure too) without adding a derive dependency to this crate.
-// ===========================================================================
-
 fn as_object<'a>(v: &'a Value, ctx: &str) -> &'a Map<String, Value> {
     v.as_object()
         .unwrap_or_else(|| panic!("{ctx}: expected a JSON object, got {v}"))
 }
 
-/// Exact key-set check: missing required keys and unknown keys both fail
-/// (plan §H14.1 "the field set is closed").
 fn expect_exact_keys(m: &Map<String, Value>, want: &[&str], ctx: &str) {
     let mut have: Vec<&str> = m.keys().map(|s| s.as_str()).collect();
     have.sort_unstable();
@@ -219,8 +184,6 @@ fn get_opt_u64(m: &Map<String, Value>, key: &str, ctx: &str) -> Option<u64> {
     }
 }
 
-/// One test root's report node — plan §H14.1: the per-root status/receipt
-/// shape pinned field by field (`id` / `ok` / `failure`, exactly these).
 #[derive(Debug, Clone, PartialEq)]
 struct JRoot {
     id: String,
@@ -240,8 +203,6 @@ fn parse_root(v: &Value, ctx: &str) -> JRoot {
     }
 }
 
-/// One file's report shard (plan §H14.1 nested level). `lock` exists only
-/// when a bless wrote the lock file; `not_blessed` only when non-zero.
 #[derive(Debug)]
 struct JFile {
     file: String,
@@ -300,7 +261,6 @@ fn parse_file(v: &Value, ctx: &str) -> JFile {
     }
 }
 
-/// The whole run's document (plan §H14.1 top level).
 #[derive(Debug)]
 struct JDoc {
     files: Vec<JFile>,
@@ -334,11 +294,6 @@ fn parse_doc(v: &Value, ctx: &str) -> JDoc {
         not_blessed: get_opt_u64(m, "not_blessed", ctx),
     }
 }
-
-// ===========================================================================
-// E — the committed shape snapshots (tests/fixtures/report-schema/) and the
-// validator that walks actual outputs against them.
-// ===========================================================================
 
 fn schema_snapshot(name: &str) -> Value {
     let p = fixtures_src().join("report-schema").join(name);
@@ -428,16 +383,6 @@ fn expect_conforms(v: &Value, snapshot: &Value, ctx: &str) {
         panic!("{ctx}: output violates the committed schema snapshot: {e}\n{v}")
     });
 }
-
-// ===========================================================================
-// B/E — a minimal XML reader for the `--junit` document. It is INTENTIONALLY
-// strict: a raw `<` in text, a raw `"` in an attribute, or an unknown entity
-// (`&foo;`) is a parse error — so "the parser accepted it" IS the
-// well-formedness/escaping proof, and the round trip is:
-// writer esc() → XML → this parser's unescape → original text.
-// (Attribute values keep raw newlines verbatim: that is what the writer
-// emits; XML attribute normalization is deliberately not applied.)
-// ===========================================================================
 
 #[derive(Debug, Clone)]
 struct XmlEl {
@@ -723,12 +668,6 @@ fn expect_junit_conforms(doc: &str, ctx: &str) -> XmlEl {
     root
 }
 
-// ===========================================================================
-// C — an independent lock parser: the gas-report numbers must be derived
-// from the lock file's own `gas = compute A resource B storage C` lines and
-// nothing else, so the test re-parses the SAME bytes and compares.
-// ===========================================================================
-
 struct LockSeg {
     id: String,
     gas: (u64, u64, u64),
@@ -739,7 +678,7 @@ fn parse_lock_gas(text: &str, ctx: &str) -> Vec<LockSeg> {
     let mut lines = text.lines();
     let magic = lines.next().unwrap_or_default().trim_end();
     assert!(
-        magic.starts_with("# fitshc test lock v"),
+        magic == "# fitshc test lock",
         "{ctx}: not a fitshc lock (input snippet: `{magic}`) — expected the lock magic first line"
     );
     let mut segs = Vec::new();
@@ -770,7 +709,7 @@ fn parse_lock_gas(text: &str, ctx: &str) -> Vec<LockSeg> {
                     "compute" => gas.0 = value,
                     "resource" => gas.1 = value,
                     "storage" => gas.2 = value,
-                    _ => {} // v2 may append more pairs; ignored like the tool does
+                    _ => {} // a gas line may append more pairs; ignored like the tool does
                 }
             }
             seg.gas = gas;
@@ -782,17 +721,11 @@ fn parse_lock_gas(text: &str, ctx: &str) -> Vec<LockSeg> {
     segs
 }
 
-// ===========================================================================
-// D — the path-leak scan. The reports echo caller-supplied path strings
-// verbatim (the as-given contract for `file`/`path`/`lock` and error
-// messages), so every invocation here is relative; then no carrier may
-// contain any absolute path prefix at all.
-// ===========================================================================
-
 fn assert_no_machine_path_leak(text: &str, ctx: &str) {
     let needles = [
         std::env::temp_dir().to_string_lossy().into_owned(),
-        "/media/jji".to_string(),
+        env!("CARGO_MANIFEST_DIR").to_string(),
+        "/media/".to_string(),
         "/home/".to_string(),
     ];
     for needle in &needles {
@@ -820,11 +753,6 @@ fn assert_no_path_leak(text: &str, scratch: &Path, ctx: &str) {
     );
 }
 
-// ===========================================================================
-// A — `--json` schema
-// ===========================================================================
-
-/// The red run: every node pinned field by field (plan §H14.1).
 #[test]
 fn a_json_schema_red_run_is_fully_pinned() {
     let scratch = pick_scratch("a-red");
@@ -941,10 +869,6 @@ fn a_json_schema_conditional_keys_and_green_shape() {
     );
     assert_eq!(d.errors, 1, "{out:?}");
 }
-
-// ===========================================================================
-// B — `--junit` counts, times, escaping
-// ===========================================================================
 
 /// Counts and time fields: totals derive from per-suite cases + the lock /
 /// error cases; every time attribute is seconds with millisecond resolution
@@ -1063,12 +987,6 @@ fn b_junit_counts_and_time_fields() {
     );
 }
 
-/// Escaping round trip (plan §H14.2): quotes / angle brackets / ampersands
-/// / apostrophes injected through an assert's source line, a suite-name
-/// file and an error message must survive the XML document byte-exactly
-/// (recovered by the strict parser); control characters are dropped by the
-/// junit carrier (XML 1.0 cannot represent them — pinned behavior) while
-/// the JSON carrier keeps them (lossless).
 #[test]
 fn b_junit_escaping_round_trip() {
     let scratch = Scratch::new("b-esc");
@@ -1190,18 +1108,14 @@ fn b_junit_escaping_round_trip() {
     );
 }
 
-// ===========================================================================
-// C — gas-report aggregation vs the lock source
-// ===========================================================================
-
 fn write_gas_locks(scratch: &Scratch) {
-    // v2 with unknown header chunks and an unknown extra gas pair (ignored
+    // A lock with unknown header chunks and an unknown extra gas pair (ignored
     // by law); one settings-only segment without a gas line.
     scratch.write(
         "locks/gas-a.test.one.lock",
         "\
-# fitshc test lock v2
-# fitshc 1.0.0  params mainnet deadbeef  height 100000  kernels aabb  flavor debug  future chunk
+# fitshc test lock
+# fitshc params mainnet deadbeef  height 100000  kernels aabb  guard L2  flavor debug  future chunk
 
 [s::alpha]
 gas = compute 10 resource 20 storage 30 priority 9
@@ -1216,12 +1130,12 @@ hac alice = 1:248
 result = ok
 ",
     );
-    // v1, plain.
+    // Minimal header.
     scratch.write(
         "locks/gas-b.test.two.lock",
         "\
-# fitshc test lock v1
-# fitshc 1.0.0  params mainnet deadbeef  height 100000  kernels
+# fitshc test lock
+# fitshc params mainnet deadbeef  height 100000  kernels   guard L2
 
 [t::gamma]
 gas = compute 5 resource 6 storage 7
@@ -1404,9 +1318,6 @@ fn c_gas_report_aggregation_matches_lock_source() {
     );
 }
 
-/// The committed `defi-tests` corpus: the tool's numbers must equal an
-/// independent parse of the corpus lock's own gas lines (plan §H14.3
-/// "lock-file source consistency" against the real corpus, not just crafted input).
 #[test]
 fn c_gas_report_matches_committed_corpus() {
     let smoke_dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../defi-tests/smoke");
@@ -1518,15 +1429,6 @@ fn c_gas_report_matches_committed_corpus() {
     );
 }
 
-// ===========================================================================
-// D — the path-leak scan over every carrier
-// ===========================================================================
-
-/// Plan §H14.4: no report carrier (json stdout, junit file, stderr header
-/// stream) may contain an absolute path. Every invocation here is relative
-/// — the as-given contract (documented exemption: the reports echo the
-/// caller's path strings verbatim, so an absolute LEAK can only come from
-/// an absolute invocation, never from the tool).
 #[test]
 fn d_reports_never_leak_absolute_paths() {
     let scratch = pick_scratch("d-leak");
@@ -1577,12 +1479,6 @@ fn d_reports_never_leak_absolute_paths() {
     assert_no_path_leak(&out.stdout, dir, "gas-report stdout");
 }
 
-// ===========================================================================
-// E — snapshot conformance + the validator's own closedness
-// ===========================================================================
-
-/// Every surface's actual output conforms to its committed snapshot (plan
-/// §H14 acceptance: schema snapshots committed, a change is a diff).
 #[test]
 fn e_outputs_conform_to_committed_snapshots() {
     let scratch = pick_scratch("e-conf");
@@ -1716,10 +1612,6 @@ fn e_validators_reject_schema_breaks() {
     );
 }
 
-// ===========================================================================
-// F — cross-surface
-// ===========================================================================
-
 /// `--json` + `--junit` on one run: both carriers parse, and the junit
 /// counts/times are derivable from the json document (one report truth).
 #[test]
@@ -1780,9 +1672,6 @@ fn f_json_and_junit_together_stay_consistent() {
     );
 }
 
-/// Directory form: one document, one shard per file; every shard
-/// re-serializes, re-parses and conforms to the FILE subschema standalone
-/// (plan §H14 item 4 / F: piece boundaries — each piece independently parseable).
 #[test]
 fn f_dir_form_shards_are_independently_parseable() {
     let scratch = Scratch::new("f-dir");

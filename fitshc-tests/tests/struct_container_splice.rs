@@ -1,25 +1,10 @@
-//! HARDENING H6 lane · plan item H6-3 — splicing at CLI level: inline splice
-//! hygiene (counter slots, reserved-name segments staying whole), the
-//! recursion / mutual-recursion cycle detection, `return` / `end` semantics
-//! inside splice bodies, splice-body↔call-site type consistency, the
-//! unified resolution diagnostics (const / local / value-position / not
-//! found), modifier conflicts — plus the unit-splice face: a contract
-//! function splicing an inline helper must run green on the test track
-//! (unit composition driver).
-//!
-//! Laws probed 2026-12-07 against fullnode `b763451e`
-//! (`vm/src/fitshc/unit_splice_tests.rs` is the L0 authority; the golden
-//! byte-twin is lifted from it to artifact level).
+//! Inline expansion and unit splicing through the CLI.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
 const EXE: &str = env!("CARGO_BIN_EXE_fitshc");
 const FIXDIR: &str = "tests/fixtures/struct-container";
-
-// ---------------------------------------------------------------------------
-// harness
-// ---------------------------------------------------------------------------
 
 struct Proj {
     dir: PathBuf,
@@ -58,6 +43,7 @@ impl Proj {
 
     fn run(&self, args: &[&str]) -> (Option<i32>, String, String) {
         let out = Command::new(EXE)
+            .args(["--address-policy", "35:0:1:5"])
             .args(args)
             .current_dir(&self.dir)
             .env("FITSHC_CACHE", self.dir.join("cache"))
@@ -107,10 +93,6 @@ impl Proj {
     }
 }
 
-// ---------------------------------------------------------------------------
-// C-positive · legal × kinds (fixture) + spliced-bytes == monolithic twin
-// ---------------------------------------------------------------------------
-
 #[test]
 fn legal_splices_build_and_emit_code() {
     let p = Proj::new("legal");
@@ -120,9 +102,6 @@ fn legal_splices_build_and_emit_code() {
     assert!(!code.is_empty(), "legal splice fixture must emit .code");
 }
 
-/// The golden byte law at artifact level: a call site splicing `inline d2`
-/// builds byte-identical to the hand-written monolithic body (hygiene slots
-/// `__d2_x_0` / `__d2_x_1` spelled deterministically), plan WP-C bar.
 #[test]
 fn spliced_call_site_is_byte_identical_to_monolithic_twin() {
     let spliced_src = r#"pragma fitsh 1.0.0
@@ -183,10 +162,6 @@ fn unit_splice_runs_green_on_the_test_track() {
         "the segment receipt must stay green: {out}"
     );
 }
-
-// ---------------------------------------------------------------------------
-// C-negative · cycles, hygiene positions, conflicts, type consistency
-// ---------------------------------------------------------------------------
 
 #[test]
 fn cycle_and_hygiene_directed_errors() {

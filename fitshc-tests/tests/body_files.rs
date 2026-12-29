@@ -1,7 +1,4 @@
-//! T2: function/abstract bodies in sibling `.fi` files — split compilation,
-//! signature comparison, missing-file diagnostics, `--body name=path`
-//! overrides and entry-inline precedence. No rust toolchain is involved, so
-//! these run in every default `cargo test` invocation.
+//! Split function and abstract method bodies in sibling .fi files.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -92,21 +89,29 @@ fn deploy_action_hex(source: &str, fitsh: &Path) -> String {
     let cfg = BuildConfig {
         addr_overrides: vec![(
             "Kern".to_string(),
-            field::Address::from_readable(KERN_ADDR).unwrap(),
+            field::Address::from_readable(KERN_ADDR, hacash_params::address_policy().context())
+                .unwrap(),
         )],
         ..BuildConfig::default()
     };
-    let ((contract, _, _), _, _, _, _) = compile_fitsh_with_calcs(source, fitsh, &cfg)
-        .unwrap_or_else(|e| panic!("{}: {e}", fitsh.display()));
+    let ((contract, _, _), _, _, _, _) =
+        compile_fitsh_with_calcs(source, fitsh, &cfg, &hacash_params::address_policy())
+            .unwrap_or_else(|e| panic!("{}: {e}", fitsh.display()));
     let sto = contract.into_sto();
-    let mut action = vm::action::ContractDeploy::default();
-    action.contract = sto;
+    let action = vmwire::contract::ContractDeploy::new(
+        field::Amount::zero(),
+        field::Uint4::from(0),
+        field::BytesW2::default(),
+        field::Fixed4::default(),
+        sto,
+    );
     hex::encode(action.encode())
 }
 
 fn run_build(dir: &Path, fitsh: &str, extra: &[&str]) -> (bool, String) {
     let exe = env!("CARGO_BIN_EXE_fitshc");
     let mut cmd = Command::new(exe);
+    cmd.args(["--address-policy", "35:0:1:5"]);
     cmd.arg("build").arg(dir.join(fitsh));
     for a in extra {
         cmd.arg(a);
@@ -120,6 +125,7 @@ fn run_build(dir: &Path, fitsh: &str, extra: &[&str]) -> (bool, String) {
 fn run_build_cwd(dir: &Path, fitsh: &str, extra: &[&str]) -> (bool, String) {
     let exe = env!("CARGO_BIN_EXE_fitshc");
     let mut cmd = Command::new(exe);
+    cmd.args(["--address-policy", "35:0:1:5"]);
     cmd.current_dir(dir).arg("build").arg(fitsh);
     for a in extra {
         cmd.arg(a);
@@ -204,9 +210,6 @@ fn binary_build_records_sources_and_matches_inline() {
     let (ok, text) = run_build(&inline.dir, "demo.fitsh", &[]);
     assert!(ok, "{text}");
 
-    // BTP WP4/WP5 sync: artifacts live under <target>/<flavor>/ and the old
-    // `*.deploy.json` product is gone — the deploy payload equality is the
-    // .code bytes (the deploy action wraps exactly these).
     let split_code = std::fs::read(split.path("target/release/Demo.code")).unwrap();
     let inline_code = std::fs::read(inline.path("target/release/Demo.code")).unwrap();
     assert_eq!(
@@ -219,10 +222,6 @@ fn binary_build_records_sources_and_matches_inline() {
     )
     .unwrap();
     let sources = contractmap_sources(&split.dir, "Demo");
-    // IA-BUILD-14 (F-BUILD): contractmap `source` is normalized to the
-    // fitsh.toml base dir, so provenance no longer echoes the caller's
-    // absolute invocation spelling — sibling files record as base-dir
-    // relative names even when the build was driven by an absolute path.
     assert_eq!(
         sources,
         vec![
@@ -236,9 +235,6 @@ fn binary_build_records_sources_and_matches_inline() {
         ],
         "every function entry records its base-dir-relative source file"
     );
-    // The relative invocation form (cwd = project dir, bare entry name)
-    // must land on the exact same provenance record — that is the
-    // invocation-independence contract IA-BUILD-14 introduced.
     let rel = Project::new("bin-rel");
     rel.write("fitsh.toml", &format!("[addr]\nKern = \"{KERN_ADDR}\"\n"));
     rel.write("demo.fitsh", SPLIT_ENTRY);
@@ -322,10 +318,20 @@ fn body_override_beats_sibling_fi() {
     };
     cfg.body_overrides
         .insert("ping".to_string(), p.path("alt.fi"));
-    let ((contract, _, _), _, _, _, _) =
-        compile_fitsh_with_calcs(&std::fs::read_to_string(&fitsh).unwrap(), &fitsh, &cfg).unwrap();
-    let mut action = vm::action::ContractDeploy::default();
-    action.contract = contract.into_sto();
+    let ((contract, _, _), _, _, _, _) = compile_fitsh_with_calcs(
+        &std::fs::read_to_string(&fitsh).unwrap(),
+        &fitsh,
+        &cfg,
+        &hacash_params::address_policy(),
+    )
+    .unwrap();
+    let action = vmwire::contract::ContractDeploy::new(
+        field::Amount::zero(),
+        field::Uint4::from(0),
+        field::BytesW2::default(),
+        field::Fixed4::default(),
+        contract.into_sto(),
+    );
     let got = hex::encode(action.encode());
     let want = deploy_action_hex(
         &std::fs::read_to_string(&inline_alt_fitsh).unwrap(),
@@ -386,6 +392,7 @@ fn body_flag_validation() {
         vec!["image", "demo.fitsh", "--body", "ping=ping.fi"],
     ] {
         let mut cmd = Command::new(exe);
+        cmd.args(["--address-policy", "35:0:1:5"]);
         for a in &args {
             if *a == "demo.fitsh" {
                 cmd.arg(p.dir.join(a));

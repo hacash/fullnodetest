@@ -1,10 +1,10 @@
 pragma fitsh 1.0.0
 
 // ============================================================================
-// C3-B3 S3 pack entry (independent pack: tests/rv64-struct/, own
-// fitsh.toml — NOT registered into the golden pack; the golden pack stays
-// pre-C3 and its locks are frozen by the D10-a common-bless law).
-//
+// Kernel struct parameter guards.
+
+
+
 // CHANGES C3-R5: the kernel value-form struct PARAMETER — the wire ABI
 // (`k(p: Point)` takes p as raw bytes) plus the entry decode guard armed
 // at **L3 only** (ruling IV-1: the kernel-internal boundary; L2's
@@ -14,10 +14,10 @@ pragma fitsh 1.0.0
 // normalization), consumed natively by the rv64 lowering
 // (entry_guard_run_parts). The -> bytes roundtrip twins pin the wire law.
 //
-// The .test.fitsh runs at --guard-level L3 (lock header pins it; see
-// run.sh). Locks are blessed with the ht/c3-b1 branch binary ONLY (this
-// repo's ../../fullnode dependency points at the MAIN checkout — a
-// pre-C3 compiler; see README.md).
+// compat/run.py selects --guard-level L3 for this entry.
+
+
+
 // ============================================================================
 
 contract S3Param {
@@ -41,7 +41,7 @@ contract S3Param {
     }
 
     // the §9.6=A eager address leg: the guard's CTO unit faults
-    // CastFail(71) on a non-supported version byte; supported versions
+    // CastFail(501) on a non-supported version byte; supported versions
     // {0x00, 0x01, 0x05} pass and the wire round-trips (29B out).
     function rv64im k_addr(p: WithAddr) -> bytes {
         // fitshc: output_max = 64
@@ -50,7 +50,7 @@ contract S3Param {
 
     // ---------------- the callable boundary ----------------
     // The test track's main_call only reaches `external` entries
-    // (CallNotExternal(62) otherwise) — the S1/S2 pack pattern: thin
+    // (CallNotExternal(461) otherwise) — the S1/S2 pack pattern: thin
     // external wrappers splicing the kernel through `self::`. The typed
     // wrapper parameter is the framed boundary the guard pipeline arms
     // (L2 external / L3 all); the kernel's own param guard rides the same

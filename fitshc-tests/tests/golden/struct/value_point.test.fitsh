@@ -4,10 +4,10 @@ pragma fitsh 1.0.0
 // Golden test entry pinning the fixed-width struct standard
 // (value_point.fitsh, semantics S1-S9).
 //
-// NOT registered in fitsh.toml yet: the struct feature is not implemented.
-// When it lands: add this file to [test].files, run
-//   fitshc test fitshc-tests/tests/golden/struct/value_point.test.fitsh --bless
-// and commit the lock.
+// Run this entry from the fitshc workspace.
+//   python3 compat/run.py --locked golden/struct/value_point.test.fitsh
+// The structured lock records execution costs and typed failure facts.
+// See compat/README.md for the baseline update procedure.
 //
 // Each test root forks fresh from the prelude; storage effects are asserted
 // within the same main-call transaction that produced them.

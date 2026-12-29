@@ -4,7 +4,7 @@ pragma fitsh 1.0.0
 // G-04 (PP-41) test roots — head==0 pure-varlen struct (see
 // g04_varlen_head0.fitsh for the scenario and R3 contrast design).
 //
-// Root matrix (cell -> file -> expectation, mirrored in pack README.md):
+// Root matrix (cell -> file -> expectation):
 //   g04a construct/read/freeze round trip   positive  assert r["ok"]
 //   g04b empty frame (0x00) round trip      boundary  assert r["ok"]
 //   g04c framed entry guard, head==0 wire   positive  assert r["ok"]

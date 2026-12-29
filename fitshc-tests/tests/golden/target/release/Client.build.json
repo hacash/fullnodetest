@@ -13,7 +13,7 @@
     "function_reports": [],
     "function_size": 65535
   },
-  "fitsh_toml_sha256": "96bfc670753dbb93f736d5d8b4e83a21ac217ff1cc830ae35e377c72dc9cf568",
+  "fitsh_toml_sha256": "3118d2b2c9d8450fe8f9e52d42640fd6e41972a53fb36c6681379b8e03bb495d",
   "fitshc": "1.0.0",
   "flags": {
     "assert_as_require_line": false,
@@ -39,7 +39,7 @@
     },
     {
       "path": "fitsh.toml",
-      "sha256": "96bfc670753dbb93f736d5d8b4e83a21ac217ff1cc830ae35e377c72dc9cf568"
+      "sha256": "3118d2b2c9d8450fe8f9e52d42640fd6e41972a53fb36c6681379b8e03bb495d"
     }
   ],
   "unit": "Client"

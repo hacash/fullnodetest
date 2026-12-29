@@ -1,15 +1,16 @@
 //! End-to-end flow tests (doc 14 §12 acceptance #1/#2/#6): decode → inspect →
 //! prepare → vault sign → attach → verify, offline, with golden Type-2 vector.
 
-use sdk::attach::{SignatureProof, attach_signature, prepare_signature, verify_signatures};
-use sdk::build::{ActionSpec, TransactionSpec, build_transaction};
-use sdk::inspect::{InspectContext, inspect, inspect_report};
-use sdk::profile::{CodecProfile, FULLNODE_COMMIT};
-use sdk::schema::SCHEMA_SIGNATURE_PROOF;
-use sdk::{Policy, evaluate_policy};
+use base::types::{TxBuilder, TxSign};
+use hacash_sdk::attach::{SignatureProof, attach_signature, prepare_signature, verify_signatures};
+use hacash_sdk::build::{ActionSpec, TransactionSpec, build_transaction};
+use hacash_sdk::inspect::{InspectContext, inspect, inspect_report};
+use hacash_sdk::profile::{CodecProfile, FULLNODE_COMMIT};
+use hacash_sdk::schema::SCHEMA_SIGNATURE_PROOF;
+use hacash_sdk::{Policy, evaluate_policy};
 
 fn profile() -> CodecProfile {
-    CodecProfile::standard()
+    CodecProfile::mainnet()
 }
 
 /// Golden signed Type-2 HAC+SAT transfer (legacy vector, prikey "123456").
@@ -76,7 +77,7 @@ fn legacy_golden_vector_inspects_and_signature_report_matches() {
         LEGACY_BODY,
         None,
         &profile(),
-        &sdk::DescribeOptions::default(),
+        &hacash_sdk::DescribeOptions::default(),
     )
     .unwrap();
     assert_eq!(review.tx_type, 2);
@@ -88,7 +89,7 @@ fn legacy_golden_vector_inspects_and_signature_report_matches() {
     assert_eq!(review.actions[1].name.as_deref(), Some("transfer_sat_to"));
     assert_eq!(
         review.actions[0].transfer.as_ref().unwrap().payload,
-        sdk::audit::PayloadDesc::Hac {
+        hacash_sdk::audit::PayloadDesc::Hac {
             amount: "12:248".to_owned()
         }
     );
@@ -101,7 +102,9 @@ fn legacy_golden_vector_inspects_and_signature_report_matches() {
     assert_eq!(review.fee_purity_ok, None);
     assert!(review.fee_purity.is_some());
 
-    let report = sdk::attach::signature_report(LEGACY_BODY).unwrap();
+    let report =
+        hacash_sdk::attach::signature_report(&hacash_sdk::CodecProfile::mainnet(), LEGACY_BODY)
+            .unwrap();
     assert_eq!(report.valid.len(), 1);
     assert_eq!(report.required, report.present);
 }
@@ -111,7 +114,7 @@ fn full_offline_sign_flow_type2() {
     let account = sys::Account::create_by("123456").unwrap();
     let profile = profile();
     let spec = TransactionSpec {
-        schema: Some(sdk::schema::SCHEMA_TRANSACTION_SPEC.to_owned()),
+        schema: Some(hacash_sdk::schema::SCHEMA_TRANSACTION_SPEC.to_owned()),
         tx_type: 2,
         main: account.readable().to_owned(),
         fee: "1:244".to_owned(),
@@ -123,7 +126,7 @@ fn full_offline_sign_flow_type2() {
             height_scope(1_000_000, 0),
         ],
     };
-    let built = build_transaction(&spec).unwrap();
+    let built = build_transaction(&hacash_sdk::CodecProfile::mainnet(), &spec).unwrap();
     assert_eq!(built.tx_type, 2);
 
     // Strict inspect passes inside the guard range.
@@ -136,7 +139,7 @@ fn full_offline_sign_flow_type2() {
             consensus_flags: None,
         },
         &profile,
-        &sdk::DescribeOptions::default(),
+        &hacash_sdk::DescribeOptions::default(),
     )
     .unwrap();
     assert_eq!(review.valid_height_range.as_ref().unwrap().start, 1_000_000);
@@ -169,7 +172,7 @@ fn full_offline_sign_flow_type2() {
     assert!(attached.complete);
     assert!(attached.missing_signers.is_empty());
 
-    let verified = verify_signatures(&attached.body).unwrap();
+    let verified = verify_signatures(&hacash_sdk::CodecProfile::mainnet(), &attached.body).unwrap();
     assert!(
         verified.ok,
         "attached body must verify: {:?}",
@@ -187,16 +190,19 @@ fn attach_is_mechanical_and_never_judges_chain_signer_rules() {
     let account = sys::Account::create_by("123456").unwrap();
     let other = sys::Account::create_by("654321").unwrap();
     let profile = profile();
-    let built = build_transaction(&TransactionSpec {
-        schema: None,
-        tx_type: 2,
-        main: account.readable().to_owned(),
-        fee: "1:244".to_owned(),
-        timestamp: Some(1_755_223_764),
-        gas_max: None,
-        addrlist: None,
-        actions: vec![hac_transfer(account.readable(), "1:244")],
-    })
+    let built = build_transaction(
+        &hacash_sdk::CodecProfile::mainnet(),
+        &TransactionSpec {
+            schema: None,
+            tx_type: 2,
+            main: account.readable().to_owned(),
+            fee: "1:244".to_owned(),
+            timestamp: Some(1_755_223_764),
+            gas_max: None,
+            addrlist: None,
+            actions: vec![hac_transfer(account.readable(), "1:244")],
+        },
+    )
     .unwrap();
 
     let request = prepare_signature(
@@ -217,25 +223,31 @@ fn attach_is_mechanical_and_never_judges_chain_signer_rules() {
     );
     // The low-level unbound path attaches without an approval chain; the full
     // path is exercised by the flow test above.
-    let attached = sdk::attach::attach_signature_unbound(&built.body, &proof, &profile).unwrap();
+    let attached =
+        hacash_sdk::attach::attach_signature_unbound(&built.body, &proof, &profile).unwrap();
     assert!(attached.complete);
 
     // Same key, cryptographically invalid signature: insert is mechanical;
     // completeness and tx.verify report that it does not check.
     let wrong_hash = {
-        let tx = sdk::inspect::decode_tx(&hex::decode(&built.body).unwrap()).unwrap();
-        hex::encode(tx.hash().0) // non-main digest for the main signer
+        let tx = hacash_sdk::inspect::decode_tx(
+            &hacash_sdk::CodecProfile::mainnet(),
+            &hex::decode(&built.body).unwrap(),
+        )
+        .unwrap();
+        hex::encode(tx.id().0) // non-main digest for the main signer
     };
     let bad_proof = vault_sign(&account, &wrong_hash, &request.id, &request.request_binding);
     let attached_bad =
-        sdk::attach::attach_signature_unbound(&attached.body, &bad_proof, &profile).unwrap();
+        hacash_sdk::attach::attach_signature_unbound(&attached.body, &bad_proof, &profile).unwrap();
     assert!(
         !attached_bad.complete || !attached_bad.invalid_signers.is_empty(),
         "bad signature attaches and is reported, got complete={} invalid={:?}",
         attached_bad.complete,
         attached_bad.invalid_signers
     );
-    let verified_bad = verify_signatures(&attached_bad.body).unwrap();
+    let verified_bad =
+        verify_signatures(&hacash_sdk::CodecProfile::mainnet(), &attached_bad.body).unwrap();
     assert!(
         !verified_bad.ok,
         "tx.verify reports the digest mismatch: {:?}",
@@ -261,7 +273,7 @@ fn attach_is_mechanical_and_never_judges_chain_signer_rules() {
         &other_request.request_binding,
     );
     let attached_extra =
-        sdk::attach::attach_signature_unbound(&built.body, &other_proof, &profile).unwrap();
+        hacash_sdk::attach::attach_signature_unbound(&built.body, &other_proof, &profile).unwrap();
     assert!(
         attached_extra
             .missing_signers
@@ -272,16 +284,19 @@ fn attach_is_mechanical_and_never_judges_chain_signer_rules() {
 
     // Type 3 requires the exact signer set at execute time, but attach never
     // judges it: a non-D signer attaches and the body fails `tx.verify`.
-    let type3 = build_transaction(&TransactionSpec {
-        schema: None,
-        tx_type: 3,
-        main: account.readable().to_owned(),
-        fee: "1:244".to_owned(),
-        timestamp: Some(1_755_223_764),
-        gas_max: Some(10),
-        addrlist: None,
-        actions: vec![hac_transfer(account.readable(), "1:244")],
-    })
+    let type3 = build_transaction(
+        &hacash_sdk::CodecProfile::mainnet(),
+        &TransactionSpec {
+            schema: None,
+            tx_type: 3,
+            main: account.readable().to_owned(),
+            fee: "1:244".to_owned(),
+            timestamp: Some(1_755_223_764),
+            gas_max: Some(10),
+            addrlist: None,
+            actions: vec![hac_transfer(account.readable(), "1:244")],
+        },
+    )
     .unwrap();
     let other_request = prepare_signature(
         &type3.body,
@@ -300,8 +315,9 @@ fn attach_is_mechanical_and_never_judges_chain_signer_rules() {
         &other_request.request_binding,
     );
     let attached_non_d =
-        sdk::attach::attach_signature_unbound(&type3.body, &other_proof, &profile).unwrap();
-    let verified = verify_signatures(&attached_non_d.body).unwrap();
+        hacash_sdk::attach::attach_signature_unbound(&type3.body, &other_proof, &profile).unwrap();
+    let verified =
+        verify_signatures(&hacash_sdk::CodecProfile::mainnet(), &attached_non_d.body).unwrap();
     assert!(
         !verified.ok,
         "a type-3 body with a non-D signer must not verify (chain rule, not an SDK refusal)"
@@ -312,16 +328,19 @@ fn attach_is_mechanical_and_never_judges_chain_signer_rules() {
 fn strict_inspect_reports_guard_facts_instead_of_denying() {
     let account = sys::Account::create_by("123456").unwrap();
     let profile = profile();
-    let built = build_transaction(&TransactionSpec {
-        schema: None,
-        tx_type: 2,
-        main: account.readable().to_owned(),
-        fee: "1:244".to_owned(),
-        timestamp: Some(1_755_223_764),
-        gas_max: None,
-        addrlist: None,
-        actions: vec![height_scope(1_000_000, 2_000_000), chain_allow(&[0])],
-    })
+    let built = build_transaction(
+        &hacash_sdk::CodecProfile::mainnet(),
+        &TransactionSpec {
+            schema: None,
+            tx_type: 2,
+            main: account.readable().to_owned(),
+            fee: "1:244".to_owned(),
+            timestamp: Some(1_755_223_764),
+            gas_max: None,
+            addrlist: None,
+            actions: vec![height_scope(1_000_000, 2_000_000), chain_allow(&[0])],
+        },
+    )
     .unwrap();
 
     // Inside the guard range: the strict review reports the derived facts.
@@ -334,7 +353,7 @@ fn strict_inspect_reports_guard_facts_instead_of_denying() {
             consensus_flags: None,
         },
         &profile,
-        &sdk::DescribeOptions::default(),
+        &hacash_sdk::DescribeOptions::default(),
     )
     .unwrap();
     assert_eq!(review.valid_height_range.as_ref().unwrap().start, 1_000_000);
@@ -352,7 +371,7 @@ fn strict_inspect_reports_guard_facts_instead_of_denying() {
             consensus_flags: None,
         },
         &profile,
-        &sdk::DescribeOptions::default(),
+        &hacash_sdk::DescribeOptions::default(),
     )
     .unwrap();
     assert_eq!(review.expired_height, Some(true));
@@ -368,7 +387,7 @@ fn strict_inspect_reports_guard_facts_instead_of_denying() {
             consensus_flags: None,
         },
         &profile,
-        &sdk::DescribeOptions::default(),
+        &hacash_sdk::DescribeOptions::default(),
     )
     .unwrap();
     assert_eq!(review.expired_height, Some(false));
@@ -379,7 +398,7 @@ fn strict_inspect_reports_guard_facts_instead_of_denying() {
         &built.body,
         None,
         &profile,
-        &sdk::DescribeOptions::default(),
+        &hacash_sdk::DescribeOptions::default(),
     )
     .unwrap();
     assert_eq!(review.expired_height, None);
@@ -391,51 +410,65 @@ fn type1_is_outside_the_sdk_capability_profile() {
     use field::Encode;
 
     let account = sys::Account::create_by("123456").unwrap();
-    let tx = protocol::tx_std::StdTransaction::new_by(
-        hacash_params::TX_TYPE_1,
+    let tx = TxBuilder::<sdk::SdkAction, sdk::PreludeStub>::standard_by(
+        base::types::TX_TYPE_1,
         field::Address::from(*account.address()),
         field::Amount::from("1:244").unwrap(),
         1_755_223_764,
-    );
+    )
+    .unwrap()
+    .build();
     let error = inspect_report(
         &hex::encode(tx.encode()),
         None,
         &profile(),
-        &sdk::DescribeOptions::default(),
+        &hacash_sdk::DescribeOptions::default(),
     )
     .unwrap_err();
     assert_eq!(error.code, "parse_failed");
     assert!(error.message.contains("transaction type 1 not registered"));
 
-    let error = build_transaction(&TransactionSpec {
-        schema: None,
-        tx_type: 1,
-        main: account.readable().to_owned(),
-        fee: "1:244".to_owned(),
-        timestamp: Some(1_755_223_764),
-        gas_max: None,
-        addrlist: None,
-        actions: vec![hac_transfer(account.readable(), "1:244")],
-    })
+    let error = build_transaction(
+        &hacash_sdk::CodecProfile::mainnet(),
+        &TransactionSpec {
+            schema: None,
+            tx_type: 1,
+            main: account.readable().to_owned(),
+            fee: "1:244".to_owned(),
+            timestamp: Some(1_755_223_764),
+            gas_max: None,
+            addrlist: None,
+            actions: vec![hac_transfer(account.readable(), "1:244")],
+        },
+    )
     .unwrap_err();
     assert_eq!(error.code, "parse_failed");
-    assert!(error.message.contains("transaction type 1 not registered"));
+    assert!(
+        error
+            .message
+            .contains("transaction type 1 is excluded by the SDK profile"),
+        "{}",
+        error.message
+    );
 }
 
 #[test]
 fn inspect_consensus_flags_none_does_not_judge_activation() {
     let account = sys::Account::create_by("123456").unwrap();
     let profile = profile();
-    let built = build_transaction(&TransactionSpec {
-        schema: None,
-        tx_type: 2,
-        main: account.readable().to_owned(),
-        fee: "1:244".to_owned(),
-        timestamp: Some(1_755_223_764),
-        gas_max: None,
-        addrlist: None,
-        actions: vec![hac_transfer(account.readable(), "1:244")],
-    })
+    let built = build_transaction(
+        &hacash_sdk::CodecProfile::mainnet(),
+        &TransactionSpec {
+            schema: None,
+            tx_type: 2,
+            main: account.readable().to_owned(),
+            fee: "1:244".to_owned(),
+            timestamp: Some(1_755_223_764),
+            gas_max: None,
+            addrlist: None,
+            actions: vec![hac_transfer(account.readable(), "1:244")],
+        },
+    )
     .unwrap();
     let without = inspect(
         &built.body,
@@ -446,7 +479,7 @@ fn inspect_consensus_flags_none_does_not_judge_activation() {
             consensus_flags: None,
         },
         &profile,
-        &sdk::DescribeOptions::default(),
+        &hacash_sdk::DescribeOptions::default(),
     )
     .unwrap();
     assert!(
@@ -474,7 +507,7 @@ fn inspect_consensus_flags_none_does_not_judge_activation() {
             consensus_flags: Some(0),
         },
         &profile,
-        &sdk::DescribeOptions::default(),
+        &hacash_sdk::DescribeOptions::default(),
     )
     .unwrap();
     assert_eq!(
@@ -496,22 +529,25 @@ fn inspect_consensus_flags_none_does_not_judge_activation() {
 fn policy_evaluate_over_review() {
     let account = sys::Account::create_by("123456").unwrap();
     let profile = profile();
-    let built = build_transaction(&TransactionSpec {
-        schema: None,
-        tx_type: 2,
-        main: account.readable().to_owned(),
-        fee: "1:244".to_owned(),
-        timestamp: Some(1_755_223_764),
-        gas_max: None,
-        addrlist: None,
-        actions: vec![hac_transfer(account.readable(), "1:244")],
-    })
+    let built = build_transaction(
+        &hacash_sdk::CodecProfile::mainnet(),
+        &TransactionSpec {
+            schema: None,
+            tx_type: 2,
+            main: account.readable().to_owned(),
+            fee: "1:244".to_owned(),
+            timestamp: Some(1_755_223_764),
+            gas_max: None,
+            addrlist: None,
+            actions: vec![hac_transfer(account.readable(), "1:244")],
+        },
+    )
     .unwrap();
     let review = inspect_report(
         &built.body,
         None,
         &profile,
-        &sdk::DescribeOptions::default(),
+        &hacash_sdk::DescribeOptions::default(),
     )
     .unwrap();
     let decision = evaluate_policy(&review, &Policy::default()).unwrap();
@@ -523,12 +559,18 @@ fn policy_evaluate_over_review() {
 fn codec_profile_is_pinned() {
     let profile = profile();
     assert_eq!(profile.fullnode_commit, FULLNODE_COMMIT);
-    assert_eq!(profile.schema, sdk::schema::SCHEMA_CODEC_PROFILE);
+    assert_eq!(profile.schema, hacash_sdk::schema::SCHEMA_CODEC_PROFILE);
     assert!(profile.limits.max_tx_size >= 16 * 1024);
+    assert_eq!(profile.params_version, 2);
     assert_eq!(
-        profile.params_version,
-        hacash_params::MAINNET_PARAMS.version
+        hacash_sdk::profile::TX_ACTIONS_MAX,
+        hacash_params::TX_ACTIONS_MAX as usize
     );
+    assert_eq!(
+        hacash_sdk::profile::MAX_TX_SIZE,
+        hacash_params::MAX_TX_SIZE as usize
+    );
+    assert_eq!(protocol::TransferHacTo::KIND, 1);
     assert!(!profile.registry_hash.is_empty());
     assert!(!profile.profile_hash.is_empty());
     assert_eq!(profile.registered_tx_types, vec![2, 3]);
@@ -543,19 +585,22 @@ fn type2_multi_signer_attaches_incrementally() {
     let main = sys::Account::create_by("123456").unwrap();
     let second = sys::Account::create_by("second-key-9").unwrap();
     let profile = profile();
-    let built = build_transaction(&TransactionSpec {
-        schema: None,
-        tx_type: 2,
-        main: main.readable().to_owned(),
-        fee: "1:244".to_owned(),
-        timestamp: Some(1_755_223_764),
-        gas_max: None,
-        addrlist: None,
-        actions: vec![
-            req_sign_list(&[second.readable()]),
-            hac_transfer(main.readable(), "1:244"),
-        ],
-    })
+    let built = build_transaction(
+        &hacash_sdk::CodecProfile::mainnet(),
+        &TransactionSpec {
+            schema: None,
+            tx_type: 2,
+            main: main.readable().to_owned(),
+            fee: "1:244".to_owned(),
+            timestamp: Some(1_755_223_764),
+            gas_max: None,
+            addrlist: None,
+            actions: vec![
+                req_sign_list(&[second.readable()]),
+                hac_transfer(main.readable(), "1:244"),
+            ],
+        },
+    )
     .unwrap();
 
     // Attach the non-main required signer first: partial signature sets must
@@ -576,7 +621,8 @@ fn type2_multi_signer_attaches_incrementally() {
         &request.id,
         &request.request_binding,
     );
-    let first = sdk::attach::attach_signature_unbound(&built.body, &proof, &profile).unwrap();
+    let first =
+        hacash_sdk::attach::attach_signature_unbound(&built.body, &proof, &profile).unwrap();
     assert!(!first.complete);
     assert!(
         first
@@ -602,11 +648,12 @@ fn type2_multi_signer_attaches_incrementally() {
         &request.id,
         &request.request_binding,
     );
-    let attached = sdk::attach::attach_signature_unbound(&first.body, &proof, &profile).unwrap();
+    let attached =
+        hacash_sdk::attach::attach_signature_unbound(&first.body, &proof, &profile).unwrap();
     assert!(attached.complete);
     assert!(attached.missing_signers.is_empty());
 
-    let verified = verify_signatures(&attached.body).unwrap();
+    let verified = verify_signatures(&hacash_sdk::CodecProfile::mainnet(), &attached.body).unwrap();
     assert!(verified.ok, "{:?}", verified.errors);
 }
 
@@ -615,19 +662,22 @@ fn type3_multi_signer_attaches_incrementally() {
     let main = sys::Account::create_by("123456").unwrap();
     let second = sys::Account::create_by("second-key-9").unwrap();
     let profile = profile();
-    let built = build_transaction(&TransactionSpec {
-        schema: None,
-        tx_type: 3,
-        main: main.readable().to_owned(),
-        fee: "1:244".to_owned(),
-        timestamp: Some(1_755_223_764),
-        gas_max: Some(10),
-        addrlist: None,
-        actions: vec![
-            req_sign_list(&[second.readable()]),
-            hac_transfer(main.readable(), "1:244"),
-        ],
-    })
+    let built = build_transaction(
+        &hacash_sdk::CodecProfile::mainnet(),
+        &TransactionSpec {
+            schema: None,
+            tx_type: 3,
+            main: main.readable().to_owned(),
+            fee: "1:244".to_owned(),
+            timestamp: Some(1_755_223_764),
+            gas_max: Some(10),
+            addrlist: None,
+            actions: vec![
+                req_sign_list(&[second.readable()]),
+                hac_transfer(main.readable(), "1:244"),
+            ],
+        },
+    )
     .unwrap();
 
     // Type-3 still lets attach build the signer set incrementally; completeness
@@ -648,7 +698,8 @@ fn type3_multi_signer_attaches_incrementally() {
         &request.id,
         &request.request_binding,
     );
-    let first = sdk::attach::attach_signature_unbound(&built.body, &proof, &profile).unwrap();
+    let first =
+        hacash_sdk::attach::attach_signature_unbound(&built.body, &proof, &profile).unwrap();
     assert!(!first.complete);
 
     let request = prepare_signature(
@@ -667,11 +718,12 @@ fn type3_multi_signer_attaches_incrementally() {
         &request.id,
         &request.request_binding,
     );
-    let attached = sdk::attach::attach_signature_unbound(&first.body, &proof, &profile).unwrap();
+    let attached =
+        hacash_sdk::attach::attach_signature_unbound(&first.body, &proof, &profile).unwrap();
     assert!(attached.complete);
 
     // The complete Type-3 set must still satisfy the exact-match rule.
-    let verified = verify_signatures(&attached.body).unwrap();
+    let verified = verify_signatures(&hacash_sdk::CodecProfile::mainnet(), &attached.body).unwrap();
     assert!(verified.ok, "{:?}", verified.errors);
 }
 
@@ -679,45 +731,58 @@ fn type3_multi_signer_attaches_incrementally() {
 fn tx_encode_round_trips_and_rejects_tampered_input() {
     let account = sys::Account::create_by("123456").unwrap();
     let profile = profile();
-    let built = build_transaction(&TransactionSpec {
-        schema: None,
-        tx_type: 2,
-        main: account.readable().to_owned(),
-        fee: "1:244".to_owned(),
-        timestamp: Some(1_755_223_764),
-        gas_max: None,
-        addrlist: None,
-        actions: vec![hac_transfer(account.readable(), "12:244")],
-    })
+    let built = build_transaction(
+        &hacash_sdk::CodecProfile::mainnet(),
+        &TransactionSpec {
+            schema: None,
+            tx_type: 2,
+            main: account.readable().to_owned(),
+            fee: "1:244".to_owned(),
+            timestamp: Some(1_755_223_764),
+            gas_max: None,
+            addrlist: None,
+            actions: vec![hac_transfer(account.readable(), "12:244")],
+        },
+    )
     .unwrap();
 
     // Untampered round trip reproduces the exact body and hash.
-    let decoded =
-        sdk::inspect::decode_transaction_json(&built.body, &sdk::DescribeOptions::default())
-            .unwrap();
-    let rebuilt = sdk::inspect::encode_transaction_json(&decoded, None, &profile).unwrap();
+    let decoded = hacash_sdk::inspect::decode_transaction_json(
+        &hacash_sdk::CodecProfile::mainnet(),
+        &built.body,
+        &hacash_sdk::DescribeOptions::default(),
+    )
+    .unwrap();
+    let rebuilt = hacash_sdk::inspect::encode_transaction_json(&decoded, None, &profile).unwrap();
     assert_eq!(rebuilt.body, built.body);
     assert_eq!(rebuilt.unsigned_body_hash, built.unsigned_body_hash);
 
     // Tampering with an action's wire (`raw`) must fail: swapping in a
     // sibling action's wire (decodes fine) yields `transaction_json_mismatch`.
-    let sibling = build_transaction(&TransactionSpec {
-        schema: None,
-        tx_type: 2,
-        main: account.readable().to_owned(),
-        fee: "1:244".to_owned(),
-        timestamp: Some(1_755_223_764),
-        gas_max: None,
-        addrlist: None,
-        actions: vec![hac_transfer(account.readable(), "12:000")],
-    })
+    let sibling = build_transaction(
+        &hacash_sdk::CodecProfile::mainnet(),
+        &TransactionSpec {
+            schema: None,
+            tx_type: 2,
+            main: account.readable().to_owned(),
+            fee: "1:244".to_owned(),
+            timestamp: Some(1_755_223_764),
+            gas_max: None,
+            addrlist: None,
+            actions: vec![hac_transfer(account.readable(), "12:000")],
+        },
+    )
     .unwrap();
-    let sibling_decoded =
-        sdk::inspect::decode_transaction_json(&sibling.body, &sdk::DescribeOptions::default())
-            .unwrap();
+    let sibling_decoded = hacash_sdk::inspect::decode_transaction_json(
+        &hacash_sdk::CodecProfile::mainnet(),
+        &sibling.body,
+        &hacash_sdk::DescribeOptions::default(),
+    )
+    .unwrap();
     let mut tampered = decoded.clone();
     tampered.actions[0].raw = sibling_decoded.actions[0].raw.clone();
-    let error = sdk::inspect::encode_transaction_json(&tampered, None, &profile).unwrap_err();
+    let error =
+        hacash_sdk::inspect::encode_transaction_json(&tampered, None, &profile).unwrap_err();
     assert_eq!(error.code, "transaction_json_mismatch");
 
     // Supplying the matching review passes and the review is bound to the
@@ -726,15 +791,17 @@ fn tx_encode_round_trips_and_rejects_tampered_input() {
         &built.body,
         None,
         &profile,
-        &sdk::DescribeOptions::default(),
+        &hacash_sdk::DescribeOptions::default(),
     )
     .unwrap();
-    let rebuilt = sdk::inspect::encode_transaction_json(&decoded, Some(&review), &profile).unwrap();
+    let rebuilt =
+        hacash_sdk::inspect::encode_transaction_json(&decoded, Some(&review), &profile).unwrap();
     assert_eq!(rebuilt.body, built.body);
     let mut tampered_review = review.clone();
     tampered_review.fee = "999:244".to_owned();
-    let error = sdk::inspect::encode_transaction_json(&decoded, Some(&tampered_review), &profile)
-        .unwrap_err();
+    let error =
+        hacash_sdk::inspect::encode_transaction_json(&decoded, Some(&tampered_review), &profile)
+            .unwrap_err();
     assert_eq!(error.code, "review_binding_mismatch");
 }
 
@@ -746,27 +813,39 @@ fn transaction_json_preserves_addrlist_shape_and_signer_scope() {
     let to_only = sys::Account::create_by("to-only").unwrap();
     let from = sys::Account::create_by("from-pointer").unwrap();
     let addresses = vec![
-        field::Address::from_readable(primary.readable()).unwrap(),
-        field::Address::from_readable(to_only.readable()).unwrap(),
-        field::Address::from_readable(from.readable()).unwrap(),
+        field::Address::from_readable(
+            primary.readable(),
+            hacash_params::address_policy().context(),
+        )
+        .unwrap(),
+        field::Address::from_readable(
+            to_only.readable(),
+            hacash_params::address_policy().context(),
+        )
+        .unwrap(),
+        field::Address::from_readable(from.readable(), hacash_params::address_policy().context())
+            .unwrap(),
     ];
     let action = ActionSpec::new(r#"{"kind":14,"from":2,"to":1,"hacash":"1:248"}"#).unwrap();
-    let built = build_transaction(&TransactionSpec {
-        schema: None,
-        tx_type: 2,
-        main: primary.readable().to_owned(),
-        fee: "1:244".to_owned(),
-        timestamp: Some(1_755_223_764),
-        gas_max: None,
-        addrlist: Some(AddrOrList::from_list(addresses.clone()).unwrap()),
-        actions: vec![action],
-    })
+    let built = build_transaction(
+        &hacash_sdk::CodecProfile::mainnet(),
+        &TransactionSpec {
+            schema: None,
+            tx_type: 2,
+            main: primary.readable().to_owned(),
+            fee: "1:244".to_owned(),
+            timestamp: Some(1_755_223_764),
+            gas_max: None,
+            addrlist: Some(AddrOrList::from_list(addresses.clone()).unwrap()),
+            actions: vec![action],
+        },
+    )
     .unwrap();
     let review = inspect_report(
         &built.body,
         None,
         &profile(),
-        &sdk::DescribeOptions::default(),
+        &hacash_sdk::DescribeOptions::default(),
     )
     .unwrap();
     assert_eq!(review.main, primary.readable());
@@ -790,39 +869,48 @@ fn transaction_json_preserves_addrlist_shape_and_signer_scope() {
             .contains(&to_only.readable().to_owned())
     );
 
-    let decoded =
-        sdk::inspect::decode_transaction_json(&built.body, &sdk::DescribeOptions::default())
-            .unwrap();
+    let decoded = hacash_sdk::inspect::decode_transaction_json(
+        &hacash_sdk::CodecProfile::mainnet(),
+        &built.body,
+        &hacash_sdk::DescribeOptions::default(),
+    )
+    .unwrap();
     assert!(matches!(decoded.addrlist, Some(AddrOrList::List(_))));
     assert_eq!(decoded.addrlist.as_ref().unwrap().to_list(), addresses);
-    let rebuilt = sdk::inspect::encode_transaction_json(&decoded, None, &profile()).unwrap();
+    let rebuilt = hacash_sdk::inspect::encode_transaction_json(&decoded, None, &profile()).unwrap();
     assert_eq!(rebuilt.body, built.body);
 
     let action_json = format!(
         r#"{{"kind":1,"to":"{}","hacash":"1:248"}}"#,
         to_only.readable()
     );
-    let single = build_transaction(&TransactionSpec {
-        schema: None,
-        tx_type: 2,
-        main: primary.readable().to_owned(),
-        fee: "1:244".to_owned(),
-        timestamp: Some(1_755_223_764),
-        gas_max: None,
-        addrlist: None,
-        actions: vec![ActionSpec::new(action_json.clone()).unwrap()],
-    })
+    let single = build_transaction(
+        &hacash_sdk::CodecProfile::mainnet(),
+        &TransactionSpec {
+            schema: None,
+            tx_type: 2,
+            main: primary.readable().to_owned(),
+            fee: "1:244".to_owned(),
+            timestamp: Some(1_755_223_764),
+            gas_max: None,
+            addrlist: None,
+            actions: vec![ActionSpec::new(action_json.clone()).unwrap()],
+        },
+    )
     .unwrap();
-    let list_one = build_transaction(&TransactionSpec {
-        schema: None,
-        tx_type: 2,
-        main: primary.readable().to_owned(),
-        fee: "1:244".to_owned(),
-        timestamp: Some(1_755_223_764),
-        gas_max: None,
-        addrlist: Some(AddrOrList::from_list(vec![addresses[0]]).unwrap()),
-        actions: vec![ActionSpec::new(action_json).unwrap()],
-    })
+    let list_one = build_transaction(
+        &hacash_sdk::CodecProfile::mainnet(),
+        &TransactionSpec {
+            schema: None,
+            tx_type: 2,
+            main: primary.readable().to_owned(),
+            fee: "1:244".to_owned(),
+            timestamp: Some(1_755_223_764),
+            gas_max: None,
+            addrlist: Some(AddrOrList::from_list(vec![addresses[0]]).unwrap()),
+            actions: vec![ActionSpec::new(action_json).unwrap()],
+        },
+    )
     .unwrap();
     assert_ne!(single.unsigned_body_hash, list_one.unsigned_body_hash);
 }
@@ -831,22 +919,25 @@ fn transaction_json_preserves_addrlist_shape_and_signer_scope() {
 fn prepare_and_attach_reject_tampered_review() {
     let account = sys::Account::create_by("123456").unwrap();
     let profile = profile();
-    let built = build_transaction(&TransactionSpec {
-        schema: None,
-        tx_type: 2,
-        main: account.readable().to_owned(),
-        fee: "1:244".to_owned(),
-        timestamp: Some(1_755_223_764),
-        gas_max: None,
-        addrlist: None,
-        actions: vec![hac_transfer(account.readable(), "1:244")],
-    })
+    let built = build_transaction(
+        &hacash_sdk::CodecProfile::mainnet(),
+        &TransactionSpec {
+            schema: None,
+            tx_type: 2,
+            main: account.readable().to_owned(),
+            fee: "1:244".to_owned(),
+            timestamp: Some(1_755_223_764),
+            gas_max: None,
+            addrlist: None,
+            actions: vec![hac_transfer(account.readable(), "1:244")],
+        },
+    )
     .unwrap();
     let review = inspect_report(
         &built.body,
         Some(account.readable()),
         &profile,
-        &sdk::DescribeOptions::default(),
+        &hacash_sdk::DescribeOptions::default(),
     )
     .unwrap();
 
@@ -892,22 +983,25 @@ fn prepare_and_attach_reject_tampered_review() {
 fn attach_rejects_tampered_request_fields() {
     let account = sys::Account::create_by("123456").unwrap();
     let profile = profile();
-    let built = build_transaction(&TransactionSpec {
-        schema: None,
-        tx_type: 2,
-        main: account.readable().to_owned(),
-        fee: "1:244".to_owned(),
-        timestamp: Some(1_755_223_764),
-        gas_max: None,
-        addrlist: None,
-        actions: vec![hac_transfer(account.readable(), "1:244")],
-    })
+    let built = build_transaction(
+        &hacash_sdk::CodecProfile::mainnet(),
+        &TransactionSpec {
+            schema: None,
+            tx_type: 2,
+            main: account.readable().to_owned(),
+            fee: "1:244".to_owned(),
+            timestamp: Some(1_755_223_764),
+            gas_max: None,
+            addrlist: None,
+            actions: vec![hac_transfer(account.readable(), "1:244")],
+        },
+    )
     .unwrap();
     let review = inspect_report(
         &built.body,
         Some(account.readable()),
         &profile,
-        &sdk::DescribeOptions::default(),
+        &hacash_sdk::DescribeOptions::default(),
     )
     .unwrap();
     let request = prepare_signature(
@@ -946,22 +1040,25 @@ fn attach_rejects_tampered_request_fields() {
 fn attach_enforces_request_binding_and_expiry() {
     let account = sys::Account::create_by("123456").unwrap();
     let profile = profile();
-    let built = build_transaction(&TransactionSpec {
-        schema: None,
-        tx_type: 2,
-        main: account.readable().to_owned(),
-        fee: "1:244".to_owned(),
-        timestamp: Some(1_755_223_764),
-        gas_max: None,
-        addrlist: None,
-        actions: vec![hac_transfer(account.readable(), "1:244")],
-    })
+    let built = build_transaction(
+        &hacash_sdk::CodecProfile::mainnet(),
+        &TransactionSpec {
+            schema: None,
+            tx_type: 2,
+            main: account.readable().to_owned(),
+            fee: "1:244".to_owned(),
+            timestamp: Some(1_755_223_764),
+            gas_max: None,
+            addrlist: None,
+            actions: vec![hac_transfer(account.readable(), "1:244")],
+        },
+    )
     .unwrap();
     let review = inspect_report(
         &built.body,
         Some(account.readable()),
         &profile,
-        &sdk::DescribeOptions::default(),
+        &hacash_sdk::DescribeOptions::default(),
     )
     .unwrap();
 
@@ -1022,29 +1119,32 @@ fn attach_enforces_request_binding_and_expiry() {
 fn prepare_binds_policy_decision_and_attach_never_refuses_for_deny() {
     let account = sys::Account::create_by("123456").unwrap();
     let profile = profile();
-    let built = build_transaction(&TransactionSpec {
-        schema: None,
-        tx_type: 2,
-        main: account.readable().to_owned(),
-        fee: "1:244".to_owned(),
-        timestamp: Some(1_755_223_764),
-        gas_max: None,
-        addrlist: None,
-        actions: vec![hac_transfer(account.readable(), "1:244")],
-    })
+    let built = build_transaction(
+        &hacash_sdk::CodecProfile::mainnet(),
+        &TransactionSpec {
+            schema: None,
+            tx_type: 2,
+            main: account.readable().to_owned(),
+            fee: "1:244".to_owned(),
+            timestamp: Some(1_755_223_764),
+            gas_max: None,
+            addrlist: None,
+            actions: vec![hac_transfer(account.readable(), "1:244")],
+        },
+    )
     .unwrap();
     let review = inspect_report(
         &built.body,
         Some(account.readable()),
         &profile,
-        &sdk::DescribeOptions::default(),
+        &hacash_sdk::DescribeOptions::default(),
     )
     .unwrap();
 
     // A denying policy still mints the request: the SDK binds the decision as
     // a fact; the caller decides whether a deny stops the flow.
     let denying = Policy {
-        deny_kinds: Some(vec![protocol::action_std::TransferHacTo::KIND]),
+        deny_kinds: Some(vec![1]),
         ..Default::default()
     };
     let request = prepare_signature(
@@ -1062,7 +1162,7 @@ fn prepare_binds_policy_decision_and_attach_never_refuses_for_deny() {
     assert_eq!(decision.review_binding, review.review_binding);
     assert_eq!(
         decision.policy_binding,
-        sdk::policy::policy_binding_of(decision)
+        hacash_sdk::policy::policy_binding_of(decision)
     );
 
     // Attach under the deny decision succeeds mechanically (no refusal): the
@@ -1093,7 +1193,7 @@ fn prepare_binds_policy_decision_and_attach_never_refuses_for_deny() {
     assert_eq!(decision.review_binding, review.review_binding);
     assert_eq!(
         decision.policy_binding,
-        sdk::policy::policy_binding_of(&decision)
+        hacash_sdk::policy::policy_binding_of(&decision)
     );
 }
 
@@ -1103,22 +1203,25 @@ fn multiple_chain_allow_reviews_intersect() {
     let profile = profile();
     // Two ChainAllow actions execute independently, so the effective chain
     // set is the intersection [1] — the review must not display [0,1,2].
-    let built = build_transaction(&TransactionSpec {
-        schema: None,
-        tx_type: 2,
-        main: account.readable().to_owned(),
-        fee: "1:244".to_owned(),
-        timestamp: Some(1_755_223_764),
-        gas_max: None,
-        addrlist: None,
-        actions: vec![chain_allow(&[0, 1]), chain_allow(&[1, 2])],
-    })
+    let built = build_transaction(
+        &hacash_sdk::CodecProfile::mainnet(),
+        &TransactionSpec {
+            schema: None,
+            tx_type: 2,
+            main: account.readable().to_owned(),
+            fee: "1:244".to_owned(),
+            timestamp: Some(1_755_223_764),
+            gas_max: None,
+            addrlist: None,
+            actions: vec![chain_allow(&[0, 1]), chain_allow(&[1, 2])],
+        },
+    )
     .unwrap();
     let review = inspect_report(
         &built.body,
         None,
         &profile,
-        &sdk::DescribeOptions::default(),
+        &hacash_sdk::DescribeOptions::default(),
     )
     .unwrap();
     assert_eq!(review.chain_ids_allowed, Some(vec![1]));
@@ -1137,22 +1240,25 @@ fn multiple_chain_allow_reviews_intersect() {
 
     // A conflicting pair (no common chain) is a protocol fact: the review
     // reports it instead of claiming a valid chain set.
-    let built = build_transaction(&TransactionSpec {
-        schema: None,
-        tx_type: 2,
-        main: account.readable().to_owned(),
-        fee: "1:244".to_owned(),
-        timestamp: Some(1_755_223_764),
-        gas_max: None,
-        addrlist: None,
-        actions: vec![chain_allow(&[0]), chain_allow(&[1])],
-    })
+    let built = build_transaction(
+        &hacash_sdk::CodecProfile::mainnet(),
+        &TransactionSpec {
+            schema: None,
+            tx_type: 2,
+            main: account.readable().to_owned(),
+            fee: "1:244".to_owned(),
+            timestamp: Some(1_755_223_764),
+            gas_max: None,
+            addrlist: None,
+            actions: vec![chain_allow(&[0]), chain_allow(&[1])],
+        },
+    )
     .unwrap();
     let review = inspect_report(
         &built.body,
         None,
         &profile,
-        &sdk::DescribeOptions::default(),
+        &hacash_sdk::DescribeOptions::default(),
     )
     .unwrap();
     assert_eq!(review.chain_ids_allowed, Some(vec![]));
@@ -1175,26 +1281,29 @@ fn type2_inscription_push_signs_and_verifies() {
     let account = sys::Account::create_by("123456").unwrap();
     let main = account.readable();
     let to = "1LRi6Wn38JtUppbFv2uWyAwtctcDLtFDFr";
-    let built = build_transaction(&TransactionSpec {
-        schema: None,
-        tx_type: 2,
-        main: main.to_owned(),
-        fee: "0.0001".to_owned(),
-        timestamp: Some(1_700_000_000),
-        gas_max: Some(0),
-        addrlist: None,
-        actions: vec![
-            insc_push(&["AAABBB"], "First HACD inscription!"),
-            hac_transfer(to, "0.01"),
-        ],
-    })
+    let built = build_transaction(
+        &hacash_sdk::CodecProfile::mainnet(),
+        &TransactionSpec {
+            schema: None,
+            tx_type: 2,
+            main: main.to_owned(),
+            fee: "0.0001".to_owned(),
+            timestamp: Some(1_700_000_000),
+            gas_max: Some(0),
+            addrlist: None,
+            actions: vec![
+                insc_push(&["AAABBB"], "First HACD inscription!"),
+                hac_transfer(to, "0.01"),
+            ],
+        },
+    )
     .unwrap();
 
     let review = inspect_report(
         &built.body,
         Some(&main),
         &profile(),
-        &sdk::DescribeOptions::default(),
+        &hacash_sdk::DescribeOptions::default(),
     )
     .unwrap();
     assert_eq!(review.signability, "signable");
@@ -1222,7 +1331,7 @@ fn type2_inscription_push_signs_and_verifies() {
     let attached = attach_signature(&built.body, &proof, &review, &request, &profile()).unwrap();
     assert!(attached.complete);
     assert!(attached.missing_signers.is_empty());
-    let verified = verify_signatures(&attached.body).unwrap();
+    let verified = verify_signatures(&hacash_sdk::CodecProfile::mainnet(), &attached.body).unwrap();
     assert!(
         verified.ok,
         "inscription tx must verify: {:?}",
@@ -1231,13 +1340,16 @@ fn type2_inscription_push_signs_and_verifies() {
 
     // decode round-trip preserves the inscription action and re-encodes
     // identically under the same review binding.
-    let decoded =
-        sdk::inspect::decode_transaction_json(&attached.body, &sdk::DescribeOptions::default())
-            .unwrap();
+    let decoded = hacash_sdk::inspect::decode_transaction_json(
+        &hacash_sdk::CodecProfile::mainnet(),
+        &attached.body,
+        &hacash_sdk::DescribeOptions::default(),
+    )
+    .unwrap();
     assert_eq!(decoded.actions[0].kind, 32);
     assert_eq!(decoded.actions[0].name.as_deref(), Some("hacd_insc_push"));
     let encoded =
-        sdk::inspect::encode_transaction_json(&decoded, Some(&review), &profile()).unwrap();
+        hacash_sdk::inspect::encode_transaction_json(&decoded, Some(&review), &profile()).unwrap();
     assert_eq!(encoded.body, attached.body);
 }
 
@@ -1245,16 +1357,19 @@ fn type2_inscription_push_signs_and_verifies() {
 fn inscription_push_duplicates_are_rejected_at_codec() {
     let account = sys::Account::create_by("123456").unwrap();
     let main = account.readable();
-    let error = build_transaction(&TransactionSpec {
-        schema: None,
-        tx_type: 2,
-        main: main.to_owned(),
-        fee: "0.0001".to_owned(),
-        timestamp: Some(1_700_000_000),
-        gas_max: Some(0),
-        addrlist: None,
-        actions: vec![insc_push(&["AAABBB", "AAABBB"], "dup")],
-    })
+    let error = build_transaction(
+        &hacash_sdk::CodecProfile::mainnet(),
+        &TransactionSpec {
+            schema: None,
+            tx_type: 2,
+            main: main.to_owned(),
+            fee: "0.0001".to_owned(),
+            timestamp: Some(1_700_000_000),
+            gas_max: Some(0),
+            addrlist: None,
+            actions: vec![insc_push(&["AAABBB", "AAABBB"], "dup")],
+        },
+    )
     .expect_err("duplicate diamond names fail diamond-list check at codec decode");
     assert_eq!(error.code, "parse_failed");
     assert!(error.message.contains("duplicated"), "{error:?}");
@@ -1264,7 +1379,7 @@ fn inscription_push_duplicates_are_rejected_at_codec() {
 fn inscription_edit_move_drop_build_and_decode() {
     let account = sys::Account::create_by("123456").unwrap();
     let main = account.readable();
-    let built = build_transaction(&TransactionSpec {
+    let built = build_transaction(&hacash_sdk::CodecProfile::mainnet(), &TransactionSpec {
         schema: None,
         tx_type: 2,
         main: main.to_owned(),
@@ -1290,9 +1405,12 @@ fn inscription_edit_move_drop_build_and_decode() {
         ],
     })
     .unwrap();
-    let decoded =
-        sdk::inspect::decode_transaction_json(&built.body, &sdk::DescribeOptions::default())
-            .unwrap();
+    let decoded = hacash_sdk::inspect::decode_transaction_json(
+        &hacash_sdk::CodecProfile::mainnet(),
+        &built.body,
+        &hacash_sdk::DescribeOptions::default(),
+    )
+    .unwrap();
     let names: Vec<&str> = decoded
         .actions
         .iter()
@@ -1310,30 +1428,33 @@ fn oversized_body_decodes_and_reports_limits_facts() {
     let profile = profile();
     // A 20KB blob action exceeds the consensus size cap; the SDK still decodes
     // and reports the limit as a review fact, never refusing to inspect.
-    let built = build_transaction(&TransactionSpec {
-        schema: None,
-        tx_type: 2,
-        main: account.readable().to_owned(),
-        fee: "1:244".to_owned(),
-        timestamp: Some(1_755_223_764),
-        gas_max: None,
-        addrlist: None,
-        actions: vec![
-            ActionSpec::new(format!(
-                r#"{{"kind":1026,"data":"0x{}"}}"#,
-                "ab".repeat(20 * 1024)
-            ))
-            .expect("test action spec"),
-        ],
-    })
+    let built = build_transaction(
+        &hacash_sdk::CodecProfile::mainnet(),
+        &TransactionSpec {
+            schema: None,
+            tx_type: 2,
+            main: account.readable().to_owned(),
+            fee: "1:244".to_owned(),
+            timestamp: Some(1_755_223_764),
+            gas_max: None,
+            addrlist: None,
+            actions: vec![
+                ActionSpec::new(format!(
+                    r#"{{"kind":1026,"data":"0x{}"}}"#,
+                    "ab".repeat(20 * 1024)
+                ))
+                .expect("test action spec"),
+            ],
+        },
+    )
     .unwrap();
-    assert!(built.body.len() / 2 > hacash_params::MAX_TX_SIZE);
+    assert!(built.body.len() / 2 > hacash_params::MAX_TX_SIZE as usize);
 
     let review = inspect_report(
         &built.body,
         None,
         &profile,
-        &sdk::DescribeOptions::default(),
+        &hacash_sdk::DescribeOptions::default(),
     )
     .unwrap();
     assert!(
@@ -1350,16 +1471,21 @@ fn oversized_body_decodes_and_reports_limits_facts() {
 #[test]
 fn host_opcode_is_outside_the_sdk_capability_profile() {
     let account = sys::Account::create_by("123456").unwrap();
-    let error = build_transaction(&TransactionSpec {
-        schema: None,
-        tx_type: 3,
-        main: account.readable().to_owned(),
-        fee: "1:244".to_owned(),
-        timestamp: Some(1_755_223_764),
-        gas_max: None,
-        addrlist: None,
-        actions: vec![ActionSpec::new(r#"{"kind":1793}"#.to_owned()).expect("test action spec")],
-    })
+    let error = build_transaction(
+        &hacash_sdk::CodecProfile::mainnet(),
+        &TransactionSpec {
+            schema: None,
+            tx_type: 3,
+            main: account.readable().to_owned(),
+            fee: "1:244".to_owned(),
+            timestamp: Some(1_755_223_764),
+            gas_max: None,
+            addrlist: None,
+            actions: vec![
+                ActionSpec::new(r#"{"kind":1793}"#.to_owned()).expect("test action spec"),
+            ],
+        },
+    )
     .unwrap_err();
     assert_eq!(error.code, "parse_failed");
 }
@@ -1367,22 +1493,25 @@ fn host_opcode_is_outside_the_sdk_capability_profile() {
 #[test]
 fn empty_actions_build_and_inspect_reports_topology() {
     let account = sys::Account::create_by("123456").unwrap();
-    let built = build_transaction(&TransactionSpec {
-        schema: None,
-        tx_type: 2,
-        main: account.readable().to_owned(),
-        fee: "1:244".to_owned(),
-        timestamp: Some(1_755_223_764),
-        gas_max: None,
-        addrlist: None,
-        actions: vec![],
-    })
+    let built = build_transaction(
+        &hacash_sdk::CodecProfile::mainnet(),
+        &TransactionSpec {
+            schema: None,
+            tx_type: 2,
+            main: account.readable().to_owned(),
+            fee: "1:244".to_owned(),
+            timestamp: Some(1_755_223_764),
+            gas_max: None,
+            addrlist: None,
+            actions: vec![],
+        },
+    )
     .expect("empty action list is wire-legal");
     let review = inspect_report(
         &built.body,
         None,
         &profile(),
-        &sdk::DescribeOptions::default(),
+        &hacash_sdk::DescribeOptions::default(),
     )
     .unwrap();
     assert!(
@@ -1403,25 +1532,31 @@ fn over_tx_actions_max_builds_and_inspect_reports_topology() {
     let actions = (0..=hacash_params::TX_ACTIONS_MAX)
         .map(|_| hac_transfer(&to, "1:244"))
         .collect();
-    let built = build_transaction(&TransactionSpec {
-        schema: None,
-        tx_type: 2,
-        main: to.clone(),
-        fee: "1:244".to_owned(),
-        timestamp: Some(1_755_223_764),
-        gas_max: None,
-        addrlist: None,
-        actions,
-    })
+    let built = build_transaction(
+        &hacash_sdk::CodecProfile::mainnet(),
+        &TransactionSpec {
+            schema: None,
+            tx_type: 2,
+            main: to.clone(),
+            fee: "1:244".to_owned(),
+            timestamp: Some(1_755_223_764),
+            gas_max: None,
+            addrlist: None,
+            actions,
+        },
+    )
     .expect("action count above consensus max is wire-legal");
     let review = inspect_report(
         &built.body,
         None,
         &profile(),
-        &sdk::DescribeOptions::default(),
+        &hacash_sdk::DescribeOptions::default(),
     )
     .unwrap();
-    assert_eq!(review.actions.len(), hacash_params::TX_ACTIONS_MAX + 1);
+    assert_eq!(
+        review.actions.len(),
+        hacash_params::TX_ACTIONS_MAX as usize + 1
+    );
     assert!(
         review
             .topology_violations
@@ -1442,30 +1577,38 @@ fn inspect_flags_repeat_tx_with_empty_gas_budget_as_a_limit_violation() {
     use field::Encode;
     let maker = sys::Account::create_by_secret_key_value([9u8; 32]).unwrap();
     let taker = sys::Account::create_by_secret_key_value([8u8; 32]).unwrap();
-    let bundle = protocol::action_std::TexCellExecute::create_signed(
+    let bundle = protocol::tex::TexCellExecute::create_signed(
         field::Address::from(*maker.address()),
-        vec![protocol::action_std::TexCell::ZhuPay {
+        vec![protocol::tex::TexCell::ZhuPay {
             haczhu: field::Fold64::from(1).unwrap(),
         }],
         &maker,
     )
     .unwrap();
-    let rep = protocol::action_std::TexCellRepeat::from_signed(&bundle, 50).unwrap();
-    let mut tx = protocol::tx_std::StdTransaction::new_by(
-        hacash_params::TX_TYPE_3,
+    let rep = protocol::tex::TexCellRepeat::from_signed(&bundle, 50).unwrap();
+    let mut tx = TxBuilder::<sdk::SdkAction, sdk::PreludeStub>::standard_by(
+        base::types::TX_TYPE_3,
         field::Address::from(*taker.address()),
         field::Amount::from("1:244").unwrap(),
         1_755_223_764,
-    );
-    tx.gas_max = field::Uint1::from(0);
-    tx.push_action_in(std::sync::Arc::new(rep));
-    tx.fill_sign_account(&taker).unwrap();
+    )
+    .unwrap();
+    tx.set_gas_max(0).unwrap();
+    tx.push_action(sdk::SdkAction::TexCellRepeat(rep)).unwrap();
+    tx.fill_sign_account(&taker, &hacash_params::address_policy())
+        .unwrap();
+    let tx = tx.build();
+    let body = tx.encode();
+    let tx = TxBuilder::from_transaction(tx)
+        .finalize(hacash_params::address_policy().context())
+        .unwrap();
+    assert_eq!(body.as_slice(), tx.bytes().as_ref());
 
     let review = inspect_report(
-        &hex::encode(tx.encode()),
+        &hex::encode(tx.bytes().as_ref()),
         None,
         &profile(),
-        &sdk::DescribeOptions::default(),
+        &hacash_sdk::DescribeOptions::default(),
     )
     .unwrap();
     assert!(
@@ -1479,22 +1622,35 @@ fn inspect_flags_repeat_tx_with_empty_gas_budget_as_a_limit_violation() {
     assert!(!review.protocol_valid);
 
     // The same repeat under a real budget carries no such finding.
-    let mut funded = protocol::tx_std::StdTransaction::new_by(
-        hacash_params::TX_TYPE_3,
+    let mut funded = TxBuilder::<sdk::SdkAction, sdk::PreludeStub>::standard_by(
+        base::types::TX_TYPE_3,
         field::Address::from(*taker.address()),
         field::Amount::from("1:244").unwrap(),
         1_755_223_764,
-    );
-    funded.gas_max = field::Uint1::from(hacash_params::TX_GAS_BUDGET_CAP_BYTE);
-    funded.push_action_in(std::sync::Arc::new(
-        protocol::action_std::TexCellRepeat::from_signed(&bundle, 50).unwrap(),
-    ));
-    funded.fill_sign_account(&taker).unwrap();
+    )
+    .unwrap();
+    funded
+        .set_gas_max(hacash_params::TX_GAS_BUDGET_CAP_BYTE)
+        .unwrap();
+    funded
+        .push_action(sdk::SdkAction::TexCellRepeat(
+            protocol::tex::TexCellRepeat::from_signed(&bundle, 50).unwrap(),
+        ))
+        .unwrap();
+    funded
+        .fill_sign_account(&taker, &hacash_params::address_policy())
+        .unwrap();
+    let funded = funded.build();
+    let body = funded.encode();
+    let funded = TxBuilder::from_transaction(funded)
+        .finalize(hacash_params::address_policy().context())
+        .unwrap();
+    assert_eq!(body.as_slice(), funded.bytes().as_ref());
     let review = inspect_report(
-        &hex::encode(funded.encode()),
+        &hex::encode(funded.bytes().as_ref()),
         None,
         &profile(),
-        &sdk::DescribeOptions::default(),
+        &hacash_sdk::DescribeOptions::default(),
     )
     .unwrap();
     assert!(
@@ -1505,4 +1661,170 @@ fn inspect_flags_repeat_tx_with_empty_gas_budget_as_a_limit_violation() {
         "{:?}",
         review.limits_violations
     );
+}
+
+#[test]
+fn replace_fee_keeps_valid_non_payer_signatures_and_the_original_intent() {
+    let main = sys::Account::create_by("123456").unwrap();
+    let other = sys::Account::create_by("fee-replacement-fixture").unwrap();
+    let profile = profile();
+    let sign = |body: &str, signer: &sys::Account| {
+        let r =
+            prepare_signature(body, signer.readable(), None, None, None, None, &profile).unwrap();
+        let proof = vault_sign(signer, &r.digest, &r.id, &r.request_binding);
+        hacash_sdk::attach::attach_signature_unbound(body, &proof, &profile).unwrap()
+    };
+    for ty in [2, 3] {
+        let original = build_transaction(
+            &hacash_sdk::CodecProfile::mainnet(),
+            &TransactionSpec {
+                schema: None,
+                tx_type: ty,
+                main: main.readable().into(),
+                fee: "1:244".into(),
+                timestamp: Some(1755223764),
+                gas_max: (ty == 3).then_some(10),
+                addrlist: None,
+                actions: vec![
+                    req_sign_list(&[other.readable()]),
+                    hac_transfer(other.readable(), "1:248"),
+                ],
+            },
+        )
+        .unwrap();
+        let partial = sign(&original.body, &other);
+        let signed = sign(&partial.body, &main);
+        assert!(signed.complete);
+        for fee in ["-1", "0", "0.00001", "1:244", "invalid"] {
+            assert!(
+                hacash_sdk::replace_fee(&hacash_sdk::CodecProfile::mainnet(), &signed.body, fee)
+                    .is_err()
+            );
+        }
+        let raised =
+            hacash_sdk::replace_fee(&hacash_sdk::CodecProfile::mainnet(), &signed.body, "0.002")
+                .unwrap();
+        assert_eq!(raised.preserved_signers, [other.readable()]);
+        assert_eq!(raised.invalidated_signers, [main.readable()]);
+        assert_eq!(raised.missing_signers, [main.readable()]);
+        assert_eq!(raised.id, original.id);
+        assert_ne!(raised.hash, original.hash);
+        assert_ne!(raised.unsigned_body_hash, original.unsigned_body_hash);
+        assert_eq!(
+            hacash_sdk::replace_fee(&hacash_sdk::CodecProfile::mainnet(), &partial.body, "0.002")
+                .unwrap()
+                .body,
+            raised.body
+        );
+        let complete = sign(&raised.body, &main);
+        assert!(complete.complete);
+        assert!(
+            verify_signatures(&hacash_sdk::CodecProfile::mainnet(), &complete.body)
+                .unwrap()
+                .ok
+        );
+    }
+}
+
+#[test]
+fn effective_window_and_network_are_facts_independent_of_display() {
+    let main = sys::Account::create_by("123456").unwrap();
+    let built = build_transaction(
+        &hacash_sdk::CodecProfile::mainnet(),
+        &TransactionSpec {
+            schema: None,
+            tx_type: 3,
+            main: main.readable().into(),
+            fee: "1:244".into(),
+            timestamp: Some(1755223764),
+            gas_max: Some(10),
+            addrlist: None,
+            actions: vec![
+                height_scope(90, 200),
+                height_scope(100, 0),
+                chain_allow(&[0, 1]),
+                chain_allow(&[1, 2]),
+                hac_transfer(main.readable(), "1:248"),
+            ],
+        },
+    )
+    .unwrap();
+    let opts = hacash_sdk::DescribeOptions {
+        with_json: false,
+        with_description: false,
+        with_code: false,
+    };
+    let report = inspect_report(&built.body, None, &profile(), &opts).unwrap();
+    assert_eq!(report.height_status, "unchecked");
+    assert_eq!(report.chain_status, "unchecked");
+    assert_eq!(report.chain_ids_allowed, Some(vec![1]));
+    for (h, status) in [
+        (99, "not_yet_valid"),
+        (100, "valid"),
+        (200, "valid"),
+        (201, "expired"),
+    ] {
+        let ctx = InspectContext {
+            current_height: h,
+            expected_chain_id: 0,
+            consensus_flags: None,
+        };
+        let r = inspect(&built.body, None, &ctx, &profile(), &opts).unwrap();
+        assert_eq!(r.height_status, status);
+        assert_eq!(r.chain_status, "mismatch");
+        assert!(r.findings.iter().any(|s| s == "wrong_chain"));
+        assert!(r.actions[4].json.is_none());
+        let first = &r.actions[4].references.as_ref().unwrap()[0];
+        assert_eq!(first.kind, "implicit_main");
+        assert_eq!(first.address.as_deref(), Some(main.readable()));
+    }
+}
+
+#[test]
+fn repeat_diamond_receipts_use_the_protocol_limit() {
+    use field::Encode;
+    let maker = sys::Account::create_by_secret_key_value([9u8; 32]).unwrap();
+    let taker = sys::Account::create_by_secret_key_value([8u8; 32]).unwrap();
+    for (count, over) in [(50, false), (51, true)] {
+        let bundle = protocol::tex::TexCellExecute::create_signed(
+            field::Address::from(*maker.address()),
+            vec![
+                protocol::tex::TexCell::DiaGet { dianum: 50 },
+                protocol::tex::TexCell::DiaGet { dianum: count },
+            ],
+            &maker,
+        )
+        .unwrap();
+        let rep = protocol::tex::TexCellRepeat::from_signed(&bundle, 100).unwrap();
+        let mut tx = base::types::TxBuilder::<
+            hacash_sdk::core::SdkAction,
+            hacash_sdk::core::PreludeStub,
+        >::standard_by(
+            base::types::TX_TYPE_3,
+            field::Address::from(*taker.address()),
+            field::Amount::from("1:244").unwrap(),
+            1_755_223_764,
+        )
+        .unwrap();
+        tx.set_gas_max(10).unwrap();
+        tx.push_action(hacash_sdk::core::SdkAction::TexCellRepeat(rep))
+            .unwrap();
+        tx.fill_sign_account(&taker, &hacash_params::address_policy())
+            .unwrap();
+
+        let review = inspect_report(
+            &hex::encode(tx.build().encode()),
+            None,
+            &profile(),
+            &hacash_sdk::DescribeOptions::default(),
+        )
+        .unwrap();
+        assert_eq!(
+            review
+                .limits_violations
+                .iter()
+                .any(|f| f.contains("DiaGet")),
+            over
+        );
+    }
 }

@@ -16,8 +16,10 @@ SECTIONS
 {
   . = ORIGIN(IMAGE);
   .text : { *(.text.calc_entry) *(.text .text.*) } :text
-  .rodata : {
+  /* The container loader places both rodata and data on 16-byte boundaries. */
+  .rodata ALIGN(16) : {
     *(.rodata .rodata.*) *(.srodata .srodata.*) *(.rodata.cst*)
+    . = ALIGN(16);
   } :rodata
   .data : { *(.data .data.*) *(.sdata .sdata.*) } :data
   .bss : { *(.sbss .sbss.*) *(.bss .bss.*) *(COMMON) } :data

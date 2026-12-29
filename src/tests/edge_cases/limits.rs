@@ -167,7 +167,7 @@ pub fn register(registry: &mut TestRegistry) {
             TestStep::Verify {
                 description: "Verify insufficient Gas failed".to_string(),
                 assertion: Assertion::TxFailure {
-                    error_contains: Some("OutOfGas(31)".to_string()),
+                    error_contains: Some("OutOfGas(401)".to_string()),
                 },
             },
         ],

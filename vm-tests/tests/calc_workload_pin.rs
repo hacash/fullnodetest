@@ -13,9 +13,9 @@
 mod workloads {
     use std::collections::HashMap;
 
-    use vm::calc::{
-        CALC_PROFILE_RV64IM, CalcAbort2, CalcFnObj, CalcHostConfig, CalcRunLimits, SpaceCap,
-        load_elf_direct, pack_elf, pack_elf_min_mem,
+    use rv64::{CalcAbortKind, CalcFnObj, CalcHostConfig, CalcRunLimits};
+    use vm::rt::calc::{
+        CALC_PROFILE_RV64IM, SpaceCap, load_elf_direct, pack_elf, pack_elf_min_mem,
     };
 
     struct Pin {
@@ -81,7 +81,7 @@ mod workloads {
             pack_elf(&cap, elf, CALC_PROFILE_RV64IM, mem, in_max, out_max)
         }
         .expect("L1 pack");
-        CalcFnObj::build_with_aot(c).expect("AOT mount")
+        CalcFnObj::build_default(c).expect("build with default host")
     }
 
     #[test]
@@ -107,7 +107,7 @@ mod workloads {
 
             let under = obj.run(&pin.input, limits(pin.cycles - 1));
             assert!(
-                matches!(under.result, Err(CalcAbort2::OutOfGas)),
+                matches!(under.result, Err(CalcAbortKind::OutOfGas)),
                 "{}: budget-1 must be OutOfGas, got {:?} cycles={}",
                 pin.name,
                 under.result,
@@ -132,6 +132,7 @@ mod workloads {
         // Minimum window leaves a 2 KiB stack. k256's frames store through
         // that into the RX image. 256 KiB is above the L1 cap and leaves
         // room for the frame; it is still a testkit memory, not a deploy.
+        assert!(pack_elf(&wide, &elf, CALC_PROFILE_RV64IM, 256, 8, 8).is_err());
         let c = load_elf_direct(&wide, &elf, CALC_PROFILE_RV64IM, Some(256), 8, 8)
             .expect("direct verify");
         assert!(c.mem_kib > 64, "secp256k1 must sit above the L1 memory cap");
@@ -153,7 +154,7 @@ mod workloads {
         assert_eq!(exec.exit_code, 0);
         let under = obj.run(&[0x00], limits(3_208_116 - 1));
         assert!(
-            matches!(under.result, Err(CalcAbort2::OutOfGas)),
+            matches!(under.result, Err(CalcAbortKind::OutOfGas)),
             "secp256k1 budget-1 must be OutOfGas, got {:?}",
             under.result
         );

@@ -1,18 +1,18 @@
 pragma fitsh 1.0.0
 
-// ============================================================================
-//
-//
-//
-//
-//
-//   cargo run --release -p fitshc-runner -- test defi-tests/smoke/smoke.test.fitsh \
-//
-//   cargo run --release -p fitshc-runner -- test defi-tests/smoke/smoke.test.fitsh \
-//
-//   cargo run --release -p fitshc-runner -- test defi-tests/smoke/smoke.test.fitsh \
-//
-// ============================================================================
+// The source line of the assertion below is visible in debug receipts.
+
+
+
+
+
+
+
+
+
+
+
+
 
 contract Counter {
 

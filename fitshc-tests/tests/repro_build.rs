@@ -1,11 +1,4 @@
-//! PLAN T9 — reproducible builds and source verification, through the real
-//! `fitshc` binary. The default cases use kernel-free contracts (no rust
-//! toolchain driven); the kernel cases are `#[ignore]` and need the same
-//! prerequisites as `e2e_build.rs`:
-//!
-//! ```sh
-//! cargo test -p fitshc-tests --test repro_build -- --ignored --nocapture
-//! ```
+//! Reproducible builds, source inventories and artifact verification.
 
 use std::collections::BTreeSet;
 use std::path::PathBuf;
@@ -50,6 +43,7 @@ impl Proj {
 
     fn fitshc<I: AsRef<str>>(&self, args: &[I]) -> (Option<i32>, String, String) {
         let out = Command::new(EXE)
+            .args(["--address-policy", "35:0:1:5"])
             .args(args.iter().map(|a| a.as_ref()))
             .current_dir(&self.dir)
             .env("FITSHC_CACHE", self.dir.join("cache"))
@@ -88,10 +82,6 @@ fn assert_keys(doc: &Value, want: &[&str]) {
     assert_eq!(keys, BTreeSet::from_iter(want.iter().copied()), "{doc}");
 }
 
-// ---------------------------------------------------------------------------
-// byte-identical artifacts across directories (no toml, no kernel)
-// ---------------------------------------------------------------------------
-
 #[test]
 fn same_source_in_two_dirs_builds_identical_artifacts() {
     let a = Proj::new("two-a");
@@ -103,8 +93,6 @@ fn same_source_in_two_dirs_builds_identical_artifacts() {
         let (code, out, err) = p.fitshc(&["build", "demo.fitsh"]);
         assert_eq!(code, Some(0), "stdout={out} stderr={err}");
     }
-    // BTP WP4/WP5 sync: artifacts live under <target>/<flavor>/ (unit
-    // names), and the old `*.deploy.json` product is gone.
     assert_eq!(
         a.read("target/release/Demo.code"),
         b.read("target/release/Demo.code"),
@@ -125,8 +113,6 @@ fn build_json_golden_no_toml_no_kernel_and_stable_across_runs() {
     assert_eq!(code, Some(0), "stdout={out} stderr={err}");
 
     let doc = p.json("target/release/Demo.build.json");
-    // BTP WP5 sync: the `deploy` block moved to the `deploy` command's
-    // submit.json; the output block keeps only the code digest.
     assert_keys(
         &doc,
         &[
@@ -196,8 +182,6 @@ fn build_json_records_toml_digest_and_deploy_values_move_to_deploy() {
     let (code, out, err) = p.fitshc(&["build"]);
     assert_eq!(code, Some(0), "stdout={out} stderr={err}");
 
-    // BTP WP5 sync: the build record keeps only the toml digest — the
-    // deploy envelope values are the `deploy` command's business.
     let doc = p.json("target/release/Demo.build.json");
     assert_eq!(
         doc["fitsh_toml_sha256"],
@@ -220,10 +204,6 @@ fn build_json_records_toml_digest_and_deploy_values_move_to_deploy() {
     assert_eq!(submit["nonce"], serde_json::json!(7));
     assert_eq!(submit["protocol_cost"], json_str("1:244"));
 }
-
-// ---------------------------------------------------------------------------
-// verify
-// ---------------------------------------------------------------------------
 
 #[test]
 fn verify_matching_code_exits_zero_and_edited_source_exits_one() {
@@ -348,10 +328,6 @@ fn verify_without_build_json_is_plain_byte_comparison() {
     assert!(!out.contains("Note:"), "stdout={out}");
 }
 
-// ---------------------------------------------------------------------------
-// entry-directory confinement
-// ---------------------------------------------------------------------------
-
 #[test]
 fn body_file_outside_the_entry_dir_is_rejected() {
     let p = Proj::new("outside-body");
@@ -366,8 +342,6 @@ fn body_file_outside_the_entry_dir_is_rejected() {
     ]);
     assert_ne!(code, Some(0), "stdout={out} stderr={err}");
     assert!(err.contains("outside the entry directory"), "stderr={err}");
-    // Nothing half-written: no artifact root was ever created (source
-    // validation precedes any artifact write; WP3/WP4 layout).
     assert!(!p.dir.join("target").exists());
 }
 
@@ -408,19 +382,32 @@ fn verify_rejects_flags_that_only_make_sense_for_build() {
         assert_ne!(code, Some(0), "accepted invalid args {args:?}");
         assert!(err.starts_with("fitshc:"), "args {args:?}: {err}");
     }
-    // BTP WP4: `--code` is optional — bare verify takes
-    // <target>/<flavor>/<unit>.code and passes on the fresh build.
     let (code, out, _err) = p.fitshc(&["verify", "demo.fitsh"]);
     assert_eq!(code, Some(0), "stdout={out}");
     assert!(out.contains("Verified:"), "stdout={out}");
 }
 
-// ---------------------------------------------------------------------------
-// kernel cases (real toolchain; --ignored)
-// ---------------------------------------------------------------------------
-
 const KERNEL_RS: &str = "// fitshc: profile = rv64im\nmod helpers;\npub fn hash(input: &[u8], out: &mut [u8]) -> usize {\n    out[0] = helpers::VALUE;\n    out[1] = input.len() as u8;\n    2\n}\n";
 const HELPERS_RS: &str = "pub const VALUE: u8 = 1;\n";
+
+fn assert_kernel_deps(project: &Proj, kernel: &Value, expected: &[&str]) {
+    let deps = kernel["deps"].as_array().expect("Rust dependency list");
+    assert_eq!(deps.len(), expected.len(), "{deps:?}");
+    let paths: BTreeSet<_> = deps
+        .iter()
+        .map(|dep| {
+            assert_keys(dep, &["path", "sha256"]);
+            let path = dep["path"].as_str().unwrap();
+            assert_eq!(
+                dep["sha256"],
+                hex::encode(sha256_bytes(&project.read(path))),
+                "{path}"
+            );
+            path
+        })
+        .collect();
+    assert_eq!(paths, expected.iter().copied().collect());
+}
 
 /// build.json with a rust kernel: kernels[0] carries the version lines, the
 /// recipe and the image id, and sources lists the `mod` dependency. Changing
@@ -443,7 +430,8 @@ fn kernel_build_json_fields_and_dependency_changes_fail_verify() {
     let kernels = doc["kernels"].as_array().expect("kernels array");
     assert_eq!(kernels.len(), 1);
     let k = &kernels[0];
-    assert_keys(k, &["name", "rustc", "cargo", "recipe", "image_id"]);
+    assert_keys(k, &["name", "rustc", "cargo", "recipe", "image_id", "deps"]);
+    assert_kernel_deps(&p, k, &["hash.rs", "helpers.rs"]);
     assert_eq!(k["name"], json_str("hash"));
     assert!(
         k["rustc"].as_str().unwrap().starts_with("rustc "),
@@ -467,6 +455,11 @@ fn kernel_build_json_fields_and_dependency_changes_fail_verify() {
         vec!["demo.fitsh", "hash.rs", "helpers.rs"],
         "mod dependency must be listed"
     );
+
+    // A cache hit must reproduce every dependency and its digest.
+    let (code, out, err) = p.fitshc(&["build", "demo.fitsh"]);
+    assert_eq!(code, Some(0), "stdout={out} stderr={err}");
+    assert_eq!(p.json("target/release/Demo.build.json"), doc);
 
     // Matching source verifies.
     let (code, out, err) =
@@ -492,9 +485,12 @@ fn kernel_build_json_fields_and_dependency_changes_fail_verify() {
     // And the manifest of a fresh build lists the new dependency.
     let (code, out, err) = p.fitshc(&["build", "demo.fitsh"]);
     assert_eq!(code, Some(0), "stdout={out} stderr={err}");
-    // BTP WP4/WP5 sync: the manifest lives at
-    // `<target>/<flavor>/<unit>.build.json`, never at the repo root.
     let doc = p.json("target/release/Demo.build.json");
+    assert_kernel_deps(
+        &p,
+        &doc["kernels"][0],
+        &["hash.rs", "helpers.rs", "extra.rs"],
+    );
     let paths: Vec<&str> = doc["sources"]
         .as_array()
         .unwrap()
@@ -519,8 +515,6 @@ fn kernel_rustc_version_note_prints_before_the_verdict() {
     let (code, out, err) = p.fitshc(&["build", "demo.fitsh"]);
     assert_eq!(code, Some(0), "stdout={out} stderr={err}");
 
-    // BTP WP4/WP5 sync: read and fake the manifest at its real location,
-    // `<target>/<flavor>/<unit>.build.json` — verify reads it from there.
     let mut doc = p.json("target/release/Demo.build.json");
     doc["kernels"][0]["rustc"] = json_str("rustc 0.0.0 (faked 1970-01-01)");
     std::fs::write(
@@ -557,17 +551,10 @@ fn calc_override_rs_outside_entry_dir_is_rejected() {
     assert!(err.contains("outside the entry directory"), "stderr={err}");
 }
 
-// ---------------------------------------------------------------------------
-// helpers
-// ---------------------------------------------------------------------------
-
 fn json_str(s: &str) -> Value {
     Value::String(s.to_string())
 }
 
-/// Extended spec (audit fix): a fitsh-body kernel enters build.json `kernels` with
-/// `rustc`/`cargo` null and `recipe: "fitsh"` — the manifest records every
-/// kernel the build consumed, not only rust-compiled ones.
 #[test]
 fn fitsh_body_kernel_is_listed_in_build_json() {
     let p = Proj::new("fitsh-kernel");
@@ -585,7 +572,6 @@ fn fitsh_body_kernel_is_listed_in_build_json() {
     assert_eq!(k["name"], json_str("size8"));
     assert!(k["rustc"].is_null(), "no toolchain: {k}");
     assert!(k["cargo"].is_null(), "no toolchain: {k}");
-    // BTP WP5 sync: the recipe tag is gone from the new build record.
     assert!(k["recipe"].is_null(), "no recipe tag: {k}");
     assert_eq!(k["image_id"].as_str().unwrap().len(), 64, "sha256 hex");
     // sources: the entry only (the kernel body lives in it).

@@ -46,19 +46,21 @@
 mod c3lib;
 
 use c3lib::{Interp, InterpFault, Rng};
-use vm::Bytecode;
-use vm::calc::{CalcFnObj, CalcHostConfig, CalcRunLimits, SpaceCap};
-use vm::ir::rv64::{ARENA_SIZE_MAX, Rv64Lowered, Rv64Mode, lower_body_mode_arena};
-use vm::ir::{
-    IRNode, IRNodeArray, IRNodeDouble, IRNodeLeaf, IRNodeParam1, IRNodeParam1Single, IRNodeSingle,
+use fitsh_compiler::Bytecode;
+use fitsh_compiler::ir::rv64::{ARENA_SIZE_MAX, Rv64Lowered, Rv64Mode, lower_body_mode_arena};
+use fitsh_compiler::ir::{
+    FitIR, FitOps, IRNodeArray, IRNodeDouble, IRNodeLeaf, IRNodeParam1, IRNodeParam1Single,
+    IRNodeSingle,
 };
+use rv64::{CalcFnObj, CalcHostConfig, CalcRunLimits};
+use vm::rt::calc::SpaceCap;
 
 const MODES: [Rv64Mode; 3] = [Rv64Mode::Im, Rv64Mode::Imc, Rv64Mode::ImcRemap];
 
 /* ---------------- node builders --------------------------------------- */
 
-fn get_node(para: u8) -> Box<dyn IRNode> {
-    Box::new(IRNodeParam1 {
+fn get_node(para: u8) -> Box<FitIR> {
+    fitsh_compiler::ir::boxed(IRNodeParam1 {
         hrtv: true,
         inst: Bytecode::GET,
         para,
@@ -66,8 +68,8 @@ fn get_node(para: u8) -> Box<dyn IRNode> {
     })
 }
 
-fn lit(k: u8) -> Box<dyn IRNode> {
-    Box::new(IRNodeLeaf {
+fn lit(k: u8) -> Box<FitIR> {
+    fitsh_compiler::ir::boxed(IRNodeLeaf {
         hrtv: true,
         inst: match k {
             0 => Bytecode::P0,
@@ -79,8 +81,8 @@ fn lit(k: u8) -> Box<dyn IRNode> {
     })
 }
 
-fn add(a: Box<dyn IRNode>, b: Box<dyn IRNode>) -> Box<dyn IRNode> {
-    Box::new(IRNodeDouble {
+fn add(a: Box<FitIR>, b: Box<FitIR>) -> Box<FitIR> {
+    fitsh_compiler::ir::boxed(IRNodeDouble {
         hrtv: true,
         inst: Bytecode::ADD,
         subx: a,
@@ -88,8 +90,8 @@ fn add(a: Box<dyn IRNode>, b: Box<dyn IRNode>) -> Box<dyn IRNode> {
     })
 }
 
-fn sqrt_node(inst: Bytecode, operand: Box<dyn IRNode>) -> Box<dyn IRNode> {
-    Box::new(IRNodeSingle {
+fn sqrt_node(inst: Bytecode, operand: Box<FitIR>) -> Box<FitIR> {
+    fitsh_compiler::ir::boxed(IRNodeSingle {
         hrtv: true,
         inst,
         subx: operand,
@@ -99,7 +101,7 @@ fn sqrt_node(inst: Bytecode, operand: Box<dyn IRNode>) -> Box<dyn IRNode> {
 /// left-associated ADD tree over k identical sqrt sites (result-only
 /// combination — the per-site instruction cost stays attributable to the
 /// site's own staging shape)
-fn sqrt_chain(inst: Bytecode, slot: u8, k: usize) -> Box<dyn IRNode> {
+fn sqrt_chain(inst: Bytecode, slot: u8, k: usize) -> Box<FitIR> {
     let mut acc = sqrt_node(inst, get_node(slot));
     for _ in 1..k {
         acc = add(acc, sqrt_node(inst, get_node(slot)));
@@ -125,19 +127,19 @@ const X_B: &str = "(a as u128) * 18446744073709551616u128 + (a as u128)";
 const X_C: &str = "340282366920938463463374607431768211455u128 - (a as u128)";
 
 /// narrow-width operand casts (the result keeps the input width)
-fn cast_node(inst: Bytecode, slot: u8) -> Box<dyn IRNode> {
-    Box::new(IRNodeSingle {
+fn cast_node(inst: Bytecode, slot: u8) -> Box<FitIR> {
+    fitsh_compiler::ir::boxed(IRNodeSingle {
         hrtv: true,
         inst,
         subx: get_node(slot),
     })
 }
 
-fn swap_r(repl: Box<dyn IRNode>, tpl: &str, r_slot: u8) -> IRNodeArray {
+fn swap_r(repl: Box<FitIR>, tpl: &str, r_slot: u8) -> IRNodeArray {
     let (mut ir, _) = c3lib::frontend(tpl).expect("template frontend");
     let mut hit = false;
     for i in 0..ir.subs.len() {
-        if let Some(p) = ir.subs[i].as_any().downcast_ref::<IRNodeParam1Single>() {
+        if let Some(p) = ir.subs[i].as_param1_single() {
             if p.inst == Bytecode::PUT && p.para == r_slot {
                 let np = IRNodeParam1Single {
                     hrtv: p.hrtv,
@@ -145,7 +147,7 @@ fn swap_r(repl: Box<dyn IRNode>, tpl: &str, r_slot: u8) -> IRNodeArray {
                     para: p.para,
                     subx: repl,
                 };
-                ir.subs[i] = Box::new(np);
+                ir.subs[i] = fitsh_compiler::ir::boxed(np);
                 hit = true;
                 break;
             }
@@ -163,7 +165,7 @@ fn run_ir_interp(ir: &IRNodeArray, input: &[u8]) -> Result<Vec<u8>, InterpFault>
 }
 
 fn lower_ir(ir: &IRNodeArray, mode: Rv64Mode) -> Rv64Lowered {
-    lower_body_mode_arena(ir, true, mode, ARENA_SIZE_MAX)
+    lower_body_mode_arena(ir, true, mode, ARENA_SIZE_MAX, &test_address_policy())
         .unwrap_or_else(|e| panic!("rv64 lower {mode:?}: {e}"))
 }
 
@@ -173,8 +175,8 @@ fn run_ir_rv64(ir: &IRNodeArray, input: &[u8]) -> Vec<(Rv64Mode, Result<Vec<u8>,
     for &mode in MODES.iter() {
         let lo = lower_ir(ir, mode);
         let profile = match mode {
-            Rv64Mode::Im => vm::calc::container::CALC_PROFILE_RV64IM,
-            _ => vm::calc::container::CALC_PROFILE_RV64IMC,
+            Rv64Mode::Im => vm::rt::calc::container::CALC_PROFILE_RV64IM,
+            _ => vm::rt::calc::container::CALC_PROFILE_RV64IMC,
         };
         let c = lo
             .pack_segments_profile(&cap, 64, 4800, 16, profile)
@@ -541,9 +543,10 @@ fn a8_sqrt_fault_faces_stay_at_site() {
     assert!(interp.is_err(), "interp must fault on a bytes operand");
     assert_eq!(interp.as_ref().unwrap_err().code, 72, "CastParamFail 72");
     for mode in MODES {
-        let e = lower_body_mode_arena(&ir, true, mode, ARENA_SIZE_MAX).unwrap_err();
+        let e = lower_body_mode_arena(&ir, true, mode, ARENA_SIZE_MAX, &test_address_policy())
+            .unwrap_err();
         assert!(
-            e.contains("outside the translatable kernel subset"),
+            e.msg.contains("outside the translatable kernel subset"),
             "bytes operand must compile-reject in {mode:?}: {e}"
         );
     }
@@ -558,7 +561,7 @@ fn a8_sqrt_fault_faces_stay_at_site() {
 
     // faulting operand evaluation (1/0 inside the operand) → 90, both
     // engines, fault order preserved (the operand fault precedes sqrt)
-    let div0 = Box::new(IRNodeDouble {
+    let div0 = fitsh_compiler::ir::boxed(IRNodeDouble {
         hrtv: true,
         inst: Bytecode::DIV,
         subx: lit(1),
@@ -607,8 +610,8 @@ fn a8_sqrt_up64_even_perfect_squares_three_way_agree() {
     for &mode in MODES.iter() {
         let lo = lower_ir(&ir, mode);
         let profile = match mode {
-            Rv64Mode::Im => vm::calc::container::CALC_PROFILE_RV64IM,
-            _ => vm::calc::container::CALC_PROFILE_RV64IMC,
+            Rv64Mode::Im => vm::rt::calc::container::CALC_PROFILE_RV64IM,
+            _ => vm::rt::calc::container::CALC_PROFILE_RV64IMC,
         };
         let c = lo
             .pack_segments_profile(&cap, 64, 4800, 16, profile)
@@ -839,4 +842,13 @@ fn a8_sqrt_lowering_is_deterministic() {
             );
         }
     }
+}
+
+fn test_address_policy() -> chain_policy::ChainPolicy {
+    hvm_address::VmPolicy::bind_versions(
+        chain_policy::ChainPolicy::from_bits(35, chain_policy::Signer::ReservedLow32(0)).unwrap(),
+        1,
+        5,
+    )
+    .unwrap()
 }

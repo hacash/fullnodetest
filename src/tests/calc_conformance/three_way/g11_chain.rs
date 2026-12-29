@@ -1,7 +1,5 @@
 use std::path::PathBuf;
 use std::sync::{Mutex, MutexGuard, OnceLock};
-use std::thread;
-use std::time::{Duration, Instant};
 
 use vm::fitshc::Rv64imBodyMeta;
 
@@ -15,38 +13,10 @@ use crate::testing::types::{
 static G11_CHAIN_LOCK: OnceLock<Mutex<()>> = OnceLock::new();
 
 pub(crate) fn g11_lock() -> MutexGuard<'static, ()> {
-    static PORT_GUARD_DONE: std::sync::atomic::AtomicBool =
-        std::sync::atomic::AtomicBool::new(false);
-    if !PORT_GUARD_DONE.swap(true, std::sync::atomic::Ordering::SeqCst) {
-        wait_for_free_node_port();
-    }
     G11_CHAIN_LOCK
         .get_or_init(|| Mutex::new(()))
         .lock()
         .unwrap_or_else(|p| p.into_inner())
-}
-
-fn wait_for_free_node_port() {
-    let client = reqwest::blocking::Client::builder()
-        .no_proxy()
-        .timeout(Duration::from_millis(400))
-        .build()
-        .expect("probe client");
-    let deadline = Instant::now() + Duration::from_secs(480);
-    while Instant::now() < deadline {
-        if client
-            .get("http://127.0.0.1:18100/query/latest")
-            .send()
-            .is_err()
-        {
-            return;
-        }
-        eprintln!("g11_chain: port 18100 held by another suite's node; waiting");
-        thread::sleep(Duration::from_secs(5));
-    }
-    panic!(
-        "g11_chain: port 18100 (g11 worktree bumped from 18098, G10 uses 18099) still held; refusing to cross-contaminate"
-    );
 }
 
 fn elf_fixture(name: &str) -> PathBuf {
@@ -55,7 +25,8 @@ fn elf_fixture(name: &str) -> PathBuf {
 
 fn encoded_contract_size(source: &str) -> usize {
     let (contract, _, _) =
-        vm::fitshc::compile_with_rv64im(source, &[]).expect("local contract compiles");
+        vm::fitshc::compile_with_rv64im(source, &[], &mainnet::params::address_policy())
+            .expect("local contract compiles");
     field::Encode::size(&contract.into_sto())
 }
 
@@ -397,7 +368,7 @@ fn g11_trap_code_chain_visibility() {
     assert_eq!(
         b,
         Obs::Trap(155),
-        "B chain surface must fold to CalcTrap(155): {}",
+        "B chain surface must fold to CalcTrap(801): {}",
         b.repr()
     );
 
@@ -414,7 +385,7 @@ fn g11_trap_code_chain_visibility() {
     assert_eq!(
         b,
         Obs::Trap(155),
-        "B chain surface must fold to CalcTrap(155): {}",
+        "B chain surface must fold to CalcTrap(801): {}",
         b.repr()
     );
 
@@ -662,8 +633,8 @@ fn g11_maincall_tx_vs_sandbox_parity() {
             assertion: Assertion::TxSuccess,
         },
         TestStep::ExpectStepFailure {
-            description: "sandbox even input traps (runner channel, CalcTrap(155))".into(),
-            error_contains: Some("CalcTrap(155)".to_string()),
+            description: "sandbox even input traps (runner channel, CalcTrap(801))".into(),
+            error_contains: Some("CalcTrap(801)".to_string()),
             step: Box::new(TestStep::SandboxCall {
                 description: "sandbox even input".into(),
                 contract_key: key.to_string(),
@@ -673,7 +644,7 @@ fn g11_maincall_tx_vs_sandbox_parity() {
         },
         TestStep::ExpectStepFailure {
             description: "maincall tx on trap input reverts at submit".into(),
-            error_contains: Some("CalcTrap(155)".to_string()),
+            error_contains: Some("CalcTrap(801)".to_string()),
             step: Box::new(TestStep::CallContractFitsh {
                 description: "maincall tx even input".into(),
                 password: "123457".to_string(),

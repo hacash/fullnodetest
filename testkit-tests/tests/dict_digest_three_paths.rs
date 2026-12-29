@@ -18,7 +18,7 @@
 //!      calc-aot`).
 //!
 //! Neutrality rules: every path is cross-validated against an independent
-//! Rust reference (BTreeMap parse + walk, `vm::calc::run_hash` for the final
+//! Rust reference (BTreeMap parse + walk, `rv64::run_hash` for the final
 //! digest) before any comparison; timing and gas are reported, never
 //! asserted against each other.
 //!
@@ -56,23 +56,22 @@
 //!   cargo test -p testkit --test dict_digest_three_paths -- --ignored --nocapture
 
 use std::sync::Arc;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Instant;
 
-use app::standard_registry_with_params;
-use base::{
-    ActionExecute, ExecutionServices, VmGasUsage, hac_add, init_block_contract_storage_budget,
+use base::types::TxRef;
+use field::{AddrOrList, Address, Amount, Uint4};
+use fullnodetest::{
+    minter::{self, TestChain, TestNode, mainnet, node},
+    wire,
 };
-use field::{Address, Amount, UNIT_238, Uint4};
-use testkit::sim::context::TestContext;
-use testkit::sim::tx::StubTxBuilder;
-use vm::action::{ContractDeploy, contract_deploy_charge_bytes, contract_protocol_cost_min};
-use vm::calc::{
+use mainnet::MainnetAction;
+use rv64::{
     CALC_PROFILE_RV64IM, CYCLES_PER_COMPUTE, CalcFnObj, CalcRunLimits, HashKind, SpaceCap,
     pack_container, run_hash,
 };
-use vm::contract::ContractSto;
 use vm::fitshc::compiler;
-use vm::{CodeType, ContractAddress, Value, build_call_codes, main_call};
+use vmwire::rt::{Bytecode, ContractAddress, ContractSto, Value, calc_func_sign};
 
 // ---------------------------------------------------------------------------
 // independent Rust reference (the neutrality anchor)
@@ -201,7 +200,7 @@ fn checked_docs() -> Vec<(Vec<u8>, [u8; 32])> {
 
 const KERNEL_DIR: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/../../fullnode/vm/tests/fixtures/sha256kernel"
+    "/../vm-tests/tests/fixtures/sha256kernel"
 );
 const FITSH_SRC: &str = include_str!("fixtures/dictdigest/dict_digest.fitsh");
 
@@ -213,12 +212,12 @@ fn limits() -> CalcRunLimits {
     }
 }
 
-fn kernel_obj(c: vm::calc::container::CalcContainer, aot: bool) -> CalcFnObj {
-    CalcFnObj::build_with_host(c, vm::calc::CalcHostConfig::new().with_aot_mount(aot))
+fn kernel_obj(c: rv64::container::CalcContainer, aot: bool) -> CalcFnObj {
+    CalcFnObj::build_with_host(c, rv64::CalcHostConfig::new().with_aot_mount(aot))
         .expect("kernel container builds")
 }
 
-fn kernel_container() -> vm::calc::container::CalcContainer {
+fn kernel_container() -> rv64::container::CalcContainer {
     let read = |n: &str| std::fs::read(format!("{KERNEL_DIR}/{n}")).expect("fixture image");
     let bss_len = u16::from_str_radix(
         std::fs::read_to_string(format!("{KERNEL_DIR}/bss_len.txt"))
@@ -228,12 +227,12 @@ fn kernel_container() -> vm::calc::container::CalcContainer {
         16,
     )
     .expect("bss_len") as u32;
-    let tmp = vm::calc::container::CalcContainer::from_regions(
+    let tmp = rv64::container::CalcContainer::from_regions(
         CALC_PROFILE_RV64IM,
         // 10 KiB: guard band + minimum stack above the 0x400 BSS no longer
         // fit in 8 KiB. Same headroom as vm/tests/sha256kernel_fixture.rs.
         10,
-        vm::calc::CALC_CODE_BASE as u32,
+        rv64::CALC_CODE_BASE as u32,
         read("image_code.bin"),
         read("image_rodata.bin"),
         read("image_init.bin"),
@@ -262,65 +261,139 @@ fn kernel_fn_aot() -> CalcFnObj {
     kernel_obj(kernel_container(), true)
 }
 
-fn deploy_dict_digest() -> TestContext {
-    let (contract, ..) = compiler::compile(FITSH_SRC).expect("dict_digest.fitsh compiles");
-    let sto: ContractSto = contract.into_sto();
-
-    let main_addr = {
-        let mut bytes = [0u8; Address::SIZE];
-        bytes[20] = 7;
-        Address::from(bytes)
-    };
-    let nonce = Uint4::from(1);
-    let caddr = ContractAddress::calculate(&main_addr, &nonce);
-    // Timing repeats the same CALLEXT hundreds of times: mainnet per-block
-    // resource buckets (6,100) would trip on iteration two. The unlimited
-    // limit-byte config only lifts the bucket ceiling; charged gas numbers
-    // are unaffected.
-    let mut hp = hacash_params::MAINNET_PARAMS;
-    hp.protocol.vm.compute_limit_byte = 0;
-    hp.protocol.vm.resource_limit_byte = 0;
-    hp.protocol.vm.storage_limit_byte = 0;
-    let hp: &'static hacash_params::HacashParams = Box::leak(Box::new(hp));
-    let services: Arc<dyn ExecutionServices> = Arc::new(standard_registry_with_params(hp).unwrap());
-    let tx = StubTxBuilder::new()
-        .ty(3)
-        .main(main_addr)
-        .addrs(vec![main_addr, caddr.to_addr()])
-        .build();
-    let mut ctx = TestContext::new(services.clone(), Arc::new(tx));
-    ctx.set_vm(
-        services
-            .assign_vm(ctx.env.block.height)
-            .expect("registry assigns a vm"),
-    );
-    hac_add(
-        &mut ctx,
-        &main_addr,
-        &Amount::coin_u128(10_000_000_000_000, UNIT_238),
-    )
-    .unwrap();
-    let params = *services.vm_params().unwrap();
-    init_block_contract_storage_budget(&mut ctx.layer, &params, ctx.env.block.height).unwrap();
-
-    let charge = contract_deploy_charge_bytes(&sto);
-    let cost = contract_protocol_cost_min(&ctx, charge, 10_000).unwrap();
-    let mut act = ContractDeploy::new();
-    act.nonce = nonce;
-    act.protocol_cost = cost;
-    act.contract = sto;
-    act.execute(&mut ctx).expect("dict_digest contract deploys");
-    ctx
+struct FitshHarness {
+    node: Arc<node::Node<TestNode>>,
+    txs: Arc<node::transactions::NodeTransactions<TestChain>>,
+    account: sys::Account,
+    main: Address,
+    contract: ContractAddress,
 }
 
-fn fitsh_call(ctx: &mut TestContext, doc: &[u8]) -> Result<(VmGasUsage, Vec<u8>), String> {
-    let codes: Arc<[u8]> = build_call_codes("dict_digest", &[Value::Bytes(doc.to_vec())])
+fn signed_action_tx(
+    account: &sys::Account,
+    addrs: Vec<Address>,
+    action: MainnetAction,
+) -> TxRef<MainnetAction, mainnet::CoinbaseTx> {
+    static NEXT_TX_OFFSET: AtomicU64 = AtomicU64::new(0);
+    let now = wire::curtimes();
+    let offset = NEXT_TX_OFFSET.fetch_add(1, Ordering::Relaxed);
+    let fee_text = format!("{}:244", offset + 1);
+    let fee = Amount::from(&fee_text).expect("unique test fee");
+    let main = Address::from(*account.address());
+    let mut builder = wire::Builder::standard_by(3, main, fee, now).expect("transaction builder");
+    builder.set_gas_max(99).expect("gas maximum");
+    builder
+        .set_addrlist(AddrOrList::from_list(addrs).expect("address list"))
+        .expect("transaction address list");
+    builder.push_action(action).expect("transaction action");
+    builder
+        .fill_sign_account(account, &test_address_policy())
+        .expect("transaction signature");
+    builder.finalize(test_address_policy().context()).unwrap()
+}
+
+fn mine_tx(h: &FitshHarness, tx: &TxRef<MainnetAction, mainnet::CoinbaseTx>) -> Result<(), String> {
+    h.txs
+        .submit_transaction(tx, minter::SubmissionMode::LocalOnly, wire::curtimes())
+        .map_err(|e| e.to_string())?;
+    minter::mine(&h.node, &h.txs, h.main).map_err(|e| e.to_string())?;
+    Ok(())
+}
+
+fn deploy_dict_digest() -> FitshHarness {
+    // A main-call transaction must return Nil; nonempty byte returns are
+    // intentionally treated as revert payloads. This wrapper logs the same
+    // digest so the test can inspect it in the committed transaction receipt.
+    let fitsh_src = FITSH_SRC.replace(
+        "\n}",
+        "\n    function external digest_probe(doc: bytes) {\n        var digest = self::dict_digest(doc)\n        log(\"dict_digest\", digest)\n    }\n}",
+    );
+    let (contract, ..) =
+        compiler::compile(&fitsh_src, &test_address_policy()).expect("dict_digest.fitsh compiles");
+    let sto: ContractSto = contract.into_sto();
+
+    let account = sys::Account::create_by("123457").expect("test account");
+    let main_addr = Address::from(*account.address());
+    let nonce = Uint4::from(1);
+    let caddr = ContractAddress::calculate(&main_addr, &nonce, &test_address_policy()).unwrap();
+    let (node, txs) = minter::open_node(main_addr).expect("test node opens");
+    let mut act = wire::deploy_action();
+    act.nonce = nonce;
+    act.protocol_cost = Amount::mei(1_000_000);
+    act.contract = sto;
+    let deploy = signed_action_tx(&account, vec![main_addr, caddr.to_addr()], wire::typed(act));
+    let h = FitshHarness {
+        node,
+        txs,
+        account,
+        main: main_addr,
+        contract: caddr,
+    };
+    mine_tx(&h, &deploy).expect("dict_digest contract deploys");
+    h
+}
+
+fn build_call_codes(func: &str, doc: &[u8]) -> Vec<u8> {
+    static NEXT_CALL_SHAPE: AtomicU64 = AtomicU64::new(0);
+    let noops = NEXT_CALL_SHAPE.fetch_add(1, Ordering::Relaxed) % 255;
+    let mut codes = if doc.len() <= u8::MAX as usize {
+        vec![Bytecode::PBUF as u8, doc.len() as u8]
+    } else {
+        vec![
+            Bytecode::PBUFL as u8,
+            (doc.len() >> 8) as u8,
+            doc.len() as u8,
+        ]
+    };
+    codes.extend_from_slice(doc);
+    codes.extend_from_slice(&[Bytecode::CALLEXT as u8, 1]);
+    codes.extend_from_slice(&calc_func_sign(func));
+    for _ in 0..noops {
+        codes.extend_from_slice(&[Bytecode::PNIL as u8, Bytecode::POP as u8]);
+    }
+    codes.push(Bytecode::RET as u8);
+    codes
+}
+
+fn fitsh_call(h: &mut FitshHarness, doc: &[u8]) -> Result<(i64, Vec<u8>), String> {
+    if doc.len() > u16::MAX as usize {
+        return Err("call document exceeds bytecode argument limit".into());
+    }
+    let action =
+        wire::main_call(build_call_codes("digest_probe", doc)).map_err(|e| e.to_string())?;
+    let tx = signed_action_tx(
+        &h.account,
+        vec![h.main, h.contract.to_addr()],
+        wire::typed(action),
+    );
+    let height = h.node.reader().head().map_err(|e| e.to_string())?.height + 1;
+    mine_tx(h, &tx)?;
+    let receipts = h
+        .node
+        .reader()
+        .receipts(height)
         .map_err(|e| e.to_string())?
-        .into();
-    match main_call(ctx, CodeType::Bytecode, codes) {
-        Ok((gas, Value::Bytes(out))) => Ok((gas, out)),
-        Ok((_gas, other)) => Err(format!("non-bytes return {other:?}")),
-        Err(e) => Err(e.to_string()),
+        .ok_or_else(|| format!("missing receipts for height {height}"))?;
+    let call = receipts
+        .transactions
+        .iter()
+        .find(|tx| {
+            tx.events
+                .iter()
+                .any(|event| event.kind == vmwire::receipt::MAIN_CALL_RETURN)
+        })
+        .ok_or_else(|| "main call returned no receipt value".to_string())?;
+    let log = call
+        .events
+        .iter()
+        .find(|event| event.kind == vmwire::receipt::LOG)
+        .ok_or_else(|| "digest probe emitted no contract log".to_string())?;
+    let last = vmwire::receipt::VmLog::from_bytes(&log.data, test_address_policy().context())
+        .map_err(|e| e.to_string())?
+        .data;
+    match last {
+        Value::Bytes(out) => Ok((call.gas_used, out)),
+        other => Err(format!("non-bytes digest log value {other:?}")),
     }
 }
 
@@ -445,8 +518,8 @@ fn dict_digest_timing_and_gas_report() {
         "calc interp : {interp_cycles:>7} cycles  ~{interp_compute_charge:>5} compute           {interp_ns:>10.0} ns/call"
     );
     println!(
-        "fitsh  HVM  : {:>7} compute {:>5} resource {:>5} storage   {fitsh_ns:>10.0} ns/call",
-        fitsh_gas.compute, fitsh_gas.resource, fitsh_gas.storage
+        "fitsh  HVM  : {:>7} gas units                          {fitsh_ns:>10.0} ns/call",
+        fitsh_gas
     );
 
     // ---- calc AOT (only when the backend is mounted)
@@ -1073,7 +1146,7 @@ fn dict_digest_adversarial_corpus_three_path_alignment() {
     println!("   corpus tiers: {}", tiers.join(", "));
 }
 
-fn kernel_container_with_input(input_max: u16) -> vm::calc::container::CalcContainer {
+fn kernel_container_with_input(input_max: u16) -> rv64::container::CalcContainer {
     let read = |n: &str| std::fs::read(format!("{KERNEL_DIR}/{n}")).expect("fixture image");
     let bss_len = u16::from_str_radix(
         std::fs::read_to_string(format!("{KERNEL_DIR}/bss_len.txt"))
@@ -1083,10 +1156,10 @@ fn kernel_container_with_input(input_max: u16) -> vm::calc::container::CalcConta
         16,
     )
     .expect("bss_len") as u32;
-    let probe = vm::calc::container::CalcContainer::from_regions(
+    let probe = rv64::container::CalcContainer::from_regions(
         CALC_PROFILE_RV64IM,
         10,
-        vm::calc::CALC_CODE_BASE as u32,
+        rv64::CALC_CODE_BASE as u32,
         read("image_code.bin"),
         read("image_rodata.bin"),
         read("image_init.bin"),
@@ -1094,12 +1167,12 @@ fn kernel_container_with_input(input_max: u16) -> vm::calc::container::CalcConta
         32,
     )
     .with_bss(bss_len);
-    let mem_kib = vm::calc::container::min_mem_kib_for(probe.guest_end(), input_max as u64, 32)
+    let mem_kib = rv64::container::min_mem_kib_for(probe.guest_end(), input_max as u64, 32)
         .expect("wide input window fits the fixture image");
-    let tmp = vm::calc::container::CalcContainer::from_regions(
+    let tmp = rv64::container::CalcContainer::from_regions(
         CALC_PROFILE_RV64IM,
         mem_kib,
-        vm::calc::CALC_CODE_BASE as u32,
+        rv64::CALC_CODE_BASE as u32,
         read("image_code.bin"),
         read("image_rodata.bin"),
         read("image_init.bin"),
@@ -1214,7 +1287,7 @@ fn dict_divergence_pair_cap_65_to_128() {
 
         let e_std = kernel_std.run(&doc, limits());
         assert!(
-            matches!(e_std.result, Err(vm::calc::CalcAbort2::Trap)),
+            matches!(e_std.result, Err(rv64::CalcAbortKind::Trap)),
             "std container must trap at input admission ({}B > 256B): {:?}",
             doc.len(),
             e_std.result
@@ -1318,4 +1391,13 @@ fn dict_divergence_fitsh_pair_cap_129() {
         "pinned 130-pair doc ({}B): fitsh=empty-Ok, kernel=Ok(empty), golden=Ok(digest) — golden vs both impls",
         doc.len()
     );
+}
+
+fn test_address_policy() -> chain_policy::ChainPolicy {
+    hvm_address::VmPolicy::bind_versions(
+        chain_policy::ChainPolicy::from_bits(35, chain_policy::Signer::ReservedLow32(0)).unwrap(),
+        1,
+        5,
+    )
+    .unwrap()
 }

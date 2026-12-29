@@ -1,8 +1,8 @@
-# fitshc test lock v2
-# fitshc 1.0.0  params mainnet d8bf7d160e305f3e  height 100000  kernels   guard L2
+# fitshc test lock
+# fitshc params mainnet b864d9eaa3f41105  height 100000  kernels   guard L2
 
 [cpmm::add_ok#1]
-gas = compute 1459 resource 1508 storage 272
+gas = compute 1616 resource 1537 storage 272
 hac alice 1:250 -> 9998287499:240
 asset alice 11 1000:255 -> 999999999995:246
 asset alice 12 1000:255 -> 999999999993:246
@@ -14,7 +14,7 @@ asset Pair 12 0:0 -> 7:246
 result = ok
 
 [cpmm::add_ok#2]
-gas = compute 1562 resource 1499 storage 272
+gas = compute 1719 resource 1528 storage 272
 hac alice 9998287499:240 -> 9996527998:240
 asset alice 11 999999999995:246 -> 999999999994999154:240
 asset alice 12 999999999993:246 -> 999999999992998816:240
@@ -26,12 +26,12 @@ asset Pair 12 7:246 -> 7001184:240
 result = ok
 
 [cpmm::add_zero_lp_revert]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 73u8
+gas = compute 99 resource 124 storage 0
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":73,"type":"u8"},"vm":651}
 result = ok
 
 [cpmm::bind_add_ok#1]
-gas = compute 1459 resource 1508 storage 272
+gas = compute 1616 resource 1537 storage 272
 hac alice 1:250 -> 9998287499:240
 asset alice 11 1000:255 -> 999999999995:246
 asset alice 12 1000:255 -> 999999999993:246
@@ -43,7 +43,7 @@ asset Pair 12 0:0 -> 7:246
 result = ok
 
 [cpmm::bind_add_ok#2]
-gas = compute 1537 resource 1726 storage 272
+gas = compute 1694 resource 1759 storage 272
 hac bob 1:250 -> 9998137499:240
 asset bob 11 1000:255 -> 999999999999999154:240
 asset bob 12 1000:255 -> 999999999999998816:240
@@ -61,7 +61,7 @@ hac deployer 9988667096:240 -> 9988605095:240
 result = ok
 
 [cpmm::bind_from_mismatch_revert#1]
-gas = compute 1459 resource 1508 storage 272
+gas = compute 1616 resource 1537 storage 272
 hac alice 1:250 -> 9998287499:240
 asset alice 11 1000:255 -> 999999999995:246
 asset alice 12 1000:255 -> 999999999993:246
@@ -73,12 +73,12 @@ asset Pair 12 0:0 -> 7:246
 result = ok
 
 [cpmm::bind_from_mismatch_revert#2]
-gas = compute 0 resource 0 storage 0
-revert = ActCallError(95): UserAbort(150): require failed: 29u8
+gas = compute 731 resource 452 storage 144
+failure = {"cause":651,"code":604,"depth":1,"exit":"fault","host":{"action":17,"class":null,"code":651,"origin":5,"revert":false},"kind":"require","origin":5,"stage":"host","value":{"data":29,"type":"u8"},"vm":604}
 result = ok
 
 [cpmm::bind_from_swap_ok#1]
-gas = compute 1459 resource 1508 storage 272
+gas = compute 1616 resource 1537 storage 272
 hac alice 1:250 -> 9998287499:240
 asset alice 11 1000:255 -> 999999999995:246
 asset alice 12 1000:255 -> 999999999993:246
@@ -90,7 +90,7 @@ asset Pair 12 0:0 -> 7:246
 result = ok
 
 [cpmm::bind_from_swap_ok#2]
-gas = compute 1112 resource 1114 storage 144
+gas = compute 1269 resource 1145 storage 144
 hac bob 1:250 -> 9998720999:240
 asset bob 11 1000:255 -> 999999999999:246
 asset bob 12 1000:255 -> 1000000000001163748:240
@@ -100,7 +100,7 @@ asset Pair 12 7:246 -> 5836252:240
 result = ok
 
 [cpmm::bind_to_remove_ok#1]
-gas = compute 1459 resource 1508 storage 272
+gas = compute 1616 resource 1537 storage 272
 hac alice 1:250 -> 9998287499:240
 asset alice 11 1000:255 -> 999999999995:246
 asset alice 12 1000:255 -> 999999999993:246
@@ -112,7 +112,7 @@ asset Pair 12 0:0 -> 7:246
 result = ok
 
 [cpmm::bind_to_remove_ok#2]
-gas = compute 1579 resource 1927 storage 272
+gas = compute 1736 resource 1958 storage 272
 asset bob 11 1000:255 -> 1000000000000000845:240
 asset bob 12 1000:255 -> 1000000000000001183:240
 hac alice 9998287499:240 -> 9996304498:240
@@ -130,7 +130,7 @@ hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 6:240 -> 7:240
 result = ok
 
 [cpmm::bind_to_swap_ok#1]
-gas = compute 1459 resource 1508 storage 272
+gas = compute 1616 resource 1537 storage 272
 hac alice 1:250 -> 9998287499:240
 asset alice 11 1000:255 -> 999999999995:246
 asset alice 12 1000:255 -> 999999999993:246
@@ -142,7 +142,7 @@ asset Pair 12 0:0 -> 7:246
 result = ok
 
 [cpmm::bind_to_swap_ok#2]
-gas = compute 1115 resource 1308 storage 144
+gas = compute 1272 resource 1339 storage 144
 asset bob 12 1000:255 -> 1000000000001163748:240
 hac alice 9998287499:240 -> 9996909998:240
 asset alice 11 999999999995:246 -> 999999999994:246
@@ -158,23 +158,23 @@ hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 6:240 -> 7:240
 result = ok
 
 [cpmm::codehost_add_nil_status]
-gas = compute 0 resource 0 storage 0
-revert = BytesHandle(91):
+gas = compute 169 resource 125 storage 0
+failure = {"cause":522,"code":522,"exit":"fault","kind":"other","origin":5,"stage":"vm","vm":522}
 result = ok
 
 [cpmm::codehost_remove_nil_status]
-gas = compute 0 resource 0 storage 0
-revert = BytesHandle(91):
+gas = compute 169 resource 130 storage 0
+failure = {"cause":522,"code":522,"exit":"fault","kind":"other","origin":5,"stage":"vm","vm":522}
 result = ok
 
 [cpmm::codehost_seed_nil_status]
-gas = compute 0 resource 0 storage 0
-revert = BytesHandle(91):
+gas = compute 176 resource 112 storage 0
+failure = {"cause":522,"code":522,"exit":"fault","kind":"other","origin":5,"stage":"vm","vm":522}
 result = ok
 
 [cpmm::codehost_swap_nil_status]
-gas = compute 0 resource 0 storage 0
-revert = BytesHandle(91):
+gas = compute 175 resource 112 storage 0
+failure = {"cause":522,"code":522,"exit":"fault","kind":"other","origin":5,"stage":"vm","vm":522}
 result = ok
 
 [cpmm::construct_pool_lp_funded]
@@ -184,7 +184,7 @@ hac deployer 9988667096:240 -> 9988567595:240
 result = ok
 
 [cpmm::deferred_not_registered_ok#1]
-gas = compute 1459 resource 1508 storage 272
+gas = compute 1616 resource 1537 storage 272
 hac alice 1:250 -> 9998287499:240
 asset alice 11 1000:255 -> 999999999995:246
 asset alice 12 1000:255 -> 999999999993:246
@@ -208,7 +208,7 @@ hac deployer 9988667096:240 -> 9988605095:240
 result = ok
 
 [cpmm::deferred_unconsumed_revert#1]
-gas = compute 1459 resource 1508 storage 272
+gas = compute 1616 resource 1537 storage 272
 hac alice 1:250 -> 9998287499:240
 asset alice 11 1000:255 -> 999999999995:246
 asset alice 12 1000:255 -> 999999999993:246
@@ -220,8 +220,8 @@ asset Pair 12 0:0 -> 7:246
 result = ok
 
 [cpmm::deferred_unconsumed_revert#2]
-gas = compute 777 resource 725 storage 144
-revert = require failed: 68u8
+gas = compute 933 resource 754 storage 144
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":68,"type":"u8"},"vm":651}
 result = ok
 
 [cpmm::deferred_unconsumed_revert#3]
@@ -231,42 +231,42 @@ hac deployer 9988667096:240 -> 9988567595:240
 result = ok
 
 [cpmm::dispatch_seed_zero_revert]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 58u8
+gas = compute 106 resource 183 storage 0
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":58,"type":"u8"},"vm":651}
 result = ok
 
 [cpmm::dispatch_swap_nil_status]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 43u8
+gas = compute 296 resource 237 storage 144
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":43,"type":"u8"},"vm":651}
 result = ok
 
 [cpmm::dispatch_swap_side_over_revert]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 35u8
+gas = compute 100 resource 182 storage 0
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":35,"type":"u8"},"vm":651}
 result = ok
 
 [cpmm::hook_asset_registered_revert]
-gas = compute 0 resource 0 storage 0
-revert = ActCallError(95): IntentError(153): intent_use_kind found no open intent of this kind
+gas = compute 264 resource 142 storage 0
+failure = {"cause":705,"code":604,"exit":"fault","host":{"action":17,"class":null,"code":705,"origin":5,"revert":false},"kind":"other","origin":5,"stage":"host","vm":604}
 result = ok
 
 [cpmm::hook_hac_registered_revert]
-gas = compute 0 resource 0 storage 0
-revert = ActCallError(95): IntentError(153): intent_use_kind found no open intent of this kind
+gas = compute 271 resource 142 storage 0
+failure = {"cause":705,"code":604,"exit":"fault","host":{"action":1,"class":null,"code":705,"origin":5,"revert":false},"kind":"other","origin":5,"stage":"host","vm":604}
 result = ok
 
 [cpmm::hook_sat_registered_revert]
-gas = compute 0 resource 0 storage 0
-revert = ActCallError(95): IntentError(153): intent_use_kind found no open intent of this kind
+gas = compute 239 resource 124 storage 0
+failure = {"cause":705,"code":604,"exit":"fault","host":{"action":10,"class":null,"code":705,"origin":5,"revert":false},"kind":"other","origin":5,"stage":"host","vm":604}
 result = ok
 
 [cpmm::open_not_external]
-gas = compute 0 resource 0 storage 0
-revert = CallNotExternal(62): contract RFpfVxKYBJxac35PgGBfbkLznhtjVk8Uw func sign e85fde5d
+gas = compute 88 resource 50 storage 0
+failure = {"cause":461,"code":461,"exit":"fault","kind":"other","origin":5,"stage":"vm","vm":461}
 result = ok
 
 [cpmm::remove_dust_o0_zero_ok#1]
-gas = compute 1461 resource 1450 storage 272
+gas = compute 1618 resource 1479 storage 272
 hac alice 1:250 -> 9998315499:240
 asset alice 11 1000:255 -> 999999999999999999:240
 asset alice 12 1000:255 -> 99999999999999:244
@@ -278,7 +278,7 @@ asset Pair 12 0:0 -> 1:244
 result = ok
 
 [cpmm::remove_dust_o0_zero_ok#2]
-gas = compute 1286 resource 1165 storage 272
+gas = compute 1443 resource 1194 storage 272
 hac alice 9998315499:240 -> 9996860998:240
 asset alice 12 99999999999999:244 -> 9999999999999999:242
 asset alice 21 10000001:242 -> 1000000001:240
@@ -288,7 +288,7 @@ asset Pair 12 1:244 -> 1:242
 result = ok
 
 [cpmm::remove_dust_o1_zero_ok#1]
-gas = compute 1461 resource 1450 storage 272
+gas = compute 1618 resource 1479 storage 272
 hac alice 1:250 -> 9998315499:240
 asset alice 11 1000:255 -> 99999999999999:244
 asset alice 12 1000:255 -> 999999999999999999:240
@@ -300,7 +300,7 @@ asset Pair 12 0:0 -> 1:240
 result = ok
 
 [cpmm::remove_dust_o1_zero_ok#2]
-gas = compute 1286 resource 1165 storage 272
+gas = compute 1443 resource 1194 storage 272
 hac alice 9998315499:240 -> 9996860998:240
 asset alice 11 99999999999999:244 -> 9999999999999999:242
 asset alice 21 10000001:242 -> 1000000001:240
@@ -310,7 +310,7 @@ asset Pair 11 1:244 -> 1:242
 result = ok
 
 [cpmm::remove_ok#1]
-gas = compute 1459 resource 1508 storage 272
+gas = compute 1616 resource 1537 storage 272
 hac alice 1:250 -> 9998287499:240
 asset alice 11 1000:255 -> 999999999995:246
 asset alice 12 1000:255 -> 999999999993:246
@@ -322,7 +322,7 @@ asset Pair 12 0:0 -> 7:246
 result = ok
 
 [cpmm::remove_ok#2]
-gas = compute 1492 resource 1480 storage 272
+gas = compute 1649 resource 1509 storage 272
 hac alice 9998287499:240 -> 9996572498:240
 asset alice 11 999999999995:246 -> 999999999994999154:240
 asset alice 12 999999999993:246 -> 999999999992998816:240
@@ -334,7 +334,7 @@ asset Pair 12 7:246 -> 7001184:240
 result = ok
 
 [cpmm::remove_ok#3]
-gas = compute 1618 resource 1534 storage 272
+gas = compute 1775 resource 1563 storage 272
 hac alice 9996572498:240 -> 9994767497:240
 asset alice 11 999999999994999154:240 -> 999999999994999999:240
 asset alice 12 999999999992998816:240 -> 999999999992999999:240
@@ -346,7 +346,7 @@ asset Pair 12 7001184:240 -> 7000001:240
 result = ok
 
 [cpmm::remove_over_supply_revert#1]
-gas = compute 1459 resource 1508 storage 272
+gas = compute 1616 resource 1537 storage 272
 hac alice 1:250 -> 9998287499:240
 asset alice 11 1000:255 -> 999999999995:246
 asset alice 12 1000:255 -> 999999999993:246
@@ -358,17 +358,17 @@ asset Pair 12 0:0 -> 7:246
 result = ok
 
 [cpmm::remove_over_supply_revert#2]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 98u8
+gas = compute 386 resource 282 storage 272
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":98,"type":"u8"},"vm":651}
 result = ok
 
 [cpmm::remove_zero_lp_revert]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 91u8
+gas = compute 99 resource 129 storage 0
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":91,"type":"u8"},"vm":651}
 result = ok
 
 [cpmm::sat_add_ok#1]
-gas = compute 1432 resource 1226 storage 272
+gas = compute 1589 resource 1255 storage 272
 hac alice 1:250 -> 9998441999:240
 sat alice 1000000000 -> 999999000
 asset alice 11 1000:255 -> 9999999999:248
@@ -380,7 +380,7 @@ asset PairSat 11 0:0 -> 1:248
 result = ok
 
 [cpmm::sat_add_ok#2]
-gas = compute 1065 resource 830 storage 144
+gas = compute 1222 resource 859 storage 144
 hac alice 9998441999:240 -> 9997329498:240
 sat alice 999999000 -> 999998999
 asset alice 11 9999999999:248 -> 9999999999000996:242
@@ -390,7 +390,7 @@ asset PairSat 11 1:248 -> 999004:242
 result = ok
 
 [cpmm::sat_add_ok#3]
-gas = compute 1482 resource 1246 storage 272
+gas = compute 1639 resource 1275 storage 272
 hac alice 9997329498:240 -> 9995736497:240
 sat alice 999998999 -> 999998998
 asset alice 11 9999999999000996:242 -> 999999999900068008:240
@@ -402,7 +402,7 @@ asset PairSat 11 999004:242 -> 99931992:240
 result = ok
 
 [cpmm::sat_remove_full_ok#1]
-gas = compute 1432 resource 1226 storage 272
+gas = compute 1589 resource 1255 storage 272
 hac alice 1:250 -> 9998441999:240
 sat alice 1000000000 -> 999999000
 asset alice 11 1000:255 -> 9999999999:248
@@ -414,7 +414,7 @@ asset PairSat 11 0:0 -> 1:248
 result = ok
 
 [cpmm::sat_remove_full_ok#2]
-gas = compute 1065 resource 830 storage 144
+gas = compute 1222 resource 859 storage 144
 hac alice 9998441999:240 -> 9997329498:240
 sat alice 999999000 -> 999998999
 asset alice 11 9999999999:248 -> 9999999999000996:242
@@ -424,7 +424,7 @@ asset PairSat 11 1:248 -> 999004:242
 result = ok
 
 [cpmm::sat_remove_full_ok#3]
-gas = compute 1466 resource 1238 storage 272
+gas = compute 1623 resource 1267 storage 272
 hac alice 9997329498:240 -> 9995748497:240
 sat alice 999998999 -> 999998998
 asset alice 11 9999999999000996:242 -> 999999999900068008:240
@@ -436,7 +436,7 @@ asset PairSat 11 999004:242 -> 99931992:240
 result = ok
 
 [cpmm::sat_remove_full_ok#4]
-gas = compute 1543 resource 1497 storage 272
+gas = compute 1700 resource 1526 storage 272
 hac alice 9995748497:240 -> 9993999496:240
 sat alice 999998998 -> 1000000000
 asset alice 11 999999999900068008:240 -> 1000:255
@@ -454,7 +454,7 @@ hac deployer 9988667096:240 -> 9988605095:240
 result = ok
 
 [cpmm::sat_seed_swap_both_ok#1]
-gas = compute 1439 resource 1229 storage 272
+gas = compute 1596 resource 1258 storage 272
 hac alice 1:250 -> 9998436999:240
 sat alice 1000000000 -> 999999000
 asset alice 11 1000:255 -> 9999999999:248
@@ -466,7 +466,7 @@ asset PairSat 11 0:0 -> 1:248
 result = ok
 
 [cpmm::sat_seed_swap_both_ok#2]
-gas = compute 1129 resource 849 storage 144
+gas = compute 1286 resource 878 storage 144
 hac alice 9998436999:240 -> 9997282998:240
 sat alice 999999000 -> 999998999
 asset alice 11 9999999999:248 -> 9999999999000996:242
@@ -476,7 +476,7 @@ asset PairSat 11 1:248 -> 999004:242
 result = ok
 
 [cpmm::sat_seed_swap_both_ok#3]
-gas = compute 1132 resource 856 storage 144
+gas = compute 1289 resource 885 storage 144
 hac alice 9997282998:240 -> 9996123997:240
 sat alice 999998999 -> 999999008
 asset alice 11 9999999999000996:242 -> 9999999998990996:242
@@ -486,7 +486,7 @@ asset PairSat 11 999004:242 -> 1009004:242
 result = ok
 
 [cpmm::seed_ok]
-gas = compute 1641 resource 1562 storage 272
+gas = compute 1798 resource 1591 storage 272
 hac alice 1:250 -> 9998169499:240
 asset alice 11 1000:255 -> 999999999995:246
 asset alice 12 1000:255 -> 999999999993:246
@@ -498,7 +498,7 @@ asset Pair 12 0:0 -> 7:246
 result = ok
 
 [cpmm::seed_twice_revert#1]
-gas = compute 1459 resource 1508 storage 272
+gas = compute 1616 resource 1537 storage 272
 hac alice 1:250 -> 9998287499:240
 asset alice 11 1000:255 -> 999999999995:246
 asset alice 12 1000:255 -> 999999999993:246
@@ -510,22 +510,22 @@ asset Pair 12 0:0 -> 7:246
 result = ok
 
 [cpmm::seed_twice_revert#2]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 62u8
+gas = compute 375 resource 253 storage 272
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":62,"type":"u8"},"vm":651}
 result = ok
 
 [cpmm::seed_zero_amount0_revert]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 58u8
+gas = compute 106 resource 111 storage 0
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":58,"type":"u8"},"vm":651}
 result = ok
 
 [cpmm::seed_zero_amount1_revert]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 58u8
+gas = compute 106 resource 111 storage 0
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":58,"type":"u8"},"vm":651}
 result = ok
 
 [cpmm::swap_dust_out_revert#1]
-gas = compute 1463 resource 1461 storage 272
+gas = compute 1620 resource 1490 storage 272
 hac alice 1:250 -> 9998308999:240
 asset alice 11 1000:255 -> 999999999995:246
 asset alice 12 1000:255 -> 999999999999999999:240
@@ -537,17 +537,17 @@ asset Pair 12 0:0 -> 1:240
 result = ok
 
 [cpmm::swap_dust_out_revert#2]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 49u8
+gas = compute 338 resource 244 storage 144
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":49,"type":"u8"},"vm":651}
 result = ok
 
 [cpmm::swap_empty_reserve_revert]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 43u8
+gas = compute 297 resource 238 storage 144
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":43,"type":"u8"},"vm":651}
 result = ok
 
 [cpmm::swap_side0_u128_ok#1]
-gas = compute 1459 resource 1508 storage 272
+gas = compute 1616 resource 1537 storage 272
 hac alice 1:250 -> 9998287499:240
 asset alice 11 1000:255 -> 999999999995:246
 asset alice 12 1000:255 -> 999999999993:246
@@ -559,7 +559,7 @@ asset Pair 12 0:0 -> 7:246
 result = ok
 
 [cpmm::swap_side0_u128_ok#2]
-gas = compute 1156 resource 1158 storage 144
+gas = compute 1313 resource 1187 storage 144
 hac alice 9998287499:240 -> 9996965498:240
 asset alice 11 999999999995:246 -> 997999999995:246
 asset alice 12 999999999993:246 -> 999999999999999999:240
@@ -569,7 +569,7 @@ asset Pair 12 7:246 -> 1:240
 result = ok
 
 [cpmm::swap_side1_ok#1]
-gas = compute 1459 resource 1508 storage 272
+gas = compute 1616 resource 1537 storage 272
 hac alice 1:250 -> 9998287499:240
 asset alice 11 1000:255 -> 999999999995:246
 asset alice 12 1000:255 -> 999999999993:246
@@ -581,7 +581,7 @@ asset Pair 12 0:0 -> 7:246
 result = ok
 
 [cpmm::swap_side1_ok#2]
-gas = compute 1157 resource 1114 storage 144
+gas = compute 1314 resource 1143 storage 144
 hac alice 9998287499:240 -> 9996986998:240
 asset alice 11 999999999995:246 -> 999999999995623358:240
 asset alice 12 999999999993:246 -> 999999999992:246
@@ -591,6 +591,6 @@ asset Pair 12 7:246 -> 8:246
 result = ok
 
 [cpmm::swap_side_over_revert]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 35u8
+gas = compute 100 resource 110 storage 0
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":35,"type":"u8"},"vm":651}
 result = ok

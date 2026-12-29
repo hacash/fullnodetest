@@ -1,0 +1,4 @@
+[dev-dependencies]
+base = { path = "../base", features = ["test-context"] }
+action-derive = { path = "../action-derive" }
+fixtures = { path = "../fixtures" }

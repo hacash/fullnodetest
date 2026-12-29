@@ -1,20 +1,7 @@
-//! H8 tasks A+B — `fitshc fn` inspector and `fitshc show` view families.
-//!
-//! Plan §H8:
-//! - A `fn`: single-function compile (errors elsewhere do not block), the
-//!   `--all --json` size-table schema, unknown function names, same-name
-//!   overloads, and the C9 table-source law (`fn` compiles from the source
-//!   defaults; it never reads `fitsh.toml [const]`).
-//! - B `show`: the legal × illegal view matrix for the four file families
-//!   (sources / blobs / containers+elf / .code) and directed errors on
-//!   corrupted artifacts.
-//!
-//! Every assertion names the input snippet and the expected semantics
-//! (plan §2 naming conventions). No rust toolchain is involved, so these
-//! run in every default `cargo test` invocation.
+//! Function inspection and artifact views through the CLI.
 
 use std::collections::BTreeMap;
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
@@ -68,11 +55,9 @@ impl Project {
         p
     }
 
-    /// Run the CLI with a hard timeout (conventions §2.9: a hang is a
-    /// defect, never a skip — 10s here because these are whole-contract
-    /// compiles of debug-build binaries, not malformed-input entries).
     fn run(&self, args: &[&str]) -> (Option<i32>, String, String) {
         let mut child = Command::new(env!("CARGO_BIN_EXE_fitshc"))
+            .args(["--address-policy", "35:0:1:5"])
             .args(args)
             .current_dir(&self.dir)
             .stdout(Stdio::piped())
@@ -159,10 +144,6 @@ fn build_code(project: &Project, unit: &str, src: &str, extra_toml: Option<&str>
     project.ok(&["build", &format!("{unit}.fitsh"), "--target", "out"]);
     format!("out/release/{unit}.code")
 }
-
-// =====================================================================
-// A — fn
-// =====================================================================
 
 /// The `--all --json` size table: exact schema per row status, and the
 /// whole-table invariants (every declared function present exactly once,
@@ -333,9 +314,6 @@ fn fn_overloaded_same_name_is_directed() {
     assert_eq!(funcs[2]["status"], "ok", "other functions still compile");
 }
 
-/// The C9 table-source law: `fn`/`show` compile from the SOURCE defaults —
-/// `fitsh.toml [const]` is invisible to them — while `build` applies the
-/// toml override. Pinned from both sides with the folded constant.
 #[test]
 fn fn_never_reads_fitsh_toml_const_build_does() {
     let p = Project::new("constlaw");
@@ -462,11 +440,6 @@ fn fn_single_json_schema() {
     assert!(doc["asm"].is_string());
 }
 
-// =====================================================================
-// B — show
-// =====================================================================
-
-/// Legal views per file family (plan H8.2: the four view families).
 fn legal_views(kind: &str) -> &'static [&'static str] {
     match kind {
         "source" => &["tokens", "ir", "asm", "lang"],
@@ -499,8 +472,16 @@ fn build_all_artifacts(p: &Project) -> Vec<(&'static str, String)> {
     };
     let doc: serde_json::Value = serde_json::from_str(&json).unwrap();
     assert!(doc["lang"].is_string(), "calc is ircode and decompiles");
-    let compiled = vm::fitshc::compile_only_fn_at("pool.fitsh", POOL, "calc", &[], &[], &[])
-        .expect("calc compiles in only_fn mode");
+    let compiled = vm::fitshc::compile_only_fn_at(
+        "pool.fitsh",
+        POOL,
+        "calc",
+        &[],
+        &[],
+        &[],
+        &hacash_params::address_policy(),
+    )
+    .expect("calc compiles in only_fn mode");
     let sto = compiled.0.0.into_sto();
     let calc_ir = sto
         .userfuncs
@@ -641,9 +622,6 @@ fn show_illegal_view_matrix() {
     assert!(cells >= 50, "illegal matrix has 57 cells, got {cells}");
 }
 
-/// Corrupted artifacts answer directed errors (plan H8.2), never panics:
-/// bad container magic, bad ELF magic, bad ELF program header, truncated
-/// .code, garbage and empty blobs, a non-IR payload behind a .ir name.
 #[test]
 fn show_corrupted_artifacts_are_directed_errors() {
     let p = Project::new("corrupt");

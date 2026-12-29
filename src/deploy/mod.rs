@@ -2,10 +2,11 @@ use std::{collections::VecDeque, sync::Mutex, thread::*, time::Duration};
 
 use reqwest::blocking::Client as HttpClient;
 
-use base::*;
+use crate::wire::Builder;
+use crate::wire::curtimes;
 use field::*;
-use protocol::action_std::*;
-use protocol::tx_std::StdTransaction;
+use mainnet::{MainnetAction as ActionRef, Transaction};
+use protocol::transfer::*;
 use sys::*;
 
 // Deploy tx queue: enqueued by deploy_tx on the main thread inside run(),
@@ -15,7 +16,7 @@ use sys::*;
 // run()->spawn thread boundary. The Mutex keeps the same FIFO order and the
 // same start timing (all pushes complete before the consumer spawns).
 // Send bound comes from base::Transaction (Encode + Send + Sync + Debug).
-static TX_LIST: Mutex<VecDeque<Box<dyn Transaction>>> = Mutex::new(VecDeque::new());
+static TX_LIST: Mutex<VecDeque<Transaction>> = Mutex::new(VecDeque::new());
 
 include! {"./common.rs"}
 include! {"./trs.rs"}
@@ -39,7 +40,7 @@ pub fn run(api_addr: &str) {
     spawn(move || start(&api_addr));
 }
 
-fn deploy_tx(tx: Box<dyn Transaction>) {
+fn deploy_tx(tx: Transaction) {
     TX_LIST.lock().unwrap().push_back(tx)
 }
 
@@ -58,7 +59,7 @@ fn wait_for_server(api_addr: &str) {
     const POLL_MS: u64 = 100;
     const MAX_TRIES: u64 = 300;
     for i in 0..MAX_TRIES {
-        match client.get(format!("{}query/latest", api_addr)).send() {
+        match client.get(format!("{}latest", api_addr)).send() {
             Ok(resp) if resp.status().is_success() => {
                 eprintln!("[Deploy] Server ready after {}ms", i * POLL_MS);
                 return;
@@ -74,7 +75,7 @@ fn wait_for_server(api_addr: &str) {
     eprintln!("[Deploy] Warning: Server not ready after 30 seconds, proceeding anyway");
 }
 
-fn submit_tx_with_mint_block(api_addr: &str, tx: Box<dyn Transaction>) {
+fn submit_tx_with_mint_block(api_addr: &str, tx: Transaction) {
     submit_tx(api_addr, tx);
     mint_block(api_addr);
 }
@@ -89,10 +90,10 @@ fn mint_block(api_addr: &str) {
     }
 }
 
-fn submit_tx(api_addr: &str, tx: Box<dyn Transaction>) {
+fn submit_tx(api_addr: &str, tx: Transaction) {
     let txdata = tx.encode();
     let url = &format!(
-        "{}submit/transaction?hexbody=false&only_insert_txpool=true",
+        "{}submit/transaction?encoding=raw&only_insert_txpool=true",
         api_addr
     );
     match local_http_client().post(url).body(txdata).send() {

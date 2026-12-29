@@ -6,7 +6,7 @@ pragma fitsh 1.0.0
 // passed through directly as section-side literals -- same shape as dn10
 // (the ref-shape precedent); compile-time container precision for
 // value-shaped containers does not block literals passed to parameters).
-// The level is injected by pack run.sh via --guard-level L1; the lock header
+// The level is injected by pack compat/run.py via --guard-level L1; the lock header
 // guard L1 pins the real level.
 // Cell expectation: same as L0
 // ============================================================================

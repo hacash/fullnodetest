@@ -1,5 +1,5 @@
-# fitshc test lock v2
-# fitshc 1.0.0  params mainnet d8bf7d160e305f3e  height 100000  kernels   guard L2
+# fitshc test lock
+# fitshc params mainnet b864d9eaa3f41105  height 100000  kernels   guard L2
 
 [bridge::check4_msg_equality]
 gas = compute 261 resource 193 storage 0
@@ -14,23 +14,23 @@ hac Bbal 1:240 -> 2:240
 result = ok
 
 [bridge::check4_revert_asset0]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 445u16
+gas = compute 123 resource 137 storage 0
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":445,"type":"u16"},"vm":651}
 result = ok
 
 [bridge::check4_revert_asset4]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 445u16
+gas = compute 123 resource 137 storage 0
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":445,"type":"u16"},"vm":651}
 result = ok
 
 [bridge::check4_revert_dir2]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 444u16
+gas = compute 111 resource 135 storage 0
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":444,"type":"u16"},"vm":651}
 result = ok
 
 [bridge::check4_revert_token3]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 446u16
+gas = compute 129 resource 138 storage 0
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":446,"type":"u16"},"vm":651}
 result = ok
 
 [bridge::construct_ok_min3]
@@ -42,61 +42,61 @@ result = ok
 
 [bridge::construct_revert_argv_short]
 gas = compute 0 resource 0 storage 0
-revert = protocol fee 1578475:241 is below the storage fee minimum: at least 45975:243 at the current 30-period discount, or 15325:246 at full price (bytes=3065)
+failure = {"code":0,"exit":"fault","origin":0,"stage":"vm"}
 height 100000
 result = ok
 
 [bridge::construct_revert_balance_short]
 gas = compute 0 resource 0 storage 0
-revert = protocol fee 1578475:241 is below the storage fee minimum: at least 45975:243 at the current 30-period discount, or 15325:246 at full price (bytes=3065)
+failure = {"code":0,"exit":"fault","origin":0,"stage":"vm"}
 height 100000
 result = ok
 
 [bridge::construct_revert_chain0]
 gas = compute 0 resource 0 storage 0
-revert = protocol fee 1578475:241 is below the storage fee minimum: at least 45975:243 at the current 30-period discount, or 15325:246 at full price (bytes=3065)
+failure = {"code":0,"exit":"fault","origin":0,"stage":"vm"}
 height 100000
 result = ok
 
 [bridge::construct_revert_dup]
 gas = compute 0 resource 0 storage 0
-revert = protocol fee 1578475:241 is below the storage fee minimum: at least 45975:243 at the current 30-period discount, or 15325:246 at full price (bytes=3065)
+failure = {"code":0,"exit":"fault","origin":0,"stage":"vm"}
 height 100000
 result = ok
 
 [bridge::construct_revert_meta_decimals]
 gas = compute 0 resource 0 storage 0
-revert = protocol fee 1578475:241 is below the storage fee minimum: at least 45975:243 at the current 30-period discount, or 15325:246 at full price (bytes=3065)
+failure = {"code":0,"exit":"fault","origin":0,"stage":"vm"}
 height 100000
 result = ok
 
 [bridge::construct_revert_meta_missing]
 gas = compute 0 resource 0 storage 0
-revert = protocol fee 1578475:241 is below the storage fee minimum: at least 45975:243 at the current 30-period discount, or 15325:246 at full price (bytes=3065)
+failure = {"code":0,"exit":"fault","origin":0,"stage":"vm"}
 height 100000
 result = ok
 
 [bridge::construct_revert_n2]
 gas = compute 0 resource 0 storage 0
-revert = protocol fee 1578475:241 is below the storage fee minimum: at least 45975:243 at the current 30-period discount, or 15325:246 at full price (bytes=3065)
+failure = {"code":0,"exit":"fault","origin":0,"stage":"vm"}
 height 100000
 result = ok
 
 [bridge::construct_revert_n22]
 gas = compute 0 resource 0 storage 0
-revert = protocol fee 1578475:241 is below the storage fee minimum: at least 45975:243 at the current 30-period discount, or 15325:246 at full price (bytes=3065)
+failure = {"code":0,"exit":"fault","origin":0,"stage":"vm"}
 height 100000
 result = ok
 
 [bridge::construct_revert_nonprivkey]
 gas = compute 0 resource 0 storage 0
-revert = protocol fee 1578475:241 is below the storage fee minimum: at least 45975:243 at the current 30-period discount, or 15325:246 at full price (bytes=3065)
+failure = {"code":0,"exit":"fault","origin":0,"stage":"vm"}
 height 100000
 result = ok
 
 [bridge::construct_revert_size]
 gas = compute 0 resource 0 storage 0
-revert = protocol fee 1578475:241 is below the storage fee minimum: at least 45975:243 at the current 30-period discount, or 15325:246 at full price (bytes=3065)
+failure = {"code":0,"exit":"fault","origin":0,"stage":"vm"}
 height 100000
 result = ok
 
@@ -158,8 +158,8 @@ storage Bridge 0x01 = 0x080074006405640301007a03e800000000000000c800000000000027
 result = ok
 
 [bridge::deposit_hacd_below_min#1]
-gas = compute 0 resource 0 storage 0
-revert = ActCallError(95): UserAbort(150): require failed: 140u8
+gas = compute 520 resource 358 storage 136
+failure = {"cause":651,"code":604,"depth":1,"exit":"fault","host":{"action":7,"class":null,"code":651,"origin":5,"revert":false},"kind":"require","origin":5,"stage":"host","value":{"data":140,"type":"u8"},"vm":604}
 result = ok
 
 [bridge::deposit_hacd_below_min#2]
@@ -299,8 +299,8 @@ storage Bridge 0x01 = 0x080074006405640301007a03e800000000000000c800000000000027
 result = ok
 
 [bridge::deposit_revert_badlen28#1]
-gas = compute 0 resource 0 storage 0
-revert = ActCallError(95): UserAbort(150): require failed: 217u8
+gas = compute 385 resource 271 storage 0
+failure = {"cause":651,"code":604,"depth":1,"exit":"fault","host":{"action":1,"class":null,"code":651,"origin":5,"revert":false},"kind":"require","origin":5,"stage":"host","value":{"data":217,"type":"u8"},"vm":604}
 result = ok
 
 [bridge::deposit_revert_badlen28#2]
@@ -311,43 +311,43 @@ storage Bridge 0x01 = 0x080074006405640301007a03e800000000000000c800000000000027
 result = ok
 
 [bridge::deposit_revert_badlen30]
-gas = compute 0 resource 0 storage 0
-revert = ActCallError(95): UserAbort(150): require failed: 217u8
+gas = compute 385 resource 272 storage 0
+failure = {"cause":651,"code":604,"depth":1,"exit":"fault","host":{"action":1,"class":null,"code":651,"origin":5,"revert":false},"kind":"require","origin":5,"stage":"host","value":{"data":217,"type":"u8"},"vm":604}
 result = ok
 
 [bridge::deposit_revert_badmagic]
-gas = compute 0 resource 0 storage 0
-revert = ActCallError(95): UserAbort(150): require failed: 219u8
+gas = compute 395 resource 278 storage 0
+failure = {"cause":651,"code":604,"depth":1,"exit":"fault","host":{"action":1,"class":null,"code":651,"origin":5,"revert":false},"kind":"require","origin":5,"stage":"host","value":{"data":219,"type":"u8"},"vm":604}
 result = ok
 
 [bridge::deposit_revert_hac_below_min]
-gas = compute 0 resource 0 storage 0
-revert = ActCallError(95): UserAbort(150): require failed: 140u8
+gas = compute 544 resource 365 storage 136
+failure = {"cause":651,"code":604,"depth":1,"exit":"fault","host":{"action":1,"class":null,"code":651,"origin":5,"revert":false},"kind":"require","origin":5,"stage":"host","value":{"data":140,"type":"u8"},"vm":604}
 result = ok
 
 [bridge::deposit_revert_hac_over_max]
-gas = compute 0 resource 0 storage 0
-revert = ActCallError(95): UserAbort(150): require failed: 286u16
+gas = compute 526 resource 352 storage 136
+failure = {"cause":651,"code":604,"depth":1,"exit":"fault","host":{"action":1,"class":null,"code":651,"origin":5,"revert":false},"kind":"require","origin":5,"stage":"host","value":{"data":286,"type":"u16"},"vm":604}
 result = ok
 
 [bridge::deposit_revert_husd_below_min]
-gas = compute 0 resource 0 storage 0
-revert = ActCallError(95): UserAbort(150): require failed: 140u8
+gas = compute 610 resource 405 storage 136
+failure = {"cause":651,"code":604,"depth":1,"exit":"fault","host":{"action":17,"class":null,"code":651,"origin":5,"revert":false},"kind":"require","origin":5,"stage":"host","value":{"data":140,"type":"u8"},"vm":604}
 result = ok
 
 [bridge::deposit_revert_husd_over_usdmax]
-gas = compute 0 resource 0 storage 0
-revert = ActCallError(95): UserAbort(150): require failed: 293u16
+gas = compute 590 resource 391 storage 136
+failure = {"cause":651,"code":604,"depth":1,"exit":"fault","host":{"action":17,"class":null,"code":651,"origin":5,"revert":false},"kind":"require","origin":5,"stage":"host","value":{"data":293,"type":"u16"},"vm":604}
 result = ok
 
 [bridge::deposit_revert_husd_scale]
-gas = compute 0 resource 0 storage 0
-revert = ActCallError(95): UserAbort(150): require failed: 291u16
+gas = compute 574 resource 386 storage 136
+failure = {"cause":651,"code":604,"depth":1,"exit":"fault","host":{"action":17,"class":null,"code":651,"origin":5,"revert":false},"kind":"require","origin":5,"stage":"host","value":{"data":291,"type":"u16"},"vm":604}
 result = ok
 
 [bridge::deposit_revert_husd_serial]
-gas = compute 0 resource 0 storage 0
-revert = ActCallError(95): UserAbort(150): require failed: 290u16
+gas = compute 562 resource 383 storage 136
+failure = {"cause":651,"code":604,"depth":1,"exit":"fault","host":{"action":17,"class":null,"code":651,"origin":5,"revert":false},"kind":"require","origin":5,"stage":"host","value":{"data":290,"type":"u16"},"vm":604}
 result = ok
 
 [bridge::deposit_revert_paused_total#1]
@@ -358,8 +358,8 @@ storage Bridge 0x01 = 0x080074006405640301007a03e800000000000000c800000000000027
 result = ok
 
 [bridge::deposit_revert_paused_total#2]
-gas = compute 0 resource 0 storage 0
-revert = ActCallError(95): UserAbort(150): require failed: 315u16
+gas = compute 724 resource 536 storage 136
+failure = {"cause":651,"code":604,"depth":1,"exit":"fault","host":{"action":1,"class":null,"code":651,"origin":5,"revert":false},"kind":"require","origin":5,"stage":"host","value":{"data":315,"type":"u16"},"vm":604}
 result = ok
 
 [bridge::deposit_revert_paused_total#3]
@@ -377,8 +377,8 @@ storage Bridge 0x01 = 0x080074006405640301007a03e800000000000000c800000000000027
 result = ok
 
 [bridge::deposit_revert_paused_usdc#2]
-gas = compute 0 resource 0 storage 0
-revert = ActCallError(95): UserAbort(150): require failed: 315u16
+gas = compute 797 resource 578 storage 136
+failure = {"cause":651,"code":604,"depth":1,"exit":"fault","host":{"action":17,"class":null,"code":651,"origin":5,"revert":false},"kind":"require","origin":5,"stage":"host","value":{"data":315,"type":"u16"},"vm":604}
 result = ok
 
 [bridge::deposit_revert_paused_usdt#1]
@@ -389,8 +389,8 @@ storage Bridge 0x01 = 0x080074006405640301007a03e800000000000000c800000000000027
 result = ok
 
 [bridge::deposit_revert_paused_usdt#2]
-gas = compute 0 resource 0 storage 0
-revert = ActCallError(95): UserAbort(150): require failed: 315u16
+gas = compute 798 resource 578 storage 136
+failure = {"cause":651,"code":604,"depth":1,"exit":"fault","host":{"action":17,"class":null,"code":651,"origin":5,"revert":false},"kind":"require","origin":5,"stage":"host","value":{"data":315,"type":"u16"},"vm":604}
 result = ok
 
 [bridge::deposit_revert_paused_usdt#3]
@@ -408,8 +408,8 @@ storage Bridge 0x01 = 0x080074006405640301007a03e800000000000000c800000000000027
 result = ok
 
 [bridge::deposit_revert_paused_wrapped#2]
-gas = compute 0 resource 0 storage 0
-revert = ActCallError(95): UserAbort(150): require failed: 315u16
+gas = compute 724 resource 536 storage 136
+failure = {"cause":651,"code":604,"depth":1,"exit":"fault","host":{"action":1,"class":null,"code":651,"origin":5,"revert":false},"kind":"require","origin":5,"stage":"host","value":{"data":315,"type":"u16"},"vm":604}
 result = ok
 
 [bridge::deposit_revert_paused_wrapped#3]
@@ -427,8 +427,8 @@ storage Bridge 0x01 = 0x080074006405640301007a03e800000000000000c800000000000027
 result = ok
 
 [bridge::deposit_revert_spoke_paused#2]
-gas = compute 0 resource 0 storage 0
-revert = ActCallError(95): UserAbort(150): require failed: 316u16
+gas = compute 735 resource 548 storage 136
+failure = {"cause":651,"code":604,"depth":1,"exit":"fault","host":{"action":1,"class":null,"code":651,"origin":5,"revert":false},"kind":"require","origin":5,"stage":"host","value":{"data":316,"type":"u16"},"vm":604}
 result = ok
 
 [bridge::deposit_revert_spoke_paused#3]
@@ -439,28 +439,28 @@ storage Bridge 0x01 = 0x080074006405640301007a03e800000000000000c800000000000027
 result = ok
 
 [bridge::deposit_revert_sub_hac]
-gas = compute 0 resource 0 storage 0
-revert = ActCallError(95): NativeFuncError(92): amount 1:240 has precision below unit 248
+gas = compute 224 resource 110 storage 0
+failure = {"cause":601,"code":604,"exit":"fault","host":{"action":1,"class":null,"code":601,"origin":5,"revert":false},"kind":"other","origin":5,"stage":"host","vm":604}
 result = ok
 
 [bridge::deposit_revert_token3]
-gas = compute 0 resource 0 storage 0
-revert = ActCallError(95): UserAbort(150): require failed: 134u8
+gas = compute 446 resource 308 storage 0
+failure = {"cause":651,"code":604,"depth":1,"exit":"fault","host":{"action":17,"class":null,"code":651,"origin":5,"revert":false},"kind":"require","origin":5,"stage":"host","value":{"data":134,"type":"u8"},"vm":604}
 result = ok
 
 [bridge::deposit_revert_token_mismatch]
-gas = compute 0 resource 0 storage 0
-revert = ActCallError(95): UserAbort(150): require failed: 136u8
+gas = compute 446 resource 304 storage 0
+failure = {"cause":651,"code":604,"depth":1,"exit":"fault","host":{"action":1,"class":null,"code":651,"origin":5,"revert":false},"kind":"require","origin":5,"stage":"host","value":{"data":136,"type":"u8"},"vm":604}
 result = ok
 
 [bridge::deposit_revert_unknown_chain]
-gas = compute 0 resource 0 storage 0
-revert = ActCallError(95): UserAbort(150): require failed: 143u8
+gas = compute 654 resource 463 storage 136
+failure = {"cause":651,"code":604,"depth":1,"exit":"fault","host":{"action":1,"class":null,"code":651,"origin":5,"revert":false},"kind":"require","origin":5,"stage":"host","value":{"data":143,"type":"u8"},"vm":604}
 result = ok
 
 [bridge::deposit_revert_zero_recipient]
-gas = compute 0 resource 0 storage 0
-revert = ActCallError(95): UserAbort(150): require failed: 130u8
+gas = compute 411 resource 287 storage 0
+failure = {"cause":651,"code":604,"depth":1,"exit":"fault","host":{"action":1,"class":null,"code":651,"origin":5,"revert":false},"kind":"require","origin":5,"stage":"host","value":{"data":130,"type":"u8"},"vm":604}
 result = ok
 
 [bridge::gov_addspoke_fill6#1]
@@ -478,8 +478,8 @@ storage Bridge 0x01 = 0x0800dd006405640306007a03e800000000000000c800000000000027
 result = ok
 
 [bridge::gov_addspoke_fill6#3]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 394u16
+gas = compute 392 resource 430 storage 241
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":394,"type":"u16"},"vm":651}
 result = ok
 
 [bridge::gov_addspoke_ok#1]
@@ -497,18 +497,18 @@ storage Bridge 0x01 = 0x080089006405640302007a03e800000000000000c800000000000027
 result = ok
 
 [bridge::gov_addspoke_revert_chain0]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 396u16
+gas = compute 508 resource 454 storage 136
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":396,"type":"u16"},"vm":651}
 result = ok
 
 [bridge::gov_addspoke_revert_dup]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 396u16
+gas = compute 513 resource 457 storage 136
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":396,"type":"u16"},"vm":651}
 result = ok
 
 [bridge::gov_addspoke_revert_size3]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 391u16
+gas = compute 83 resource 114 storage 0
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":391,"type":"u16"},"vm":651}
 result = ok
 
 [bridge::gov_pause_relax_gov#1]
@@ -519,8 +519,8 @@ storage Bridge 0x01 = 0x080074006405640301007a03e800000000000000c800000000000027
 result = ok
 
 [bridge::gov_pause_relax_gov#2]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 265u16
+gas = compute 386 resource 331 storage 136
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":265,"type":"u16"},"vm":651}
 result = ok
 
 [bridge::gov_pause_relax_gov#3]
@@ -538,13 +538,13 @@ storage Bridge 0x01 = 0x080074006405640301007a03e800000000000000c800000000000027
 result = ok
 
 [bridge::gov_pause_revert_mask256]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 340u16
+gas = compute 83 resource 102 storage 0
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":340,"type":"u16"},"vm":651}
 result = ok
 
 [bridge::gov_pause_revert_same]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 344u16
+gas = compute 130 resource 123 storage 136
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":344,"type":"u16"},"vm":651}
 result = ok
 
 [bridge::gov_pause_tighten_one#1]
@@ -583,43 +583,43 @@ storage Bridge 0x01 = 0x080074006401640301007a03e800000000000000c800000000000027
 result = ok
 
 [bridge::gov_policy_revert_lhac0]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 376u16
+gas = compute 414 resource 336 storage 136
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":376,"type":"u16"},"vm":651}
 result = ok
 
 [bridge::gov_policy_revert_lhacd0]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 377u16
+gas = compute 446 resource 349 storage 136
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":377,"type":"u16"},"vm":651}
 result = ok
 
 [bridge::gov_policy_revert_lhusd0]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 378u16
+gas = compute 478 resource 362 storage 136
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":378,"type":"u16"},"vm":651}
 result = ok
 
 [bridge::gov_policy_revert_minhac0]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 379u16
+gas = compute 486 resource 364 storage 136
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":379,"type":"u16"},"vm":651}
 result = ok
 
 [bridge::gov_policy_revert_minhacd0]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 380u16
+gas = compute 502 resource 368 storage 136
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":380,"type":"u16"},"vm":651}
 result = ok
 
 [bridge::gov_policy_revert_minhacd201]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 380u16
+gas = compute 502 resource 368 storage 136
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":380,"type":"u16"},"vm":651}
 result = ok
 
 [bridge::gov_policy_revert_minhusd0]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 381u16
+gas = compute 510 resource 370 storage 136
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":381,"type":"u16"},"vm":651}
 result = ok
 
 [bridge::gov_policy_revert_size8]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 374u16
+gas = compute 83 resource 94 storage 0
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":374,"type":"u16"},"vm":651}
 result = ok
 
 [bridge::gov_replace7_ladder#1]
@@ -655,8 +655,8 @@ storage Bridge 0x01 = 0x0800c8006405640701007a03e800000000000000c800000000000027
 result = ok
 
 [bridge::gov_replace7_ladder#5]
-gas = compute 0 resource 0 storage 0
-revert = ActCallError(95): UserAbort(150): require failed: 265u16
+gas = compute 1310 resource 1168 storage 220
+failure = {"cause":651,"code":604,"depth":1,"exit":"fault","host":{"action":13,"class":null,"code":651,"origin":5,"revert":false},"kind":"require","origin":5,"stage":"host","value":{"data":265,"type":"u16"},"vm":604}
 result = ok
 
 [bridge::gov_replace7_ladder#6]
@@ -669,8 +669,8 @@ storage Bridge 0x01 = 0x0800c8006405640701007a03e800000000000000c800000000000027
 result = ok
 
 [bridge::gov_replace7_ladder#7]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 265u16
+gas = compute 377 resource 401 storage 220
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":265,"type":"u16"},"vm":651}
 result = ok
 
 [bridge::gov_replace7_ladder#8]
@@ -688,18 +688,18 @@ storage Bridge 0x01 = 0x0800c8006401640701007a03e80064000186a500c800000000000027
 result = ok
 
 [bridge::gov_replace_revert_dup]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 366u16
+gas = compute 467 resource 418 storage 136
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":366,"type":"u16"},"vm":651}
 result = ok
 
 [bridge::gov_replace_revert_n2]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 364u16
+gas = compute 422 resource 372 storage 136
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":364,"type":"u16"},"vm":651}
 result = ok
 
 [bridge::gov_replace_revert_n22]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 364u16
+gas = compute 418 resource 362 storage 136
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":364,"type":"u16"},"vm":651}
 result = ok
 
 [bridge::gov_replace_rot#1]
@@ -726,8 +726,8 @@ storage Bridge 0x01 = 0x080074006405640301007a03e800000000000000c800000000000027
 result = ok
 
 [bridge::gov_replace_rot#4]
-gas = compute 0 resource 0 storage 0
-revert = ActCallError(95): UserAbort(150): require failed: 178u8
+gas = compute 727 resource 571 storage 136
+failure = {"cause":651,"code":604,"depth":1,"exit":"fault","host":{"action":13,"class":null,"code":651,"origin":5,"revert":false},"kind":"require","origin":5,"stage":"host","value":{"data":178,"type":"u8"},"vm":604}
 result = ok
 
 [bridge::gov_replace_rot#5]
@@ -775,8 +775,8 @@ storage Bridge 0x01 = 0x080074006405640301007a03e800000000000000c800000000000027
 result = ok
 
 [bridge::gov_spoke_revert_pause2]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 350u16
+gas = compute 98 resource 110 storage 0
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":350,"type":"u16"},"vm":651}
 result = ok
 
 [bridge::gov_spoke_revert_same#1]
@@ -787,13 +787,13 @@ storage Bridge 0x01 = 0x080074006405640301007a03e800000000000000c800000000000027
 result = ok
 
 [bridge::gov_spoke_revert_same#2]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 355u16
+gas = compute 499 resource 442 storage 136
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":355,"type":"u16"},"vm":651}
 result = ok
 
 [bridge::gov_spoke_revert_unknown]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 353u16
+gas = compute 481 resource 424 storage 136
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":353,"type":"u16"},"vm":651}
 result = ok
 
 [bridge::halt_all7#1]
@@ -804,8 +804,8 @@ storage Bridge 0x01 = 0x080074006405640301007a03e800000000000000c800000000000027
 result = ok
 
 [bridge::halt_all7#2]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 265u16
+gas = compute 363 resource 398 storage 220
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":265,"type":"u16"},"vm":651}
 result = ok
 
 [bridge::halt_all7#3]
@@ -844,8 +844,8 @@ storage Bridge 0x01 = 0x080074006405640301007a03e800000000000000c800000000000027
 result = ok
 
 [bridge::halt_post_deposit_revert#2]
-gas = compute 0 resource 0 storage 0
-revert = ActCallError(95): UserAbort(150): require failed: 315u16
+gas = compute 724 resource 498 storage 73
+failure = {"cause":651,"code":604,"depth":1,"exit":"fault","host":{"action":1,"class":null,"code":651,"origin":5,"revert":false},"kind":"require","origin":5,"stage":"host","value":{"data":315,"type":"u16"},"vm":604}
 result = ok
 
 [bridge::halt_post_release_revert#1]
@@ -856,8 +856,8 @@ storage Bridge 0x01 = 0x080074006405640301007a03e800000000000000c800000000000027
 result = ok
 
 [bridge::halt_post_release_revert#2]
-gas = compute 0 resource 0 storage 0
-revert = ActCallRevert(96): address "UsKhRptaZg1SR2jHzHvEGjem7z4megijv" balance 0:0 is insufficient, at least 1:250
+gas = compute 116 resource 14 storage 0
+failure = {"cause":605,"code":605,"exit":"revert","host":{"action":13,"class":null,"code":0,"origin":0,"revert":true},"kind":"other","origin":5,"stage":"host","vm":605}
 result = ok
 
 [bridge::halt_post_setpaused_revert#1]
@@ -868,8 +868,8 @@ storage Bridge 0x01 = 0x080074006405640301007a03e800000000000000c800000000000027
 result = ok
 
 [bridge::halt_post_setpaused_revert#2]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 264u16
+gas = compute 262 resource 225 storage 73
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":264,"type":"u16"},"vm":651}
 result = ok
 
 [bridge::halt_revert_hac_escrow#1]
@@ -882,8 +882,8 @@ storage Bridge 0x01 = 0x080074006405640301007a03e800000000000000c800000000000027
 result = ok
 
 [bridge::halt_revert_hac_escrow#2]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 428u16
+gas = compute 439 resource 343 storage 136
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":428,"type":"u16"},"vm":651}
 result = ok
 
 [bridge::halt_revert_hac_escrow#3]
@@ -911,8 +911,8 @@ storage Bridge 0x01 = 0x080074006401640301007a03e800000000000000c800000000000027
 result = ok
 
 [bridge::halt_revert_hacd_escrow#3]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 429u16
+gas = compute 510 resource 366 storage 136
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":429,"type":"u16"},"vm":651}
 result = ok
 
 [bridge::halt_revert_hacd_escrow#4]
@@ -922,20 +922,20 @@ hac Bbal 3:240 -> 4:240
 result = ok
 
 [bridge::halt_revert_sigs]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 265u16
+gas = compute 363 resource 311 storage 136
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":265,"type":"u16"},"vm":651}
 result = ok
 
 [bridge::msg_revert_double]
-gas = compute 0 resource 0 storage 0
-revert = ActCallError(95): MemoryKeyExists(131): memory_once key already initialized
+gas = compute 1499 resource 895 storage 1529
+failure = {"cause":428,"code":604,"exit":"fault","host":{"action":13,"class":null,"code":428,"origin":5,"revert":false},"kind":"other","origin":5,"stage":"host","vm":604}
 log Bridge Deposit 1 1BS1WyGFvrXDGkSFdtvUsAYkyorVyQCpku 100 1
 result = ok
 
 [bridge::rec_recover_window_renew#1]
 hac Bbal 1:240 -> 3010000000001:240
-gas = compute 0 resource 0 storage 0
-revert = ActCallError(95): StorageNotActive(108):
+gas = compute 480 resource 304 storage 0
+failure = {"cause":559,"code":604,"exit":"fault","host":{"action":1,"class":null,"code":559,"origin":5,"revert":false},"kind":"other","origin":5,"stage":"host","vm":604}
 result = ok
 
 [bridge::rec_recover_window_renew#2]
@@ -1001,48 +1001,48 @@ result = ok
 
 [bridge::rec_revert_absent]
 hac Bbal 1:240 -> 3210000000001:240
-gas = compute 0 resource 0 storage 0
-revert = StorageKeyNotFind(102):
+gas = compute 148 resource 88 storage 0
+failure = {"cause":553,"code":553,"exit":"fault","kind":"other","origin":5,"stage":"vm","vm":553}
 result = ok
 
 [bridge::rec_revert_blob_600]
 hac Bbal 1:240 -> 3210000000001:240
-gas = compute 0 resource 0 storage 0
-revert = require failed: 415u16
+gas = compute 191 resource 96 storage 0
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":415,"type":"u16"},"vm":651}
 result = ok
 
 [bridge::rec_revert_blob_empty]
 hac Bbal 1:240 -> 3210000000001:240
-gas = compute 0 resource 0 storage 0
-revert = require failed: 415u16
+gas = compute 191 resource 96 storage 0
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":415,"type":"u16"},"vm":651}
 result = ok
 
 [bridge::rec_revert_live]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 412u16
+gas = compute 111 resource 89 storage 0
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":412,"type":"u16"},"vm":651}
 result = ok
 
 [bridge::rec_revert_no_blob]
 hac Bbal 1:240 -> 3210000000001:240
-gas = compute 0 resource 0 storage 0
-revert = require failed: 413u16
+gas = compute 144 resource 91 storage 0
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":413,"type":"u16"},"vm":651}
 result = ok
 
 [bridge::rec_revert_period0]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 404u16
+gas = compute 82 resource 87 storage 0
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":404,"type":"u16"},"vm":651}
 result = ok
 
 [bridge::rec_revert_two_blobs]
 hac Bbal 1:240 -> 3210000000001:240
-gas = compute 0 resource 0 storage 0
-revert = require failed: 413u16
+gas = compute 144 resource 91 storage 0
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":413,"type":"u16"},"vm":651}
 result = ok
 
 [bridge::rec_revert_wrong_blob]
 hac Bbal 1:240 -> 3210000000001:240
-gas = compute 0 resource 0 storage 0
-revert = require failed: 419u16
+gas = compute 324 resource 162 storage 160
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":419,"type":"u16"},"vm":651}
 result = ok
 
 [bridge::release_hac_low_ok#1]
@@ -1241,8 +1241,8 @@ storage Bridge 0x01 = 0x080074006401640301007a000103e8000186a100c800000000000027
 result = ok
 
 [bridge::release_minbranch_quota#6]
-gas = compute 0 resource 0 storage 0
-revert = ActCallError(95): UserAbort(150): require failed: 265u16
+gas = compute 1328 resource 1001 storage 136
+failure = {"cause":651,"code":604,"depth":1,"exit":"fault","host":{"action":13,"class":null,"code":651,"origin":5,"revert":false},"kind":"require","origin":5,"stage":"host","value":{"data":265,"type":"u16"},"vm":604}
 result = ok
 
 [bridge::release_minbranch_quota#7]
@@ -1271,8 +1271,8 @@ storage Bridge 0x01 = 0x080074006405640301007a03e800000000000000c800000000000027
 result = ok
 
 [bridge::release_overquota_mid#2]
-gas = compute 0 resource 0 storage 0
-revert = ActCallError(95): UserAbort(150): require failed: 265u16
+gas = compute 1314 resource 999 storage 136
+failure = {"cause":651,"code":604,"depth":1,"exit":"fault","host":{"action":13,"class":null,"code":651,"origin":5,"revert":false},"kind":"require","origin":5,"stage":"host","value":{"data":265,"type":"u16"},"vm":604}
 result = ok
 
 [bridge::release_overquota_mid#3]
@@ -1301,8 +1301,8 @@ storage Bridge 0x01 = 0x080074006405640301007a03e800000000000000c800000000000027
 result = ok
 
 [bridge::release_redirect_gov#2]
-gas = compute 0 resource 0 storage 0
-revert = ActCallError(95): UserAbort(150): require failed: 265u16
+gas = compute 1218 resource 942 storage 136
+failure = {"cause":651,"code":604,"depth":1,"exit":"fault","host":{"action":13,"class":null,"code":651,"origin":5,"revert":false},"kind":"require","origin":5,"stage":"host","value":{"data":265,"type":"u16"},"vm":604}
 result = ok
 
 [bridge::release_redirect_gov#3]
@@ -1331,8 +1331,8 @@ storage Bridge 0x01 = 0x080074006405640301007a03e800000000000000c800000000000027
 result = ok
 
 [bridge::release_revert_badlen12#2]
-gas = compute 0 resource 0 storage 0
-revert = ActCallError(95): UserAbort(150): require failed: 217u8
+gas = compute 386 resource 316 storage 0
+failure = {"cause":651,"code":604,"depth":1,"exit":"fault","host":{"action":13,"class":null,"code":651,"origin":5,"revert":false},"kind":"require","origin":5,"stage":"host","value":{"data":217,"type":"u8"},"vm":604}
 result = ok
 
 [bridge::release_revert_badlen14#1]
@@ -1345,8 +1345,8 @@ storage Bridge 0x01 = 0x080074006405640301007a03e800000000000000c800000000000027
 result = ok
 
 [bridge::release_revert_badlen14#2]
-gas = compute 0 resource 0 storage 0
-revert = ActCallError(95): UserAbort(150): require failed: 217u8
+gas = compute 386 resource 317 storage 0
+failure = {"cause":651,"code":604,"depth":1,"exit":"fault","host":{"action":13,"class":null,"code":651,"origin":5,"revert":false},"kind":"require","origin":5,"stage":"host","value":{"data":217,"type":"u8"},"vm":604}
 result = ok
 
 [bridge::release_revert_badmagic#1]
@@ -1359,8 +1359,8 @@ storage Bridge 0x01 = 0x080074006405640301007a03e800000000000000c800000000000027
 result = ok
 
 [bridge::release_revert_badmagic#2]
-gas = compute 0 resource 0 storage 0
-revert = ActCallError(95): UserAbort(150): require failed: 219u8
+gas = compute 396 resource 322 storage 0
+failure = {"cause":651,"code":604,"depth":1,"exit":"fault","host":{"action":13,"class":null,"code":651,"origin":5,"revert":false},"kind":"require","origin":5,"stage":"host","value":{"data":219,"type":"u8"},"vm":604}
 result = ok
 
 [bridge::release_revert_check4#1]
@@ -1373,8 +1373,8 @@ storage Bridge 0x01 = 0x080074006405640301007a03e800000000000000c800000000000027
 result = ok
 
 [bridge::release_revert_check4#2]
-gas = compute 0 resource 0 storage 0
-revert = ActCallError(95): UserAbort(150): require failed: 178u8
+gas = compute 727 resource 571 storage 136
+failure = {"cause":651,"code":604,"depth":1,"exit":"fault","host":{"action":13,"class":null,"code":651,"origin":5,"revert":false},"kind":"require","origin":5,"stage":"host","value":{"data":178,"type":"u8"},"vm":604}
 result = ok
 
 [bridge::release_revert_check4#3]
@@ -1428,8 +1428,8 @@ storage Bridge 0x01 = 0x080074006401640301007a03e800000000000000c800000000000027
 result = ok
 
 [bridge::release_revert_hacd_names_mismatch#4]
-gas = compute 0 resource 0 storage 0
-revert = ActCallError(95): UserAbort(150): require failed: 178u8
+gas = compute 724 resource 583 storage 136
+failure = {"cause":651,"code":604,"depth":1,"exit":"fault","host":{"action":8,"class":null,"code":651,"origin":5,"revert":false},"kind":"require","origin":5,"stage":"host","value":{"data":178,"type":"u8"},"vm":604}
 result = ok
 
 [bridge::release_revert_hacd_names_mismatch#5]
@@ -1450,8 +1450,8 @@ storage Bridge 0x01 = 0x080074006405640301007a03e800000000000000c800000000000027
 result = ok
 
 [bridge::release_revert_husd_scale#2]
-gas = compute 0 resource 0 storage 0
-revert = ActCallError(95): UserAbort(150): require failed: 291u16
+gas = compute 585 resource 436 storage 136
+failure = {"cause":651,"code":604,"depth":1,"exit":"fault","host":{"action":18,"class":null,"code":651,"origin":5,"revert":false},"kind":"require","origin":5,"stage":"host","value":{"data":291,"type":"u16"},"vm":604}
 result = ok
 
 [bridge::release_revert_husd_scale#3]
@@ -1480,8 +1480,8 @@ storage Bridge 0x01 = 0x080074006405640301007a03e800000000000000c800000000000027
 result = ok
 
 [bridge::release_revert_nonce_skip#3]
-gas = compute 0 resource 0 storage 0
-revert = ActCallRevert(96): address "UsKhRptaZg1SR2jHzHvEGjem7z4megijv" balance 0:0 is insufficient, at least 1:250
+gas = compute 116 resource 14 storage 0
+failure = {"cause":605,"code":605,"exit":"revert","host":{"action":13,"class":null,"code":0,"origin":0,"revert":true},"kind":"other","origin":5,"stage":"host","vm":605}
 result = ok
 
 [bridge::release_revert_nonce_skip#4]
@@ -1501,8 +1501,8 @@ storage Bridge 0x01 = 0x080074006405640301007a03e800000000000000c800000000000027
 result = ok
 
 [bridge::release_revert_nosign#2]
-gas = compute 0 resource 0 storage 0
-revert = ActCallError(95): UserAbort(150): require failed: 178u8
+gas = compute 727 resource 571 storage 136
+failure = {"cause":651,"code":604,"depth":1,"exit":"fault","host":{"action":13,"class":null,"code":651,"origin":5,"revert":false},"kind":"require","origin":5,"stage":"host","value":{"data":178,"type":"u8"},"vm":604}
 result = ok
 
 [bridge::release_revert_nosign#3]
@@ -1546,8 +1546,8 @@ storage Bridge 0x01 = 0x080074806405640301007a03e800000000000000c800000000000027
 result = ok
 
 [bridge::release_revert_paused_husd#3]
-gas = compute 0 resource 0 storage 0
-revert = ActCallError(95): UserAbort(150): require failed: 315u16
+gas = compute 707 resource 528 storage 136
+failure = {"cause":651,"code":604,"depth":1,"exit":"fault","host":{"action":18,"class":null,"code":651,"origin":5,"revert":false},"kind":"require","origin":5,"stage":"host","value":{"data":315,"type":"u16"},"vm":604}
 result = ok
 
 [bridge::release_revert_paused_husd#4]
@@ -1574,8 +1574,8 @@ storage Bridge 0x01 = 0x080074046405640301007a03e800000000000000c800000000000027
 result = ok
 
 [bridge::release_revert_paused_to_hvm#3]
-gas = compute 0 resource 0 storage 0
-revert = ActCallError(95): UserAbort(150): require failed: 315u16
+gas = compute 645 resource 490 storage 136
+failure = {"cause":651,"code":604,"depth":1,"exit":"fault","host":{"action":13,"class":null,"code":651,"origin":5,"revert":false},"kind":"require","origin":5,"stage":"host","value":{"data":315,"type":"u16"},"vm":604}
 result = ok
 
 [bridge::release_revert_paused_to_hvm#4]
@@ -1595,8 +1595,8 @@ storage Bridge 0x01 = 0x080074006405640301007a03e800000000000000c800000000000027
 result = ok
 
 [bridge::release_revert_redirect_badlen35#2]
-gas = compute 0 resource 0 storage 0
-revert = ActCallError(95): UserAbort(150): require failed: 217u8
+gas = compute 386 resource 320 storage 0
+failure = {"cause":651,"code":604,"depth":1,"exit":"fault","host":{"action":13,"class":null,"code":651,"origin":5,"revert":false},"kind":"require","origin":5,"stage":"host","value":{"data":217,"type":"u8"},"vm":604}
 result = ok
 
 [bridge::release_revert_redirect_nonpriv#1]
@@ -1609,8 +1609,8 @@ storage Bridge 0x01 = 0x080074006405640301007a03e800000000000000c800000000000027
 result = ok
 
 [bridge::release_revert_redirect_nonpriv#2]
-gas = compute 0 resource 0 storage 0
-revert = ActCallError(95): UserAbort(150): require failed: 162u8
+gas = compute 508 resource 396 storage 0
+failure = {"cause":651,"code":604,"depth":1,"exit":"fault","host":{"action":13,"class":null,"code":651,"origin":5,"revert":false},"kind":"require","origin":5,"stage":"host","value":{"data":162,"type":"u8"},"vm":604}
 result = ok
 
 [bridge::release_revert_redirect_same#1]
@@ -1623,8 +1623,8 @@ storage Bridge 0x01 = 0x080074006405640301007a03e800000000000000c800000000000027
 result = ok
 
 [bridge::release_revert_redirect_same#2]
-gas = compute 0 resource 0 storage 0
-revert = ActCallError(95): UserAbort(150): require failed: 163u8
+gas = compute 514 resource 400 storage 0
+failure = {"cause":651,"code":604,"depth":1,"exit":"fault","host":{"action":13,"class":null,"code":651,"origin":5,"revert":false},"kind":"require","origin":5,"stage":"host","value":{"data":163,"type":"u8"},"vm":604}
 result = ok
 
 [bridge::release_revert_redirect_same#3]
@@ -1644,8 +1644,8 @@ storage Bridge 0x01 = 0x080074006405640301007a03e800000000000000c800000000000027
 result = ok
 
 [bridge::release_revert_spoke_oob#2]
-gas = compute 0 resource 0 storage 0
-revert = ActCallError(95): UserAbort(150): require failed: 172u8
+gas = compute 567 resource 419 storage 136
+failure = {"cause":651,"code":604,"depth":1,"exit":"fault","host":{"action":13,"class":null,"code":651,"origin":5,"revert":false},"kind":"require","origin":5,"stage":"host","value":{"data":172,"type":"u8"},"vm":604}
 result = ok
 
 [bridge::release_revert_spoke_paused#1]
@@ -1665,8 +1665,8 @@ storage Bridge 0x01 = 0x080074006405640301007a03e800000000000000c800000000000027
 result = ok
 
 [bridge::release_revert_spoke_paused#3]
-gas = compute 0 resource 0 storage 0
-revert = ActCallError(95): UserAbort(150): require failed: 316u16
+gas = compute 656 resource 502 storage 136
+failure = {"cause":651,"code":604,"depth":1,"exit":"fault","host":{"action":13,"class":null,"code":651,"origin":5,"revert":false},"kind":"require","origin":5,"stage":"host","value":{"data":316,"type":"u16"},"vm":604}
 result = ok
 
 [bridge::release_revert_spoke_paused#4]

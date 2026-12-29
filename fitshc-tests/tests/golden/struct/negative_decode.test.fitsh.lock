@@ -1,24 +1,24 @@
-# fitshc test lock v2
-# fitshc 1.0.0  params mainnet d8bf7d160e305f3e  height 100000  kernels   guard L2
+# fitshc test lock
+# fitshc params mainnet b864d9eaa3f41105  height 100000  kernels   guard L2
 
 [StructGuardTests::dn01_bad_total_length]
-gas = compute 0 resource 0 storage 0
-revert = VM return failed: nil
+gas = compute 84 resource 70 storage 0
+failure = {"cause":652,"code":652,"depth":0,"exit":"fault","kind":"assert","origin":5,"stage":"vm","vm":652}
 result = ok
 
 [StructGuardTests::dn01b_total_length_extra_byte]
-gas = compute 0 resource 0 storage 0
-revert = VM return failed: nil
+gas = compute 84 resource 70 storage 0
+failure = {"cause":652,"code":652,"depth":0,"exit":"fault","kind":"assert","origin":5,"stage":"vm","vm":652}
 result = ok
 
 [StructGuardTests::dn02_bad_address_version]
-gas = compute 0 resource 0 storage 0
-revert = CastFail(71): [normal] address version 2 invalid
+gas = compute 89 resource 74 storage 0
+failure = {"cause":501,"code":501,"exit":"fault","kind":"other","origin":5,"stage":"vm","vm":501}
 result = ok
 
 [StructGuardTests::dn02b_varlen_address_bad_version]
-gas = compute 0 resource 0 storage 0
-revert = CastFail(71): [normal] address version 2 invalid
+gas = compute 132 resource 109 storage 0
+failure = {"cause":501,"code":501,"exit":"fault","kind":"other","origin":5,"stage":"vm","vm":501}
 result = ok
 
 [StructGuardTests::dn02c_holder_decode_ok]
@@ -34,53 +34,53 @@ hac alice 99994185649:240 -> 99994057148:240
 result = ok
 
 [StructGuardTests::dn03_u128_disguise_decode]
-gas = compute 0 resource 0 storage 0
-revert = CallArgvTypeFail(63): expected U128 but got Bytes
+gas = compute 84 resource 57 storage 0
+failure = {"cause":462,"code":462,"exit":"fault","kind":"other","origin":5,"stage":"vm","vm":462}
 result = ok
 
 [StructGuardTests::dn04_truncated_frame]
-gas = compute 0 resource 0 storage 0
-revert = VM return failed: nil
+gas = compute 113 resource 107 storage 0
+failure = {"cause":652,"code":652,"depth":0,"exit":"fault","kind":"assert","origin":5,"stage":"vm","vm":652}
 result = ok
 
 [StructGuardTests::dn05_trailing_residue]
-gas = compute 0 resource 0 storage 0
-revert = VM return failed: nil
+gas = compute 154 resource 125 storage 0
+failure = {"cause":652,"code":652,"depth":0,"exit":"fault","kind":"assert","origin":5,"stage":"vm","vm":652}
 result = ok
 
 [StructGuardTests::dn06_nil_decode]
-gas = compute 0 resource 0 storage 0
-revert = VM return failed: nil
+gas = compute 115 resource 73 storage 0
+failure = {"cause":652,"code":652,"depth":0,"exit":"fault","kind":"assert","origin":5,"stage":"vm","vm":652}
 result = ok
 
 [StructGuardTests::dn07_bad_blob_framed_param]
-gas = compute 0 resource 0 storage 0
-revert = VM return failed: nil
+gas = compute 84 resource 65 storage 0
+failure = {"cause":652,"code":652,"depth":0,"exit":"fault","kind":"assert","origin":5,"stage":"vm","vm":652}
 result = ok
 
 [StructGuardTests::dn08_map_as_ref_param]
-gas = compute 0 resource 0 storage 0
-revert = VM return failed: nil
+gas = compute 114 resource 82 storage 0
+failure = {"cause":652,"code":652,"depth":0,"exit":"fault","kind":"assert","origin":5,"stage":"vm","vm":652}
 result = ok
 
 [StructGuardTests::dn09_wrong_length_list_as_ref]
-gas = compute 0 resource 0 storage 0
-revert = VM return failed: nil
+gas = compute 120 resource 82 storage 0
+failure = {"cause":652,"code":652,"depth":0,"exit":"fault","kind":"assert","origin":5,"stage":"vm","vm":652}
 result = ok
 
 [StructGuardTests::dn10_wrong_element_list_as_ref]
-gas = compute 0 resource 0 storage 0
-revert = VM return failed: nil
+gas = compute 121 resource 86 storage 0
+failure = {"cause":652,"code":652,"depth":0,"exit":"fault","kind":"assert","origin":5,"stage":"vm","vm":652}
 result = ok
 
 [StructGuardTests::dn11_scalar_as_ref_decode]
-gas = compute 0 resource 0 storage 0
-revert = VM return failed: nil
+gas = compute 81 resource 68 storage 0
+failure = {"cause":652,"code":652,"depth":0,"exit":"fault","kind":"assert","origin":5,"stage":"vm","vm":652}
 result = ok
 
 [StructGuardTests::dn12_freeze_overlong_varlen_field]
-gas = compute 0 resource 0 storage 0
-revert = CastFail(71): cannot cast U16(256) to U8
+gas = compute 119 resource 184 storage 0
+failure = {"cause":501,"code":501,"exit":"fault","kind":"other","origin":5,"stage":"vm","vm":501}
 result = ok
 
 [StructGuardTests::dn12b_freeze_at_total_cap_ok]
@@ -90,13 +90,13 @@ hac alice 99994185649:240 -> 99993762148:240
 result = ok
 
 [StructGuardTests::dn12c_freeze_over_total_cap]
-gas = compute 0 resource 0 storage 0
-revert = VM return failed: nil
+gas = compute 149 resource 255 storage 0
+failure = {"cause":652,"code":652,"depth":0,"exit":"fault","kind":"assert","origin":5,"stage":"vm","vm":652}
 result = ok
 
 [StructGuardTests::dn13_exit_guard_bad_source]
-gas = compute 0 resource 0 storage 0
-revert = VM return failed: nil
+gas = compute 87 resource 65 storage 0
+failure = {"cause":652,"code":652,"depth":0,"exit":"fault","kind":"assert","origin":5,"stage":"vm","vm":652}
 result = ok
 
 [StructGuardTests::dn13b_exit_guard_proven_point_ok]

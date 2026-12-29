@@ -1,5 +1,5 @@
-# fitshc test lock v2
-# fitshc 1.0.0  params mainnet d8bf7d160e305f3e  height 100000  kernels   guard L3
+# fitshc test lock
+# fitshc params mainnet b864d9eaa3f41105  height 100000  kernels   guard L3
 
 [MakerL3::b1_cap255]
 gas = compute 232 resource 526 storage 0

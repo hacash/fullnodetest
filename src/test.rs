@@ -1,8 +1,8 @@
 #[cfg(test)]
 mod test {
 
-    use sys::*;
     use field::*;
+    use sys::*;
 
     fn compile_contract(source: &str) -> sys::Ret<vm::fitshc::compiler::FitshCompileOutput> {
         // Snapshot snippets: `inherit [<name>]` / `library [<name>]` compile
@@ -15,7 +15,11 @@ mod test {
     fn amm_contract_compiles() {
         let code = crate::testing::contracts::amm_contract();
         let result = compile_contract(&code);
-        assert!(result.is_ok(), "AMM contract should compile: {:?}", result.err());
+        assert!(
+            result.is_ok(),
+            "AMM contract should compile: {:?}",
+            result.err()
+        );
         let (contract, _, name) = result.unwrap();
         if !name.is_empty() {
             assert_eq!(name, "HacSatAMM");
@@ -27,7 +31,11 @@ mod test {
     fn hacd_frac_contract_compiles() {
         let code = crate::testing::contracts::hacd_frac_contract();
         let result = compile_contract(&code);
-        assert!(result.is_ok(), "HacdFrac contract should compile: {:?}", result.err());
+        assert!(
+            result.is_ok(),
+            "HacdFrac contract should compile: {:?}",
+            result.err()
+        );
         let (contract, _, name) = result.unwrap();
         if !name.is_empty() {
             assert_eq!(name, "HacdFrac");
@@ -37,7 +45,12 @@ mod test {
 
     fn compile_contract_code(code: String, expected_name: &str) {
         let result = compile_contract(&code);
-        assert!(result.is_ok(), "{} should compile: {:?}", expected_name, result.err());
+        assert!(
+            result.is_ok(),
+            "{} should compile: {:?}",
+            expected_name,
+            result.err()
+        );
         let (contract, _, name) = result.unwrap();
         if !name.is_empty() {
             assert_eq!(name, expected_name);
@@ -51,7 +64,13 @@ mod test {
         let base_addr = Address::from(*seed.address());
         for (idx, name) in names.iter().enumerate() {
             let nonce = Uint4::from((idx as u32) + 1);
-            let lib_addr = vm::ContractAddress::calculate(&base_addr, &nonce).to_readable();
+            let lib_addr = vm::ContractAddress::calculate(
+                &base_addr,
+                &nonce,
+                &mainnet::params::address_policy(),
+            )
+            .unwrap()
+            .to_readable();
             code = code.replace(&format!("{{{{{}}}}}", name), &lib_addr);
         }
         code
@@ -202,7 +221,12 @@ return length(li) as u64
         }
         let v = result.expect("append(list, item) must not fault");
 
-        assert_eq!(format!("{:?}", v), "U64(4)", "append should yield a 4-element list, got {:?}", v);
+        assert_eq!(
+            format!("{:?}", v),
+            "U64(4)",
+            "append should yield a 4-element list, got {:?}",
+            v
+        );
     }
 
     #[test]
@@ -214,7 +238,11 @@ return length(li) as u64
         match &result {
             Ok(v) => {
                 let s = format!("{:?}", v);
-                assert!(s.contains("U64(30)"), "Expected take_last([10,20,30])=30, got {}", s);
+                assert!(
+                    s.contains("U64(30)"),
+                    "Expected take_last([10,20,30])=30, got {}",
+                    s
+                );
             }
             Err(e) => panic!("take_last(list) should succeed, got {e:?}"),
         }
@@ -230,8 +258,8 @@ return length(li) as u64
         let err = result.expect_err("casting 256 to u8 must fault, not succeed");
         let text = format!("{:?}", err);
         assert!(
-            text.contains("CastFail(71)") && text.contains("cannot cast U64(256)"),
-            "expected a CastFail(71) narrowing fault, got {}",
+            text.contains("CastFail(501)") && text.contains("cannot cast U64(256)"),
+            "expected a CastFail(501) narrowing fault, got {}",
             text
         );
     }
@@ -240,7 +268,14 @@ return length(li) as u64
     fn recent_vm_opcodes_and_native_slots_have_frozen_layout() {
         let req = vm::Bytecode::REQ;
         assert_eq!(req as u8, 0xea);
-        assert_eq!((req.metadata().param, req.metadata().input, req.metadata().output), (0, 2, 0));
+        assert_eq!(
+            (
+                req.metadata().param,
+                req.metadata().input,
+                req.metadata().output
+            ),
+            (0, 2, 0)
+        );
         assert_eq!(vm::Bytecode::parse("REQ"), Some(req));
         assert_eq!(vm::Bytecode::parse("PRINT"), None);
 
@@ -251,12 +286,16 @@ return length(li) as u64
         assert_eq!(mpatch as u8, 0x76);
         assert_eq!(vm::Bytecode::parse("MPATCH"), Some(mpatch));
 
-        let codes = vm::lang::lang_to_bytecode("require \"denied\", true\nreturn 1")
-            .expect("require must compile");
+        let codes = vm::lang::lang_to_bytecode(
+            "require \"denied\", true\nreturn 1",
+            &mainnet::params::address_policy(),
+        )
+        .expect("require must compile");
         assert!(codes.contains(&(req as u8)), "expected REQ in {codes:02x?}");
 
-        let init_codes = vm::lang::lang_to_bytecode("return memory_init(0)")
-            .expect("memory_init must compile");
+        let init_codes =
+            vm::lang::lang_to_bytecode("return memory_init(0)", &mainnet::params::address_policy())
+                .expect("memory_init must compile");
         assert!(
             init_codes
                 .windows(2)
@@ -267,10 +306,13 @@ return length(li) as u64
 
     #[test]
     fn map_compo_pack_error_repro() {
-
         let code = crate::testing::contracts::container_contract();
         let compile_ok = compile_contract(&code);
-        assert!(compile_ok.is_ok(), "MapCompoTest should compile: {:?}", compile_ok.err());
+        assert!(
+            compile_ok.is_ok(),
+            "MapCompoTest should compile: {:?}",
+            compile_ok.err()
+        );
 
         let script = r##"
 param { _ }
@@ -310,7 +352,11 @@ return mp["name"]
     fn hacd_protocol_parser_contract_compiles() {
         let code = crate::testing::contracts::hacd_protocol_parser_contract();
         let result = compile_contract(&code);
-        assert!(result.is_ok(), "HacdProtocolParser should compile: {:?}", result.err());
+        assert!(
+            result.is_ok(),
+            "HacdProtocolParser should compile: {:?}",
+            result.err()
+        );
         let (contract, _, name) = result.unwrap();
         if !name.is_empty() {
             assert_eq!(name, "HacdProtocolParser");
@@ -322,7 +368,11 @@ return mp["name"]
     fn control_flow_contract_compiles() {
         let code = crate::testing::contracts::control_flow_contract();
         let result = compile_contract(&code);
-        assert!(result.is_ok(), "ControlFlowTest should compile: {:?}", result.err());
+        assert!(
+            result.is_ok(),
+            "ControlFlowTest should compile: {:?}",
+            result.err()
+        );
         let (contract, _, name) = result.unwrap();
         if !name.is_empty() {
             assert_eq!(name, "ControlFlowTest");
@@ -333,7 +383,10 @@ return mp["name"]
     #[test]
     fn coverage_gap_contracts_compile() {
         let sources = [
-            ("FinMathTest", crate::testing::contracts::fin_math_contract()),
+            (
+                "FinMathTest",
+                crate::testing::contracts::fin_math_contract(),
+            ),
             (
                 "BitwiseEdgeTest",
                 crate::testing::contracts::bitwise_boundary_contract(),
@@ -366,10 +419,7 @@ return mp["name"]
                 "CompoDeepTest",
                 crate::testing::contracts::compo_deep_contract(),
             ),
-            (
-                "KvDeepTest",
-                crate::testing::contracts::kv_deep_contract(),
-            ),
+            ("KvDeepTest", crate::testing::contracts::kv_deep_contract()),
             (
                 "LocalRawTest",
                 crate::testing::contracts::local_raw_contract(),
@@ -394,12 +444,10 @@ return mp["name"]
                 "RawMiscTest",
                 crate::testing::contracts::raw_misc_contract(),
             ),
-
             (
                 "PermIntentGate",
                 crate::testing::contracts::perm_intent_gates_contract(),
             ),
-
             (
                 "PermDeferGate",
                 crate::testing::contracts::perm_defer_gates_contract(),
@@ -451,12 +499,11 @@ return mp["name"]
 
     #[test]
     fn sixteen_argument_function_panics_the_compiler() {
-
         let normalized = crate::testing::contracts::normalize_fitsh_source(
             &crate::testing::contracts::perm_call_sixteen_contract(),
         );
         let result = std::panic::catch_unwind(|| {
-            let _ = vm::fitshc::compile(&normalized);
+            let _ = vm::fitshc::compile(&normalized, &mainnet::params::address_policy());
         });
         assert!(
             result.is_err(),
@@ -506,9 +553,14 @@ return mp["name"]
         ];
         for (name, src) in cases {
             let normalized = crate::testing::contracts::normalize_fitsh_source(&src);
-            let result = std::panic::catch_unwind(|| {
-                let _ = vm::fitshc::compile(&normalized);
-            });
+            // Match the compiler CLI's larger stack for deeply nested source in debug builds.
+            let result = std::thread::Builder::new()
+                .stack_size(32 * 1024 * 1024)
+                .spawn(move || {
+                    let _ = vm::fitshc::compile(&normalized, &mainnet::params::address_policy());
+                })
+                .expect("spawn compiler thread")
+                .join();
             assert!(
                 result.is_ok(),
                 "compiler must not panic on {} (panic: {:?})",
@@ -520,7 +572,6 @@ return mp["name"]
 
     #[test]
     fn advanced_perm_linked_contracts_compile() {
-
         let stand_in = "emqjNS9PscqdBpMtnC3Jfuc4mvZUPYTPS";
         let sources = [
             (
@@ -566,7 +617,12 @@ return mp["name"]
         ];
         for (name, code) in sources {
             let result = compile_contract(&code);
-            assert!(result.is_ok(), "{} should compile: {:?}", name, result.err());
+            assert!(
+                result.is_ok(),
+                "{} should compile: {:?}",
+                name,
+                result.err()
+            );
             let (contract, _, compiled_name) = result.unwrap();
             if !compiled_name.is_empty() {
                 assert_eq!(compiled_name, name);
@@ -581,7 +637,11 @@ return mp["name"]
 
         let code = crate::testing::contracts::call_perm_callee_contract();
         let result = compile_contract(&code);
-        assert!(result.is_ok(), "CallPermCallee should compile: {:?}", result.err());
+        assert!(
+            result.is_ok(),
+            "CallPermCallee should compile: {:?}",
+            result.err()
+        );
         let (contract, _, _) = result.unwrap();
         let sto = contract.into_sto();
 

@@ -2,7 +2,9 @@ OUTPUT_ARCH(riscv)
 ENTRY(rvtest_entry_point)
 MEMORY
 {
-  IMAGE (rwx) : ORIGIN = 0x1000, LENGTH = 0xD000
+  /* The standalone test harness sizes its own guest, up to 16384 KiB.
+     build.sh checks the remaining space for the stack and output window. */
+  IMAGE (rwx) : ORIGIN = 0x1000, LENGTH = 16M
 }
 PHDRS
 {
@@ -26,5 +28,4 @@ SECTIONS
     *(COMMON)
   } :data
   PROVIDE(__global_pointer$ = . + 0x800);
-  ASSERT(. <= ORIGIN(IMAGE) + LENGTH(IMAGE), "guest image overlaps L1 host window");
 }

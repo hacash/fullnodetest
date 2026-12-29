@@ -1,42 +1,42 @@
-# fitshc test lock v2
-# fitshc 1.0.0  params mainnet d8bf7d160e305f3e  height 100000  kernels   guard L2
+# fitshc test lock
+# fitshc params mainnet b864d9eaa3f41105  height 100000  kernels   guard L2
 
 [flash::codehost_add_nil_status]
-gas = compute 0 resource 0 storage 0
-revert = BytesHandle(91):
+gas = compute 169 resource 99 storage 0
+failure = {"cause":522,"code":522,"exit":"fault","kind":"other","origin":5,"stage":"vm","vm":522}
 result = ok
 
 [flash::codehost_add_zero]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 35u8
+gas = compute 99 resource 98 storage 0
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":35,"type":"u8"},"vm":651}
 result = ok
 
 [flash::codehost_flash_nil_status]
-gas = compute 0 resource 0 storage 0
-revert = BytesHandle(91):
+gas = compute 169 resource 84 storage 0
+failure = {"cause":522,"code":522,"exit":"fault","kind":"other","origin":5,"stage":"vm","vm":522}
 result = ok
 
 [flash::codehost_flash_zero]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 62u8
+gas = compute 99 resource 83 storage 0
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":62,"type":"u8"},"vm":651}
 result = ok
 
 [flash::codehost_rejects_hac_no_hook]
-gas = compute 0 resource 0 storage 0
-revert = ActCallError(95): CallNotExist(51): abst call PayableHAC not found in cdHk6TLDm2eGdmfxckXbGAddXK7Mp7vmS
+gas = compute 197 resource 57 storage 0
+failure = {"cause":451,"code":604,"exit":"fault","host":{"action":1,"class":null,"code":451,"origin":5,"revert":false},"kind":"other","origin":5,"stage":"host","vm":604}
 result = ok
 
 [flash::codehost_remove_nil_status]
-gas = compute 0 resource 0 storage 0
-revert = BytesHandle(91):
+gas = compute 169 resource 99 storage 0
+failure = {"cause":522,"code":522,"exit":"fault","kind":"other","origin":5,"stage":"vm","vm":522}
 result = ok
 
 [flash::codehost_remove_zero]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 48u8
+gas = compute 99 resource 98 storage 0
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":48,"type":"u8"},"vm":651}
 result = ok
 
 [flash::open_stub_aborts]
-gas = compute 0 resource 0 storage 0
-revert = VM return failed: nil
+gas = compute 70 resource 42 storage 0
+failure = {"cause":652,"code":652,"depth":0,"exit":"fault","kind":"abort","origin":5,"stage":"vm","vm":652}
 result = ok

@@ -24,11 +24,11 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
 
-use vm::calc::container::{CalcContainer, CalcSegment, SEG_X};
-use vm::calc::decode::{BitImmOp, Inst, RegAluOp, ShiftKind, UnAluOp, decode_at};
-use vm::calc::interp::{self, CalcAbort, CalcRun};
-use vm::calc::verify::verify_container_with_cap;
-use vm::calc::{SpaceCap, pack_elf_min_mem};
+use vm::rt::calc::container::{CalcContainer, CalcSegment, SEG_X};
+use vm::rt::calc::decode::{BitImmOp, Inst, RegAluOp, ShiftKind, UnAluOp, decode_at};
+use rv64::interp::{self, CalcAbort, CalcRun};
+use vm::rt::calc::verify::verify_container_with_cap;
+use vm::rt::calc::{SpaceCap, pack_elf_min_mem};
 
 fn corpus_dir() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/riscvtests/elf")

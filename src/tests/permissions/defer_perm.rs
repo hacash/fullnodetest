@@ -170,7 +170,7 @@ pub fn register(registry: &mut TestRegistry) {
         description: "Verify duplicate defer registration is rejected".to_string(),
         assertion: Assertion::TxFailure {
             error_contains: Some(
-                "DeferredError(152): duplicate deferred cleanup hook registration".to_string(),
+                "DeferredError(653): duplicate deferred cleanup hook registration".to_string(),
             ),
         },
     });
@@ -191,7 +191,7 @@ pub fn register(registry: &mut TestRegistry) {
     let mut steps = deploy_gate();
     steps.push(sandbox("defer_from_plain_entry"));
     steps.push(verify_failure(
-        "DeferredError(152): defer can only be registered from Permit*/Payable* abst entries (defer_auth mismatch)",
+        "DeferredError(653): defer can only be registered from Permit*/Payable* abst entries (defer_auth mismatch)",
     ));
     registry.register(Box::new(SimpleTestCase {
         metadata: TestMetadata::new(
@@ -210,7 +210,7 @@ pub fn register(registry: &mut TestRegistry) {
     let mut steps = deploy_gate();
     steps.push(sandbox("defer_handle_from_plain_entry"));
     steps.push(verify_failure(
-        "DeferredError(152): defer can only be registered from Permit*/Payable* abst entries (defer_auth mismatch)",
+        "DeferredError(653): defer can only be registered from Permit*/Payable* abst entries (defer_auth mismatch)",
     ));
     registry.register(Box::new(SimpleTestCase {
         metadata: TestMetadata::new(
@@ -231,13 +231,13 @@ pub fn register(registry: &mut TestRegistry) {
             "DFR.6",
             "defer_current without a binding refused",
             "defer_current_unbound",
-            "DeferredError(152): defer_current requires bound intent",
+            "DeferredError(653): defer_current requires bound intent",
         ),
         (
             "DFR.7",
             "defer_current with an explicit none binding refused",
             "defer_current_explicit_none",
-            "DeferredError(152): defer_current requires bound intent",
+            "DeferredError(653): defer_current requires bound intent",
         ),
     ] {
         let mut steps = deploy_gate();
@@ -262,7 +262,7 @@ pub fn register(registry: &mut TestRegistry) {
         let mut steps = deploy_gate();
         steps.push(sandbox("defer_bad_argv"));
         steps.push(verify_failure(
-            "DeferredError(152): defer requires intent handle",
+            "DeferredError(653): defer requires intent handle",
         ));
         registry.register(Box::new(SimpleTestCase {
             metadata: TestMetadata::new(
@@ -315,13 +315,13 @@ pub fn register(registry: &mut TestRegistry) {
             "DFR.10",
             "View-frame defer refused",
             "Gate:defer_in_view()\nreturn 0",
-            "DeferredError(152): defer not allowed in non-edit mode",
+            "DeferredError(653): defer not allowed in non-edit mode",
         ),
         (
             "DFR.11",
             "View-frame defer_current refused",
             "Gate:defer_current_in_view()\nreturn 0",
-            "DeferredError(152): native ctl 'defer_current' not allowed in non-edit mode",
+            "DeferredError(653): native ctl 'defer_current' not allowed in non-edit mode",
         ),
     ] {
         let mut steps = deploy_gate();

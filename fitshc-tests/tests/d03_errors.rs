@@ -1,15 +1,13 @@
-//! P2-D03 error-message regression tests: process-level CLI assertions on the
-//! error channel (stderr vs stdout), message text and exit codes.
-//!
-//! Each test documents the pre-change behavior in a comment (the doc 66 §5
-//! experiment it corresponds to) and pins the post-change contract.
+//! Diagnostics for invalid input at command boundaries.
 
 use std::fs;
 use std::path::PathBuf;
 use std::process::Command;
 
 fn bin() -> Command {
-    Command::new(env!("CARGO_BIN_EXE_fitshc"))
+    let mut cmd = Command::new(env!("CARGO_BIN_EXE_fitshc"));
+    cmd.args(["--address-policy", "35:0:1:5"]);
+    cmd
 }
 
 fn tmp_dir(tag: &str) -> PathBuf {
@@ -24,13 +22,9 @@ fn write(dir: &PathBuf, name: &str, body: &str) -> PathBuf {
     p
 }
 
-/// E02/T3: a compile error must be reported on **stderr** (was: stdout via
-/// `println!("Error: {e}")`, invisible under `2>/dev/null`), carry the
-/// `fitshc: ` prefix, and exit 1.
 #[test]
 fn compile_error_goes_to_stderr_with_prefix_and_exit_1() {
     let dir = tmp_dir("stderr");
-    // Missing closing brace: contract body hits EOF (E02 shape).
     let src = "pragma fitsh 1.0.0\ncontract D {\n    function external f(x: bytes) -> bytes { return x }\n";
     let f = write(&dir, "broken.fitsh", src);
     let out = bin().arg("build").arg(&f).output().expect("spawn fitshc");
@@ -52,9 +46,6 @@ fn compile_error_goes_to_stderr_with_prefix_and_exit_1() {
     fs::remove_dir_all(&dir).ok();
 }
 
-/// T3 / BTP WP4-WP5 sync: the success surface — the `Generated:` line stays
-/// on stdout (the removed `--no-artifacts`/`--out-dir` flags went with the
-/// old side-artifact layout; every artifact lands under `--target`).
 #[test]
 fn success_path_still_prints_to_stdout() {
     let dir = tmp_dir("okpath");
@@ -69,10 +60,6 @@ fn success_path_still_prints_to_stdout() {
     fs::remove_dir_all(&dir).ok();
 }
 
-// More T-item tests are appended per commit (T4, T5, T10) as each lands.
-
-/// T8/E19 companion: a bad kernel extension names the extension plainly
-/// (was `unsupported kernel type Some("ktxt"): ...`).
 #[test]
 fn unsupported_kernel_type_is_not_debug() {
     let dir = tmp_dir("kerneltype");
@@ -88,8 +75,6 @@ fn unsupported_kernel_type_is_not_debug() {
     fs::remove_dir_all(&dir).ok();
 }
 
-/// T8: unknown flags name the flag and point at --help (was
-/// `unknown flag "--turbo"` with Debug quoting, no hint).
 #[test]
 fn unknown_flag_names_flag_and_help() {
     let dir = tmp_dir("flag");
@@ -113,13 +98,6 @@ fn unknown_flag_names_flag_and_help() {
     fs::remove_dir_all(&dir).ok();
 }
 
-/// T4/E20: an arithmetic-fault kernel (`z - 1u64` with `z = 0u64` → exit
-/// code 90) must decode the exit code in the message (was: `Error: kernel
-/// run failed: Trap`). The fault goes through a variable read: plan C3 made
-/// a bare-literal underflow (`0u64 - 1u64`) a directed compile error —
-/// "constant underflow is a compile error, even in code that may not
-/// execute" — and the literal-pair fold law only folds bare-literal pairs,
-/// so the variable-read subtract stays a runtime op and faults at runtime.
 #[test]
 fn run_reports_arithmetic_fault_exit_code_90() {
     let dir = tmp_dir("exit90");
@@ -142,9 +120,6 @@ fn run_reports_arithmetic_fault_exit_code_90() {
     fs::remove_dir_all(&dir).ok();
 }
 
-/// T4: a cast-failure kernel (exit code 71) decodes distinctly from 90.
-/// `size(data)` is runtime (1 with the `--input aa`), so `+ 300u64 as u8`
-/// overflows the u8 cast at runtime → EXIT_CAST.
 #[test]
 fn run_reports_cast_failure_exit_code_71() {
     let dir = tmp_dir("exit71");
@@ -169,7 +144,6 @@ fn run_reports_cast_failure_exit_code_71() {
     fs::remove_dir_all(&dir).ok();
 }
 
-/// T10/E10: `--cycles abc` explains the expectation (was: bare `--cycles N`).
 #[test]
 fn cycles_flag_reports_expected_format() {
     let dir = tmp_dir("cycles");
@@ -194,7 +168,6 @@ fn cycles_flag_reports_expected_format() {
     fs::remove_dir_all(&dir).ok();
 }
 
-/// T10/E16: `--input zz` names the hex expectation (was: bare hex-crate error).
 #[test]
 fn input_flag_reports_hex_expectation() {
     let dir = tmp_dir("input");
@@ -219,7 +192,6 @@ fn input_flag_reports_hex_expectation() {
     fs::remove_dir_all(&dir).ok();
 }
 
-/// T10: missing positional file args point at --help on every subcommand.
 #[test]
 fn missing_file_arguments_point_at_help() {
     for sub in ["pack", "run"] {

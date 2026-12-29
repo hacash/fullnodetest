@@ -1,80 +1,80 @@
-# fitshc test lock v2
-# fitshc 1.0.0  params mainnet d8bf7d160e305f3e  height 100000  kernels   guard L2
+# fitshc test lock
+# fitshc params mainnet b864d9eaa3f41105  height 100000  kernels   guard L2
 
 [creject::asset_mid]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 84u8
+gas = compute 129 resource 84 storage 0
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":84,"type":"u8"},"vm":651}
 height 100000
 result = ok
 
 [creject::asset_ten]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 84u8
+gas = compute 129 resource 84 storage 0
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":84,"type":"u8"},"vm":651}
 height 100000
 result = ok
 
 [creject::asset_zero]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 84u8
+gas = compute 129 resource 84 storage 0
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":84,"type":"u8"},"vm":651}
 height 100000
 result = ok
 
 [creject::fee_cap]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 86u8
+gas = compute 151 resource 90 storage 0
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":86,"type":"u8"},"vm":651}
 height 100000
 result = ok
 
 [creject::fee_max]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 86u8
+gas = compute 151 resource 90 storage 0
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":86,"type":"u8"},"vm":651}
 height 100000
 result = ok
 
 [creject::len_17]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 81u8
+gas = compute 99 resource 73 storage 0
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":81,"type":"u8"},"vm":651}
 height 100000
 result = ok
 
 [creject::len_19]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 81u8
+gas = compute 99 resource 73 storage 0
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":81,"type":"u8"},"vm":651}
 height 100000
 result = ok
 
 [creject::lp_eq_asset]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 85u8
+gas = compute 141 resource 88 storage 0
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":85,"type":"u8"},"vm":651}
 height 100000
 result = ok
 
 [creject::lp_serial_meta_missing]
-gas = compute 0 resource 0 storage 0
-revert = ActCallError(95): asset serial 32 not found
+gas = compute 200 resource 101 storage 0
+failure = {"cause":604,"code":604,"exit":"fault","host":{"action":1540,"class":null,"code":0,"origin":0,"revert":false},"kind":"other","origin":5,"stage":"host","vm":604}
 height 100000
 result = ok
 
 [creject::lp_ten]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 85u8
+gas = compute 141 resource 88 storage 0
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":85,"type":"u8"},"vm":651}
 height 100000
 result = ok
 
 [creject::shape_a11_fee9999_issuer_mismatch]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 91u8
+gas = compute 245 resource 136 storage 0
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":91,"type":"u8"},"vm":651}
 height 100000
 result = ok
 
 [creject::shape_a2_fee9999_issuer_mismatch]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 91u8
+gas = compute 245 resource 136 storage 0
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":91,"type":"u8"},"vm":651}
 height 100000
 result = ok
 
 [creject::shape_ok_issuer_mismatch]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 91u8
+gas = compute 245 resource 136 storage 0
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":91,"type":"u8"},"vm":651}
 height 100000
 result = ok

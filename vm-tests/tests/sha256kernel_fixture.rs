@@ -14,12 +14,10 @@
 //! comparison on this same workload lives in
 //! `testkit/tests/dict_digest_three_paths.rs`.
 
-use vm::calc::container::CalcContainer;
-use vm::calc::verify::verify_container;
-use vm::calc::{
-    CALC_PROFILE_RV64IM, CalcFnObj, CalcHostConfig, CalcRunLimits, HashKind, SpaceCap,
-    pack_container,
-};
+use vm::rt::calc::container::CalcContainer;
+use vm::rt::calc::verify::verify_container;
+use vm::rt::calc::{CALC_PROFILE_RV64IM, HashKind, SpaceCap, pack_container};
+use rv64::{CalcFnObj, CalcHostConfig, CalcRunLimits};
 
 fn kernel_build(c: CalcContainer, aot: bool) -> CalcFnObj {
     CalcFnObj::build_with_host(c, CalcHostConfig::new().with_aot_mount(aot))
@@ -87,7 +85,7 @@ fn limits() -> CalcRunLimits {
 
 fn ref_sha256(msg: &[u8]) -> [u8; 32] {
     let mut out = [0u8; 32];
-    vm::calc::run_hash(HashKind::Sha2, msg, &mut out);
+    vm::rt::calc::run_hash(HashKind::Sha2, msg, &mut out);
     out
 }
 

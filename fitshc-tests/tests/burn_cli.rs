@@ -1,36 +1,4 @@
-//! hard-h4 · plan H4 — the `fitshc burn` CLI contract (the lane whose CLI
-//! coverage was zero: FITSHC-HARDENING-PLAN §1.3 gap 1).
-//!
-//! Drives the REAL binary (`env!("CARGO_BIN_EXE_fitshc")`) across the ten
-//! brief tasks A–J:
-//!   A. basic path — instance artifacts, no side products, spec grammar
-//!   B. binding-source priority chain (CLI > --state > fitsh.toml > source)
-//!   C. value-slot encoding bands, width gate, as-cast law
-//!   D. address slots — inline/name-only/inherit/duplicates/non-contract
-//!   E. non-burnable recompile fallback + `--require-burn` refusals
-//!   F. `.code` deploy source + bindings → directed failure
-//!   G. record face — `.burn.json` four hashes, lock line, update reuse
-//!   H. differential — burn == same-bindings recompile (3 directions × 2
-//!      flavors)
-//!   I. idempotence & isolation — reburn starts from the template
-//!   J. sequential same-source multi-instance isolation
-//!
-//! Organization: positive → negative → boundary → interaction, per plan §2.
-//! Every failure message carries the input fragment and the expected
-//! semantic (CONVENTIONS §2.8). Fixtures live in `tests/fixtures/burn-cli/`;
-//! differential variants are mechanical replacements written to the scratch
-//! (the contract block name MUST stay — the unit name is part of the
-//! artifact bytes). Self-deleting /tmp scratch dirs, zero repo writes.
-//!
-//! Reachability notes (pinned in docs.loc/hardening/h4.md): the brace and
-//! this-run layers of the plan's priority chain are test-track faces not
-//! reachable from the `burn` command; the JMPL/BRL/JMPS/BRS and
-//! region-interior function refusals are not constructible from FitSH source
-//! today (the compiler only emits whitelisted JMPSL/BRSL/BRSLN) — both faces
-//! stay covered by the vm-side burn_tests / burn_wire_tests suites. The
-//! plan's "`as T` out-of-position rejection" wording is RETIRED law: c9.md D2 (option c)
-//! burns a truncating as-site binding as written; only the declared width is
-//! gated.
+//! Binding resolution, artifact reuse and failure handling for burn commands.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -124,6 +92,7 @@ fn raw(out: Output) -> Out {
 
 fn run(dir: &Path, args: &[&str]) -> Out {
     let out = Command::new(env!("CARGO_BIN_EXE_fitshc"))
+        .args(["--address-policy", "35:0:1:5"])
         .args(args)
         .current_dir(dir)
         .output()
@@ -131,11 +100,9 @@ fn run(dir: &Path, args: &[&str]) -> Out {
     raw(out)
 }
 
-/// CONVENTIONS §2.9: a suspicious (malformed-input) entry runs under a 2s
-/// hard subprocess timeout — a hang is a DEFECT, recorded as a panic, never
-/// skipped.
 fn run_capped(dir: &Path, args: &[&str]) -> Out {
     let mut child = Command::new(env!("CARGO_BIN_EXE_fitshc"))
+        .args(["--address-policy", "35:0:1:5"])
         .args(args)
         .current_dir(dir)
         .stdout(std::process::Stdio::piped())
@@ -255,9 +222,6 @@ fn record(sc: &Scratch, flavor: &str, spec: &str) -> Value {
     serde_json::from_str(&text).unwrap_or_else(|e| panic!("parse the {spec} burn record: {e}"))
 }
 
-/// The one-stop differential: burn `base` with `burn_subs`' bindings applied
-/// through the CLI, then `fitshc build` the same source with the bindings
-/// baked inline — the two artifacts must be byte-identical (plan H4.8).
 #[allow(clippy::too_many_arguments)]
 fn differential(
     sc: &Scratch,
@@ -309,10 +273,6 @@ fn differential(
     );
 }
 
-// ---------------------------------------------------------------------------
-// A — basic path (plan H4.1)
-// ---------------------------------------------------------------------------
-
 /// The task-12 face through the CLI: ONLY `<instance>.code` + the record
 /// land — no contractmap, no build.json, no lockscript side products.
 #[test]
@@ -346,8 +306,6 @@ fn a_burn_writes_only_the_instance_artifacts() {
         artifact(&sc, "release", "C@prod.burn.json").exists(),
         "the instance record must exist"
     );
-    // The plan's explicit negative: burn never produces a contractmap.json —
-    // and no build.json either (the record is the .burn.json instance face).
     assert_artifact_absent(&sc, "release", "C@prod.contractmap.json", "burn C@prod");
     assert_artifact_absent(&sc, "release", "C@prod.build.json", "burn C@prod");
     assert_artifact_absent(&sc, "release", "C@prod.lockscript", "burn C@prod");
@@ -390,8 +348,6 @@ fn artifact_dir_sc(sc: &Scratch, flavor: &str) -> PathBuf {
     sc.path().join("target").join(flavor)
 }
 
-/// The lockscript lane: `.lockscript` + the unit-named AND address-named
-/// manifests (c9.md D7), and still no contractmap.
 #[test]
 fn a_lockscript_instance_writes_lockscript_and_both_manifests() {
     let sc = Scratch::new("a-lks");
@@ -510,8 +466,6 @@ fn a_debug_flavor_lands_under_debug_and_release_untouched() {
     );
 }
 
-/// The instance label is a FILE name: strict charset, path-safe floor
-/// (c9.md D7(a)) — every bad spec is a directed pre-compile refusal.
 #[test]
 fn a_instance_spec_charset_is_directed() {
     let sc = Scratch::new("a-spec");
@@ -656,10 +610,6 @@ fn a_burn_usage_errors_are_directed() {
     assert!(e.contains("unexpected argument"), "{e}");
 }
 
-// ---------------------------------------------------------------------------
-// B — binding-source priority chain (plan H4.2, CLI-reachable layers)
-// ---------------------------------------------------------------------------
-
 /// The toml seed: `[const]` and `[addr]` alone bind both slots — the bytes
 /// equal the same-values variant build.
 #[test]
@@ -798,8 +748,6 @@ fn b_cli_layer_overrides_state_and_toml() {
     assert_eq!(burned, plain, "the CLI layer must beat state and toml");
 }
 
-/// c9.md D2: the address-specific road (`--addr`) beats the value road
-/// (`--const Name=<addr>`) when both name the same slot.
 #[test]
 fn b_address_road_wins_over_the_value_road() {
     let sc = Scratch::new("b-road");
@@ -837,9 +785,6 @@ fn b_address_road_wins_over_the_value_road() {
     assert_eq!(burned, plain, "the address road must beat the value road");
 }
 
-/// The address-specific road's own layering: `[addr]` (toml) beats a CLI
-/// `--const` address value, while a CLI `--addr` would beat the toml — the
-/// D2 order is total, not "CLI wins everything".
 #[test]
 fn b_toml_addr_road_beats_the_cli_value_road() {
     let sc = Scratch::new("b-tomlroad");
@@ -921,9 +866,6 @@ fn b_repeated_cli_flag_last_one_wins() {
     assert_eq!(burned, plain, "the last --const flag must win");
 }
 
-/// The state const's Address value is a first-class address binding (c9.md
-/// D2): `"const": {"Callee": "<contract addr>"}` binds the bare slot through
-/// the value road.
 #[test]
 fn b_state_const_address_value_binds_the_bare_slot() {
     let sc = Scratch::new("b-stateaddr");
@@ -1083,10 +1025,6 @@ fn b_chain_name_missing_the_unit_warns_but_others_burn() {
         "a binding that hit no slot must not be recorded: {rec}"
     );
 }
-
-// ---------------------------------------------------------------------------
-// C — value-slot encoding bands & width gate (plan H4.3)
-// ---------------------------------------------------------------------------
 
 /// Band 0–3 (the shortest push_num encoding) diffs like every other band.
 #[test]
@@ -1249,8 +1187,6 @@ fn c_bool_and_bytes_slots_burn() {
     );
 }
 
-/// The declared-width gate: a value above the slot's own width is a HARD
-/// error (Compat → Invalid, c9.md D3) — no fallback, no artifact.
 #[test]
 fn c_over_declared_width_is_a_hard_error() {
     let sc = Scratch::new("c-width");
@@ -1279,9 +1215,6 @@ fn c_over_declared_width_is_a_hard_error() {
     assert_artifact_absent(&sc, "release", "W@w.code", "width overflow");
 }
 
-/// The as-cast face (plan H4.3's retired "`as T` range gate"): a value that
-/// truncates at the `as u8` site BURNS AS WRITTEN (c9.md D2 option c) —
-/// bytes equal the variant, record says burned.
 #[test]
 fn c_as_cast_truncation_burns_as_written() {
     let sc = Scratch::new("c-cast");
@@ -1333,10 +1266,6 @@ fn c_as_cast_truncation_burns_as_written() {
         "the truncating burn must equal the variant build"
     );
 }
-
-// ---------------------------------------------------------------------------
-// D — address slots (plan H4.4)
-// ---------------------------------------------------------------------------
 
 /// An inline-default slot needs no binding; the burn serves the template.
 #[test]
@@ -1440,8 +1369,6 @@ fn d_multi_leaf_lib_rebuild_diffs_the_variant() {
     );
 }
 
-/// The c9.md D1 cross-table face: one binding rewrites the SAME name in both
-/// the library and the inherit table exactly like the recompile.
 #[test]
 fn d_same_name_library_and_inherit_one_binding_rewrites_both() {
     let sc = Scratch::new("d-libinh");
@@ -1541,8 +1468,6 @@ fn d_duplicate_resolved_addresses_are_a_hard_error() {
     assert_artifact_absent(&sc, "release", "AS@dup.code", "duplicate addresses");
 }
 
-/// A non-contract address arriving through the VALUE road (`--const`) is a
-/// hard error naming the slot (c9.md D2/D3 road unification).
 #[test]
 fn d_non_contract_address_via_value_road_is_a_hard_error() {
     let sc = Scratch::new("d-noncontract");
@@ -1604,10 +1529,6 @@ fn d_cli_addr_flag_rejects_non_contract_at_parse() {
     );
     assert_artifact_absent(&sc, "release", "AS@pc.code", "parse refusal");
 }
-
-// ---------------------------------------------------------------------------
-// E — non-burnable recompile fallback + --require-burn (plan H4.5)
-// ---------------------------------------------------------------------------
 
 /// The fallback marks itself everywhere: stderr warning, stdout FULL
 /// RECOMPILE, record `recompiled: true` + reason — and the bytes still equal
@@ -1763,8 +1684,6 @@ fn e_ircode_reference_blocks_the_burn() {
     );
 }
 
-/// The immediate-operand face (D-WA-5, real since C8): the bytes are baked
-/// into the instruction, so the slot refuses — recompile fallback.
 #[test]
 fn e_immediate_operand_reference_blocks_the_burn() {
     let sc = Scratch::new("e-imm");
@@ -2021,9 +1940,6 @@ fn e_value_less_const_bound_burns_normally() {
     );
 }
 
-/// The kernel-data face (c9.md D5): a value-less const feeding
-/// `rv64im ... = CONST` is a DIRECTED template error — binds to it would
-/// bake into the kernel container, which burn can never reach.
 #[test]
 fn e_value_less_kernel_data_const_is_directed() {
     let sc = Scratch::new("e-kdata");
@@ -2045,10 +1961,6 @@ fn e_value_less_kernel_data_const_is_directed() {
     assert!(e.contains("KDATA"), "the refusal must name the const: {e}");
     assert_artifact_absent(&sc, "release", "KD@k.code", "kernel-data const");
 }
-
-// ---------------------------------------------------------------------------
-// F — `.code` deploy source + bindings (plan H4.6)
-// ---------------------------------------------------------------------------
 
 /// A `.code` artifact is not FitSH source: handing it to `burn` (bindings or
 /// not) is a directed failure — no burn logic exists for deploy artifacts,
@@ -2103,8 +2015,6 @@ fn f_code_artifact_as_source_is_directed() {
     );
 }
 
-/// Binary garbage as source: directed error under the 2s hard cap
-/// (CONVENTIONS §2.9 — a hang here is a defect, never a skip).
 #[test]
 fn f_binary_garbage_source_is_directed() {
     let sc = Scratch::new("f-garbage");
@@ -2172,10 +2082,6 @@ fn f_directory_and_empty_file_are_directed() {
         out.stderr
     );
 }
-
-// ---------------------------------------------------------------------------
-// G — record face (plan H4.7)
-// ---------------------------------------------------------------------------
 
 /// The four hashes + resolved bindings, all REAL: output == sha256(artifact),
 /// source == sha256(source file), template/relocation are 64-hex and stable,
@@ -2328,8 +2234,6 @@ fn g_state_passphrase_form_is_skipped_and_never_recorded() {
     assert_artifact_absent(&sc, "release", "C@pass.burn.json", "pass-form addr");
 }
 
-/// The fallback record: `recompiled: true` with a non-empty reason — the
-/// audit face survives the transient stderr warning.
 #[test]
 fn g_fallback_record_marks_recompiled_with_reason() {
     let sc = Scratch::new("g-fbrec");
@@ -2358,8 +2262,6 @@ fn g_fallback_record_marks_recompiled_with_reason() {
         reason.contains("UNTYPED"),
         "the reason names the offending binding: {rec}"
     );
-    // And the requested binding is RECORDED even though it did not burn
-    // (c9.md D6: the record must be able to reproduce the artifact).
     let names: Vec<&str> = rec["bindings"]
         .as_array()
         .expect("bindings")
@@ -2397,14 +2299,10 @@ fn g_update_track_reuses_the_recorded_bindings() {
     assert!(
         out.stdout
             .contains("root_update_reuses_recorded_bindings ... ok"),
-        "the update must reuse the recorded binding (get() == 5, not the v2 default 9): {}",
+        "the update must reuse the recorded binding (get() == 5): {}",
         out.stdout
     );
 }
-
-// ---------------------------------------------------------------------------
-// H — differential: burn == same-bindings recompile (plan H4.8)
-// ---------------------------------------------------------------------------
 
 /// Shrink (200 → 5), release flavor.
 #[test]
@@ -2530,10 +2428,6 @@ fn h_equal_width_debug_diffs_byte_identical() {
         true,
     );
 }
-
-// ---------------------------------------------------------------------------
-// I — idempotence & isolation (plan H4.9)
-// ---------------------------------------------------------------------------
 
 /// The same template burned twice (same bindings, two instance labels) is
 /// byte-identical — burn always starts from the template.
@@ -2717,11 +2611,6 @@ fn i_parallel_instances_do_not_pollute_each_other() {
     );
 }
 
-// ---------------------------------------------------------------------------
-// J — sequential same-source multi-instance isolation (plan H4.10; the
-// brief's ruling: no true parallelism on this loaded machine)
-// ---------------------------------------------------------------------------
-
 /// Four instances burned back-to-back from one source, each with distinct
 /// bindings: every artifact equals ITS variant and nothing cross-contaminates.
 #[test]
@@ -2781,9 +2670,6 @@ fn j_sequential_same_source_four_instances_land_their_own_bytes() {
     }
 }
 
-/// Six rapid burns through one target directory leave exactly the expected
-/// file set — no temp residue, no half-written artifacts (H4.10's lock face,
-/// sequential form).
 #[test]
 fn j_target_dir_stays_clean_across_six_burns() {
     let sc = Scratch::new("j-clean");
@@ -2824,10 +2710,6 @@ fn j_target_dir_stays_clean_across_six_burns() {
         "the release dir carries exactly the six instance pairs — no residue: {names:?}"
     );
 }
-
-// ---------------------------------------------------------------------------
-// N — negative/diag extras (exit-code & output contracts)
-// ---------------------------------------------------------------------------
 
 /// A source with no units answers the emit law, not a panic.
 #[test]

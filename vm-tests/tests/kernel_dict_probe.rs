@@ -1,6 +1,6 @@
 #[test]
 fn kernel_dict_walk_smoke() {
-    use vm::calc::{CalcFnObj, CalcRunLimits};
+    use rv64::{CalcFnObj, CalcRunLimits};
     let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/sha256kernel");
     let code = std::fs::read(format!("{dir}/image_code.bin")).unwrap();
     let rodata = std::fs::read(format!("{dir}/image_rodata.bin")).unwrap();
@@ -12,7 +12,7 @@ fn kernel_dict_walk_smoke() {
             .trim_start_matches("0x"),
         16,
     )
-    .unwrap_or(vm::calc::CALC_CODE_BASE as u32);
+    .unwrap_or(vm::rt::calc::CALC_CODE_BASE as u32);
     let bss_len = u16::from_str_radix(
         std::fs::read_to_string(format!("{dir}/bss_len.txt"))
             .unwrap()
@@ -21,8 +21,8 @@ fn kernel_dict_walk_smoke() {
         16,
     )
     .unwrap() as u32;
-    let tmp = vm::calc::container::CalcContainer::from_regions(
-        vm::calc::CALC_PROFILE_RV64IM,
+    let tmp = vm::rt::calc::container::CalcContainer::from_regions(
+        vm::rt::calc::CALC_PROFILE_RV64IM,
         // 10 KiB: guard band + minimum stack above the 0x400 BSS no longer
         // fit in 8 KiB.
         10,
@@ -34,8 +34,8 @@ fn kernel_dict_walk_smoke() {
         32,
     )
     .with_bss(bss_len);
-    let container = vm::calc::pack_container(
-        &vm::calc::SpaceCap::new(0),
+    let container = vm::rt::calc::pack_container(
+        &vm::rt::calc::SpaceCap::new(0),
         tmp.profile,
         tmp.mem_kib,
         tmp.entry,
@@ -44,7 +44,7 @@ fn kernel_dict_walk_smoke() {
         tmp.segs,
     )
     .unwrap();
-    let f = CalcFnObj::build_v1(container).unwrap();
+    let f = CalcFnObj::build_default(container).unwrap();
     let limits = CalcRunLimits {
         cycles: 2_000_000,
         resource: i64::MAX,
@@ -61,7 +61,7 @@ fn kernel_dict_walk_smoke() {
     assert_eq!(out.len(), 32);
     // reference: sha256("betagamma" + "42" + "end") via the vm hash builtin
     let mut want = [0u8; 32];
-    vm::calc::run_hash(vm::calc::HashKind::Sha2, b"betagammaend", &mut want);
+    vm::rt::calc::run_hash(vm::rt::calc::HashKind::Sha2, b"betagammaend", &mut want);
     assert_eq!(&out[..], &want[..], "dict-walk digest mismatch");
     println!("dict-walk ok, cycles {}", e.cycles_used);
 }

@@ -1,18 +1,5 @@
 pragma fitsh 1.0.0
 
-// ============================================================================
-// C3-B1 S2 pack entry (independent pack: tests/rv64-struct/, own fitsh.toml
-// — NOT registered into the golden pack's [test].files; the golden pack
-// stays pre-C3 and its locks are frozen by the D10-a common-bless law).
-//
-// testrt-style: deploy the S2 contract (its four native fitsh kernel bodies
-// pre-lower through the rv64 backend at build time) and assert each
-// kernel's receipt against the VM list-freeze wire law. Locks are blessed
-// and verified with the ht/c3-b1 fitshc binary (this repo's ../../fullnode
-// dependency points at the MAIN checkout — a pre-C3 compiler — so pack
-// verification MUST use the branch-built binary; see README.md).
-// ============================================================================
-
 include "s2_ref_point.fitsh"
 
 debug S2RefTests {

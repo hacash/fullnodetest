@@ -3,7 +3,7 @@ pragma fitsh 1.0.0
 // ============================================================================
 // G-11a test roots (see g11a_pinned_list_join.fitsh for the cell design).
 //
-// Root matrix (cell -> file -> expectation, mirrored in pack README.md):
+// Root matrix (cell -> file -> expectation):
 //   g11a1 join false branch, length-1 list    normal   assert r["ok"]  (sum == 5)
 //   g11a2 join true branch, length-2 list     normal   assert r["ok"]  (sum == 7)
 //   g11a3 while scalar accumulation pinned    boundary assert r["ok"]  (sum == 11)

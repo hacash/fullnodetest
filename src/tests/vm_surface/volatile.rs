@@ -157,7 +157,7 @@ pub fn register(registry: &mut TestRegistry) {
             "memory_once rejects nil",
             "memory_once cannot be used to mark a slot deleted",
             "init_once_rejects_nil",
-            "MemoryError(45):",
+            "MemoryError(425):",
         ),
         (
             "VMS.2.15",
@@ -178,21 +178,21 @@ pub fn register(registry: &mut TestRegistry) {
             "storage_patch rejects a stale expectation",
             "a CAS whose expected bytes no longer match reverts with StoragePatchExpected",
             "patch_cas_mismatch",
-            "StoragePatchExpected(111):",
+            "StoragePatchExpected(562):",
         ),
         (
             "VMS.2.18",
             "storage_patch rejects a missing key",
             "storage_patch on a key that was never created reverts",
             "patch_missing_key",
-            "StorageKeyNotFind(102):",
+            "StorageKeyNotFind(553):",
         ),
         (
             "VMS.2.19",
             "storage_recv rejects a missing key",
             "storage_recv on a key that was never created reverts",
             "recv_missing_key",
-            "StorageKeyNotFind(102):",
+            "StorageKeyNotFind(553):",
         ),
     ];
 

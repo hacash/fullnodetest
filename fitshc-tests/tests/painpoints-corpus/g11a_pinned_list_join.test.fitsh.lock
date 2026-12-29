@@ -1,5 +1,5 @@
-# fitshc test lock v2
-# fitshc 1.0.0  params mainnet d8bf7d160e305f3e  height 100000  kernels   guard L2
+# fitshc test lock
+# fitshc params mainnet b864d9eaa3f41105  height 100000  kernels   guard L2
 
 [G11aPinnedListJoinTests::g11a1_join_false_normal]
 gas = compute 193 resource 144 storage 0
@@ -20,11 +20,11 @@ hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 2:240 -> 3:240
 result = ok
 
 [G11aPinnedListJoinTests::g11a4_hetero_join_illegal]
-gas = compute 0 resource 0 storage 0
-revert = VM return failed: nil
+gas = compute 141 resource 126 storage 0
+failure = {"cause":652,"code":652,"depth":0,"exit":"fault","kind":"assert","origin":5,"stage":"vm","vm":652}
 result = ok
 
 [G11aPinnedListJoinTests::g11a5_join_oob_illegal]
-gas = compute 0 resource 0 storage 0
-revert = CompoNoFindItem(85):
+gas = compute 109 resource 55 storage 0
+failure = {"cause":516,"code":516,"exit":"fault","kind":"other","origin":5,"stage":"vm","vm":516}
 result = ok

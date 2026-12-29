@@ -20,6 +20,11 @@ cargo test -p fitshc-tests --test p2sh_accept_gate
 - `golden_cli` pins the CLI surface with the real binary; fixtures use `/tmp`.
 - `p2sh_accept_gate` re-runs `tests/p2sh_accept/` with `--locked`.
 
+For the pinned kernel toolchain, see the [compatibility guide](../../README.md).
+Run `python3 scripts/fitshc-locked.py --locked golden/` from fullnodetest.
+The [CLI comparison](../../../scripts/compare_cli.py) synchronizes
+timestamps to compare the complete unsigned transaction.
+
 ## Committed artifacts
 
 `build --all` writes `<target>/<flavor>/<unit>.*`; `build --all --debug` writes

@@ -25,7 +25,7 @@ pragma fitsh 1.0.0
 //     types through subs.last()). Registered for impl-side adjudication
 //     (fix the value-child accounting or direct-reject with a hint);
 //     the address unit's NEGATIVE face is pinned here through the
-//     Ladder shape (bad version → CastFail(71)).
+//     Ladder shape (bad version → CastFail(501)).
 //
 // Wire laws mirror s3_param's shapes: WithBool 9B (f:8 BE ++ b:1),
 // Ladder 30B (a:21 ++ f:8 ++ b:1). Address version legal set

@@ -3,7 +3,7 @@ use std::sync::{Mutex, MutexGuard};
 use super::census;
 use super::harness::{self, Obs};
 
-use vm::calc::SpaceCap;
+use rv64::SpaceCap;
 use vm::fitshc::{Rv64imBodyMeta, compile_rv64im_body_kernel};
 use vm::ir::rv64::Rv64Mode;
 use vm::lang::Tokenizer;
@@ -66,7 +66,9 @@ fn hit(tags: &[&str], case: &str) {
 }
 
 fn must_reject(body: &str) -> String {
-    let tokens = Tokenizer::new(body.as_bytes()).parse().expect("tokenize");
+    let tokens = Tokenizer::new(body.as_bytes(), mainnet::params::address_policy())
+        .parse()
+        .expect("tokenize");
     let cap = SpaceCap::new(0);
     match compile_rv64im_body_kernel(
         "tw_g6",
@@ -77,6 +79,7 @@ fn must_reject(body: &str) -> String {
         &[],
         &Rv64imBodyMeta::default(),
         &cap,
+        &mainnet::params::address_policy(),
     ) {
         Err(e) => e.to_string(),
         Ok(_) => panic!("rv64 must reject: {body}"),

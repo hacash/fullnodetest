@@ -28,15 +28,15 @@ mod pin {
     use softcore_rv64::prelude::{BitVector, bv};
     use softcore_rv64::raw::{self, ast};
     use softcore_rv64::{Core, Trap, new_core};
-    use vm::calc::container::CalcContainer;
-    use vm::calc::decode::{BrKind, ImmAluOp, Inst, RegAluOp, ShiftKind, decode_at};
-    use vm::calc::interp::run_with_state;
-    use vm::calc::verify::verify_container;
+    use vm::rt::calc::container::CalcContainer;
+    use vm::rt::calc::decode::{BrKind, ImmAluOp, Inst, RegAluOp, ShiftKind, decode_at};
+    use rv64::interp::run_with_state;
+    use vm::rt::calc::verify::verify_container;
 
     const MEM_KIB: u32 = 8;
     const INPUT_MAX: u16 = 512;
     const OUTPUT_MAX: u16 = 512;
-    const CB: u64 = vm::calc::CALC_CODE_BASE;
+    const CB: u64 = vm::rt::calc::CALC_CODE_BASE;
 
     fn align16(x: u64) -> u64 {
         (x + 15) & !15
@@ -525,7 +525,7 @@ mod pin {
             db = ndb;
         };
         let container = CalcContainer::from_regions(
-            vm::calc::CALC_PROFILE_RV64IM,
+            vm::rt::calc::CALC_PROFILE_RV64IM,
             MEM_KIB,
             CB as u32,
             bytes,
@@ -545,7 +545,7 @@ mod pin {
             let v = container
                 .segs
                 .iter()
-                .find(|s| s.flags & vm::calc::container::SEG_W != 0)
+                .find(|s| s.flags & vm::rt::calc::container::SEG_W != 0)
                 .map(|s| s.vaddr as u64)
                 .expect("rw segment");
             assert_eq!(v, db, "{}: data base mismatch", case.name);
@@ -591,7 +591,7 @@ mod pin {
                 Ok(())
             }
             fn ecall(&mut self, m: &mut Ck) -> Result<bool, ckb_vm::Error> {
-                if m.registers()[17] == vm::calc::ECALL_HALT {
+                if m.registers()[17] == vm::rt::calc::ECALL_HALT {
                     self.halted.store(true, Ordering::SeqCst);
                     return Ok(true);
                 }
@@ -617,8 +617,8 @@ mod pin {
         {
             let m = machine.memory_mut();
             m.store_bytes(
-                vm::calc::container::HALT_STUB,
-                &vm::calc::container::HALT_STUB_BYTES,
+                vm::rt::calc::container::HALT_STUB,
+                &vm::rt::calc::container::HALT_STUB_BYTES,
             )
             .unwrap();
             for s in &b.container.segs {
@@ -630,7 +630,7 @@ mod pin {
         machine.set_register(12, lay.output_base);
         machine.set_register(13, lay.output_max);
         machine.set_register(2, lay.stack_top);
-        machine.set_register(1, vm::calc::container::HALT_STUB);
+        machine.set_register(1, vm::rt::calc::container::HALT_STUB);
         machine.update_pc(CB);
         machine.commit_pc();
         let mut decoder = ckb_vm::decoder::build_decoder::<u64>(machine.isa(), machine.version());
@@ -701,7 +701,7 @@ mod pin {
         // next pc against the static expectation.
         if let Some(sc) = &case.sc {
             let bytes = b.container.first_rx_data();
-            let decoded = decode_at(bytes, b.test_pc as usize, vm::calc::CALC_PROFILE_RV64IM)
+            let decoded = decode_at(bytes, b.test_pc as usize, vm::rt::calc::CALC_PROFILE_RV64IM)
                 .expect(case.name);
             let pc = CB + b.test_pc;
             let (a, next) = match sc {
@@ -1116,7 +1116,7 @@ mod pin {
                     W(enc_i(0x13, 0, 5, 1, 0)),  // addi x5, x1, 0 (copy ra)
                     W(enc_jal(0, 4)),            // -> epilogue at 12
                 ])
-                .expect(5, vm::calc::CALC_HALT_STUB),
+                .expect(5, vm::rt::calc::CALC_HALT_STUB),
             // jalr x6, x5, 0: x5 is the absolute address of the addi (after
             // the 8-byte lui+addi prologue that materializes CODE_BASE+12).
             Case::new("jalr dynamic target")

@@ -8,7 +8,7 @@ pragma fitsh 1.0.0
 // result (success_pin passes with the same pinned values at every level);
 // it only changes the OUT-OF-BOUNDS path's trap FORM (the bad-version blob
 // decodes at L0's zero-instruction retype and L1's skeleton walk, and traps
-// with the directed CastFail(71) text at L2/L3's full-strength canonical
+// with the directed CastFail(501) code at L2/L3's full-strength canonical
 // decode). Family bit mirror: guard-matrix/as (the C4 registration table's
 // documented level dispatch for this decode).
 // ============================================================================

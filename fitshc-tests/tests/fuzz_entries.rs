@@ -1,14 +1,8 @@
-//! hard-h10 fuzz lane 2: parser/loader entry specials (plan §H10.2, task B)
-//! and the regression-pin table (plan §H10.4, task D).
+//! Parser and loader fuzz cases and their minimized regressions.
 //!
-//! Entries (each ≥ 200 malformed samples per round; brief hard-h10 B):
-//! tokenizer number / amount / bytes / address literals, asm text
-//! (`bytecode { }` operand side + the standalone assembler), the
-//! `debug_flavor` stripper (`as`/`is` type tails with `<`/`<=` … — the
-//! historical hang family of docs.loc/fsr/hang.md, enumerated
-//! exhaustively), and the `.code` / `.hcf1` / `.elf` loaders (truncation,
-//! magic flips, out-of-bounds table inflation).
-//!
+//! Exercise literals, inline bytecode, standalone assembly, type tails with
+//! comparison operators, and malformed .code, .hcf1 and .elf containers.
+
 //! Zero-crash law as in `fuzz_syntax.rs`: Ok or directed error, never a
 //! panic, never a hang. Pins run out of process with the 2s kill budget.
 
@@ -91,7 +85,9 @@ fn wrap_for_tokenizer(rng: &mut Rng, lit: &str) -> String {
 }
 
 fn tokenize_exec(sample: &Sample) -> Verdict {
-    match vm::lang::Tokenizer::new(&sample.bytes).parse_with_spans() {
+    match vm::lang::Tokenizer::new(&sample.bytes, hacash_params::address_policy())
+        .parse_with_spans()
+    {
         Ok(_) => Verdict::Ok,
         Err(e) => {
             let msg = format!("{e}");
@@ -287,7 +283,9 @@ fn asm_seeds() -> Vec<String> {
         let Ok(bytes) = std::fs::read(&path) else {
             continue;
         };
-        let Ok((sto, _)) = <vm::contract::ContractSto as field::Decode>::decode(&bytes) else {
+        let Ok((sto, _)) = <vm::contract::ContractSto as field::Decode<
+            chain_policy::DecodeContext,
+        >>::decode(&bytes, hacash_params::address_policy().context()) else {
             continue;
         };
         for f in sto.userfuncs.as_list() {
@@ -427,7 +425,16 @@ fn fuzz_entry_debug_flavor_stripper_hangforms_never_hang() {
         },
         |sample| {
             let src = sample.as_text_lossy();
-            match vm::fitshc::compile_with_rv64im_flavor_at(None, &src, &[], &[], &[], true, &[]) {
+            match vm::fitshc::compile_with_rv64im_flavor_at(
+                None,
+                &src,
+                &[],
+                &[],
+                &[],
+                true,
+                &[],
+                &hacash_params::address_policy(),
+            ) {
                 Ok(_) => Verdict::Ok,
                 Err(e) => {
                     let msg = format!("{e}");
@@ -510,7 +517,11 @@ fn loader_entry(label: &str, seed: u64, ext: &str, mode: &str) -> (usize, Vec<Fi
         },
         |sample| match mode {
             "decode-code" => {
-                let r = <vm::contract::ContractSto as field::Decode>::decode(&sample.bytes);
+                let r = <vm::contract::ContractSto as field::Decode<
+                    chain_policy::DecodeContext<'_>,
+                >>::decode(
+                    &sample.bytes, hacash_params::address_policy().context()
+                );
                 finish_decode(r)
             }
             "decode-hcf1" => {
@@ -563,9 +574,8 @@ fn finish_decode<T, E: std::fmt::Display>(r: Result<(T, usize), E>) -> Verdict {
 }
 
 // ---------------------------------------------------------------------------
-// Task D — the regression-pin table (every fixture under
-// tests/fixtures/fuzz-regressions/), driven OUT OF PROCESS with the 2s
-// hard budget. Each pin is a permanent regression nail.
+// Run each fixture under tests/fixtures/fuzz-regressions/ in its own
+// subprocess with a two-second timeout.
 // ---------------------------------------------------------------------------
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -706,17 +716,7 @@ fn regression_pins_terminate_with_directed_results() {
     );
 }
 
-// The expected-red pin block (plan §H15.5: every fix must have a
-// was-red-now-green nail) is retired with its defect: the single entry
-// (`011-contract-body-eof-collect-panic.fitsh`, DEF-h10-1) moved into the
-// green PINS table above when hard/b5 fixed the struct pre-scan panic
-// (fullnode side, hard/b5 branch — the collect.rs unclosed-body guard).
-
-// ---------------------------------------------------------------------------
-// Task D tooling self-test — the shrinker used to produce new pins runs on
-// every green round so it cannot rot before the first real crash.
-// ---------------------------------------------------------------------------
-
+// Exercise the shrinker every run.
 #[test]
 fn shrinker_minimizes_a_reproduction() {
     let src = "pragma fitsh 1.0.0\ncontract Q {\n    function a() { }\n\

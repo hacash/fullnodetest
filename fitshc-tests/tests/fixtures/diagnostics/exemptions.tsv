@@ -1,76 +1,39 @@
-# hard-h1 exemption list (plan H1.4 / brief task C): call sites freed from
-# the one-positive-one-negative requirement, each with its reason.
-# Format: file:line<TAB>reason (repo-relative to the fullnode root; --check
-# reverse-validates every line against the live source — moved lines must
-# be re-judged and re-pinned).
-# Deliberately NO compiler-source markers: the waiver lives here only
-# (brief boundary: avoid cross-lane conflicts in fullnode sources).
-vm/src/fitshc/compiler.rs:901	internal invariant: "compiler bug" — C9 relocation record without a code container; unreachable through any CLI path by construction
-vm/src/fitshc/compiler.rs:1082	internal invariant: "compiler bug" — invalid template table; unreachable through any CLI path by construction
-vm/src/rt/asm_pretty.rs:57	internal formatter invariant: truncated push_u16 operand (decoder cannot be fed a truncating payload via the CLI)
-vm/src/rt/asm_pretty.rs:63	internal formatter invariant: truncated push_buf operand
-vm/src/rt/asm_pretty.rs:73	internal formatter invariant: truncated push_buf_long operand
-vm/src/rt/asm_pretty.rs:106	internal formatter invariant: truncated jump immediate
-vm/src/rt/asm_pretty.rs:115	internal formatter invariant: truncated lib-call immediate
-vm/src/machine/entry.rs:72	internal invariant, CLI unreachable — chain VM entry gas settle (fullnode node face): fitshc CLI never settles entries
-vm/src/machine/host.rs:206	internal invariant, CLI unreachable — chain VmHost action routing (fullnode node face): fitshc CLI never routes actions
-vm/src/machine/sandbox.rs:103	internal invariant, CLI unreachable — node query-API sandbox (vm::api face, ephemeral RPC call): the fitshc CLI has no path into vm::machine::sandbox
-vm/src/machine/sandbox.rs:112	internal invariant, CLI unreachable — node query-API sandbox (vm::api face, ephemeral RPC call): the fitshc CLI has no path into vm::machine::sandbox
-vm/src/machine/sandbox.rs:159	internal invariant, CLI unreachable — node query-API sandbox (vm::api face, ephemeral RPC call): the fitshc CLI has no path into vm::machine::sandbox
-vm/src/machine/sandbox.rs:213	internal invariant, CLI unreachable — node query-API sandbox (vm::api face, ephemeral RPC call): the fitshc CLI has no path into vm::machine::sandbox
-vm/src/machine/sandbox.rs:221	internal invariant, CLI unreachable — node query-API sandbox (vm::api face, ephemeral RPC call): the fitshc CLI has no path into vm::machine::sandbox
-vm/src/machine/sandbox.rs:229	internal invariant, CLI unreachable — node query-API sandbox (vm::api face, ephemeral RPC call): the fitshc CLI has no path into vm::machine::sandbox
-vm/src/machine/sandbox.rs:236	internal invariant, CLI unreachable — node query-API sandbox (vm::api face, ephemeral RPC call): the fitshc CLI has no path into vm::machine::sandbox
-vm/src/machine/sandbox.rs:262	internal invariant, CLI unreachable — node query-API sandbox (vm::api face, ephemeral RPC call): the fitshc CLI has no path into vm::machine::sandbox
-vm/src/machine/sandbox.rs:297	internal invariant, CLI unreachable — node query-API sandbox (vm::api face, ephemeral RPC call): the fitshc CLI has no path into vm::machine::sandbox
-vm/src/machine/test_ctx.rs:87	internal invariant, CLI unreachable — unit-test Services stub (cfg(test) harness only): the fitshc CLI never constructs TestCtx — every fn is an explicit stub
-vm/src/machine/test_ctx.rs:90	internal invariant, CLI unreachable — unit-test Services stub (cfg(test) harness only): the fitshc CLI never constructs TestCtx — every fn is an explicit stub
-vm/src/machine/test_ctx.rs:93	internal invariant, CLI unreachable — unit-test Services stub (cfg(test) harness only): the fitshc CLI never constructs TestCtx — every fn is an explicit stub
-vm/src/machine/test_ctx.rs:96	internal invariant, CLI unreachable — unit-test Services stub (cfg(test) harness only): the fitshc CLI never constructs TestCtx — every fn is an explicit stub
-vm/src/machine/test_ctx.rs:108	internal invariant, CLI unreachable — unit-test Services stub (cfg(test) harness only): the fitshc CLI never constructs TestCtx — every fn is an explicit stub
-vm/src/machine/test_ctx.rs:123	internal invariant, CLI unreachable — unit-test Services stub (cfg(test) harness only): the fitshc CLI never constructs TestCtx — every fn is an explicit stub
-vm/src/machine/test_ctx.rs:131	internal invariant, CLI unreachable — unit-test Services stub (cfg(test) harness only): the fitshc CLI never constructs TestCtx — every fn is an explicit stub
-vm/src/machine/test_ctx.rs:178	internal invariant, CLI unreachable — unit-test Services stub (cfg(test) harness only): the fitshc CLI never constructs TestCtx — every fn is an explicit stub
-vm/src/machine/test_ctx.rs:232	internal invariant, CLI unreachable — unit-test Services stub (cfg(test) harness only): the fitshc CLI never constructs TestCtx — every fn is an explicit stub
-vm/src/machine/test_ctx.rs:282	internal invariant, CLI unreachable — unit-test Services stub (cfg(test) harness only): the fitshc CLI never constructs TestCtx — every fn is an explicit stub
-vm/src/machine/test_ctx.rs:329	internal invariant, CLI unreachable — unit-test Services stub (cfg(test) harness only): the fitshc CLI never constructs TestCtx — every fn is an explicit stub
-vm/src/machine/test_ctx.rs:337	internal invariant, CLI unreachable — unit-test Services stub (cfg(test) harness only): the fitshc CLI never constructs TestCtx — every fn is an explicit stub
-vm/src/machine/transfer.rs:241	internal invariant, CLI unreachable — chain p2sh transaction decode (fullnode node face): not reachable from any fitshc subcommand
-vm/src/machine/transfer.rs:247	internal invariant, CLI unreachable — chain p2sh transaction decode (fullnode node face): not reachable from any fitshc subcommand
-vm/src/machine/transfer.rs:253	internal invariant, CLI unreachable — chain p2sh transaction decode (fullnode node face): not reachable from any fitshc subcommand
-vm/src/machine/transfer.rs:271	internal invariant, CLI unreachable — chain p2sh transaction decode (fullnode node face): not reachable from any fitshc subcommand
-vm/src/machine/transfer.rs:274	internal invariant, CLI unreachable — chain p2sh transaction decode (fullnode node face): not reachable from any fitshc subcommand
-vm/src/machine/transfer.rs:278	internal invariant, CLI unreachable — chain p2sh transaction decode (fullnode node face): not reachable from any fitshc subcommand
-vm/src/state/state.rs:755	internal invariant, CLI unreachable — test-only FailingLayer stub (cfg(test) harness): injected backend read failure stands in for canonical backend errors
-vm/src/ir/rv64/emit/arith.rs:531	internal invariant, CLI unreachable — the rv64 lowering message itself declares it internal ("internal:" / "plan should have rejected it"); compiler-IR backstop
-vm/src/ir/rv64/emit/arith.rs:597	internal invariant, CLI unreachable — the rv64 lowering message itself declares it internal ("internal:" / "plan should have rejected it"); compiler-IR backstop
-vm/src/ir/rv64/emit/bytes.rs:952	internal invariant, CLI unreachable — the rv64 lowering message itself declares it internal ("internal:" / "plan should have rejected it"); compiler-IR backstop
-vm/src/ir/rv64/emit/bytes.rs:963	internal invariant, CLI unreachable — the rv64 lowering message itself declares it internal ("internal:" / "plan should have rejected it"); compiler-IR backstop
-vm/src/ir/rv64/emit/list.rs:332	internal invariant, CLI unreachable — the rv64 lowering message itself declares it internal ("internal:" / "plan should have rejected it"); compiler-IR backstop
-vm/src/ir/rv64/emit/list.rs:427	internal invariant, CLI unreachable — the rv64 lowering message itself declares it internal ("internal:" / "plan should have rejected it"); compiler-IR backstop
-vm/src/ir/rv64/emit/list.rs:1016	internal invariant, CLI unreachable — the rv64 lowering message itself declares it internal ("internal:" / "plan should have rejected it"); compiler-IR backstop
-vm/src/ir/rv64/emit/list.rs:1111	internal invariant, CLI unreachable — the rv64 lowering message itself declares it internal ("internal:" / "plan should have rejected it"); compiler-IR backstop
-vm/src/ir/rv64/emit/list.rs:1252	internal invariant, CLI unreachable — the rv64 lowering message itself declares it internal ("internal:" / "plan should have rejected it"); compiler-IR backstop
-vm/src/ir/rv64/emit/list.rs:1365	internal invariant, CLI unreachable — the rv64 lowering message itself declares it internal ("internal:" / "plan should have rejected it"); compiler-IR backstop
-vm/src/ir/rv64/emit/list.rs:1460	internal invariant, CLI unreachable — the rv64 lowering message itself declares it internal ("internal:" / "plan should have rejected it"); compiler-IR backstop
-vm/src/ir/rv64/emit/list.rs:1514	internal invariant, CLI unreachable — the rv64 lowering message itself declares it internal ("internal:" / "plan should have rejected it"); compiler-IR backstop
-vm/src/ir/rv64/emit/list.rs:1578	internal invariant, CLI unreachable — the rv64 lowering message itself declares it internal ("internal:" / "plan should have rejected it"); compiler-IR backstop
-vm/src/ir/rv64/emit/list.rs:1696	internal invariant, CLI unreachable — the rv64 lowering message itself declares it internal ("internal:" / "plan should have rejected it"); compiler-IR backstop
-vm/src/ir/rv64/emit/list.rs:1762	internal invariant, CLI unreachable — the rv64 lowering message itself declares it internal ("internal:" / "plan should have rejected it"); compiler-IR backstop
-vm/src/ir/rv64/emit/list.rs:1788	internal invariant, CLI unreachable — the rv64 lowering message itself declares it internal ("internal:" / "plan should have rejected it"); compiler-IR backstop
-vm/src/ir/rv64/emit/list.rs:1881	internal invariant, CLI unreachable — the rv64 lowering message itself declares it internal ("internal:" / "plan should have rejected it"); compiler-IR backstop
-vm/src/ir/rv64/emit/list.rs:1984	internal invariant, CLI unreachable — the rv64 lowering message itself declares it internal ("internal:" / "plan should have rejected it"); compiler-IR backstop
-vm/src/ir/rv64/emit/list.rs:2037	internal invariant, CLI unreachable — the rv64 lowering message itself declares it internal ("internal:" / "plan should have rejected it"); compiler-IR backstop
-vm/src/ir/rv64/emit/list.rs:2077	internal invariant, CLI unreachable — the rv64 lowering message itself declares it internal ("internal:" / "plan should have rejected it"); compiler-IR backstop
-vm/src/ir/rv64/emit/list.rs:2149	internal invariant, CLI unreachable — the rv64 lowering message itself declares it internal ("internal:" / "plan should have rejected it"); compiler-IR backstop
-vm/src/ir/rv64/emit/list.rs:2248	internal invariant, CLI unreachable — the rv64 lowering message itself declares it internal ("internal:" / "plan should have rejected it"); compiler-IR backstop
-vm/src/ir/rv64/emit/map.rs:620	internal invariant, CLI unreachable — the rv64 lowering message itself declares it internal ("internal:" / "plan should have rejected it"); compiler-IR backstop
-vm/src/ir/rv64/emit/mod.rs:1154	internal invariant, CLI unreachable — the rv64 lowering message itself declares it internal ("internal:" / "plan should have rejected it"); compiler-IR backstop
-vm/src/ir/rv64/emit/mod.rs:1179	internal invariant, CLI unreachable — the rv64 lowering message itself declares it internal ("internal:" / "plan should have rejected it"); compiler-IR backstop
-vm/src/ir/rv64/emit/stmt.rs:435	internal invariant, CLI unreachable — the rv64 lowering message itself declares it internal ("internal:" / "plan should have rejected it"); compiler-IR backstop
-vm/src/ir/rv64/emit/stmt.rs:517	internal invariant, CLI unreachable — the rv64 lowering message itself declares it internal ("internal:" / "plan should have rejected it"); compiler-IR backstop
-vm/src/ir/rv64/emit/stmt.rs:1547	internal invariant, CLI unreachable — the rv64 lowering message itself declares it internal ("internal:" / "plan should have rejected it"); compiler-IR backstop
-vm/src/ir/rv64/finish.rs:752	internal invariant, CLI unreachable — the rv64 lowering message itself declares it internal ("internal:" / "plan should have rejected it"); compiler-IR backstop
-vm/src/ir/rv64/finish.rs:764	internal invariant, CLI unreachable — the rv64 lowering message itself declares it internal ("internal:" / "plan should have rejected it"); compiler-IR backstop
-vm/src/ir/rv64/mod.rs:906	internal invariant, CLI unreachable — the rv64 lowering message itself declares it internal ("internal:" / "plan should have rejected it"); compiler-IR backstop
-vm/src/ir/rv64/plan.rs:3232	internal invariant, CLI unreachable — the rv64 lowering message itself declares it internal ("internal:" / "plan should have rejected it"); compiler-IR backstop
+# id	file@template marker	reason
+relocate-1	compiler/src/fitshc/compiler/relocate.rs@relocation: record for {} has no code container in the template (compiler	internal invariant: "compiler bug" — relocation record without a code container; unreachable through any CLI path by construction
+relocate-2	compiler/src/fitshc/compiler/relocate.rs@relocation: template table invalid: {} (compiler bug)	internal invariant: "compiler bug" — invalid template table; unreachable through any CLI path by construction
+arith-3	compiler/src/ir/rv64/emit/arith.rs@outside the translatable kernel subset; plan should have rejected it)	internal invariant, CLI unreachable — the rv64 lowering message itself declares it internal ("internal:" / "plan should have rejected it"); compiler-IR backstop
+arith-4	compiler/src/ir/rv64/emit/arith.rs@rv64 lower: internal: swapped-destination form requested for	internal invariant, CLI unreachable — the rv64 lowering message itself declares it internal ("internal:" / "plan should have rejected it"); compiler-IR backstop
+bytes-5	compiler/src/ir/rv64/emit/bytes.rs@rv64 lower: internal: fused group mark lost	internal invariant, CLI unreachable — the rv64 lowering message itself declares it internal ("internal:" / "plan should have rejected it"); compiler-IR backstop
+bytes-6	compiler/src/ir/rv64/emit/bytes.rs@rv64 lower: internal: fused group mark lost	internal invariant, CLI unreachable — the rv64 lowering message itself declares it internal ("internal:" / "plan should have rejected it"); compiler-IR backstop
+list-7	compiler/src/ir/rv64/emit/list.rs@rv64 lower: opcode ITEMGET is outside the translatable kernel subset	internal invariant, CLI unreachable — the rv64 lowering message itself declares it internal ("internal:" / "plan should have rejected it"); compiler-IR backstop
+list-8	compiler/src/ir/rv64/emit/list.rs@rv64 lower: opcode ITEMSET is outside the translatable kernel subset	internal invariant, CLI unreachable — the rv64 lowering message itself declares it internal ("internal:" / "plan should have rejected it"); compiler-IR backstop
+list-9	compiler/src/ir/rv64/emit/list.rs@rv64 lower: opcode ITEMSET is outside the translatable kernel subset	internal invariant, CLI unreachable — the rv64 lowering message itself declares it internal ("internal:" / "plan should have rejected it"); compiler-IR backstop
+list-10	compiler/src/ir/rv64/emit/list.rs@lowering (plan should have rejected it)	internal invariant, CLI unreachable — the rv64 lowering message itself declares it internal ("internal:" / "plan should have rejected it"); compiler-IR backstop
+list-11	compiler/src/ir/rv64/emit/list.rs@rv64 lower: opcode TAKEFIRST/TAKELAST is outside the translatable kernel	internal invariant, CLI unreachable — the rv64 lowering message itself declares it internal ("internal:" / "plan should have rejected it"); compiler-IR backstop
+list-12	compiler/src/ir/rv64/emit/list.rs@rv64 lower: opcode INSERT is outside the translatable kernel subset	internal invariant, CLI unreachable — the rv64 lowering message itself declares it internal ("internal:" / "plan should have rejected it"); compiler-IR backstop
+list-13	compiler/src/ir/rv64/emit/list.rs@rv64 lower: opcode REMOVE is outside the translatable kernel subset	internal invariant, CLI unreachable — the rv64 lowering message itself declares it internal ("internal:" / "plan should have rejected it"); compiler-IR backstop
+list-14	compiler/src/ir/rv64/emit/list.rs@(internal: list operand without an Arena class)	internal invariant, CLI unreachable — the rv64 lowering message itself declares it internal ("internal:" / "plan should have rejected it"); compiler-IR backstop
+list-15	compiler/src/ir/rv64/emit/list.rs@rv64 lower: opcode APPEND is outside the translatable kernel subset	internal invariant, CLI unreachable — the rv64 lowering message itself declares it internal ("internal:" / "plan should have rejected it"); compiler-IR backstop
+list-16	compiler/src/ir/rv64/emit/list.rs@rv64 lower: opcode CLEAR is outside the translatable kernel subset	internal invariant, CLI unreachable — the rv64 lowering message itself declares it internal ("internal:" / "plan should have rejected it"); compiler-IR backstop
+list-17	compiler/src/ir/rv64/emit/list.rs@(internal: not a receiver-yielding list mutation)	internal invariant, CLI unreachable — the rv64 lowering message itself declares it internal ("internal:" / "plan should have rejected it"); compiler-IR backstop
+list-18	compiler/src/ir/rv64/emit/list.rs@rv64 lower: opcode CLONE is outside the translatable kernel	internal invariant, CLI unreachable — the rv64 lowering message itself declares it internal ("internal:" / "plan should have rejected it"); compiler-IR backstop
+list-19	compiler/src/ir/rv64/emit/list.rs@rv64 lower: opcode PUT is outside the translatable kernel subset	internal invariant, CLI unreachable — the rv64 lowering message itself declares it internal ("internal:" / "plan should have rejected it"); compiler-IR backstop
+list-20	compiler/src/ir/rv64/emit/list.rs@rv64 lower: opcode PUT is outside the translatable kernel subset	internal invariant, CLI unreachable — the rv64 lowering message itself declares it internal ("internal:" / "plan should have rejected it"); compiler-IR backstop
+list-21	compiler/src/ir/rv64/emit/list.rs@rv64 lower: opcode PUT is outside the translatable kernel subset	internal invariant, CLI unreachable — the rv64 lowering message itself declares it internal ("internal:" / "plan should have rejected it"); compiler-IR backstop
+list-22	compiler/src/ir/rv64/emit/list.rs@rv64 lower: opcode PUT is outside the translatable kernel	internal invariant, CLI unreachable — the rv64 lowering message itself declares it internal ("internal:" / "plan should have rejected it"); compiler-IR backstop
+list-23	compiler/src/ir/rv64/emit/list.rs@rv64 lower: opcode ITEMGET is outside the translatable kernel subset	internal invariant, CLI unreachable — the rv64 lowering message itself declares it internal ("internal:" / "plan should have rejected it"); compiler-IR backstop
+list-24	compiler/src/ir/rv64/emit/list.rs@rv64 lower: opcode ITEMSET is outside the translatable kernel subset	internal invariant, CLI unreachable — the rv64 lowering message itself declares it internal ("internal:" / "plan should have rejected it"); compiler-IR backstop
+map-25	compiler/src/ir/rv64/emit/map.rs@rv64 lower: opcode PUT is outside the translatable kernel subset	internal invariant, CLI unreachable — the rv64 lowering message itself declares it internal ("internal:" / "plan should have rejected it"); compiler-IR backstop
+mod-26	compiler/src/ir/rv64/emit/mod.rs@rv64 lower: opcode REMOVE is outside the translatable kernel subset	internal invariant, CLI unreachable — the rv64 lowering message itself declares it internal ("internal:" / "plan should have rejected it"); compiler-IR backstop
+mod-27	compiler/src/ir/rv64/emit/mod.rs@rv64 lower: opcode REMOVE is outside the translatable kernel subset	internal invariant, CLI unreachable — the rv64 lowering message itself declares it internal ("internal:" / "plan should have rejected it"); compiler-IR backstop
+stmt-28	compiler/src/ir/rv64/emit/stmt.rs@rv64 lower: opcode BUFSET is outside the translatable kernel subset	internal invariant, CLI unreachable — the rv64 lowering message itself declares it internal ("internal:" / "plan should have rejected it"); compiler-IR backstop
+stmt-29	compiler/src/ir/rv64/emit/stmt.rs@rv64 lower: opcode BUFSET is outside the translatable kernel subset	internal invariant, CLI unreachable — the rv64 lowering message itself declares it internal ("internal:" / "plan should have rejected it"); compiler-IR backstop
+stmt-30	compiler/src/ir/rv64/emit/stmt.rs@rv64 lower: opcode PUT is outside the translatable kernel subset	internal invariant, CLI unreachable — the rv64 lowering message itself declares it internal ("internal:" / "plan should have rejected it"); compiler-IR backstop
+finish-31	compiler/src/ir/rv64/finish.rs@rv64 lower: internal code/pool layout error	internal invariant, CLI unreachable — the rv64 lowering message itself declares it internal ("internal:" / "plan should have rejected it"); compiler-IR backstop
+finish-32	compiler/src/ir/rv64/finish.rs@rv64 lower: internal code/pool layout error (baked branch {	internal invariant, CLI unreachable — the rv64 lowering message itself declares it internal ("internal:" / "plan should have rejected it"); compiler-IR backstop
+mod-33	compiler/src/ir/rv64/mod.rs@rv64 lower: internal code/pool layout error	internal invariant, CLI unreachable — the rv64 lowering message itself declares it internal ("internal:" / "plan should have rejected it"); compiler-IR backstop
+asm_pretty-35	view/src/rt/asm_pretty.rs@truncated push_u16	internal formatter invariant: truncated push_u16 operand (decoder cannot be fed a truncating payload via the CLI)
+asm_pretty-36	view/src/rt/asm_pretty.rs@truncated push_buf	internal formatter invariant: truncated push_buf operand
+asm_pretty-37	view/src/rt/asm_pretty.rs@truncated push_buf_long	internal formatter invariant: truncated push_buf_long operand
+asm_pretty-38	view/src/rt/asm_pretty.rs@truncated jump immediate	internal formatter invariant: truncated jump immediate
+asm_pretty-39	view/src/rt/asm_pretty.rs@truncated lib-call immediate	internal formatter invariant: truncated lib-call immediate

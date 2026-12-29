@@ -1,7 +1,6 @@
-//! H5 lane B — the C3 constant-fold MATRIX (plan H5 item 2 / campaign
-//! hard-h5 task B).
+//! Constant-folding checks against independent arithmetic.
 //!
-//! The law (vm/src/lang/syntax/expr.rs `fold_uint_literal_result` +
+//! The law (compiler/src/lang/syntax/expr.rs `fold_uint_literal_result` +
 //! `combine_uint_literals`, quoted here as the spec), table-driven with the
 //! expected value computed IN THE TEST by u128 checked arithmetic:
 //! - both operands untyped → WIDEN: the fold keeps the operands' joined
@@ -12,7 +11,8 @@
 //! - a value past u128 anywhere is "exceeds u128";
 //! - division/modulo by zero and subtraction underflow are compile errors,
 //!   dead branches included;
-//! - shifts fold under the same two regimes;
+//! - shifts use only the left width. Typed shifts truncate shifted-out
+//!   bits and reject counts at or above that width. Untyped data can widen;
 //! - the G4 cross-cluster check runs BEFORE the fold.
 //!
 //! Every OK cell is additionally pinned BYTE-EXACT against its
@@ -38,6 +38,7 @@ fn compile_flavor(src: &str) -> Result<vm::contract::ContractSto, String> {
         GuardLevel::L2,
         false,
         &[],
+        &hacash_params::address_policy(),
     )
     .map(|out| out.release.0.into_sto())
     .map_err(|e| e.to_string())
@@ -120,7 +121,7 @@ fn checked_pow(a: u128, b: u128) -> Option<u128> {
         (_, 0) => Some(1),
         (0, _) => Some(0),
         (1, _) => Some(1),
-        (a, b) if b >= 128 => None, // 2^128 already overflows
+        (_, b) if b >= 128 => None, // 2^128 already overflows
         (a, b) => {
             let mut acc: u128 = 1;
             for _ in 0..b {
@@ -174,6 +175,10 @@ fn expect_fold(op: &str, a: u128, b: u128, prod_l: u8, prod_r: u8, typed: bool) 
             Some(if op == "/" { a / b } else { a % b })
         }
         "**" => checked_pow(a, b),
+        "<<" | ">>" if typed && b >= u128::from(prod_l) => {
+            return Verdict::Err("shift amount");
+        }
+        "<<" if typed => Some((a << b) & cap_max(prod_l)),
         "<<" => {
             if a == 0 {
                 Some(0)
@@ -226,7 +231,11 @@ fn check_cell(
 ) {
     let cell = format!("C3: ({lhs}) {op} ({rhs})");
     let src = wrap_u128(&format!("return {lhs} {op} {rhs}"));
-    let typed = face_l.1 || face_r.1;
+    let (target, typed) = if matches!(op, "<<" | ">>") {
+        face_l
+    } else {
+        (face_l.0.max(face_r.0), face_l.1 || face_r.1)
+    };
     match expect_fold(op, a, b, face_l.0, face_r.0, typed) {
         Verdict::Ok(result) => {
             let folded = match compile_flavor(&src) {
@@ -235,7 +244,7 @@ fn check_cell(
                     "cell [{cell}] must COMPILE (expect fold to {result}); input:\n{src}\nerror: {e}"
                 ),
             };
-            let twin_src = wrap_u128(&twin_body(result, face_l.0.max(face_r.0), typed));
+            let twin_src = wrap_u128(&twin_body(result, target, typed));
             let twin = match compile_flavor(&twin_src) {
                 Ok(sto) => function_code(&sto, &cell),
                 Err(e) => panic!("cell [{cell}] twin must COMPILE; input:\n{twin_src}\nerror: {e}"),
@@ -436,21 +445,18 @@ fn c3_matrix_untyped_shifts_two_regimes() {
 }
 
 // ---------------------------------------------------------------------------
-// SEG4 — the typed shift cap: `1u<W> << s` with s ∈ {w-1, w, 300} — the
-// untyped shift side's natural width lifts the cap, and past-u128 stays
-// "exceeds u128". Byte-pinned where OK.
+// SEG4 — typed shifts: the amount must be below the data width, even
+// if its own natural width is larger. Byte-pinned where OK.
 // ---------------------------------------------------------------------------
 
 #[test]
-fn c3_matrix_typed_shifts_cap_then_exceed() {
+fn c3_matrix_typed_shifts_check_the_count() {
     let mut ok = 0usize;
     let mut err = 0usize;
     for (bits, n) in [(8u8, "u8"), (16, "u16"), (32, "u32"), (64, "u64")] {
         for s in [(bits - 1) as u16, bits as u16, 300u16] {
             let lhs = format!("1{n}");
             let rhs = format!("{s}");
-            // `1u<W>` is a visible typed face (CU<W>(P1)); the untyped shift
-            // side rides its natural width. cap = max(W, natural(s)).
             let face_l = (bits, true);
             let face_r = (bits_of(s as u128), false);
             match expect_fold("<<", 1, s as u128, face_l.0, face_r.0, true) {
@@ -460,14 +466,14 @@ fn c3_matrix_typed_shifts_cap_then_exceed() {
             check_cell("<<", &lhs, &rhs, 1, s as u128, face_l, face_r);
         }
     }
-    // w=128: `1u128 << 127` fits exactly; `<< 128` exceeds u128.
+    // w=128: `1u128 << 127` fits exactly; `<< 128` has an invalid count.
     let lhs = "1u128";
     check_cell("<<", lhs, "127", 1, 127, (128, true), (8, false));
     ok += 1;
     let src = wrap_u128("return 1u128 << 128");
     match compile_flavor(&src) {
         Ok(_) => panic!("1u128 << 128 must FAIL; input:\n{src}"),
-        Err(e) => assert!(e.contains("exceeds u128"), "{e}"),
+        Err(e) => assert!(e.contains("shift amount 128 must be less than 128"), "{e}"),
     }
     err += 1;
     assert_eq!((ok, err), (5, 9), "the typed shift quadrant drifted");

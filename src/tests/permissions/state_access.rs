@@ -115,7 +115,7 @@ pub fn register(registry: &mut TestRegistry) {
             TestStep::Verify {
                 description: "Verify View mode write failed".to_string(),
                 assertion: Assertion::TxFailure {
-                    error_contains: Some("InstDisabled(22)".to_string()),
+                    error_contains: Some("InstDisabled(362)".to_string()),
                 },
             },
         ],
@@ -155,7 +155,7 @@ pub fn register(registry: &mut TestRegistry) {
             TestStep::Verify {
                 description: "Verify View mode delete failed".to_string(),
                 assertion: Assertion::TxFailure {
-                    error_contains: Some("InstDisabled(22)".to_string()),
+                    error_contains: Some("InstDisabled(362)".to_string()),
                 },
             },
         ],
@@ -195,7 +195,7 @@ pub fn register(registry: &mut TestRegistry) {
             TestStep::Verify {
                 description: "Verify Pure mode read global failed".to_string(),
                 assertion: Assertion::TxFailure {
-                    error_contains: Some("InstDisabled(22)".to_string()),
+                    error_contains: Some("InstDisabled(362)".to_string()),
                 },
             },
         ],
@@ -235,7 +235,7 @@ pub fn register(registry: &mut TestRegistry) {
             TestStep::Verify {
                 description: "Verify Pure mode write global failed".to_string(),
                 assertion: Assertion::TxFailure {
-                    error_contains: Some("InstDisabled(22)".to_string()),
+                    error_contains: Some("InstDisabled(362)".to_string()),
                 },
             },
         ],
@@ -368,7 +368,7 @@ pub fn register(registry: &mut TestRegistry) {
             TestStep::Verify {
                 description: "Verify View mode storage write is prohibited".to_string(),
                 assertion: Assertion::TxFailure {
-                    error_contains: Some("InstDisabled(22)".to_string()),
+                    error_contains: Some("InstDisabled(362)".to_string()),
                 },
             },
         ],

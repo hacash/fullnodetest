@@ -2,9 +2,9 @@
 //! pinned engine-vs-engine on the rv64 channel.
 //!
 //! The interpreter (`value/cast.rs arithmetic_args2` + `binop_arithmetic`)
-//! widens each integer pair to the wider side and checks the overflow face
-//! AT that width; shifts are `checked_shl`/`checked_shr` (the AMOUNT must
-//! be < the width; the value side truncates silently); `as bytes` is
+//! widens ordinary arithmetic pairs to the wider side and checks overflow
+//! at that width. Shifts keep the left width, reject counts >= that width,
+//! and discard shifted-out bits. The `as bytes` conversion uses
 //! `scalar_bytes` (width-exact big-endian, bool → 1 canonical byte).
 //! Every row below is an agree4 (interpreter == all three rv64 modes,
 //! value or exit code) unless marked as a compile reject — the two legal
@@ -71,18 +71,14 @@ fn t1_shift_amount_beyond_u64_width() {
     let body = "var a = 1u64\nvar b = byte(data, 0) as u64\nreturn (a << b) as bytes";
     let inputs: Vec<Vec<u8>> = [63u8, 64, 65, 128, 255].iter().map(|&b| vec![b]).collect();
     agree4(body, &inputs);
-    // const form (aud-vmfix re-pin, fsr C3 law): a TYPED literal shift caps
-    // at the widest operand width — `1u64 << 64` overflows u64 at fold time
-    // and is a compile error at the shared front end (was: folded nothing,
-    // trapped unconditionally at runtime). Text pinned verbatim from the
-    // current front end.
+    // A typed literal's left width also limits the count during folding.
     rv64_must_reject(
         "return (1u64 << 64) as bytes",
-        "integer literal expression result 18446744073709551616 does not fit 'u64' (max 18446744073709551615) (plan C3: a typed literal operation takes the widest operand width; write a wider type)",
+        "shift amount 64 must be less than 64 for 'u64'",
     );
     rv64_must_reject(
         "return (1u64 << 65) as bytes",
-        "integer literal expression result 36893488147419103232 does not fit 'u64' (max 18446744073709551615) (plan C3: a typed literal operation takes the widest operand width; write a wider type)",
+        "shift amount 65 must be less than 64 for 'u64'",
     );
     agree4("var a = 7u64\nreturn (a >> 64) as bytes", &[vec![]]);
     // literal-slot form (the pre-study plan row): the amount lives in a
@@ -158,10 +154,9 @@ fn t1_mixed_width_pairs_widen_not_fault() {
         "var a = 255u8\nvar b = 1u64\nreturn (a * b) as bytes",
         &[vec![]],
     );
-    // narrow << u64 amount keeps the u64 plane (no u8 truncation)
+    // The amount does not widen the left operand. 200 << 1 yields 144u8.
     agree4("var a = 200u8\nreturn (a << 1u64) as bytes", &[vec![]]);
-    // narrow << narrow mixed widths widen to the wider side: 1u8 << 9u16
-    // is Ok(U16(512)) — amount 9 < width 16, no u8 plane involved
+    // The count 9 is out of range for the u8 left operand.
     agree4(
         "var a = 1u8\nvar b = 9u16\nreturn (a << b) as bytes",
         &[vec![]],
@@ -268,9 +263,13 @@ fn t1_fused_le_gate_bare_shift_faults() {
         "var b = byte(data, 0)\nvar c = byte(data, 1)\nvar s = (b << 8) | c\nreturn s as bytes",
         &[vec![0xAB, 0xCD]],
     );
-    // width-pinned amount fuses and agrees
+    // A wide count still faults. Only widening b makes this load valid.
     agree4(
         "var b = byte(data, 0)\nvar c = byte(data, 1)\nvar s = ((b << 8u64) | c)\nreturn s as bytes",
+        &[vec![0xAB, 0xCD]],
+    );
+    agree4(
+        "var b = byte(data, 0)\nvar c = byte(data, 1)\nvar s = (((b as u64) << 8) | c)\nreturn s as bytes",
         &[vec![0xAB, 0xCD]],
     );
     // BE mul-add group: multiplier literals keep the interpreter

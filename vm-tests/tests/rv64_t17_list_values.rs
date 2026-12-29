@@ -12,8 +12,8 @@
 mod c3lib;
 
 use c3lib::{Interp, Rv64};
-use vm::calc::{CalcFnObj, CalcRunLimits};
-use vm::ir::rv64::{ARENA_SIZE_MAX, Rv64Mode, lower_body_mode_arena};
+use fitsh_compiler::ir::rv64::{ARENA_SIZE_MAX, Rv64Mode, lower_body_mode_arena};
+use rv64::{CalcFnObj, CalcRunLimits};
 
 fn interp_obs(it: &Interp, input: &[u8]) -> Result<Vec<u8>, u64> {
     it.run(input).map_err(|f| f.code as u64)
@@ -26,14 +26,14 @@ struct Rv64Ctr {
 impl Rv64Ctr {
     fn try_build(body: &str) -> Result<Self, String> {
         let (ir, _) = c3lib::frontend(body)?;
-        let cap = vm::calc::SpaceCap::new(0);
+        let cap = vm::rt::calc::SpaceCap::new(0);
         let mut engines = Vec::new();
         for &mode in c3lib::MODES.iter() {
-            let lo = lower_body_mode_arena(&ir, true, mode, ARENA_SIZE_MAX)
+            let lo = lower_body_mode_arena(&ir, true, mode, ARENA_SIZE_MAX, &test_address_policy())
                 .map_err(|e| format!("rv64(lower,{mode:?}): {e}"))?;
             let profile = match mode {
-                Rv64Mode::Im => vm::calc::container::CALC_PROFILE_RV64IM,
-                _ => vm::calc::container::CALC_PROFILE_RV64IMC,
+                Rv64Mode::Im => vm::rt::calc::container::CALC_PROFILE_RV64IM,
+                _ => vm::rt::calc::container::CALC_PROFILE_RV64IMC,
             };
             let container = lo
                 .pack_segments_profile(&cap, 64, 4800, 16, profile)
@@ -41,9 +41,9 @@ impl Rv64Ctr {
             let bytes = container
                 .encode()
                 .map_err(|e| format!("rv64(encode,{mode:?}): {e}"))?;
-            let (rebuilt, _) = vm::calc::container::CalcContainer::decode(&bytes)
+            let (rebuilt, _) = vm::rt::calc::container::CalcContainer::decode(&bytes)
                 .map_err(|e| format!("rv64(roundtrip,{mode:?}): {e}"))?;
-            let fno = CalcFnObj::build(rebuilt, &cap, vm::calc::CalcHostConfig::new())
+            let fno = CalcFnObj::build(rebuilt, &cap, rv64::CalcHostConfig::new())
                 .map_err(|e| format!("rv64(build,{mode:?}): {e}"))?;
             engines.push((mode, fno));
         }
@@ -553,7 +553,7 @@ fn t17_production_entry_accepts_general_list_values() {
     // list faces compiles end to end (the OP_CONSTRUCT boundary no longer
     // rewrites these to a reject).
     let src = "pragma fitsh 1.0.0\ncontract D {\n    function rv64im k(data: bytes) -> bytes {\n        var l = [1u64, 2u64, 3u64]\n        var m = l\n        var a = take_first(m)\n        insert(l, 0u64, a)\n        remove(l, 2u64)\n        var b = [7u64]\n        merge(l, b)\n        return length(l) as bytes\n    }\n}\n";
-    vm::fitshc::compile_with_rv64im(src, &[])
+    fitsh_compiler::fitshc::compile_with_rv64im(src, &[], &test_address_policy())
         .unwrap_or_else(|e| panic!("production entry must compile the body: {e}"));
 }
 
@@ -610,4 +610,13 @@ fn t17_merge_into_untyped_receiver_adopts_the_source_width() {
         "var a = []\nvar b = [1u128, 2u128]\nmerge(a, b)\nreturn (a[1] as bytes)",
         &one(),
     );
+}
+
+fn test_address_policy() -> chain_policy::ChainPolicy {
+    hvm_address::VmPolicy::bind_versions(
+        chain_policy::ChainPolicy::from_bits(35, chain_policy::Signer::ReservedLow32(0)).unwrap(),
+        1,
+        5,
+    )
+    .unwrap()
 }

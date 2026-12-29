@@ -5,7 +5,7 @@
 //!
 //! Read-only by design: assertions never mutate the chain or the context;
 //! they compare context state (last_return / last_error / last_vm_gas_used
-//! / submitted_tx_hashes / variables) against expectations, going through
+//! / submitted_tx_ids / variables) against expectations, going through
 //! `query.rs` for balances, storage values and receipts. Block-order
 //! assertions infer the block height from the receipts unless one is given
 //! explicitly, then require strictly increasing positions in the block's
@@ -153,31 +153,31 @@ impl TestRunner {
                     return Err("SubmittedTxsInBlockOrder requires at least one offset".to_string());
                 }
 
-                let mut hashes = Vec::with_capacity(offsets_from_end.len());
+                let mut ids = Vec::with_capacity(offsets_from_end.len());
                 for offset in offsets_from_end {
-                    hashes.push(self.submitted_hash_from_end(context, *offset)?.to_string());
+                    ids.push(self.submitted_id_from_end(context, *offset)?.to_string());
                 }
 
                 let inferred_height = if let Some(height) = block_height {
                     *height
                 } else {
                     let mut height: Option<u64> = None;
-                    for hash in &hashes {
-                        let receipt = self.query_debug_transaction_receipt(hash)?;
+                    for tx_id in &ids {
+                        let receipt = self.query_debug_transaction_receipt(tx_id)?;
                         if receipt.pending || receipt.status != "mined" {
                             return Err(format!(
                                 "Transaction {} is not mined: status={}, pending={}",
-                                hash, receipt.status, receipt.pending
+                                tx_id, receipt.status, receipt.pending
                             ));
                         }
                         let tx_height = receipt.block_height.ok_or_else(|| {
-                            format!("Mined receipt for {} missing block_height", hash)
+                            format!("Mined receipt for {} missing block_height", tx_id)
                         })?;
                         match height {
                             Some(prev) if prev != tx_height => {
                                 return Err(format!(
                                     "Submitted txs are not in the same block: {} at {}, expected {}",
-                                    hash, tx_height, prev
+                                    tx_id, tx_height, prev
                                 ));
                             }
                             Some(_) => {}
@@ -188,22 +188,25 @@ impl TestRunner {
                         .ok_or("No mined block height inferred for submitted tx order assertion")?
                 };
 
-                let block_hashes = self.query_debug_block_tx_hashes(inferred_height)?;
-                let mut positions = Vec::with_capacity(hashes.len());
+                let block_tx_ids = self.query_debug_block_tx_ids(inferred_height)?;
+                let mut positions = Vec::with_capacity(ids.len());
                 let mut last_pos: Option<usize> = None;
-                for hash in &hashes {
-                    let pos = block_hashes.iter().position(|h| h == hash).ok_or_else(|| {
-                        format!(
-                            "Transaction {} not found in debug block tx list at height {}",
-                            hash, inferred_height
-                        )
-                    })?;
+                for tx_id in &ids {
+                    let pos = block_tx_ids
+                        .iter()
+                        .position(|h| h == tx_id)
+                        .ok_or_else(|| {
+                            format!(
+                                "Transaction {} not found in debug block tx list at height {}",
+                                tx_id, inferred_height
+                            )
+                        })?;
                     if let Some(prev) = last_pos
                         && pos <= prev
                     {
                         return Err(format!(
-                            "Submitted tx order mismatch at height {}: offsets {:?}, hashes {:?}, positions {:?}",
-                            inferred_height, offsets_from_end, hashes, positions
+                            "Submitted tx order mismatch at height {}: offsets {:?}, ids {:?}, positions {:?}",
+                            inferred_height, offsets_from_end, ids, positions
                         ));
                     }
                     positions.push(pos);
@@ -216,49 +219,49 @@ impl TestRunner {
                 ))
             }
             Assertion::SubmittedTxMined { offset_from_end } => {
-                let hash = self.submitted_hash_from_end(context, *offset_from_end)?;
+                let tx_id = self.submitted_id_from_end(context, *offset_from_end)?;
                 let receipt = self
-                    .query_debug_transaction_receipt_optional(hash)?
-                    .ok_or_else(|| format!("Submitted tx {} has no debug receipt", hash))?;
+                    .query_debug_transaction_receipt_optional(tx_id)?
+                    .ok_or_else(|| format!("Submitted tx {} has no debug receipt", tx_id))?;
                 if receipt.pending || receipt.status != "mined" {
                     return Err(format!(
                         "Submitted tx {} is not mined: status={}, pending={}",
-                        hash, receipt.status, receipt.pending
+                        tx_id, receipt.status, receipt.pending
                     ));
                 }
                 Ok(format!(
                     "Submitted tx {} mined at height {:?} index {:?}",
-                    hash, receipt.block_height, receipt.index
+                    tx_id, receipt.block_height, receipt.index
                 ))
             }
             Assertion::SubmittedTxNotMined { offset_from_end } => {
-                let hash = self.submitted_hash_from_end(context, *offset_from_end)?;
-                match self.query_debug_transaction_receipt_optional(hash)? {
-                    None => Ok(format!("Submitted tx {} has no mined receipt", hash)),
+                let tx_id = self.submitted_id_from_end(context, *offset_from_end)?;
+                match self.query_debug_transaction_receipt_optional(tx_id)? {
+                    None => Ok(format!("Submitted tx {} has no mined receipt", tx_id)),
                     Some(receipt) if receipt.pending || receipt.status != "mined" => Ok(format!(
                         "Submitted tx {} is not mined: status={}, pending={}",
-                        hash, receipt.status, receipt.pending
+                        tx_id, receipt.status, receipt.pending
                     )),
                     Some(receipt) => Err(format!(
                         "Submitted tx {} unexpectedly mined at height {:?} index {:?}",
-                        hash, receipt.block_height, receipt.index
+                        tx_id, receipt.block_height, receipt.index
                     )),
                 }
             }
             Assertion::RecentTxsMined { count, same_block } => {
-                let hashes = self.recent_submitted_hashes(context, *count)?;
-                let mut heights = Vec::with_capacity(hashes.len());
-                let mut indexes = Vec::with_capacity(hashes.len());
-                for hash in hashes {
-                    let receipt = self.query_debug_transaction_receipt(hash)?;
+                let ids = self.recent_submitted_ids(context, *count)?;
+                let mut heights = Vec::with_capacity(ids.len());
+                let mut indexes = Vec::with_capacity(ids.len());
+                for tx_id in ids {
+                    let receipt = self.query_debug_transaction_receipt(tx_id)?;
                     if receipt.pending || receipt.status != "mined" {
                         return Err(format!(
                             "Transaction {} is not mined: status={}, pending={}",
-                            hash, receipt.status, receipt.pending
+                            tx_id, receipt.status, receipt.pending
                         ));
                     }
                     let height = receipt.block_height.ok_or_else(|| {
-                        format!("Mined receipt for {} missing block_height", hash)
+                        format!("Mined receipt for {} missing block_height", tx_id)
                     })?;
                     heights.push(height);
                     indexes.push(receipt.index.unwrap_or(usize::MAX));
@@ -282,27 +285,27 @@ impl TestRunner {
                 count,
                 block_height,
             } => {
-                let hashes = self.recent_submitted_hashes(context, *count)?;
+                let ids = self.recent_submitted_ids(context, *count)?;
                 let inferred_height = if let Some(height) = block_height {
                     *height
                 } else {
                     let mut height: Option<u64> = None;
-                    for hash in hashes {
-                        let receipt = self.query_debug_transaction_receipt(hash)?;
+                    for tx_id in ids {
+                        let receipt = self.query_debug_transaction_receipt(tx_id)?;
                         if receipt.pending || receipt.status != "mined" {
                             return Err(format!(
                                 "Transaction {} is not mined: status={}, pending={}",
-                                hash, receipt.status, receipt.pending
+                                tx_id, receipt.status, receipt.pending
                             ));
                         }
                         let tx_height = receipt.block_height.ok_or_else(|| {
-                            format!("Mined receipt for {} missing block_height", hash)
+                            format!("Mined receipt for {} missing block_height", tx_id)
                         })?;
                         match height {
                             Some(prev) if prev != tx_height => {
                                 return Err(format!(
                                     "Recent txs are not in the same block: {} at {}, expected {}",
-                                    hash, tx_height, prev
+                                    tx_id, tx_height, prev
                                 ));
                             }
                             Some(_) => {}
@@ -312,22 +315,25 @@ impl TestRunner {
                     height.ok_or("No mined block height inferred for block order assertion")?
                 };
 
-                let block_hashes = self.query_debug_block_tx_hashes(inferred_height)?;
+                let block_tx_ids = self.query_debug_block_tx_ids(inferred_height)?;
                 let mut last_pos: Option<usize> = None;
-                let mut positions = Vec::with_capacity(hashes.len());
-                for hash in hashes {
-                    let pos = block_hashes.iter().position(|h| h == hash).ok_or_else(|| {
-                        format!(
-                            "Transaction {} not found in debug block tx list at height {}",
-                            hash, inferred_height
-                        )
-                    })?;
+                let mut positions = Vec::with_capacity(ids.len());
+                for tx_id in ids {
+                    let pos = block_tx_ids
+                        .iter()
+                        .position(|h| h == tx_id)
+                        .ok_or_else(|| {
+                            format!(
+                                "Transaction {} not found in debug block tx list at height {}",
+                                tx_id, inferred_height
+                            )
+                        })?;
                     if let Some(prev) = last_pos
                         && pos <= prev
                     {
                         return Err(format!(
                             "Transaction order mismatch at height {}: {:?} positions {:?}",
-                            inferred_height, hashes, positions
+                            inferred_height, ids, positions
                         ));
                     }
                     last_pos = Some(pos);

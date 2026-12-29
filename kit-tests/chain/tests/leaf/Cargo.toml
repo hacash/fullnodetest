@@ -1,0 +1,22 @@
+[package]
+name = "kit-test-chain"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[lib]
+path = "mod.rs"
+
+[features]
+default = ["execute"]
+execute = ["chain/execute"]
+
+[dependencies]
+chain-policy = { path = "../../../../protocol/policy" }
+chain = { path = "../.." }
+engine = { path = "../../../engine" }
+base = { path = "../../../../protocol/base" }
+sys = { path = "../../../../protocol/sys" }
+field = { path = "../../../../protocol/field" }
+protocol = { default-features = false, path = "../../../../protocol/protocol" }
+action-derive = { path = "../../../../protocol/action-derive" }

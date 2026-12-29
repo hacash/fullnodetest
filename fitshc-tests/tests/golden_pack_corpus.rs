@@ -1,34 +1,16 @@
-//! IA-FNT-03 (P1): the corpus-side mirror of the main repo's three golden
-//! tests — now `golden_pack.rs`, `golden_artifacts.rs` and
-//! `locked_not_blessed.rs` in this very directory (GP-TESTMOVE moved the
-//! whole FN `fitshc/tests` tree into `fitshc-tests/tests/`, fixtures
-//! included). This file predates that move, when it read the golden pack
-//! read-only across the repo boundary through `../../fullnode/fitshc`; it
-//! is kept as the count-agnostic mirror and now resolves the same fixtures
-//! locally at `tests/golden/`.
-//! The golden tree is never written: fresh builds and deploys land in a
-//! self-deleting temp `--target`, everything else lives in /tmp scratch.
-//!
-//! Count-independence contract (G3 may still add entries/kernels to the
-//! golden pack): no committed count is hard-coded.
-//!   * test entries are derived from the directory — every `*.test.fitsh`
-//!     with a committed sibling `.lock` (the release-flavor entry carries
-//!     only `.release.lock` and is gated by golden_release.rs, not here);
-//!   * root counts come from each run's own `--json` document
-//!     (`passed == roots.len()`);
-//!   * artifact file sets come from the fixture vs fresh directory walks;
-//!   * deploy units come from the committed `*.submit.json` stems.
-//! Structural overlays pin only append-semantics ("design/Units:Client ride
-//! last"), never exact lengths.
-//!
-//! Failure messages always name the entry / file that drifted.
+//! Build and execute the golden pack as a single project.
+
+#[path = "support/golden.rs"]
+mod golden;
 
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::process::Command;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde_json::Value;
+
+#[path = "support/transaction.rs"]
+mod transaction;
 
 use fitshc::fitshcfg::{
     TomlFlavor, const_scalar_overrides, load_flavored, load_for_entry_flavor, merge_addrs,
@@ -94,16 +76,12 @@ impl Drop for Scratch {
 }
 
 fn run_fitshc(cwd: &Path, args: &[&str]) -> std::process::Output {
-    Command::new(env!("CARGO_BIN_EXE_fitshc"))
+    golden::fitshc()
         .current_dir(cwd)
         .args(args)
         .output()
         .expect("spawn the fitshc binary")
 }
-
-// ---------------------------------------------------------------------------
-// golden_pack.rs — the locked whole-pack gate (CLI form)
-// ---------------------------------------------------------------------------
 
 /// Every `*.test.fitsh` in the golden pack that carries a committed
 /// debug-flavor lock (`<file>.lock`). The release-only entry carries
@@ -200,17 +178,18 @@ fn locked_pack_runs_every_committed_entry_green() {
     }
 }
 
-// ---------------------------------------------------------------------------
-// golden_pack.rs — structural overlays / [src] / include / addr law (lib API)
-// ---------------------------------------------------------------------------
-
 /// The debug overlay appends `design.test.fitsh` (last) to the base test
 /// files; every resolved entry exists. Port of golden_pack.rs
 /// `overlay_debug_appends_design_test`, length-pinned names replaced by
 /// membership + append-semantics.
 #[test]
 fn overlay_debug_appends_design_test() {
-    let cfg = load_flavored(&golden(), TomlFlavor::Debug).unwrap();
+    let cfg = load_flavored(
+        &golden(),
+        TomlFlavor::Debug,
+        &hacash_params::address_policy(),
+    )
+    .unwrap();
     let names: Vec<String> = cfg
         .test_files
         .iter()
@@ -231,10 +210,6 @@ fn overlay_debug_appends_design_test() {
         Some("design.test.fitsh"),
         "the debug overlay appends design.test.fitsh last: {names:?}"
     );
-    // Existence is checked on the RESOLVED entries, not on their
-    // file_name rejoined onto the pack root: the struct suites live in
-    // the `struct/` subdirectory (M2 unlock), so flattening through
-    // file_name() would look for them at the wrong level.
     for p in &cfg.test_files {
         assert!(
             p.is_file(),
@@ -257,7 +232,12 @@ fn overlay_debug_appends_design_test() {
 /// positions/length replaced by membership + append-semantics.
 #[test]
 fn overlay_release_appends_units_client() {
-    let cfg = load_flavored(&golden(), TomlFlavor::Release).unwrap();
+    let cfg = load_flavored(
+        &golden(),
+        TomlFlavor::Release,
+        &hacash_params::address_policy(),
+    )
+    .unwrap();
     let labels: Vec<String> = cfg
         .entries
         .iter()
@@ -290,11 +270,12 @@ fn overlay_release_appends_units_client() {
 }
 
 fn release_cfg(entry: &Path) -> BuildConfig {
-    let toml = load_for_entry_flavor(entry, TomlFlavor::Release).expect("fitsh.toml");
+    let toml = load_for_entry_flavor(entry, TomlFlavor::Release, &hacash_params::address_policy())
+        .expect("fitsh.toml");
     BuildConfig {
         header_check: true,
         addr_overrides: merge_addrs(std::collections::BTreeMap::new(), &toml.addr),
-        const_overrides: const_scalar_overrides(&toml).unwrap(),
+        const_overrides: const_scalar_overrides(&toml, &hacash_params::address_policy()).unwrap(),
         src_map: toml.src.clone(),
         ..Default::default()
     }
@@ -304,7 +285,12 @@ fn release_cfg(entry: &Path) -> BuildConfig {
 /// Port of golden_pack.rs `src_map_points_libmath_into_libs`.
 #[test]
 fn src_map_points_libmath_into_libs() {
-    let cfg = load_flavored(&golden(), TomlFlavor::Release).unwrap();
+    let cfg = load_flavored(
+        &golden(),
+        TomlFlavor::Release,
+        &hacash_params::address_policy(),
+    )
+    .unwrap();
     let p = cfg.src.get("LibMath").expect("[src] LibMath");
     assert!(p.ends_with("libs/LibMath.fitsh"), "{}", p.display());
     assert!(p.is_file(), "LibMath source missing: {}", p.display());
@@ -317,7 +303,7 @@ fn src_map_points_libmath_into_libs() {
 fn include_splices_bump_into_app() {
     let app = golden().join("App.fitsh");
     let src = std::fs::read_to_string(&app).unwrap();
-    let (out, files) = expand_includes(&app, &src).unwrap();
+    let (out, files) = expand_includes(&app, &src, &hacash_params::address_policy()).unwrap();
     assert!(out.contains("function inline bump"), "{out}");
     assert!(!out.contains("include \"inc/bump.fitsh\""), "{out}");
     assert!(files.iter().any(|p| p.ends_with("inc/bump.fitsh")));
@@ -329,8 +315,13 @@ fn include_splices_bump_into_app() {
 fn build_app_binds_toml_addr_and_src() {
     let app = golden().join("App.fitsh");
     let src = std::fs::read_to_string(&app).unwrap();
-    let (out, _, _, _, tests) = compile_fitsh_with_calcs(&src, &app, &release_cfg(&app))
-        .unwrap_or_else(|e| panic!("build App: {e}"));
+    let (out, _, _, _, tests) = compile_fitsh_with_calcs(
+        &src,
+        &app,
+        &release_cfg(&app),
+        &hacash_params::address_policy(),
+    )
+    .unwrap_or_else(|e| panic!("build App: {e}"));
     assert_eq!(out.2, "App");
     assert!(tests.unresolved_addrs.is_empty());
 }
@@ -341,8 +332,13 @@ fn build_app_binds_toml_addr_and_src() {
 fn build_units_emits_client_using_in_file_helper() {
     let units = golden().join("Units.fitsh");
     let src = std::fs::read_to_string(&units).unwrap();
-    let (_, _, _, _, tests) = compile_fitsh_with_calcs(&src, &units, &release_cfg(&units))
-        .unwrap_or_else(|e| panic!("build Units: {e}"));
+    let (_, _, _, _, tests) = compile_fitsh_with_calcs(
+        &src,
+        &units,
+        &release_cfg(&units),
+        &hacash_params::address_policy(),
+    )
+    .unwrap_or_else(|e| panic!("build Units: {e}"));
     let names: Vec<&str> = tests.contracts.iter().map(|(n, _)| n.as_str()).collect();
     assert_eq!(names, ["Helper", "Client"]);
     assert_eq!(tests.units_order.last().unwrap().name(), "Client");
@@ -356,7 +352,14 @@ fn build_units_emits_client_using_in_file_helper() {
 #[test]
 fn build_all_release_compiles_the_committed_surface() {
     let pack = golden();
-    let targets = resolve_build_targets(Some(&pack), true, None, TomlFlavor::Release).unwrap();
+    let targets = resolve_build_targets(
+        Some(&pack),
+        true,
+        None,
+        TomlFlavor::Release,
+        &hacash_params::address_policy(),
+    )
+    .unwrap();
     let labels: Vec<String> = targets
         .iter()
         .map(|t| {
@@ -375,8 +378,13 @@ fn build_all_release_compiles_the_committed_surface() {
     }
     for t in &targets {
         let src = std::fs::read_to_string(&t.file).unwrap();
-        compile_fitsh_with_calcs(&src, &t.file, &release_cfg(&t.file))
-            .unwrap_or_else(|e| panic!("build {}: {e}", t.file.display()));
+        compile_fitsh_with_calcs(
+            &src,
+            &t.file,
+            &release_cfg(&t.file),
+            &hacash_params::address_policy(),
+        )
+        .unwrap_or_else(|e| panic!("build {}: {e}", t.file.display()));
     }
 }
 
@@ -387,30 +395,25 @@ fn build_without_addr_is_a_hard_error() {
     let app = golden().join("App.fitsh");
     let src = std::fs::read_to_string(&app).unwrap();
     let cfg = BuildConfig {
-        src_map: load_for_entry_flavor(&app, TomlFlavor::Release)
+        src_map: load_for_entry_flavor(&app, TomlFlavor::Release, &hacash_params::address_policy())
             .unwrap()
             .src,
         ..Default::default()
     };
-    let err = match compile_fitsh_with_calcs(&src, &app, &cfg) {
+    let err = match compile_fitsh_with_calcs(&src, &app, &cfg, &hacash_params::address_policy()) {
         Ok(_) => panic!("expected missing [addr]"),
         Err(e) => e,
     };
     assert!(err.contains("no address for"), "{err}");
 }
 
-/// IA-GOLD-13 (gold-demo kernel follow-up): every rv64im kernel declared by
-/// Calc.fitsh enters the pack — each bodyless `function rv64im <name>`
-/// resolves to calc/<name>.rs (resolution order 3), builds through the real
-/// rust cross-toolchain and injects a verified HCF1 container. Port of
-/// golden_pack.rs `build_calc_binds_the_rust_kernel` in count-agnostic
-/// form: the expected kernel set derives from the source declarations.
 #[test]
 fn build_calc_binds_the_rust_kernel() {
     let p = golden().join("Calc.fitsh");
     let src = std::fs::read_to_string(&p).unwrap();
     let (_, artifacts, _, _, tests) =
-        compile_fitsh_with_calcs(&src, &p, &release_cfg(&p)).expect("build Calc");
+        compile_fitsh_with_calcs(&src, &p, &release_cfg(&p), &hacash_params::address_policy())
+            .expect("build Calc");
     // Count-agnostic: the expected kernel set derives from Calc.fitsh's own
     // `function rv64im <name>` declarations — the pack may gain or drop
     // kernels without editing this test.
@@ -470,10 +473,6 @@ fn build_calc_binds_the_rust_kernel() {
     assert!(tests.contracts.iter().any(|(n, _)| n == "Calc"));
 }
 
-// ---------------------------------------------------------------------------
-// golden_artifacts.rs — committed fixtures vs a fresh build (CLI form)
-// ---------------------------------------------------------------------------
-
 ///
 fn file_set(dir: &Path) -> Vec<PathBuf> {
     let mut out = Vec::new();
@@ -501,7 +500,7 @@ fn is_submit_json(rel: &Path) -> bool {
 /// The committed build products under `golden/target/{release,debug}` are
 /// byte-identical to what the real binary regenerates today: file sets
 /// equal (`*.tx` excluded), every file byte-equal, `*.submit.json` equal
-/// except the wall-clock `tx`/`sign_hash` fields. The deploy units are
+/// except the fields derived from the timestamp. The deploy units are
 /// derived from the committed submit.json stems. Regeneration cwd/args
 /// mirror golden/README.md's recipe (`build --all fitshc-tests/tests/golden`
 /// from the repo root, deploy from the golden dir). Port of
@@ -596,14 +595,12 @@ fn golden_artifacts_match_a_fresh_build() {
                 let mut fresh_doc: Value =
                     serde_json::from_slice(&fs::read(&fresh_path).unwrap()).unwrap();
                 for doc in [&mut expected_doc, &mut fresh_doc] {
-                    let obj = doc.as_object_mut().expect("submit.json is an object");
-                    obj.remove("tx");
-                    obj.remove("sign_hash");
+                    transaction::check_submit(doc);
                 }
                 assert_eq!(
                     expected_doc,
                     fresh_doc,
-                    "{}: submit.json differs beyond tx/sign_hash",
+                    "{}: submit.json metadata differs",
                     fixture_path.display()
                 );
             } else {
@@ -620,16 +617,6 @@ fn golden_artifacts_match_a_fresh_build() {
     }
 }
 
-// ---------------------------------------------------------------------------
-// locked_not_blessed.rs — BTP-T9 not-blessed summary law (CLI form)
-// ---------------------------------------------------------------------------
-
-/// `, N not blessed` is a BLESS-only summary suffix (BTP-T9/T7): a plain or
-/// `--locked` run writes no lock, so a failed root there must not produce
-/// the count — neither in the plain-text summary nor as a JSON key at any
-/// level; `--bless` keeps the withheld-root count. Self-contained scratch
-/// fixture; the real binary drives the renderers. Port of
-/// locked_not_blessed.rs `locked_run_never_reports_not_blessed`.
 #[test]
 fn locked_run_never_reports_not_blessed() {
     // ---- --locked: red root, no lock file -> mismatch, NO not-blessed ----
@@ -687,7 +674,6 @@ fn locked_run_never_reports_not_blessed() {
     );
     assert_eq!(file["failed"], serde_json::json!(1));
 
-    // ---- --bless keeps the T7 law: withheld root counted ----
     let blessed = Scratch::new("bless");
     write_pick_fixture(blessed.path(), "require 1, false");
     let out = run_fitshc(

@@ -603,6 +603,21 @@ impl FuzzStats {
 }
 
 fn run_round(seed: u64, attempts_cap: usize, compiled_target: usize, n_inputs: usize) -> FuzzStats {
+    // The generated expressions can be as deep as those accepted by the CLI.
+    std::thread::Builder::new()
+        .stack_size(32 * 1024 * 1024)
+        .spawn(move || run_round_inner(seed, attempts_cap, compiled_target, n_inputs))
+        .expect("spawn compiler worker")
+        .join()
+        .unwrap_or_else(|panic| std::panic::resume_unwind(panic))
+}
+
+fn run_round_inner(
+    seed: u64,
+    attempts_cap: usize,
+    compiled_target: usize,
+    n_inputs: usize,
+) -> FuzzStats {
     let t0 = Instant::now();
     let mut st = FuzzStats::new();
     let mut rng = Lcg(seed);
@@ -615,14 +630,15 @@ fn run_round(seed: u64, attempts_cap: usize, compiled_target: usize, n_inputs: u
         let mut g12g = Gen::new(Lcg(rng.next()), family);
         let body = g12g.gen_body();
 
-        let toks = match Tokenizer::new(body.as_bytes()).parse() {
+        let toks = match Tokenizer::new(body.as_bytes(), mainnet::params::address_policy()).parse()
+        {
             Ok(t) => t,
             Err(e) => {
                 st.record_reject("frontend-tokenize", &body, &e.to_string());
                 continue;
             }
         };
-        let cap = vm::calc::SpaceCap::new(0);
+        let cap = rv64::SpaceCap::new(0);
         let container = match compile_rv64im_body_kernel(
             "g12_kernel",
             toks,
@@ -632,6 +648,7 @@ fn run_round(seed: u64, attempts_cap: usize, compiled_target: usize, n_inputs: u
             &[],
             &meta,
             &cap,
+            &mainnet::params::address_policy(),
         ) {
             Ok(c) => c,
             Err(e) => {

@@ -1,8 +1,8 @@
 pragma fitsh 1.0.0
 
 // ============================================================================
-// StructVarlen — variable-length struct design standard (golden source;
-// inert until the struct feature lands: not registered in fitsh.toml).
+// StructVarlen — variable-length struct design standard.
+// Checked with the matching test entry in this directory.
 //
 // This file pins variable-length struct semantics. A variable-length field
 // is a bytes-typed field; the runtime form is still a single bytes buffer,

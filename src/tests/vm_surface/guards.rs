@@ -76,31 +76,31 @@ pub fn register(registry: &mut TestRegistry) {
             "VMS.7.10",
             "asset_meta_fields rejects a short blob",
             "asset_meta_fields_rejects_short_blob",
-            "NativeFuncError(92): asset metadata length 29 is not 30",
+            "NativeFuncError(601): asset metadata length 29 is not 30",
         ),
         (
             "VMS.7.11",
             "pack_fungible_amount rejects a reserved serial",
             "pack_fungible_rejects_reserved_serial",
-            "NativeFuncError(92): fungible serial 4 is not hac, sat, hacd, or an asset above 10",
+            "NativeFuncError(601): fungible serial 4 is not hac, sat, hacd, or an asset above 10",
         ),
         (
             "VMS.7.12",
             "pack_fungible_amount rejects serial zero",
             "pack_fungible_rejects_zero_serial",
-            "NativeFuncError(92): fungible serial 0 is not hac, sat, hacd, or an asset above 10",
+            "NativeFuncError(601): fungible serial 0 is not hac, sat, hacd, or an asset above 10",
         ),
         (
             "VMS.7.13",
             "fee_add_bps_ceil rejects a repayment past u64",
             "fee_add_rejects_u64_overflow",
-            "NativeFuncError(92): repayment exceeds u64",
+            "NativeFuncError(601): repayment exceeds u64",
         ),
         (
             "VMS.7.14",
             "hac_zhu_tail rejects a truncated amount",
             "zhu_tail_rejects_short_amount",
-            "NativeFuncError(92): [normal] buffer too short: need 1 got 0",
+            "NativeFuncError(601): buffer too short: need 1 got 0",
         ),
     ];
 

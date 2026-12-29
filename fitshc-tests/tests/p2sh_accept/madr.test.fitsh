@@ -3,7 +3,7 @@ pragma fitsh 1.0.0
 // Acceptance: P2SH develop / compile / debug-deploy / spend.
 // Gate: `fitshc test madr.test.fitsh` from this directory (or with this path).
 //
-// Negative cases assert r["code"], the require code. r["error"] stays the receipt text.
+// Negative cases assert the require value in r["code"]. The lock records the VM code.
 debug TestMadr {
     lib main = 255
     lib test = 254

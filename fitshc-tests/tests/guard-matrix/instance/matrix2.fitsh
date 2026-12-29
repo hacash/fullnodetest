@@ -2,7 +2,7 @@ pragma fitsh 1.0.0
 
 // ============================================================================
 // guard-matrix/instance matrix2 -- the C7 typed-param legs (N18, the
-// L3-normalize closure batch). The v1 matrix (matrix.fitsh) covers the
+// L3-normalize closure batch). The main matrix (matrix.fitsh) covers the
 // C7 runtime receipt through the DEPLOY-ARGV wire entry (construct hook)
 // and the plain/gas faces; these four carriers give the instance-internal
 // boundary its typed-param paths:

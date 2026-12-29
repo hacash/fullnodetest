@@ -1,9 +1,9 @@
-# fitshc test lock v2
-# fitshc 1.0.0  params mainnet d8bf7d160e305f3e  height 100000  kernels 1ff87e8689210d0340411a5d62ca2c7b88c929808c3ecba8ff48fef230cef178, 7041548af6e25547ac4886cfb0f78c86c59931e388e17f53e72852a45d25e55b  guard L2
+# fitshc test lock
+# fitshc params mainnet b864d9eaa3f41105  height 100000  kernels 1ff87e8689210d0340411a5d62ca2c7b88c929808c3ecba8ff48fef230cef178, 7041548af6e25547ac4886cfb0f78c86c59931e388e17f53e72852a45d25e55b  guard L2
 
 [S5LadderTests::bool_noncanon]
-gas = compute 0 resource 0 storage 0
-revert = CalcTrap(155): calc kernel trap
+gas = compute 108 resource 183 storage 0
+failure = {"cause":801,"code":801,"exit":"fault","kind":"other","origin":5,"stage":"vm","vm":801}
 result = ok
 
 [S5LadderTests::bool_ok]
@@ -13,13 +13,13 @@ hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
 result = ok
 
 [S5LadderTests::ladder_bad_addr]
-gas = compute 0 resource 0 storage 0
-revert = CalcTrap(155): calc kernel trap
+gas = compute 108 resource 185 storage 0
+failure = {"cause":801,"code":801,"exit":"fault","kind":"other","origin":5,"stage":"vm","vm":801}
 result = ok
 
 [S5LadderTests::ladder_bad_bool]
-gas = compute 0 resource 0 storage 0
-revert = CalcTrap(155): calc kernel trap
+gas = compute 108 resource 185 storage 0
+failure = {"cause":801,"code":801,"exit":"fault","kind":"other","origin":5,"stage":"vm","vm":801}
 result = ok
 
 [S5LadderTests::ladder_ok]
@@ -29,6 +29,6 @@ hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
 result = ok
 
 [S5LadderTests::ladder_short]
-gas = compute 0 resource 0 storage 0
-revert = CalcTrap(155): calc kernel trap
+gas = compute 108 resource 183 storage 0
+failure = {"cause":801,"code":801,"exit":"fault","kind":"other","origin":5,"stage":"vm","vm":801}
 result = ok

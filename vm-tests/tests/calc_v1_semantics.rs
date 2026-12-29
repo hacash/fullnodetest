@@ -2,16 +2,13 @@
 //! profile is admitted (the HASH bit is not), HALT runs, hash ecalls trap,
 //! guest holes/code/rodata trap stores, the stack guard band above the
 //! guest image traps, and any instruction-boundary entry point is
-//! accepted. `CalcFnObj::build_v1` uses the default chain caps.
+//! accepted. `CalcFnObj::build_default` uses the default chain caps.
 
-use vm::calc::SpaceCap;
-use vm::calc::container::CalcContainer;
-use vm::calc::interp;
-use vm::calc::{
-    CALC_CODE_BASE, CALC_PROFILE_HASH, CALC_PROFILE_RV64IM, CALC_PROFILE_RV64IM_B,
-    CALC_PROFILE_RV64IMC, CALC_PROFILE_RV64IMC_B, CalcAbort2, CalcFnObj, CalcHostConfig,
-    CalcRunLimits, HashKind,
-};
+use vm::rt::calc::SpaceCap;
+use vm::rt::calc::container::CalcContainer;
+use rv64::interp;
+use vm::rt::calc::{CALC_CODE_BASE, CALC_PROFILE_HASH, CALC_PROFILE_RV64IM, CALC_PROFILE_RV64IM_B, CALC_PROFILE_RV64IMC, CALC_PROFILE_RV64IMC_B, HashKind};
+use rv64::{CalcAbortKind, CalcFnObj, CalcHostConfig, CalcRunLimits};
 
 fn push(code: &mut Vec<u8>, w: u32) {
     code.extend_from_slice(&w.to_le_bytes());
@@ -85,7 +82,7 @@ fn build_admission_profile_matrix() {
         halt_code(),
         vec![],
     );
-    assert!(CalcFnObj::build_v1(c).is_ok());
+    assert!(CalcFnObj::build_default(c).is_ok());
     // Every B / RVC combination is admitted.
     for profile in [
         CALC_PROFILE_RV64IM_B,
@@ -94,7 +91,7 @@ fn build_admission_profile_matrix() {
     ] {
         let c = container(profile, CALC_CODE_BASE as u32, halt_code(), vec![]);
         assert!(
-            CalcFnObj::build_v1(c).is_ok(),
+            CalcFnObj::build_default(c).is_ok(),
             "profile {profile} must be admitted"
         );
     }
@@ -106,7 +103,7 @@ fn build_admission_profile_matrix() {
     ] {
         let c = container(profile, CALC_CODE_BASE as u32, halt_code(), vec![]);
         assert!(
-            CalcFnObj::build_v1(c).is_err(),
+            CalcFnObj::build_default(c).is_err(),
             "profile {profile} must be rejected"
         );
     }
@@ -123,7 +120,7 @@ fn host_hash_ecalls_are_disabled_in_v1() {
     push(&mut code, 0x0000_0073);
     halt(&mut code);
     let c = container(CALC_PROFILE_RV64IM, CALC_CODE_BASE as u32, code, vec![]);
-    let obj = CalcFnObj::build_v1(c).unwrap();
+    let obj = CalcFnObj::build_default(c).unwrap();
     let exec = obj.run(&[], limits());
     assert!(
         exec.result.is_err(),
@@ -131,7 +128,7 @@ fn host_hash_ecalls_are_disabled_in_v1() {
     );
     assert_eq!(
         exec.cycles_used,
-        2 + vm::calc::CALC_SETUP_BASE_CYCLES + 8 * 16
+        2 + vm::rt::calc::CALC_SETUP_BASE_CYCLES + 8 * 16
     );
     // The price table is still total and monotone; it is the future switch.
     assert!(HashKind::Sha2.cycles(0) > 0);
@@ -170,7 +167,7 @@ fn rodata_hole_and_code_stores_trap() {
             64,
             64,
         );
-        let on = CalcFnObj::build_v1(c).unwrap();
+        let on = CalcFnObj::build_default(c).unwrap();
         assert!(
             on.run(&[], limits()).result.is_err(),
             "store at {target:#x} must trap"
@@ -184,7 +181,7 @@ fn stack_guard_band_and_first_stack_byte() {
     // [guest_end, guest_end + CALC_STACK_GUARD) — stores there trap — and
     // the first usable stack byte is guest_end + CALC_STACK_GUARD.
     let guest_end = CALC_CODE_BASE + 28;
-    let stack_first = guest_end + vm::calc::CALC_STACK_GUARD;
+    let stack_first = guest_end + vm::rt::calc::CALC_STACK_GUARD;
     let c = container(
         CALC_PROFILE_RV64IM,
         CALC_CODE_BASE as u32,
@@ -193,10 +190,10 @@ fn stack_guard_band_and_first_stack_byte() {
     );
     let lay = c.layout();
     assert_eq!(lay.stack_bottom, stack_first);
-    let on = CalcFnObj::build_v1(c).unwrap();
+    let on = CalcFnObj::build_default(c).unwrap();
     let res = on.run(&[], limits());
     assert!(
-        matches!(res.result, Err(CalcAbort2::Trap)),
+        matches!(res.result, Err(CalcAbortKind::Trap)),
         "a store at the guard band first byte must trap, got {:?}",
         res.result
     );
@@ -206,7 +203,7 @@ fn stack_guard_band_and_first_stack_byte() {
         store_at(stack_first),
         vec![],
     );
-    let on = CalcFnObj::build_v1(c).unwrap();
+    let on = CalcFnObj::build_default(c).unwrap();
     assert!(
         on.run(&[], limits()).result.is_ok(),
         "a store at the first stack byte is legal"
@@ -218,7 +215,7 @@ fn free_entry_accepts_any_instruction_boundary() {
     let mut code = vec![0x13, 0x00, 0x00, 0x00];
     halt(&mut code);
     let c = container(CALC_PROFILE_RV64IM, CALC_CODE_BASE as u32 + 4, code, vec![]);
-    let obj = CalcFnObj::build_v1(c).unwrap();
+    let obj = CalcFnObj::build_default(c).unwrap();
     assert!(
         obj.run(&[], limits()).result.is_ok(),
         "entry past the first instruction runs"
@@ -230,10 +227,10 @@ fn free_entry_accepts_any_instruction_boundary() {
         halt_code(),
         vec![],
     );
-    let err = CalcFnObj::build_v1(bad.clone()).unwrap_err();
+    let err = CalcFnObj::build_default(bad.clone()).unwrap_err();
     assert!(err_text(&err).contains("aligned"), "{err:?}");
     bad.entry = CALC_CODE_BASE as u32;
-    assert!(CalcFnObj::build_v1(bad).is_ok());
+    assert!(CalcFnObj::build_default(bad).is_ok());
 }
 
 #[test]
@@ -280,7 +277,7 @@ fn interp_runs_v1_verified_modules() {
         halt_code(),
         vec![],
     );
-    let m = vm::calc::verify::verify_container_with_cap(&c, &SpaceCap::new(0)).unwrap();
+    let m = vm::rt::calc::verify::verify_container_with_cap(&c, &SpaceCap::new(0)).unwrap();
     assert!(interp::run(&m, &c, &[], 1_000_000, None).is_ok());
 }
 
@@ -288,7 +285,7 @@ fn interp_runs_v1_verified_modules() {
 fn hash_profile_is_not_admitted() {
     let profile = CALC_PROFILE_RV64IM | CALC_PROFILE_HASH;
     let c = container(profile, CALC_CODE_BASE as u32, halt_code(), vec![]);
-    assert!(vm::calc::verify::verify_container_with_cap(&c, &SpaceCap::new(0)).is_err());
+    assert!(vm::rt::calc::verify::verify_container_with_cap(&c, &SpaceCap::new(0)).is_err());
 }
 
 /// IALIGN: the executable segment BASE must satisfy the profile's fetch
@@ -309,7 +306,7 @@ fn unaligned_code_vaddr_is_rejected() {
     assert_eq!(c.segs[0].vaddr % 4, 0, "test premise: builders align code");
     let mut c2 = c.clone();
     c2.segs[0].vaddr |= 0x02; // vaddr |= 2 — lengths stay 4-aligned
-    let e = vm::calc::verify::verify_container(&c2).unwrap_err();
+    let e = vm::rt::calc::verify::verify_container(&c2).unwrap_err();
     assert!(
         format!("{e:?}").contains("vaddr not 4-byte aligned"),
         "expected the vaddr alignment rejection, got {e:?}"
@@ -317,7 +314,7 @@ fn unaligned_code_vaddr_is_rejected() {
     let wire = c2.encode().unwrap();
     let derr = CalcContainer::decode(&wire).unwrap_err();
     assert!(format!("{derr:?}").contains("vaddr not 4-byte aligned"));
-    assert!(CalcFnObj::build_v1(c2).is_err());
+    assert!(CalcFnObj::build_default(c2).is_err());
 }
 
 /// `with_bss` grows the last writable segment's declared size by `bss_len`.
@@ -326,7 +323,7 @@ fn unaligned_code_vaddr_is_rejected() {
 /// case still builds a valid chain image, and a pre-existing BSS grows.
 #[test]
 fn with_bss_appends_and_never_shrinks() {
-    use vm::calc::container::{CalcSegment, SEG_W};
+    use vm::rt::calc::container::{CalcSegment, SEG_W};
     let mut c = container(
         CALC_PROFILE_RV64IM,
         CALC_CODE_BASE as u32,
@@ -345,7 +342,7 @@ fn with_bss_appends_and_never_shrinks() {
     assert_eq!(bss.filesz(), 0);
     assert_eq!(bss.memsz, 4096);
     assert_ne!(bss.flags & SEG_W, 0);
-    assert!(CalcFnObj::build_v1(c1.clone()).is_ok());
+    assert!(CalcFnObj::build_default(c1.clone()).is_ok());
     // A segment that already reserves BSS (memsz > filesz) must GROW by
     // bss_len; the old assignment would have left memsz = filesz + bss_len.
     let mut c2 = c.clone();

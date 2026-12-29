@@ -31,8 +31,11 @@ while i < n {
     // and the rv64 kernel subset keeps one static face per slot (int 8B cell
     // vs bytes 16B descriptor), so a bytes local must not take over a slot an
     // int branch-local held. Per-iteration initialization is unchanged.
-    var digs = ""
-    var ch = "9"
+    // Keep the byte-string work buffers out of the dense scalar slot range.
+    // The score's inner branches bind many u64 temporaries, and automatic
+    // coloring can otherwise reuse a scalar slot for the string descriptor.
+    var digs $100 = ""
+    var ch $101 = "9"
     if shape == 0 {
         // ---- style (Common shape): nibbles 14..17 = bytes 7/8 ----
         var h7 = byte(data, gb + 7)

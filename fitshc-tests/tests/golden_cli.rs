@@ -1,33 +1,4 @@
-//! G2 batch-2 golden CLI gate (`IA-PROGRESS/A5-golden-gap.md` §5 batch 2):
-//! one integration suite that drives the REAL binary
-//! (`env!("CARGO_BIN_EXE_fitshc")`) across every subcommand surface the
-//! golden pack does not cover otherwise.
-//!
-//! Covers (A5 IDs in brackets):
-//!   - `verify` positive/negative branches [IA-GOLD-15]
-//!   - the 21 directed-error flags, table-driven [IA-GOLD-17]
-//!   - `deploy --debug` half + error branches [IA-GOLD-18]
-//!   - `unlock` end-to-end incl. `<address>.lockscript.json` [IA-GOLD-19]
-//!   - `call` / `gas` [IA-GOLD-20]
-//!   - `gas-report` [IA-GOLD-21]
-//!   - `fn` / `show` / `fmt` full-view smoke + fmt invariants [IA-GOLD-22]
-//!   - `image` / `run` / `pack` on a rust kernel [IA-GOLD-23]
-//!   - test-track CLI: `--json` [IA-GOLD-03], selectors [IA-GOLD-04],
-//!     `--junit` [IA-GOLD-05], guard flags [IA-GOLD-06] (T9 D4: the
-//!     `--dump-on-fail` half of IA-GOLD-06 is retired with the flag),
-//!     `--bless --prune` + corrupt lock [IA-GOLD-07], `--verbose`/`--help`/
-//!     exit codes [IA-GOLD-08], assert/require rewrite flags [IA-GOLD-09],
-//!     multi-file dir rendering [IA-GOLD-12]
-//!   - `--body` / `--addr` CLI forms + header-check fixtures [IA-GOLD-14]
-//!
-//! Everything is self-contained: fixtures live in self-deleting /tmp
-//! scratch dirs (or are copied there from `tests/golden`, which is never
-//! written), so the suite produces zero lock-file / golden-target drift.
-//!
-//! Deviations from the A5 drafts are recorded in
-//! `docs.loc/IA-PROGRESS/G2-golden-b2.md` (marked IA-GOLD-xx-deviation /
-//! IA-GOLD-xx-BUG); where a draft expectation contradicted observed
-//! behavior, the assertion pins the OBSERVED behavior and cites the ID.
+//! Project-level command coverage using the golden fixtures.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -81,6 +52,7 @@ impl Drop for Scratch {
 
 fn run_in(dir: &Path, args: &[&str]) -> Output {
     Command::new(env!("CARGO_BIN_EXE_fitshc"))
+        .args(["--address-policy", "35:0:1:5"])
         .current_dir(dir)
         .args(args)
         .output()
@@ -109,7 +81,6 @@ fn assert_err_exit(out: &Output, ctx: &str) -> String {
     err
 }
 
-/// A green run must exit 0 (the T1 exit law, asserted explicitly once).
 #[test]
 fn green_and_red_runs_carry_the_t1_exit_codes() {
     // Green: the committed lock matches the committed sources.
@@ -159,14 +130,6 @@ debug red {
     assert!(stdout.contains("1 failed"), "{stdout}");
 }
 
-// ---------------------------------------------------------------------------
-// IA-GOLD-17 — the directed-error flag table (20 rows; golden T7 C11: the
-// retired-flag rows now assert the generic unknown-flag error — no rename /
-// removal hints anymore). `--no-cache` left the retired set at B1
-// (84ae5017): it is a real flag again, pinned by
-// `no_cache_flag_forces_a_private_rebuild_into_a_scratch_target` below.
-// ---------------------------------------------------------------------------
-
 #[test]
 fn directed_flag_errors() {
     // (args, expected stderr fragment). Every fragment is the literal from
@@ -174,8 +137,6 @@ fn directed_flag_errors() {
     // `inspect.rs`; each error fires before any artifact is written.
     let golden_dir = golden();
     let cases: &[(&[&str], &str)] = &[
-        // Golden T7 C11 — retired build flags carry no hint anymore: each
-        // falls to its subcommand's generic unknown-flag error.
         (
             &["build", "App.fitsh", "--fee", "1"],
             "unknown flag '--fee' (try --help)",
@@ -206,7 +167,7 @@ fn directed_flag_errors() {
         ),
         (
             &["build", "App.fitsh", "--hash"],
-            "hash ecalls are not admitted in v1",
+            "hash ecalls are not admitted",
         ),
         // subcommand-scoped flags
         (
@@ -239,8 +200,6 @@ fn directed_flag_errors() {
             "unexpected argument 'Client.fitsh'",
         ),
         (&["bogus"], "unknown command 'bogus' (try --help)"),
-        // T9 D6: the retired sync-upstream subcommand answers the generic
-        // unknown-command error (it fires at dispatch, before any work).
         (
             &["sync-upstream", "all"],
             "unknown command 'sync-upstream' (try --help)",
@@ -291,14 +250,6 @@ fn directed_flag_errors() {
     );
 }
 
-// B1 (fullnode 84ae5017): `--no-cache` is a real flag again — it forces the
-// private rebuild path: with a WARM shared kernel cache the rv64im kernels
-// still rebuild from source (no ` [cache]` marker) and the shared cache
-// stays byte-untouched. Red line (aud-ftfix ruling 1): the build lands in a
-// scratch `--target`; sources are read (read-only) from the golden pack and
-// the committed golden artifact tree stays byte-identical — its
-// semantic-flags block would drift, and touching committed golden artifacts
-// is a bless-grade change forbidden this round.
 #[test]
 fn no_cache_flag_forces_a_private_rebuild_into_a_scratch_target() {
     let scr = Scratch::new("no-cache");
@@ -317,6 +268,7 @@ fn no_cache_flag_forces_a_private_rebuild_into_a_scratch_target() {
     };
     let run = |args: &[&str]| {
         let mut cmd = Command::new(env!("CARGO_BIN_EXE_fitshc"));
+        cmd.args(["--address-policy", "35:0:1:5"]);
         cmd.current_dir(golden())
             .args(args)
             .env("FITSHC_CACHE", &cache);
@@ -368,10 +320,6 @@ fn no_cache_flag_forces_a_private_rebuild_into_a_scratch_target() {
         "{fixture_rel} must stay byte-identical (bless-grade surface)"
     );
 }
-
-// ---------------------------------------------------------------------------
-// IA-GOLD-15 — verify command surface
-// ---------------------------------------------------------------------------
 
 #[test]
 fn verify_positive_paths_and_missing_file() {
@@ -493,10 +441,6 @@ fn verify_reports_toolchain_drift_as_a_note_bytes_still_decide() {
     assert!(stdout.contains("Verified:"), "{stdout}");
 }
 
-// ---------------------------------------------------------------------------
-// IA-GOLD-03 — test --json green document shape
-// ---------------------------------------------------------------------------
-
 #[test]
 fn test_json_green_document_shape() {
     let out = run_in(
@@ -546,10 +490,6 @@ fn json_str(s: &str) -> Value {
     serde_json::json!(s)
 }
 
-// ---------------------------------------------------------------------------
-// IA-GOLD-04 — selectors CLI surface
-// ---------------------------------------------------------------------------
-
 #[test]
 fn test_selectors_run_exactly_the_named_roots() {
     // Single selector.
@@ -589,10 +529,6 @@ fn test_selectors_run_exactly_the_named_roots() {
     assert!(stdout.contains("2 passed"), "{stdout}");
     assert!(!stdout.contains("3 passed"), "exactly two roots: {stdout}");
 }
-
-// ---------------------------------------------------------------------------
-// IA-GOLD-05 — --junit
-// ---------------------------------------------------------------------------
 
 #[test]
 fn test_junit_writes_one_document_for_the_run() {
@@ -643,12 +579,6 @@ fn test_junit_writes_one_document_for_the_run() {
     assert!(!xml.contains("<error"), "a green run has no errors: {xml}");
 }
 
-// ---------------------------------------------------------------------------
-// IA-GOLD-06 — guard flags (T9 D4: the `--dump-on-fail` half of this ID is
-// retired together with the flag; the retired form is asserted to fall into
-// the generic unknown-flag directed error below)
-// ---------------------------------------------------------------------------
-
 /// Green + red fixture (locked_not_blessed.rs shape).
 fn write_pick_fixture(dir: &Path, red_body: &str) {
     fs::write(
@@ -684,9 +614,6 @@ debug pick {{
     .expect("fixture");
 }
 
-/// T9 D4: `--dump-on-fail` is retired — the flag now falls into the test
-/// subcommand's generic unknown-flag directed error (the guard flags above
-/// stay; the writer tools/fail_dump.rs is gone with it).
 #[test]
 fn test_retired_dump_on_fail_is_an_unknown_flag() {
     let scr = Scratch::new("dump-retired");
@@ -799,10 +726,6 @@ debug guard {
     );
 }
 
-// ---------------------------------------------------------------------------
-// IA-GOLD-07 — --bless merge/--prune whole-write + corrupt lock
-// ---------------------------------------------------------------------------
-
 #[test]
 fn test_bless_merge_prune_and_corrupt_lock() {
     let scr = Scratch::new("bless-prune");
@@ -909,14 +832,10 @@ fn test_bless_merge_prune_and_corrupt_lock() {
     assert_eq!(out.status.code(), Some(1), "a corrupt lock fails the run");
     let stderr = stderr_of(&out);
     assert!(
-        stderr.contains("lock file: first line must be '# fitshc test lock v2'"),
+        stderr.contains("lock file: first line must be '# fitshc test lock'"),
         "{stderr}"
     );
 }
-
-// ---------------------------------------------------------------------------
-// IA-GOLD-08 — --help / --verbose
-// ---------------------------------------------------------------------------
 
 #[test]
 fn test_help_prints_the_selector_law() {
@@ -974,10 +893,6 @@ fn test_verbose_prints_live_hook_lines() {
         "{verbose}"
     );
 }
-
-// ---------------------------------------------------------------------------
-// IA-GOLD-09 — assert/require rewrite CLI branches
-// ---------------------------------------------------------------------------
 
 /// A contract whose `require` and `assert` both fail, driven by main-calls,
 /// with the receipt text surfaced through a `debug log(..)` (verbose live).
@@ -1082,8 +997,8 @@ fn test_assert_require_rewrite_flags_change_the_receipts() {
     // rewrite (plain return), while the contract REQUIRE keeps its own
     // receipt — the two rewrite flags are mirrors over the contract domain
     // (asserts get require-line receipts; requires get stripped by
-    // --require-as-assert). The receipt text is lock content (`revert = …`),
-    // so the flag flip mismatches the lock from the bless above.
+    // --require-as-assert). The structured failure changes, so the flag
+    // flip mismatches the lock from the bless above.
     let out = run_in(
         scr.path(),
         &[
@@ -1152,24 +1067,15 @@ fn test_assert_require_rewrite_flags_change_the_receipts() {
         2,
         "both failures degrade to plain returns:\n{streams}"
     );
-    // (the lock-mismatch detail legitimately quotes the OLD receipt as the
-    // `- revert = …` side; only the live receipt must be free of it)
+    // Check the live receipt independently of the lock diff.
     assert!(
         !streams.contains("[testrt] reverted: require failed:"),
         "{streams}"
     );
 }
 
-// ---------------------------------------------------------------------------
-// IA-GOLD-12 — multi-file dir rendering
-// ---------------------------------------------------------------------------
-
 #[test]
 fn test_dir_form_renders_per_file_headers_and_json_splits_streams() {
-    // The expected shape derives from the entry's own --json document (the
-    // plain run must agree with it file by file), so entries growing roots
-    // (G1: contract 8 -> 12) or new entries joining `[test] files` cannot
-    // silently break this gate.
     let out = run_in(&golden(), &["test", ".", "--state", "state.json", "--json"]);
     assert!(out.status.success(), "{}", stderr_of(&out));
     let stderr = stderr_of(&out);
@@ -1195,11 +1101,6 @@ fn test_dir_form_renders_per_file_headers_and_json_splits_streams() {
         "the file headers ride stderr under --json: {stderr}"
     );
 
-    // Plain: one `======== <file> ========` header per file on stdout and a
-    // `--- N passed` summary per file (A5 draft expected a single grand
-    // `--- N passed` summary — the actual renderer is per-file;
-    // IA-GOLD-12-deviation). The multiset of per-file passed counts must
-    // equal the --json document's.
     let out = run_in(&golden(), &["test", ".", "--state", "state.json"]);
     assert!(out.status.success(), "{}", stderr_of(&out));
     let stdout = stdout_of(&out);
@@ -1223,10 +1124,6 @@ fn test_dir_form_renders_per_file_headers_and_json_splits_streams() {
         "plain summaries must match the --json per-file counts:\n{stdout}"
     );
 }
-
-// ---------------------------------------------------------------------------
-// IA-GOLD-14 — --body / --addr CLI forms + header-check fixtures
-// ---------------------------------------------------------------------------
 
 #[test]
 fn build_body_override_matches_the_sibling_form_byte_for_byte() {
@@ -1360,8 +1257,6 @@ contract C {
     )
     .expect("toml");
 
-    // Golden T7 C2: the feature is opt-in — the default build does NOT
-    // check and succeeds.
     let out = run_in(scr.path(), &["build", "--target", "t0"]);
     assert!(out.status.success(), "{}", stderr_of(&out));
     assert!(scr.path().join("t0/release/C.code").is_file());
@@ -1419,10 +1314,6 @@ contract C {
     );
     assert!(out.status.success(), "{}", stderr_of(&out));
 }
-
-// ---------------------------------------------------------------------------
-// IA-GOLD-18 — deploy --debug half + branch pins
-// ---------------------------------------------------------------------------
 
 #[test]
 fn deploy_debug_half_writes_debug_flavored_submit() {
@@ -1556,10 +1447,6 @@ fn deploy_error_branches_are_directed() {
     assert!(err.contains("App, Client"), "{err}");
 }
 
-// ---------------------------------------------------------------------------
-// IA-GOLD-19 — unlock CLI end-to-end
-// ---------------------------------------------------------------------------
-
 /// Copy the committed lockscript artifacts (release or debug flavor) into a
 /// scratch `<flavor>/` directory used as `--target` — the unlock products
 /// never touch the golden tree.
@@ -1636,7 +1523,6 @@ fn unlock_cli_assembles_the_full_chain() {
         doc["address"],
         json_str("36BZwVaSxc4WoH4r59Bd5c6EB5Ri2wbu5a")
     );
-    // U9 amount_lit: fee entries render in the unit face ("1hac").
     assert_eq!(doc["fee"], json_str("1hac"));
     assert_eq!(doc["gas_max"], serde_json::json!(8));
     assert_eq!(doc["flavor"], json_str("release"));
@@ -1691,7 +1577,7 @@ fn unlock_cli_assembles_the_full_chain() {
         json_str("recover")
     );
 
-    // 4. --sign: the signer rides with fee; duplicates are a directed error.
+    // 4. --sign: the payer signs hash(); duplicates are a directed error.
     let out = run_in(
         scr.path(),
         &[
@@ -1713,8 +1599,9 @@ fn unlock_cli_assembles_the_full_chain() {
     let signers = doc["signers"].as_array().expect("signers array");
     assert_eq!(signers.len(), 1, "{doc}");
     assert_eq!(signers[0]["address"], json_str(by));
-    assert!(signers[0]["hash"].is_string(), "{doc}");
-    assert_eq!(signers[0]["with_fee"], serde_json::json!(true));
+    assert!(doc["hash"].is_string(), "{doc}");
+    assert_eq!(signers[0]["sign_hash"], doc["hash"]);
+    assert_eq!(signers[0]["sign_by"], "hash");
     let out = run_in(
         scr.path(),
         &[
@@ -1773,8 +1660,6 @@ fn unlock_cli_assembles_the_full_chain() {
         ],
     );
     assert!(out.status.success(), "{}", stderr_of(&out));
-    // (A5 draft used amount=1:248 — the actual grammar takes an integer;
-    // recorded as IA-GOLD-19-deviation.)
     let out = run_in(
         scr.path(),
         &[
@@ -1903,14 +1788,6 @@ fn unlock_reads_toml_keys_and_the_debug_anyone_leaf() {
     );
 }
 
-// ---------------------------------------------------------------------------
-// IA-GOLD-20 — call / gas
-// ---------------------------------------------------------------------------
-
-/// `call` resolves state.json balance NAMES through the section's account
-/// declarations, so the fixture carries a debug section registering `alice`
-/// (the A5 draft's bare `call App.fitsh ping --state state.json` cannot
-/// resolve the golden state.json — IA-GOLD-20-deviation).
 fn write_call_pack(dir: &Path) {
     fs::write(
         dir.join("CallApp.fitsh"),
@@ -2058,10 +1935,6 @@ fn call_and_gas_drive_the_local_chain() {
     );
 }
 
-// ---------------------------------------------------------------------------
-// IA-GOLD-21 — gas-report
-// ---------------------------------------------------------------------------
-
 /// Count segments / roots / gas-carrying segments straight from the lock
 /// text so the gate tracks the lock file instead of hard-coded totals.
 fn count_lock(path: &Path) -> (usize, usize, usize) {
@@ -2127,10 +2000,6 @@ fn gas_report_aggregates_the_locked_buckets() {
         true
     );
 
-    // A directory expands to every test lock file — derived by walking the
-    // golden tree with the tool's own naming rule (`*.lock` containing
-    // `.test.`), so new entries (G1's sections/release, G3's future Calc)
-    // count themselves in.
     let expected_locks = {
         let mut n = 0usize;
         let mut stack = vec![golden()];
@@ -2172,10 +2041,6 @@ fn gas_report_aggregates_the_locked_buckets() {
     let err = assert_err_exit(&out, "non-lock input");
     assert!(err.contains("not a fitshc lock file"), "{err}");
 }
-
-// ---------------------------------------------------------------------------
-// IA-GOLD-22 — fn / show / fmt
-// ---------------------------------------------------------------------------
 
 #[test]
 fn fn_inspection_surface_smoke() {
@@ -2339,8 +2204,6 @@ fn show_views_smoke_across_the_four_families() {
     assert!(stdout.contains("# ping (0x"), "{stdout}");
     assert!(stdout.contains("0x"), "{stdout}");
 
-    // Blob family: hexdump via --offsets (the .code hex has no offsets —
-    // recorded as IA-GOLD-22-deviation; the blob family carries them).
     let ls = golden().join("target/release/MultiAddrCtrl.lockscript");
     let ls_s = ls.to_str().unwrap();
     let out = run_in(&golden(), &["show", ls_s, "--as", "hex"]);
@@ -2359,34 +2222,9 @@ fn show_views_smoke_across_the_four_families() {
 
 #[test]
 fn fmt_idempotence_and_check_invariants() {
-    // The F-FMT engine fixes landed (IA-PROGRESS/F-FMT.md: no-hug
-    // inherit/library lists, digit-colon-digit tight, open-after-open hug,
-    // `!` prefix tight), resolving the IA-GOLD-22-BUG spacing suspects, and
-    // the golden pack was converged onto the fixed renderer
-    // (MultiAddrCtrl.fitsh and p2sh.test.fitsh re-formatted; their
-    // `MultiAddrCtrl.build.json` source hashes regenerated with the pack —
-    // the only artifact drift a source re-format can produce, since
-    // .code/.contractmap bytes are fmt-invariant and the locks hold).
-    // One file stays dirty BY SPEC DECISION, not by bug:
-    //
-    //   BaseVault.fitsh — `return LibMath:add1(3)` renders `LibMath: add1`:
-    //   the single-colon path is token-identical to the account-field form
-    //   `OWNER_A: alice` (which must keep its space), so the formatter
-    //   cannot tell them apart; the corpus itself is split (App uses
-    //   `LibMath::add1`, BaseVault the single colon). F-FMT leftover L1
-    //   (IA-PROGRESS/F-FMT.md) — needs a spec-level ruling.
     //
     // The gate keeps the SUBSET allowlist form (not an equality):
-    //
-    //   - every golden source that `fmt --check` reports dirty must be on
-    //     the explicit allowlist below (a NEW dirty file — from an fmt
-    //     engine change or a new fixture — fails here);
-    //   - a listed file turning CLEAN stays green; once L1 is ruled the
-    //     list converges to empty and can be dropped entirely.
-    let dirty_allowlist = [
-        // F-FMT L1 (IA-PROGRESS/F-FMT.md): ident:ident path-colon ambiguity.
-        "BaseVault.fitsh",
-    ];
+    let dirty_allowlist = ["BaseVault.fitsh"];
     let mut dirty: Vec<String> = Vec::new();
     let mut checked = 0usize;
     let mut stack = vec![golden()];
@@ -2443,7 +2281,7 @@ fn fmt_idempotence_and_check_invariants() {
         .collect();
     assert!(
         off_list.is_empty(),
-        "files needing formatting but NOT on the IA-GOLD-22-BUG allowlist \
+        "files needing formatting but NOT on the formatter allowlist \
          (extend the list consciously, or fix the new dirt): {off_list:?}"
     );
 
@@ -2504,10 +2342,6 @@ fn fmt_idempotence_and_check_invariants() {
         "the tabbed copy needs re-formatting"
     );
 }
-
-// ---------------------------------------------------------------------------
-// IA-GOLD-23 — image / run / pack on a rust kernel
-// ---------------------------------------------------------------------------
 
 const DOUBLE_RS: &str = r#"// fitshc: profile = rv64im
 // fitshc: input_max = 1024
@@ -2620,11 +2454,6 @@ fn image_and_run_drive_the_rust_kernel_chain() {
         "{err}"
     );
 
-    // pack: the directed branches (missing file, output==input, --strict);
-    // the positive path over the corpus-prebuilt ELF fixture is pinned by
-    // pack_positive_path_writes_a_valid_hcf1_container below (G4 final
-    // batch, resolves the IA-GOLD-23-deviation "no ELF fixture in the
-    // repo" this test was written under).
     let out = run_in(scr.path(), &["pack", "nosuch.elf"]);
     let err = assert_err_exit(&out, "pack without an elf");
     assert!(
@@ -2645,17 +2474,6 @@ fn image_and_run_drive_the_rust_kernel_chain() {
     let err = assert_err_exit(&out, "pack --strict");
     assert!(err.contains("--strict is not valid for `pack`"), "{err}");
 }
-
-// -------------------------------------------------------------------------
-// G4 final batch (IA-PROGRESS/G4-golden-final.md): the positive `pack`
-// path, left open by IA-GOLD-23-deviation because no ELF fixture existed
-// then. The fixture is the corpus-local prebuilt `hash.elf` — a real
-// rustbuild product (riscv64im, 1472 B, sha256 7b6c6cf07ffd1377…,
-// regeneration recipe in fixtures/prebuilt/README). (In the FN main repo
-// this test used a verbatim `pack.elf` copy of the same bytes; after the
-// tests moved into the corpus, the fixture is referenced in place — the
-// name `pack.elf` here is already taken by pack_image_run.rs' separate,
-// content-sensitive echo kernel.)
 
 /// Header layout of the HCF1 container (vm/src/calc/container.rs
 /// `CalcContainer::encode`): magic[0..4], version[4], profile[5], nseg[6],

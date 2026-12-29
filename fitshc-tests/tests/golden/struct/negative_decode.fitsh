@@ -1,31 +1,31 @@
 pragma fitsh 1.0.0
 
 // ============================================================================
-// StructGuard — decode-failure negative standard (fifth golden source pair;
-// inert until the struct feature lands: not registered in fitsh.toml).
+// StructGuard — decode-failure negative standard.
+// Checked with the matching test entry in this directory.
 //
-// The four pinned pairs (value_point / value_token / ref_semantics /
-// params_boundary) pin the POSITIVE face of struct decoding. This file pins
-// the NEGATIVE face: every decode-failure family of FITSH-HALF-TYPE-PLAN
-// §8.7 (runtime negatives DN1–DN13, catalogued in docs.loc/half-type/
-// negatives-plan.md) gets its own external entry plus a paired test root
-// asserting receipt failure (`assert !r[0]` in negative_decode.test.fitsh).
+// Other entries cover value_point, value_token, ref_semantics and
+// params_boundary. This contract exposes one external entry per
+// decode failure family. The paired test exercises both valid and
+// malformed input for the cases listed below.
+// Negative cases check the failed receipt and the structured lock
+// distinguishes the failing guard from an address cast failure.
 //
-// Failure mechanisms (D-S14): both are unrecoverable `Error::fault`; the
-// only test-visible shape is a failed receipt.
+// Both failure paths produce faults. The structured lock records
+// AST as an assert trap and the address cast as CastFail.
 //   AST          structural guards (TIS / SIZE / TLIST / LENGTH / frame
 //                walk / CU8 cap / on-demand exit guard)
-//   CastFail(71) address-field version check (`CUT 21; CTO Address; POP`)
+//   CastFail(501) address-field version check (`CUT 21; CTO Address; POP`)
 //
 // Coverage table (root name -> DN -> mechanism -> entry):
 //
 //   dn01(+b)  DN1  fixed-width wrong total length (15B / 17B vs 16B)
 //                 AST (SIZE != 16)                    decode_bad_length
 //   dn02      DN2  bad address version byte in fixed-width Holder
-//                 CastFail(71)                        decode_holder
+//                 CastFail(501)                        decode_holder
 //   dn02c     DN2  CONTRAST: version 0x00 decodes      decode_holder
 //   dn02b     G1   bad address version in a VARLEN frame (Cert)
-//                 CastFail(71) inside frame walk      decode_cert
+//                 CastFail(501) inside frame walk      decode_cert
 //   dn02d     G1   CONTRAST: version 0x00 decodes      decode_cert
 //   dn03      DN3  non-Bytes dynamic source (stored u128 as Point)
 //                 AST (TIS Bytes, 16B would pass SIZE) decode_dynamic_as_point
@@ -56,7 +56,7 @@ pragma fitsh 1.0.0
 //   dn13b     DN13 CONTRAST: proven Point exits with 0 guard instructions
 //                                                     return_bad_point
 //
-// Contrast roots (dn01..dn13 suffixed c/b/d variants asserting `r[0]`) pin
+// Contrast roots (dn01..dn13 suffixed c/b/d variants asserting `r["ok"]`) pin
 // that the guards are SELECTIVE: the same entry decodes a well-formed blob,
 // so M2 cannot pass by inserting a blanket failure.
 //
@@ -87,7 +87,7 @@ contract StructGuard {
 
     // 29B fixed: owner(21B address) ++ amount(8B BE). The decode guard
     // asserts SIZE == 29 AND cuts 21 bytes at offset 0 with a version
-    // check (first byte must be 0x00) -> CastFail(71) otherwise.
+    // check (first byte must be 0x00) -> CastFail(501) otherwise.
     struct Holder {
         owner: address,
         amount: u64,
@@ -125,7 +125,7 @@ contract StructGuard {
     // ---------------------------------------------------------------
     // DN2 + G1: address-typed fields. Version byte of the 21B address
     // must be 0x00; anything else dies in `CUT 21; CTO Address; POP`
-    // with CastFail(71). decode_holder covers the fixed-width layout;
+    // with CastFail(501). decode_holder covers the fixed-width layout;
     // decode_cert covers the same check inside a varlen frame walk
     // (fixed region first, so the check fires at offset 8 there).
     // ---------------------------------------------------------------

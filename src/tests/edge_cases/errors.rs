@@ -30,7 +30,7 @@ pub fn register(registry: &mut TestRegistry) {
             TestStep::Verify {
                 description: "Verify assert failure abort".to_string(),
                 assertion: Assertion::TxFailure {
-                    error_contains: Some("ThrowAbort(151): VM return failed: nil".to_string()),
+                    error_contains: Some("ThrowAbort(652): VM return failed: nil".to_string()),
                 },
             },
         ],
@@ -65,7 +65,7 @@ pub fn register(registry: &mut TestRegistry) {
             TestStep::Verify {
                 description: "Verify throw 123".to_string(),
                 assertion: Assertion::TxFailure {
-                    error_contains: Some("ThrowAbort(151): VM return failed: 123".to_string()),
+                    error_contains: Some("ThrowAbort(652): VM return failed: 123".to_string()),
                 },
             },
         ],
@@ -100,7 +100,7 @@ pub fn register(registry: &mut TestRegistry) {
             TestStep::Verify {
                 description: "Verify abort".to_string(),
                 assertion: Assertion::TxFailure {
-                    error_contains: Some("ThrowAbort(151): VM return failed: nil".to_string()),
+                    error_contains: Some("ThrowAbort(652): VM return failed: nil".to_string()),
                 },
             },
         ],
@@ -135,7 +135,7 @@ pub fn register(registry: &mut TestRegistry) {
             TestStep::Verify {
                 description: "Verify type error failure".to_string(),
                 assertion: Assertion::TxFailure {
-                    error_contains: Some("CastFail(71): cannot cast U64(256)".to_string()),
+                    error_contains: Some("CastFail(501): cannot cast U64(256)".to_string()),
                 },
             },
         ],

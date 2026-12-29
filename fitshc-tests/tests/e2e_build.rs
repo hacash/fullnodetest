@@ -7,19 +7,12 @@
 //! run in every default `cargo test` invocation. Run the ignored half with:
 //!
 //! ```sh
-//! cargo test -p fitshc-tests --test e2e_build -- --ignored --nocapture
+//! cargo test --test e2e_build -- --ignored --nocapture
 //! ```
 //!
-//! Current laws pinned here (BTP WP1–WP5 sync): the shared kernel cache is
-//! retired (every build runs in a private temp dir deleted before returning,
-//! so `cache_hit` is always false and `cache_root`/`no_cache` are accepted
-//! and ignored); `--no-build` was renamed to `--use-cache` (prebuilt
-//! `.hcf1`/`.elf` artifacts win over the sources, which stay the default
-//! first choice); `--no-cache`/`--artifacts`/`--out-dir` are hard errors;
-//! and the build products live under `<target>/<flavor>/` as
-//! `<Unit>.code` + `<Unit>.contractmap.json` + `<Unit>.build.json` +
-//! `<kernel>.hcf1` (the old `*.deploy.json` is gone, and lib compiles write
-//! nothing to disk).
+//! Normal kernel builds publish validated shared-cache entries. A request
+//! with `--no-cache` bypasses the shared root and discards its private
+//! wrapper. The CLI publishes contract products under target/<flavor>/.
 
 use std::collections::BTreeMap;
 use std::path::PathBuf;
@@ -123,6 +116,7 @@ fn order_project(tag: &str) -> (Project, PathBuf, Vec<u8>) {
     let proj = Project::new(tag);
     proj.write("body.fitsh", BODY_KERNEL_FITSH);
     let out = std::process::Command::new(exe)
+        .args(["--address-policy", "35:0:1:5"])
         .arg("image")
         .arg(proj.path("body.fitsh"))
         .arg("-o")
@@ -162,7 +156,6 @@ fn build_and_run(tag: &str, profile: ProfileName, strict: bool) -> (Vec<u8>, boo
         cache_root: None,
         no_cache: false,
         rustc_pin: None,
-        // B10: None = build_at probes the toolchain itself (old behavior).
         versions: None,
     }
     .build()
@@ -174,7 +167,7 @@ fn build_and_run(tag: &str, profile: ProfileName, strict: bool) -> (Vec<u8>, boo
         expected_output(),
         "profile {profile:?} strict={strict}"
     );
-    (out, built.cache_hit, built.mem_kib) // cache_hit is a retired constant: false
+    (out, built.cache_hit, built.mem_kib)
 }
 
 #[test]
@@ -184,19 +177,14 @@ fn all_profiles_build_verify_and_execute() {
     let _ = build_and_run("p0s", ProfileName::Rv64im, true);
 }
 
-/// WP1: the shared cache is retired — `cache_root` is accepted and ignored,
-/// every request rebuilds in a private temp dir (`cache_hit` is a retired
-/// constant: false). Two identical requests must still produce identical
-/// bytes (reproducibility), and a metadata change must rebuild into a
-/// different image.
+/// A matching request must hit the cache and reproduce the container.
+/// Changing metadata must rebuild the container under a different key.
 #[test]
 #[ignore = "drives the real rust toolchain"]
 fn same_request_rebuilds_identical_bytes_and_meta_change_invalidates() {
     let proj = Project::new("rebuild");
     let cap = SpaceCap::new(0);
-    // A cache root that does not exist: the retired wiring must not even
-    // create it.
-    let cache = proj.dir.join("no-such-cache-root");
+    let cache = proj.dir.join("kernel-cache");
 
     let source = kernel_source(ProfileName::Rv64im);
     let src = proj.write("hash.rs", &source);
@@ -212,21 +200,31 @@ fn same_request_rebuilds_identical_bytes_and_meta_change_invalidates() {
             cache_root: Some(cache.clone()),
             no_cache: false,
             rustc_pin: None,
-            // B10: None = build_at probes the toolchain itself.
             versions: None,
         }
         .build()
         .unwrap()
     };
     let first = build();
-    assert!(!first.cache_hit, "the shared cache is retired: never a hit");
-    let second = build();
-    assert!(
-        !second.cache_hit,
-        "the shared cache is retired: never a hit"
+    assert!(!first.cache_hit);
+    assert!(first.build_dir_retained);
+    let entry = cache.join(format!("k-{}", first.cache_key));
+    assert_eq!(first.build_dir, entry);
+    let out = entry.join("out");
+    assert_eq!(
+        std::fs::read_to_string(out.join("cache.key")).unwrap(),
+        first.cache_key
     );
+    assert_eq!(
+        std::fs::read(out.join("kernel.hcf1")).unwrap(),
+        first.container_bytes
+    );
+    assert!(!first.deps.is_empty());
+    let second = build();
+    assert!(second.cache_hit);
+    assert_eq!(first.cache_key, second.cache_key);
     assert_eq!(first.container_bytes, second.container_bytes);
-    assert!(!cache.exists(), "the retired cache root must stay absent");
+    assert_eq!(first.deps, second.deps);
 
     // A metadata change must rebuild and produce a different image.
     let changed = source.replace("input_max = 1024", "input_max = 512");
@@ -247,13 +245,11 @@ fn same_request_rebuilds_identical_bytes_and_meta_change_invalidates() {
     .build()
     .unwrap();
     assert!(!third.cache_hit);
+    assert_ne!(first.cache_key, third.cache_key);
     assert_ne!(first.container_bytes, third.container_bytes);
     assert_eq!(third.container.input_max, 512);
 }
 
-/// WP3/WP4: lib compiles keep every artifact in memory (`hcf1_path` /
-/// `build_dir` are `None`); the on-disk products are the bin build's, under
-/// `<target>/release/`. Zero-arg kernels build and inject like any other.
 #[test]
 #[ignore = "drives the real rust toolchain"]
 fn zero_arg_kernel_and_contract_injection() {
@@ -279,7 +275,8 @@ contract Demo {
     let source = std::fs::read_to_string(&fitsh).unwrap();
     let cfg = BuildConfig::default();
     let ((contract, _, name), artifacts, _, _, _) =
-        compile_fitsh_with_calcs(&source, &fitsh, &cfg).expect("contract compiles");
+        compile_fitsh_with_calcs(&source, &fitsh, &cfg, &hacash_params::address_policy())
+            .expect("contract compiles");
     assert_eq!(name, "Demo");
     assert_eq!(artifacts.len(), 2);
     let by_name = |n: &str| {
@@ -291,10 +288,6 @@ contract Demo {
     for n in ["hash", "tick"] {
         let a = by_name(n);
         assert_eq!(a.origin, "rust-source", "{n}");
-        // WP3/WP4 sync: the lib compile writes nothing — no side artifacts
-        // next to the fitsh, no build dir anywhere (the retired
-        // `hcf1_path`/`build_dir` fields are gone from KernelArtifact; the
-        // law is pinned by the fs absence check below).
         assert!(a.rustc_version.is_some(), "{n} is a rust-source kernel");
         assert!(a.container_bytes.starts_with(b"HCF1"), "{n}");
     }
@@ -306,6 +299,7 @@ contract Demo {
     // packed containers are byte-identical to the lib compile's.
     let target = proj.path("out");
     let out = std::process::Command::new(exe)
+        .args(["--address-policy", "35:0:1:5"])
         .arg("build")
         .arg(&fitsh)
         .arg("--target")
@@ -344,11 +338,6 @@ contract Demo {
     }
 }
 
-/// WP1: `--use-cache` prefers a bin-built `.hcf1` over the sources; with
-/// only the `.rs` left it still compiles from source. Default order (no
-/// `--use-cache`) keeps the source first even when a sibling `.hcf1`
-/// exists — a stale artifact must never shadow a fresh source — and the
-/// rebuild reproduces the bin's bytes exactly.
 #[test]
 #[ignore = "drives the real rust toolchain"]
 fn use_cache_prefers_bin_built_hcf1_then_rebuilds_from_source() {
@@ -361,6 +350,7 @@ fn use_cache_prefers_bin_built_hcf1_then_rebuilds_from_source() {
     // First build through the real bin: artifacts land under --target.
     let t1 = proj.path("t1");
     let out = std::process::Command::new(exe)
+        .args(["--address-policy", "35:0:1:5"])
         .arg("build")
         .arg(&fitsh)
         .arg("--target")
@@ -377,19 +367,28 @@ fn use_cache_prefers_bin_built_hcf1_then_rebuilds_from_source() {
     // Default order: the source wins over the sibling prebuilt artifact —
     // and reproduces the bin product byte for byte.
     std::fs::copy(t1.join("release/hash.hcf1"), proj.path("hash.hcf1")).unwrap();
-    let (_, artifacts, _, _, _) =
-        compile_fitsh_with_calcs(&source, &fitsh, &BuildConfig::default()).unwrap();
+    let (_, artifacts, _, _, _) = compile_fitsh_with_calcs(
+        &source,
+        &fitsh,
+        &BuildConfig::default(),
+        &hacash_params::address_policy(),
+    )
+    .unwrap();
     assert_eq!(artifacts[0].origin, "rust-source");
     assert_eq!(artifacts[0].container_bytes, bin_hcf1);
 
     // --use-cache: the prebuilt `.hcf1` jumps ahead of the source.
     let cfg_cache = BuildConfig {
-        // the retired `use_cache` face; `--prefer-artifacts` (alias
-        // `--use-cache`) is the successor law: prebuilt jumps the source.
         prefer_artifacts: true,
         ..BuildConfig::default()
     };
-    let (_, artifacts2, _, _, _) = compile_fitsh_with_calcs(&source, &fitsh, &cfg_cache).unwrap();
+    let (_, artifacts2, _, _, _) = compile_fitsh_with_calcs(
+        &source,
+        &fitsh,
+        &cfg_cache,
+        &hacash_params::address_policy(),
+    )
+    .unwrap();
     assert_eq!(artifacts2[0].origin, "prebuilt-container");
     assert_eq!(artifacts2[0].container_bytes, bin_hcf1);
     assert_eq!(
@@ -400,7 +399,13 @@ fn use_cache_prefers_bin_built_hcf1_then_rebuilds_from_source() {
     // With only the `.rs` left, --use-cache still compiles from source —
     // and again reproduces the same bytes.
     std::fs::remove_file(proj.path("hash.hcf1")).unwrap();
-    let (_, artifacts3, _, _, _) = compile_fitsh_with_calcs(&source, &fitsh, &cfg_cache).unwrap();
+    let (_, artifacts3, _, _, _) = compile_fitsh_with_calcs(
+        &source,
+        &fitsh,
+        &cfg_cache,
+        &hacash_params::address_policy(),
+    )
+    .unwrap();
     assert_eq!(artifacts3[0].origin, "rust-source");
     assert_eq!(artifacts3[0].container_bytes, bin_hcf1);
 }
@@ -436,11 +441,6 @@ fn explicit_mem_kib_is_honored() {
     assert_eq!(out, expected_output());
 }
 
-/// The CLI surface of `run` and `build` on the WP4 artifact layout: run
-/// compiles + executes a `.rs` kernel; build writes the artifact set under
-/// `<target>/release/` next to the entry (no `*.deploy.json`, no kernel
-/// side files beside the source); the bare positional file form is gone
-/// (WP3) and must point at `build` explicitly.
 #[test]
 #[ignore = "drives the real rust toolchain"]
 fn binary_run_and_build_subcommands() {
@@ -453,6 +453,7 @@ fn binary_run_and_build_subcommands() {
     );
 
     let out = std::process::Command::new(exe)
+        .args(["--address-policy", "35:0:1:5"])
         .arg("run")
         .arg(proj.path("hash.rs"))
         .arg("--input")
@@ -470,6 +471,7 @@ fn binary_run_and_build_subcommands() {
     assert!(stdout.contains("kernel: rust-source"), "stdout: {stdout}");
 
     let out = std::process::Command::new(exe)
+        .args(["--address-policy", "35:0:1:5"])
         .arg("build")
         .arg(&fitsh)
         .output()
@@ -493,9 +495,8 @@ fn binary_run_and_build_subcommands() {
     assert!(!proj.path("demo.contractmap.json").exists());
     assert!(!proj.path("hash.hcf1").exists());
 
-    // WP3: the bare positional file form is gone; the error must name the
-    // replacement.
     let out = std::process::Command::new(exe)
+        .args(["--address-policy", "35:0:1:5"])
         .arg(&fitsh)
         .output()
         .expect("bare file invocation");
@@ -541,10 +542,6 @@ fn wrong_signature_reports_expected_contract() {
     );
 }
 
-/// P1 (T2/override): an explicit `--calc name=<file>` override beats every
-/// auto-discovery branch — here the `.rs` sibling. The poisoned source
-/// (meta that fails to parse) proves the override branch was taken before
-/// the resolver ever looked at the source. No toolchain involved.
 #[test]
 fn calc_override_wins_over_rs_source() {
     let (proj, fitsh, hcf1) = order_project("override");
@@ -557,17 +554,14 @@ fn calc_override_wins_over_rs_source() {
         ..BuildConfig::default()
     };
     let (_, artifacts, _, _, _) =
-        compile_fitsh_with_calcs(&source, &fitsh, &cfg).expect("override build");
+        compile_fitsh_with_calcs(&source, &fitsh, &cfg, &hacash_params::address_policy())
+            .expect("override build");
     assert_eq!(artifacts[0].origin, "prebuilt-container");
     assert_eq!(artifacts[0].name, "hash");
     assert_eq!(artifacts[0].container_bytes, hcf1);
     assert_eq!(artifacts[0].source.as_deref(), Some(hcf1_path.as_path()));
 }
 
-/// WP1: resolution order. Default: the `.rs` source wins over prebuilt
-/// `.hcf1`/`.elf` siblings (the poisoned meta proves the source branch was
-/// taken). `--use-cache`: the prebuilt artifacts jump ahead of every source
-/// form, `.hcf1` before `.elf`. No toolchain involved.
 #[test]
 fn use_cache_moves_prebuilt_artifacts_ahead_of_sources() {
     let (proj, fitsh, hcf1) = order_project("usecache-order");
@@ -575,7 +569,12 @@ fn use_cache_moves_prebuilt_artifacts_ahead_of_sources() {
 
     // Default order: sources win — the poisoned `.rs` meta is parsed (and
     // rejected) before any artifact is considered.
-    let err = match compile_fitsh_with_calcs(&source, &fitsh, &BuildConfig::default()) {
+    let err = match compile_fitsh_with_calcs(
+        &source,
+        &fitsh,
+        &BuildConfig::default(),
+        &hacash_params::address_policy(),
+    ) {
         Ok(_) => panic!("the poisoned .rs must be selected by the default order"),
         Err(e) => e,
     };
@@ -583,12 +582,16 @@ fn use_cache_moves_prebuilt_artifacts_ahead_of_sources() {
 
     // --use-cache: the sibling `.hcf1` wins over the source.
     let cfg_cache = BuildConfig {
-        // the retired `use_cache` face; `--prefer-artifacts` (alias
-        // `--use-cache`) is the successor law: prebuilt jumps the source.
         prefer_artifacts: true,
         ..BuildConfig::default()
     };
-    let (_, artifacts, _, _, _) = compile_fitsh_with_calcs(&source, &fitsh, &cfg_cache).unwrap();
+    let (_, artifacts, _, _, _) = compile_fitsh_with_calcs(
+        &source,
+        &fitsh,
+        &cfg_cache,
+        &hacash_params::address_policy(),
+    )
+    .unwrap();
     assert_eq!(artifacts[0].origin, "prebuilt-container");
     assert_eq!(artifacts[0].container_bytes, hcf1);
 
@@ -596,11 +599,22 @@ fn use_cache_moves_prebuilt_artifacts_ahead_of_sources() {
     // the checked-in ELF — the pack fallback takes it.
     std::fs::remove_file(proj.path("hash.hcf1")).unwrap();
     std::fs::copy(prebuilt_elf_fixture(), proj.path("hash.elf")).unwrap();
-    let (_, artifacts2, _, _, _) = compile_fitsh_with_calcs(&source, &fitsh, &cfg_cache).unwrap();
+    let (_, artifacts2, _, _, _) = compile_fitsh_with_calcs(
+        &source,
+        &fitsh,
+        &cfg_cache,
+        &hacash_params::address_policy(),
+    )
+    .unwrap();
     assert_eq!(artifacts2[0].origin, "prebuilt-elf");
 
     // Default order still prefers the source over the bare `.elf` too.
-    let err = match compile_fitsh_with_calcs(&source, &fitsh, &BuildConfig::default()) {
+    let err = match compile_fitsh_with_calcs(
+        &source,
+        &fitsh,
+        &BuildConfig::default(),
+        &hacash_params::address_policy(),
+    ) {
         Ok(_) => panic!("the poisoned .rs must be selected by the default order"),
         Err(e) => e,
     };
@@ -628,7 +642,8 @@ fn bare_elf_fallback_packs_and_runs() {
         ..BuildConfig::default()
     };
     let ((contract, ..), artifacts, _, _, _) =
-        compile_fitsh_with_calcs(&source, &fitsh, &cfg).expect(".elf fallback build");
+        compile_fitsh_with_calcs(&source, &fitsh, &cfg, &hacash_params::address_policy())
+            .expect(".elf fallback build");
     let a = &artifacts[0];
     assert_eq!(a.name, "hash");
     assert_eq!(a.origin, "prebuilt-elf");
@@ -654,11 +669,6 @@ fn bare_elf_fallback_packs_and_runs() {
     assert_eq!(f.code_stuff.data.to_vec(), a.container_bytes);
 }
 
-/// P1-6 (WP4 layout): a read-only source dir must not be written. The
-/// prebuilt `.hcf1` (packed once via `image`, no toolchain) lets
-/// `build --use-cache --target <dir>` compile without touching the entry:
-/// every artifact lands under the given `--target`, the source dir keeps
-/// its exact file set.
 #[test]
 #[cfg(unix)]
 fn use_cache_build_writes_target_artifacts_from_read_only_dir() {
@@ -674,6 +684,7 @@ fn use_cache_build_writes_target_artifacts_from_read_only_dir() {
     // Pack the fitsh-body kernel once (writable phase): a genuine prebuilt
     // `.hcf1` next to the entry — no rust toolchain involved.
     let out = std::process::Command::new(exe)
+        .args(["--address-policy", "35:0:1:5"])
         .arg("image")
         .arg(base.join("demo.fitsh"))
         .arg("-o")
@@ -690,6 +701,7 @@ fn use_cache_build_writes_target_artifacts_from_read_only_dir() {
     // Read-only source dir + --use-cache + --target elsewhere.
     std::fs::set_permissions(&base, std::fs::Permissions::from_mode(0o555)).unwrap();
     let out = std::process::Command::new(exe)
+        .args(["--address-policy", "35:0:1:5"])
         .arg("build")
         .arg(base.join("demo.fitsh"))
         .arg("--use-cache")
@@ -730,9 +742,6 @@ fn use_cache_build_writes_target_artifacts_from_read_only_dir() {
         "read-only dir must stay untouched"
     );
 
-    // Per-key build.json facts (extra keys from other tooling must not
-    // matter): unit, the prefer_artifacts flag (the retired `use_cache`
-    // face), the .code digest, the source list.
     let code_bytes = std::fs::read(rel.join("Demo.code")).unwrap();
     let doc: serde_json::Value =
         serde_json::from_slice(&std::fs::read(rel.join("Demo.build.json")).unwrap()).unwrap();
@@ -769,10 +778,6 @@ fn file_names(dir: &std::path::Path) -> Vec<String> {
     names
 }
 
-/// P0-1 regression: an *unprovable* bounds check links `core::panicking`,
-/// whose prebuilt riscv64imac core carries `.eh_frame`. The linker script
-/// must discard it, or the default (stable, non-strict) rv64im recipe fails
-/// with `unknown allocated section` / `.text` off CODE_BASE.
 #[test]
 #[ignore = "drives the real rust toolchain"]
 fn panic_path_kernel_builds_on_default_profile() {
@@ -812,10 +817,8 @@ fn panic_path_kernel_builds_on_default_profile() {
     }
 }
 
-/// P0-2 regression: editing a `mod helpers;` dependency must change the
-/// built container even though the kernel file itself did not change (the
-/// retired cache made this a hit/miss question; the invariant that survives
-/// is byte-level: same inputs → same bytes, changed inputs → changed bytes).
+/// A helper edit must invalidate the cached container even when the
+/// kernel file is unchanged. A subsequent unmodified request must hit.
 #[test]
 #[ignore = "drives the real rust toolchain"]
 fn helpers_change_changes_the_container_bytes() {
@@ -837,14 +840,14 @@ fn helpers_change_changes_the_container_bytes() {
             has_input: true,
             cap,
             strict: false,
-            cache_root: None,
+            cache_root: Some(src.parent().unwrap().join("kernel-cache")),
             no_cache: false,
             rustc_pin: None,
             versions: None,
         }
     }
     let first = request(&src, &meta, &cap).build().unwrap();
-    assert!(!first.cache_hit, "the shared cache is retired: never a hit");
+    assert!(!first.cache_hit);
     let (out, _, _) = run_container(first.container, &[0xaa], 1_000_000).unwrap();
     assert_eq!(out, vec![1]);
 
@@ -853,7 +856,7 @@ fn helpers_change_changes_the_container_bytes() {
     let second = request(&src, &meta, &cap).build().unwrap();
     assert!(
         !second.cache_hit,
-        "the shared cache is retired: never a hit"
+        "stale cache hit after changing helpers.rs"
     );
     assert_ne!(
         second.container_bytes, first.container_bytes,
@@ -864,11 +867,11 @@ fn helpers_change_changes_the_container_bytes() {
 
     // Unchanged inputs again → the rebuild reproduces the same bytes.
     let third = request(&src, &meta, &cap).build().unwrap();
+    assert!(third.cache_hit);
+    assert_eq!(third.deps, second.deps);
     assert_eq!(third.container_bytes, second.container_bytes);
 }
 
-/// P1-3: the build must be hermetic against ambient flag/toolchain env, and
-/// survive paths with spaces (cache root and kernel dir).
 #[test]
 #[ignore = "drives the real rust toolchain"]
 fn hermetic_env_and_spaces_in_paths() {
@@ -883,6 +886,7 @@ fn hermetic_env_and_spaces_in_paths() {
     // (a) ambient RUSTFLAGS / CARGO_ENCODED_RUSTFLAGS must be scrubbed: the
     // bogus +A feature would otherwise break the layout or fail verify.
     let out = std::process::Command::new(exe)
+        .args(["--address-policy", "35:0:1:5"])
         .arg("run")
         .arg(&kernel)
         .arg("--input")
@@ -903,8 +907,6 @@ fn hermetic_env_and_spaces_in_paths() {
     assert!(stdout.contains(&want), "stdout: {stdout}");
 }
 
-/// P1-5: `fitshc run` on a zero-arg kernel (signature inference), plus the
-/// `--no-input` pin and the `--no-build` rename error.
 #[test]
 #[ignore = "drives the real rust toolchain"]
 fn run_handles_zero_arg_kernel() {
@@ -917,6 +919,7 @@ fn run_handles_zero_arg_kernel() {
          pub fn tick(out: &mut [u8]) -> usize {\n    out[0] = 0x2a;\n    1\n}\n",
     );
     let out = std::process::Command::new(exe)
+        .args(["--address-policy", "35:0:1:5"])
         .arg("run")
         .arg(proj.path("tick.rs"))
         .output()
@@ -943,6 +946,7 @@ fn run_handles_zero_arg_kernel() {
          }\n",
     );
     let out = std::process::Command::new(exe)
+        .args(["--address-policy", "35:0:1:5"])
         .arg("run")
         .arg(proj.path("narrow.rs"))
         .arg("--input")
@@ -961,17 +965,14 @@ fn run_handles_zero_arg_kernel() {
         String::from_utf8_lossy(&out.stdout)
     );
 
-    // WP1: `--no-build` was renamed to `--use-cache` — running with the old
-    // flag must fail with the rename message (stderr, `fitshc: ` prefix).
     let out = std::process::Command::new(exe)
+        .args(["--address-policy", "35:0:1:5"])
         .arg("run")
         .arg(proj.path("tick.rs"))
         .arg("--no-build")
         .output()
         .unwrap();
     assert!(!out.status.success());
-    // P2-D03 T3 moved CLI errors to stderr (with the `fitshc: ` prefix).
-    // Golden T7 C11: the rename hint is retired — generic unknown flag.
     let stderr = String::from_utf8_lossy(&out.stderr);
     assert!(
         stderr.contains("unknown flag '--no-build' (try --help)"),
@@ -979,11 +980,11 @@ fn run_handles_zero_arg_kernel() {
     );
 }
 
-/// P3: `pack` refuses to overwrite its input; invalid flags error early.
 #[test]
 fn pack_guards_and_flag_validation() {
     let exe = env!("CARGO_BIN_EXE_fitshc");
     let out = std::process::Command::new(exe)
+        .args(["--address-policy", "35:0:1:5"])
         .arg("pack")
         .arg("/tmp/definitely-missing.elf")
         .output()
@@ -997,6 +998,7 @@ fn pack_guards_and_flag_validation() {
     let elf = dir.join("kernel.elf");
     std::fs::write(&elf, b"\x7fELFstub").unwrap();
     let out = std::process::Command::new(exe)
+        .args(["--address-policy", "35:0:1:5"])
         .arg("pack")
         .arg(&elf)
         .arg("-o")
@@ -1004,7 +1006,6 @@ fn pack_guards_and_flag_validation() {
         .output()
         .unwrap();
     assert!(!out.status.success(), "overwrite must be rejected");
-    // P2-D03 T3: CLI errors moved from stdout to stderr (with `fitshc: ` prefix).
     assert!(String::from_utf8_lossy(&out.stderr).contains("overwrite"));
 
     // Unknown flags and invalid profiles/periods fail at parse.
@@ -1019,11 +1020,11 @@ fn pack_guards_and_flag_validation() {
         vec!["build", "/tmp/none.fitsh", "--periods", "3"],
     ] {
         let out = std::process::Command::new(exe)
+            .args(["--address-policy", "35:0:1:5"])
             .args(&args)
             .output()
             .unwrap();
         assert!(!out.status.success(), "accepted invalid args: {args:?}");
-        // P2-D03 T3: CLI errors moved to stderr with the `fitshc: ` prefix.
         assert!(
             String::from_utf8_lossy(&out.stderr).starts_with("fitshc:"),
             "args {args:?}"
@@ -1031,18 +1032,11 @@ fn pack_guards_and_flag_validation() {
     }
 }
 
-/// WP1: the removed cache/switch flags are hard CLI errors (parse time, no
-/// file access, no toolchain) with the uniform `fitshc: ` prefix. Golden
-/// T7 C11: the retired flags carry no rename/removal hint anymore — each
-/// falls to its subcommand's generic unknown-flag error.
 #[test]
 fn removed_flags_are_hard_errors_with_the_fitshc_prefix() {
     let exe = env!("CARGO_BIN_EXE_fitshc");
     for (args, needle) in [
         (
-            // B1: `--no-cache` is a real flag for build/image/run/burn —
-            // `test` still rejects it at parse time, before any file access
-            // (the test track's own unknown-flag message).
             vec!["test", "/tmp/none.fitsh", "--no-cache"],
             "unknown flag '--no-cache' for `fitshc test`",
         ),
@@ -1072,6 +1066,7 @@ fn removed_flags_are_hard_errors_with_the_fitshc_prefix() {
         ),
     ] {
         let out = std::process::Command::new(exe)
+            .args(["--address-policy", "35:0:1:5"])
             .args(&args)
             .output()
             .unwrap();
@@ -1084,11 +1079,6 @@ fn removed_flags_are_hard_errors_with_the_fitshc_prefix() {
     }
 }
 
-/// P1: builds must keep working from a relative cwd and through a symlinked
-/// directory (the original regressions: a relative `-T` linker-script path,
-/// and dep-info path agreement after canonicalization). The shared cache
-/// they used to hit is retired — what must hold now is that repeated runs
-/// through differently-spelled paths succeed with identical output.
 #[test]
 #[ignore = "drives the real rust toolchain"]
 fn relative_and_symlinked_cwd_paths_build() {
@@ -1098,6 +1088,7 @@ fn relative_and_symlinked_cwd_paths_build() {
     assert!(kernel.is_absolute());
     let run = |dir: &std::path::Path, arg: &str| {
         std::process::Command::new(exe)
+            .args(["--address-policy", "35:0:1:5"])
             .arg("run")
             .arg(arg)
             .arg("--input")
@@ -1141,9 +1132,8 @@ fn relative_and_symlinked_cwd_paths_build() {
     }
 }
 
-/// WP1: every build runs in a private throwaway temp dir that is deleted
-/// before returning, so nothing leaks into TMPDIR and no cache root is ever
-/// created (the retired `cache_root` wiring must stay inert).
+/// The uncached path must neither retain its scratch directory nor write
+/// to the shared root. The default path publishes a complete cache entry.
 #[test]
 #[ignore = "drives the real rust toolchain"]
 fn rust_run_leaves_no_build_dirs_behind() {
@@ -1152,34 +1142,45 @@ fn rust_run_leaves_no_build_dirs_behind() {
     proj.write("hash.rs", &kernel_source(ProfileName::Rv64im));
     let tmp = proj.dir.join("tmp");
     std::fs::create_dir_all(&tmp).unwrap();
-    let cache = proj.dir.join("never-cache");
-    let out = std::process::Command::new(exe)
-        .arg("run")
-        .arg(proj.path("hash.rs"))
-        .arg("--input")
-        .arg(format!("0x{}", hex::encode(INPUT)))
-        .env("TMPDIR", &tmp)
-        .env("FITSHC_CACHE", &cache)
-        .output()
-        .unwrap();
-    assert!(
-        out.status.success(),
-        "stdout={} stderr={}",
-        String::from_utf8_lossy(&out.stdout),
-        String::from_utf8_lossy(&out.stderr)
-    );
-    let leftovers: Vec<String> = std::fs::read_dir(&tmp)
+    let cache = proj.dir.join("kernel-cache");
+    let run = |args: &[&str]| {
+        let out = std::process::Command::new(exe)
+            .args(["--address-policy", "35:0:1:5"])
+            .arg("run")
+            .arg(proj.path("hash.rs"))
+            .arg("--input")
+            .arg(format!("0x{}", hex::encode(INPUT)))
+            .args(args)
+            .env("TMPDIR", &tmp)
+            .env("FITSHC_CACHE", &cache)
+            .env_remove("FITSHC_NO_CACHE")
+            .output()
+            .unwrap();
+        assert!(
+            out.status.success(),
+            "{}",
+            String::from_utf8_lossy(&out.stderr)
+        );
+        let leftovers: Vec<_> = std::fs::read_dir(&tmp)
+            .unwrap()
+            .map(|entry| entry.unwrap().file_name())
+            .filter(|n| n.to_string_lossy().starts_with("fitshc-build-k-"))
+            .collect();
+        assert!(leftovers.is_empty(), "leaked build dirs: {leftovers:?}");
+        out.stdout
+    };
+    let uncached = run(&["--no-cache"]);
+    assert!(!cache.exists(), "--no-cache created {}", cache.display());
+    assert_eq!(uncached, run(&[]));
+    let entries: Vec<_> = std::fs::read_dir(&cache)
         .unwrap()
-        .flatten()
-        .map(|e| e.file_name().to_string_lossy().to_string())
-        .filter(|n| n.starts_with("fitshc-build-k-"))
+        .map(|e| e.unwrap().path())
+        .filter(|p| p.file_name().unwrap().to_string_lossy().starts_with("k-"))
         .collect();
-    assert!(leftovers.is_empty(), "leaked build dirs: {leftovers:?}");
-    assert!(
-        !cache.exists(),
-        "the retired cache root must stay absent: {}",
-        cache.display()
-    );
+    assert_eq!(entries.len(), 1, "{entries:?}");
+    for name in ["cache.key", "deps.json", "kernel.hcf1"] {
+        assert!(entries[0].join("out").join(name).is_file(), "{name}");
+    }
 }
 
 /// `fitshc image` writes the bytes a `function rv64im = 0x` body stores.
@@ -1191,6 +1192,7 @@ fn image_writes_admitted_function_body() {
     proj.write("hash.rs", &kernel_source(ProfileName::Rv64im));
     let out_path = proj.path("hash.hcf1");
     let out = std::process::Command::new(exe)
+        .args(["--address-policy", "35:0:1:5"])
         .arg("image")
         .arg(proj.path("hash.rs"))
         .arg("-o")

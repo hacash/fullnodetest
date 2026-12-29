@@ -27,24 +27,21 @@
 //! for the verbatim-transcription proof). Everything is deterministic: the
 //! same inputs produce the same tables (pinned by `analysis_is_deterministic`).
 
-use std::collections::{BTreeMap, BTreeSet};
-use vm::Bytecode as Bc;
-use vm::ValueTy;
-use vm::calc::container::CalcContainer;
-use vm::calc::decode::{ImmAluOp, Inst, LoadOp, StoreOp, decode_at};
-use vm::calc::{CalcFnObj, CalcHostConfig, CalcRunLimits, SpaceCap};
-use vm::fitshc::{CompiledCode, compile_body};
-use vm::ir::rv64::{
+use fitsh_compiler::Bytecode as Bc;
+use fitsh_compiler::ValueTy;
+use fitsh_compiler::fitshc::{CompiledCode, compile_body};
+use fitsh_compiler::ir::rv64::{
     ARENA_SIZE_MAX, BANK_KIND_NONE, LowerDbg, Rv64Lowered, Rv64Mode, SLOT_TY_BYTES, SLOT_TY_INPUT,
     SLOT_TY_INT, WEB_EV_READ, WEB_EV_WRITE_C, WEB_EV_WRITE_U, WebEvDbg, dbg_int_literal,
     lower_body_mode_arena, lower_body_mode_arena_dbg,
 };
-use vm::ir::{
-    IRNode, IRNodeArray, IRNodeDouble, IRNodeEmpty, IRNodeLeaf, IRNodeParam1Single,
-    IRNodeParam2Single, IRNodeParams, IRNodeParamsSingle, IRNodeSingle, IRNodeText, IRNodeTriple,
-    IRNodeWrapOne,
-};
-use vm::lang::Tokenizer;
+use fitsh_compiler::ir::{FitAccess, FitIR, IRNodeArray};
+use fitsh_compiler::lang::Tokenizer;
+use rv64::{CalcFnObj, CalcHostConfig, CalcRunLimits};
+use std::collections::{BTreeMap, BTreeSet};
+use vm::rt::calc::SpaceCap;
+use vm::rt::calc::container::CalcContainer;
+use vm::rt::calc::decode::{ImmAluOp, Inst, LoadOp, StoreOp, decode_at};
 
 /// XOP operand mark → local slot index (low 6 bits; mirrors
 /// `rt::xop::decode_local_operand_mark`'s `idx = mark & LXOP_MAX_IDX`,
@@ -58,11 +55,9 @@ fn xop_slot(mark: u8) -> u8 {
 /* Kernel bodies (verbatim transcriptions from hacdtestnet)             */
 /* ==================================================================== */
 
-/// hacdtestnet `SCORE_SUM_FITSH` (Diamond Analyzer v0.1.1, five-dimension
-/// score; wire = names[6n] || numbers[8n] || vg[10n]). Comment/whitespace-
-/// normalized text is identical to rv64.rs's embedded `HIP5_FITSH` (the
-/// 3200 B census kernel), so census alignments carry over 1:1.
-const SCORE_SUM_FITSH: &str = include_str!("fitsh_kernels_score_sum.inc");
+#[path = "fixtures/score_sum.rs"]
+mod score_sum;
+use score_sum::SOURCE as SCORE_SUM_FITSH;
 
 /// hacdtestnet `HACD200_FITSH` (batch/single HACD scorer).
 const HACD200_FITSH: &str = include_str!("fitsh_kernels_hacd200.inc");
@@ -72,29 +67,40 @@ const HACD200_FITSH: &str = include_str!("fitsh_kernels_hacd200.inc");
 /* ==================================================================== */
 
 fn compile_ir(body: &str, has_input: bool) -> IRNodeArray {
-    let tokens = Tokenizer::new(body.as_bytes()).parse().expect("tokenize");
+    let tokens = Tokenizer::new(body.as_bytes(), test_address_policy())
+        .parse()
+        .expect("tokenize");
     let args: Vec<(String, ValueTy)> = has_input
         .then(|| vec![("data".to_string(), ValueTy::Bytes)])
         .unwrap_or_default();
-    let (ir, compiled, _) = compile_body(tokens, args, &[], &[], false).expect("compile body");
+    let (ir, compiled, _) =
+        compile_body(tokens, args, &[], &[], false, &test_address_policy()).expect("compile body");
     assert!(matches!(compiled, CompiledCode::Bytecode(_)));
     ir
 }
 
 fn lower(body: &str, has_input: bool, mode: Rv64Mode) -> Rv64Lowered {
     let ir = compile_ir(body, has_input);
-    lower_body_mode_arena(&ir, has_input, mode, ARENA_SIZE_MAX).expect("lower")
+    lower_body_mode_arena(&ir, has_input, mode, ARENA_SIZE_MAX, &test_address_policy())
+        .expect("lower")
 }
 
 fn lower_dbg(body: &str, has_input: bool, mode: Rv64Mode) -> (Rv64Lowered, LowerDbg) {
     let ir = compile_ir(body, has_input);
-    lower_body_mode_arena_dbg(&ir, has_input, mode, ARENA_SIZE_MAX).expect("lower dbg")
+    lower_body_mode_arena_dbg(&ir, has_input, mode, ARENA_SIZE_MAX, &test_address_policy())
+        .expect("lower dbg")
 }
 
 fn pack(lo: &Rv64Lowered) -> CalcContainer {
     let cap = SpaceCap::new(0);
-    lo.pack_segments_profile(&cap, 64, 4800, 8, vm::calc::container::CALC_PROFILE_RV64IMC)
-        .expect("pack")
+    lo.pack_segments_profile(
+        &cap,
+        64,
+        4800,
+        8,
+        vm::rt::calc::container::CALC_PROFILE_RV64IMC,
+    )
+    .expect("pack")
 }
 
 fn exec(bytes: &CalcContainer, input: &[u8]) -> Result<Vec<u8>, u32> {
@@ -144,23 +150,23 @@ fn score_wire(n: usize, seed: u64) -> Vec<u8> {
 
 /// Bytes payload of a bytes literal node (mirrors the crate's `bytes_literal`
 /// plus the CBYTES cast wrapper): PBUF/PBUFL/PNBUF leaves, `"..."` sources.
-fn bytes_literal(node: &dyn IRNode) -> Option<Vec<u8>> {
-    if let Some(w) = node.as_any().downcast_ref::<IRNodeWrapOne>() {
+fn bytes_literal(node: &FitIR) -> Option<Vec<u8>> {
+    if let Some(w) = node.as_wrap_one() {
         return bytes_literal(&*w.node);
     }
-    if let Some(leaf) = node.as_any().downcast_ref::<IRNodeLeaf>() {
+    if let Some(leaf) = node.as_leaf() {
         if leaf.inst == Bc::PNBUF {
             return Some(Vec::new());
         }
         return None;
     }
-    if let Some(s) = node.as_any().downcast_ref::<IRNodeSingle>() {
+    if let Some(s) = node.as_single() {
         if s.inst == Bc::CBYTES {
             return bytes_literal(&*s.subx);
         }
         return None;
     }
-    if let Some(p) = node.as_any().downcast_ref::<IRNodeParams>() {
+    if let Some(p) = node.as_params() {
         let op = p.inst;
         match op {
             Bc::PBUF if p.para.len() >= 1 => Some(p.para[1..].to_vec()),
@@ -211,11 +217,11 @@ struct IfRange {
 /// timeline's (asserted by callers) — this is what licenses using the
 /// mirror's if ranges together with the timeline's event lists.
 fn ir_mirror(ir: &IRNodeArray) -> (Vec<StmtFacts>, Vec<(usize, usize)>, Vec<IfRange>) {
-    fn record_expr(i: usize, node: &dyn IRNode, facts: &mut Vec<StmtFacts>) {
-        if let Some(w) = node.as_any().downcast_ref::<IRNodeWrapOne>() {
+    fn record_expr(i: usize, node: &FitIR, facts: &mut Vec<StmtFacts>) {
+        if let Some(w) = node.as_wrap_one() {
             return record_expr(i, &*w.node, facts);
         }
-        if let Some(v) = dbg_int_literal(node) {
+        if let Some(v) = dbg_int_literal(node, &test_address_policy()) {
             facts[i].lits.insert(v);
         }
         if let Some(b) = bytes_literal(node) {
@@ -223,44 +229,21 @@ fn ir_mirror(ir: &IRNodeArray) -> (Vec<StmtFacts>, Vec<(usize, usize)>, Vec<IfRa
         }
         // descend in evaluation order (mirrors `WebWalk::record_expr`'s
         // children()); statement nodes never appear below an expression root
-        let any = node.as_any();
-        macro_rules! one {
-            ($n:expr) => {
-                record_expr(i, &*$n, facts)
-            };
-        }
-        if let Some(n) = any.downcast_ref::<IRNodeSingle>() {
-            one!(n.subx);
-        } else if let Some(n) = any.downcast_ref::<IRNodeDouble>() {
-            one!(n.subx);
-            one!(n.suby);
-        } else if let Some(n) = any.downcast_ref::<IRNodeTriple>() {
-            one!(n.subx);
-            one!(n.suby);
-            one!(n.subz);
-        } else if let Some(n) = any.downcast_ref::<IRNodeParamsSingle>() {
-            one!(n.subx);
-        } else if let Some(n) = any.downcast_ref::<IRNodeParam1Single>() {
-            one!(n.subx);
-        } else if let Some(n) = any.downcast_ref::<IRNodeParam2Single>() {
-            one!(n.subx);
-        }
+        node.for_each_child(|child| record_expr(i, child, facts));
     }
 
     fn walk_stmt(
-        node: &dyn IRNode,
+        node: &FitIR,
         facts: &mut Vec<StmtFacts>,
         spans: &mut Vec<(usize, usize)>,
         ifrs: &mut Vec<IfRange>,
     ) {
-        if let Some(w) = node.as_any().downcast_ref::<IRNodeWrapOne>() {
+        if let Some(w) = node.as_wrap_one() {
             return walk_stmt(&*w.node, facts, spans, ifrs);
         }
-        // mirrors WebWalk::walk_stmt: Empty/Text count one idx; nodes whose
+        // mirrors WebWalk::walk_stmt: Empty count one idx; nodes whose
         // bytecode is not convertible consume NO idx at all (early return)
-        if node.as_any().downcast_ref::<IRNodeEmpty>().is_some()
-            || node.as_any().downcast_ref::<IRNodeText>().is_some()
-        {
+        if node.as_empty().is_some() || node.as_top_stack_value().is_some() {
             facts.push(StmtFacts {
                 kind: "empty",
                 ..Default::default()
@@ -276,7 +259,7 @@ fn ir_mirror(ir: &IRNodeArray) -> (Vec<StmtFacts>, Vec<(usize, usize)>, Vec<IfRa
         match op {
             Bc::IRLIST | Bc::IRBLOCK | Bc::IRBLOCKR => {
                 facts[i].kind = "block";
-                if let Some(arr) = node.as_any().downcast_ref::<IRNodeArray>() {
+                if let Some(arr) = node.as_array() {
                     for sub in &arr.subs {
                         walk_stmt(&**sub, facts, spans, ifrs);
                     }
@@ -284,7 +267,7 @@ fn ir_mirror(ir: &IRNodeArray) -> (Vec<StmtFacts>, Vec<(usize, usize)>, Vec<IfRa
             }
             Bc::IRIF => {
                 facts[i].kind = "if";
-                if let Some(n) = node.as_any().downcast_ref::<IRNodeTriple>() {
+                if let Some(n) = node.as_triple() {
                     record_expr(i, &*n.subx, facts);
                     walk_stmt(&*n.suby, facts, spans, ifrs);
                     let t_hi = facts.len() - 1;
@@ -295,7 +278,7 @@ fn ir_mirror(ir: &IRNodeArray) -> (Vec<StmtFacts>, Vec<(usize, usize)>, Vec<IfRa
             }
             Bc::IRIFR | Bc::CHOOSE => {
                 facts[i].kind = "choose";
-                if let Some(n) = node.as_any().downcast_ref::<IRNodeTriple>() {
+                if let Some(n) = node.as_triple() {
                     record_expr(i, &*n.subx, facts);
                     record_expr(i, &*n.suby, facts);
                     record_expr(i, &*n.subz, facts);
@@ -303,7 +286,7 @@ fn ir_mirror(ir: &IRNodeArray) -> (Vec<StmtFacts>, Vec<(usize, usize)>, Vec<IfRa
             }
             Bc::IRWHILE => {
                 facts[i].kind = "while";
-                if let Some(n) = node.as_any().downcast_ref::<IRNodeDouble>() {
+                if let Some(n) = node.as_double() {
                     record_expr(i, &*n.subx, facts);
                     // push the span BEFORE the body walk and fill its tail
                     // after — mirrors WebWalk's push timing (outer spans come
@@ -316,9 +299,9 @@ fn ir_mirror(ir: &IRNodeArray) -> (Vec<StmtFacts>, Vec<(usize, usize)>, Vec<IfRa
             }
             Bc::PUT => {
                 facts[i].kind = "put";
-                if let Some(p) = node.as_any().downcast_ref::<IRNodeParam1Single>() {
+                if let Some(p) = node.as_param1_single() {
                     record_expr(i, &*p.subx, facts);
-                    if let Some(v) = dbg_int_literal(&*p.subx) {
+                    if let Some(v) = dbg_int_literal(&*p.subx, &test_address_policy()) {
                         facts[i].const_put = Some((p.para, PutConst::Int(v)));
                     } else if let Some(b) = bytes_literal(&*p.subx) {
                         facts[i].const_put = Some((p.para, PutConst::Bytes(b)));
@@ -327,9 +310,9 @@ fn ir_mirror(ir: &IRNodeArray) -> (Vec<StmtFacts>, Vec<(usize, usize)>, Vec<IfRa
             }
             Bc::XOP => {
                 facts[i].kind = "xop";
-                if let Some(p) = node.as_any().downcast_ref::<IRNodeParam1Single>() {
+                if let Some(p) = node.as_param1_single() {
                     record_expr(i, &*p.subx, facts);
-                    if let Some(v) = dbg_int_literal(&*p.subx) {
+                    if let Some(v) = dbg_int_literal(&*p.subx, &test_address_policy()) {
                         let slot = xop_slot(p.para);
                         facts[i].const_put = Some((slot, PutConst::Int(v)));
                     }
@@ -337,14 +320,14 @@ fn ir_mirror(ir: &IRNodeArray) -> (Vec<StmtFacts>, Vec<(usize, usize)>, Vec<IfRa
             }
             Bc::REQ => {
                 facts[i].kind = "req";
-                if let Some(n) = node.as_any().downcast_ref::<IRNodeDouble>() {
+                if let Some(n) = node.as_double() {
                     record_expr(i, &*n.subx, facts);
                     record_expr(i, &*n.suby, facts);
                 }
             }
             Bc::AST | Bc::ERR | Bc::RET => {
                 facts[i].kind = "expr-stmt";
-                if let Some(n) = node.as_any().downcast_ref::<IRNodeSingle>() {
+                if let Some(n) = node.as_single() {
                     record_expr(i, &*n.subx, facts);
                 }
             }
@@ -839,7 +822,7 @@ fn analyze_maxlive(kernel: &'static str, body: &str, has_input: bool, mode: Rv64
     spans_rep.sort_by_key(|s| (s.depth, s.a));
 
     // artifact slot-to-frame traffic (base s0 = x8), decoded
-    let profile = vm::calc::container::CALC_PROFILE_RV64IMC;
+    let profile = vm::rt::calc::container::CALC_PROFILE_RV64IMC;
     let mut slot_ldsd_bytes = 0usize;
     let mut slot_ldsd_insts = 0usize;
     let mut by_slot: BTreeMap<usize, (usize, usize)> = BTreeMap::new();
@@ -1029,7 +1012,7 @@ struct LiSite {
 /// categories const/li + const/lui are exactly the unmerged census-visible
 /// halves, so `Σ census_bytes` must equal the census total (asserted).
 fn li_sites(lo: &Rv64Lowered) -> Vec<(usize, usize, usize, bool, i64, u8)> {
-    let profile = vm::calc::container::CALC_PROFILE_RV64IMC;
+    let profile = vm::rt::calc::container::CALC_PROFILE_RV64IMC;
     let code = &lo.code;
     struct Raw {
         off: usize,
@@ -1293,7 +1276,7 @@ fn classify_li_sites(
 /// census category of one decoded instruction (mirror of the crate's
 /// `census_cat`, kept local so the delta table is self-contained)
 fn census_cat(i: &Inst) -> &'static str {
-    use vm::calc::decode::RegAluOp as R;
+    use vm::rt::calc::decode::RegAluOp as R;
     match i {
         Inst::Lui { .. } => "const/lui",
         Inst::Auipc { .. } => "auipc",
@@ -1430,16 +1413,23 @@ fn kernels_pin_and_agree() {
     // restored to the wide form. Semantics now matches the rust reference on
     // every probe case; the two u64 shifts drop one 2-byte encoded site each
     // in this stream (−2 B total). Instruction mix otherwise unchanged.
-    let lo_remap = lower(SCORE_SUM_FITSH, true, Rv64Mode::ImcRemap);
-    assert_eq!(
-        lo_remap.stats.code_bytes, 3116,
-        "score_sum ImcRemap baseline moved — update the census history comment above"
-    );
-    let lo_im = lower(SCORE_SUM_FITSH, true, Rv64Mode::Im);
-    println!(
-        "score_sum code bytes: Im={} ImcRemap={}",
-        lo_im.stats.code_bytes, lo_remap.stats.code_bytes
-    );
+    // The compact layout preserves that 3116-byte baseline. The checked-in
+    // kernel binds digs/ch to 100/101, changing frame offsets and register
+    // allocation. Its ImcRemap image is 3426 bytes. Keep both baselines.
+    let scores = score_sum::layouts().map(|layout| {
+        let ir = compile_ir(&layout.body, true);
+        [Rv64Mode::Im, Rv64Mode::Imc, Rv64Mode::ImcRemap].map(|mode| {
+            let lo = lower_body_mode_arena(&ir, true, mode, ARENA_SIZE_MAX, &test_address_policy())
+                .expect("lower score_sum");
+            assert_eq!(
+                lo.stats.code_bytes,
+                layout.code_bytes(mode),
+                "score_sum {} {mode:?} baseline moved",
+                layout.name,
+            );
+            (layout.name, mode, pack(&lo))
+        })
+    });
     let rust_p2 = std::fs::read(concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/tests/fixtures/pinned/out_rvc/score_sum.hcf1"
@@ -1449,7 +1439,7 @@ fn kernels_pin_and_agree() {
     let rseg = rc
         .segs
         .iter()
-        .find(|s| s.vaddr == vm::calc::container::CODE_BASE as u32)
+        .find(|s| s.vaddr == vm::rt::calc::container::CODE_BASE as u32)
         .unwrap();
     assert_eq!(rseg.data.len(), 2674, "rust profile-2 baseline moved");
 
@@ -1509,20 +1499,20 @@ fn kernels_pin_and_agree() {
     );
 
     // cross-mode behavioral agreement on wires (fitsh vs fitsh)
-    let remap = pack(&lo_remap);
-    let im = pack(&lo_im);
     let hz = pack(&h_remap);
     let hi = pack(&h_im);
     for n in 0..=4usize {
         let input = score_wire(n, 0x9E37_79B9 + n as u64);
-        let a = exec(&remap, &input);
-        let b = exec(&im, &input);
-        assert_eq!(
-            a,
-            b,
-            "score_sum ImcRemap vs Im diverged on {}B input",
-            input.len()
-        );
+        let mut kernels = scores.iter().flatten();
+        let (_, _, reference) = kernels.next().unwrap();
+        let expected = exec(reference, &input).expect("compact Im score_sum must return a score");
+        for (layout, mode, kernel) in kernels {
+            assert_eq!(
+                exec(kernel, &input).as_ref(),
+                Ok(&expected),
+                "score_sum {layout} {mode:?} diverged from compact Im on {n} records",
+            );
+        }
         assert_eq!(
             exec(&hz, &input),
             exec(&hi, &input),
@@ -1715,7 +1705,7 @@ fn a0_2_li_classification() {
     }
 
     // ---- census alignment: Σ census-visible bytes == census const/li+const/lui
-    let profile = vm::calc::container::CALC_PROFILE_RV64IMC;
+    let profile = vm::rt::calc::container::CALC_PROFILE_RV64IMC;
     let cen = census_stream(&lo.code, profile);
     let li_bytes = cen.get("const/li").map(|r| r.1).unwrap_or(0)
         + cen.get("const/lui").map(|r| r.1).unwrap_or(0);
@@ -1741,7 +1731,7 @@ fn a0_2_li_classification() {
     let rcode = &rc
         .segs
         .iter()
-        .find(|s| s.vaddr == vm::calc::container::CODE_BASE as u32)
+        .find(|s| s.vaddr == vm::rt::calc::container::CODE_BASE as u32)
         .unwrap()
         .data;
     let rcen = census_stream(rcode, profile);
@@ -2059,4 +2049,13 @@ fn cfg_edge_cases_tail_redirects() {
     skip.insert(('L', 0usize));
     let exit = land(b + 1, b, &spans2, &ifrs2, &mut skip);
     assert_eq!(exit, r.e_hi + 1, "loop exit must land on the if's join");
+}
+
+fn test_address_policy() -> chain_policy::ChainPolicy {
+    hvm_address::VmPolicy::bind_versions(
+        chain_policy::ChainPolicy::from_bits(35, chain_policy::Signer::ReservedLow32(0)).unwrap(),
+        1,
+        5,
+    )
+    .unwrap()
 }

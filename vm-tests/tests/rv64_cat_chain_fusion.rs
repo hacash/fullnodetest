@@ -22,7 +22,7 @@
 #[path = "c3lib/mod.rs"]
 mod c3lib;
 use c3lib::{Interp, Rv64, frontend};
-use vm::ir::rv64::{Rv64Mode, lower_body_mode_arena};
+use fitsh_compiler::ir::rv64::{Rv64Mode, lower_body_mode_arena};
 
 /// Four-way agreement: interpreter value/fault == all three rv64 modes.
 fn agree4_out(body: &str, inputs: &[Vec<u8>], output_max: u16, arena: u64) {
@@ -54,8 +54,20 @@ fn agree4_big(body: &str, inputs: &[Vec<u8>]) {
 
 fn insts_of(body: &str) -> usize {
     let (ir, _) = frontend(body).unwrap_or_else(|e| panic!("{body}: frontend: {e}"));
-    let lo = lower_body_mode_arena(&ir, true, Rv64Mode::Im, vm::ir::rv64::ARENA_SIZE_MAX)
-        .unwrap_or_else(|e| panic!("{body}: lower: {e}"));
+    let lo = lower_body_mode_arena(
+        &ir,
+        true,
+        Rv64Mode::Im,
+        fitsh_compiler::ir::rv64::ARENA_SIZE_MAX,
+        &hvm_address::VmPolicy::bind_versions(
+            chain_policy::ChainPolicy::from_bits(35, chain_policy::Signer::ReservedLow32(0))
+                .unwrap(),
+            1,
+            5,
+        )
+        .unwrap(),
+    )
+    .unwrap_or_else(|e| panic!("{body}: lower: {e}"));
     lo.stats.insts
 }
 

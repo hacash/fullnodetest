@@ -1,8 +1,8 @@
 use std::sync::{Mutex, MutexGuard};
 
 use super::census;
+use rv64::SpaceCap;
 use vm::ValueTy;
-use vm::calc::SpaceCap;
 use vm::fitshc::{Rv64imBodyMeta, compile_rv64im_body_kernel};
 use vm::ir::rv64::Rv64Mode;
 use vm::lang::Tokenizer;
@@ -14,7 +14,7 @@ fn lock() -> MutexGuard<'static, ()> {
 }
 
 fn frontend_compile_first_err(body: &str) -> Result<String, String> {
-    let tokens = Tokenizer::new(body.as_bytes())
+    let tokens = Tokenizer::new(body.as_bytes(), mainnet::params::address_policy())
         .parse()
         .map_err(|e| first_line(&e.to_string()))?;
     match vm::fitshc::compile_body(
@@ -23,6 +23,7 @@ fn frontend_compile_first_err(body: &str) -> Result<String, String> {
         &[],
         &[],
         false,
+        &mainnet::params::address_policy(),
     ) {
         Ok(_) => Ok(String::new()),
         Err(e) => Err(first_line(&e.to_string())),
@@ -42,7 +43,7 @@ fn kernel_must_reject(body: &str) -> String {
 /// Refs (which never trip the materializing push's `vregs.len()` guard), so
 /// that mode now lowers the shape — a deliberate capability extension.
 fn kernel_must_reject_mode(body: &str, mode: Rv64Mode) -> String {
-    let tokens = Tokenizer::new(body.as_bytes()).parse();
+    let tokens = Tokenizer::new(body.as_bytes(), mainnet::params::address_policy()).parse();
     let cap = SpaceCap::new(0);
     let res = match tokens {
         Err(e) => Err(e),
@@ -58,6 +59,7 @@ fn kernel_must_reject_mode(body: &str, mode: Rv64Mode) -> String {
                 ..Rv64imBodyMeta::default()
             },
             &cap,
+            &mainnet::params::address_policy(),
         ),
     };
     match res {
@@ -195,13 +197,16 @@ fn rx_cases() -> Vec<(&'static str, String, &'static str)> {
 fn g13_rx_compile_rejects() {
     let _g = lock();
     for (name, body, frag) in rx_cases() {
-        let tokens = Tokenizer::new(body.as_bytes()).parse().expect("tokenize");
+        let tokens = Tokenizer::new(body.as_bytes(), mainnet::params::address_policy())
+            .parse()
+            .expect("tokenize");
         vm::fitshc::compile_body(
             tokens.clone(),
             vec![("data".to_string(), ValueTy::Bytes)],
             &[],
             &[],
             false,
+            &mainnet::params::address_policy(),
         )
         .unwrap_or_else(|e| panic!("rx:{name}: frontend must accept, got: {e}"));
 
@@ -213,13 +218,16 @@ fn g13_rx_compile_rejects() {
             assert!(
                 compile_rv64im_body_kernel(
                     "tw_g13",
-                    Tokenizer::new(body.as_bytes()).parse().expect("tokenize"),
+                    Tokenizer::new(body.as_bytes(), mainnet::params::address_policy())
+                        .parse()
+                        .expect("tokenize"),
                     Some("data"),
                     &[],
                     &[],
                     &[],
                     &Rv64imBodyMeta::default(),
                     &SpaceCap::new(0),
+                    &mainnet::params::address_policy()
                 )
                 .is_ok(),
                 "rx:depth-9 must lower in ImcRemap after E10's bank"

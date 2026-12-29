@@ -7,7 +7,7 @@ pragma fitsh 1.0.0
 //   probe(true):  out = 1 + 2 + 4 = 7; while (7 < 5) no-op; +1 +2 -> 10
 //   probe(false): out = 0 + 2 + 4 = 6; while (6 < 5) no-op; +1 +2 -> 9
 //
-// Root matrix (cell -> file -> expectation, mirrored in pack README.md):
+// Root matrix (cell -> file -> expectation):
 //   g11d1 mixed-body arbitration, flag=true   normal   assert r["ok"] (== 10)
 //   g11d2 mixed-body arbitration, flag=false  boundary assert r["ok"] (== 9)
 //   g11d3 truncated varlen frame decode       illegal  assert !r["ok"] (AST walk)

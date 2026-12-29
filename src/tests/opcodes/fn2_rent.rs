@@ -253,7 +253,7 @@ pub fn register(r: &mut TestRegistry) {
             },
             expect_reject(
                 "recover key not in recoverable state",
-                "StorageKeyNotFind(102)",
+                "StorageKeyNotFind(553)",
             ),
         ],
     }));

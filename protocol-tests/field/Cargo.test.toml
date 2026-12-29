@@ -1,0 +1,7 @@
+[dev-dependencies]
+base64 = "0.22"
+# BigUint/BigInt oracle for the amount equivalence tests (cfg(test) in
+# amount.rs / amount_base256.rs): as dev-dependencies they do not enter any
+# production or wasm compile graph
+num-bigint = "0.4"
+num-traits = "0.2"

@@ -18,14 +18,14 @@ A practical guide for developers and AI assistants to add tests, run the automat
 ```
 fullnodetest/
 ├── src/
-│   ├── main.rs              # Entry: clear data, deploy, run autotest, start fullnode
-│   ├── fullnode.rs          # Fullnode setup, block_mint API
+│   ├── main.rs              # Entry: initialize the memory chain and run autotest
+│   ├── fullnode.rs          # Node setup and HTTP server
 │   ├── automation/          # Autotest config & runner
 │   ├── deploy/              # Genesis funding, base transfer
 │   ├── minter/              # Testnet block packing, genesis init
 │   ├── testing/             # Test framework
 │   │   ├── types.rs         # TestStep, TestMetadata, ContractSource, Assertion
-│   │   ├── local_gas.rs     # Local unbounded-gas helpers (no fullnode/API cap)
+│   │   ├── vm_exec.rs       # Local HVM view probes
 │   │   ├── registry.rs      # TestRegistry, SimpleTestCase
 │   │   ├── runner.rs        # TestRunner, step execution, deploy/submit/mint/sandbox
 │   │   ├── contracts.rs     # Contract helpers (arithmetic, storage, etc.)
@@ -40,7 +40,7 @@ fullnodetest/
 │   │   ├── amm/             # AMM contract flow
 │   │   └── hacd_frac/       # HACD fractionalization
 │   └── web/                 # Web UI, API routes
-├── fullnodetest.config.ini   # Config (copy to target/debug/ when running)
+├── fullnodetest.config.ini   # Interactive node config
 └── doc/
 ```
 
@@ -57,7 +57,7 @@ fullnodetest/
 | Step | Purpose |
 |------|---------|
 | `DeployContract` | Compile Fitsh, create ContractDeploy action, submit to txpool. Does NOT mint. |
-| `MintBlock` | Call `operate/block/mint`. Fails if pool empty (ok:false). |
+| `MintBlock` | Check the pool and call `POST /test/mine` when pending transactions exist. |
 | `MintBlockDrain` | Same as MintBlock but **accepts ok:false** when pool is empty. Use after MintBlock when deploy may not have been packed. |
 | `SubmitTransaction` | Submit custom tx (ActionData). |
 | `CallContract` / `CallContractFitsh` | Submit ContractMainCall tx. |
@@ -111,92 +111,21 @@ registry.register(Box::new(SimpleTestCase {
 }));
 ```
 
-### 1.5 Local Unbounded Gas Profiling
+### 1.5 Sandbox execution
 
-When a contract is too large or too expensive for the current fullnode-side test API gas cap, use the local helper in `src/testing/local_gas.rs` instead of the HTTP runner.
+The runner submits typed arguments to `/contract/call` and transactions to
+`/contract/simulate`. Both run against the current tip with the next block's
+height and the chain gas cap. Standalone opcode probes use `SimChain::run_view`.
 
-Server-side bounded sandbox config:
+## 2. Test network
 
-- `fullnodetest.config.ini` → `[server] sandbox_gas_max = 64`
-- External `/tests/api/deploy/sandbox` and `/tests/api/deploy/sandbox_high_gas` requests may now pass `gas_max: u8`.
-- The request is rejected if `gas_max > sandbox_gas_max`.
-- Use this first for ordinary contract gas estimation to avoid always paying the cost of a huge fixed budget.
-- Use the local unbounded helper only when the bounded server cap is still too small for the contract you are profiling.
+1. Load `FULLNODETEST_CONFIG` or look for `fullnodetest.config.ini` in the executable directory and working directory.
+2. Open a fresh in-memory chain with the test genesis and loopback API.
+3. Submit and mine the base transfer, then run the selected cases.
 
-Available helpers:
-
-- `sandbox_call_local_unbounded(ctx, spec)`
-  - Runs a local cloned-state contract call with a very large gas budget.
-  - Returns raw `SandboxResult { gas_used, return_value }`.
-  - Best for pure/read-only functions that can return maps/tuples/bytes directly.
-- `maincall_bytecode_local_unbounded(ctx, codeconf, codes, gas_budget)`
-  - Runs local `ContractMainCall` bytecode with a very large gas budget.
-  - Best for wrapper scripts that need CALL semantics or need to normalize object returns to scalar `0`.
-
-Default behavior:
-
-- Gas budget defaults to `decode_gas_budget(255)` locally, not the current fullnode API cap.
-- Caller funding is injected locally with a large HAC balance, so profiling is not blocked by normal autotest account limits.
-- State is cloned from the current test context, so contract state seeding can stay entirely local.
-
-Minimal example:
-
-```rust
-use fullnodetest::testing::{local_unbounded_gas_budget, sandbox_call_local_unbounded};
-use vm::machine::SandboxSpec;
-use vm::value::Value;
-
-let result = sandbox_call_local_unbounded(
-    &mut ctx,
-    SandboxSpec::new(contract_addr, "parse_protocol")
-        .gas_budget(local_unbounded_gas_budget())
-        .args(vec![Value::Bytes(inscription.as_bytes().to_vec())]),
-)?;
-
-println!("gas_used={}", result.gas_used);
-println!("return={}", result.return_value.to_json());
-```
-
-Autotest step example with bounded server-side override:
-
-```rust
-TestStep::SandboxCallHighGas {
-    description: "Profile parser".to_string(),
-    contract_key: "HacdProtocolParser".to_string(),
-    function: "parse_protocol".to_string(),
-    params: "0x7b703a686e66742c693a6161612c6f703a6d696e747d:bytes".to_string(),
-    gas_max: Some(96),
-}
-```
-
-If the target function relies on CALL-only syscalls or returns a complex object that `main call` would reject directly, compile a tiny wrapper script and run it through `maincall_bytecode_local_unbounded(...)`.
-
----
-
-## 2. Fullnode and Hacash Test Characteristics
-
-### 2.1 Startup Order
-
-1. Load config from `FULLNODETEST_CONFIG` → `exe_dir/fullnodetest.config.ini` → `cwd/fullnodetest.config.ini`.
-2. If `clear_data = true`, delete `testnet_data` (relative to executable).
-3. Run `deploy::run()`: push base transfer tx, spawn thread to wait for server and submit + mint.
-4. Spawn autotest thread: sleep 1s, then run tests.
-5. Start fullnode (engine, txpool, HTTP server).
-
-### 2.2 Data Directory
-
-- **Path**: `{exec_dir}/testnet_data` (often `./target/debug/testnet_data`).
-- **Config**: `[default] data_dir = testnet_data`.
-- **Note**: Config lookup order is `FULLNODETEST_CONFIG` → executable directory → current working directory. Copy `fullnodetest.config.ini` to `target/debug/` when running `./target/debug/fullnodetest`.
-
-### 2.3 Hacash Testnet Traits
-
-- **Single node**: No P2P; `not_find_nodes = true`.
-- **Immediate mint**: `operate/block/mint` packs from txpool and submits.
-- **Deterministic**: Same seed/state yields same results.
-- **No real mining**: Difficulty is low; blocks are minted on demand.
-
----
+The node uses the next mainnet transaction and contract types. The test
+validator allows equal timestamps and test difficulty. `POST /test/mine`
+packs the pool on demand. State lasts for the lifetime of the process.
 
 ## 3. Test Coin Funding and Accounts
 
@@ -205,7 +134,7 @@ If the target function relies on CALL-only syscalls or returns a complex object 
 On first init, the chain credits:
 
 - **Address**: `18dekVcACnj6Tbd69SsexVMQ5KLBZZfn5K` (password `123457`).
-- **Amounts**: 10,000,000 HAC + 50,000 BTC + 3,600 HACD (3870 diamond names).
+- **Amounts**: 100,000,000 HAC, 50,000 BTC, diamonds and test assets.
 
 ### 3.2 Deploy Base Transfer (deploy/trs.rs)
 
@@ -237,16 +166,15 @@ Before tests, one tx sends from `123457` to `1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9`
 
 ### 4.1 Documentation
 
-- **Manual (EN)**: `../../hacash/rust/fullnodedev/vm/doc/fitsh-manual.md`
-- **Manual (CN)**: `../../hacash/rust/fullnodedev/vm/doc/fitsh-manual.cn.md`
-- **Example**: `../../hacash/rust/fullnodedev/vm/doc/example.fitsh`
-- **Design notes**: `vm/doc/design-note.md`, `fitsh-note.md`, `value-cast.md`, `gas-cost.md`
+The sibling compiler repository includes a [tutorial](../fitshc/TUTORIAL.md)
+and [CLI reference](../fitshc/CLI.md). The executable fixtures in
+`fitshc-tests/tests/golden` show the contract and test syntax in use.
 
 ### 4.2 Compiler
 
-- **Rust API**: `vm::fitshc::compile(&fitsh_code)` → `(ContractObj, DeployInfo, SourceMaps, Name)`.
-- **CLI**: `fitshc` binary in fullnodedev.
-- **Contract deploy**: `vm::action::ContractDeploy` with `contract_obj.into_sto()`.
+Cargo aliases `fitsh-compiler` to `vm` in the test packages. Build the CLI with
+`cargo build --locked -p fitshc-tests --bin fitshc`. The transaction builder
+in `src/testing/runner/deploy.rs` prepares deployment actions.
 
 ### 4.3 Language Highlights
 
@@ -254,7 +182,7 @@ Before tests, one tx sends from `123457` to `1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9`
 - **No overloading**: 4-byte name hash; same name = same selector.
 - **Modifiers**: `callview` / `callpure` for read-only.
 - **Flow**: `if`/`else`, `choose(cond, yes, no)`, `while`, `assert`, `throw`, `abort`.
-- **Contract layout**: `use pragma 0.1.0`, `contract Name { deploy { ... } function ... }`.
+- **Contract layout**: `pragma fitsh 1.0.0`, `contract Name { deploy { ... } function ... }`.
 
 ---
 
@@ -262,28 +190,24 @@ Before tests, one tx sends from `123457` to `1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9`
 
 ### 5.1 Prerequisites
 
-1. **Stop old process**: Kill any running `fullnodetest` to free port 8088.
-2. **Clean data** (optional): Delete `testnet_data` for a fresh chain.
-3. **Config**: Ensure `fullnodetest.config.ini` is in the working dir or `target/debug/`.
+Run from `next/fullnodetest` with a free loopback port. The simulation
+uses port 18088 by default. Every invocation starts with fresh in-memory
+state. To run in parallel, give each process its own server port, report
+path and `FULLNODETEST_WEB_PORT`.
 
 ### 5.2 Run Full Automation
 
 ```bash
-# Build
-cargo build
-
-# Copy config to exe dir (if needed)
-cp fullnodetest.config.ini target/debug/
-
-# Run (starts fullnode + autotest in background)
-./target/debug/fullnodetest
+cargo build --locked -p fullnodetest --bins
+scripts/run-sim.sh fullnodetest.sim.ini
 ```
 
-Tests run in a background thread. Output includes `[PASS]`/`[FAIL]` per test. Report: `./target/test_reports/test_report.html`.
+The runner prints a result for each test and writes
+`target/test_reports/test_report.html`. A failing or empty selection returns a nonzero exit code.
 
 ### 5.3 Run Partial Tests (Filter by ID, Category, Priority)
 
-To avoid running the full suite every time, edit `fullnodetest.config.ini` under `[autotest]`:
+To avoid running the full suite every time, edit a copy of `fullnodetest.sim.ini` under `[autotest]`:
 
 | Option | Example | Effect |
 |--------|---------|--------|
@@ -297,7 +221,6 @@ To avoid running the full suite every time, edit `fullnodetest.config.ini` under
 ```ini
 [autotest]
 enabled = true
-clear_data = false
 test_ids = 1.11.1,1.11.2,1.11.3,1.11.4,1.11.5
 categories =
 priorities =
@@ -308,7 +231,6 @@ priorities =
 ```ini
 [autotest]
 enabled = true
-clear_data = false
 test_ids =
 categories = Opcode, Contract
 priorities =
@@ -321,7 +243,6 @@ priorities =
 ```ini
 [autotest]
 enabled = true
-clear_data = false
 test_ids =
 categories =
 priorities = P0, P1
@@ -330,7 +251,7 @@ priorities = P0, P1
 **Filter combinations**: All set filters are ANDed. A test runs only if it matches every non-empty filter.
 
 **Suggested workflow for quick iteration**:
-1. Set `clear_data = false` to keep chain state (or `true` for a clean run).
+1. Start with a copy of `fullnodetest.sim.ini`.
 2. Set `test_ids = 1.11.21,1.10.5` (or the IDs you are debugging).
 3. Run `./target/debug/fullnodetest`.
 4. Restore `test_ids =` (empty) when done for full runs.
@@ -351,7 +272,6 @@ priorities = P0, P1
 ```ini
 [autotest]
 enabled = true
-clear_data = true
 categories =          # empty = all
 priorities =         # empty = all
 test_ids =           # e.g. 1.11.1,AMM.1
@@ -364,7 +284,7 @@ report_path = target/test_reports/test_report.html
 
 ### 5.5 Timeout
 
-Tests call the API with a 30s timeout. Full suite (~187 tests) typically finishes in 2–3 minutes.
+Tests call the API with a 30s timeout. Some scenarios advance thousands of blocks. Use filters for a faster local check.
 
 ---
 
@@ -372,17 +292,16 @@ Tests call the API with a 30s timeout. Full suite (~187 tests) typically finishe
 
 ### 6.1 Transaction Submission
 
-- **Endpoint**: `POST submit/transaction?hexbody=false&only_insert_txpool=true`
+- **Endpoint**: `POST submit/transaction?encoding=raw&only_insert_txpool=true`
 - **Effect**: Tx is inserted into the mempool; no broadcast.
 - **Order**: Txpool iteration order determines which txs are packed first.
 
 ### 6.2 Block Minting
 
-- **Endpoint**: `GET operate/block/mint`
-- **Logic** (fullnode.rs `block_mint`):
-  1. Minter packs next block from txpool (coinbase + normal txs).
-  2. If `trs.len() <= 1` (only coinbase) → return `"ok":false`, **no block submitted**.
-  3. Otherwise submit block → return `"ok":true`.
+The loopback endpoint `POST /test/mine` includes a coinbase, packs pending
+transactions and submits the block. The response contains `height` and
+`packed_txs`. Direct calls can advance height with an empty pool. The
+runner checks `GET /txpool` first for steps that require a transaction.
 
 ### 6.3 NotFindContract and MintBlockDrain
 
@@ -416,10 +335,10 @@ Tests call the API with a 30s timeout. Full suite (~187 tests) typically finishe
 - **Symptom**: `NotFindContract` on SandboxCall.
 - **Fix**: Add `MintBlockDrain` between `MintBlock` and `SandboxCall`.
 
-### 7.2 block_mint Returns ok:false
+### 7.2 Empty transaction pool
 
 - **When**: Pool has no normal txs (only coinbase).
-- **MintBlock**: Treats as failure, retries 5 times.
+- **MintBlock**: Treats as failure, makes up to two attempts.
 - **MintBlockDrain**: Treats as success (no block minted).
 
 ### 7.3 Config Path
@@ -429,7 +348,7 @@ Tests call the API with a 30s timeout. Full suite (~187 tests) typically finishe
 
 ### 7.4 Port 8088
 
-- Server binds to `0.0.0.0:8088`. Ensure no other process uses it.
+- Server binds to `127.0.0.1:8088`. Ensure no other process uses it.
 
 ### 7.5 Fitsh Gotchas
 
@@ -447,28 +366,21 @@ Tests call the API with a 30s timeout. Full suite (~187 tests) typically finishe
 
 | File | Purpose |
 |------|---------|
-| `src/main.rs` | Entry, clear data, deploy, autotest, fullnode |
-| `src/fullnode.rs` | block_mint API, `trs.len()<=1` → ok:false |
+| `src/main.rs` | Start node, deploy, run autotest |
+| `src/fullnode.rs` | In-memory node setup |
 | `src/automation/runner.rs` | AutoTestRunner, test loop, report |
 | `src/automation/config.rs` | AutoTestConfig from INI |
 | `src/testing/runner.rs` | TestRunner, deploy_contract, mint_block, sandbox_call |
 | `src/testing/types.rs` | TestStep, TestMetadata, ContractSource |
 | `src/deploy/trs.rs` | deploy_base_transfer (HAC+SAT to miner) |
 | `src/minter/initialize.rs` | Genesis balance for 18dek... |
-| `src/minter/packing.rs` | Block packing from txpool |
+| `src/minter/mod.rs` | Block packing from txpool |
 | `fullnodetest.config.ini` | Fullnode + autotest config |
 
 ---
 
 ## 9. Dependency Paths
 
-This project depends on `fullnodedev`:
-
-```
-hacash   = { path = "../../hacash/rust/fullnodedev", package = "hacash", ... }
-vm       = { path = "../../hacash/rust/fullnodedev/vm", ... }
-protocol = { path = "../../hacash/rust/fullnodedev/protocol", ... }
-# ... etc
-```
-
-Paths are relative to the fullnodetest crate. Adjust if your layout differs.
+Cargo uses sibling repositories in `next/`. See the
+[workspace manifest](Cargo.toml) for the path dependencies and the
+[README](README.md) for toolchains and conformance images.

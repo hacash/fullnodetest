@@ -6,7 +6,7 @@ pragma fitsh 1.0.0
 // Address literals are 21 bytes: version byte ++ 20B body. Version 0x00 is
 // a legal PRIVAKEY shape here (key bytes need not name a real account).
 //
-// Root matrix (cell -> file -> expectation, mirrored in pack README.md):
+// Root matrix (cell -> file -> expectation):
 //   g11b1 map literal from runtime address key, framed round trip
 //        normal   assert r["ok"]  (7*10 + 1 == 71)
 //   g11b2 two-key map, second assigned through m[k2] = v

@@ -1,10 +1,7 @@
-//! H5 lane E — the misc check matrix (plan H5 items 5–8 / campaign hard-h5
-//! task E): G8/G9 literal-argument and builtin-slot faces, G1/G2/G3 return
-//! and call-argument faces, the C4 amount-literal matrix, and the C6 deploy
-//! mapping matrix.
+//! Argument types, return types, amount literals and deploy mappings.
 //!
 //! Driving entries (all public, in-process):
-//! - `vm::fitshc::compiler::compile_with_rv64im_flavor_at_opts` (G8/G9/G1/G2);
+//! - `vm::fitshc::compiler::compile_with_rv64im_flavor_at_opts`;
 //! - `vm::fitshc::compiler::compile_with_rv64im_flavor_loaded` (G3's
 //!   `--header-check` interaction — the `fitshc build` default posture);
 //! - `vm::lang::Tokenizer` (C4's token-level law);
@@ -36,6 +33,7 @@ fn compile_at(level: GuardLevel, src: &str) -> Result<(), String> {
         level,
         false,
         &[],
+        &hacash_params::address_policy(),
     )
     .map(|_| ())
     .map_err(|e| e.to_string())
@@ -62,7 +60,7 @@ fn must_err(level: GuardLevel, src: &str, cell: &str, needles: &[&str]) {
 }
 
 // ===========================================================================
-// G8 — literal argument overflow at the framed call boundary
+// literal argument overflow at the framed call boundary
 // ===========================================================================
 
 /// k's declared parameter width vs the call argument: `max` fits, `max + 1`
@@ -183,7 +181,7 @@ fn misc_g8_corners() {
 }
 
 // ===========================================================================
-// G9 — builtin slots with a UNIQUE declared type
+// builtin slots with a UNIQUE declared type
 // ===========================================================================
 
 #[test]
@@ -261,7 +259,7 @@ fn misc_g9_matrix_builtin_slots() {
 }
 
 // ===========================================================================
-// G1/G2 — scalar return typing, nil nulls, container exact, cross-cluster
+// scalar return typing, nil nulls, container exact, cross-cluster
 // ===========================================================================
 
 #[test]
@@ -363,11 +361,11 @@ fn misc_g1_container_and_struct_exact_faces() {
 }
 
 // ===========================================================================
-// G3 — framed call-argument checks vs the --header-check master switch
+// framed call-argument checks vs the --header-check master switch
 // ===========================================================================
 
 fn compile_loaded(enabled: bool, src: &str) -> Result<(), String> {
-    let (tokens, spans) = vm::lang::Tokenizer::new(src.as_bytes())
+    let (tokens, spans) = vm::lang::Tokenizer::new(src.as_bytes(), hacash_params::address_policy())
         .parse_with_spans()
         .map_err(|e| e.to_string())?;
     compile_with_rv64im_flavor_loaded(
@@ -390,6 +388,7 @@ fn compile_loaded(enabled: bool, src: &str) -> Result<(), String> {
         GuardLevel::L2,
         false,
         &[],
+        &hacash_params::address_policy(),
     )
     .map(|_| ())
     .map_err(|e| e.to_string())
@@ -460,11 +459,11 @@ fn misc_g3_header_check_interaction_matrix() {
 }
 
 // ===========================================================================
-// C4 — the amount-literal matrix (token-level + compile byte faces)
+// the amount-literal matrix (token-level + compile byte faces)
 // ===========================================================================
 
 fn toks(src: &str) -> Vec<Token> {
-    vm::lang::Tokenizer::new(src.as_bytes())
+    vm::lang::Tokenizer::new(src.as_bytes(), hacash_params::address_policy())
         .parse()
         .unwrap_or_else(|e| panic!("tokenize '{src}': {e}"))
 }
@@ -480,7 +479,7 @@ fn expect_amount_bytes(src: &str, want_hex: &str, cell: &str) {
 }
 
 fn expect_tokenize_err(src: &str, cell: &str, needles: &[&str]) {
-    match vm::lang::Tokenizer::new(src.as_bytes()).parse() {
+    match vm::lang::Tokenizer::new(src.as_bytes(), hacash_params::address_policy()).parse() {
         Ok(ts) => panic!("cell [{cell}] must fail to tokenize; got {ts:?}"),
         Err(e) => {
             for n in needles {
@@ -556,7 +555,7 @@ fn misc_c4_matrix_case_and_trailing_laws() {
             &format!("C4 case {src}"),
             &[&format!("integer type parse failed for '{src}'")],
         );
-        let err = vm::lang::Tokenizer::new(src.as_bytes())
+        let err = vm::lang::Tokenizer::new(src.as_bytes(), hacash_params::address_policy())
             .parse()
             .unwrap_err()
             .to_string();
@@ -584,7 +583,9 @@ fn misc_c4_matrix_mantissa_width_boundary() {
     let nines = |n: usize| "9".repeat(n);
     let ok_face = format!("{}h240", nines(305));
     assert!(
-        vm::lang::Tokenizer::new(ok_face.as_bytes()).parse().is_ok(),
+        vm::lang::Tokenizer::new(ok_face.as_bytes(), hacash_params::address_policy())
+            .parse()
+            .is_ok(),
         "305 nines at h240 must encode (the representation boundary)"
     );
     let over_face = format!("{}h240", nines(306));
@@ -622,7 +623,7 @@ fn misc_c4_matrix_retired_tight_form() {
         cells += 1;
     }
     // The hint spells the exact replacements for the canonical example.
-    let err = vm::lang::Tokenizer::new(b"100:248" as &[u8])
+    let err = vm::lang::Tokenizer::new(b"100:248" as &[u8], hacash_params::address_policy())
         .parse()
         .unwrap_err()
         .to_string();
@@ -712,7 +713,7 @@ fn misc_c4_matrix_compile_byte_faces() {
         let src = format!(
             "{PRAGMA}\ncontract M {{\n    function external f() -> bytes {{ {body} }}\n}}\n"
         );
-        let out = vm::fitshc::compile(&src)
+        let out = vm::fitshc::compile(&src, &hacash_params::address_policy())
             .unwrap_or_else(|e| panic!("compile failed for `{body}`: {e}"));
         out.0
             .into_sto()
@@ -750,7 +751,7 @@ fn misc_c4_matrix_compile_byte_faces() {
 }
 
 // ===========================================================================
-// C6 — the test-track deploy mapping matrix
+// the test-track deploy mapping matrix
 // ===========================================================================
 
 fn scratch_dir(tag: &str) -> PathBuf {
@@ -767,7 +768,7 @@ fn scratch_dir(tag: &str) -> PathBuf {
 }
 
 fn prepare(entry: &Path, state: &str) -> Result<(), String> {
-    fitshc::testrt_front::prepare_file(entry, state).map(|_| ())
+    fitshc::testrt_front::prepare_file(entry, state, &hacash_params::address_policy()).map(|_| ())
 }
 
 fn must_prepare_err(entry: &Path, cell: &str, needles: &[&str]) {
@@ -893,6 +894,7 @@ fn misc_c6_matrix_resolution_faces() {
     let build_dir = scratch_dir("resolve-build");
     std::fs::write(build_dir.join("c.fitsh"), contract).expect("build src");
     let out = Command::new(PathBuf::from(env!("CARGO_BIN_EXE_fitshc")))
+        .args(["--address-policy", "35:0:1:5"])
         .arg("build")
         .arg(build_dir.join("c.fitsh"))
         .arg("--target")

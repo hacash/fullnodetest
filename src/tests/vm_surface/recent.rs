@@ -61,7 +61,7 @@ pub fn register(registry: &mut TestRegistry) {
             "VMS.5.15",
             "REQ aborts with its error value",
             "require_fail",
-            "UserAbort(150): require failed:",
+            "UserAbort(651): require failed:",
         ),
         (
             "VMS.5.6",

@@ -680,7 +680,7 @@ return 0"#,
             steps.push(TestStep::Verify {
                 description: "non-owner add_fees aborts".to_string(),
                 assertion: Assertion::TxFailure {
-                    error_contains: Some("ThrowAbort(151): VM return failed: nil".to_string()),
+                    error_contains: Some("ThrowAbort(652): VM return failed: nil".to_string()),
                 },
             });
             steps
@@ -911,7 +911,7 @@ return 0"#,
             steps.push(TestStep::Verify {
                 description: "past-eta schedule aborts".to_string(),
                 assertion: Assertion::TxFailure {
-                    error_contains: Some("ThrowAbort(151): VM return failed: nil".to_string()),
+                    error_contains: Some("ThrowAbort(652): VM return failed: nil".to_string()),
                 },
             });
             steps
@@ -990,7 +990,7 @@ return 0"#,
             steps.push(TestStep::Verify {
                 description: "non-owner update aborts".to_string(),
                 assertion: Assertion::TxFailure {
-                    error_contains: Some("ThrowAbort(151): VM return failed: nil".to_string()),
+                    error_contains: Some("ThrowAbort(652): VM return failed: nil".to_string()),
                 },
             });
             steps

@@ -101,7 +101,7 @@ pub fn register(registry: &mut TestRegistry) {
         steps.push(TestStep::Verify {
             description: "Verify the OutOfGas rejection".to_string(),
             assertion: Assertion::TxFailure {
-                error_contains: Some("OutOfGas(31)".to_string()),
+                error_contains: Some("OutOfGas(401)".to_string()),
             },
         });
         steps.push(sandbox("read_gk"));

@@ -235,35 +235,35 @@ pub fn register(registry: &mut TestRegistry) {
         "ITP.2",
         "intent_pop on an empty stack rejected",
         "pop_empty_stack",
-        "IntentError(153): intent stack is empty",
+        "IntentEmptyStack(715): intent stack is empty",
     );
     register_edit_reject(
         registry,
         "ITP.3",
         "intent_put without a binding rejected",
         "unbound_put",
-        "IntentError(153): intent 'intent_put' requires bound intent",
+        "IntentUnbound(709): intent 'intent_put' requires bound intent",
     );
     register_edit_reject(
         registry,
         "ITP.4",
         "intent_get without a binding rejected",
         "unbound_get",
-        "IntentError(153): intent 'intent_get' requires bound intent",
+        "IntentUnbound(709): intent 'intent_get' requires bound intent",
     );
     register_edit_reject(
         registry,
         "ITP.5",
         "empty intent kind rejected",
         "empty_kind",
-        "IntentError(153): intent kind cannot be empty",
+        "IntentEmptyKind(716): intent kind cannot be empty",
     );
     register_edit_reject(
         registry,
         "ITP.6",
         "second open intent of the same kind rejected",
         "dup_kind",
-        "IntentError(153): intent kind already open for this contract",
+        "IntentAlreadyOpen(704): intent kind already open for this contract",
     );
 
     for (id, name, fn_name) in [
@@ -294,7 +294,7 @@ pub fn register(registry: &mut TestRegistry) {
             name,
             &format!("Gate:{}()\nreturn 0", fn_name),
             Some(&format!(
-                "IntentError(153): native ctl {} not allowed in non-edit mode",
+                "IntentNotEditable(701): native ctl {} not allowed in non-edit mode",
                 gate
             )),
         );
@@ -353,7 +353,7 @@ pub fn register(registry: &mut TestRegistry) {
             name,
             &format!("Gate::{}()\nreturn 0", fn_name),
             &format!(
-                "IntentError(153): native ctl {} not allowed in pure mode",
+                "IntentPureDenied(707): native ctl {} not allowed in pure mode",
                 gate
             ),
         );
@@ -405,7 +405,7 @@ pub fn register(registry: &mut TestRegistry) {
         "ITP.24",
         "Pure context_address refused",
         "Gate::pure_ctx_address()\nreturn 0",
-        "InstDisabled(22)",
+        "InstDisabled(362)",
     );
 
     register_edit_reject(
@@ -413,14 +413,14 @@ pub fn register(registry: &mut TestRegistry) {
         "ITP.25",
         "129th intent creation refused",
         "create_over_limit",
-        "IntentError(153): intent creation limit 128 exceeded",
+        "IntentCreationLimit(717): intent creation limit 128 exceeded",
     );
     register_edit_reject(
         registry,
         "ITP.26",
         "33rd key in one intent refused",
         "keys_over_limit",
-        "IntentError(153): intent key count 32 exceeds limit 32",
+        "IntentKeyLimit(718): intent key count 32 exceeds limit 32",
     );
 
     register_edit_success(
@@ -434,7 +434,7 @@ pub fn register(registry: &mut TestRegistry) {
         "ITP.27.1",
         "operand-stack scalar cap shadows the intent value cap",
         "value_over_limit",
-        "OutOfValueSize(39)",
+        "OutOfValueSize(409)",
     );
     register_edit_success(
         registry,
@@ -448,7 +448,7 @@ pub fn register(registry: &mut TestRegistry) {
         "ITP.29",
         "11th intent binding refused",
         "bind_depth_over",
-        "IntentError(153): intent bind depth exceeded max 10",
+        "IntentBindDepth(714): intent bind depth exceeded max 10",
     );
 
     registry.register(Box::new(SimpleTestCase {

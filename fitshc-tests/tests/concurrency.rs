@@ -1,42 +1,4 @@
-//! hard-h12 lane — concurrency & cache (FITSHC-HARDENING plan §H12).
-//!
-//! Drives the REAL binary (`env!("CARGO_BIN_EXE_fitshc")`) with true OS
-//! concurrency (std threads + child processes) against ONE shared
-//! `--target`, and pins the concurrency laws where they actually live:
-//!
-//! - `fitshc::publish::Publish` (fitshc/src/publish.rs): every command's
-//!   disk writes are one in-memory-staged transaction; commit = per-dir
-//!   `.fitshc-txn-<pid>-<nanos>/` + backup-then-rename publishes, rollback
-//!   in reverse on failure. NO crash recovery by design and NO
-//!   cross-process advisory lock by design (module docs: last-writer-wins,
-//!   "concurrent runs with the same inputs have no such problem",
-//!   residue-tolerant `.fitshc-txn-*` from a killed commit). Task D pins
-//!   exactly that documented shape rather than inventing a lock.
-//! - `CompileKey` template/instance split (fitshc/src/testrt/backend.rs):
-//!   template keys (`const_overrides == []` + `placeholder_missing_consts`)
-//!   are shared, instance keys are binding-scoped — pinned here from the
-//!   CLI face: N concurrent burns of ONE template with N bindings must
-//!   yield each instance's own recompile-equal bytes (plan H4.8 law), and
-//!   the instances must pairwise differ.
-//! - The report face (`--json` / `--junit`): each process's stdout is an
-//!   isolated pipe and the junit path is per-run — under true multi-root
-//!   concurrency every document must strict-parse and carry consistent
-//!   counts (no interleaved corruption).
-//!
-//! Flake law (lane brief): assertions tolerate scheduling order but NOT
-//! content errors — every check is byte- or parse-based, none timing- or
-//! ordering-based except the explicit batch deadline watchdog (a hang is a
-//! defect per CONVENTIONS §2.9). A failure is rerun twice before being
-//! recorded as a defect in docs.loc/hardening/h12.md.
-//!
-//! Machine concession (brief task E): 7 hardening lanes compile
-//! concurrently on this host, so the in-lane acceptance matrix runs
-//! 20 rounds × concurrency 3; the plan's 100-round target is the
-//! orchestrator's final-verification run (same tests, more rounds via
-//! `H12_ROUNDS`). The conversion is recorded in docs.loc/hardening/h12.md.
-//!
-//! Fixtures live in `tests/fixtures/concurrency/`; scratch dirs are
-//! self-deleting /tmp dirs, zero repo writes.
+//! Concurrent builds, overlapping artifact publication and cache consistency.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -44,8 +6,6 @@ use std::process::{Child, Command, Stdio};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use serde_json::Value;
-
-// --- addresses (the c9 corpus contract literals, same values hard-h4 uses) --
 
 /// CONTRACT-type address (version != 0).
 const ADDR_C1: &str = "emqjNS9PscqdBpMtnC3Jfuc4mvZUPYTPS";
@@ -148,6 +108,7 @@ fn args(parts: &[&str]) -> Vec<String> {
 
 fn spawn_one(cwd: &Path, argv: &[String]) -> Child {
     Command::new(env!("CARGO_BIN_EXE_fitshc"))
+        .args(["--address-policy", "35:0:1:5"])
         .args(argv)
         .current_dir(cwd)
         .env("FITSHC_CACHE", cwd.join("cache"))
@@ -181,13 +142,6 @@ fn run_ok(cwd: &Path, argv: &[String], what: &str) -> Out {
     out
 }
 
-/// TRUE concurrency: spawn every worker at once, wait under a deadline
-/// watchdog, reap all. A deadline overrun kills the children and fails with
-/// a directed message (a hang is a defect — CONVENTIONS §2.9). LAW UPDATE
-/// (aud-ftfix, U-loop publish lock): same-target invocations now contend on
-/// the publish lock (`target dir locked by another fitshc (pid=…)`,
-/// publish.rs — dead pid is stolen), so only separate-target groups may
-/// ride this batch; same-target groups migrated to [`run_seq`].
 fn run_batch(cwd: &Path, argsets: &[Vec<String>], what: &str) -> Vec<Out> {
     let mut children: Vec<Child> = argsets.iter().map(|a| spawn_one(cwd, a)).collect();
     let start = Instant::now();
@@ -223,20 +177,11 @@ fn run_batch(cwd: &Path, argsets: &[Vec<String>], what: &str) -> Vec<Out> {
     children.into_iter().map(reap).collect()
 }
 
-/// Sequential batch for SAME-target groups (aud-ftfix, U-loop publish lock):
-/// the publish lock rejects same-target contention ("target dir locked by
-/// another fitshc (pid=…)", publish.rs — dead pid is stolen), so the
-/// retired true-concurrency face of these chains is gone. The law under
-/// test is unchanged — distinct template instances / units sharing one
-/// target must not cross — pinned now on the serialized chain the lock law
-/// itself admits.
 fn run_seq(cwd: &Path, argsets: &[Vec<String>], what: &str) -> Vec<Out> {
+    assert!(!argsets.is_empty(), "empty run sequence: {what}");
     argsets.iter().map(|a| run(cwd, a)).collect()
 }
 
-/// The fixture source with mechanical binding substitutions applied (the
-/// hard-h4 differential variant law: the contract block name MUST stay —
-/// the unit name is part of the artifact bytes).
 fn variant_source(fixture_name: &str, subs: &[(&str, &str)]) -> String {
     let text = fs::read_to_string(fixtures().join(fixture_name))
         .unwrap_or_else(|e| panic!("read fixture {fixture_name}: {e}"));
@@ -252,9 +197,6 @@ fn variant_source(fixture_name: &str, subs: &[(&str, &str)]) -> String {
     out
 }
 
-/// Reference bytes for a build: the artifact from a SOLO run in a fresh
-/// scratch (deterministic — hard-h3 pinned the byte-stability; the reference
-/// is therefore a constant every concurrent run must reproduce).
 fn reference_build_code(tag: &str, fixture_name: &str, subs: &[(&str, &str)]) -> Vec<u8> {
     let sc = Scratch::new(tag);
     let src = sc.write(fixture_name, &variant_source(fixture_name, subs));
@@ -280,9 +222,6 @@ fn reference_build_code(tag: &str, fixture_name: &str, subs: &[(&str, &str)]) ->
         .unwrap_or_else(|e| panic!("{tag}: read reference {stem}.code: {e}"))
 }
 
-/// Reference bytes for one burn binding: the same-bindings RECOMPILE (the
-/// plan H4.8 differential law — burned artifact == variant build, byte for
-/// byte).
 fn reference_burn_code(tag: &str, x: u64, addr: &str) -> Vec<u8> {
     reference_build_code(
         tag,
@@ -360,9 +299,6 @@ fn assert_inventory_files<T: AsRef<str>>(inv: &Inventory, expected: &[T], what: 
 // --- report checks (task C) --------------------------------------------------
 
 fn json_green(stdout: &str, expected_passed: u64, what: &str) -> Value {
-    // STRICT parse of the WHOLE stdout: any log line, header, or interleaved
-    // fragment around the document breaks serde_json (the plan's
-    // "stdout must be strictly JSON-parseable" law).
     let doc: Value = serde_json::from_str(stdout).unwrap_or_else(|e| {
         panic!(
             "{what}: stdout must strict-parse as ONE JSON document (expected: only \
@@ -441,16 +377,6 @@ fn count(hay: &str, needle: &str) -> usize {
     hay.matches(needle).count()
 }
 
-// ===========================================================================
-// Task A — parallel build/burn/test against ONE --target
-// ===========================================================================
-
-/// Five concurrent commands (2× build of the same unit, 2× burn of ONE
-/// template into two differently-bound instances, 1× test-pack run) share
-/// one `--target`. Expected semantics (plan H12.1 + publish.rs docs):
-/// same-input concurrent runs publish identical bytes (last-writer-wins is
-/// content-neutral), distinct units/instances occupy disjoint file names,
-/// and a successful commit leaves zero `.fitshc-txn-*` residue.
 #[test]
 fn a_parallel_build_burn_test_same_target() {
     let sc = Scratch::new("a-shared");
@@ -503,8 +429,6 @@ fn a_parallel_build_burn_test_same_target() {
         ]),
         args(&["test", "pack", "--json"]),
     ];
-    // Same-target group → sequential under the publish lock (the retired
-    // true-concurrency face is directed-rejected at publish time).
     let outs = run_seq(sc.path(), &argsets, "a: same-target build/burn/test chain");
     for (w, out) in outs.iter().enumerate() {
         out.assert_ok(&format!("a: concurrent worker {w}"));
@@ -643,10 +567,6 @@ fn a_sigkill_midbuild_leaves_no_half_artifacts() {
     }
 }
 
-// ===========================================================================
-// Task B — CompileKey template/instance faces under concurrency
-// ===========================================================================
-
 /// Three concurrent burns of the SAME template (`unit_vl.fitsh`, value-less
 /// const X + name-only library slot D) with three DIFFERENT binding sets,
 /// into one target. Expected semantics (CompileKey template/instance split,
@@ -687,8 +607,6 @@ fn b_template_instances_do_not_cross() {
             ])
         })
         .collect();
-    // Same-target group → sequential under the publish lock (the retired
-    // true-concurrency face is directed-rejected at publish time).
     let outs = run_seq(sc.path(), &argsets, "b: 3-way same-template burn chain");
     for (w, out) in outs.iter().enumerate() {
         out.assert_ok(&format!("b: concurrent burn worker {w} (binding {})", {
@@ -741,9 +659,6 @@ fn b_template_instances_do_not_cross() {
         inv.txn_dirs
     );
 
-    // The instance records each pin their own instance name and burned
-    // output hash (the .burn.json face of task G in hard-h4) — the record
-    // must never reference a sibling instance.
     for (_, _, inst) in bindings.iter() {
         let record =
             fs::read_to_string(target.join("release").join(format!("VL@{inst}.burn.json")))
@@ -764,10 +679,6 @@ fn b_template_instances_do_not_cross() {
         }
     }
 }
-
-// ===========================================================================
-// Task C — report integrity (--json / --junit) under multi-root concurrency
-// ===========================================================================
 
 /// Six concurrent test-runner processes over a two-root-file pack (three
 /// roots total): `--json` stdout documents must strict-parse with consistent
@@ -858,18 +769,6 @@ fn c_json_junit_concurrent_integrity() {
     );
 }
 
-// ===========================================================================
-// Task D — lock semantics: waiting/timeout/stale-residue recovery
-// ===========================================================================
-
-/// The documented lock law (publish.rs module docs, audit A1 IA-BUILD-13):
-/// there is NO cross-process advisory lock on `--target` — concurrent
-/// commits are last-writer-wins and same-input runs are content-neutral, so
-/// nothing may BLOCK. This case pins the non-blocking face: five identical
-/// concurrent builds all finish far inside the batch watchdog and all leave
-/// reference-equal artifacts. If a lock with wait/timeout semantics is ever
-/// introduced, this test's shape changes deliberately (and the publish.rs
-/// docs with it).
 #[test]
 fn d_concurrent_builds_do_not_block() {
     let sc = Scratch::new("d-noblock");
@@ -996,21 +895,6 @@ fn d_stale_txn_dir_recovery() {
     );
 }
 
-// ===========================================================================
-// Task E — in-lane convergence matrix (20 rounds × concurrency 3)
-// ===========================================================================
-
-/// The lane's acceptance matrix. The plan's target is 100 rounds — run by
-/// the ORCHESTRATOR's final verification via `H12_ROUNDS=100`. In-lane, the
-/// brief fixes the conversion: 20 rounds × concurrency 3 (7 hardening lanes
-/// share this 8-core host; 100 rounds in-lane would starve the sibling
-/// lanes). The conversion and the result table land in
-/// docs.loc/hardening/h12.md.
-///
-/// Each round is one true-concurrent batch of three DIFFERENT command kinds
-/// into that round's own target: build P, burn one new VL instance (X=5,
-/// D=C1), and a test-pack run. Every round asserts green + byte-integrity,
-/// so 20 rounds × 3 = 60 content-checked concurrent runs.
 #[test]
 fn e_convergence_matrix_20x3() {
     let rounds: usize = std::env::var("H12_ROUNDS")

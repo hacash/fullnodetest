@@ -100,7 +100,7 @@ pub fn register(registry: &mut TestRegistry) {
             255,
             vec![("B".to_string(), PEER_B.to_string())],
         ));
-        steps.push(verify_failure("ThrowAbort(151)"));
+        steps.push(verify_failure("ThrowAbort(652)"));
         steps.push(sandbox("hits_b"));
         steps.push(equals("0"));
         registry.register(Box::new(SimpleTestCase {
@@ -125,7 +125,7 @@ pub fn register(registry: &mut TestRegistry) {
             255,
             vec![("B".to_string(), PEER_B.to_string())],
         ));
-        steps.push(verify_failure("ThrowAbort(151)"));
+        steps.push(verify_failure("ThrowAbort(652)"));
         steps.push(sandbox("hits_b"));
         steps.push(equals("0"));
         registry.register(Box::new(SimpleTestCase {
@@ -211,7 +211,7 @@ pub fn register(registry: &mut TestRegistry) {
             ],
         ));
         steps.push(verify_failure(
-            "ActDisabled(23): action not supported in current call context",
+            "ActDisabled(363): action not supported in current call context",
         ));
         steps.push(sandbox("hits_b"));
         steps.push(equals("0"));
@@ -221,7 +221,7 @@ pub fn register(registry: &mut TestRegistry) {
             metadata: TestMetadata::new(
                 "DEF.4",
                 "ACTION inside the deferred frame refused (TopOnly gate)",
-                "Drain frames run outside the action window: ActDisabled(23), tx aborts clean",
+                "Drain frames run outside the action window: ActDisabled(363), tx aborts clean",
                 TestCategory::Permission,
                 ExpectedOutcome::Failure,
                 TestPriority::P1,
@@ -272,7 +272,7 @@ pub fn register(registry: &mut TestRegistry) {
             vec![("B".to_string(), PEER_B.to_string())],
         ));
         steps.push(verify_failure(
-            "IntentError(153): intent kind already open for this contract",
+            "IntentAlreadyOpen(704): intent kind already open for this contract",
         ));
         steps.push(sandbox("hits_b"));
         steps.push(equals("0"));
@@ -280,7 +280,7 @@ pub fn register(registry: &mut TestRegistry) {
             metadata: TestMetadata::new(
                 "DEF.6",
                 "same-kind intent re-creation across in-tx hook runs rejected",
-                "A second transfer's hook hits IntentError(153): intent kind already open; tx aborts clean",
+                "A second transfer's hook hits IntentAlreadyOpen(704): intent kind already open; tx aborts clean",
                 TestCategory::Permission,
                 ExpectedOutcome::Failure,
                 TestPriority::P1,

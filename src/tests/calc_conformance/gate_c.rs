@@ -3,9 +3,9 @@ use std::path::PathBuf;
 
 use super::common;
 
-use vm::calc::container::{CODE_BASE, CalcContainer, CalcSegment};
-use vm::calc::interp::{self, CalcAbort};
-use vm::calc::{CalcAbort2, CalcFnObj, CalcHostConfig, CalcRunLimits};
+use rv64::container::{CODE_BASE, CalcContainer, CalcSegment};
+use rv64::interp::{self, CalcAbort};
+use rv64::{CalcAbortKind, CalcFnObj, CalcHostConfig, CalcRunLimits};
 
 fn r_type(f7: u32, rs2: u32, rs1: u32, f3: u32, rd: u32, op: u32) -> u32 {
     (f7 << 25) | (rs2 << 20) | (rs1 << 15) | (f3 << 12) | (rd << 7) | op
@@ -75,7 +75,7 @@ fn code_container(
     code: Vec<u8>,
 ) -> CalcContainer {
     let guest_end = CODE_BASE + code.len() as u64;
-    let need = vm::calc::container::min_mem_kib_for(guest_end, input_max as u64, output_max as u64)
+    let need = rv64::container::min_mem_kib_for(guest_end, input_max as u64, output_max as u64)
         .expect("matrix kernel fits the engine window");
     let mem_kib = mem_kib.max(need);
     CalcContainer::from_code(
@@ -99,7 +99,7 @@ fn hole_container(entry_code: Vec<u8>, far_code: Vec<u8>) -> CalcContainer {
         .map(|s| s.vaddr as u64 + s.data.len() as u64)
         .max()
         .unwrap();
-    let mem_kib = vm::calc::container::min_mem_kib_for(guest_end, 0, 16)
+    let mem_kib = rv64::container::min_mem_kib_for(guest_end, 0, 16)
         .expect("hole kernel fits the engine window");
     CalcContainer {
         profile: 0,
@@ -122,10 +122,10 @@ pub struct MatrixOutcome {
 pub fn three_run_container(c: &CalcContainer, input: &[u8], budget: u64) -> MatrixOutcome {
     let cap = &common::production_cap();
     let module =
-        vm::calc::verify::verify_container_with_cap(c, cap).expect("matrix container verifies");
+        rv64::verify::verify_container_with_cap(c, cap).expect("matrix container verifies");
     let (ir, iregs, imem, _trace) = interp::run_with_state(&module, c, input, budget);
-    let aot = vm::calc::aot::aot_compile(&module).expect("aot compiles");
-    let (aout, aregs, amem) = aot.run_with_state(&module, c, input, budget);
+    let aot = rv64_probe::Probe::new(c, cap).expect("aot compiles");
+    let (aout, aregs, amem) = aot.run_with_state(input, budget);
     let aot_cycles = aout.cycles_used;
 
     let mut problems = Vec::new();
@@ -137,30 +137,25 @@ pub fn three_run_container(c: &CalcContainer, input: &[u8], budget: u64) -> Matr
     };
     let aot_desc = match (&aout.output, aout.abort) {
         (Some(_), None) => format!("ok:{} cycles={}", aout.exit_code, aout.cycles_used),
-        (None, Some(CalcAbort2::Trap)) if aout.exit_code != 0 => {
+        (None, Some(CalcAbortKind::Trap)) if aout.exit_code != 0 => {
             format!("ok:{} cycles={}", aout.exit_code, aout.cycles_used)
         }
         (None, Some(a)) => format!("{a:?} cycles={}", aout.cycles_used),
         _ => "inconsistent".to_string(),
     };
 
-    let norm = |s: &str| {
-        s.split(" cycles=")
-            .next()
-            .unwrap_or("")
-            .to_string()
-            .replace(&format!("trap:{}", ""), "trap-class")
-    };
     let norm_aot = match (&aout.output, aout.abort) {
         (Some(_), None) => format!("ok:{}", aout.exit_code),
-        (None, Some(CalcAbort2::Trap)) if aout.exit_code != 0 => format!("ok:{}", aout.exit_code),
+        (None, Some(CalcAbortKind::Trap)) if aout.exit_code != 0 => {
+            format!("ok:{}", aout.exit_code)
+        }
         (None, Some(a)) => format!("{a:?}"),
         _ => "inconsistent".to_string(),
     };
     let norm_interp = match &ir {
         Ok(_) => "ok:0".to_string(),
         Err((CalcAbort::GuestExit(_), _)) => format!("ok:{}", guest_exit_of(&ir)),
-        Err((CalcAbort::Trap(_), _)) => "CalcAbort2::Trap".to_string(),
+        Err((CalcAbort::Trap(_), _)) => format!("{:?}", CalcAbortKind::Trap),
         Err((a, _)) => format!("{a:?}"),
     };
     if norm_interp != norm_aot {
@@ -263,7 +258,7 @@ fn matrix_decode_rejections() {
     );
     let err = format!(
         "{:?}",
-        vm::calc::verify::verify_container_with_cap(&c, &cap)
+        rv64::verify::verify_container_with_cap(&c, &cap)
             .err()
             .expect("andn on p0 must be rejected")
     );
@@ -271,7 +266,7 @@ fn matrix_decode_rejections() {
 
     let c = CalcContainer::from_code(
         0,
-        vm::calc::container::min_mem_kib_for(CODE_BASE + 4, 0, 16).unwrap(),
+        rv64::container::min_mem_kib_for(CODE_BASE + 4, 0, 16).unwrap(),
         CODE_BASE as u32,
         vec![0x85, 0x00, 0x01, 0x00],
         0,
@@ -279,7 +274,7 @@ fn matrix_decode_rejections() {
     );
     let err = format!(
         "{:?}",
-        vm::calc::verify::verify_container_with_cap(&c, &cap)
+        rv64::verify::verify_container_with_cap(&c, &cap)
             .err()
             .expect("compressed on p0 must be rejected")
     );
@@ -294,7 +289,7 @@ fn matrix_decode_rejections() {
     );
     let err = format!(
         "{:?}",
-        vm::calc::verify::verify_container_with_cap(&c, &cap)
+        rv64::verify::verify_container_with_cap(&c, &cap)
             .err()
             .expect("hash profile must be rejected")
     );
@@ -310,7 +305,7 @@ fn matrix_decode_rejections() {
         );
         let err = format!(
             "{:?}",
-            vm::calc::verify::verify_container_with_cap(&c, &cap)
+            rv64::verify::verify_container_with_cap(&c, &cap)
                 .err()
                 .expect("fence.i must be rejected")
         );
@@ -325,7 +320,7 @@ fn matrix_decode_rejections() {
         words(vec![r_type(0b0101010, 3, 2, 0, 1, 0x33), ecall()]),
     );
     assert!(
-        vm::calc::verify::verify_container_with_cap(&c, &cap).is_err(),
+        rv64::verify::verify_container_with_cap(&c, &cap).is_err(),
         "illegal funct must be rejected"
     );
 }
@@ -556,7 +551,7 @@ fn matrix_gas_formulas() {
             deadline: None,
         },
     );
-    assert!(matches!(exec.result, Err(CalcAbort2::OutOfResource)));
+    assert!(matches!(exec.result, Err(CalcAbortKind::OutOfResource)));
     assert_eq!(exec.cycles_used, 0, "OutOfResource is pre-flight: 0 cycles");
     let exec = obj.run(
         &[],
@@ -605,7 +600,7 @@ fn matrix_gas_formulas() {
         },
     );
     match &starved.result {
-        Err(CalcAbort2::OutOfGas) => {}
+        Err(CalcAbortKind::OutOfGas) => {}
         other => panic!("expected OutOfGas, got {other:?}"),
     }
     assert_eq!(
@@ -615,7 +610,7 @@ fn matrix_gas_formulas() {
     );
     assert!(full_cycles > starved.cycles_used);
 
-    assert_eq!(vm::calc::CYCLES_PER_COMPUTE, 56);
+    assert_eq!(rv64::CYCLES_PER_COMPUTE, 56);
 }
 
 use crate::testing::registry::SimpleTestCase;
@@ -759,9 +754,10 @@ fn matrix_chain_rules() {
     );
     let hexc = hex_container(&c);
     let over = matrix_contract("CalcConfOutputOver", &hexc);
-    let compiled = vm::fitshc::compile(&crate::testing::contracts::normalize_fitsh_source(
-        &over.fitsh_code,
-    ));
+    let compiled = vm::fitshc::compile(
+        &crate::testing::contracts::normalize_fitsh_source(&over.fitsh_code),
+        &mainnet::params::address_policy(),
+    );
     // BUILD-TEST-PLAN WP2 (§3): the fitsh compiler performs no chain admission
     // (chain resources are verified independently by the chain, see
     // `vm::contract::verify_userfunc_code`). output_max=2000 > value_size=1280
@@ -800,7 +796,13 @@ fn matrix_chain_rules() {
     );
 
     let bad = "pragma fitsh 1.0.0\n\ncontract T {\n    function external rv64im go(data: bytes) -> bytes = 0x00000000\n}\n";
-    assert!(vm::fitshc::compile(&crate::testing::contracts::normalize_fitsh_source(bad)).is_err());
+    assert!(
+        vm::fitshc::compile(
+            &crate::testing::contracts::normalize_fitsh_source(bad),
+            &mainnet::params::address_policy()
+        )
+        .is_err()
+    );
 
     let consistent = code_container(
         0,

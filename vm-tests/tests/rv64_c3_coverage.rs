@@ -7,7 +7,7 @@
 //! * `DENOM` — the denominator as an explicit item table across SIX
 //!   dimensions (each with a file:line-sourced universe):
 //!     ① IR opcodes of the pinned translatable subset (rv64.rs:82-96 —
-//!        77 opcodes) × ② the three lowering modes {Im, Imc, ImcRemap}
+//!        79 opcodes) × ② the three lowering modes {Im, Imc, ImcRemap}
 //!        (rv64.rs:231-233) → `op:<OP>:<MODE>` items;
 //!     ③ guard/trap classes (interpreter fault sites, 30-c1 E2 + P2-F2
 //!        doc 13 §6.1 consumer table) → `g:<class>` items;
@@ -57,11 +57,11 @@ use std::collections::BTreeMap;
 use std::collections::BTreeSet;
 
 use c3lib::*;
-use vm::calc::decode::{Inst, decode_at};
-use vm::ir::rv64::{
+use fitsh_compiler::ir::rv64::{
     ARENA_SIZE_MAX, BANK_KIND_BYTES, BANK_KIND_INT, Rv64Mode, lower_body_mode_arena,
     lower_body_mode_arena_dbg,
 };
+use vm::rt::calc::decode::{Inst, decode_at};
 
 const MODES: [Rv64Mode; 3] = [Rv64Mode::Im, Rv64Mode::Imc, Rv64Mode::ImcRemap];
 
@@ -75,8 +75,8 @@ fn mode_name(m: Rv64Mode) -> &'static str {
 
 fn mode_profile(m: Rv64Mode) -> u8 {
     match m {
-        Rv64Mode::Im => vm::calc::container::CALC_PROFILE_RV64IM,
-        _ => vm::calc::container::CALC_PROFILE_RV64IMC,
+        Rv64Mode::Im => vm::rt::calc::container::CALC_PROFILE_RV64IM,
+        _ => vm::rt::calc::container::CALC_PROFILE_RV64IMC,
     }
 }
 
@@ -84,13 +84,13 @@ fn mode_profile(m: Rv64Mode) -> u8 {
 /* Section 1: the denominator — explicit six-dimension enumeration.    */
 /* ================================================================== */
 
-/// The 76-opcode pinned translatable subset: verbatim from the rv64.rs
+/// The pinned translatable subset includes the rv64.rs
 /// module contract (vm/src/ir/rv64.rs:84-92, "Pinned translatable subset")
 /// PLUS `ROLL0` — the data-parameter prelude node (`PUT 0 (ROLL0)`,
 /// context.rs build_param_prelude; rv64.rs:78-80 documents the binding is
 /// consumed by the lowerer). ROLL0 appears in the IR of every body with an
 /// input parameter, so it belongs to the executable-subset universe.
-const SUBSET_OPS: [&str; 78] = [
+const SUBSET_OPS: [&str; 79] = [
     // literals/casts (18) — WP-R7: PNIL joins the denominator (the corpus
     // generator's hoisted `var X = nil` declarations exercise it) and TNIL
     // rides the nil-probe consumer
@@ -160,6 +160,8 @@ const SUBSET_OPS: [&str; 78] = [
     // control (18) — the frame prelude ALLOC/POP included (ALLOC is an IR
     // node; POP is bytecodegen-only, see UNREACHABLE)
     "IRLIST",
+    // Only the compiler-generated compound-assignment fragment is admitted.
+    "IRBYTECODE",
     "IRBLOCK",
     "IRBLOCKR",
     "IRIF",
@@ -478,47 +480,20 @@ fn denom_items() -> Vec<&'static str> {
 // aud-vmfix (fsr G4/C2): fe 17→18 — fe:cross-cluster-arith joins the
 // frontend-reject universe (the runtime cannot-compare faces moved behind
 // the compile-time G4/C2 wall)
-pub const DENOM_LEN: usize = 78 * 3 + 38 + 27 + SITE_ITEMS.len() + 18 + 9 + 2;
+pub const DENOM_LEN: usize = 79 * 3 + 38 + 27 + SITE_ITEMS.len() + 18 + 9 + 2;
 
 /* ================================================================== */
 /* Section 2: detectors (IR walk, listing decode, LowerDbg, knocks).   */
 /* ================================================================== */
 
-use vm::ir::{
-    IRNode, IRNodeArray, IRNodeDouble, IRNodeParam1Single, IRNodeParam2Single, IRNodeParamsSingle,
-    IRNodeSingle, IRNodeTriple, IRNodeWrapOne,
-};
+use fitsh_compiler::ir::FitIR;
 
 /// Every child of `node` in evaluation order (the rv64.rs:965 pattern).
-fn children(node: &dyn IRNode) -> Vec<&dyn IRNode> {
-    fn push<'a>(out: &mut Vec<&'a dyn IRNode>, b: &'a Box<dyn IRNode>) {
-        out.push(&**b);
+fn children(node: &FitIR) -> Vec<&FitIR> {
+    match node {
+        FitIR::Ext(ext) => ext.children(),
+        _ => node.children(),
     }
-    let any = node.as_any();
-    let mut out = Vec::new();
-    if let Some(n) = any.downcast_ref::<IRNodeWrapOne>() {
-        push(&mut out, &n.node);
-    } else if let Some(n) = any.downcast_ref::<IRNodeSingle>() {
-        push(&mut out, &n.subx);
-    } else if let Some(n) = any.downcast_ref::<IRNodeDouble>() {
-        push(&mut out, &n.subx);
-        push(&mut out, &n.suby);
-    } else if let Some(n) = any.downcast_ref::<IRNodeTriple>() {
-        push(&mut out, &n.subx);
-        push(&mut out, &n.suby);
-        push(&mut out, &n.subz);
-    } else if let Some(n) = any.downcast_ref::<IRNodeParamsSingle>() {
-        push(&mut out, &n.subx);
-    } else if let Some(n) = any.downcast_ref::<IRNodeParam1Single>() {
-        push(&mut out, &n.subx);
-    } else if let Some(n) = any.downcast_ref::<IRNodeParam2Single>() {
-        push(&mut out, &n.subx);
-    } else if let Some(n) = any.downcast_ref::<IRNodeArray>() {
-        for s in &n.subs {
-            push(&mut out, s);
-        }
-    }
-    out
 }
 
 /// Opcode multiset + shape flags of one body's IR.
@@ -551,11 +526,10 @@ const SHAPE_ADMITTED_COMPO: [&str; 9] = [
     "REMOVE", "INSERT",
 ];
 
-fn ir_facts(body: &str) -> Result<IrFacts, String> {
-    let (ir, _) = frontend(body)?;
+fn ir_facts(ir: &FitIR) -> IrFacts {
     let mut f = IrFacts::default();
-    fn walk(node: &dyn IRNode, f: &mut IrFacts) {
-        let name = match vm::Bytecode::try_from_u8(node.bytecode()) {
+    fn walk(node: &FitIR, f: &mut IrFacts) {
+        let name = match fitsh_compiler::Bytecode::try_from_u8(node.bytecode()) {
             Ok(b) => format!("{b:?}"),
             Err(_) => return,
         };
@@ -576,12 +550,11 @@ fn ir_facts(body: &str) -> Result<IrFacts, String> {
         // the `[e0..eN-1, count, PACKLIST]` wrapper: all-literal elements
         // mean the rodata class (the plan-side ListKind decision)
         if name == "IRLIST" {
-            if let Some(arr) = node.as_any().downcast_ref::<IRNodeArray>() {
+            if let Some(arr) = node.as_array() {
                 if arr.subs.len() >= 2 {
                     let last = &*arr.subs[arr.subs.len() - 1];
                     let is_packlist = last
-                        .as_any()
-                        .downcast_ref::<vm::ir::IRNodeLeaf>()
+                        .as_leaf()
                         .map(|l| format!("{:?}", l.inst) == "PACKLIST")
                         .unwrap_or(false);
                     if is_packlist {
@@ -592,11 +565,11 @@ fn ir_facts(body: &str) -> Result<IrFacts, String> {
                         // plan()-side decision exactly: a literal element
                         // is a P0..PU16 leaf or a CU32/CU64-wrapped PBUF
                         // chain, nothing else.
-                        fn lit_only(n: &dyn IRNode) -> bool {
-                            let Ok(b) = vm::Bytecode::try_from_u8(n.bytecode()) else {
+                        fn lit_only(n: &FitIR) -> bool {
+                            let Ok(b) = fitsh_compiler::Bytecode::try_from_u8(n.bytecode()) else {
                                 return false;
                             };
-                            use vm::Bytecode::*;
+                            use fitsh_compiler::Bytecode::*;
                             if !matches!(
                                 b,
                                 P0 | P1 | P2 | P3 | PU8 | PU16 | PBUF | PBUFL | CU32 | CU64
@@ -615,7 +588,7 @@ fn ir_facts(body: &str) -> Result<IrFacts, String> {
                 }
             }
         }
-        if let Some(arr) = node.as_any().downcast_ref::<IRNodeArray>() {
+        if let Some(arr) = node.as_array() {
             // the container's own opcode (IRLIST/IRBLOCK/IRBLOCKR) counts
             // P3-PAIRPKG: statement-array sibling adjacency — REMOVE at i
             // with INSERT at i+1 is the pair shape (the corpus generates
@@ -623,9 +596,11 @@ fn ir_facts(body: &str) -> Result<IrFacts, String> {
             // would overcount the site by a whitelist-mirror epsilon, the
             // doc 92 E1 precedent)
             for w in arr.subs.windows(2) {
-                let a = vm::Bytecode::try_from_u8(w[0].bytecode()).ok();
-                let b = vm::Bytecode::try_from_u8(w[1].bytecode()).ok();
-                if a == Some(vm::Bytecode::REMOVE) && b == Some(vm::Bytecode::INSERT) {
+                let a = fitsh_compiler::Bytecode::try_from_u8(w[0].bytecode()).ok();
+                let b = fitsh_compiler::Bytecode::try_from_u8(w[1].bytecode()).ok();
+                if a == Some(fitsh_compiler::Bytecode::REMOVE)
+                    && b == Some(fitsh_compiler::Bytecode::INSERT)
+                {
                     f.has_pair = true;
                 }
             }
@@ -646,8 +621,8 @@ fn ir_facts(body: &str) -> Result<IrFacts, String> {
             walk(c, f);
         }
     }
-    walk(&ir, &mut f);
-    Ok(f)
+    walk(ir, &mut f);
+    f
 }
 
 /// Listing facts from decoding the production-lowered stream.
@@ -705,7 +680,7 @@ fn listing_facts(code: &[u8], m: Rv64Mode, pool_base: Option<u8>) -> ListingFact
                 }
             }
             Inst::RegAlu {
-                op: vm::calc::decode::RegAluOp::Add,
+                op: vm::rt::calc::decode::RegAluOp::Add,
                 rs1: 0,
                 rd: 10,
                 rs2,
@@ -720,7 +695,7 @@ fn listing_facts(code: &[u8], m: Rv64Mode, pool_base: Option<u8>) -> ListingFact
             // P3-IDIOMS M3-b: lhu is emitted only by the fused byte-assembly
             // wide-load paths — presence = the fusion site fired
             Inst::Load {
-                op: vm::calc::decode::LoadOp::Lhu,
+                op: vm::rt::calc::decode::LoadOp::Lhu,
                 ..
             } => {
                 lf.sites.insert("s:byte-fuse-wide".into());
@@ -730,7 +705,7 @@ fn listing_facts(code: &[u8], m: Rv64Mode, pool_base: Option<u8>) -> ListingFact
                     add_tier(&mut lf, "t:cldsd");
                 }
                 if let Some(pb) = pool_base {
-                    if matches!(inst, Inst::Load { op: vm::calc::decode::LoadOp::Ld, rs1, .. } if *rs1 == pb)
+                    if matches!(inst, Inst::Load { op: vm::rt::calc::decode::LoadOp::Ld, rs1, .. } if *rs1 == pb)
                     {
                         add_tier(&mut lf, "t:poolld");
                     }
@@ -740,7 +715,7 @@ fn listing_facts(code: &[u8], m: Rv64Mode, pool_base: Option<u8>) -> ListingFact
                 add_tier(&mut lf, "t:li");
             }
             Inst::ImmAlu { op, rd, rs1, imm } => {
-                use vm::calc::decode::ImmAluOp::*;
+                use vm::rt::calc::decode::ImmAluOp::*;
                 if matches!(op, Addi) && *rs1 == 0 && *imm != 0 {
                     add_tier(&mut lf, "t:li");
                 }
@@ -823,22 +798,57 @@ impl Hits {
     }
 }
 
+/// High-slot compound assignments become an IRBYTECODE fragment on the
+/// wire. Count that opcode only after decoding the actual serialized form,
+/// passing it through each backend, and comparing against the typed program.
+fn measure_wire_compound(hits: &mut Hits, body: &str) {
+    let (typed, _) = frontend(body).unwrap();
+    let bytes = fitsh_compiler::ir::encode_body(&typed).unwrap();
+    let mut seek = 0;
+    let parsed = vm::rt::ir::parse_ir_block(&bytes, &mut seek).unwrap();
+    assert_eq!(seek, bytes.len());
+    let lifted = vm::rt::ir::VmIR::Array(parsed).lift();
+    assert!(ir_facts(&lifted).ops.contains("IRBYTECODE"));
+    let FitIR::Array(raw) = lifted else {
+        unreachable!()
+    };
+    for mode in MODES {
+        let original =
+            lower_body_mode_arena(&typed, true, mode, ARENA_SIZE_MAX, &test_address_policy())
+                .unwrap();
+        let decoded =
+            lower_body_mode_arena(&raw, true, mode, ARENA_SIZE_MAX, &test_address_policy())
+                .unwrap();
+        assert_eq!(decoded.code, original.code, "{mode:?} compound code");
+        assert_eq!(decoded.pool, original.pool, "{mode:?} compound pool");
+        hits.hit(
+            &format!("op:IRBYTECODE:{}", mode_name(mode)),
+            "wire:high-slot-compound",
+        );
+    }
+}
+
 /// Compile-side measurement of one body (no knocks): op × mode items, tier
 /// items, LowerDbg site items. `label` is the provenance string.
 fn measure_compile(hits: &mut Hits, body: &str, label: &str) -> Result<(), String> {
     let (ir, _) = frontend(body)?;
-    let facts = ir_facts(body)?;
+    let tree = FitIR::Array(ir);
+    let facts = ir_facts(&tree);
+    let FitIR::Array(ir) = tree else {
+        unreachable!()
+    };
     for mode in MODES {
         let m = mode_name(mode);
         // production lowering (the same call Rv64::try_build makes)
-        let lo = lower_body_mode_arena(&ir, true, mode, ARENA_SIZE_MAX)
+        let lo = lower_body_mode_arena(&ir, true, mode, ARENA_SIZE_MAX, &test_address_policy())
             .map_err(|e| format!("{label} {m}: {e}"))?;
         for op in facts.ops.iter() {
             hits.hit(&format!("op:{op}:{m}"), label);
         }
         // LowerDbg twin (byte-identical code, pinned by rv64.rs tests)
-        let (_lo2, dbg) = lower_body_mode_arena_dbg(&ir, true, mode, ARENA_SIZE_MAX)
-            .map_err(|e| format!("{label} {m} dbg: {e}"))?;
+        let (_lo2, dbg) =
+            lower_body_mode_arena_dbg(&ir, true, mode, ARENA_SIZE_MAX, &test_address_policy())
+                .map_err(|e| format!("{label} {m} dbg: {e}"))?;
         if dbg.banked.iter().any(|&b| b == BANK_KIND_INT) {
             hits.hit("s:bank-int:ImcRemap", label);
         }
@@ -880,13 +890,13 @@ fn measure_compile(hits: &mut Hits, body: &str, label: &str) -> Result<(), Strin
                     decode_at(&lo.code, off, profile).map_err(|e| format!("{e:?}"))?;
                 let is_mv_from_bank = match &inst {
                     Inst::ImmAlu {
-                        op: vm::calc::decode::ImmAluOp::Addi,
+                        op: vm::rt::calc::decode::ImmAluOp::Addi,
                         imm: 0,
                         rs1,
                         rd,
                     } => *rs1 != 0 && rd != rs1 && dbg.bank_regs.contains(rs1),
                     Inst::RegAlu {
-                        op: vm::calc::decode::RegAluOp::Add,
+                        op: vm::rt::calc::decode::RegAluOp::Add,
                         rs1: 0,
                         rs2,
                         ..
@@ -939,7 +949,7 @@ fn guard_items_for(
     let last_num = trailing_number(msg).unwrap_or(u64::MAX);
     let nar = narrow_payload(msg);
     let g = |h: &mut Hits, id: &str| h.hit(id, label);
-    if msg.contains("out of gas") {
+    if code == vm::rt::ItrErrCode::OutOfGas.sys_code() {
         g(hits, "rt:budget-exhaustion");
         return;
     }
@@ -1004,11 +1014,11 @@ fn guard_items_for(
     if code == 91 {
         g(hits, "g:bytes-nil-91");
     }
-    if code == 90 && msg.contains("shift overflow") && !nar {
+    if code == 90 && msg.contains("shift amount") && msg.contains("overflows width 64") {
         g(hits, "g:shift-mask-d1");
     }
     if code == 90 && msg.contains("cannot compare different types") {
-        if msg.contains("Nil and") || msg.contains("and Nil") {
+        if msg.contains("nil and") || msg.contains("and nil") {
             g(hits, "g:nil-cmp-eq-90");
         } else {
             g(hits, "g:nil-cmp-ord-90");
@@ -1023,7 +1033,7 @@ fn guard_items_for(
     if code == 71 && msg.contains("cannot cast Bool") {
         g(hits, "g:bool-uint-d5");
     }
-    if code == 71 && msg == "" || (code == 71 && msg.ends_with("(71): ")) {
+    if code == 71 && (msg.is_empty() || msg.ends_with("CastFail(501): ")) {
         // empty-message CBYTES-on-Nil form (canbe.rs)
         g(hits, "g:nil-cbytes-71");
     }
@@ -1072,12 +1082,30 @@ fn measure_knock(
     input: &[u8],
     label: &str,
 ) -> Verdict {
-    let ir = it.run(input);
-    let mut rr = rv.run(input);
+    // This probe is an unconditional infinite loop. Exercise exhaustion
+    // on each backend with a bounded budget, independent of corpus limits.
+    let exhaust = label == "probe:rt:budget-exhaustion";
+    let ir = if exhaust {
+        it.run_bounded(input, 100_000)
+    } else {
+        it.run(input)
+    };
+    let mut rr = if exhaust {
+        rv.run_with_limits(
+            input,
+            rv64::CalcRunLimits {
+                cycles: 100_000,
+                resource: -1,
+                deadline: None,
+            },
+        )
+    } else {
+        rv.run(input)
+    };
     if ir.is_ok() && rr.iter().any(|(_, r)| matches!(r, Err(0))) {
         rr = rv.run_with_limits(
             input,
-            vm::calc::CalcRunLimits {
+            rv64::CalcRunLimits {
                 cycles: RV64_CYCLES_RETRY,
                 resource: -1,
                 deadline: None,
@@ -1354,6 +1382,9 @@ fn opcode_probe(op: &str) -> Option<&'static str> {
             // pinned separately — the opcode shape uses the working form
             "var a = (byte(data,0) as u64)\nvar b = (byte(data,1) as u64)\na += 1u64\nb += a\nreturn ((a + b)) as bytes"
         }
+        // High slots cannot use XOP. The lowerer recognizes the compiler's
+        // GET/SWAP/ADD/PUT fragment inside IRLIST, never an arbitrary splice.
+        "IRBYTECODE" => "var a $100 = (byte(data,0) as u64)\na += 1u64\nreturn a as bytes",
         // P3-V2IMPL: IRLIST lowers in-shape as the compo-list literal
         // wrapper ([e0..eN-1, count, PACKLIST], context.rs build_list_node)
         "IRLIST" => {
@@ -1596,7 +1627,7 @@ const GUARD_PROBES: &[(&str, &str, &[u8], &[&str])] = &[
         "g:shift-mask-d1",
         "var a = (byte(data,0) as u64)\nvar r = (a << 64u64)\nreturn (r) as bytes",
         &[3],
-        &["PinD1ShiftMask"],
+        &["AgreeTrap90"],
     ),
     // bool→uint coercion is a pinned D5 deviation (interp to_uint → 71,
     // rv64 computes 0/1). aud-vmfix re-pin, fsr G4/C2 law: bool-in-ARITHMETIC
@@ -1747,9 +1778,9 @@ fn c3_denominator_pinned() {
         .filter(|i| i.starts_with("fe:") || i.starts_with("rx:") || i.starts_with("rt:"))
         .count();
     println!(
-        "DENOM total {DENOM_LEN} = ops {ops} (78×3) + guards {guards} + tiers {tiers} + sites {sites} + error-paths {errs}"
+        "DENOM total {DENOM_LEN} = ops {ops} (79×3) + guards {guards} + tiers {tiers} + sites {sites} + error-paths {errs}"
     );
-    assert_eq!(ops, 78 * 3);
+    assert_eq!(ops, 79 * 3);
     assert_eq!(guards, GUARD_CLASSES.len());
     assert_eq!(tiers, 27);
     assert_eq!(errs, 18 + 9 + 2);
@@ -1807,6 +1838,9 @@ fn run_targeted_probes(mut hits: &mut Hits) {
                     !v.is_unexpected(),
                     "opcode {op} shape knock: {v:?} on {input:?}"
                 );
+            }
+            if *op == "IRBYTECODE" {
+                measure_wire_compound(&mut hits, body);
             }
             measure_compile(&mut hits, body, &format!("opshape:{op}"))
                 .unwrap_or_else(|e| panic!("opcode {op}: {e}"));
@@ -2165,13 +2199,23 @@ fn c3_pin_bug017_choose_bytes_pair_swap() {
     // index-underflow PANIC in both profiles)
     let bad = "var c = (byte(data, 0) as u64)\nvar q = choose(((c % 2u64) == 0u64), buf_left(3, data), 9u64)\nreturn (c) as bytes\n";
     let (bir, _) = frontend(bad).expect("frontend");
-    let bir =
-        unsafe { std::mem::transmute::<&vm::ir::IRNodeArray, &'static vm::ir::IRNodeArray>(&bir) };
+    let bir = unsafe {
+        std::mem::transmute::<
+            &fitsh_compiler::ir::IRNodeArray,
+            &'static fitsh_compiler::ir::IRNodeArray,
+        >(&bir)
+    };
     let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-        lower_body_mode_arena(bir, true, Rv64Mode::Im, ARENA_SIZE_MAX)
-            .err()
-            .map(|e| first_line(&format!("{e}")).to_string())
-            .unwrap_or_else(|| "LOWERED".to_string())
+        lower_body_mode_arena(
+            bir,
+            true,
+            Rv64Mode::Im,
+            ARENA_SIZE_MAX,
+            &test_address_policy(),
+        )
+        .err()
+        .map(|e| first_line(&format!("{e}")).to_string())
+        .unwrap_or_else(|| "LOWERED".to_string())
     }));
     match outcome {
         Err(_) => panic!("facet (c) PANICKED post-fix — must reject cleanly"),
@@ -3022,4 +3066,13 @@ fn c3_pin_bug025_bug026_bank_touch_in_loop() {
             );
         }
     }
+}
+
+fn test_address_policy() -> chain_policy::ChainPolicy {
+    hvm_address::VmPolicy::bind_versions(
+        chain_policy::ChainPolicy::from_bits(35, chain_policy::Signer::ReservedLow32(0)).unwrap(),
+        1,
+        5,
+    )
+    .unwrap()
 }

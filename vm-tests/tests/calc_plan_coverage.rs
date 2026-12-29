@@ -18,21 +18,18 @@
 
 use std::time::Instant;
 
-use vm::calc::container::{
+use vm::rt::calc::container::{
     CALC_PROFILE_RV64IM, CALC_PROFILE_RV64IM_B, CODE_BASE, CalcContainer, CalcSegment, HALT_STUB,
     SEG_R, SEG_W, SEG_X,
 };
-use vm::calc::decode::{
+use vm::rt::calc::decode::{
     BitImmOp, BrKind, ImmAluOp, Inst, LoadOp, RegAluOp, ShiftKind, StoreOp, UnAluOp, WEIGHTS,
     decode_at, inst_cycles,
 };
-use vm::calc::interp::{self, CalcAbort, CalcRun};
-use vm::calc::verify::verify_container_with_cap;
-use vm::calc::{
-    CALC_MEM_RESOURCE_PER_KIB, CALC_SETUP_BASE_CYCLES, CALC_SETUP_PER_KIB_CYCLES,
-    CYCLES_PER_COMPUTE, CalcAbort2, CalcFnObj, CalcHostConfig, CalcRunLimits, HashKind, SpaceCap,
-    pack_code, pack_container, pack_elf, pack_elf_min_mem, run_hash,
-};
+use rv64::interp::{self, CalcAbort, CalcRun};
+use vm::rt::calc::verify::verify_container_with_cap;
+use vm::rt::calc::{CALC_MEM_RESOURCE_PER_KIB, CALC_SETUP_BASE_CYCLES, CALC_SETUP_PER_KIB_CYCLES, CYCLES_PER_COMPUTE, HashKind, SpaceCap, pack_code, pack_container, pack_elf, pack_elf_min_mem, run_hash};
+use rv64::{CalcAbortKind, CalcFnObj, CalcHostConfig, CalcRunLimits};
 
 // ------------------------------------------------------------- encoders ---
 
@@ -106,7 +103,7 @@ fn code_container(code: Vec<u8>) -> CalcContainer {
     CalcContainer::from_code(CALC_PROFILE_RV64IM, 8, CODE_BASE as u32, code, 64, 64)
 }
 
-fn verify_container(c: &CalcContainer) -> vm::calc::verify::CalcModule {
+fn verify_container(c: &CalcContainer) -> vm::rt::calc::verify::CalcModule {
     verify_container_with_cap(c, &SpaceCap::new(0)).expect("container verifies")
 }
 
@@ -127,8 +124,8 @@ fn expect_trap(res: Result<CalcRun, (CalcAbort, u64)>, msg_part: &str) {
 }
 
 /// CalcFnObj lockstep (interp + AOT): returns (class, cycles_used incl. setup).
-fn lockstep(c: &CalcContainer, input: &[u8], budget: u64) -> (Result<Vec<u8>, CalcAbort2>, u64) {
-    let obj = CalcFnObj::build_with_aot(c.clone()).expect("build with aot");
+fn lockstep(c: &CalcContainer, input: &[u8], budget: u64) -> (Result<Vec<u8>, CalcAbortKind>, u64) {
+    let obj = CalcFnObj::build_default(c.clone()).expect("build with default host");
     let exec = obj.run(
         input,
         CalcRunLimits {
@@ -159,14 +156,14 @@ fn consensus_constants_are_pinned() {
     assert_eq!(CALC_MEM_RESOURCE_PER_KIB, 2);
     assert_eq!(CALC_SETUP_BASE_CYCLES, 64);
     assert_eq!(CALC_SETUP_PER_KIB_CYCLES, 16);
-    assert_eq!(vm::calc::container::CALC_MEM_KIB_MIN, 4);
+    assert_eq!(vm::rt::calc::container::CALC_MEM_KIB_MIN, 4);
     assert_eq!(
-        vm::calc::CALC_STACK_GUARD,
+        vm::rt::calc::CALC_STACK_GUARD,
         2048,
         "unmapped guard band above the guest image"
     );
     assert_eq!(
-        vm::calc::CALC_MIN_FREE_RW_GAP,
+        vm::rt::calc::CALC_MIN_FREE_RW_GAP,
         4096,
         "guard band + minimum stack"
     );
@@ -272,7 +269,7 @@ fn setup_charge_semantics() {
             deadline: None,
         },
     );
-    assert!(matches!(exec.result, Err(CalcAbort2::OutOfGas)));
+    assert!(matches!(exec.result, Err(CalcAbortKind::OutOfGas)));
     assert_eq!(exec.cycles_used, setup);
 
     // budget = setup + engine cost -> exact
@@ -305,7 +302,7 @@ fn setup_charge_semantics() {
             deadline: None,
         },
     );
-    assert!(matches!(exec.result, Err(CalcAbort2::Trap)));
+    assert!(matches!(exec.result, Err(CalcAbortKind::Trap)));
     assert_eq!(exec.cycles_used, setup + 1);
 }
 
@@ -325,7 +322,7 @@ fn deadline_abort_reports_interp_cycles() {
         },
     );
     assert!(
-        matches!(exec.result, Err(CalcAbort2::Deadline)),
+        matches!(exec.result, Err(CalcAbortKind::Deadline)),
         "{:?}",
         exec.result
     );
@@ -344,7 +341,7 @@ fn deadline_abort_reports_interp_cycles() {
             deadline: None,
         },
     );
-    assert!(matches!(exec.result, Err(CalcAbort2::OutOfGas)));
+    assert!(matches!(exec.result, Err(CalcAbortKind::OutOfGas)));
 }
 
 // ================================================================= C: container format
@@ -2245,17 +2242,17 @@ fn access_case(kind: AccessKind, addr: u64) -> Result<CalcRun, (CalcAbort, u64)>
         }
         Err((CalcAbort::Trap(_), used)) => {
             assert!(
-                matches!(lock_res, Err(CalcAbort2::Trap)),
+                matches!(lock_res, Err(CalcAbortKind::Trap)),
                 "lockstep class mismatch"
             );
             assert_eq!(lock_cycles, setup_cycles(&c) + used);
         }
         Err((CalcAbort::OutOfGas, used)) => {
-            assert!(matches!(lock_res, Err(CalcAbort2::OutOfGas)));
+            assert!(matches!(lock_res, Err(CalcAbortKind::OutOfGas)));
             assert_eq!(lock_cycles, setup_cycles(&c) + used);
         }
         Err((CalcAbort::GuestExit(_), used)) => {
-            assert!(matches!(lock_res, Err(CalcAbort2::Trap)));
+            assert!(matches!(lock_res, Err(CalcAbortKind::Trap)));
             assert_eq!(lock_cycles, setup_cycles(&c) + used);
         }
         Err((CalcAbort::Deadline, _)) => unreachable!(),
@@ -2492,7 +2489,7 @@ fn input_echo_sweep() {
             deadline: None,
         },
     );
-    assert!(matches!(exec.result, Err(CalcAbort2::Trap)));
+    assert!(matches!(exec.result, Err(CalcAbortKind::Trap)));
     assert_eq!(
         exec.cycles_used, 0,
         "pre-flight input rejection charges nothing"
@@ -2548,7 +2545,7 @@ fn ecall_number_branch_matrix() {
 /// implementations stay for a future profile id — this pins their semantics).
 #[test]
 fn hash_builtins_unit_surface() {
-    use vm::calc::ECALL_HALT;
+    use vm::rt::calc::ECALL_HALT;
     assert_eq!(ECALL_HALT, 0);
     for a7 in 1u64..=6 {
         assert!(HashKind::from_a7(a7).is_some());
@@ -2676,7 +2673,7 @@ fn trap_class_kernels_aot_parity() {
         code.extend_from_slice(&halt_empty());
         code
     });
-    let obj = CalcFnObj::build_with_aot(c.clone()).unwrap();
+    let obj = CalcFnObj::build_default(c.clone()).unwrap();
     let exec = obj.run(
         &[],
         CalcRunLimits {
@@ -2685,7 +2682,7 @@ fn trap_class_kernels_aot_parity() {
             deadline: None,
         },
     );
-    assert!(matches!(exec.result, Err(CalcAbort2::Trap)));
+    assert!(matches!(exec.result, Err(CalcAbortKind::Trap)));
     // the kernel is one basic block (no internal terminators): li(1+1) +
     // sd(2) + halt(4) = 8 cycles prepaid at block entry, trap keeps them all
     assert_eq!(exec.cycles_used, setup_cycles(&c) + 8);
@@ -2702,7 +2699,7 @@ fn trap_class_kernels_aot_parity() {
                 deadline: None,
             },
         );
-        assert!(matches!(exec.result, Err(CalcAbort2::OutOfGas)));
+        assert!(matches!(exec.result, Err(CalcAbortKind::OutOfGas)));
         assert_eq!(exec.cycles_used, budget);
     }
 }

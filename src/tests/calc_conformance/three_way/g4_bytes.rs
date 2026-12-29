@@ -27,7 +27,7 @@ fn bounds_divergence_probe(body: &str, input: &[u8], case: &str) {
     assert_eq!(
         b_chain,
         Obs::Trap(155),
-        "[{case}] B chain must surface CalcTrap(155): {}",
+        "[{case}] B chain must surface CalcTrap(801): {}",
         b_chain.repr()
     );
 }
@@ -429,7 +429,7 @@ fn g4_nil_cbytes_trap() {
     assert_eq!(
         b_chain,
         Obs::Trap(155),
-        "nil as bytes chain face must be CalcTrap(155): {}",
+        "nil as bytes chain face must be CalcTrap(801): {}",
         b_chain.repr()
     );
     let a_code = harness::fitsh_hvm_obs(BODY, "run", &[0u8]);

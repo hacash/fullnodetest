@@ -1,0 +1,6 @@
+[dev-dependencies]
+futures = "0.3"
+engine = { path = "../engine" }
+action-derive = { path = "../../protocol/action-derive" }
+protocol = { default-features = false, path = "../../protocol/protocol" }
+runtime-async = { path = "../../adapters/runtime-async" }

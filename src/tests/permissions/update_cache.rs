@@ -212,7 +212,7 @@ pub fn register(registry: &mut TestRegistry) {
             metadata: TestMetadata::new(
                 "UPX.3",
                 "double replace of one index in a single edit rejected",
-                "LibraryError(6): library replace index already exists, table untouched",
+                "LibraryError(306): library replace index already exists, table untouched",
                 TestCategory::Contract,
                 ExpectedOutcome::Failure,
                 TestPriority::P1,

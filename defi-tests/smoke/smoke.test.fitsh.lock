@@ -1,5 +1,5 @@
-# fitshc test lock v2
-# fitshc 1.0.0  params mainnet d8bf7d160e305f3e  height 100000  kernels   guard L2
+# fitshc test lock
+# fitshc params mainnet b864d9eaa3f41105  height 100000  kernels   guard L2
 
 [smoke::add_ok]
 gas = compute 303 resource 90 storage 161
@@ -9,6 +9,6 @@ storage Counter 0x01 = 0x0200 -> 0x050000000000000007
 result = ok
 
 [smoke::add_zero_revert]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 30u8
+gas = compute 82 resource 48 storage 0
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":30,"type":"u8"},"vm":651}
 result = ok

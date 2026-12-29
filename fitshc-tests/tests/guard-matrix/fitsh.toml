@@ -1,18 +1,4 @@
-# fitsh.toml -- C7 guard-matrix independent pack (tests/guard-matrix/)
-#
-# Standalone pack: not registered into the golden pack's [test].files (the golden locks are frozen by
-# the D10-a shared re-pin batch; this pack is brand-new standalone corpus, its locks belong to this directory only).
-#
-# This pack's locks are blessed/verified with a fitshc binary built from the ht/c7-gmatrix branch --
-# this repo's ../../fullnode relative dependency points at the main checkout (no test-track --guard-level
-# pipeline; running this pack with the main-checkout binary fails with "unknown flag '--guard-level'",
-# which is exactly the state the C7 pipeline fix addresses; see the pack root README.md).
-#
-# Level injection: the _l0.._l3 suffix in matrix file names declares the level; run.sh injects it per file via
-# the `--guard-level L<N>` CLI (CHANGES C4/C7). This toml does not set
-# `[test] guard_level` -- a pack-root key cannot override a matrix layout with per-file levels and would
-# only mislead; the level fact is governed by the lock-header `guard L<N>` line.
-
+# Per-file guard levels are applied by compat/run.py.
 [project]
 main = "as/matrix.fitsh"
 

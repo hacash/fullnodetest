@@ -24,7 +24,7 @@ old-asset/testvariant leftover checks, and a zero-write check over `defi-tests/`
 Run one entry directly:
 
 ```bash
-cargo run --release -p fitshc-runner --offline -- \
+cargo run --release --locked -p fitshc-tests --bin fitshc --offline -- \
   test defi-tests/<group>/<name>.test.fitsh \
   --state defi-tests/<group>/state.json --locked
 ```

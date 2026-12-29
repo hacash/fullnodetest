@@ -1,35 +1,16 @@
 use std::path::{Path, PathBuf};
 
-use vm::calc::{CalcFnObj, CalcHostConfig, CalcRunLimits, SpaceCap};
+use rv64::{CalcFnObj, CalcHostConfig, CalcRunLimits, SpaceCap};
 use vm::fitshc::{Rv64imBodyMeta, compile_rv64im_body_kernel};
 use vm::lang::Tokenizer;
 
-fn fullnode_root() -> PathBuf {
-    let here = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-    let mut p = here.as_path();
-    while p.file_name().is_some() {
-        let cand = p.join("hacash/rust/fullnode");
-        if cand.is_dir() {
-            return cand;
-        }
-        p = p.parent().unwrap();
-    }
-    panic!("fullnode checkout not found above {}", here.display());
+fn fixture_path(relative: &str) -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(relative)
 }
 
-/// Rust workload ELFs moved into this suite (`vm-tests/tests/fixtures`) when
-/// the FN vm integration tests were housed here. Older checkouts kept them
-/// under the fullnode's own `vm/tests/fixtures`.
+/// Rust workload ELFs tracked with this suite.
 fn workload_elf(name: &str) -> PathBuf {
-    let here = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("vm-tests/tests/fixtures/workloads/elf")
-        .join(name);
-    if here.is_file() {
-        return here;
-    }
-    fullnode_root()
-        .join("vm/tests/fixtures/workloads/elf")
-        .join(name)
+    fixture_path("vm-tests/tests/fixtures/workloads/elf").join(name)
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -40,7 +21,7 @@ enum Obs {
 
 fn run_bytes(bytes: &[u8], input: &[u8], cycles: u64) -> Obs {
     let cap = SpaceCap::new(0);
-    let (c, _) = vm::calc::container::CalcContainer::decode(bytes).expect("container decodes");
+    let (c, _) = rv64::container::CalcContainer::decode(bytes).expect("container decodes");
     let fno = CalcFnObj::build(c, &cap, CalcHostConfig::new()).expect("verify+build");
     let ex = fno.run(
         input,
@@ -57,7 +38,9 @@ fn run_bytes(bytes: &[u8], input: &[u8], cycles: u64) -> Obs {
 }
 
 fn fitsh_obs(body: &str, input: &[u8], cycles: u64) -> Obs {
-    let tokens = Tokenizer::new(body.as_bytes()).parse().expect("tokenize");
+    let tokens = Tokenizer::new(body.as_bytes(), mainnet::params::address_policy())
+        .parse()
+        .expect("tokenize");
     let cap = SpaceCap::new(0);
     let bytes = compile_rv64im_body_kernel(
         "kern",
@@ -68,6 +51,7 @@ fn fitsh_obs(body: &str, input: &[u8], cycles: u64) -> Obs {
         &[],
         &Rv64imBodyMeta::default(),
         &cap,
+        &mainnet::params::address_policy(),
     )
     .expect("fitsh body compiles");
     run_bytes(&bytes, input, cycles)
@@ -76,18 +60,6 @@ fn fitsh_obs(body: &str, input: &[u8], cycles: u64) -> Obs {
 fn rust_elf_obs(
     elf: &Path,
     input: &[u8],
-    mem_kib: u32,
-    in_max: u16,
-    out_max: u16,
-    cycles: u64,
-) -> Obs {
-    rust_elf_obs_profile(elf, input, mem_kib, in_max, out_max, 0, cycles)
-}
-
-fn rust_elf_obs_profile(
-    elf: &Path,
-    input: &[u8],
-    mem_kib: u32,
     in_max: u16,
     out_max: u16,
     profile: u8,
@@ -96,9 +68,8 @@ fn rust_elf_obs_profile(
     let cap = SpaceCap::new(0);
     let elf_bytes = std::fs::read(elf).expect("elf fixture present");
     let container =
-        vm::calc::pack_elf_min_mem(&cap, &elf_bytes, profile, in_max, out_max).expect("pack elf");
-    let fno =
-        vm::calc::CalcFnObj::build(container, &cap, CalcHostConfig::new()).expect("verify+build");
+        rv64::pack_elf_min_mem(&cap, &elf_bytes, profile, in_max, out_max).expect("pack elf");
+    let fno = rv64::CalcFnObj::build(container, &cap, CalcHostConfig::new()).expect("verify+build");
     let ex = fno.run(
         input,
         CalcRunLimits {
@@ -152,11 +123,14 @@ fn score_wire(n: usize, seed: u64) -> Vec<u8> {
 
 #[test]
 fn score_sum_fitsh_matches_rust_both_profiles() {
-    let root = fullnode_root();
-    let p0 = std::fs::read(root.join("doc/hacdsdefi4000.loc/out/score_sum.hcf1"))
-        .expect("profile-0 rust container");
-    let p2 = std::fs::read(root.join("doc/hacdsdefi4000.loc/out_rvc/score_sum.hcf1"))
-        .expect("profile-2 rust container");
+    let p0 = std::fs::read(fixture_path(
+        "vm-tests/tests/fixtures/pinned/out/score_sum.hcf1",
+    ))
+    .expect("profile-0 rust container");
+    let p2 = std::fs::read(fixture_path(
+        "vm-tests/tests/fixtures/pinned/out_rvc/score_sum.hcf1",
+    ))
+    .expect("profile-2 rust container");
 
     let mut cases: Vec<Vec<u8>> = Vec::new();
     for n in 0..=8usize {
@@ -223,7 +197,12 @@ fn score_sum_fitsh_matches_rust_both_profiles() {
 #[test]
 fn score_sum_fitsh_container_is_chain_admissible() {
     let cap = SpaceCap::new(0);
-    let tokens = Tokenizer::new(SCORE_SUM_FITSH.as_bytes()).parse().unwrap();
+    let tokens = Tokenizer::new(
+        SCORE_SUM_FITSH.as_bytes(),
+        mainnet::params::address_policy(),
+    )
+    .parse()
+    .unwrap();
     let bytes = compile_rv64im_body_kernel(
         "score_sum",
         tokens,
@@ -237,9 +216,10 @@ fn score_sum_fitsh_container_is_chain_admissible() {
             ..Rv64imBodyMeta::default()
         },
         &cap,
+        &mainnet::params::address_policy(),
     )
     .unwrap();
-    let (c, used) = vm::calc::container::CalcContainer::decode(&bytes).unwrap();
+    let (c, used) = rv64::container::CalcContainer::decode(&bytes).unwrap();
     assert_eq!(used, bytes.len());
     assert_eq!(c.input_max, 4800);
 
@@ -335,7 +315,7 @@ fn median_fitsh_matches_rust_elf_pin() {
     let elf = workload_elf("median.elf");
 
     let input = [0u8];
-    let rust = rust_elf_obs(&elf, &input, 0, 8, 8, 5_000_000);
+    let rust = rust_elf_obs(&elf, &input, 8, 8, 0, 5_000_000);
     let want = Obs::Ok(hex_num("6ef372fe94f82a3c"));
     assert_eq!(rust, want, "rust median pin regressed");
     let fitsh = fitsh_obs(&median_fitsh(), &input, 5_000_000);
@@ -402,19 +382,14 @@ fn hacd200_batch(records: &[([u8; 6], [u8; 10], u32)]) -> Vec<u8> {
 
 #[test]
 fn hacd200_fitsh_matches_rust_binary() {
-    let root = fullnode_root();
-    let kern = root.join("hacd-bench.loc/hacd200kernel");
-    let code = std::fs::read(kern.join("image_code.bin")).unwrap_or_default();
-    if code.is_empty() {
-        eprintln!("skip: hacd200kernel image not built");
-        return;
-    }
-
-    let rodata = std::fs::read(kern.join("image_rodata.bin")).unwrap_or_default();
-    let init = std::fs::read(kern.join("image_init.bin")).unwrap_or_default();
+    let kern = fixture_path("vm-tests/tests/fixtures/pinned/hacd200kernel");
+    let code = std::fs::read(kern.join("image_code.bin")).expect("pinned hacd200 code fixture");
+    let rodata =
+        std::fs::read(kern.join("image_rodata.bin")).expect("pinned hacd200 rodata fixture");
+    let init = std::fs::read(kern.join("image_init.bin")).expect("pinned hacd200 init fixture");
     let cap = SpaceCap::new(0);
-    use vm::calc::container::CalcSegment;
-    let base = vm::calc::container::CODE_BASE as u32;
+    use rv64::container::CalcSegment;
+    let base = rv64::container::CODE_BASE as u32;
     let mut off = (base + code.len() as u32 + 15) & !15;
     let mut segs = vec![CalcSegment::rx(base, code)];
     if !rodata.is_empty() {
@@ -426,9 +401,9 @@ fn hacd200_fitsh_matches_rust_binary() {
         let n = init.len() as u32;
         segs.push(CalcSegment::rw(off, init, n));
     }
-    let rust_container = vm::calc::pack_container(
+    let rust_container = rv64::pack_container(
         &cap,
-        vm::calc::container::CALC_PROFILE_RV64IMC,
+        rv64::container::CALC_PROFILE_RV64IMC,
         16,
         base,
         4096,

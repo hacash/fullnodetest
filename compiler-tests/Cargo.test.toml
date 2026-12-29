@@ -1,0 +1,6 @@
+[[test]]
+name = "devchain_e2e"
+required-features = ["simulation"]
+
+[dev-dependencies]
+db = { path = "../kit/db", features = ["redb"] }

@@ -570,7 +570,8 @@ contract Upd2ContractV2 {{
                 params: "5:u64".to_string(),
             },
             TestStep::Verify {
-                description: "1-param call against 2-param ABI => CallArgvTypeFail(63)".to_string(),
+                description: "1-param call against 2-param ABI => CallArgvTypeFail(462)"
+                    .to_string(),
                 assertion: Assertion::TxFailure {
                     error_contains: None,
                 },

@@ -578,7 +578,7 @@ contract IntentPartA {
 fn cross_creator_contract() -> String {
     // P3b: create_intent used to declare `-> bytes` while returning the raw
     // intent Handle, which trips the engine's cross-contract output check
-    // (CallArgvTypeFail(63)). The lenient runner silently swallowed that
+    // (CallArgvTypeFail(462)). The lenient runner silently swallowed that
     // rejection, so the scenario below never actually ran its second phase.
     // Returning u64 keeps the handle internal to the Creator and lets the
     // stated scenario (create ok -> foreign use rejected) execute under the
@@ -1003,7 +1003,7 @@ fn register_a7(r: &mut TestRegistry) {
             s.push(call_intent("I7", "require_eq_fail", "", GAS_STD));
             s.push(expect_reject(
                 "require_eq mismatch throws",
-                "IntentError(153): intent value mismatch",
+                "IntentValueMismatch(723): intent value mismatch",
             ));
             s
         },
@@ -1355,7 +1355,7 @@ fn register_a18(r: &mut TestRegistry) {
             // steps ("create ok" above runs before the failure).
             s.push(expect_reject(
                 "B using a foreign/bogus intent handle must fail",
-                "IntentError(153)",
+                "IntentInvalidHandle(710)",
             ));
             s
         },
@@ -1449,7 +1449,7 @@ transfer_hac_to(c, zhu_to_hac(5))
             s.push(call_transfer("M21", body, GAS_MID));
             s.push(expect_reject(
                 "deferred callback throw aborts the tx",
-                "ThrowAbort(151): VM return failed: 999u16",
+                "ThrowAbort(652): VM return failed: 999u16",
             ));
             s
         },
@@ -1478,7 +1478,7 @@ transfer_hac_to(c, zhu_to_hac(5))
             s.push(call_transfer("M22", body, GAS_MID));
             s.push(expect_reject(
                 "abort in deferred cleanup aborts the tx",
-                "ThrowAbort(151): VM return failed: nil",
+                "ThrowAbort(652): VM return failed: nil",
             ));
             s
         },

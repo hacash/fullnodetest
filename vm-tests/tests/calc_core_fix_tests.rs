@@ -4,13 +4,15 @@
 
 use std::time::{Duration, Instant};
 
-use vm::calc::SpaceCap;
-use vm::calc::container::{
+use vm::rt::calc::SpaceCap;
+use vm::rt::calc::container::{
     CALC_MAGIC, CALC_PROFILE_RV64IM, CALC_VERSION, CODE_BASE, CalcContainer, CalcSegment,
     HEADER_LEN, SEG_HDR_LEN,
 };
-use vm::calc::verify::verify_container;
-use vm::calc::{CalcAbort2, CalcFnObj, CalcRunLimits, pack_code, pack_container};
+use vm::rt::calc::verify::verify_container;
+use vm::rt::calc::{pack_code, pack_container};
+use rv64::CalcAbortKind;
+use rv64::{CalcFnObj, CalcRunLimits};
 
 /// HALT ecall with exit 0 and empty output.
 fn ret_code() -> Vec<u8> {
@@ -246,7 +248,7 @@ fn mid_block_jalr_is_not_overcharged() {
         code,
     )
     .unwrap();
-    let obj = CalcFnObj::build_v1(c).unwrap();
+    let obj = CalcFnObj::build_default(c).unwrap();
     // Entry block A (addi,addi,addi,bne) = 4; block B (auipc,addi,jalr) = 3;
     // the backward `jalr` re-enters block A at index 1, paying only the
     // remaining suffix (addi,addi,bne) = 3, not the skipped prefix; then the
@@ -268,7 +270,7 @@ fn mid_block_jalr_is_not_overcharged() {
 
 #[test]
 fn precheck_rejects_insufficient_resource_before_running() {
-    let obj = CalcFnObj::build_v1(packed()).unwrap();
+    let obj = CalcFnObj::build_default(packed()).unwrap();
     let exec = obj.run(
         &[],
         CalcRunLimits {
@@ -277,7 +279,7 @@ fn precheck_rejects_insufficient_resource_before_running() {
             deadline: None,
         },
     );
-    assert_eq!(exec.result, Err(CalcAbort2::OutOfResource));
+    assert_eq!(exec.result, Err(CalcAbortKind::OutOfResource));
     assert_eq!(exec.cycles_used, 0);
 }
 
@@ -287,7 +289,7 @@ fn precheck_rejects_insufficient_resource_before_running() {
 /// cycles charged and no post-run surprise.
 #[test]
 fn resource_preflight_reserves_output_max() {
-    let obj = CalcFnObj::build_v1(packed()).unwrap();
+    let obj = CalcFnObj::build_default(packed()).unwrap();
     // 5 KiB container: mem 10, input 0, output_max 16 bytes -> 1.
     let exact = obj.run(
         &[],
@@ -307,7 +309,7 @@ fn resource_preflight_reserves_output_max() {
             deadline: None,
         },
     );
-    assert_eq!(short.result, Err(CalcAbort2::OutOfResource));
+    assert_eq!(short.result, Err(CalcAbortKind::OutOfResource));
     assert_eq!(short.cycles_used, 0);
     assert_eq!(short.resource, 0);
 }
@@ -324,7 +326,7 @@ fn precheck_allows_input_above_value_size_within_input_max() {
         ret_code(),
     )
     .unwrap();
-    let obj = CalcFnObj::build_v1(c).unwrap();
+    let obj = CalcFnObj::build_default(c).unwrap();
     let exec = obj.run(
         &vec![0xab; 2000],
         CalcRunLimits {
@@ -342,12 +344,12 @@ fn precheck_allows_input_above_value_size_within_input_max() {
             deadline: None,
         },
     );
-    assert_eq!(over.result, Err(CalcAbort2::Trap));
+    assert_eq!(over.result, Err(CalcAbortKind::Trap));
 }
 
 #[test]
 fn precheck_rejects_expired_deadline() {
-    let obj = CalcFnObj::build_v1(packed()).unwrap();
+    let obj = CalcFnObj::build_default(packed()).unwrap();
     let exec = obj.run(
         &[],
         CalcRunLimits {
@@ -357,7 +359,7 @@ fn precheck_rejects_expired_deadline() {
             deadline: Some(Instant::now() - Duration::from_secs(1)),
         },
     );
-    assert_eq!(exec.result, Err(CalcAbort2::Deadline));
+    assert_eq!(exec.result, Err(CalcAbortKind::Deadline));
 }
 
 // ------------------------------------------------------------- v1 changes ---
@@ -421,18 +423,18 @@ fn zbb_kernel() -> Vec<u8> {
 #[test]
 fn zbb_kernel_needs_the_b_profile() {
     let c = CalcContainer::from_code(
-        vm::calc::CALC_PROFILE_RV64IM_B,
+        vm::rt::calc::CALC_PROFILE_RV64IM_B,
         5,
         CODE_BASE as u32,
         zbb_kernel(),
         16,
         32,
     );
-    let obj = CalcFnObj::build_v1(c).expect("the bitmanip profile is admitted");
+    let obj = CalcFnObj::build_default(c).expect("the bitmanip profile is admitted");
     assert!(
         obj.run(
             &[],
-            vm::calc::CalcRunLimits {
+            rv64::CalcRunLimits {
                 cycles: 1_000_000,
                 resource: i64::MAX,
                 deadline: None,
@@ -451,7 +453,7 @@ fn zbb_kernel_needs_the_b_profile() {
         32,
     );
     assert!(
-        CalcFnObj::build_v1(c0).is_err(),
+        CalcFnObj::build_default(c0).is_err(),
         "B encodings are rejected on profile 0"
     );
 }
@@ -489,7 +491,7 @@ fn fence_decodes_and_executes_as_nop() {
         code,
     )
     .unwrap();
-    let obj = CalcFnObj::build_v1(c).unwrap();
+    let obj = CalcFnObj::build_default(c).unwrap();
     let exec = obj.run(
         &[],
         CalcRunLimits {
@@ -503,7 +505,7 @@ fn fence_decodes_and_executes_as_nop() {
 
 #[test]
 fn setup_cycles_charged_on_instant_return() {
-    let obj = CalcFnObj::build_v1(packed()).unwrap();
+    let obj = CalcFnObj::build_default(packed()).unwrap();
     let exec = obj.run(
         &[],
         CalcRunLimits {
@@ -520,7 +522,7 @@ fn setup_cycles_charged_on_instant_return() {
 
 #[test]
 fn setup_cycles_rejected_when_budget_cannot_cover_them() {
-    let obj = CalcFnObj::build_v1(packed()).unwrap();
+    let obj = CalcFnObj::build_default(packed()).unwrap();
     let exec = obj.run(
         &[],
         CalcRunLimits {
@@ -529,7 +531,7 @@ fn setup_cycles_rejected_when_budget_cannot_cover_them() {
             deadline: None,
         },
     );
-    assert_eq!(exec.result, Err(CalcAbort2::OutOfGas));
+    assert_eq!(exec.result, Err(CalcAbortKind::OutOfGas));
     // Only the attempted setup charge is reported (5 KiB container:
     // 64 + 5 * 16 = 144); the rest of the budget is not burned — the tx
     // that reaches this abort cannot be included.

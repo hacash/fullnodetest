@@ -1,7 +1,7 @@
-# fitshc test lock v2
-# fitshc 1.0.0  params mainnet d8bf7d160e305f3e  height 100000  kernels   guard L3
+# fitshc test lock
+# fitshc params mainnet b864d9eaa3f41105  height 100000  kernels   guard L3
 
 [GateL3::entry_bad]
-gas = compute 0 resource 0 storage 0
-revert = VM return failed: nil
+gas = compute 84 resource 49 storage 0
+failure = {"cause":652,"code":652,"depth":0,"exit":"fault","kind":"assert","origin":5,"stage":"vm","vm":652}
 result = ok

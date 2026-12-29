@@ -2,6 +2,9 @@
 //! name-only inherit/library, `[addr]`/`[src]`, debug/release overlay,
 //! compile-time include, `.fi` bodies, same-file units, pack `test`/`build`.
 
+#[path = "support/golden.rs"]
+mod golden;
+
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
@@ -22,7 +25,7 @@ fn cli_test_opts(state: PathBuf, locked: bool) -> TestRtOptions {
         state: Some(state),
         bless: false,
         locked,
-        // T15: strict lock compare — the golden gates must red on any drift,
+        // strict lock compare — the golden gates must red on any drift,
         // header height included (the committed locks pin height 100000).
         ignore_lock_height: false,
         debug_mode: true,
@@ -33,18 +36,19 @@ fn cli_test_opts(state: PathBuf, locked: bool) -> TestRtOptions {
         assert_lines: true,
         require_as_assert: false,
         verbose: false,
-        // C4/C7: the golden pack pins the compiler default (L2) explicitly.
+        // the golden pack pins the compiler default (L2) explicitly.
         guard_level: vm::lang::syntax::GuardLevel::default(),
         cli: Default::default(),
     }
 }
 
 fn release_cfg(entry: &Path) -> BuildConfig {
-    let toml = load_for_entry_flavor(entry, TomlFlavor::Release).expect("fitsh.toml");
+    let toml = load_for_entry_flavor(entry, TomlFlavor::Release, &hacash_params::address_policy())
+        .expect("fitsh.toml");
     BuildConfig {
         header_check: true,
         addr_overrides: merge_addrs(BTreeMap::new(), &toml.addr),
-        const_overrides: const_scalar_overrides(&toml).unwrap(),
+        const_overrides: const_scalar_overrides(&toml, &hacash_params::address_policy()).unwrap(),
         src_map: toml.src.clone(),
         ..Default::default()
     }
@@ -52,7 +56,7 @@ fn release_cfg(entry: &Path) -> BuildConfig {
 
 #[test]
 fn overlay_debug_appends_design_test() {
-    let cfg = load_flavored(&pack(), TomlFlavor::Debug).unwrap();
+    let cfg = load_flavored(&pack(), TomlFlavor::Debug, &hacash_params::address_policy()).unwrap();
     let names: Vec<String> = cfg
         .test_files
         .iter()
@@ -84,7 +88,12 @@ fn overlay_debug_appends_design_test() {
 
 #[test]
 fn overlay_release_appends_units_client() {
-    let cfg = load_flavored(&pack(), TomlFlavor::Release).unwrap();
+    let cfg = load_flavored(
+        &pack(),
+        TomlFlavor::Release,
+        &hacash_params::address_policy(),
+    )
+    .unwrap();
     // Count-agnostic (corpus-mirror form): membership over labeled entries
     // plus the append law — IA-GOLD-13: Calc.fitsh rides the base entries,
     // the release overlay appends the same-file Units:Client last.
@@ -119,7 +128,12 @@ fn overlay_release_appends_units_client() {
 
 #[test]
 fn src_map_points_libmath_into_libs() {
-    let cfg = load_flavored(&pack(), TomlFlavor::Release).unwrap();
+    let cfg = load_flavored(
+        &pack(),
+        TomlFlavor::Release,
+        &hacash_params::address_policy(),
+    )
+    .unwrap();
     let p = cfg.src.get("LibMath").expect("[src] LibMath");
     assert!(p.ends_with("libs/LibMath.fitsh"), "{}", p.display());
     assert!(p.is_file(), "LibMath source missing: {}", p.display());
@@ -129,7 +143,7 @@ fn src_map_points_libmath_into_libs() {
 fn include_splices_bump_into_app() {
     let app = pack().join("App.fitsh");
     let src = std::fs::read_to_string(&app).unwrap();
-    let (out, files) = expand_includes(&app, &src).unwrap();
+    let (out, files) = expand_includes(&app, &src, &hacash_params::address_policy()).unwrap();
     assert!(out.contains("function inline bump"), "{out}");
     assert!(!out.contains("include \"inc/bump.fitsh\""), "{out}");
     assert!(files.iter().any(|p| p.ends_with("inc/bump.fitsh")));
@@ -139,8 +153,13 @@ fn include_splices_bump_into_app() {
 fn build_app_binds_toml_addr_and_src() {
     let app = pack().join("App.fitsh");
     let src = std::fs::read_to_string(&app).unwrap();
-    let (out, _, _, _, tests) = compile_fitsh_with_calcs(&src, &app, &release_cfg(&app))
-        .unwrap_or_else(|e| panic!("build App: {e}"));
+    let (out, _, _, _, tests) = compile_fitsh_with_calcs(
+        &src,
+        &app,
+        &release_cfg(&app),
+        &hacash_params::address_policy(),
+    )
+    .unwrap_or_else(|e| panic!("build App: {e}"));
     assert_eq!(out.2, "App");
     assert!(tests.unresolved_addrs.is_empty());
 }
@@ -149,8 +168,13 @@ fn build_app_binds_toml_addr_and_src() {
 fn build_units_emits_client_using_in_file_helper() {
     let units = pack().join("Units.fitsh");
     let src = std::fs::read_to_string(&units).unwrap();
-    let (_, _, _, _, tests) = compile_fitsh_with_calcs(&src, &units, &release_cfg(&units))
-        .unwrap_or_else(|e| panic!("build Units: {e}"));
+    let (_, _, _, _, tests) = compile_fitsh_with_calcs(
+        &src,
+        &units,
+        &release_cfg(&units),
+        &hacash_params::address_policy(),
+    )
+    .unwrap_or_else(|e| panic!("build Units: {e}"));
     let names: Vec<&str> = tests.contracts.iter().map(|(n, _)| n.as_str()).collect();
     assert_eq!(names, ["Helper", "Client"]);
     assert_eq!(tests.units_order.last().unwrap().name(), "Client");
@@ -158,7 +182,14 @@ fn build_units_emits_client_using_in_file_helper() {
 
 #[test]
 fn build_all_release_has_app_lockscript_client() {
-    let targets = resolve_build_targets(Some(&pack()), true, None, TomlFlavor::Release).unwrap();
+    let targets = resolve_build_targets(
+        Some(&pack()),
+        true,
+        None,
+        TomlFlavor::Release,
+        &hacash_params::address_policy(),
+    )
+    .unwrap();
     let stems: Vec<String> = targets
         .iter()
         .map(|t| {
@@ -172,8 +203,13 @@ fn build_all_release_has_app_lockscript_client() {
     assert_eq!(stems, ["App", "MultiAddrCtrl", "Calc", "Units:Client"]);
     for t in &targets {
         let src = std::fs::read_to_string(&t.file).unwrap();
-        compile_fitsh_with_calcs(&src, &t.file, &release_cfg(&t.file))
-            .unwrap_or_else(|e| panic!("build {}: {e}", t.file.display()));
+        compile_fitsh_with_calcs(
+            &src,
+            &t.file,
+            &release_cfg(&t.file),
+            &hacash_params::address_policy(),
+        )
+        .unwrap_or_else(|e| panic!("build {}: {e}", t.file.display()));
     }
 }
 
@@ -182,12 +218,12 @@ fn build_without_addr_is_a_hard_error() {
     let app = pack().join("App.fitsh");
     let src = std::fs::read_to_string(&app).unwrap();
     let cfg = BuildConfig {
-        src_map: load_for_entry_flavor(&app, TomlFlavor::Release)
+        src_map: load_for_entry_flavor(&app, TomlFlavor::Release, &hacash_params::address_policy())
             .unwrap()
             .src,
         ..Default::default()
     };
-    let err = match compile_fitsh_with_calcs(&src, &app, &cfg) {
+    let err = match compile_fitsh_with_calcs(&src, &app, &cfg, &hacash_params::address_policy()) {
         Ok(_) => panic!("expected missing [addr]"),
         Err(e) => e,
     };
@@ -204,7 +240,8 @@ fn build_calc_binds_the_rust_kernel() {
     let p = pack().join("Calc.fitsh");
     let src = std::fs::read_to_string(&p).unwrap();
     let (_, artifacts, _, _, tests) =
-        compile_fitsh_with_calcs(&src, &p, &release_cfg(&p)).expect("build Calc");
+        compile_fitsh_with_calcs(&src, &p, &release_cfg(&p), &hacash_params::address_policy())
+            .expect("build Calc");
     // Count-agnostic: the expected kernel set derives from Calc.fitsh's own
     // `function rv64im <name>` declarations — the pack may gain or drop
     // kernels without editing this test. One artifact per declaration, each
@@ -275,7 +312,7 @@ fn build_calc_binds_the_rust_kernel() {
 fn locked_pack_tests() {
     let dir = pack();
     let state = dir.join("state.json");
-    let mut files = resolve_test_targets(Some(&dir)).unwrap();
+    let mut files = resolve_test_targets(Some(&dir), &hacash_params::address_policy()).unwrap();
     // Count-agnostic (corpus-mirror form): the toml-driven chain keeps the
     // base entries and the debug overlay appends design.test.fitsh last —
     // no committed length is pinned.
@@ -308,17 +345,38 @@ fn locked_pack_tests() {
     // owners, not the golden-lock batch). release.test.fitsh — the
     // release-flavor-only sixth entry — is gated by golden_release.rs.
     files.push(dir.join("sections.test.fitsh"));
-    // IA-GOLD-13: kernel.test.fitsh — the seventh entry — deploys the
-    // kernel contract, so the debug test chain builds calc/double.rs
-    // through the real rust toolchain and calls the rv64im function; it
-    // joins the same standalone lock gate (its committed lock pins the
-    // on-chain execution result of the kernel call).
-    files.push(dir.join("kernel.test.fitsh"));
+    // This lock pins the Rust kernel image and its deployment cost. Select
+    // that compiler only in the child, leaving parallel build tests alone.
+    let output = golden::fitshc()
+        .current_dir(&dir)
+        .args([
+            "test",
+            "kernel.test.fitsh",
+            "--locked",
+            "--state",
+            "state.json",
+            "--json",
+        ])
+        .output()
+        .expect("kernel lock runner");
+    assert!(
+        output.status.success(),
+        "kernel lock failed: {} {}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let report: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(report["passed"], 2, "{report}");
+    assert_eq!(report["failed"], 0, "{report}");
+    assert_eq!(report["lock_mismatch"], 0, "{report}");
+
     for f in files {
-        // BUILD-TEST-PLAN T1: `run_test_file` returns a `FileReport` — the
-        // golden pack is red on any root failure, lock mismatch or
-        // file-level error of any of the six entries.
-        let report = run_test_file(&f, cli_test_opts(state.clone(), true));
+        // Check root failures, lock mismatches and file-level errors.
+        let report = run_test_file(
+            &f,
+            cli_test_opts(state.clone(), true),
+            &hacash_params::address_policy(),
+        );
         assert!(
             report.ok(),
             "{}: {} passed, {} failed, {} lock mismatch, error {:?}",

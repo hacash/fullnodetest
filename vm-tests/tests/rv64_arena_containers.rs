@@ -20,8 +20,8 @@
 mod c3lib;
 
 use c3lib::Interp;
-use vm::calc::{CalcFnObj, CalcRunLimits};
-use vm::ir::rv64::{ARENA_SIZE_MAX, Rv64Mode, lower_body_mode_arena_containers};
+use fitsh_compiler::ir::rv64::{ARENA_SIZE_MAX, Rv64Mode, lower_body_mode_arena_containers};
+use rv64::{CalcFnObj, CalcRunLimits};
 
 fn interp_obs(it: &Interp, input: &[u8]) -> Result<Vec<u8>, u64> {
     it.run(input).map_err(|f| f.code as u64)
@@ -37,7 +37,7 @@ struct Rv64Ctr {
 impl Rv64Ctr {
     fn try_build(body: &str) -> Result<Self, String> {
         let (ir, _) = c3lib::frontend(body)?;
-        let cap = vm::calc::SpaceCap::new(0);
+        let cap = vm::rt::calc::SpaceCap::new(0);
         let mut engines = Vec::new();
         for &mode in c3lib::MODES.iter() {
             let lo = lower_body_mode_arena_containers(
@@ -46,11 +46,21 @@ impl Rv64Ctr {
                 mode,
                 ARENA_SIZE_MAX,
                 16, // SpaceCap::HEAP_GROW_SEGMENT_DEFAULT (vm::rt is private)
+                &hvm_address::VmPolicy::bind_versions(
+                    chain_policy::ChainPolicy::from_bits(
+                        35,
+                        chain_policy::Signer::ReservedLow32(0),
+                    )
+                    .unwrap(),
+                    1,
+                    5,
+                )
+                .unwrap(),
             )
             .map_err(|e| format!("rv64(lower,{mode:?}): {e}"))?;
             let profile = match mode {
-                Rv64Mode::Im => vm::calc::container::CALC_PROFILE_RV64IM,
-                _ => vm::calc::container::CALC_PROFILE_RV64IMC,
+                Rv64Mode::Im => vm::rt::calc::container::CALC_PROFILE_RV64IM,
+                _ => vm::rt::calc::container::CALC_PROFILE_RV64IMC,
             };
             let container = lo
                 .pack_segments_profile(&cap, 64, 4800, 16, profile)
@@ -58,9 +68,9 @@ impl Rv64Ctr {
             let bytes = container
                 .encode()
                 .map_err(|e| format!("rv64(encode,{mode:?}): {e}"))?;
-            let (rebuilt, _) = vm::calc::container::CalcContainer::decode(&bytes)
+            let (rebuilt, _) = vm::rt::calc::container::CalcContainer::decode(&bytes)
                 .map_err(|e| format!("rv64(roundtrip,{mode:?}): {e}"))?;
-            let fno = CalcFnObj::build(rebuilt, &cap, vm::calc::CalcHostConfig::new())
+            let fno = CalcFnObj::build(rebuilt, &cap, rv64::CalcHostConfig::new())
                 .map_err(|e| format!("rv64(build,{mode:?}): {e}"))?;
             engines.push((mode, fno));
         }

@@ -5,9 +5,9 @@ use std::time::Instant;
 
 use super::common::{self, OfficialImage};
 
-use vm::calc::container::CalcContainer;
-use vm::calc::interp::{self, CalcAbort};
-use vm::calc::{CalcAbort2, CalcFnObj, CalcHostConfig, CalcRunLimits};
+use rv64::container::CalcContainer;
+use rv64::interp::{self, CalcAbort};
+use rv64::{CalcAbortKind, CalcFnObj, CalcHostConfig, CalcRunLimits};
 
 const BUDGET: u64 = 50_000_000;
 
@@ -57,13 +57,13 @@ fn classify_interp(r: Result<interp::CalcRun, (CalcAbort, u64)>) -> Stop {
     }
 }
 
-fn classify_aot(o: &vm::calc::aot::AotOutcome) -> Stop {
+fn classify_aot(o: &rv64_probe::AotOutcome) -> Stop {
     match (&o.output, o.abort) {
         (Some(_), None) => Stop::Halt {
             exit: o.exit_code,
             cycles: o.cycles_used,
         },
-        (None, Some(CalcAbort2::Trap)) if o.exit_code != 0 => Stop::Halt {
+        (None, Some(CalcAbortKind::Trap)) if o.exit_code != 0 => Stop::Halt {
             exit: o.exit_code,
             cycles: o.cycles_used,
         },
@@ -120,7 +120,7 @@ fn three_run(img: &OfficialImage, out_dir: &PathBuf) -> RunRecord {
         Bucket::ExcludedOverCap => common::engine_cap(),
     };
 
-    let module = match vm::calc::verify::verify_container_with_cap(&container, &cap) {
+    let module = match rv64::verify::verify_container_with_cap(&container, &cap) {
         Ok(m) => m,
         Err(e) => {
             return RunRecord {
@@ -138,10 +138,10 @@ fn three_run(img: &OfficialImage, out_dir: &PathBuf) -> RunRecord {
         interp::run_with_state(&module, &container, &[], BUDGET);
     let interp_stop = classify_interp(interp_r);
 
-    let aot_fn = vm::calc::aot::aot_compile(&module);
+    let aot_fn = rv64_probe::Probe::new(&container, &cap);
     let (aot_stop, aot_regs, aot_mem) = match &aot_fn {
         Some(f) => {
-            let (out, regs, mem) = f.run_with_state(&module, &container, &[], BUDGET);
+            let (out, regs, mem) = f.run_with_state(&[], BUDGET);
             (classify_aot(&out), regs, mem)
         }
         None => (
@@ -199,8 +199,8 @@ fn three_run(img: &OfficialImage, out_dir: &PathBuf) -> RunRecord {
         );
         if img.expect_trap {
             match (&exec.result, exec.exit_code) {
-                (Err(CalcAbort2::Trap), _) => {}
-                (Err(CalcAbort2::EngineMismatch), _) => {
+                (Err(CalcAbortKind::Trap), _) => {}
+                (Err(CalcAbortKind::EngineMismatch), _) => {
                     problems.push("lockstep EngineMismatch".into())
                 }
                 _ => problems.push(format!(
@@ -211,7 +211,7 @@ fn three_run(img: &OfficialImage, out_dir: &PathBuf) -> RunRecord {
         } else {
             match (&exec.result, exec.exit_code) {
                 (Ok(_), 0) => {}
-                (Err(CalcAbort2::EngineMismatch), _) => {
+                (Err(CalcAbortKind::EngineMismatch), _) => {
                     problems.push("lockstep EngineMismatch".into())
                 }
                 _ => problems.push(format!("lockstep verdict: {}", format_exec(&exec))),
@@ -351,7 +351,7 @@ fn encoded_len(c: &CalcContainer) -> usize {
     c.encode().map(|e| e.len()).unwrap_or(0)
 }
 
-fn format_exec(exec: &vm::calc::CalcExec) -> String {
+fn format_exec(exec: &rv64::CalcExec) -> String {
     format!(
         "result={:?} exit={} cycles={} resource={}",
         exec.result, exec.exit_code, exec.cycles_used, exec.resource
@@ -397,13 +397,18 @@ fn summarize(profile: u8, records: &[RunRecord]) {
     for r in records {
         if let Err(e) = &r.verdict {
             eprintln!(
-                "  FAIL [{}] {} p{}: {}",
+                "  FAIL [{}] {}/{} p{} ({} cycles, {} KiB, {} image bytes, trace {:?}): {}",
                 match r.bucket {
                     Bucket::Production => "PROD",
                     Bucket::ExcludedOverCap => "OVER-CAP",
                 },
+                r.suite,
                 r.name,
                 r.profile,
+                r.cycles,
+                r.mem_kib,
+                r.image_bytes,
+                r.trace,
                 e
             );
         }

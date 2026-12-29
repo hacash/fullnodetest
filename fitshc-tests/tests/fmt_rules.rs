@@ -1,15 +1,4 @@
-//! F-FMT — fmt spacing-rule tests (IA-GOLD-22-BUG fix).
-//!
-//! The golden fixtures observed three suspect renderings (G2): `inherit [`
-//! collapsed to `inherit[`, `100:248` split to `100: 248`, and
-//! `test.signers([` split to `signers( [`. The first and third pin the
-//! corrected rules (README §fmt, refined wording) at the `format_source`
-//! level; the second rule is gone since C4 — the digit-colon right-glue
-//! retired together with the tight `value:unit` amount spelling (the
-//! amount literal is now a single word face, `100hac`), so a colon always
-//! keeps its one space on the right. The tests re-verify the two hard
-//! invariants — semantic preservation (same vm token stream, same compiled
-//! bytecode) and idempotence — plus the `--check` CLI contract.
+//! Formatting rules for spacing, delimiters and expressions.
 
 use fitshc::inspect::format_source;
 
@@ -20,17 +9,11 @@ fn fmt(src: &str) -> String {
 /// Re-tokenize with the vm tokenizer and keep only token texts (whitespace
 /// and comments carry no tokens, so this is exactly what fmt must preserve).
 fn token_texts(src: &str) -> Vec<String> {
-    let (toks, _) = vm::lang::Tokenizer::new(src.as_bytes())
+    let (toks, _) = vm::lang::Tokenizer::new(src.as_bytes(), hacash_params::address_policy())
         .parse_with_spans()
         .unwrap_or_else(|e| panic!("tokenize: {e}"));
     toks.iter().map(vm::lang::token_text).collect()
 }
-
-// =====================================================================
-// Rule 1 — `[` hugs word-ish tokens, except after the declaration-list
-// keywords `inherit` / `library` (golden corpus: `inherit [` / `library [`
-// spaced 7/7 across 6 files, expression indexing `arr[0]` hugged 30+).
-// =====================================================================
 
 #[test]
 fn rule1_decl_list_keeps_space() {
@@ -63,15 +46,6 @@ fn rule1_indexing_still_hugs() {
         "deploy SigLib = { by: alice }\n"
     );
 }
-
-// =====================================================================
-// Rule 2 — `:` attaches left; its right side keeps one space (annotation
-// style, the signature-renderer norm). The former digit-colon right-glue
-// (`100:248` amount:asset) is retired with the tight amount spelling
-// since C4 — the amount literal is a single word face (`100hac`), so no
-// colon rule special-cases digits any more (`name: Type` and every other
-// colon is the same: attach left, space right).
-// =====================================================================
 
 #[test]
 fn rule2_colon_right_side_keeps_space() {
@@ -118,12 +92,6 @@ fn rule2_annotation_colon_keeps_space() {
     assert_eq!(fmt("return LibMath:add1(3)"), "return LibMath: add1(3)\n");
 }
 
-// =====================================================================
-// Rule 3 — a token directly after an opening `(` / `[` hugs it
-// (`signers([a])`; the renderer's own contract, previously broken for
-// Open-after-Open).
-// =====================================================================
-
 #[test]
 fn rule3_open_after_open_hugs() {
     // The exact golden lines (p2sh.test:35, harness.test:22).
@@ -140,12 +108,6 @@ fn rule3_open_after_open_hugs() {
     assert_eq!(fmt("f( [x])"), "f([x])\n");
 }
 
-// =====================================================================
-// Rule 4 (in-family, found by the post-fix golden sweep) — prefix `!`
-// glues right (`!r[0]`, corpus 5/5 tight, 0 spaced; `!` is always unary
-// in this grammar). `!=` is a separate operator run and keeps its spaces.
-// =====================================================================
-
 #[test]
 fn rule4_prefix_not_glues_right() {
     // The exact golden lines (p2sh.test:47,63,73,105,114).
@@ -157,10 +119,6 @@ fn rule4_prefix_not_glues_right() {
     // Other operators keep one space on each side.
     assert_eq!(fmt("return n + 1 - 2"), "return n + 1 - 2\n");
 }
-
-// =====================================================================
-// Combined source — structure, comments, idempotence.
-// =====================================================================
 
 #[test]
 fn combined_source_canonical_form() {
@@ -256,13 +214,6 @@ debug P2sh {
     assert_eq!(fmt(&once), once, "fmt is not idempotent");
 }
 
-// =====================================================================
-// Semantics — fmt(x) must compile to the same bytes as x. The vm
-// tokenizer drops whitespace and comments, so identical token streams
-// mean every downstream consumer (parser, compiler, test driver) sees
-// identical input.
-// =====================================================================
-
 #[test]
 fn semantics_token_stream_preserved() {
     let contract = "\
@@ -311,11 +262,6 @@ debug P2sh {
     }
 }
 
-// =====================================================================
-// CLI black-box: compiled-byte equality via `show --as asm`, plus the
-// `fmt` / `fmt --check` file-and-exit-code contract.
-// =====================================================================
-
 fn scratch(name: &str) -> std::path::PathBuf {
     let dir =
         std::env::temp_dir().join(format!("fitshc-fmt-rules-{}-{}", name, std::process::id()));
@@ -326,6 +272,7 @@ fn scratch(name: &str) -> std::path::PathBuf {
 
 fn run_cli(dir: &std::path::Path, args: &[&str]) -> (std::process::Output, String) {
     let res = std::process::Command::new(env!("CARGO_BIN_EXE_fitshc"))
+        .args(["--address-policy", "35:0:1:5"])
         .current_dir(dir)
         .args(args)
         .output()

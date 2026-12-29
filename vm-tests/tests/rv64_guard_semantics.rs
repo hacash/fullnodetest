@@ -13,11 +13,12 @@
 //! Each case: (fitsh body, input bytes) → (output bytes | exit code) must
 //! equal the rust model's (checked result | trap class) in EVERY mode.
 
-use vm::ValueTy;
-use vm::calc::{CalcFnObj, CalcHostConfig, CalcRunLimits, SpaceCap};
-use vm::fitshc::{CompiledCode, compile_body};
-use vm::ir::rv64::{ARENA_SIZE_MAX, Rv64Mode, lower_body_mode_arena};
-use vm::lang::Tokenizer;
+use fitsh_compiler::ValueTy;
+use fitsh_compiler::fitshc::{CompiledCode, compile_body};
+use fitsh_compiler::ir::rv64::{ARENA_SIZE_MAX, Rv64Mode, lower_body_mode_arena};
+use fitsh_compiler::lang::Tokenizer;
+use rv64::{CalcFnObj, CalcHostConfig, CalcRunLimits};
+use vm::rt::calc::SpaceCap;
 
 const MODES: [Rv64Mode; 3] = [Rv64Mode::Im, Rv64Mode::Imc, Rv64Mode::ImcRemap];
 
@@ -31,24 +32,28 @@ enum Want {
 
 /// Compile + lower + pack + verify + execute one body on one mode.
 fn exec(body: &str, input: &[u8], mode: Rv64Mode) -> Want {
-    let tokens = Tokenizer::new(body.as_bytes()).parse().expect("tokenize");
+    let tokens = Tokenizer::new(body.as_bytes(), test_address_policy())
+        .parse()
+        .expect("tokenize");
     let (ir, compiled, _) = compile_body(
         tokens,
         vec![("data".to_string(), ValueTy::Bytes)],
         &[],
         &[],
         false,
+        &test_address_policy(),
     )
     .expect("compile body");
     assert!(
         matches!(compiled, CompiledCode::Bytecode(_)),
         "the same body must compile for the HVM channel too"
     );
-    let lo = lower_body_mode_arena(&ir, true, mode, ARENA_SIZE_MAX).expect("lower");
+    let lo = lower_body_mode_arena(&ir, true, mode, ARENA_SIZE_MAX, &test_address_policy())
+        .expect("lower");
     let cap = SpaceCap::new(0);
     let profile = match mode {
-        Rv64Mode::Im => vm::calc::container::CALC_PROFILE_RV64IM,
-        _ => vm::calc::container::CALC_PROFILE_RV64IMC,
+        Rv64Mode::Im => vm::rt::calc::container::CALC_PROFILE_RV64IM,
+        _ => vm::rt::calc::container::CALC_PROFILE_RV64IMC,
     };
     let container = lo
         .pack_segments_profile(&cap, 64, 4800, 8, profile)
@@ -431,4 +436,13 @@ fn byte_concat_arena_bound_traps() {
     // 2^24 × 16 B ≈ 256 MiB — far past the 40 KiB arena: traps CastFail
     let input: Vec<u8> = (0u8..16).collect();
     pin(body, &input, &Want::Trap(CAST));
+}
+
+fn test_address_policy() -> chain_policy::ChainPolicy {
+    hvm_address::VmPolicy::bind_versions(
+        chain_policy::ChainPolicy::from_bits(35, chain_policy::Signer::ReservedLow32(0)).unwrap(),
+        1,
+        5,
+    )
+    .unwrap()
 }

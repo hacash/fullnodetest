@@ -4,14 +4,14 @@ pragma fitsh 1.0.0
 // Golden test entry pinning the signature/boundary struct standard
 // (params_boundary.fitsh, semantics P1-P6).
 //
-// NOT registered in fitsh.toml yet: the struct feature is not implemented.
-// When it lands: add this file to [test].files, run
-//   fitshc test fitshc-tests/tests/golden/struct/params_boundary.test.fitsh --bless
-// and commit the lock.
+// Run this entry from the fitshc workspace.
+//   python3 compat/run.py --locked golden/struct/params_boundary.test.fitsh
+// The structured lock records execution costs and typed failure facts.
+// See compat/README.md for the baseline update procedure.
 //
 // Compile-fail cases (P4 nominal mismatch, cross-form mismatch, base closure)
 // are NOT runtime tests — they belong in the conformance suite.
-// See struct/README.md.
+//
 // ============================================================================
 
 include "params_boundary.fitsh"
@@ -70,7 +70,7 @@ debug ParamsBoundaryTests {
         assert StructParams.nil_is_not_point()
     }
 
-    // P6 (v4.0): framed `ref Point` boundary — entry guard validates list
+    // P6: framed `ref Point` boundary — entry guard validates list
     // shape & field types; shared Rc write inside callee is visible to caller.
     function tx_ref_boundary_mutation() {
         assert StructParams.use_bump_ref(3, 5) == 8

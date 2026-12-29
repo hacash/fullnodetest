@@ -338,7 +338,7 @@ fn register_h2(r: &mut TestRegistry) {
             s.push(cc("H1A", r#"C.write_a_and_throw("k")"#));
             s.push(expect_reject(
                 "throw in nested CALL rolls the tx back",
-                "ThrowAbort(151): VM return failed: 42u8",
+                "ThrowAbort(652): VM return failed: 42u8",
             ));
             s
         },
@@ -397,7 +397,7 @@ fn register_h3(r: &mut TestRegistry) {
             // still proven by the post-failure sandbox read below.
             s.push(expect_reject(
                 "abst CALL blocked by CallInAbst",
-                "CallInAbst(56)",
+                "CallInAbst(455)",
             ));
 
             s.push(sb("H3Caller", "read_marker", ""));

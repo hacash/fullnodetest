@@ -2,18 +2,16 @@
 //! names out of `minter/initialize.rs` (the single source of truth) and
 //! hands them out through a global atomic cursor.
 //!
-//! Invariants: the cursor starts at 100, so genesis-owned names 0..100 are
-//! never re-issued to tests; `next` / `take` panic on exhaustion instead of
-//! wrapping (the saturating count in `take`'s panic message covers a
-//! cursor already pushed past the pool end by a prior oversized request);
-//! `by_number` maps 1-based diamond numbers to names.
+//! Fixed-name and fixed-number scenarios can transfer a diamond permanently.
+//! Only the dynamic allocator skips these reservations. Number lookup must
+//! always refer to the original, unfiltered genesis order.
 
 use std::sync::{
     OnceLock,
-    atomic::{AtomicU32, Ordering},
+    atomic::{AtomicUsize, Ordering},
 };
 
-static NEXT_INDEX: AtomicU32 = AtomicU32::new(100);
+static NEXT_INDEX: AtomicUsize = AtomicUsize::new(0);
 
 static GENESIS_DIAMOND_NAMES: OnceLock<Vec<&'static str>> = OnceLock::new();
 
@@ -30,36 +28,50 @@ fn diamond_names() -> &'static [&'static str] {
         .as_slice()
 }
 
+fn allocatable_names() -> &'static [&'static str] {
+    static POOL: OnceLock<Vec<&'static str>> = OnceLock::new();
+    POOL.get_or_init(|| {
+        diamond_names()
+            .iter()
+            .copied()
+            .enumerate()
+            .filter_map(|(index, name)| {
+                // One-based numbers, as used by by_number and transaction actions.
+                match index + 1 {
+                    1..=100 => None,            // genesis fixtures
+                    201..=230 => None, // opcode transfers, HACD protocol, TEX and fractions
+                    1206 | 1557 | 1558 => None, // transfer edges
+                    3001..=3011 => None, // governance and staking
+                    3500 => None,      // deterministic number guard
+                    _ => Some(name),
+                }
+            })
+            .collect()
+    })
+}
+
+fn reserve(n: usize) -> &'static [&'static str] {
+    let names = allocatable_names();
+    #[allow(deprecated, reason = "try_update is unstable on Rust 1.92")]
+    let start = NEXT_INDEX
+        .fetch_update(Ordering::Relaxed, Ordering::Relaxed, |start| {
+            start.checked_add(n).filter(|&end| end <= names.len())
+        })
+        .unwrap_or_else(|start| {
+            panic!(
+                "Diamond name pool exhausted: requested {n} more, only {} left",
+                names.len() - start
+            )
+        });
+    &names[start..start + n]
+}
+
 pub fn next() -> &'static str {
-    let names = diamond_names();
-    let idx = NEXT_INDEX.fetch_add(1, Ordering::SeqCst) as usize;
-    if idx >= names.len() {
-        panic!(
-            "Diamond name pool exhausted (used {} of {})",
-            idx,
-            names.len()
-        );
-    }
-    names[idx]
+    reserve(1)[0]
 }
 
 pub fn take(n: usize) -> Vec<&'static str> {
-    let names = diamond_names();
-    let start = NEXT_INDEX.fetch_add(n as u32, Ordering::SeqCst) as usize;
-    let end = start + n;
-    if end > names.len() {
-        // `start` can already sit past the pool end here: a prior oversized
-        // take() has consumed its fetch_add before panicking, so the cursor
-        // may be beyond `names.len()`. The remaining-count in this message
-        // must saturate instead of underflowing (the defensive path itself
-        // used to panic with "attempt to subtract with overflow").
-        panic!(
-            "Diamond name pool exhausted: requested {} more, only {} left",
-            n,
-            names.len().saturating_sub(start)
-        );
-    }
-    names[start..end].to_vec()
+    reserve(n).to_vec()
 }
 
 pub fn by_number(n: u64) -> Option<&'static str> {
@@ -73,6 +85,21 @@ pub fn by_number(n: u64) -> Option<&'static str> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn shared_chain_loans_never_reuse_diamonds_from_fixed_transfers() {
+        let pool = allocatable_names();
+        for (number, name) in [(201, "WYUEHN"), (221, "IYUKIX"), (225, "MVIMTM")] {
+            assert_eq!(by_number(number), Some(name));
+            assert!(!pool.contains(&name));
+        }
+        assert_eq!(pool[99], by_number(200).unwrap());
+        assert_eq!(pool[100], by_number(231).unwrap());
+        assert_eq!(
+            pool.iter().collect::<std::collections::HashSet<_>>().len(),
+            pool.len()
+        );
+    }
 
     #[test]
     fn allocator_uses_full_genesis_diamond_pool() {

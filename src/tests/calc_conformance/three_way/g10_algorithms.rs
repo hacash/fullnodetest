@@ -15,17 +15,10 @@ fn algo_lock() -> MutexGuard<'static, ()> {
     }
 }
 
-fn fullnode_root() -> PathBuf {
-    let here = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-    let mut p = here.as_path();
-    while p.file_name().is_some() {
-        let cand = p.join("hacash/rust/fullnode");
-        if cand.is_dir() {
-            return cand;
-        }
-        p = p.parent().unwrap();
-    }
-    panic!("fullnode checkout not found above {}", here.display());
+fn pinned_fixture(relative: &str) -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("vm-tests/tests/fixtures/pinned")
+        .join(relative)
 }
 
 fn elf(name: &str) -> PathBuf {
@@ -511,9 +504,8 @@ fn score_wire(n: usize, seed: u64) -> Vec<u8> {
 #[test]
 fn g10_score_sum_three_way() {
     let _g = algo_lock();
-    let c_container =
-        std::fs::read(fullnode_root().join("doc/hacdsdefi4000.loc/out/score_sum.hcf1"))
-            .expect("rust score_sum.hcf1 container present");
+    let c_container = std::fs::read(pinned_fixture("out/score_sum.hcf1"))
+        .expect("rust score_sum.hcf1 container present");
     let meta = Rv64imBodyMeta {
         input_max: 4800,
         output_max: 8,

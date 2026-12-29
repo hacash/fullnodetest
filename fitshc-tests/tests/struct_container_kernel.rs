@@ -1,28 +1,10 @@
-//! HARDENING H6 lane · plan item H6-4 — the kernel (`function rv64im`) and
-//! handwritten `bytecode {}` bodies at CLI level. The FOUR `rv64im`
-//! resolution chains from the language side: inline fitsh body, prebuilt
-//! container discovery (`<name>.hcf1` / `.elf`, `--use-cache` flips the
-//! order), explicit `--calc <name>=<path>`, and the `.rs` rust source
-//! (pinned on its parse tripwire — no rust toolchain is driven; h3's
-//! build_surface.rs owns the chain PRIORITY matrix). The bytecode faces:
-//! the G7 fall-off exemption for raw bodies (paired against the framed
-//! twin that IS rejected), instruction length validation (truncated
-//! immediates), illegal opcodes, empty bodies, untyped-param rejection,
-//! and the output_max meta range.
-//!
-//! Laws probed 2026-12-07 against fullnode `b763451e`
-//! (`vm/src/fitshc/kernel.rs` / `parse_func.rs::raw_bytecode_function` are
-//! the L0 authorities).
+//! Container operations in RV64 kernels.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
 const EXE: &str = env!("CARGO_BIN_EXE_fitshc");
 const FIXDIR: &str = "tests/fixtures/struct-container";
-
-// ---------------------------------------------------------------------------
-// harness
-// ---------------------------------------------------------------------------
 
 struct Proj {
     dir: PathBuf,
@@ -64,6 +46,7 @@ impl Proj {
 
     fn run(&self, args: &[&str]) -> (Option<i32>, String, String) {
         let out = Command::new(EXE)
+            .args(["--address-policy", "35:0:1:5"])
             .args(args)
             .current_dir(&self.dir)
             .env("FITSHC_CACHE", self.dir.join("cache"))
@@ -124,10 +107,6 @@ impl Proj {
     }
 }
 
-// ---------------------------------------------------------------------------
-// D-positive · the four chains resolve; bytecode faces compile
-// ---------------------------------------------------------------------------
-
 #[test]
 fn kernel_resolution_chains_all_resolve() {
     let p = Proj::new("chains");
@@ -167,9 +146,6 @@ fn kernel_resolution_chains_all_resolve() {
     assert!(!code.is_empty());
 }
 
-/// The bytecode G7 exemption, paired against its framed twin: a
-/// declared-return raw `bytecode` body needs no trailing RET (the opcodes
-/// are the author's own), while the framed fall-off IS a directed error.
 #[test]
 fn g7_bytecode_body_is_exempt_framed_fall_off_is_rejected() {
     let exempt = Proj::new("g7-exempt");
@@ -187,10 +163,6 @@ fn g7_bytecode_body_is_exempt_framed_fall_off_is_rejected() {
         "G7: the framed twin falls off the end and is rejected",
     );
 }
-
-// ---------------------------------------------------------------------------
-// D-negative · kernel signature, resolution misses, bytecode validation
-// ---------------------------------------------------------------------------
 
 #[test]
 fn kernel_signature_directed_errors() {

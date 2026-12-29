@@ -181,10 +181,10 @@ pub fn register(registry: &mut TestRegistry) {
             height_delta: Some(LOG_HEIGHT_DELTA),
         },
         TestStep::Verify {
-            description: "Verify delete API returns ok".to_string(),
+            description: "Verify delete API removed all four logs".to_string(),
 
             assertion: Assertion::ReturnContains {
-                substring: "\"deleted\":true".to_string(),
+                substring: "\"deleted\":4".to_string(),
             },
         },
         TestStep::QueryContractLogs {

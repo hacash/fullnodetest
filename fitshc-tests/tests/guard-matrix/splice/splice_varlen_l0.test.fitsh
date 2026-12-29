@@ -4,7 +4,7 @@ pragma fitsh 1.0.0
 // guard-matrix/splice cell: splice_varlen @ L0 (the splice golden-law
 // rewording cell -- no boundary guard on the spliced body; the construction
 // protocol machinery B2=L2+ follows the contract level).
-// The level is injected by pack run.sh via --guard-level L0; the lock header
+// The level is injected by pack compat/run.py via --guard-level L0; the lock header
 // guard L0 pins the real level.
 // Cell expectation: the 259B construction passes its receipt on both the
 // splice and hand-written paths (L0 has no B2 assert -- the assembly

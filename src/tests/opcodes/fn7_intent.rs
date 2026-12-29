@@ -433,7 +433,7 @@ pub fn register(r: &mut TestRegistry) {
         "test_destroy",
         "\"i8\"",
         false,
-        Some("IntentError(153): intent 1 not found"),
+        Some("IntentNotFound(711): intent 1 not found"),
     ));
     r.register(nt(
         "FN.INTENT.9",
@@ -565,6 +565,6 @@ pub fn register(r: &mut TestRegistry) {
         "test_nested_pop",
         "\"i24\"",
         false,
-        Some("IntentError(153): intent kind already open for this contract"),
+        Some("IntentAlreadyOpen(704): intent kind already open for this contract"),
     ));
 }

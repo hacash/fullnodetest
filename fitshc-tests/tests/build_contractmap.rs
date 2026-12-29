@@ -1,9 +1,4 @@
-//! Regression lock for the contractmap provenance (audit A1 IA-BUILD-14):
-//! `funcs[].source` must not vary with the invocation form — building the
-//! same contract through a relative and an absolute path records the same
-//! `source` (the fitsh.toml-base-dir-relative spelling, matching the
-//! build.json `sources` convention). Both invocations share the default
-//! target directory, so the artifacts are captured between runs.
+//! Contract map source provenance and function positions.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -25,6 +20,7 @@ fn write(dir: &Path, name: &str, text: &str) {
 
 fn build(cwd: &Path, args: &[&str]) {
     let out = Command::new(bin())
+        .args(["--address-policy", "35:0:1:5"])
         .arg("build")
         .args(args)
         .current_dir(cwd)
@@ -69,10 +65,6 @@ fn flags_of(path: &Path) -> serde_json::Map<String, serde_json::Value> {
         .clone()
 }
 
-/// IA-BUILD-02: the build.json `flags` must record every switch that changes
-/// the `.code` bytes — assert-line receipts embed file:line into the image
-/// and `--debug` keeps the debug code — so a byte drift is explainable from
-/// the manifest ("the build is fully described by <unit>.build.json").
 #[test]
 fn build_json_flags_record_byte_changing_switches() {
     let dir = project("flags");

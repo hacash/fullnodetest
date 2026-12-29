@@ -108,7 +108,7 @@ fn register_confirm_bug(r: &mut TestRegistry) {
         // The shared lending_pool.fitsh source now ships the out_hac fix, so
         // the historical bug no longer reproduces: prepare_borrow authorizes
         // the outbound transfer and PermitHAC accepts it.
-        metadata: TestMetadata::new("LEND.BUG.ORIG","prepare_borrow authorizes borrow (bug fixed upstream)","Historical bug regression marker: prepare_borrow now sets out_hac, so PermitHAC accepts the borrow instead of ThrowAbort(151).",TestCategory::CallLogic,ExpectedOutcome::Success,TestPriority::P0),
+        metadata: TestMetadata::new("LEND.BUG.ORIG","prepare_borrow authorizes borrow (bug fixed upstream)","Historical bug regression marker: prepare_borrow now sets out_hac, so PermitHAC accepts the borrow instead of ThrowAbort(652).",TestCategory::CallLogic,ExpectedOutcome::Success,TestPriority::P0),
         contracts: vec![make_contract_source("LP", &lending_pool_contract())],
         steps: {
             let mut s = d_steps("LP");

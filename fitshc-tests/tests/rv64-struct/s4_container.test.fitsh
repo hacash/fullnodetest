@@ -1,16 +1,5 @@
 pragma fitsh 1.0.0
 
-// ============================================================================
-// C3-B2 S4 pack entry (independent pack: tests/rv64-struct/, own
-// fitsh.toml — NOT registered into the golden pack; the golden pack stays
-// pre-C3 and its locks are frozen by the D10-a common-bless law).
-//
-// testrt-style: deploy the S4 contract (its six native fitsh kernel
-// bodies pre-lower through the rv64 backend at build time) and assert
-// each kernel's receipt against the VM wire law. Locks are blessed and
-// verified with the ht/c3-b1 branch binary only (see README.md).
-// ============================================================================
-
 include "s4_container.fitsh"
 
 debug S4ContainerTests {

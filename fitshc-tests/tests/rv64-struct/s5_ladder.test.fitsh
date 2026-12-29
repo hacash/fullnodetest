@@ -10,7 +10,7 @@ pragma fitsh 1.0.0
 //   - good wires decode and refreeze byte-identical (assert r["ok"] + value);
 //   - a truncated wire faults the length head AST (assert !r["ok"]);
 //   - a non-canonical bool byte faults the C5-4 unit (assert !r["ok"]);
-//   - a bad address version byte faults the eager CTO CastFail(71)
+//   - a bad address version byte faults the eager CTO CastFail(501)
 //     (assert !r["ok"], through the Ladder shape — see s5_ladder.fitsh for
 //     the address-terminal decode's separate lower refusal, registered).
 // ============================================================================
@@ -56,7 +56,7 @@ debug S5LadderTests {
     }
 
     // ladder neg (bad address version): version byte 0x03 (protocol
-    // supports {0x00, 0x01, 0x05}) — the eager CTO faults CastFail(71)
+    // supports {0x00, 0x01, 0x05}) — the eager CTO faults CastFail(501)
     function tx_ladder_bad_addr() {
         var w = S5Ladder.ladder(
             0x03AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA000000000000000501)

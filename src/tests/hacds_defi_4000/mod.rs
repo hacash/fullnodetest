@@ -31,8 +31,12 @@ pub fn deploy_candidate_source() -> ContractSource {
 #[test]
 fn contract_snapshot_compiles_with_rv64im_kernel() {
     let refs: Vec<(&str, Vec<u8>)> = vec![("score_sum", SCORE_SUM_HCF1.to_vec())];
-    let (compiled, warnings) = vm::fitshc::compile_with_rv64im_and_warnings(CONTRACT_SRC, &refs)
-        .expect("contract snapshot compiles with the embedded score_sum kernel");
+    let (compiled, warnings) = vm::fitshc::compile_with_rv64im_and_warnings(
+        CONTRACT_SRC,
+        &refs,
+        &mainnet::params::address_policy(),
+    )
+    .expect("contract snapshot compiles with the embedded score_sum kernel");
     let (contract_obj, _maps, name) = compiled;
     let sto = contract_obj.into_sto();
     let bytes = field::Encode::encode(&sto);
@@ -54,12 +58,16 @@ fn contract_snapshot_compiles_with_rv64im_kernel() {
 
 #[test]
 fn deploy_tx_size_probe() {
-    use ::protocol::tx_std::StdTransaction;
+    use crate::wire::Builder;
     use field::{Address, Amount, BytesW1, Encode, Fold64, Uint1, Uint4};
 
     let refs: Vec<(&str, Vec<u8>)> = vec![("score_sum", SCORE_SUM_HCF1.to_vec())];
-    let (compiled, _warnings) =
-        vm::fitshc::compile_with_rv64im_and_warnings(CONTRACT_SRC, &refs).expect("compile");
+    let (compiled, _warnings) = vm::fitshc::compile_with_rv64im_and_warnings(
+        CONTRACT_SRC,
+        &refs,
+        &mainnet::params::address_policy(),
+    )
+    .expect("compile");
     let (contract_obj, _maps, _name) = compiled;
     let sto = contract_obj.into_sto();
     let size = field::Encode::encode(&sto).len();
@@ -67,7 +75,9 @@ fn deploy_tx_size_probe() {
     let acc = sys::Account::create_by_password("123457").unwrap();
     let deployer = Address::from(*acc.address());
     let nonce = Uint4::from(1);
-    let caddr = vm::ContractAddress::calculate(&deployer, &nonce);
+    let caddr =
+        vm::ContractAddress::calculate(&deployer, &nonce, &mainnet::params::address_policy())
+            .unwrap();
     let fee = Amount::from("1:248").unwrap();
 
     let metadata = field::AssetSmelt {
@@ -78,22 +88,32 @@ fn deploy_tx_size_probe() {
         ticket: BytesW1::from(b"HACDS4000".to_vec()).unwrap(),
         name: BytesW1::from(b"HACDS".to_vec()).unwrap(),
     };
-    let mut asset = mint_core::action::asset::AssetCreate::default();
-    asset.metadata = metadata;
-    asset.protocol_cost = Amount::from("1:248").unwrap();
+    let asset =
+        ::protocol::mainnet::asset::AssetCreate::new(metadata, Amount::from("1:248").unwrap());
 
-    let mut deploy = vm::action::ContractDeploy::new();
+    let mut deploy = crate::wire::deploy_action();
     deploy.nonce = nonce;
     deploy.contract = sto;
     deploy.protocol_cost = Amount::unit232(10_254);
 
-    let mut trs = StdTransaction::new_by(hacash_params::TX_TYPE_3, deployer, fee, sys::curtimes());
-    trs.push_action_in(std::sync::Arc::new(asset));
-    trs.push_action_in(std::sync::Arc::new(deploy));
-    trs.gas_max = Uint1::from(hacash_params::TX_GAS_BUDGET_CAP_BYTE);
-    trs.fill_sign_account(&acc).unwrap();
+    let mut trs = Builder::standard_by(
+        base::types::TX_TYPE_3,
+        deployer,
+        fee,
+        crate::wire::curtimes(),
+    )
+    .expect("type-3 transaction");
+    trs.push_action(mainnet::Action::AssetCreate(asset))
+        .unwrap();
+    trs.push_action(mainnet::Action::ContractDeploy(deploy))
+        .unwrap();
+    trs.set_gas_max(hacash_params::TX_GAS_BUDGET_CAP_BYTE)
+        .expect("standard transaction");
+    trs.fill_sign_account(&acc, &mainnet::params::address_policy())
+        .unwrap();
+    let trs = trs.build();
 
-    let max = hacash_params::MAX_TX_SIZE;
+    let max = mainnet::MAX_TX_SIZE;
     eprintln!(
         "deploy tx: contract bytes {}, tx size {}, max_tx_size {}, headroom {}",
         size,
@@ -140,7 +160,7 @@ pub fn register(registry: &mut TestRegistry) {
         contracts: vec![deploy_candidate_source()],
         steps: vec![TestStep::ExpectStepFailure {
             description: "Admission must fail on tx size".to_string(),
-            error_contains: Some("tx size cannot exceed 16384".to_string()),
+            error_contains: Some("transaction wire size exceeds the ingress limit".to_string()),
             step: Box::new(deploy_with_asset_step(
                 "Issue HACDS (serial 3000) and deploy HacdsDeFi atomically",
             )),

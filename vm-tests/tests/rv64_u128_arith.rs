@@ -315,7 +315,7 @@ fn t5_mixed_width_arithmetic_agrees() {
 fn t5_mixed_folded_const_shapes_follow_c3_law() {
     frontend_must_reject(
         "var a = (byte(data, 0) as u64)\nvar r = (a + (18446744073709551615u64 + 1u64))\nreturn (r as u64) as bytes",
-        "integer literal expression result 18446744073709551616 does not fit 'u64' (max 18446744073709551615) (plan C3: a typed literal operation takes the widest operand width; write a wider type)",
+        "integer literal expression result 18446744073709551616 does not fit 'u64' (max 18446744073709551615) (a typed literal operation takes the widest operand width; write a wider type)",
     );
     agree4(
         "var a = (byte(data, 0) as u64)\nvar r = (a + (4294967296u64 * 4294967296u64))\nreturn (r as u64) as bytes",
@@ -323,12 +323,12 @@ fn t5_mixed_folded_const_shapes_follow_c3_law() {
     );
     frontend_must_reject(
         "var a = (byte(data, 0) as u64)\nvar r = (a + (2u64 ** 64u64))\nreturn (r as u64) as bytes",
-        "integer literal expression result 18446744073709551616 does not fit 'u64' (max 18446744073709551615) (plan C3: a typed literal operation takes the widest operand width; write a wider type)",
+        "integer literal expression result 18446744073709551616 does not fit 'u64' (max 18446744073709551615) (a typed literal operation takes the widest operand width; write a wider type)",
     );
     // the same fold on the LEFT of the pair
     frontend_must_reject(
         "var a = (byte(data, 0) as u64)\nvar r = ((18446744073709551615u64 + 1u64) - a)\nreturn (r as u64) as bytes",
-        "integer literal expression result 18446744073709551616 does not fit 'u64' (max 18446744073709551615) (plan C3: a typed literal operation takes the widest operand width; write a wider type)",
+        "integer literal expression result 18446744073709551616 does not fit 'u64' (max 18446744073709551615) (a typed literal operation takes the widest operand width; write a wider type)",
     );
 }
 
@@ -344,7 +344,7 @@ fn t5_boolish_mixed_operand_rejects() {
     let body = "var a = (byte(data, 0) as u128)\nreturn ((a + (1u64 == 1u64)) as bytes)";
     frontend_must_reject(
         body,
-        "operator '+' crosses scalar clusters: 'u128' vs 'bool' (plan G4/C2: cross-cluster arithmetic and comparison are compile errors at every guard level; hint: cast one side to the other's uint width or retype the value)",
+        "operator '+' crosses scalar clusters: 'u128' vs 'bool' (cross-cluster arithmetic and comparison are compile errors at every guard level; hint: cast one side to the other's uint width or retype the value)",
     );
 }
 
@@ -930,7 +930,7 @@ fn t7_xop_u128_constant_absorption_agrees() {
         .to_string();
     assert!(
         err.contains(
-            "integer literal expression result 18446744073709551616 does not fit 'u64' (max 18446744073709551615) (plan C3: a typed literal operation takes the widest operand width; write a wider type)"
+            "integer literal expression result 18446744073709551616 does not fit 'u64' (max 18446744073709551615) (a typed literal operation takes the widest operand width; write a wider type)"
         ),
         "narrow-slot u128 compound must hit the C3 typed-cap compile error: {err}"
     );

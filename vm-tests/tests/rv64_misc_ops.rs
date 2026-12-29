@@ -14,10 +14,13 @@
 mod c3lib;
 use c3lib::{Interp, Rv64};
 
-use vm::Bytecode;
-use vm::ir::rv64::{ARENA_SIZE_MAX, Rv64Mode, lower_body_mode_arena};
-use vm::ir::{IRNode, IRNodeArray, IRNodeParam1, IRNodeParam1Single, IRNodeSingle};
-use vm::{LxLg, encode_local_logic_mark};
+use fitsh_compiler::Bytecode;
+use fitsh_compiler::LxLg;
+use fitsh_compiler::ir::rv64::{ARENA_SIZE_MAX, Rv64Mode, lower_body_mode_arena};
+use fitsh_compiler::ir::{
+    FitIR, FitOps, IRNodeArray, IRNodeParam1, IRNodeParam1Single, IRNodeSingle,
+};
+use vm::rt::xop::encode_local_logic_mark;
 
 const MODES: [Rv64Mode; 3] = [Rv64Mode::Im, Rv64Mode::Imc, Rv64Mode::ImcRemap];
 
@@ -53,11 +56,11 @@ fn agree4_model(body: &str, input: &[u8], want: u64) {
 
 /// The `var r = <expr>` source of a compiled template, swapped for a
 /// hand-built node — both channels then run the SAME IR tree.
-fn swap_ir(repl: Box<dyn IRNode>, tpl: &str, r_slot: u8) -> IRNodeArray {
+fn swap_ir(repl: Box<FitIR>, tpl: &str, r_slot: u8) -> IRNodeArray {
     let (mut ir, _) = c3lib::frontend(tpl).expect("template frontend");
     let mut hit = false;
     for i in 0..ir.subs.len() {
-        if let Some(p) = ir.subs[i].as_any().downcast_ref::<IRNodeParam1Single>() {
+        if let Some(p) = ir.subs[i].as_param1_single() {
             if p.inst == Bytecode::PUT && p.para == r_slot {
                 let np = IRNodeParam1Single {
                     hrtv: p.hrtv,
@@ -65,7 +68,7 @@ fn swap_ir(repl: Box<dyn IRNode>, tpl: &str, r_slot: u8) -> IRNodeArray {
                     para: p.para,
                     subx: repl,
                 };
-                ir.subs[i] = Box::new(np);
+                ir.subs[i] = fitsh_compiler::ir::boxed(np);
                 hit = true;
                 break;
             }
@@ -81,23 +84,22 @@ fn run_ir_interp(ir: &IRNodeArray, input: &[u8]) -> Result<Vec<u8>, c3lib::Inter
 }
 
 fn run_ir_rv64(ir: &IRNodeArray, input: &[u8]) -> Vec<(Rv64Mode, Result<Vec<u8>, u64>)> {
-    let cap = vm::calc::SpaceCap::new(0);
+    let cap = vm::rt::calc::SpaceCap::new(0);
     let mut out = Vec::new();
     for &mode in MODES.iter() {
-        let lo = lower_body_mode_arena(ir, true, mode, ARENA_SIZE_MAX)
+        let lo = lower_body_mode_arena(ir, true, mode, ARENA_SIZE_MAX, &test_address_policy())
             .unwrap_or_else(|e| panic!("rv64 lower {mode:?}: {e}"));
         let profile = match mode {
-            Rv64Mode::Im => vm::calc::container::CALC_PROFILE_RV64IM,
-            _ => vm::calc::container::CALC_PROFILE_RV64IMC,
+            Rv64Mode::Im => vm::rt::calc::container::CALC_PROFILE_RV64IM,
+            _ => vm::rt::calc::container::CALC_PROFILE_RV64IMC,
         };
         let c = lo
             .pack_segments_profile(&cap, 64, 4800, 16, profile)
             .expect("pack");
-        let fno =
-            vm::calc::CalcFnObj::build(c, &cap, vm::calc::CalcHostConfig::new()).expect("build");
+        let fno = rv64::CalcFnObj::build(c, &cap, rv64::CalcHostConfig::new()).expect("build");
         let ex = fno.run(
             input,
-            vm::calc::CalcRunLimits {
+            rv64::CalcRunLimits {
                 cycles: 10_000_000,
                 resource: -1,
                 deadline: None,
@@ -121,8 +123,8 @@ fn agree_ir(ir: &IRNodeArray, input: &[u8], label: &str) {
     }
 }
 
-fn get_node(para: u8) -> Box<dyn IRNode> {
-    Box::new(IRNodeParam1 {
+fn get_node(para: u8) -> Box<FitIR> {
+    fitsh_compiler::ir::boxed(IRNodeParam1 {
         hrtv: true,
         inst: Bytecode::GET,
         para,
@@ -369,7 +371,7 @@ fn t1_sqrt_u64_matrix() {
     for &v in &vals {
         for &inst in &[Bytecode::SQRT, Bytecode::SQRTUP] {
             let ir = swap_ir(
-                Box::new(IRNodeSingle {
+                fitsh_compiler::ir::boxed(IRNodeSingle {
                     hrtv: true,
                     inst,
                     subx: get_node(1),
@@ -386,10 +388,10 @@ fn t1_sqrt_u64_matrix() {
 fn t1_sqrt_narrow_widths_and_faults() {
     // u8 operand: isqrt(255)=15 (the narrow result keeps the input width)
     let ir = swap_ir(
-        Box::new(IRNodeSingle {
+        fitsh_compiler::ir::boxed(IRNodeSingle {
             hrtv: true,
             inst: Bytecode::SQRT,
-            subx: Box::new(IRNodeSingle {
+            subx: fitsh_compiler::ir::boxed(IRNodeSingle {
                 hrtv: true,
                 inst: Bytecode::CU8,
                 subx: get_node(1),
@@ -402,13 +404,13 @@ fn t1_sqrt_narrow_widths_and_faults() {
     agree_ir(&ir, &u64_word(0), "sqrt(cu8, 0)");
     // operand fault order: div-by-zero inside the sqrt operand → 90 both
     let ir = swap_ir(
-        Box::new(IRNodeSingle {
+        fitsh_compiler::ir::boxed(IRNodeSingle {
             hrtv: true,
             inst: Bytecode::SQRT,
-            subx: Box::new(vm::ir::IRNodeDouble {
+            subx: fitsh_compiler::ir::boxed(fitsh_compiler::ir::IRNodeDouble {
                 hrtv: true,
                 inst: Bytecode::DIV,
-                subx: Box::new(vm::ir::IRNodeLeaf {
+                subx: fitsh_compiler::ir::boxed(fitsh_compiler::ir::IRNodeLeaf {
                     hrtv: true,
                     inst: Bytecode::P1,
                     text: String::new(),
@@ -447,7 +449,7 @@ fn t1_sqrt_u128_pair() {
     for &(hi, lo) in &cases {
         for &inst in &[Bytecode::SQRT, Bytecode::SQRTUP] {
             let ir = swap_ir(
-                Box::new(IRNodeSingle {
+                fitsh_compiler::ir::boxed(IRNodeSingle {
                     hrtv: true,
                     inst,
                     subx: get_node(1),
@@ -465,9 +467,9 @@ fn t1_sqrt_u128_pair() {
 /// `var a` = byte0, `var b` = byte1 (u64 slots 1/2), `var r` slot 3.
 const TPL_AB: &str = "var a = (byte(data, 0) as u64)\nvar b = (byte(data, 1) as u64)\nvar r = (a + b)\nreturn (r as u64) as bytes";
 
-fn xlg_node(lg: LxLg, idx: u8, rhs: Box<dyn IRNode>) -> Box<dyn IRNode> {
+fn xlg_node(lg: LxLg, idx: u8, rhs: Box<FitIR>) -> Box<FitIR> {
     let mark = encode_local_logic_mark(lg, idx).unwrap();
-    Box::new(IRNodeParam1Single {
+    fitsh_compiler::ir::boxed(IRNodeParam1Single {
         hrtv: true,
         inst: Bytecode::XLG,
         para: mark,
@@ -526,15 +528,15 @@ fn t9_xlg_may_nil_lhs() {
     agree_ir(&ir, &[0, 7], "xlg and nil-lhs → false");
     // BOTH sides may-Nil (rhs = local_x of the same conditional slot):
     // Nil x Nil compares equal (no fault), u64 x u64 numeric
-    let getx1 = Box::new(IRNodeSingle {
+    let getx1 = fitsh_compiler::ir::boxed(IRNodeSingle {
         hrtv: true,
         inst: Bytecode::GETX,
-        subx: Box::new(vm::ir::IRNodeLeaf {
+        subx: fitsh_compiler::ir::boxed(fitsh_compiler::ir::IRNodeLeaf {
             hrtv: true,
             inst: Bytecode::P1,
             text: String::new(),
         }),
-    }) as Box<dyn IRNode>;
+    });
     let ir = swap_ir(xlg_node(LxLg::Eq, 1, getx1), tpl, 3);
     agree_ir(&ir, &[1, 7], "xlg eq both set → true");
     agree_ir(&ir, &[0, 7], "xlg eq both nil → true");
@@ -580,18 +582,51 @@ fn t9_xlg_reject_faces() {
     // (the interpreter faults 90 at run time — fail fast at compile)
     let tpl = "var a = (byte(data, 0) < 1u64)\nvar b = (byte(data, 1) as u64)\nvar r = 0u64\nreturn (r as u64) as bytes";
     let ir = swap_ir(xlg_node(LxLg::Lt, 1, get_node(2)), tpl, 3);
-    let e = lower_body_mode_arena(&ir, true, Rv64Mode::Im, ARENA_SIZE_MAX)
-        .expect_err("bool lhs ordered XLG must reject");
-    assert!(e.contains("XLG") && e.contains("uint operands"), "{e}");
+    let e = lower_body_mode_arena(
+        &ir,
+        true,
+        Rv64Mode::Im,
+        ARENA_SIZE_MAX,
+        &test_address_policy(),
+    )
+    .expect_err("bool lhs ordered XLG must reject");
+    assert!(
+        e.msg.contains("XLG") && e.msg.contains("uint operands"),
+        "{e}"
+    );
     // bool vs uint Eq: value_content_eq faults 90 (mixed types)
     let ir = swap_ir(xlg_node(LxLg::Eq, 1, get_node(2)), tpl, 3);
-    let e = lower_body_mode_arena(&ir, true, Rv64Mode::Im, ARENA_SIZE_MAX)
-        .expect_err("bool/uint XLG eq must reject");
-    assert!(e.contains("XLG") && e.contains("Arithmetic(90)"), "{e}");
+    let e = lower_body_mode_arena(
+        &ir,
+        true,
+        Rv64Mode::Im,
+        ARENA_SIZE_MAX,
+        &test_address_policy(),
+    )
+    .expect_err("bool/uint XLG eq must reject");
+    assert!(
+        e.msg.contains("XLG") && e.msg.contains("Arithmetic(90)"),
+        "{e}"
+    );
     // bytes rhs (data): truthiness/content-eq both unsupported → reject
     let tpl2 = "var a = (byte(data, 0) as u64)\nvar r = 0u64\nreturn (r as u64) as bytes";
     let ir = swap_ir(xlg_node(LxLg::And, 1, get_node(0)), tpl2, 2);
-    let e = lower_body_mode_arena(&ir, true, Rv64Mode::Im, ARENA_SIZE_MAX)
-        .expect_err("bytes-rhs XLG must reject");
-    assert!(e.contains("XLG"), "{e}");
+    let e = lower_body_mode_arena(
+        &ir,
+        true,
+        Rv64Mode::Im,
+        ARENA_SIZE_MAX,
+        &test_address_policy(),
+    )
+    .expect_err("bytes-rhs XLG must reject");
+    assert!(e.msg.contains("XLG"), "{e}");
+}
+
+fn test_address_policy() -> chain_policy::ChainPolicy {
+    hvm_address::VmPolicy::bind_versions(
+        chain_policy::ChainPolicy::from_bits(35, chain_policy::Signer::ReservedLow32(0)).unwrap(),
+        1,
+        5,
+    )
+    .unwrap()
 }

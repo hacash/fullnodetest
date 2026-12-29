@@ -315,7 +315,7 @@ fn register_e2(r: &mut TestRegistry) {
             s.push(cc("INU", "C.bad_put()"));
             s.push(expect_reject(
                 "intent_put without bound intent",
-                "IntentError(153): intent 'intent_put' requires bound intent",
+                "IntentUnbound(709): intent 'intent_put' requires bound intent",
             ));
             s
         },
@@ -349,7 +349,7 @@ fn register_e3(r: &mut TestRegistry) {
             s.push(cc("DE", "C.bad_func()"));
             s.push(expect_reject(
                 "defer registration from non-abst context",
-                "DeferredError(152): defer can only be registered from",
+                "DeferredError(653): defer can only be registered from",
             ));
             s
         },
@@ -375,7 +375,7 @@ fn register_e4(r: &mut TestRegistry) {
             ));
             s.push(expect_reject(
                 "defer without Deferred definition",
-                "CallNotExist(51): abst call Deferred not found in",
+                "CallNotExist(451): abst call Deferred not found in",
             ));
             s
         },

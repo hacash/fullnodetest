@@ -27,8 +27,11 @@ impl TestRunner {
         let main_addr = Address::from(*acc.address());
         let fee_amount = Amount::from(if fee.is_empty() { "1:248" } else { fee }).unwrap();
 
-        let target_addr = Address::from_readable(contract_address)
-            .map_err(|e| format!("Invalid contract address: {}", e))?;
+        let target_addr = Address::from_readable(
+            contract_address,
+            mainnet::params::address_policy().context(),
+        )
+        .map_err(|e| format!("Invalid contract address: {}", e))?;
 
         let name_bytes = diamond_name.as_bytes();
         if name_bytes.len() != 6 {
@@ -46,40 +49,46 @@ impl TestRunner {
         let diamond = field::DiamondName::from(name_array);
         let submit_hacd =
             |with_vm_bootstrap_ast: bool, gas: u8| -> Result<SubmitTxResult, String> {
-                let mut trs = StdTransaction::new_by(
+                let mut trs = Builder::standard_by(
                     3,
                     main_addr,
                     fee_amount.clone(),
                     self.next_unique_tx_timestamp(),
-                );
+                )
+                .expect("type-3 transaction");
 
                 let hacd_action = protocol::action::DiaFromToTrs::new(
-                    main_addr,
-                    target_addr,
+                    main_addr.into(),
+                    target_addr.into(),
                     DiamondNameListMax200::one(diamond.clone())
                         .map_err(|e| format!("invalid HACD transfer diamond: {e}"))?,
                 );
-                trs.push_action(action_ref(Box::new(hacd_action)))
+                trs.push_action(typed(hacd_action))
                     .map_err(|e| format!("Failed to add HACD transfer Action: {:?}", e))?;
 
                 if with_vm_bootstrap_ast {
-                    trs.push_action(action_ref(Box::new(protocol::action::AstSelect::nop())))
+                    trs.push_action(typed(protocol::action::AstSelect::nop()))
                         .map_err(|e| format!("Failed to add VM bootstrap AST Action: {:?}", e))?;
                 }
 
                 let addrlist = vec![main_addr.clone(), target_addr.clone()];
-                trs.addrlist = AddrOrList::from_list(addrlist)
-                    .map_err(|e| format!("addrlist from_list: {:?}", e))?;
-                trs.gas_max = Uint1::from(gas);
-                trs.fill_sign_account(&acc)
+                trs.set_addrlist(
+                    AddrOrList::from_list(addrlist)
+                        .map_err(|e| format!("addrlist from_list: {:?}", e))?,
+                )
+                .map_err(|e| e.to_string())?;
+                trs.set_gas_max(gas).expect("standard transaction");
+                trs.fill_sign_account(&acc, &mainnet::params::address_policy())
                     .map_err(|e| format!("Signing failed: {:?}", e))?;
+
+                let trs = trs.build();
 
                 let tx_json = tx_json(&trs);
                 let txdata = trs.encode();
                 let tx_hex = hex::encode(txdata.clone());
-                let tx_hash = trs.hash().to_hex();
+                let tx_id = trs.id().to_hex();
                 let url = format!(
-                    "{}submit/transaction?hexbody=false&only_insert_txpool=true",
+                    "{}submit/transaction?encoding=raw&only_insert_txpool=true",
                     self.api_base
                 );
                 let response = self
@@ -92,7 +101,7 @@ impl TestRunner {
                 Ok(SubmitTxResult {
                     tx_json,
                     tx_hex,
-                    tx_hash,
+                    tx_id,
                 })
             };
 
@@ -164,7 +173,7 @@ impl TestRunner {
     }
 
     pub(super) fn query_latest_height(&self) -> Result<u64, String> {
-        let url = format!("{}query/latest", self.api_base);
+        let url = format!("{}latest", self.api_base);
         let response = self
             .client
             .get(&url)

@@ -2,7 +2,7 @@
 //! three mechanical release proofs, pinned on the anchor kernels
 //! (main-agent ruling 2026-11-14; docs.loc/rv64im/15-p2-a19-guard-compression.md).
 //!
-//! The merge itself (`vm::ir::rv64::merge_dominated_mul_checks`, wired into
+//! The merge itself (`fitsh_compiler::ir::rv64::merge_dominated_mul_checks`, wired into
 //! the relaxation loop) proves, per deletion:
 //!   (a) constant domination — k_dominated < k_retained on the SAME base
 //!       register; k1 < k2 implies k1*x overflows => k2*x overflows
@@ -19,26 +19,39 @@
 //! behavioral trap-timing boundary pins (interpreter oracle vs all three
 //! rv64 modes) live in `rv64_oracle_ground.rs` (`a19_b2_*`).
 
-use vm::ValueTy;
-use vm::fitshc::compile_body;
-use vm::ir::rv64::{ARENA_SIZE_MAX, MulMergeIvKind, Rv64Mode, lower_body_mode_arena_dbg};
-use vm::lang::Tokenizer;
+use fitsh_compiler::ValueTy;
+use fitsh_compiler::fitshc::compile_body;
+use fitsh_compiler::ir::rv64::{
+    ARENA_SIZE_MAX, MulMergeIvKind, Rv64Mode, lower_body_mode_arena_dbg,
+};
+use fitsh_compiler::lang::Tokenizer;
 
-const SCORE_SUM_FITSH: &str = include_str!("fitsh_kernels_score_sum.inc");
+#[path = "fixtures/score_sum.rs"]
+mod score_sum;
+
 const HACD200_FITSH: &str = include_str!("fitsh_kernels_hacd200.inc");
 
-fn lower_dbg(body: &str) -> (usize, Vec<vm::ir::rv64::MulMergeRecord>) {
-    let tokens = Tokenizer::new(body.as_bytes()).parse().expect("tokenize");
+fn lower_dbg(body: &str) -> (usize, Vec<fitsh_compiler::ir::rv64::MulMergeRecord>) {
+    let tokens = Tokenizer::new(body.as_bytes(), test_address_policy())
+        .parse()
+        .expect("tokenize");
     let (ir, _, _) = compile_body(
         tokens,
         vec![("data".to_string(), ValueTy::Bytes)],
         &[],
         &[],
         false,
+        &test_address_policy(),
     )
     .expect("compile body");
-    let (lo, dbg) =
-        lower_body_mode_arena_dbg(&ir, true, Rv64Mode::ImcRemap, ARENA_SIZE_MAX).expect("lower");
+    let (lo, dbg) = lower_body_mode_arena_dbg(
+        &ir,
+        true,
+        Rv64Mode::ImcRemap,
+        ARENA_SIZE_MAX,
+        &test_address_policy(),
+    )
+    .expect("lower");
     (lo.stats.code_bytes, dbg.mul_merges)
 }
 
@@ -75,7 +88,6 @@ fn ceil_div_2p64(k: u64) -> u64 {
 /// still produces a live merge.
 #[test]
 fn a19_merge_sites_pinned_score_sum() {
-    let (bytes, merges) = lower_dbg(SCORE_SUM_FITSH);
     // Size History: 2946 (P2-MEASURE-V3, doc 69) → 2922 (P2-A19-B2 dominated
     // mul-check merges, doc 15) → 2918 (P3-GUARDTAIL GT-a: one 5-site guard
     // copy cluster @0x8e8..0xa2c, −10 site bytes +6 c.j copy placed @0x9ca
@@ -99,19 +111,23 @@ fn a19_merge_sites_pinned_score_sum() {
     // MUL / bitwise class) skips pop2_dest's materializing c.mv (−2 B); the
     // w == 64 MUL sites keep the mv so the A19 mul-check merge below keeps
     // its copy-feeding-mulhu shape. Im/Imc unaffected.
-    // 3116 since the score_sum `.inc` narrow-shift restoration (see the
-    // census history entry in rv64_backend_maxlive_census).
-    assert_eq!(
-        bytes, 3116,
-        "census pin lives in rv64_backend_maxlive_census"
-    );
-    // WP-R7: the (6,8)+(8,10) cascade dissolved with the re-planned
-    // stream (see the doc comment above) — the adapted kernel has no
-    // surviving same-base increasing-constant mul-check pair.
-    assert!(
-        merges.is_empty(),
-        "score_sum merge set changed post-WP-R7: {merges:#?}"
-    );
+    // The compact slot layout retained 3116 bytes after restoring wide
+    // shifts. Binding the two buffers to slots 100/101 yields 3426 bytes.
+    // Neither layout has a surviving increasing-constant mul-check pair.
+    for layout in score_sum::layouts() {
+        let (bytes, merges) = lower_dbg(&layout.body);
+        assert_eq!(
+            bytes,
+            layout.code_bytes(Rv64Mode::ImcRemap),
+            "score_sum {} disagrees with the census",
+            layout.name,
+        );
+        assert!(
+            merges.is_empty(),
+            "score_sum {} merge set changed: {merges:#?}",
+            layout.name,
+        );
+    }
 }
 
 /// The A19 merge proofs (containment + interval whitelist) live on a
@@ -122,17 +138,26 @@ fn a19_merge_sites_pinned_score_sum() {
 #[test]
 fn a19_merge_site_live_record() {
     let body = "var x = 0u64\nvar i = 0u64\nwhile i < 8 { x = x * 256 + byte(data, i)\ni += 1 }\nvar a = x * 6\nvar b = a + x * 8\nreturn (b) as bytes";
-    let tokens = Tokenizer::new(body.as_bytes()).parse().expect("tokenize");
+    let tokens = Tokenizer::new(body.as_bytes(), test_address_policy())
+        .parse()
+        .expect("tokenize");
     let (ir, _, _) = compile_body(
         tokens,
         vec![("data".to_string(), ValueTy::Bytes)],
         &[],
         &[],
         false,
+        &test_address_policy(),
     )
     .expect("compile body");
-    let (lo, dbg) =
-        lower_body_mode_arena_dbg(&ir, true, Rv64Mode::ImcRemap, ARENA_SIZE_MAX).expect("lower");
+    let (lo, dbg) = lower_body_mode_arena_dbg(
+        &ir,
+        true,
+        Rv64Mode::ImcRemap,
+        ARENA_SIZE_MAX,
+        &test_address_policy(),
+    )
+    .expect("lower");
     assert_eq!(lo.stats.code_bytes, 202, "directed merge body byte pin");
     assert_eq!(dbg.mul_merges.len(), 1, "exactly one live merge record");
     let m = &dbg.mul_merges[0];
@@ -305,4 +330,13 @@ fn a19_merge_across_relaxation_bulk() {
         "bulk-relaxation body lost its merges: {merges:#?}"
     );
     assert!(bytes > 4096, "body must actually exceed the B-type window");
+}
+
+fn test_address_policy() -> chain_policy::ChainPolicy {
+    hvm_address::VmPolicy::bind_versions(
+        chain_policy::ChainPolicy::from_bits(35, chain_policy::Signer::ReservedLow32(0)).unwrap(),
+        1,
+        5,
+    )
+    .unwrap()
 }

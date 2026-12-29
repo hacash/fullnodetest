@@ -1,27 +1,4 @@
-//! HARDENING H11 lane — resource ceilings & big data (plan §H11), through
-//! the REAL binary (`env!("CARGO_BIN_EXE_fitshc")`) against
-//! `tests/fixtures/limits/` copied into self-deleting scratch dirs.
-//!
-//! Groups:
-//!   A the five-rung ceiling matrix (`0 / 1 / exactly / +1 / huge`) for
-//!     `--message-max` / `--blob-max` / `--dispatch-cap` / `--sandbox-gas`
-//!     (plus the `call --gas-max` u8 ceiling parse faces)
-//!   B scale: generated big sources (10k statements, 1000 consts, deep
-//!     nesting, macro caps, container element budgets, 100-function files)
-//!     — every case must COMPILE or answer a DIRECTED error; a panic or a
-//!     hang past the watchdog is a defect
-//!   D cache-key completeness: with the build inputs (source / kernel /
-//!     header / bindings / flavor / guard) flipped one at a time, the
-//!     artifact must change or the cache must miss (`--use-cache`
-//!     resolution law: prebuilt artifacts win over sources BY DESIGN, so
-//!     the kernel face pins the documented order, not a content hash)
-//!
-//! Budget law (plan §H11 item 3): a scale case may take up to 30s — the
-//! 2s CLI watchdog applies to the argument/ceiling faces, scale faces get
-//! the relaxed 30s watchdog (logged in docs.loc/hardening/h11.md). Peak
-//! RSS was measured separately with /usr/bin/time -v (the budget table
-//! lives in the lane log); every scale case here also asserts the 30s
-//! wall-clock budget.
+//! Resource ceilings, deep input and cache invalidation.
 
 use std::fs;
 use std::io::Read;
@@ -31,15 +8,8 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use vm::calc::sha256_bytes;
 
-/// CONVENTIONS §2.9: a suspect entry point gets a 2s hard subprocess
-/// timeout; a timeout is a defect, not a skip.
 const TIMEOUT: Duration = Duration::from_secs(2);
-/// PLAN §H11 item 3: scale faces are allowed 30s (and must stay under it).
 const SCALE_TIMEOUT: Duration = Duration::from_secs(30);
-
-// ---------------------------------------------------------------------------
-// harness
-// ---------------------------------------------------------------------------
 
 /// Self-deleting temp dir (no tempfile dev-dependency).
 struct Scratch(PathBuf);
@@ -72,16 +42,6 @@ impl Scratch {
             fs::copy(&src, &dst).unwrap_or_else(|e| panic!("copy {}: {e}", src.display()));
         }
     }
-
-    fn read(&self, rel: &str) -> Vec<u8> {
-        fs::read(self.0.join(rel)).unwrap_or_else(|e| panic!("read {rel}: {e}"))
-    }
-
-    fn write(&self, rel: &str, text: &str) -> PathBuf {
-        let p = self.0.join(rel);
-        fs::write(&p, text).expect("write scratch source");
-        p
-    }
 }
 
 impl Drop for Scratch {
@@ -101,6 +61,7 @@ struct Out {
 /// threads so a verbose child cannot deadlock on a full pipe.
 fn run_to(dir: &Path, timeout: Duration, args: &[&str]) -> Out {
     let mut cmd = Command::new(env!("CARGO_BIN_EXE_fitshc"));
+    cmd.args(["--address-policy", "35:0:1:5"]);
     cmd.current_dir(dir)
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
@@ -255,10 +216,6 @@ fn build_code(dir: &Path, file: &str, artifact: &str, extra: &[&str]) -> String 
     expect_ok(&out, &format!("build {file} {}", extra.join(" ")));
     sha_of(dir, &format!("target/release/{artifact}.code"))
 }
-
-// ===========================================================================
-// A — the five-rung ceiling matrix (plan §H11 item 1)
-// ===========================================================================
 
 fn a_stage() -> Scratch {
     let scratch = Scratch::new("a");
@@ -587,10 +544,6 @@ fn a_gas_max_call_ceiling() {
     }
 }
 
-// ===========================================================================
-// B — scale & big data (plan §H11 item 2)
-// ===========================================================================
-
 /// Every scale face rides the relaxed 30s watchdog and asserts the budget.
 fn run_scale(dir: &Path, args: &[&str]) -> (Out, Duration) {
     let start = Instant::now();
@@ -598,8 +551,6 @@ fn run_scale(dir: &Path, args: &[&str]) -> (Out, Duration) {
     (out, start.elapsed())
 }
 
-/// The generated-source generator: N `x = x + i` statements in one
-/// function of a solo contract (PLAN §H11 item 2: 10k statements).
 fn gen_statements(dir: &Path, name: &str, n: usize) {
     let mut src = String::from("pragma fitsh 1.0.0\ncontract Scale {\n");
     src.push_str("    function external ping(a: u64) -> u64 {\n        var x = a\n");
@@ -629,13 +580,6 @@ fn b_scale_statements_thousand_green() {
     );
 }
 
-/// 10k statements in ONE function: the compiled body crosses the u16::MAX
-/// code-segment ceiling and the compiler answers the directed CodeTooLong
-/// verifier error (exit 1, `fitshc: ` prefix) — never a panic, never a
-/// hang, within the 30s budget. DEF-h11-2 FIXED (hard-b5): the message used
-/// to be the bare `CodeTooLong(12): ` internal-code leak; it now carries
-/// the human copy (sizes + ceiling + the fix hint) and the owning function
-/// name — both pinned here.
 #[test]
 fn b_scale_statements_ten_k_directed_codelong() {
     let scr = Scratch::new("b-stmts10k");
@@ -649,12 +593,12 @@ fn b_scale_statements_ten_k_directed_codelong() {
     );
     assert!(
         err.contains("code segment ceiling"),
-        "DEF-h11-2: the over-ceiling error must carry the human copy \
+        "the over-ceiling error must carry the human copy \
          (sizes + ceiling), not the bare internal code:\n{err}"
     );
     assert!(
         err.contains("function 'ping'"),
-        "DEF-h11-2: the over-ceiling error must name the owning function:\n{err}"
+        "the over-ceiling error must name the owning function:\n{err}"
     );
     assert!(
         elapsed < SCALE_TIMEOUT,
@@ -681,12 +625,6 @@ fn b_scale_thousand_consts_green() {
     );
 }
 
-/// Deep nesting: 256 paren levels compile green (DEF-h11-1 FIXED in
-/// hard-b5: the parser now carries an explicit depth cap — 512 levels stay
-/// on the green side, see `b_scale_parse_depth_cap`; 256 stays well inside
-/// it), plus the REAL syntax caps that DO exist: the 32-deep
-/// recursive-macro cap and the 256-total-expansion cap (300 invocations
-/// answer the directed limit, 200 compile green).
 #[test]
 fn b_scale_nesting_and_macro_caps() {
     let scr = Scratch::new("b-nest");
@@ -758,14 +696,6 @@ fn b_scale_nesting_and_macro_caps() {
     expect_ok(&out, "200 macro invocations compile");
 }
 
-/// DEF-h11-1 (FIXED in hard-b5) — the parser depth cap. Before the fix the
-/// recursive-descent parser had no recursion budget: ~540 nested `(` levels
-/// killed the process with SIGABRT (stack overflow — an uncatchable abort,
-/// measured bisection on the pre-fix build: 520 ok / 540 abort; the h11
-/// lane log recorded 512 ok / 768 abort). The law pinned here:
-/// - 512 nested paren levels (the empirically green leg) still compile;
-/// - 768 levels answer the LOCATED directed error naming the cap — same
-///   process, exit 1, `fitshc: ` prefix — never a crash.
 #[test]
 fn b_scale_parse_depth_cap() {
     let scr = Scratch::new("b-depth-cap");
@@ -892,10 +822,6 @@ fn b_scale_multi_function_file_green() {
     );
 }
 
-// ===========================================================================
-// D — cache-key completeness (plan §H11 item 4)
-// ===========================================================================
-
 /// SOURCE flip: the contract bytecode is recompiled from source on every
 /// build — an edited body must change the .code bytes (the prebuilt
 /// .hcf1/.elf can never shadow the CONTRACT source).
@@ -956,8 +882,6 @@ fn d_cache_flavor_flip_changes_artifact() {
     );
 }
 
-/// GUARD flip (`--guard-level`): L0 vs the L2 default must emit different
-/// guard bytes around the `as Struct` boundary decode.
 #[test]
 fn d_cache_guard_level_flip_changes_artifact() {
     let scr = Scratch::new("d-guard");

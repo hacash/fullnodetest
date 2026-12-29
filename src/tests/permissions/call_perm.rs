@@ -661,7 +661,7 @@ fn register_callcode(registry: &mut TestRegistry) {
             TestStep::Verify {
                 description: "Verify callcode→callthis forbidden".to_string(),
                 assertion: Assertion::TxFailure {
-                    error_contains: Some("CallInvalid(53)".to_string()),
+                    error_contains: Some("CallInvalid(453)".to_string()),
                 },
             },
         ],
@@ -837,7 +837,7 @@ fn register_nested_combinations(registry: &mut TestRegistry) {
             TestStep::Verify {
                 description: "Verify CALLVIEW write forbidden".to_string(),
                 assertion: Assertion::TxFailure {
-                    error_contains: Some("InstDisabled(22)".to_string()),
+                    error_contains: Some("InstDisabled(362)".to_string()),
                 },
             },
         ],
@@ -921,7 +921,7 @@ fn register_nested_combinations(registry: &mut TestRegistry) {
             TestStep::Verify {
                 description: "Verify CALLPURE read forbidden".to_string(),
                 assertion: Assertion::TxFailure {
-                    error_contains: Some("InstDisabled(22)".to_string()),
+                    error_contains: Some("InstDisabled(362)".to_string()),
                 },
             },
         ],
@@ -964,7 +964,7 @@ fn register_nested_combinations(registry: &mut TestRegistry) {
             TestStep::Verify {
                 description: "Verify CALLPURE write forbidden".to_string(),
                 assertion: Assertion::TxFailure {
-                    error_contains: Some("InstDisabled(22)".to_string()),
+                    error_contains: Some("InstDisabled(362)".to_string()),
                 },
             },
         ],
@@ -1334,7 +1334,7 @@ fn register_forbidden_failures(registry: &mut TestRegistry) {
             TestStep::Verify {
                 description: "Verify callcode→nested call forbidden".to_string(),
                 assertion: Assertion::TxFailure {
-                    error_contains: Some("CallInvalid(53)".to_string()),
+                    error_contains: Some("CallInvalid(453)".to_string()),
                 },
             },
         ],
@@ -1378,7 +1378,7 @@ fn register_forbidden_failures(registry: &mut TestRegistry) {
             TestStep::Verify {
                 description: "Verify view→callthis forbidden".to_string(),
                 assertion: Assertion::TxFailure {
-                    error_contains: Some("CallLocInView(58)".to_string()),
+                    error_contains: Some("CallLocInView(457)".to_string()),
                 },
             },
         ],
@@ -1421,7 +1421,7 @@ fn register_forbidden_failures(registry: &mut TestRegistry) {
             TestStep::Verify {
                 description: "Verify view→callself forbidden".to_string(),
                 assertion: Assertion::TxFailure {
-                    error_contains: Some("CallLocInView(58)".to_string()),
+                    error_contains: Some("CallLocInView(457)".to_string()),
                 },
             },
         ],
@@ -1460,7 +1460,7 @@ fn register_forbidden_failures(registry: &mut TestRegistry) {
             TestStep::MintBlock { description: "Mint tx".to_string() },
             TestStep::Verify {
                 description: "Verify view nested write forbidden".to_string(),
-                assertion: Assertion::TxFailure { error_contains: Some("CallLocInView(58)".to_string()) },
+                assertion: Assertion::TxFailure { error_contains: Some("CallLocInView(457)".to_string()) },
             },
         ],
     }));
@@ -1502,7 +1502,7 @@ fn register_forbidden_failures(registry: &mut TestRegistry) {
             TestStep::Verify {
                 description: "Verify pure→callthis forbidden".to_string(),
                 assertion: Assertion::TxFailure {
-                    error_contains: Some("CallInPure(59)".to_string()),
+                    error_contains: Some("CallInPure(458)".to_string()),
                 },
             },
         ],
@@ -1545,7 +1545,7 @@ fn register_forbidden_failures(registry: &mut TestRegistry) {
             TestStep::Verify {
                 description: "Verify pure→callself forbidden".to_string(),
                 assertion: Assertion::TxFailure {
-                    error_contains: Some("CallInPure(59)".to_string()),
+                    error_contains: Some("CallInPure(458)".to_string()),
                 },
             },
         ],
@@ -1588,7 +1588,7 @@ fn register_forbidden_failures(registry: &mut TestRegistry) {
             TestStep::Verify {
                 description: "Verify nested usecode forbidden".to_string(),
                 assertion: Assertion::TxFailure {
-                    error_contains: Some("CallInvalid(53)".to_string()),
+                    error_contains: Some("CallInvalid(453)".to_string()),
                 },
             },
         ],
@@ -1833,7 +1833,7 @@ fn register_maincall_tx_errors(registry: &mut TestRegistry) {
             TestStep::Verify {
                 description: "Verify bad function name fails".to_string(),
                 assertion: Assertion::TxFailure {
-                    error_contains: Some("CallNotExist(51)".to_string()),
+                    error_contains: Some("CallNotExist(451)".to_string()),
                 },
             },
         ],
@@ -1989,7 +1989,7 @@ fn register_maincall_tx_errors(registry: &mut TestRegistry) {
             TestStep::Verify {
                 description: "Verify wrong param count fails".to_string(),
                 assertion: Assertion::TxFailure {
-                    error_contains: Some("CallArgvTypeFail(63)".to_string()),
+                    error_contains: Some("CallArgvTypeFail(462)".to_string()),
                 },
             },
         ],

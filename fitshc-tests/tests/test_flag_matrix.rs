@@ -1,20 +1,4 @@
-//! hard-h2 (FITSHC-HARDENING plan §H2) — the `fitshc test` FLAG MATRIX.
-//! 19 flags × key combinations, each with positive, negative and boundary
-//! faces, driving the REAL binary (`env!("CARGO_BIN_EXE_fitshc")`) against
-//! `tests/fixtures/test-flags/` copied into self-deleting scratch dirs.
-//! No repo file is ever written (bless only ever touches scratch locks).
-//!
-//! Groups (plan §H2 items 1–10):
-//!   A `--guard-level` L0..L3 ladder × function kinds + verdict invariance
-//!   B `--bless` / `--locked` / `--prune` three-state matrix
-//!   C `--json` / `--junit` contract
-//!   D `--blob-max` / `--dispatch-cap` / `--message-max` boundary ±1
-//!   E `--sandbox-gas` + the gas buckets
-//!   F `--require-as-assert` / `--assert-as-require-line` combos
-//!   G `--state` semantics (schema / unknown keys / anchors / consistency)
-//!   H `--const` / `--addr` resolution priority chain
-//!   I `--verbose` output stability
-//!   J selectors
+//! Test flag combinations, exit status and lock-file invariants.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -97,6 +81,7 @@ struct Out {
 
 fn run_in(dir: &Path, args: &[&str]) -> Out {
     let out = Command::new(env!("CARGO_BIN_EXE_fitshc"))
+        .args(["--address-policy", "35:0:1:5"])
         .args(args)
         .current_dir(dir)
         .output()
@@ -137,10 +122,6 @@ fn expect_directed_err(out: &Out, needle: &str, ctx: &str) {
     );
 }
 
-/// Strip the two plain-mode timing faces so two runs of the same input are
-/// comparable byte for byte: the per-root `(Nms)` suffix and the `finished
-/// in N.NNNs` total (F8.2 wall-clock — deliberately NOT part of the report
-/// contract).
 fn strip_plain_timings(text: &str) -> String {
     let mut out = String::new();
     for line in text.lines() {
@@ -161,10 +142,6 @@ fn strip_plain_timings(text: &str) -> String {
     }
     out
 }
-
-// ===========================================================================
-// A — `--guard-level L0..L3` × function kinds: byte ladder + verdict law
-// ===========================================================================
 
 /// The guard-level flag accepts both spellings and rejects junk with the
 /// directed text (parse surface, shared with build/verify).
@@ -211,11 +188,6 @@ fn a_guard_level_flag_parse_surface() {
     }
 }
 
-/// The byte ladder (plan §H2 item 1): the same contract built at L0..L3 has
-/// strictly increasing artifact sizes — L0 is the zero-guard tier, L3 the
-/// full-insurance tier — across the four function kinds the fixture carries
-/// (framed external with `as Struct`, plain instance-internal with a struct
-/// param, the `as` caller, the inline splice carrier).
 #[test]
 fn a_guard_level_byte_ladder_across_function_kinds() {
     let scratch = Scratch::new("a-ladder");
@@ -252,12 +224,6 @@ fn a_guard_level_byte_ladder_across_function_kinds() {
     );
 }
 
-/// Verdict invariance (plan §H2 item 1): the same run file's pass/fail
-/// verdicts are identical at all four levels EXCEPT the one recorded
-/// per-level split (as_bool05: 0x05 is a non-canonical bool — accepted as
-/// true at L0/L1, rejected by canonicalization at L2/L3). The splice face
-/// (inline) stays green everywhere; the control root stays green
-/// everywhere. The lock header pins the level that produced each entry.
 #[test]
 fn a_guard_level_verdicts_invariant_except_recorded_split() {
     let scratch = Scratch::new("a-verdict");
@@ -276,8 +242,6 @@ fn a_guard_level_verdicts_invariant_except_recorded_split() {
             "guarded.test.fitsh",
             &["--guard-level", lvl, "--bless", "--prune", "--json"],
         );
-        // The exit code follows the verdict law itself: red exactly when
-        // the recorded split says a root fails (L0/L1: as_bool05).
         let want_exit: i32 = if verdicts.iter().all(|v| *v) { 0 } else { 1 };
         assert_eq!(
             out.code, want_exit,
@@ -312,8 +276,6 @@ fn a_guard_level_lock_header_law() {
     let scratch = Scratch::new("a-lock");
     scratch.stage(&["guarded.test.fitsh", "Guarded.fitsh", "state.json"]);
     let dir = scratch.path();
-    // Bless the two level-invariant greens at L1 (scoped: the recorded
-    // split root stays out of the bless).
     let out = run_test(
         dir,
         "guarded.test.fitsh",
@@ -346,6 +308,35 @@ fn a_guard_level_lock_header_law() {
     );
     // A corrupt guard chunk in the header is a directed parse error.
     let lock = scratch.read("guarded.test.fitsh.lock");
+    let mut lines = lock.lines();
+    assert_eq!(lines.next(), Some("# fitshc test lock"));
+    let header = lines.next().unwrap();
+    assert!(header.starts_with("# fitshc params mainnet "), "{header}");
+    let chunks: Vec<_> = header.trim_start_matches("# fitshc ").split("  ").collect();
+    assert_eq!(chunks.len(), 4, "{header}");
+    for key in ["params ", "height ", "kernels", "guard "] {
+        assert!(
+            chunks
+                .iter()
+                .any(|chunk| chunk.trim_start().starts_with(key)),
+            "{header}"
+        );
+        let kept = chunks
+            .iter()
+            .filter(|chunk| !chunk.trim_start().starts_with(key))
+            .copied()
+            .collect::<Vec<_>>()
+            .join("  ");
+        let incomplete = lock.replacen(header, &format!("# fitshc {kept}"), 1);
+        scratch.write("guarded.test.fitsh.lock", &incomplete);
+        let bad = run_test(
+            dir,
+            "guarded.test.fitsh",
+            &["--guard-level", "L1", "--locked"],
+        );
+        assert_eq!(bad.code, 1, "missing {key}: {bad:?}");
+        assert!(bad.stderr.contains("lock"), "missing {key}: {bad:?}");
+    }
     let broken = lock.replace("guard L1", "guard L9");
     scratch.write("guarded.test.fitsh.lock", &broken);
     let out = run_test(dir, "guarded.test.fitsh", &["--guard-level", "L1"]);
@@ -356,20 +347,12 @@ fn a_guard_level_lock_header_law() {
     );
 }
 
-// ===========================================================================
-// B — `--bless` / `--locked` / `--prune` three-state matrix
-// ===========================================================================
-
 fn b_stage() -> Scratch {
     let scratch = Scratch::new("b");
     scratch.stage(&["pick.test.fitsh", "state.json"]);
     scratch
 }
 
-/// bless = MERGE (T7 law): a failed root never blesses — its fresh entries
-/// are withheld, the summary counts `, 1 not blessed`, the exit stays
-/// nonzero, and the JSON document carries `not_blessed` at both levels
-/// while the greens are written. A plain (no-flag) run writes no lock.
 #[test]
 fn b_bless_withholds_failed_root_and_counts_it() {
     let scratch = b_stage();
@@ -535,10 +518,6 @@ fn b_flag_grammar_mutex_errors() {
     );
 }
 
-/// Corrupt locks are directed file-level errors in every shape (T7): bad
-/// magic, an unknown header chunk, a duplicate entry id. A bless refuses
-/// too (it must read the old lock to keep failed entries) and leaves the
-/// corrupt file untouched.
 #[test]
 fn b_corrupt_lock_directed_errors() {
     let scratch = b_stage();
@@ -550,11 +529,7 @@ fn b_corrupt_lock_directed_errors() {
     // Bad magic.
     scratch.write("pick.test.fitsh.lock", "garbage\n");
     let out = run_test(dir, "pick.test.fitsh", &[]);
-    expect_directed_err(
-        &out,
-        "first line must be '# fitshc test lock v2'",
-        "bad magic",
-    );
+    expect_directed_err(&out, "first line must be '# fitshc test lock'", "bad magic");
     // Unknown header chunk.
     scratch.write(
         "pick.test.fitsh.lock",
@@ -566,7 +541,6 @@ fn b_corrupt_lock_directed_errors() {
         "unknown header chunk 'frobnicator'",
         "unknown header chunk",
     );
-    // The same law on the bless path (T7: the bless must read the old lock).
     let out = run_test(dir, "pick.test.fitsh", &["--bless"]);
     expect_directed_err(
         &out,
@@ -588,10 +562,6 @@ fn b_corrupt_lock_directed_errors() {
         "duplicate entry id",
     );
 }
-
-// ===========================================================================
-// C — `--json` / `--junit` contract
-// ===========================================================================
 
 fn c_stage() -> Scratch {
     let scratch = Scratch::new("c");
@@ -824,10 +794,6 @@ fn c_dir_form_streaming() {
     assert_eq!(doc["passed"], serde_json::json!(3), "{doc}");
 }
 
-// ===========================================================================
-// D — `--blob-max` / `--dispatch-cap` / `--message-max` boundary ±1
-// ===========================================================================
-
 fn d_stage() -> Scratch {
     let scratch = Scratch::new("d");
     scratch.stage(&["msgwork.test.fitsh", "state.json"]);
@@ -1022,10 +988,6 @@ fn d_dispatch_cap_boundaries() {
     expect_directed_err(&out, "missing/invalid value for --dispatch-cap", "junk");
 }
 
-// ===========================================================================
-// E — `--sandbox-gas` + the gas buckets
-// ===========================================================================
-
 /// The sandbox budget is the orchestration instruction budget: a tiny
 /// budget exhausts it with the directed text (guard, not truncation) on
 /// every root; i64::MAX is accepted; anything past it is a directed parse
@@ -1065,11 +1027,6 @@ fn e_sandbox_gas_boundaries() {
     expect_directed_err(&out, "missing/invalid value for --sandbox-gas", "junk");
 }
 
-/// Gas-bucket stability (plan §H2 item 5): the lock's `gas = compute …
-/// resource … storage …` lines are identical across different sandbox
-/// budgets (the budget governs the orchestration VM, never the chain-side
-/// buckets), and a lock blessed under one budget re-verifies under
-/// another.
 #[test]
 fn e_gas_buckets_stable_across_budgets() {
     let scratch = Scratch::new("e-stable");
@@ -1103,16 +1060,6 @@ fn e_gas_buckets_stable_across_budgets() {
     );
 }
 
-// ===========================================================================
-// F — `--require-as-assert` / `--assert-as-require-line` combos
-// ===========================================================================
-
-/// The four combinations (plan §H2 item 6). The debug flavor defaults
-/// assert-line ON, so the resolution law yields: (require-as-assert alone)
-/// and (both explicit ON) are directed conflicts; (require-as-assert with
-/// assert-line OFF) and the explicit no-require spellings are legal. The
-/// receipt text is the identity law: identical across every legal combo
-/// (the rewrite changes compiled bytes, not receipts).
 #[test]
 fn f_rewrite_flag_combinations() {
     let scratch = Scratch::new("f");
@@ -1239,13 +1186,6 @@ fn f_rewrite_toml_rung_and_cli_priority() {
     );
 }
 
-// ===========================================================================
-// G — `--state` semantics
-// ===========================================================================
-
-/// `--state` error faces: a missing file is a directed file-level error;
-/// a schema violation (unknown top-level field, the retired `names`
-/// spelling, a bad nested field) names the line and the law.
 #[test]
 fn g_state_schema_errors() {
     let scratch = Scratch::new("g");
@@ -1262,7 +1202,6 @@ fn g_state_schema_errors() {
     scratch.write("state.json", "{\n  \"height\": 1,\n  \"nope\": true\n}\n");
     let out = run_test(dir, "pick.test.fitsh", &[]);
     expect_directed_err(&out, "unknown field 'nope'", "unknown top-level field");
-    // The retired `names` spelling gets the directed migration text.
     scratch.write("state.json", "{\n  \"names\": {}\n}\n");
     let out = run_test(dir, "pick.test.fitsh", &[]);
     expect_directed_err(&out, "unknown field 'names'", "retired names");
@@ -1344,7 +1283,13 @@ fn g_state_feeds_consts_and_addrs_single_path() {
     // nonce), computed through the same derivation the frontend uses.
     let alice = sys::Account::create_by("h2-chain-alice").expect("derive alice");
     let alice_addr = field::Address::from(*alice.address());
-    let base_c = vm::ContractAddress::calculate(&alice_addr, &field::Uint4::from(3u32)).to_addr();
+    let base_c = vm::ContractAddress::calculate(
+        &alice_addr,
+        &field::Uint4::from(3u32),
+        &hacash_params::address_policy(),
+    )
+    .unwrap()
+    .to_addr();
     scratch.write(
         "state.json",
         &format!(
@@ -1380,10 +1325,6 @@ fn g_state_feeds_consts_and_addrs_single_path() {
     let lock = scratch.read("chain.test.fitsh.lock");
     assert!(lock.contains("result = ok"), "{lock}");
 }
-
-// ===========================================================================
-// H — `--const` / `--addr` resolution priority chain
-// ===========================================================================
 
 /// Const chain: CLI `--const` > state.json `const` > fitsh.toml `[const]`
 /// > the source default (1). Each rung is constructed against the next
@@ -1496,9 +1437,14 @@ fn h_addr_priority_chain() {
     let alice = sys::Account::create_by("h2-chain-alice").expect("derive alice");
     let alice_addr = field::Address::from(*alice.address());
     let addr_of = |n: u32| {
-        vm::ContractAddress::calculate(&alice_addr, &field::Uint4::from(n))
-            .to_addr()
-            .to_readable()
+        vm::ContractAddress::calculate(
+            &alice_addr,
+            &field::Uint4::from(n),
+            &hacash_params::address_policy(),
+        )
+        .unwrap()
+        .to_addr()
+        .to_readable()
     };
     let base_b = addr_of(2);
     let base_c = addr_of(3);
@@ -1589,15 +1535,6 @@ fn h_addr_priority_chain() {
     expect_directed_err(&out, "--addr expects Name=address", "missing =");
 }
 
-// ===========================================================================
-// I — `--verbose` stability
-// ===========================================================================
-
-/// Verdict + output stability (plan §H2 item 9): the same input run twice
-/// with `--verbose` produces the same verdicts, byte-identical
-/// timing-stripped plain output, and a byte-identical `--json` document
-/// (no timings enter the JSON shape at all). `--verbose` also changes no
-/// verdict.
 #[test]
 fn i_verbose_output_stability() {
     let scratch = Scratch::new("i");
@@ -1634,10 +1571,6 @@ fn i_verbose_output_stability() {
     );
 }
 
-/// The verbose live surface: the `[ext]` external-call sequence and the
-/// `[testrt] reverted:` note print live under `--verbose`; without it a
-/// GREEN run's expected-negative notes stay silent (the WP3 F3.6 noise
-/// law).
 #[test]
 fn i_verbose_live_surface() {
     let scratch = Scratch::new("i-live");
@@ -1664,10 +1597,6 @@ fn i_verbose_live_surface() {
         loud.stderr
     );
 }
-
-// ===========================================================================
-// J — selectors
-// ===========================================================================
 
 /// The selector grammar and its directed errors: `section::root`, the
 /// `[a::b, c::d]` list form, empty/imbalanced/bare forms rejected with the
@@ -1800,12 +1729,6 @@ fn j_selectors_over_dir_form_and_main_fallback() {
     );
 }
 
-/// DEF-h2-1 regression pin (hard-b5): a `--const` name consumed by the test
-/// unit's const face compiles in — the unmatched-binding sweep must NOT
-/// warn `matched no unit` for it. Pre-fix, exactly this run printed
-/// `warning: binding 'EXPECT' matched no unit of this run` on stderr while
-/// staying green (the test-unit const face never folded its hits; only the
-/// contract burn path did).
 #[test]
 fn h2_const_consumed_by_test_unit_never_warns_matched_no_unit() {
     let scratch = Scratch::new("h2-const-sweep");

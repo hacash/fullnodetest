@@ -1,8 +1,8 @@
 pragma fitsh 1.0.0
 
 // ============================================================================
-// StructParams — signatures and boundaries design standard (golden source;
-// inert until the struct feature lands: not registered in fitsh.toml).
+// StructParams — signatures and boundaries design standard.
+// Checked with the matching test entry in this directory.
 //
 // This file pins every rule for structs in function signatures and at
 // call boundaries.
@@ -38,7 +38,7 @@ pragma fitsh 1.0.0
 //
 // Compile-fail cases (P4 cross-struct passing, cross-form passing, base
 // closure) belong in the conformance suite, not in runtime golden tests —
-// see struct/README.md.
+//
 // ============================================================================
 
 contract StructParams {
@@ -168,7 +168,7 @@ contract StructParams {
     }
 
     // ---------------------------------------------------------------
-    // P6 (v4.0): framed `ref Point` boundary — entry guard checks the
+    // P6: framed `ref Point` boundary — entry guard checks the
     // list shape and per-field types; in-place Rc writes inside the
     // callee are visible to the caller.
     // ---------------------------------------------------------------

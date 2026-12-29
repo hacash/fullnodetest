@@ -5,7 +5,7 @@ pragma fitsh 1.0.0
 // comparison of the user-syntax `as Struct` decode bit (CHANGES C4 three-round guard registration table, row A).
 //
 // Contract source (included by the four per-level *.test.fitsh files; the level is injected via
-// runtime --guard-level, see the pack root README and run.sh):
+// runtime --guard-level, see the pack root README and compat/run.py):
 //   - Holder  29B fixed width: owner(21B address) ++ amount(8B) -- the address version
 //     byte gets eager CTO under full-strength as at L2+ (absent from the L1 skeleton, no decode at L0).
 //   - Flagged 1B fixed width: ok(bool) -- the non-canonical bool 0x05 is rejected by the canonicality

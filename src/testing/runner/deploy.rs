@@ -53,33 +53,38 @@ impl TestRunner {
             estimate_contract_protocol_cost_auto(&fee, nonce_u4, &construct_argv, &contract_sto);
         let protocol_cost = max_amount_by_238(&configured_protocol_cost, &estimated_protocol_cost);
 
-        let contract_addr = vm::ContractAddress::calculate(&addr, &nonce_u4);
+        let contract_addr =
+            vm::ContractAddress::calculate(&addr, &nonce_u4, &mainnet::params::address_policy())
+                .unwrap();
         let submit_deploy =
             |with_vm_bootstrap_ast: bool, gas: u8| -> Result<SubmitTxResult, String> {
-                let mut deploy_action = vm::action::ContractDeploy::new();
+                let mut deploy_action = crate::wire::deploy_action();
                 deploy_action.nonce = nonce_u4;
                 deploy_action.contract = contract_sto.clone();
                 deploy_action.construct_argv = construct_argv.clone();
                 deploy_action.protocol_cost = protocol_cost.clone().into();
 
                 let mut trs =
-                    StdTransaction::new_by(3, addr, fee.clone(), self.next_unique_tx_timestamp());
-                trs.push_action(action_ref(Box::new(deploy_action)))
+                    Builder::standard_by(3, addr, fee.clone(), self.next_unique_tx_timestamp())
+                        .expect("type-3 transaction");
+                trs.push_action(typed(deploy_action))
                     .map_err(|e| format!("Failed to add Action: {:?}", e))?;
                 if with_vm_bootstrap_ast {
-                    trs.push_action(action_ref(Box::new(protocol::action::AstSelect::nop())))
+                    trs.push_action(typed(protocol::action::AstSelect::nop()))
                         .map_err(|e| format!("Failed to add VM bootstrap AST Action: {:?}", e))?;
                 }
-                trs.gas_max = Uint1::from(gas);
-                trs.fill_sign_account(&acc)
+                trs.set_gas_max(gas).expect("standard transaction");
+                trs.fill_sign_account(&acc, &mainnet::params::address_policy())
                     .map_err(|e| format!("Signing failed: {:?}", e))?;
+
+                let trs = trs.build();
 
                 let tx_json = tx_json(&trs);
                 let txdata = trs.encode();
                 let tx_hex = hex::encode(txdata.clone());
-                let tx_hash = trs.hash().to_hex();
+                let tx_id = trs.id().to_hex();
                 let url = format!(
-                    "{}submit/transaction?hexbody=false&only_insert_txpool=true",
+                    "{}submit/transaction?encoding=raw&only_insert_txpool=true",
                     self.api_base
                 );
                 let response = self
@@ -92,7 +97,7 @@ impl TestRunner {
                 Ok(SubmitTxResult {
                     tx_json,
                     tx_hex,
-                    tx_hash,
+                    tx_id,
                 })
             };
 
@@ -102,7 +107,7 @@ impl TestRunner {
             contract_address: contract_addr.to_readable(),
             tx_json: submitted.tx_json,
             tx_hex: submitted.tx_hex,
-            tx_hash: submitted.tx_hash,
+            tx_id: submitted.tx_id,
             contract_hex,
             contract_size,
         })
@@ -145,29 +150,35 @@ impl TestRunner {
 
         let acc = Account::create_by_password(password).unwrap();
         let addr = Address::from(*acc.address());
-        let target_addr = Address::from_readable(contract_address)
-            .map_err(|e| format!("invalid contract address '{}': {}", contract_address, e))?;
+        let target_addr = Address::from_readable(
+            contract_address,
+            mainnet::params::address_policy().context(),
+        )
+        .map_err(|e| format!("invalid contract address '{}': {}", contract_address, e))?;
         let fee = Amount::from("16:248").unwrap();
 
-        let mut update_action = vm::action::ContractUpdate::new();
+        let mut update_action = crate::wire::update_action();
         update_action.address = target_addr;
         update_action.edit = contract_edit;
         update_action.protocol_cost = Amount::from("200:251").unwrap().into();
 
-        let mut trs = StdTransaction::new_by(3, addr, fee, self.next_unique_tx_timestamp());
-        trs.push_action(action_ref(Box::new(update_action)))
+        let mut trs = Builder::standard_by(3, addr, fee, self.next_unique_tx_timestamp())
+            .expect("type-3 transaction");
+        trs.push_action(typed(update_action))
             .map_err(|e| format!("Failed to add ContractUpdate action: {:?}", e))?;
-        trs.gas_max = Uint1::from(gas_max);
-        self.append_tx_nonce_addr(&mut trs)?;
-        trs.fill_sign_account(&acc)
+        trs.set_gas_max(gas_max).expect("standard transaction");
+        self.append_tx_nonce_addr(&mut trs, vec![addr])?;
+        trs.fill_sign_account(&acc, &mainnet::params::address_policy())
             .map_err(|e| format!("Signing failed: {:?}", e))?;
+
+        let trs = trs.build();
 
         let tx_json = tx_json(&trs);
         let tx_hex = hex::encode(trs.encode());
-        let tx_hash = trs.hash().to_hex();
+        let tx_id = trs.id().to_hex();
         let txdata = trs.encode();
         let url = format!(
-            "{}submit/transaction?hexbody=false&only_insert_txpool=true",
+            "{}submit/transaction?encoding=raw&only_insert_txpool=true",
             self.api_base
         );
         let response = self
@@ -181,7 +192,7 @@ impl TestRunner {
         Ok(UpdateContractResult {
             tx_json,
             tx_hex,
-            tx_hash,
+            tx_id,
             contract_hex,
             contract_size,
         })
@@ -221,7 +232,12 @@ impl TestRunner {
             contract.nonce
         };
         let nonce_u4 = Uint4::from(nonce);
-        let contract_addr = vm::ContractAddress::calculate(&deployer, &nonce_u4);
+        let contract_addr = vm::ContractAddress::calculate(
+            &deployer,
+            &nonce_u4,
+            &mainnet::params::address_policy(),
+        )
+        .unwrap();
         let contract_sto = contract_obj.into_sto();
         let contract_bytes = contract_sto.encode();
         let contract_hex = hex::encode(&contract_bytes);
@@ -249,30 +265,31 @@ impl TestRunner {
             ticket,
             name,
         };
-        let mut asset_create = mint_core::action::asset::AssetCreate::default();
-        asset_create.metadata = metadata;
-        asset_create.protocol_cost = asset_protocol_cost;
+        let asset_create =
+            ::protocol::mainnet::asset::AssetCreate::new(metadata, asset_protocol_cost);
 
-        let mut deploy = vm::action::ContractDeploy::new();
+        let mut deploy = crate::wire::deploy_action();
         deploy.nonce = nonce_u4;
         deploy.contract = contract_sto;
         deploy.construct_argv = construct_argv;
         deploy.protocol_cost = deploy_protocol_cost;
 
-        let mut trs = StdTransaction::new_by(3, deployer, fee, self.next_unique_tx_timestamp());
-        trs.push_action(action_ref(Box::new(asset_create)))
+        let mut trs = Builder::standard_by(3, deployer, fee, self.next_unique_tx_timestamp())
+            .expect("type-3 transaction");
+        trs.push_action(typed(asset_create))
             .map_err(|e| format!("Failed to add AssetCreate action: {:?}", e))?;
-        trs.push_action(action_ref(Box::new(deploy)))
+        trs.push_action(typed(deploy))
             .map_err(|e| format!("Failed to add ContractDeploy action: {:?}", e))?;
-        trs.gas_max = Uint1::from(gas_max);
-        trs.fill_sign_account(&acc)
+        trs.set_gas_max(gas_max).expect("standard transaction");
+        trs.fill_sign_account(&acc, &mainnet::params::address_policy())
             .map_err(|e| format!("Signing failed: {:?}", e))?;
+        let trs = trs.build();
         let tx_json = tx_json(&trs);
         let txdata = trs.encode();
         let tx_hex = hex::encode(txdata.clone());
-        let tx_hash = trs.hash().to_hex();
+        let tx_id = trs.id().to_hex();
         let url = format!(
-            "{}submit/transaction?hexbody=false&only_insert_txpool=true",
+            "{}submit/transaction?encoding=raw&only_insert_txpool=true",
             self.api_base
         );
         let response = self
@@ -287,7 +304,7 @@ impl TestRunner {
             contract_address: contract_addr.to_readable(),
             tx_json,
             tx_hex,
-            tx_hash,
+            tx_id,
             contract_hex,
             contract_size,
         })

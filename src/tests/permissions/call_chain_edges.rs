@@ -107,7 +107,7 @@ pub fn register(registry: &mut TestRegistry) {
     steps.push(TestStep::MintBlock {
         description: "Mint the CALLEXT private call".to_string(),
     });
-    steps.push(verify(Some("CallNotExternal(62)")));
+    steps.push(verify(Some("CallNotExternal(461)")));
     registry.register(Box::new(SimpleTestCase {
         metadata: TestMetadata::new(
             "CCE.2",
@@ -134,12 +134,12 @@ pub fn register(registry: &mut TestRegistry) {
     steps.push(TestStep::MintBlock {
         description: "Mint the Main-entry use-call".to_string(),
     });
-    steps.push(verify(Some("CallOtherInMain(57)")));
+    steps.push(verify(Some("CallOtherInMain(456)")));
     registry.register(Box::new(SimpleTestCase {
         metadata: TestMetadata::new(
             "CCE.3",
             "Main@depth0 non-context-switch Edit call refused",
-            "A generic edit use() call from the outer main entry hits CallOtherInMain(57)",
+            "A generic edit use() call from the outer main entry hits CallOtherInMain(456)",
             TestCategory::CallLogic,
             ExpectedOutcome::Failure,
             TestPriority::P0,

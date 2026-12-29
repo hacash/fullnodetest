@@ -1,0 +1,11 @@
+[dev-dependencies]
+base = { path = "../../protocol/base" }
+field = { path = "../../protocol/field" }
+leaf = { package = "kit-test-chain", path = "../chain/tests/leaf" }
+txpool = { path = "../txpool" }
+db = { path = "../db", features = ["redb"] }
+tempfile = "3.22"
+api = { package = "node-api", path = "../api" }
+server = { package = "hacash-api", path = "../../base/api" }
+serde_json = "1"
+runtime-async = { path = "../../adapters/runtime-async" }

@@ -1,7 +1,7 @@
-# fitshc test lock v2
-# fitshc 1.0.0  params mainnet d8bf7d160e305f3e  height 100000  kernels   guard L3
+# fitshc test lock
+# fitshc params mainnet b864d9eaa3f41105  height 100000  kernels   guard L3
 
 [AsMatrixL3::as_badaddr]
-gas = compute 0 resource 0 storage 0
-revert = CastFail(71): [normal] address version 2 invalid
+gas = compute 89 resource 59 storage 0
+failure = {"cause":501,"code":501,"exit":"fault","kind":"other","origin":5,"stage":"vm","vm":501}
 result = ok

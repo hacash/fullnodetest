@@ -251,8 +251,16 @@ pub fn compile_fitsh_contract(
     // (deterministic placeholder addresses, the same convention the fitshc
     // test runtime uses). Addresses in source are rejected by the language,
     // so a snippet-level compile has to come through this entry.
-    vm::fitshc::compiler::compile_with_rv64im_and_tests_at(None, &normalized, &[], &[], &[], &[])
-        .map(|(out, _tests, _warnings)| out)
+    vm::fitshc::compiler::compile_with_rv64im_and_tests_at(
+        None,
+        &normalized,
+        &[],
+        &[],
+        &[],
+        &[],
+        &mainnet::params::address_policy(),
+    )
+    .map(|(out, _tests, _warnings)| out)
 }
 
 /// Strip the address half of `library [..]` / `inherit [..]` list entries
@@ -834,7 +842,7 @@ pub struct TestResult {
 
     pub block_heights: Vec<u64>,
 
-    pub tx_hashes: Vec<String>,
+    pub tx_ids: Vec<String>,
 
     pub contract_addresses: HashMap<String, String>,
 
@@ -852,7 +860,7 @@ impl TestResult {
             success: false,
             actual_outcome: ActualOutcome::Pending,
             block_heights: Vec::new(),
-            tx_hashes: Vec::new(),
+            tx_ids: Vec::new(),
             contract_addresses: HashMap::new(),
             error_message: None,
             execution_time_ms: 0,
@@ -1027,9 +1035,9 @@ pub struct TestContext {
 
     pub last_tx_hex: Option<String>,
 
-    pub last_tx_hash: Option<String>,
+    pub last_tx_id: Option<String>,
 
-    pub submitted_tx_hashes: Vec<String>,
+    pub submitted_tx_ids: Vec<String>,
 
     pub contract_revisions: HashMap<String, u16>,
 }

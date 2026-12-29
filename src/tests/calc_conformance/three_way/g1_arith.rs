@@ -612,11 +612,14 @@ fn g1_mixed_bitwise_shift() {
     run_mixed(
         "g1.mixed.bshl.u8u16",
         "var a = 1u8\nvar b = (byte(data, 0) as u16)\nreturn ((a << b) as bytes)",
-        2,
+        // The u16 count does not widen the u8 left operand.
+        1,
         &[
             (&[0], Ok(1)),
-            (&[9], Ok(512)),
-            (&[15], Ok(32768)),
+            (&[7], Ok(128)),
+            (&[8], Err(ARITH)),
+            (&[9], Err(ARITH)),
+            (&[15], Err(ARITH)),
             (&[16], Err(ARITH)),
             (&[200], Err(ARITH)),
         ],

@@ -31,7 +31,7 @@ pragma fitsh 1.0.0
 // NOTE: the scalar-typed-face of a heterogeneous join is a COMPILE error
 // (D9/dynamic pinned-position family, already covered by conformance
 // syn-var-annot-inexact and l1_modeling units); this pack only pins the
-// runtime side. Lists are not storable (storage CastBeValueFail(76),
+// runtime side. Lists are not storable (storage CastBeValueFail(506),
 // probed) — no storage leg here by design.
 // ============================================================================
 

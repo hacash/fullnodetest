@@ -1,20 +1,21 @@
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicU32, Ordering};
-use std::sync::{Arc, RwLock};
+use std::sync::{LazyLock, RwLock};
 
-use base::{ApiRequest, ApiResponse, Transaction};
-use field::{Address, Amount, Encode, Uint1, Uint4};
-use protocol::tx_std::StdTransaction;
-use sys::{Account, curtimes};
-use vm::action::ContractDeploy;
+use super::{ApiRequest, ApiResponse};
+use crate::wire::Builder;
+use crate::wire::curtimes;
+use base::types::TxProtocol;
+use field::{Address, Amount, Encode, Uint4};
+use sys::Account;
 
 use crate::testing::{TestRegistry, TestResult};
 use crate::tests;
 
 lazy_static::lazy_static! {
     static ref TEST_RESULTS: RwLock<HashMap<String, TestResult>> = RwLock::new(HashMap::new());
-    static ref TEST_REGISTRY: RwLock<Option<TestRegistry>> = RwLock::new(None);
 }
+static TEST_REGISTRY: LazyLock<TestRegistry> = LazyLock::new(tests::create_registry);
 
 static USER_NONCE_COUNTER: AtomicU32 = AtomicU32::new(1);
 
@@ -27,15 +28,15 @@ fn next_user_deploy_nonce() -> u32 {
     (entropy ^ seq.rotate_left(13) ^ 0x6A09_E667) | 0x4000_0000
 }
 
-pub fn init_registry() {
-    *TEST_REGISTRY.write().expect("test registry lock") = Some(tests::create_registry());
+pub fn init_registry() -> &'static TestRegistry {
+    LazyLock::force(&TEST_REGISTRY)
 }
 
-pub fn set_test_results(results: &[TestResult]) {
+pub fn set_test_results(results: Vec<TestResult>) {
     let mut stored = TEST_RESULTS.write().expect("test result lock");
     stored.clear();
     for result in results {
-        stored.insert(result.metadata.id.clone(), result.clone());
+        stored.insert(result.metadata.id.clone(), result);
     }
 }
 
@@ -51,11 +52,7 @@ fn deploy_error(message: impl Into<String>) -> ApiResponse {
 }
 
 pub(crate) fn status_response(_req: ApiRequest) -> ApiResponse {
-    let count = TEST_REGISTRY
-        .read()
-        .expect("test registry lock")
-        .as_ref()
-        .map_or(0, TestRegistry::count);
+    let count = TEST_REGISTRY.count();
     let result_count = TEST_RESULTS.read().expect("test result lock").len();
     ApiResponse::json(format!(
         r#"{{"ret":0,"tests":{},"results":{}}}"#,
@@ -175,7 +172,7 @@ fn result_view(result: &TestResult) -> TestResultView {
 }
 
 pub(crate) fn test_list_response(_req: ApiRequest) -> ApiResponse {
-    let registry = tests::create_registry();
+    let registry = init_registry();
     let tests = registry
         .all_tests()
         .into_iter()
@@ -216,7 +213,7 @@ pub(crate) fn test_detail_response(req: ApiRequest) -> ApiResponse {
     let Some(test_id) = req.query("test_id").or_else(|| req.query("id")) else {
         return json_error("missing test_id query parameter");
     };
-    let registry = tests::create_registry();
+    let registry = init_registry();
     let body = registry.get(test_id).map(metadata_view).map_or_else(
         || "null".to_owned(),
         |view| serde_json::to_string(&view).unwrap(),
@@ -237,7 +234,7 @@ pub(crate) fn deploy_info_response(_req: ApiRequest) -> ApiResponse {
         .and_then(|client| {
             client
                 .get(format!(
-                    "{}query/balance?address={}",
+                    "{}balance?address={}",
                     api_base,
                     address.to_readable()
                 ))
@@ -266,14 +263,14 @@ pub(crate) fn compile_deploy_response(req: ApiRequest) -> ApiResponse {
     };
     let nonce = next_user_deploy_nonce();
     let source = crate::testing::contracts::normalize_fitsh_source(code);
-    let (contract_obj, _, _) = match vm::fitshc::compile(&source) {
+    let (contract_obj, _, _) = match vm::fitshc::compile(&source, &mainnet::params::address_policy()) {
         Ok(value) => value,
         Err(error) => return ApiResponse::json(serde_json::json!({"success":false,"error":format!("Compilation error: {:?}", error),"nonce":nonce}).to_string()),
     };
     let account = Account::create_by_password("123457").expect("built-in test account");
     let address = Address::from(*account.address());
     let fee = Amount::from("8:244").expect("valid deploy fee");
-    let mut action = ContractDeploy::new();
+    let mut action = crate::wire::deploy_action();
     action.nonce = Uint4::from(nonce);
     action.contract = contract_obj.into_sto();
     let contract_size = action.contract.size();
@@ -283,13 +280,21 @@ pub(crate) fn compile_deploy_response(req: ApiRequest) -> ApiResponse {
         &field::BytesW2::default(),
         &action.contract,
     );
-    let contract_address = vm::ContractAddress::calculate(&address, &Uint4::from(nonce));
-    let mut tx = StdTransaction::new_by(3, address, fee.clone(), curtimes());
-    tx.push_action_in(Arc::new(action.clone()));
-    tx.gas_max = Uint1::from(64);
-    if let Err(error) = tx.fill_sign_account(&account) {
+    let contract_address = vm::ContractAddress::calculate(
+        &address,
+        &Uint4::from(nonce),
+        &mainnet::params::address_policy(),
+    )
+    .unwrap();
+    let mut tx =
+        Builder::standard_by(3, address, fee.clone(), curtimes()).expect("type-3 transaction");
+    tx.push_action(mainnet::Action::ContractDeploy(action.clone()))
+        .unwrap();
+    tx.set_gas_max(64).expect("standard transaction");
+    if let Err(error) = tx.fill_sign_account(&account, &mainnet::params::address_policy()) {
         return deploy_error(format!("signing failed: {}", error));
     }
+    let tx = tx.build();
     ApiResponse::json(
         serde_json::json!({
             "success": true,
@@ -322,14 +327,15 @@ pub(crate) fn submit_deploy_response(req: ApiRequest) -> ApiResponse {
         return deploy_error("missing nonce");
     };
     let source = crate::testing::contracts::normalize_fitsh_source(code);
-    let (contract_obj, _, _) = match vm::fitshc::compile(&source) {
-        Ok(value) => value,
-        Err(error) => return deploy_error(format!("compilation failed: {:?}", error)),
-    };
+    let (contract_obj, _, _) =
+        match vm::fitshc::compile(&source, &mainnet::params::address_policy()) {
+            Ok(value) => value,
+            Err(error) => return deploy_error(format!("compilation failed: {:?}", error)),
+        };
     let account = Account::create_by_password("123457").expect("built-in test account");
     let address = Address::from(*account.address());
     let fee = Amount::from("8:244").expect("valid deploy fee");
-    let mut action = ContractDeploy::new();
+    let mut action = crate::wire::deploy_action();
     action.nonce = Uint4::from(nonce);
     action.contract = contract_obj.into_sto();
     action.protocol_cost = crate::testing::runner::estimate_contract_protocol_cost_auto(
@@ -338,13 +344,20 @@ pub(crate) fn submit_deploy_response(req: ApiRequest) -> ApiResponse {
         &field::BytesW2::default(),
         &action.contract,
     );
-    let contract_address = vm::ContractAddress::calculate(&address, &Uint4::from(nonce));
-    let mut tx = StdTransaction::new_by(3, address, fee, curtimes());
-    tx.push_action_in(Arc::new(action));
-    tx.gas_max = Uint1::from(64);
-    if let Err(error) = tx.fill_sign_account(&account) {
+    let contract_address = vm::ContractAddress::calculate(
+        &address,
+        &Uint4::from(nonce),
+        &mainnet::params::address_policy(),
+    )
+    .unwrap();
+    let mut tx = Builder::standard_by(3, address, fee, curtimes()).expect("type-3 transaction");
+    tx.push_action(mainnet::Action::ContractDeploy(action))
+        .unwrap();
+    tx.set_gas_max(64).expect("standard transaction");
+    if let Err(error) = tx.fill_sign_account(&account, &mainnet::params::address_policy()) {
         return deploy_error(format!("signing failed: {}", error));
     }
+    let tx = tx.build();
     let api_base = crate::automation::config::local_api_base_from_ini(
         &crate::automation::config::resolve_config_path(),
     );
@@ -354,7 +367,7 @@ pub(crate) fn submit_deploy_response(req: ApiRequest) -> ApiResponse {
     };
     let submit = match client
         .post(format!(
-            "{}submit/transaction?hexbody=false&only_insert_txpool=true",
+            "{}submit/transaction?encoding=raw&only_insert_txpool=true",
             api_base
         ))
         .body(tx.encode())
@@ -370,17 +383,17 @@ pub(crate) fn submit_deploy_response(req: ApiRequest) -> ApiResponse {
     }
     let mint = crate::mining::mine_block(&api_base);
     let latest = client
-        .get(format!("{}query/latest", api_base))
+        .get(format!("{}latest", api_base))
         .send()
         .and_then(|response| response.text())
         .unwrap_or_default();
     let block_height = serde_json::from_str::<serde_json::Value>(&latest)
         .ok()
         .and_then(|v| v.get("height").and_then(|h| h.as_u64()));
-    let tx_hash = parsed
+    let tx_id = parsed
         .get("data")
-        .and_then(|v| v.get("hash"))
-        .or_else(|| parsed.get("hash"))
+        .and_then(|v| v.get("id"))
+        .or_else(|| parsed.get("id"))
         .and_then(|v| v.as_str());
     let (success, mint_error) = match &mint {
         Ok(_) => (true, serde_json::Value::Null),
@@ -390,7 +403,7 @@ pub(crate) fn submit_deploy_response(req: ApiRequest) -> ApiResponse {
         serde_json::json!({
             "success": success,
             "error": mint_error,
-            "tx_hash": tx_hash,
+            "tx_id": tx_id,
             "block_height": block_height,
             "contract_address": contract_address.to_readable(),
         })

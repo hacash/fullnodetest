@@ -38,7 +38,7 @@ fn smoke_divzero_trap_three_way() {
     assert_eq!(
         b,
         Obs::Trap(155),
-        "B div-zero chain surface drifted: {} (expect CalcTrap(155) wrap)",
+        "B div-zero chain surface drifted: {} (expect CalcTrap(801) wrap)",
         b.repr()
     );
 

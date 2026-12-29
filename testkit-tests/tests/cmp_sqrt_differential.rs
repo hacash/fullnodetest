@@ -34,9 +34,9 @@
 //! through the AOT backend and compared to the interpreter engine
 //! (output / abort class / exit code).
 
-use vm::calc::SpaceCap;
-use vm::calc::interp::{self, CalcAbort};
-use vm::calc::verify::verify_container_with_cap;
+use rv64::SpaceCap;
+use rv64::interp::{self, CalcAbort};
+use rv64::verify::verify_container_with_cap;
 use vm::fitshc::{Rv64imBodyMeta, compile_rv64im_body_kernel};
 use vm::ir::rv64::Rv64Mode;
 use vm::lang::Tokenizer;
@@ -73,8 +73,10 @@ fn be8(v: u64) -> Vec<u8> {
 
 /* ---------------- engine mounting ------------------------------------- */
 
-fn compile_container(body: &str, m: Rv64Mode) -> vm::calc::container::CalcContainer {
-    let tokens = Tokenizer::new(body.as_bytes()).parse().expect("tokenize");
+fn compile_container(body: &str, m: Rv64Mode) -> rv64::container::CalcContainer {
+    let tokens = Tokenizer::new(body.as_bytes(), test_address_policy())
+        .parse()
+        .expect("tokenize");
     let bytes = compile_rv64im_body_kernel(
         "cmp_sqrt_kernel",
         tokens,
@@ -87,9 +89,10 @@ fn compile_container(body: &str, m: Rv64Mode) -> vm::calc::container::CalcContai
             ..Rv64imBodyMeta::default()
         },
         &SpaceCap::new(0),
+        &test_address_policy(),
     )
     .unwrap_or_else(|e| panic!("body must compile ({m:?}): {e}\n{body}"));
-    let (c, _) = vm::calc::container::CalcContainer::decode(&bytes).expect("container decodes");
+    let (c, _) = rv64::container::CalcContainer::decode(&bytes).expect("container decodes");
     c
 }
 
@@ -130,9 +133,9 @@ fn run_case(c: &Case, m: Rv64Mode) {
     // AOT parity (feature-gated backend): same lowered code, both engines.
     #[cfg(all(feature = "calc-aot", target_arch = "x86_64"))]
     {
-        let aot = vm::calc::aot::aot_compile(&module)
+        let probe = rv64_probe::Probe::new(&container, &SpaceCap::new(0))
             .unwrap_or_else(|| panic!("[{} {m:?}] aot compile refused", c.id));
-        let (out, _ar, _am) = aot.run_with_state(&module, &container, &c.input, BUDGET);
+        let (out, _regs, _mem) = probe.run_with_state(&c.input, BUDGET);
         match (&c.want, out.abort.is_none(), out.exit_code) {
             (Want::Ok(w), true, 0) => assert_eq!(
                 out.output.as_deref(),
@@ -352,4 +355,13 @@ fn d8_u128_cmp_nil_face_preserved_three_modes() {
             m,
         );
     }
+}
+
+fn test_address_policy() -> chain_policy::ChainPolicy {
+    hvm_address::VmPolicy::bind_versions(
+        chain_policy::ChainPolicy::from_bits(35, chain_policy::Signer::ReservedLow32(0)).unwrap(),
+        1,
+        5,
+    )
+    .unwrap()
 }

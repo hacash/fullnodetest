@@ -6,7 +6,7 @@
     "function_reports": [],
     "function_size": 65535
   },
-  "fitsh_toml_sha256": "96bfc670753dbb93f736d5d8b4e83a21ac217ff1cc830ae35e377c72dc9cf568",
+  "fitsh_toml_sha256": "3118d2b2c9d8450fe8f9e52d42640fd6e41972a53fb36c6681379b8e03bb495d",
   "fitshc": "1.0.0",
   "flags": {
     "assert_as_require_line": false,
@@ -20,6 +20,12 @@
   "kernels": [
     {
       "cargo": "cargo 1.92.0 (344c4567c 2025-10-21)",
+      "deps": [
+        {
+          "path": "calc/double.rs",
+          "sha256": "d6d2b4a2b9cd9469738ae97d00a766b6e63e36f6e6efb10bad159b2543055576"
+        }
+      ],
       "image_id": "faf2593c3168873efda1c8d7198d5aedc1e680f18fecae2799f8bf5f022ef7ca",
       "name": "double",
       "recipe": "rv64im",
@@ -27,6 +33,12 @@
     },
     {
       "cargo": "cargo 1.92.0 (344c4567c 2025-10-21)",
+      "deps": [
+        {
+          "path": "calc/checksum.rs",
+          "sha256": "34ead82f5f9b802b13040747b9dacfde7158bac05923ffd14ea992e28b1bdefc"
+        }
+      ],
       "image_id": "aab3fe6a18dd2b692bad016dcfc6262d12cbd854f9e686a5284db23a2110f460",
       "name": "checksum",
       "recipe": "rv64im",
@@ -55,7 +67,7 @@
     },
     {
       "path": "fitsh.toml",
-      "sha256": "96bfc670753dbb93f736d5d8b4e83a21ac217ff1cc830ae35e377c72dc9cf568"
+      "sha256": "3118d2b2c9d8450fe8f9e52d42640fd6e41972a53fb36c6681379b8e03bb495d"
     }
   ],
   "unit": "Calc"

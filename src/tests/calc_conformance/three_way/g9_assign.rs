@@ -1,5 +1,4 @@
 use std::sync::{Mutex, MutexGuard, OnceLock};
-use std::time::{Duration, Instant};
 
 use vm::fitshc::Rv64imBodyMeta;
 use vm::ir::rv64::Rv64Mode;
@@ -10,34 +9,10 @@ use super::harness::{self, Obs};
 static G9_ASSIGN_LOCK: OnceLock<Mutex<()>> = OnceLock::new();
 
 fn g9_lock() -> MutexGuard<'static, ()> {
-    static PORT_GUARD_DONE: std::sync::atomic::AtomicBool =
-        std::sync::atomic::AtomicBool::new(false);
-    if !PORT_GUARD_DONE.swap(true, std::sync::atomic::Ordering::SeqCst) {
-        wait_for_free_node_port();
-    }
     G9_ASSIGN_LOCK
         .get_or_init(|| Mutex::new(()))
         .lock()
         .unwrap_or_else(|p| p.into_inner())
-}
-
-fn wait_for_free_node_port() {
-    let client = reqwest::blocking::Client::builder()
-        .no_proxy()
-        .timeout(Duration::from_millis(400))
-        .build()
-        .expect("probe client");
-    let deadline = Instant::now() + Duration::from_secs(480);
-    while Instant::now() < deadline {
-        let probe = client.get("http://127.0.0.1:18098/query/latest").send();
-        match probe {
-            Err(_) => return,
-            Ok(_) => {
-                return;
-            }
-        }
-    }
-    panic!("g9_assign: port 18098 still held after 8 min — another group's suite is running");
 }
 
 fn meta(mode: Rv64Mode) -> Rv64imBodyMeta {

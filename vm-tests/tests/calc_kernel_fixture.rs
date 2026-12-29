@@ -12,9 +12,9 @@
 #[cfg(feature = "execute")]
 #[test]
 fn calckernel_fixture_digest_matches_oracles() {
-    use vm::calc::container::CalcContainer;
-    use vm::calc::interp;
-    use vm::calc::verify::verify_container;
+    use vm::rt::calc::container::CalcContainer;
+    use rv64::interp;
+    use vm::rt::calc::verify::verify_container;
 
     let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/calckernel");
     let code = std::fs::read(format!("{dir}/image_code.bin")).expect("fixture image_code.bin");
@@ -30,7 +30,7 @@ fn calckernel_fixture_digest_matches_oracles() {
     .expect("entry hex");
 
     let container = CalcContainer::from_regions(
-        vm::calc::CALC_PROFILE_RV64IM,
+        vm::rt::calc::CALC_PROFILE_RV64IM,
         16,
         entry,
         code,

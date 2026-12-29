@@ -1,61 +1,9 @@
-use std::fs;
-use std::path::PathBuf;
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::thread;
-use std::time::{Duration, Instant};
-
 use super::common::{self, OfficialImage};
 
 use crate::testing::registry::SimpleTestCase;
 use crate::testing::types::{
     Assertion, ContractSource, ExpectedOutcome, TestCategory, TestMetadata, TestPriority, TestStep,
 };
-
-const API_PORT: u16 = 18098;
-const P2P_PORT: u16 = 13031;
-
-fn node_dir() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("target/calc-conformance")
-}
-
-fn write_node_config() -> PathBuf {
-    let dir = node_dir();
-    let data = dir.join("data");
-    let _ = fs::remove_dir_all(&data);
-    fs::create_dir_all(&data).expect("data dir");
-    let ini = dir.join("test.ini");
-    fs::write(
-        &ini,
-        format!(
-            "[engine]\ndata_dir = {data}\nfast_sync = false\n\n\
-             [p2p]\nlisten_ip = 127.0.0.1\nlisten_port = {p2p}\nfind_nodes = false\naccept_nodes = false\n\n\
-             [mint]\nchain_id = 1\ndiamond_form = true\n\n\
-             [vm]\nlog_enable = false\n\n\
-             [server]\nenable = true\nlisten_ip = 127.0.0.1\nlisten_port = {api}\n\n\
-             [miner]\nenable = true\nreward = 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9\nmessage = calc_conformance\n",
-            data = data.display(),
-            p2p = P2P_PORT,
-            api = API_PORT,
-        ),
-    )
-    .expect("write ini");
-    ini
-}
-
-static NODE_STARTED: AtomicBool = AtomicBool::new(false);
-
-fn api_ready(api: &str) -> bool {
-    let client = reqwest::blocking::Client::builder()
-        .no_proxy()
-        .timeout(Duration::from_millis(300))
-        .build()
-        .unwrap();
-    client
-        .get(format!("{api}query/latest"))
-        .send()
-        .map(|r| r.status().is_success())
-        .unwrap_or(false)
-}
 
 pub fn chain_runner() -> std::sync::MutexGuard<'static, crate::testing::runner::TestRunner> {
     static R: std::sync::OnceLock<std::sync::Mutex<crate::testing::runner::TestRunner>> =
@@ -69,40 +17,23 @@ pub fn chain_runner() -> std::sync::MutexGuard<'static, crate::testing::runner::
 }
 
 pub fn launch_node() -> String {
-    let api = format!("http://127.0.0.1:{API_PORT}/");
-    if NODE_STARTED.swap(true, Ordering::SeqCst) {
-        let start = Instant::now();
-        while start.elapsed() < Duration::from_secs(120) {
-            if api_ready(&api) {
-                return api;
-            }
-            thread::sleep(Duration::from_millis(50));
-        }
-        panic!("in-process fullnode never became ready on {api}");
-    }
-    let ini = write_node_config();
-    let ini_str = ini.to_string_lossy().into_owned();
-    thread::spawn(move || {
-        crate::fullnode(&ini_str);
-    });
-    let client = reqwest::blocking::Client::builder()
-        .no_proxy()
-        .timeout(Duration::from_millis(300))
-        .build()
+    static NODE: std::sync::OnceLock<crate::Simulation> = std::sync::OnceLock::new();
+    NODE.get_or_init(|| {
+        let cfg = server::http::ServerConfig {
+            listen_port: 0,
+            enable: true,
+            debug_routes: true,
+            ..Default::default()
+        };
+        let author = field::Address::from_readable(
+            "1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9",
+            mainnet::params::address_policy().context(),
+        )
         .unwrap();
-    let start = Instant::now();
-    let mut ok = false;
-    while start.elapsed() < Duration::from_secs(120) {
-        if let Ok(resp) = client.get(format!("{api}query/latest")).send()
-            && resp.status().is_success()
-        {
-            ok = true;
-            break;
-        }
-        thread::sleep(Duration::from_millis(50));
-    }
-    assert!(ok, "in-process fullnode did not come up on {api}");
-    api
+        crate::Simulation::open(cfg, author).expect("start isolated conformance node")
+    })
+    .api_base
+    .clone()
 }
 
 fn wrapper_contract(image: &OfficialImage, container_hex: &str) -> ContractSource {
@@ -221,11 +152,11 @@ fn measure_cycles(image: &OfficialImage) -> u64 {
         Err(_) => return 10_000,
     };
     let cap = common::production_cap();
-    let module = match vm::calc::verify::verify_container_with_cap(&c, &cap) {
+    let module = match rv64::verify::verify_container_with_cap(&c, &cap) {
         Ok(m) => m,
         Err(_) => return 10_000,
     };
-    let (r, _, _, _) = vm::calc::interp::run_with_state(&module, &c, &[], 50_000_000);
+    let (r, _, _, _) = rv64::interp::run_with_state(&module, &c, &[], 50_000_000);
     match r {
         Ok(run) => run.cycles_used,
         Err((_, used)) => used,

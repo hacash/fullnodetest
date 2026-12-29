@@ -1,11 +1,4 @@
-//! Golden T7 C2 regression locks: the cross-contract header/call-check
-//! feature is OPT-IN (`--header-check`). With the flag (default off), the
-//! three misuse shapes — a call to a missing own function (`self.f`), a
-//! parent-less `super.f` and a parent-less `upper.f` — all build; with
-//! `--header-check` they must keep reporting all three. The wrong-name /
-//! wrong-visibility misuse fails at RUNTIME with the deterministic call
-//! dispatch error (see the backend test
-//! `t7_c2_wrong_super_call_fails_at_runtime` in `testrt.rs`).
+//! Explicit header checking and the default behavior without header checks.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -28,6 +21,7 @@ fn write(dir: &Path, name: &str, text: &str) {
 /// Run `fitshc build <args..>` with cwd = `dir`; returns (ok, stderr).
 fn build(dir: &Path, args: &[&str]) -> (bool, String) {
     let out = Command::new(bin())
+        .args(["--address-policy", "35:0:1:5"])
         .arg("build")
         .args(args)
         .current_dir(dir)

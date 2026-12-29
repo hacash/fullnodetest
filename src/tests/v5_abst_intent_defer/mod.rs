@@ -514,7 +514,7 @@ fn register_payable_call_block(registry: &mut TestRegistry) {
     ));
     steps.push(expect_reject(
         "CALL out of PayableHAC abst context",
-        "ActCallError(95): CallInAbst(56)",
+        "ActCallError(604): CallInAbst(455)",
     ));
 
     registry.register(Box::new(SimpleTestCase {
@@ -540,7 +540,7 @@ fn register_payable_extaction_block(registry: &mut TestRegistry) {
     ));
     steps.push(expect_reject(
         "EXTACTION in PayableHAC abst context",
-        "ActDisabled(23): action not supported in current call context",
+        "ActDisabled(363): action not supported in current call context",
     ));
 
     registry.register(Box::new(SimpleTestCase {
@@ -566,7 +566,7 @@ fn register_payable_reenter(registry: &mut TestRegistry) {
     ));
     steps.push(expect_reject(
         "self-reentry through EXTACTION blocked",
-        "ActDisabled(23): action not supported in current call context",
+        "ActDisabled(363): action not supported in current call context",
     ));
 
     registry.register(Box::new(SimpleTestCase {
@@ -904,7 +904,7 @@ fn register_nested_defer(registry: &mut TestRegistry) {
     ));
     steps.push(expect_reject(
         "nested defer registration refused",
-        "DeferredError(152): defer can only be registered from",
+        "DeferredError(653): defer can only be registered from",
     ));
 
     registry.register(Box::new(SimpleTestCase {
@@ -1144,7 +1144,7 @@ fn register_defer_nested_limit(registry: &mut TestRegistry) {
     ));
     steps.push(expect_reject(
         "nested defer over the hard limit refused",
-        "DeferredError(152): defer can only be registered from",
+        "DeferredError(653): defer can only be registered from",
     ));
 
     registry.register(Box::new(SimpleTestCase {

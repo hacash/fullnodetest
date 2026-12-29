@@ -31,10 +31,10 @@ fn expect_bytes(obs: &Obs, bytes: &[u8], what: &str) {
 }
 
 fn b_must_reject(body: &str, frag: &str) {
-    let tokens = vm::lang::Tokenizer::new(body.as_bytes())
+    let tokens = vm::lang::Tokenizer::new(body.as_bytes(), mainnet::params::address_policy())
         .parse()
         .expect("tokenize");
-    let cap = vm::calc::SpaceCap::new(0);
+    let cap = rv64::SpaceCap::new(0);
     match vm::fitshc::compile_rv64im_body_kernel(
         "tw_kernel",
         tokens,
@@ -44,6 +44,7 @@ fn b_must_reject(body: &str, frag: &str) {
         &[],
         &Rv64imBodyMeta::default(),
         &cap,
+        &mainnet::params::address_policy(),
     ) {
         Ok(_) => panic!("rv64 must reject map body:\n{body}"),
         Err(e) => {

@@ -4,7 +4,7 @@ pragma fitsh 1.0.0
 // guard-matrix/instance cell: instance_exit @ L3 (the L3 immediate-failure
 // face of the C7 internal exit receipt cell -- the insurance-tier internal
 // exit slot).
-// The level is injected by pack run.sh via --guard-level L3; the lock header
+// The level is injected by pack compat/run.py via --guard-level L3; the lock header
 // guard L3 pins the real level.
 // Cell expectation: the 17B bad wire fails its receipt -- the failure is in
 // the produce frame that produces the value (N18 probe revert trace:

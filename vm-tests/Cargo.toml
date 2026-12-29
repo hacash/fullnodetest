@@ -4,29 +4,28 @@ version = "1.0.0"
 edition = "2024"
 publish = false
 
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
-#
 
 [dependencies]
-vm = { path = "../../fullnode/vm", features = ["calc-testkit"] }
+chain-policy = { path = "../../protocol/policy" }
+hvm-address = { path = "../../hvm/address" }
+# The calc container, verifier, decoder, and instruction types live in vmwire's
+# runtime surface; RV64 execution helpers live in hvm/rv64.
+vm = { package = "vmwire", path = "../../hvm/wire", features = ["program"] }
+rv64 = { path = "../../hvm/rv64" }
+fitsh_compiler = { package = "fitsh-compiler", path = "../../fitshc/compiler" }
+base = { path = "../../protocol/base", default-features = false }
+field = { path = "../../protocol/field" }
+sys = { path = "../../protocol/sys" }
 
-[dev-dependencies]
-base  = { path = "../../fullnode/base", default-features = false }
-field = { path = "../../fullnode/field" }
-sys   = { path = "../../fullnode/sys" }
-# Differential-testing oracles for the calc interpreter (never runtime deps).
-# ckb-vm: full-program differential engine (memory ops, MULH family).
-# softcore-rv64: instruction-level golden oracle (Sail RISC-V spec
-#   translation). Both hard-pinned, mirroring FN vm [dev-dependencies].
+# Differential-testing oracles for calc (never runtime deps).
 ckb-vm = "=0.24.13"
 softcore-rv64 = "=0.6.0"
+# Production HVM sandbox used by the differential test oracle.
+devchain = { path = "../../fitshc/devchain", features = ["execute"] }
+protocol = { path = "../../protocol/protocol" }
+rv64-probe = { path = "../rv64-probe" }
+
+[features]
+default = ["execute", "calc-aot"]
+execute = []
+calc-aot = []

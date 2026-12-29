@@ -365,7 +365,7 @@ fn register_j4b(r: &mut TestRegistry) {
             s.push(TestStep::Verify {
                 description: "Verify rejection: over-borrow beyond max debt".into(),
                 assertion: Assertion::TxFailure {
-                    error_contains: Some("ThrowAbort(151): VM return failed: nil".into()),
+                    error_contains: Some("ThrowAbort(652): VM return failed: nil".into()),
                 },
             });
             s

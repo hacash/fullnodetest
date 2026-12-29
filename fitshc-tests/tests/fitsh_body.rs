@@ -1,6 +1,4 @@
-//! End-to-end tests for native fitsh kernel bodies
-//! (`function rv64im f(...) { ... }`) — no rust toolchain involved, so
-//! these run in every default `cargo test` invocation.
+//! Native FitSH kernel bodies from source through execution.
 
 use std::path::Path;
 
@@ -43,10 +41,13 @@ fn body_kernel_builds_compiles_and_deploys() {
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(&fitsh_path, BODY_CONTRACT).unwrap();
 
-    let (out, artifacts, warnings, _, _) =
-        compile_fitsh_with_calcs(BODY_CONTRACT, &fitsh_path, &cfg).unwrap();
-    // WP2: the compiler no longer remarks on capacity — deploy-time sizing
-    // is the chain's business (kernel_warnings is empty).
+    let (out, artifacts, warnings, _, _) = compile_fitsh_with_calcs(
+        BODY_CONTRACT,
+        &fitsh_path,
+        &cfg,
+        &hacash_params::address_policy(),
+    )
+    .unwrap();
     assert!(warnings.is_empty(), "{warnings:?}");
     assert_eq!(artifacts.len(), 1);
     let a = &artifacts[0];
@@ -58,12 +59,8 @@ fn body_kernel_builds_compiles_and_deploys() {
     assert!(a.container_bytes.starts_with(b"HCF1"));
     assert_eq!(a.profile_byte, 0x02, "default lowering is compressed");
 
-    // BTP WP3/WP4 sync: the lib compile never writes files (the retired
-    // `hcf1_path` field is gone from KernelArtifact; artifacts go through
-    // the bin's publish transaction into `<target>/<flavor>/`). Drive the
-    // real bin for the on-disk contract: `<target>/release/fold.hcf1` ==
-    // container bytes.
     let bin_out = std::process::Command::new(env!("CARGO_BIN_EXE_fitshc"))
+        .args(["--address-policy", "35:0:1:5"])
         .arg("build")
         .arg(&fitsh_path)
         .arg("--target")
@@ -96,6 +93,7 @@ fn body_kernel_run_and_image_paths() {
         BODY_CONTRACT,
         &cap,
         vm::lang::syntax::GuardLevel::default(),
+        &hacash_params::address_policy(),
     )
     .unwrap();
     assert_eq!(name, "fold");
@@ -118,6 +116,7 @@ fn body_kernel_meta_errors_carry_through() {
         &bad,
         &cap,
         vm::lang::syntax::GuardLevel::default(),
+        &hacash_params::address_policy(),
     )
     .unwrap_err();
     assert!(err.contains("rv64im/rv64imc"), "{err}");
@@ -129,6 +128,7 @@ fn body_kernel_meta_errors_carry_through() {
         &bad2,
         &cap,
         vm::lang::syntax::GuardLevel::default(),
+        &hacash_params::address_policy(),
     )
     .unwrap_err();
     assert!(err2.contains("unknown '// fitshc:' key"), "{err2}");
@@ -147,6 +147,7 @@ fn body_kernel_rejects_outside_subset() {
         &bad,
         &cap,
         vm::lang::syntax::GuardLevel::default(),
+        &hacash_params::address_policy(),
     ) {
         Ok(_) => panic!("expected subset rejection"),
         Err(e) => e,
@@ -167,6 +168,7 @@ fn no_body_kernel_reports_clearly() {
         src,
         &cap,
         vm::lang::syntax::GuardLevel::default(),
+        &hacash_params::address_policy(),
     )
     .unwrap_err();
     assert!(err.contains("no native fitsh kernel body"), "{err}");
@@ -182,6 +184,7 @@ fn external_override_wins_over_body() {
         BODY_CONTRACT,
         &cap,
         vm::lang::syntax::GuardLevel::default(),
+        &hacash_params::address_policy(),
     )
     .unwrap();
     let dir = std::env::temp_dir().join("fitshc-body-override");
@@ -198,8 +201,13 @@ fn external_override_wins_over_body() {
             .collect(),
         ..BuildConfig::default()
     };
-    let (_out, artifacts, _w, _, _) =
-        compile_fitsh_with_calcs(BODY_CONTRACT, &fitsh_path, &cfg).unwrap();
+    let (_out, artifacts, _w, _, _) = compile_fitsh_with_calcs(
+        BODY_CONTRACT,
+        &fitsh_path,
+        &cfg,
+        &hacash_params::address_policy(),
+    )
+    .unwrap();
     assert_eq!(artifacts[0].origin, "prebuilt-container");
     assert_eq!(artifacts[0].name, name);
 }

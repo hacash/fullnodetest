@@ -6,10 +6,7 @@
 // bytecode channel cannot afford under resource metering.
 //
 // Container ABI: input = message bytes (padded here), output = 32-byte
-// digest, a0 = 32 on return.
-
-#[cfg(feature = "oracle")]
-use core::arch::global_asm;
+// digest. The container uses HALT, the oracle returns a0 = 32.
 
 const K: [u32; 64] = [
     0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
@@ -319,7 +316,48 @@ core::arch::global_asm!(
     "   j    .",
 );
 
+// Keep the container's byte loops independent of compiler-builtins.
+// The reference image pins their instruction count and layout.
+#[cfg(not(feature = "oracle"))]
+#[no_mangle]
+pub unsafe extern "C" fn memcpy(dst: *mut u8, src: *const u8, len: usize) -> *mut u8 {
+    let mut i = 0;
+    while i < len {
+        *dst.add(i) = *src.add(i);
+        i += 1;
+    }
+    dst
+}
+
+#[cfg(not(feature = "oracle"))]
+#[no_mangle]
+pub unsafe extern "C" fn memset(dst: *mut u8, value: i32, len: usize) -> *mut u8 {
+    for i in 0..len {
+        dst.add(i).write_volatile(value as u8);
+    }
+    dst
+}
+
+#[cfg(not(feature = "oracle"))]
+#[no_mangle]
+pub unsafe extern "C" fn memcmp(a: *const u8, b: *const u8, len: usize) -> i32 {
+    for i in 0..len {
+        let lhs = a.add(i).read();
+        let rhs = b.add(i).read();
+        if lhs != rhs {
+            return i32::from(lhs) - i32::from(rhs);
+        }
+    }
+    0
+}
+
 #[panic_handler]
 fn panic(_: &core::panic::PanicInfo) -> ! {
-    unsafe { core::arch::asm!("ebreak", options(noreturn)) }
+    // The container verifier rejects ebreak and unimp, even on panic paths.
+    #[cfg(not(feature = "oracle"))]
+    loop {}
+    #[cfg(feature = "oracle")]
+    unsafe {
+        core::arch::asm!("ebreak", options(noreturn))
+    }
 }

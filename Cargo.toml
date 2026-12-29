@@ -4,6 +4,8 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+chain-policy = { path = "../protocol/policy" }
+hvm-address = { path = "../hvm/address" }
 serde = { version = "1.0.215", features = ["derive"] }
 serde_json = "1.0"
 axum = "0.7.9"
@@ -14,26 +16,29 @@ hex = "0.4"
 futures = "0.3"
 tokio = { version = "1.49.0", features = ["rt", "rt-multi-thread", "sync", "time"] }
 getrandom = "0.3.2"
-# fullnode 1.0 workspace
-sys      = {path = "../fullnode/sys"}
-field    = {path = "../fullnode/field"}
-base     = {path = "../fullnode/base"}
-protocol = {path = "../fullnode/protocol"}
-mint     = {path = "../fullnode/mint"}
-mint-core = {path = "../fullnode/mint-core"}
-db       = {path = "../fullnode/db", default-features = false}
-# `fast-same-second-blocks`: the simulation packs several blocks per second, each
-# sharing its parent's timestamp second. Only side/test chains may relax the
-# strict ordering rule, so the flag lives on the `chain` crate and is enabled
-# here, never in a mainnet build.
-chain    = {path = "../fullnode/chain", features = ["fast-same-second-blocks"]}
-node     = {path = "../fullnode/node"}
-server   = {path = "../fullnode/server"}
-vm       = {path = "../fullnode/vm"}
-app      = {path = "../fullnode/app"}
-x16rs    = {path = "../fullnode/x16rs"}
-hacash-params = {path = "../fullnode/hacash-params"}
-fitshc   = {path = "../fullnode/fitshc"}
+
+sys = { path = "../protocol/sys" }
+field = { path = "../protocol/field" }
+base = { path = "../protocol/base", features = ["test-context"] }
+protocol = { path = "../protocol/protocol", features = ["execute"] }
+mainnet-exec-params = { path = "../mainnet/exec-params" }
+hacash-params = { path = "../mainnet/params" }
+vmwire = { path = "../hvm/wire", features = ["actions", "program"] }
+hvm = { path = "../hvm", features = ["execute"] }
+rv64 = { path = "../hvm/rv64" }
+vm = { package = "fitsh-compiler", path = "../fitshc/compiler" }
+devchain = { path = "../fitshc/devchain", features = ["execute"] }
+mainnet = { path = "../fullnode/mainnet", features = ["node"] }
+engine = { path = "../kit/engine", features = ["execute"] }
+chain = { path = "../kit/chain", features = ["execute"] }
+node = { path = "../kit/node", features = ["execute"] }
+api = { package = "node-api", path = "../kit/api" }
+hvm-api = { path = "../fullnode/hvm-api" }
+app = { path = "../kit/app", features = ["http"] }
+runtime-tokio = { path = "../fullnode/runtime-tokio" }
+http-axum = { path = "../fullnode/http-axum" }
+server = { package = "hacash-api", path = "../base/api" }
+txpool = { path = "../kit/txpool" }
 
 # crypto natives test vectors: hashes, P-256 and secp256k1 key/signature fixtures
 sha2 = "0.10.9"
@@ -48,23 +53,12 @@ blake2 = "0.10"
 name = "hacd_transfer_test"
 path = "src/bin/hacd_transfer_test.rs"
 
-[features]
-default = ["db-leveldb-sys"]
-db-sled = ["db/db-sled"]
-db-rusty-leveldb = ["db/db-rusty-leveldb"]
-db-leveldb-sys = ["db/db-leveldb-sys"]
-db-rocksdb = ["db/db-rocksdb"]
-
 [dev-dependencies]
-testkit = {path = "../fullnode/testkit"}
+mainnet-tx = { path = "../mainnet/tx" }
+rv64-probe = { path = "rv64-probe" }
 
-#
-#
-#
-#
-#
-#
-#
-#
 [workspace]
-members = [".", "fitshc-runner", "fitshc-tests", "vm-tests", "testkit-tests", "sdk-tests"]
+resolver = "2"
+exclude = ["desktop-gui"]
+members = [".", "gpu-tests", "fullnode-tests", "rv64-probe", "vm-tests", "testkit-tests", "sdk-tests", "fitshc-tests", "desktop-tests"]
+default-members = [".", "fullnode-tests", "vm-tests", "testkit-tests", "sdk-tests", "fitshc-tests", "desktop-tests"]

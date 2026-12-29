@@ -3,12 +3,12 @@
 # coverage.sh — D1 line/branch coverage runner (HARDENING H15).
 #
 # Runs `cargo llvm-cov --branch` over the FULLNODE workspace packages
-#   -p vm -p fitshc
+#   -p fitsh-compiler -p fitshc
 # producing lcov.info + an HTML report under
 #   <fullnode>/target/coverage/<YYYY-MM-DD>/
 #
 # D1 thresholds (plan §0 / §4):
-#   compiler core  (vm/src/fitshc/**, vm/src/lang/**, vm/src/ir/**, fitshc/src/**)
+#   compiler core  (compiler/src/fitshc/**, compiler/src/lang/**, compiler/src/ir/**, fitshc/src/**)
 #       line >= 95%, branch >= 90%
 #   everything else in those two packages ("glue": CLI/IO/runtime shells)
 #       line >= 80%
@@ -46,10 +46,10 @@ done
 
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd) || exit 2
 FT_ROOT=$(cd "$SCRIPT_DIR/.." && pwd) || exit 2
-FN_ROOT=$(cd "${HARDENING_FULLNODE_ROOT:-$FT_ROOT/..}" && pwd) || exit 2
-if [ ! -f "$FN_ROOT/vm/Cargo.toml" ]; then
-  echo "coverage.sh: $FN_ROOT does not look like the fullnode workspace" >&2
-  echo "  (set HARDENING_FULLNODE_ROOT to the fullnode checkout)" >&2
+FN_ROOT=$(cd "${HARDENING_FULLNODE_ROOT:-$FT_ROOT/..}/fitshc" && pwd) || exit 2
+if [ ! -f "$FN_ROOT/compiler/Cargo.toml" ]; then
+  echo "coverage.sh: $FN_ROOT does not look like the fitshc workspace" >&2
+  echo "  (set HARDENING_FULLNODE_ROOT to the next checkout)" >&2
   exit 2
 fi
 command -v cargo-llvm-cov >/dev/null 2>&1 || { echo "coverage.sh: cargo-llvm-cov not installed" >&2; exit 2; }
@@ -87,7 +87,7 @@ cd "$FN_ROOT" || exit 2
 # applied to all libtest binaries; the name matches nothing elsewhere.
 env CARGO_BUILD_JOBS=3 CARGO_NET_OFFLINE=true \
   timeout -k 60 2400 \
-  cargo +nightly llvm-cov --branch -p vm -p fitshc \
+  cargo +nightly llvm-cov --branch -p fitsh-compiler -p fitshc \
     --lcov --output-path "$OUT/lcov.info" \
     -j "$JOBS" -- \
     --skip rustc_pin_probe_accepts_local_and_rejects_bumped_version
@@ -95,7 +95,7 @@ rc=$?
 if [ "$rc" -eq 0 ] && [ "$HTML" -eq 1 ]; then
   env CARGO_BUILD_JOBS=3 CARGO_NET_OFFLINE=true \
     cargo +nightly llvm-cov report --html --output-dir "$OUT/html" \
-      -p vm -p fitshc || echo "coverage.sh: html report pass failed (lcov.info still valid)" >&2
+      -p fitsh-compiler -p fitshc || echo "coverage.sh: html report pass failed (lcov.info still valid)" >&2
 fi
 elapsed=$(( $(date +%s) - start ))
 if [ "$rc" -ne 0 ]; then
@@ -106,7 +106,7 @@ echo " llvm-cov run green (wall ${elapsed}s); lcov.info: $(wc -l <"$OUT/lcov.inf
 
 # ---------------------------------------------------------------------------
 # Aggregate lcov.info into core/glue line+branch numbers.
-#   core: vm/src/fitshc/** vm/src/lang/** vm/src/ir/** fitshc/src/**
+#   core: compiler/src/fitshc/** compiler/src/lang/** compiler/src/ir/** fitshc/src/**
 #   glue: the rest of vm/src (sandbox/gas/vm0 shells...) — fitshc has no glue.
 # (v1 classification is path-prefix based; refine if D1 review wants finer
 #  grain, e.g. separating fitshc CLI main.rs from compile path.)
@@ -117,12 +117,12 @@ import sys, collections
 core = collections.Counter(); glue = collections.Counter()
 cur = None
 def is_core(path):
-    # SF: paths may be relative (vm/src/...) or absolute (/.../vm/src/...);
+    # SF: paths may be relative (compiler/src/...) or absolute (/.../compiler/src/...);
     # match on the distinctive interior segments.
-    for p in ("/vm/src/fitshc/", "/vm/src/lang/", "/vm/src/ir/", "/fitshc/src/"):
+    for p in ("/compiler/src/fitshc/", "/compiler/src/lang/", "/compiler/src/ir/", "/fitshc/src/"):
         if p in path:
             return True
-    return path.startswith(("vm/src/fitshc/", "vm/src/lang/", "vm/src/ir/", "fitshc/src/"))
+    return path.startswith(("compiler/src/fitshc/", "compiler/src/lang/", "compiler/src/ir/", "src/"))
 for line in open(sys.argv[1]):
     if line.startswith("SF:"):
         cur = core if is_core(line[3:].strip()) else glue

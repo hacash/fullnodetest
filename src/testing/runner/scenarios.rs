@@ -15,29 +15,30 @@
 
 use super::protocol;
 use super::*;
+use hvm_address::VmPolicyExt as _;
 
 impl TestRunner {
     pub(super) fn build_scenario_ast_if_single_if_success(
         &self,
         contract_addr_str: &str,
-    ) -> Result<Box<dyn Action>, String> {
+    ) -> Result<Action, String> {
         let cond = self.build_probe_maincall_ok(contract_addr_str, "Probe.set_s1(101 as u64)")?;
         let br_if = self.build_probe_maincall_ok(contract_addr_str, "Probe.set_s2(202 as u64)")?;
         let br_else =
             self.build_probe_maincall_ok(contract_addr_str, "Probe.set_s3(303 as u64)")?;
 
         let act = protocol::action::AstIf::create_by(
-            protocol::action::AstSelect::create_list(vec![Box::new(cond)]),
-            protocol::action::AstSelect::create_list(vec![Box::new(br_if)]),
-            protocol::action::AstSelect::create_list(vec![Box::new(br_else)]),
+            protocol::action::AstSelect::create_list(vec![typed(cond)]),
+            protocol::action::AstSelect::create_list(vec![typed(br_if)]),
+            protocol::action::AstSelect::create_list(vec![typed(br_else)]),
         );
-        Ok(Box::new(act))
+        Ok(typed(act))
     }
 
     pub(super) fn build_scenario_ast_if_single_else_on_cond_fail(
         &self,
         contract_addr_str: &str,
-    ) -> Result<Box<dyn Action>, String> {
+    ) -> Result<Action, String> {
         let cond =
             self.build_probe_maincall_fail(contract_addr_str, "Probe.set_s1(111 as u64)", 9)?;
         let br_if = self.build_probe_maincall_ok(contract_addr_str, "Probe.set_s2(222 as u64)")?;
@@ -45,17 +46,17 @@ impl TestRunner {
             self.build_probe_maincall_ok(contract_addr_str, "Probe.set_s3(333 as u64)")?;
 
         let act = protocol::action::AstIf::create_by(
-            protocol::action::AstSelect::create_list(vec![Box::new(cond)]),
-            protocol::action::AstSelect::create_list(vec![Box::new(br_if)]),
-            protocol::action::AstSelect::create_list(vec![Box::new(br_else)]),
+            protocol::action::AstSelect::create_list(vec![typed(cond)]),
+            protocol::action::AstSelect::create_list(vec![typed(br_if)]),
+            protocol::action::AstSelect::create_list(vec![typed(br_else)]),
         );
-        Ok(Box::new(act))
+        Ok(typed(act))
     }
 
     pub(super) fn build_scenario_ast_if_nested_inner_else(
         &self,
         contract_addr_str: &str,
-    ) -> Result<Box<dyn Action>, String> {
+    ) -> Result<Action, String> {
         let outer_cond =
             self.build_probe_maincall_ok(contract_addr_str, "Probe.set_s1(1 as u64)")?;
         let inner_cond =
@@ -64,39 +65,38 @@ impl TestRunner {
         let inner_else =
             self.build_probe_maincall_ok(contract_addr_str, "Probe.set_s3(33 as u64)")?;
         let inner = protocol::action::AstIf::create_by(
-            protocol::action::AstSelect::create_list(vec![Box::new(inner_cond)]),
-            protocol::action::AstSelect::create_list(vec![Box::new(inner_if)]),
-            protocol::action::AstSelect::create_list(vec![Box::new(inner_else)]),
+            protocol::action::AstSelect::create_list(vec![typed(inner_cond)]),
+            protocol::action::AstSelect::create_list(vec![typed(inner_if)]),
+            protocol::action::AstSelect::create_list(vec![typed(inner_else)]),
         );
 
         let tail = self.build_probe_maincall_ok(contract_addr_str, "Probe.set_s4(44 as u64)")?;
         let outer_else =
             self.build_probe_maincall_ok(contract_addr_str, "Probe.set_s5(55 as u64)")?;
         let act = protocol::action::AstIf::create_by(
-            protocol::action::AstSelect::create_list(vec![Box::new(outer_cond)]),
-            protocol::action::AstSelect::create_list(vec![Box::new(inner), Box::new(tail)]),
-            protocol::action::AstSelect::create_list(vec![Box::new(outer_else)]),
+            protocol::action::AstSelect::create_list(vec![typed(outer_cond)]),
+            protocol::action::AstSelect::create_list(vec![typed(inner), typed(tail)]),
+            protocol::action::AstSelect::create_list(vec![typed(outer_else)]),
         );
-        Ok(Box::new(act))
+        Ok(typed(act))
     }
 
     pub(super) fn build_scenario_ast_select_min0_all_fail(
         &self,
         contract_addr_str: &str,
-    ) -> Result<Box<dyn Action>, String> {
+    ) -> Result<Action, String> {
         let fail1 =
             self.build_probe_maincall_fail(contract_addr_str, "Probe.set_s1(1 as u64)", 9)?;
         let fail2 =
             self.build_probe_maincall_fail(contract_addr_str, "Probe.set_s2(2 as u64)", 8)?;
-        let act =
-            protocol::action::AstSelect::create_by(0, 2, vec![Box::new(fail1), Box::new(fail2)]);
-        Ok(Box::new(act))
+        let act = protocol::action::AstSelect::create_by(0, 2, vec![typed(fail1), typed(fail2)]);
+        Ok(typed(act))
     }
 
     pub(super) fn build_scenario_ast_select_one_success(
         &self,
         contract_addr_str: &str,
-    ) -> Result<Box<dyn Action>, String> {
+    ) -> Result<Action, String> {
         let fail1 =
             self.build_probe_maincall_fail(contract_addr_str, "Probe.set_s1(10 as u64)", 9)?;
         let ok = self.build_probe_maincall_ok(contract_addr_str, "Probe.set_s2(20 as u64)")?;
@@ -105,15 +105,15 @@ impl TestRunner {
         let act = protocol::action::AstSelect::create_by(
             1,
             3,
-            vec![Box::new(fail1), Box::new(ok), Box::new(fail3)],
+            vec![typed(fail1), typed(ok), typed(fail3)],
         );
-        Ok(Box::new(act))
+        Ok(typed(act))
     }
 
     pub(super) fn build_scenario_ast_select_multi_success(
         &self,
         contract_addr_str: &str,
-    ) -> Result<Box<dyn Action>, String> {
+    ) -> Result<Action, String> {
         let ok1 = self.build_probe_maincall_ok(contract_addr_str, "Probe.set_s1(11 as u64)")?;
         let fail2 =
             self.build_probe_maincall_fail(contract_addr_str, "Probe.set_s2(22 as u64)", 6)?;
@@ -121,15 +121,15 @@ impl TestRunner {
         let act = protocol::action::AstSelect::create_by(
             2,
             3,
-            vec![Box::new(ok1), Box::new(fail2), Box::new(ok3)],
+            vec![typed(ok1), typed(fail2), typed(ok3)],
         );
-        Ok(Box::new(act))
+        Ok(typed(act))
     }
 
     pub(super) fn build_scenario_ast_select_all_success(
         &self,
         contract_addr_str: &str,
-    ) -> Result<Box<dyn Action>, String> {
+    ) -> Result<Action, String> {
         let ok1 = self.build_probe_maincall_ok(contract_addr_str, "Probe.set_s1(101 as u64)")?;
         let ok2 = self.build_probe_maincall_ok(contract_addr_str, "Probe.set_s2(202 as u64)")?;
         let transfer_fitsh = format!(
@@ -141,42 +141,39 @@ return 0
             contract_addr_str
         );
         let ok3 = self.build_maincall_action(&transfer_fitsh)?;
-        let act = protocol::action::AstSelect::create_list(vec![
-            Box::new(ok1),
-            Box::new(ok2),
-            Box::new(ok3),
-        ]);
-        Ok(Box::new(act))
+        let act =
+            protocol::action::AstSelect::create_list(vec![typed(ok1), typed(ok2), typed(ok3)]);
+        Ok(typed(act))
     }
 
     pub(super) fn build_scenario_ast_if_select_mixed_snapshot_recover(
         &self,
         contract_addr_str: &str,
-    ) -> Result<Box<dyn Action>, String> {
+    ) -> Result<Action, String> {
         let ok1 = self.build_probe_maincall_ok(contract_addr_str, "Probe.set_s1(10 as u64)")?;
         let inner_cond =
             self.build_probe_maincall_ok(contract_addr_str, "Probe.set_s2(20 as u64)")?;
         let inner_if_fail =
             self.build_probe_maincall_fail(contract_addr_str, "Probe.set_s3(30 as u64)", 5)?;
         let inner_if = protocol::action::AstIf::create_by(
-            protocol::action::AstSelect::create_list(vec![Box::new(inner_cond)]),
-            protocol::action::AstSelect::create_by(1, 1, vec![Box::new(inner_if_fail)]),
+            protocol::action::AstSelect::create_list(vec![typed(inner_cond)]),
+            protocol::action::AstSelect::create_by(1, 1, vec![typed(inner_if_fail)]),
             protocol::action::AstSelect::nop(),
         );
         let ok3 = self.build_probe_maincall_ok(contract_addr_str, "Probe.set_s4(40 as u64)")?;
         let act = protocol::action::AstSelect::create_by(
             2,
             3,
-            vec![Box::new(ok1), Box::new(inner_if), Box::new(ok3)],
+            vec![typed(ok1), typed(inner_if), typed(ok3)],
         );
-        Ok(Box::new(act))
+        Ok(typed(act))
     }
 
     pub(super) fn build_scenario_ast_main_abst_p2sh_baseline(
         &self,
         contract_addr: &Address,
         contract_addr_str: &str,
-    ) -> Result<Vec<Box<dyn Action>>, String> {
+    ) -> Result<Vec<Action>, String> {
         let p2sh_actions = self.build_probe_p2sh_transfer_action(
             contract_addr,
             contract_addr_str,
@@ -194,7 +191,7 @@ if Probe:probe_view() != 7 { return 84 }
 "#,
         )?;
         let mut actions = p2sh_actions;
-        actions.push(Box::new(verify));
+        actions.push(typed(verify));
         Ok(actions)
     }
 
@@ -202,7 +199,7 @@ if Probe:probe_view() != 7 { return 84 }
         &self,
         contract_addr: &Address,
         contract_addr_str: &str,
-    ) -> Result<Vec<Box<dyn Action>>, String> {
+    ) -> Result<Vec<Action>, String> {
         let fail_main = self.build_probe_maincall_fail(
             contract_addr_str,
             &format!(
@@ -232,11 +229,10 @@ if Probe.cb_mem_nil() != (1 as u64) { return 93 }
 if Probe.cb_glb_nil() != (1 as u64) { return 94 }
 "#,
         )?;
-        let rollback_guard =
-            protocol::action::AstSelect::create_by(0, 1, vec![Box::new(fail_main)]);
-        let mut actions: Vec<Box<dyn Action>> = vec![Box::new(rollback_guard)];
+        let rollback_guard = protocol::action::AstSelect::create_by(0, 1, vec![typed(fail_main)]);
+        let mut actions: Vec<Action> = vec![typed(rollback_guard)];
         actions.extend(p2sh_actions);
-        actions.push(Box::new(verify));
+        actions.push(typed(verify));
         Ok(actions)
     }
 
@@ -244,9 +240,10 @@ if Probe.cb_glb_nil() != (1 as u64) { return 94 }
         &self,
         contract_addr: &Address,
         contract_addr_str: &str,
-    ) -> Result<Vec<Box<dyn Action>>, String> {
-        let contract_caddr = vm::ContractAddress::from_addr(*contract_addr)
-            .map_err(|e| format!("ContractAddress::from_addr: {}", e))?;
+    ) -> Result<Vec<Action>, String> {
+        let contract_caddr =
+            vm::ContractAddress::from_addr(*contract_addr, &mainnet::params::address_policy())
+                .map_err(|e| format!("ContractAddress::from_addr: {}", e))?;
 
         let cond_main_fitsh = format!(
             r#"
@@ -289,34 +286,38 @@ return 1
             codeconf: vm::CodeConf::from_type(vm::CodeType::Bytecode),
             lockbox: lockbox.clone(),
         };
-        let tree = vm::action::P2shTool::build_canonical_tree(vec![leaf])
-            .map_err(|e| format!("P2shTool::build_canonical_tree: {}", e))?;
+        let tree = vm::action::P2shTool::build_canonical_tree(
+            vec![leaf],
+            &mainnet::params::address_policy(),
+        )
+        .map_err(|e| format!("P2shTool::build_canonical_tree: {}", e))?;
         let witness = BytesW2::from(vec![1u8]).map_err(|e| format!("BytesW2 witness: {}", e))?;
         let current_height = self.current_height_cached_or_query().unwrap_or(1).max(1);
-        let services =
-            app::standard_registry().map_err(|e| format!("standard registry for P2SH: {e}"))?;
-        let (script_addr, unlock_action, _) = tree
-            .build_unlock_script_prove_checked(current_height, 0, witness, &services)
+
+        let (script_addr, unlock_action) = checked_unlock(&tree, current_height, 0, witness)
             .map_err(|e| format!("build_unlock_script_prove_checked: {}", e))?;
 
-        let script_to_contract =
-            protocol::action::HacFromToTrs::new(script_addr, *contract_addr, Amount::mei(2));
+        let script_to_contract = protocol::action::HacFromToTrs::new(
+            (script_addr).into(),
+            (*contract_addr).into(),
+            Amount::mei(2),
+        );
 
-        let mut actions: Vec<Box<dyn Action>> = vec![Box::new(cond_main)];
-        actions.push(Box::new(protocol::action::HacToTrs::create_by(
+        let mut actions: Vec<Action> = vec![typed(cond_main)];
+        actions.push(typed(protocol::action::HacToTrs::create_by(
             script_addr,
             Amount::mei(6),
         )));
-        actions.push(Box::new(unlock_action));
-        actions.push(Box::new(script_to_contract));
-        actions.push(Box::new(tail_main));
+        actions.push(typed(unlock_action));
+        actions.push(typed(script_to_contract));
+        actions.push(typed(tail_main));
         Ok(actions)
     }
 
     pub(super) fn build_scenario_ast_nested_extaction_fail(
         &self,
         contract_addr_str: &str,
-    ) -> Result<Box<dyn Action>, String> {
+    ) -> Result<Action, String> {
         let fitsh = format!(
             r#"
 lib Edge = 1: {}
@@ -326,13 +327,13 @@ return 0
             contract_addr_str
         );
         let main_action = self.build_maincall_action(&fitsh)?;
-        Ok(Box::new(main_action))
+        Ok(typed(main_action))
     }
 
     pub(super) fn build_scenario_ast_callcode_extaction_fail(
         &self,
         contract_addr_str: &str,
-    ) -> Result<Box<dyn Action>, String> {
+    ) -> Result<Action, String> {
         let fitsh = format!(
             r#"
 lib Edge = 1: {}
@@ -342,13 +343,13 @@ end
             contract_addr_str
         );
         let main_action = self.build_maincall_action(&fitsh)?;
-        Ok(Box::new(main_action))
+        Ok(typed(main_action))
     }
 
     pub(super) fn build_scenario_ast_reentry_extaction_fail(
         &self,
         contract_addr_str: &str,
-    ) -> Result<Box<dyn Action>, String> {
+    ) -> Result<Action, String> {
         let fitsh = format!(
             r#"
 lib Edge = 1: {}
@@ -360,98 +361,92 @@ return 0
             contract_addr_str, contract_addr_str
         );
         let main_action = self.build_maincall_action(&fitsh)?;
-        Ok(Box::new(main_action))
+        Ok(typed(main_action))
     }
 
     pub(super) fn build_scenario_ast_select_max_zero_skips_all(
         &self,
         contract_addr_str: &str,
-    ) -> Result<Box<dyn Action>, String> {
+    ) -> Result<Action, String> {
         let ok1 = self.build_probe_maincall_ok(contract_addr_str, "Probe.set_s1(1 as u64)")?;
         let ok2 = self.build_probe_maincall_ok(contract_addr_str, "Probe.set_s2(2 as u64)")?;
-        let act = protocol::action::AstSelect::create_by(0, 0, vec![Box::new(ok1), Box::new(ok2)]);
-        Ok(Box::new(act))
+        let act = protocol::action::AstSelect::create_by(0, 0, vec![typed(ok1), typed(ok2)]);
+        Ok(typed(act))
     }
 
     pub(super) fn build_scenario_ast_if_cond_nop_takes_if_branch(
         &self,
         contract_addr_str: &str,
-    ) -> Result<Box<dyn Action>, String> {
+    ) -> Result<Action, String> {
         let br_if = self.build_probe_maincall_ok(contract_addr_str, "Probe.set_s1(111 as u64)")?;
         let br_else =
             self.build_probe_maincall_ok(contract_addr_str, "Probe.set_s2(222 as u64)")?;
         let act = protocol::action::AstIf::create_by(
             protocol::action::AstSelect::nop(),
-            protocol::action::AstSelect::create_list(vec![Box::new(br_if)]),
-            protocol::action::AstSelect::create_list(vec![Box::new(br_else)]),
+            protocol::action::AstSelect::create_list(vec![typed(br_if)]),
+            protocol::action::AstSelect::create_list(vec![typed(br_else)]),
         );
-        Ok(Box::new(act))
+        Ok(typed(act))
     }
 
     pub(super) fn build_scenario_ast_select_min_n_stops_at_max(
         &self,
         contract_addr_str: &str,
-    ) -> Result<Box<dyn Action>, String> {
+    ) -> Result<Action, String> {
         let ok1 = self.build_probe_maincall_ok(contract_addr_str, "Probe.set_s1(1 as u64)")?;
         let ok2 = self.build_probe_maincall_ok(contract_addr_str, "Probe.set_s2(2 as u64)")?;
         let ok3 = self.build_probe_maincall_ok(contract_addr_str, "Probe.set_s3(3 as u64)")?;
-        let act = protocol::action::AstSelect::create_by(
-            2,
-            2,
-            vec![Box::new(ok1), Box::new(ok2), Box::new(ok3)],
-        );
-        Ok(Box::new(act))
+        let act =
+            protocol::action::AstSelect::create_by(2, 2, vec![typed(ok1), typed(ok2), typed(ok3)]);
+        Ok(typed(act))
     }
 
     pub(super) fn build_scenario_ast_select_order_multi_success(
         &self,
         contract_addr_str: &str,
-    ) -> Result<Box<dyn Action>, String> {
+    ) -> Result<Action, String> {
         let ok1 = self.build_probe_maincall_ok(contract_addr_str, "Probe.set_s1(1 as u64)")?;
         let ok2 = self.build_probe_maincall_ok(contract_addr_str, "Probe.set_s2(2 as u64)")?;
         let ok3 = self.build_probe_maincall_ok(contract_addr_str, "Probe.set_s3(3 as u64)")?;
-        let act = protocol::action::AstSelect::create_by(
-            1,
-            3,
-            vec![Box::new(ok1), Box::new(ok2), Box::new(ok3)],
-        );
-        Ok(Box::new(act))
+        let act =
+            protocol::action::AstSelect::create_by(1, 3, vec![typed(ok1), typed(ok2), typed(ok3)]);
+        Ok(typed(act))
     }
 
     pub(super) fn build_scenario_ast_if_deep_chain_depth4_all_success(
         &self,
         contract_addr_str: &str,
-    ) -> Result<Box<dyn Action>, String> {
+    ) -> Result<Action, String> {
         let s1 = self.build_probe_maincall_ok(contract_addr_str, "Probe.set_s1(10 as u64)")?;
         let s2 = self.build_probe_maincall_ok(contract_addr_str, "Probe.set_s2(20 as u64)")?;
         let s3 = self.build_probe_maincall_ok(contract_addr_str, "Probe.set_s3(30 as u64)")?;
 
         let inner2 = protocol::action::AstIf::create_by(
-            protocol::action::AstSelect::create_list(vec![Box::new(s2)]),
-            protocol::action::AstSelect::create_list(vec![Box::new(s3)]),
+            protocol::action::AstSelect::create_list(vec![typed(s2)]),
+            protocol::action::AstSelect::create_list(vec![typed(s3)]),
             protocol::action::AstSelect::nop(),
         );
 
         let inner1 = protocol::action::AstIf::create_by(
-            protocol::action::AstSelect::create_list(vec![Box::new(s1)]),
-            protocol::action::AstSelect::create_list(vec![Box::new(inner2)]),
+            protocol::action::AstSelect::create_list(vec![typed(s1)]),
+            protocol::action::AstSelect::create_list(vec![typed(inner2)]),
             protocol::action::AstSelect::nop(),
         );
 
         let top_cond =
             self.build_probe_maincall_ok(contract_addr_str, "Probe.set_s4(40 as u64)")?;
         let act = protocol::action::AstIf::create_by(
-            protocol::action::AstSelect::create_list(vec![Box::new(top_cond)]),
-            protocol::action::AstSelect::create_list(vec![Box::new(inner1)]),
+            protocol::action::AstSelect::create_list(vec![typed(top_cond)]),
+            protocol::action::AstSelect::create_list(vec![typed(inner1)]),
             protocol::action::AstSelect::nop(),
         );
-        Ok(Box::new(act))
+        Ok(typed(act))
     }
 
     pub(super) fn build_scenario_ast_if_deep_inner_fail_isolated_by_select(
         &self,
         contract_addr_str: &str,
-    ) -> Result<Box<dyn Action>, String> {
+    ) -> Result<Action, String> {
         let ok1 = self.build_probe_maincall_ok(contract_addr_str, "Probe.set_s1(11 as u64)")?;
 
         let inner_cond =
@@ -461,36 +456,35 @@ return 0
         let inner_else =
             self.build_probe_maincall_ok(contract_addr_str, "Probe.set_s4(44 as u64)")?;
         let inner_if = protocol::action::AstIf::create_by(
-            protocol::action::AstSelect::create_list(vec![Box::new(inner_cond)]),
-            protocol::action::AstSelect::create_list(vec![Box::new(inner_if_fail)]),
-            protocol::action::AstSelect::create_list(vec![Box::new(inner_else)]),
+            protocol::action::AstSelect::create_list(vec![typed(inner_cond)]),
+            protocol::action::AstSelect::create_list(vec![typed(inner_if_fail)]),
+            protocol::action::AstSelect::create_list(vec![typed(inner_else)]),
         );
         let ok3 = self.build_probe_maincall_ok(contract_addr_str, "Probe.set_s5(55 as u64)")?;
         let act = protocol::action::AstSelect::create_by(
             2,
             2,
-            vec![Box::new(ok1), Box::new(inner_if), Box::new(ok3)],
+            vec![typed(ok1), typed(inner_if), typed(ok3)],
         );
-        Ok(Box::new(act))
+        Ok(typed(act))
     }
 
     pub(super) fn build_scenario_ast_select_state_write_rollback(
         &self,
         contract_addr_str: &str,
-    ) -> Result<Box<dyn Action>, String> {
+    ) -> Result<Action, String> {
         let fail1 =
             self.build_probe_maincall_fail(contract_addr_str, "Probe.set_s1(99 as u64)", 7)?;
         let fail2 =
             self.build_probe_maincall_fail(contract_addr_str, "Probe.set_s2(88 as u64)", 8)?;
-        let act =
-            protocol::action::AstSelect::create_by(0, 2, vec![Box::new(fail1), Box::new(fail2)]);
-        Ok(Box::new(act))
+        let act = protocol::action::AstSelect::create_by(0, 2, vec![typed(fail1), typed(fail2)]);
+        Ok(typed(act))
     }
 
     pub(super) fn build_scenario_ast_intent_defer_rollback(
         &self,
         contract_addr_str: &str,
-    ) -> Result<Box<dyn Action>, String> {
+    ) -> Result<Action, String> {
         let fail = self.build_probe_maincall_fail(
             contract_addr_str,
             &format!(
@@ -501,14 +495,14 @@ transfer_hac_to({}, zhu_to_hac(42))
             ),
             7,
         )?;
-        let act = protocol::action::AstSelect::create_by(0, 1, vec![Box::new(fail)]);
-        Ok(Box::new(act))
+        let act = protocol::action::AstSelect::create_by(0, 1, vec![typed(fail)]);
+        Ok(typed(act))
     }
 
     pub(super) fn build_scenario_ast_if_hac_transfer_branch(
         &self,
         contract_addr_str: &str,
-    ) -> Result<Box<dyn Action>, String> {
+    ) -> Result<Action, String> {
         let cond = self.build_probe_maincall_ok(contract_addr_str, "Probe.set_s1(1 as u64)")?;
 
         let if_body = format!(
@@ -522,17 +516,17 @@ Probe.set_s2(202 as u64)
         let br_else =
             self.build_probe_maincall_ok(contract_addr_str, "Probe.set_s3(303 as u64)")?;
         let act = protocol::action::AstIf::create_by(
-            protocol::action::AstSelect::create_list(vec![Box::new(cond)]),
-            protocol::action::AstSelect::create_list(vec![Box::new(br_if)]),
-            protocol::action::AstSelect::create_list(vec![Box::new(br_else)]),
+            protocol::action::AstSelect::create_list(vec![typed(cond)]),
+            protocol::action::AstSelect::create_list(vec![typed(br_if)]),
+            protocol::action::AstSelect::create_list(vec![typed(br_else)]),
         );
-        Ok(Box::new(act))
+        Ok(typed(act))
     }
 
     pub(super) fn build_scenario_ast_select_one_fail_three_success(
         &self,
         contract_addr_str: &str,
-    ) -> Result<Box<dyn Action>, String> {
+    ) -> Result<Action, String> {
         let fail1 =
             self.build_probe_maincall_fail(contract_addr_str, "Probe.set_s1(10 as u64)", 7)?;
         let ok2 = self.build_probe_maincall_ok(contract_addr_str, "Probe.set_s2(20 as u64)")?;
@@ -541,15 +535,15 @@ Probe.set_s2(202 as u64)
         let act = protocol::action::AstSelect::create_by(
             3,
             4,
-            vec![Box::new(fail1), Box::new(ok2), Box::new(ok3), Box::new(ok4)],
+            vec![typed(fail1), typed(ok2), typed(ok3), typed(ok4)],
         );
-        Ok(Box::new(act))
+        Ok(typed(act))
     }
 
     pub(super) fn build_scenario_ast_mixed_deep_gas_profile(
         &self,
         contract_addr_str: &str,
-    ) -> Result<Box<dyn Action>, String> {
+    ) -> Result<Action, String> {
         let inner_if_cond =
             self.build_probe_maincall_ok(contract_addr_str, "Probe.set_s1(1 as u64)")?;
         let inner_if_body_src = format!(
@@ -563,29 +557,28 @@ transfer_hac_to({}, zhu_to_hac(1))
         let inner_if_else =
             self.build_probe_maincall_ok(contract_addr_str, "Probe.set_s3(33 as u64)")?;
         let inner_if = protocol::action::AstIf::create_by(
-            protocol::action::AstSelect::create_list(vec![Box::new(inner_if_cond)]),
-            protocol::action::AstSelect::create_list(vec![Box::new(inner_if_body)]),
-            protocol::action::AstSelect::create_list(vec![Box::new(inner_if_else)]),
+            protocol::action::AstSelect::create_list(vec![typed(inner_if_cond)]),
+            protocol::action::AstSelect::create_list(vec![typed(inner_if_body)]),
+            protocol::action::AstSelect::create_list(vec![typed(inner_if_else)]),
         );
         let ok4 = self.build_probe_maincall_ok(contract_addr_str, "Probe.set_s4(44 as u64)")?;
         let ok5 = self.build_probe_maincall_ok(contract_addr_str, "Probe.set_s5(55 as u64)")?;
         let act = protocol::action::AstSelect::create_by(
             2,
             3,
-            vec![Box::new(inner_if), Box::new(ok4), Box::new(ok5)],
+            vec![typed(inner_if), typed(ok4), typed(ok5)],
         );
-        Ok(Box::new(act))
+        Ok(typed(act))
     }
 
     pub(super) fn build_scenario_ast_p2sh_fail_guarded_by_select(
         &self,
         contract_addr: &Address,
         contract_addr_str: &str,
-    ) -> Result<Vec<Box<dyn Action>>, String> {
+    ) -> Result<Vec<Action>, String> {
         let fail_main =
             self.build_probe_maincall_fail(contract_addr_str, "Probe.set_s1(99 as u64)", 9)?;
-        let rollback_guard =
-            protocol::action::AstSelect::create_by(0, 1, vec![Box::new(fail_main)]);
+        let rollback_guard = protocol::action::AstSelect::create_by(0, 1, vec![typed(fail_main)]);
 
         let p2sh_ok = self.build_probe_p2sh_transfer_action(
             contract_addr,
@@ -603,9 +596,9 @@ if Probe.cb_count() != (1 as u64) { return 92 }
 if Probe:probe_view() != 7 { return 93 }
 "#,
         )?;
-        let mut actions: Vec<Box<dyn Action>> = vec![Box::new(rollback_guard)];
+        let mut actions: Vec<Action> = vec![typed(rollback_guard)];
         actions.extend(p2sh_ok);
-        actions.push(Box::new(verify));
+        actions.push(typed(verify));
         Ok(actions)
     }
 
@@ -613,7 +606,7 @@ if Probe:probe_view() != 7 { return 93 }
         &self,
         contract_addr: &Address,
         contract_addr_str: &str,
-    ) -> Result<Vec<Box<dyn Action>>, String> {
+    ) -> Result<Vec<Action>, String> {
         let adrlibs = self.p2sh_empty_libs()?;
         let lockbox_fitsh = format!(
             r#"
@@ -631,8 +624,11 @@ return 0
             codeconf: vm::CodeConf::from_type(vm::CodeType::Bytecode),
             lockbox: lockbox.clone(),
         };
-        let tree = vm::action::P2shTool::build_canonical_tree(vec![leaf])
-            .map_err(|e| format!("P2shTool::build_canonical_tree(simple): {}", e))?;
+        let tree = vm::action::P2shTool::build_canonical_tree(
+            vec![leaf],
+            &mainnet::params::address_policy(),
+        )
+        .map_err(|e| format!("P2shTool::build_canonical_tree(simple): {}", e))?;
         let (script_addr, unlock_action) = self.p2sh_checked_unlock(&tree, 0, b"s1".to_vec())?;
         self.build_p2sh_unlock_flow_action(script_addr, unlock_action, contract_addr, 6, 2)
     }
@@ -641,7 +637,7 @@ return 0
         &self,
         contract_addr: &Address,
         contract_addr_str: &str,
-    ) -> Result<Vec<Box<dyn Action>>, String> {
+    ) -> Result<Vec<Action>, String> {
         let mut actions = self
             .build_scenario_p2sh_single_simple_unlock_success(contract_addr, contract_addr_str)?;
         let verify = self.build_probe_maincall_ok(
@@ -653,7 +649,7 @@ if Probe.cb_glb_nil() != (1 as u64) { return 123 }
 if Probe:probe_view() != 7 { return 124 }
 "#,
         )?;
-        actions.push(Box::new(verify));
+        actions.push(typed(verify));
         Ok(actions)
     }
 
@@ -661,7 +657,7 @@ if Probe:probe_view() != 7 { return 124 }
         &self,
         contract_addr: &Address,
         contract_addr_str: &str,
-    ) -> Result<Vec<Box<dyn Action>>, String> {
+    ) -> Result<Vec<Action>, String> {
         let adrlibs = self.p2sh_single_contract_libs(contract_addr)?;
         let lockbox_fitsh = format!(
             r#"
@@ -685,8 +681,11 @@ return 0
             codeconf: vm::CodeConf::from_type(vm::CodeType::Bytecode),
             lockbox: lockbox.clone(),
         };
-        let tree = vm::action::P2shTool::build_canonical_tree(vec![leaf])
-            .map_err(|e| format!("P2shTool::build_canonical_tree(complex): {}", e))?;
+        let tree = vm::action::P2shTool::build_canonical_tree(
+            vec![leaf],
+            &mainnet::params::address_policy(),
+        )
+        .map_err(|e| format!("P2shTool::build_canonical_tree(complex): {}", e))?;
         let (script_addr, unlock_action) =
             self.p2sh_checked_unlock(&tree, 0, b"complex-ok".to_vec())?;
         self.build_p2sh_unlock_flow_action(script_addr, unlock_action, contract_addr, 8, 2)
@@ -696,7 +695,7 @@ return 0
         &self,
         contract_addr: &Address,
         contract_addr_str: &str,
-    ) -> Result<Vec<Box<dyn Action>>, String> {
+    ) -> Result<Vec<Action>, String> {
         let adrlibs = self.p2sh_empty_libs()?;
 
         let lockbox_a_fitsh = format!(
@@ -736,12 +735,16 @@ return 0
             lockbox: lockbox_b.clone(),
         };
 
-        let tree_ab =
-            vm::action::P2shTool::build_canonical_tree(vec![spec_a.clone(), spec_b.clone()])
-                .map_err(|e| format!("P2shTool::build_canonical_tree(tree_ab): {}", e))?;
-        let tree_ba =
-            vm::action::P2shTool::build_canonical_tree(vec![spec_b.clone(), spec_a.clone()])
-                .map_err(|e| format!("P2shTool::build_canonical_tree(tree_ba): {}", e))?;
+        let tree_ab = vm::action::P2shTool::build_canonical_tree(
+            vec![spec_a.clone(), spec_b.clone()],
+            &mainnet::params::address_policy(),
+        )
+        .map_err(|e| format!("P2shTool::build_canonical_tree(tree_ab): {}", e))?;
+        let tree_ba = vm::action::P2shTool::build_canonical_tree(
+            vec![spec_b.clone(), spec_a.clone()],
+            &mainnet::params::address_policy(),
+        )
+        .map_err(|e| format!("P2shTool::build_canonical_tree(tree_ba): {}", e))?;
 
         if tree_ab.address() != tree_ba.address() || tree_ab.root_sha3() != tree_ba.root_sha3() {
             return Err("P2SH canonical tree mismatch under different leaf order".to_string());
@@ -763,7 +766,7 @@ return 0
         &self,
         contract_addr: &Address,
         contract_addr_str: &str,
-    ) -> Result<Vec<Box<dyn Action>>, String> {
+    ) -> Result<Vec<Action>, String> {
         let adrlibs = self.p2sh_empty_libs()?;
         let lockbox_fitsh = format!(
             r#"
@@ -781,8 +784,11 @@ return 0
             codeconf: vm::CodeConf::from_type(vm::CodeType::Bytecode),
             lockbox: lockbox.clone(),
         };
-        let tree = vm::action::P2shTool::build_canonical_tree(vec![leaf])
-            .map_err(|e| format!("P2shTool::build_canonical_tree(witness-fail): {}", e))?;
+        let tree = vm::action::P2shTool::build_canonical_tree(
+            vec![leaf],
+            &mainnet::params::address_policy(),
+        )
+        .map_err(|e| format!("P2shTool::build_canonical_tree(witness-fail): {}", e))?;
         let (script_addr, unlock_action) =
             self.p2sh_checked_unlock(&tree, 0, b"wrong-witness".to_vec())?;
         self.build_p2sh_unlock_flow_action(script_addr, unlock_action, contract_addr, 6, 2)
@@ -792,7 +798,7 @@ return 0
         &self,
         contract_addr: &Address,
         contract_addr_str: &str,
-    ) -> Result<Vec<Box<dyn Action>>, String> {
+    ) -> Result<Vec<Action>, String> {
         let adrlibs = self.p2sh_empty_libs()?;
         let lockbox_fitsh = format!(
             r#"
@@ -811,36 +817,35 @@ return 0
             lockbox: lockbox.clone(),
         };
 
-        if vm::action::P2shTool::build_canonical_tree(vec![leaf.clone(), leaf.clone()]).is_ok() {
+        if vm::action::P2shTool::build_canonical_tree(
+            vec![leaf.clone(), leaf.clone()],
+            &mainnet::params::address_policy(),
+        )
+        .is_ok()
+        {
             return Err("P2SH duplicate leaf hash was unexpectedly accepted".to_string());
         }
 
-        let tree = vm::action::P2shTool::build_canonical_tree(vec![leaf.clone()])
-            .map_err(|e| format!("P2shTool::build_canonical_tree(edge): {}", e))?;
+        let tree = vm::action::P2shTool::build_canonical_tree(
+            vec![leaf.clone()],
+            &mainnet::params::address_policy(),
+        )
+        .map_err(|e| format!("P2shTool::build_canonical_tree(edge): {}", e))?;
         let current_height = self.current_height_cached_or_query()?.max(1);
         let valid_witness = BytesW2::from(b"edge-ok".to_vec())
             .map_err(|e| format!("BytesW2 witness(edge-ok): {}", e))?;
-        let services =
-            app::standard_registry().map_err(|e| format!("standard registry for P2SH: {e}"))?;
 
-        if tree
-            .build_unlock_script_prove_checked(current_height, 1, valid_witness.clone(), &services)
-            .is_ok()
-        {
+        if checked_unlock(&tree, current_height, 1, valid_witness.clone()).is_ok() {
             return Err("P2SH out-of-range leaf index was unexpectedly accepted".to_string());
         }
 
         let oversized = BytesW2::from(vec![0x11u8; 1400])
             .map_err(|e| format!("BytesW2 witness(oversized): {}", e))?;
-        if tree
-            .build_unlock_script_prove_checked(current_height, 0, oversized, &services)
-            .is_ok()
-        {
+        if checked_unlock(&tree, current_height, 0, oversized).is_ok() {
             return Err("P2SH oversized witness was unexpectedly accepted".to_string());
         }
 
-        let (script_addr, unlock_action, _) = tree
-            .build_unlock_script_prove_checked(current_height, 0, valid_witness, &services)
+        let (script_addr, unlock_action) = checked_unlock(&tree, current_height, 0, valid_witness)
             .map_err(|e| format!("build_unlock_script_prove_checked(edge-final): {}", e))?;
         self.build_p2sh_unlock_flow_action(script_addr, unlock_action, contract_addr, 8, 2)
     }
@@ -849,7 +854,7 @@ return 0
         &self,
         contract_addr: &Address,
         contract_addr_str: &str,
-    ) -> Result<Vec<Vec<Box<dyn Action>>>, String> {
+    ) -> Result<Vec<Vec<Action>>, String> {
         let adrlibs = self.p2sh_empty_libs()?;
         let codeconf = vm::CodeConf::from_type(vm::CodeType::Bytecode);
 
@@ -900,22 +905,21 @@ return 0
             ),
         )?;
 
-        let tree = vm::action::P2shTool::build_canonical_tree(vec![
-            spec_a.clone(),
-            spec_b.clone(),
-            spec_c.clone(),
-        ])
+        let tree = vm::action::P2shTool::build_canonical_tree(
+            vec![spec_a.clone(), spec_b.clone(), spec_c.clone()],
+            &mainnet::params::address_policy(),
+        )
         .map_err(|e| format!("P2shTool::build_canonical_tree(odd): {}", e))?;
 
         let expected_addr = tree.address();
-        if !expected_addr.is_scriptmh() {
+        if !mainnet::params::address_policy().is_scriptmh(&expected_addr) {
             return Err(format!(
                 "P2SH odd tree derived non-script address {}",
                 expected_addr.to_readable()
             ));
         }
 
-        let mut flows: Vec<Vec<Box<dyn Action>>> = Vec::new();
+        let mut flows: Vec<Vec<Action>> = Vec::new();
         let unlock_cases = vec![
             ("odd-A", spec_a, "odd-A"),
             ("odd-B", spec_b, "odd-B"),
@@ -951,7 +955,7 @@ return 0
         &self,
         contract_addr: &Address,
         contract_addr_str: &str,
-    ) -> Result<Vec<Vec<Box<dyn Action>>>, String> {
+    ) -> Result<Vec<Vec<Action>>, String> {
         let adrlibs = self.p2sh_empty_libs()?;
         let codeconf = vm::CodeConf::from_type(vm::CodeType::Bytecode);
 
@@ -1017,23 +1021,26 @@ return 0
             ),
         )?;
 
-        let tree = vm::action::P2shTool::build_canonical_tree(vec![
-            spec_a.clone(),
-            spec_b.clone(),
-            spec_c.clone(),
-            spec_d.clone(),
-        ])
+        let tree = vm::action::P2shTool::build_canonical_tree(
+            vec![
+                spec_a.clone(),
+                spec_b.clone(),
+                spec_c.clone(),
+                spec_d.clone(),
+            ],
+            &mainnet::params::address_policy(),
+        )
         .map_err(|e| format!("P2shTool::build_canonical_tree(even): {}", e))?;
 
         let expected_addr = tree.address();
-        if !expected_addr.is_scriptmh() {
+        if !mainnet::params::address_policy().is_scriptmh(&expected_addr) {
             return Err(format!(
                 "P2SH even tree derived non-script address {}",
                 expected_addr.to_readable()
             ));
         }
 
-        let mut flows: Vec<Vec<Box<dyn Action>>> = Vec::new();
+        let mut flows: Vec<Vec<Action>> = Vec::new();
         let unlock_cases = vec![
             ("even-A", spec_a, "even-A"),
             ("even-B", spec_b, "even-B"),
@@ -1070,7 +1077,7 @@ return 0
         &self,
         contract_addr: &Address,
         contract_addr_str: &str,
-    ) -> Result<Vec<Vec<Box<dyn Action>>>, String> {
+    ) -> Result<Vec<Vec<Action>>, String> {
         let adrlibs_empty = self.p2sh_empty_libs()?;
         let adrlibs_single = self.p2sh_single_contract_libs(contract_addr)?;
         let conf_bytecode = vm::CodeConf::from_type(vm::CodeType::Bytecode);
@@ -1137,16 +1144,19 @@ return 0
             ),
         )?;
 
-        let tree = vm::action::P2shTool::build_canonical_tree(vec![
-            spec_byte_empty.clone(),
-            spec_byte_single.clone(),
-            spec_ir_empty.clone(),
-            spec_ir_single.clone(),
-        ])
+        let tree = vm::action::P2shTool::build_canonical_tree(
+            vec![
+                spec_byte_empty.clone(),
+                spec_byte_single.clone(),
+                spec_ir_empty.clone(),
+                spec_ir_single.clone(),
+            ],
+            &mainnet::params::address_policy(),
+        )
         .map_err(|e| format!("P2shTool::build_canonical_tree(mixed): {}", e))?;
 
         let expected_addr = tree.address();
-        if !expected_addr.is_scriptmh() {
+        if !mainnet::params::address_policy().is_scriptmh(&expected_addr) {
             return Err(format!(
                 "P2SH mixed tree derived non-script address {}",
                 expected_addr.to_readable()
@@ -1175,7 +1185,7 @@ return 0
             }
         }
 
-        let mut flows: Vec<Vec<Box<dyn Action>>> = Vec::new();
+        let mut flows: Vec<Vec<Action>> = Vec::new();
         let exec_cases = vec![
             ("mix-BE", spec_byte_empty.clone(), "mix-BE"),
             ("mix-BS", spec_byte_single.clone(), "mix-BS"),
@@ -1213,7 +1223,7 @@ return 0
         contract_addr: &Address,
         contract_addr_str: &str,
         context: &mut TestContext,
-    ) -> Result<Vec<Box<dyn Action>>, String> {
+    ) -> Result<Vec<Action>, String> {
         let adrlibs = self.p2sh_single_contract_libs(contract_addr)?;
         let lockbox_fitsh = format!(
             r#"
@@ -1231,8 +1241,11 @@ codecall L.cc_write_marker()
             vm::CodeConf::from_type(vm::CodeType::Bytecode),
             &lockbox_fitsh,
         )?;
-        let tree = vm::action::P2shTool::build_canonical_tree(vec![leaf])
-            .map_err(|e| format!("P2shTool::build_canonical_tree(usecode): {}", e))?;
+        let tree = vm::action::P2shTool::build_canonical_tree(
+            vec![leaf],
+            &mainnet::params::address_policy(),
+        )
+        .map_err(|e| format!("P2shTool::build_canonical_tree(usecode): {}", e))?;
         let (script_addr, unlock_action) =
             self.p2sh_checked_unlock(&tree, 0, b"p2sh-usecode".to_vec())?;
         context.set_contract("P2shUsecodeScript", &script_addr.to_readable());
@@ -1242,7 +1255,7 @@ codecall L.cc_write_marker()
     pub(super) fn submit_complex_scenario_action(
         &self,
         contract_addr: &Address,
-        root_action: Box<dyn Action>,
+        root_action: Action,
         fee: &str,
         gas_max: u8,
     ) -> Result<(SubmitTxResult, u64, Option<VmGasStats>), String> {
@@ -1252,7 +1265,7 @@ codecall L.cc_write_marker()
     pub(super) fn submit_complex_scenario_actions(
         &self,
         contract_addr: &Address,
-        actions: Vec<Box<dyn Action>>,
+        actions: Vec<Action>,
         fee: &str,
         gas_max: u8,
     ) -> Result<(SubmitTxResult, u64, Option<VmGasStats>), String> {
@@ -1265,21 +1278,28 @@ codecall L.cc_write_marker()
         let fallback_vm_gas = actions.iter().map(|a| a.size() as u64).sum::<u64>().max(1);
 
         let mut trs =
-            StdTransaction::new_by(3, main_addr, fee_amount, self.next_unique_tx_timestamp());
-        trs.addrlist = AddrOrList::from_list(vec![main_addr, *contract_addr])
-            .map_err(|e| format!("AddrOrList::from_list: {:?}", e))?;
+            Builder::standard_by(3, main_addr, fee_amount, self.next_unique_tx_timestamp())
+                .expect("type-3 transaction");
+        trs.set_addrlist(
+            AddrOrList::from_list(vec![main_addr, *contract_addr])
+                .map_err(|e| format!("AddrOrList::from_list: {:?}", e))?,
+        )
+        .map_err(|e| e.to_string())?;
         let normalized_gas = if gas_max == 0 {
             DEFAULT_GAS_MAX
         } else {
             gas_max
         };
-        trs.gas_max = Uint1::from(normalized_gas);
+        trs.set_gas_max(normalized_gas)
+            .expect("standard transaction");
         for action in actions {
-            trs.push_action(action_ref(action))
+            trs.push_action(action)
                 .map_err(|e| format!("push_action failed: {:?}", e))?;
         }
-        trs.fill_sign_account(&acc)
+        trs.fill_sign_account(&acc, &mainnet::params::address_policy())
             .map_err(|e| format!("Signing failed: {:?}", e))?;
+
+        let trs = trs.build();
 
         let tx_json = tx_json(&trs);
         let vm_gas_used = self
@@ -1288,9 +1308,9 @@ codecall L.cc_write_marker()
             .or(Some(vm_gas_from_total(fallback_vm_gas.max(1))));
         let txdata = trs.encode();
         let tx_hex = hex::encode(txdata.clone());
-        let tx_hash = trs.hash().to_hex();
+        let tx_id = trs.id().to_hex();
         let submit_url = format!(
-            "{}submit/transaction?hexbody=false&only_insert_txpool=true",
+            "{}submit/transaction?encoding=raw&only_insert_txpool=true",
             self.api_base
         );
         let submit_resp = self
@@ -1305,7 +1325,7 @@ codecall L.cc_write_marker()
             SubmitTxResult {
                 tx_json,
                 tx_hex,
-                tx_hash,
+                tx_id,
             },
             height,
             vm_gas_used,
@@ -1315,7 +1335,7 @@ codecall L.cc_write_marker()
     pub(super) fn run_complex_nested_scenario_multi_tx(
         &self,
         contract_addr: &Address,
-        action_bundles: Vec<Vec<Box<dyn Action>>>,
+        action_bundles: Vec<Vec<Action>>,
         fee: &str,
         gas_max: u8,
     ) -> Result<(SubmitTxResult, u64, String, Option<VmGasStats>), String> {
@@ -1362,8 +1382,11 @@ codecall L.cc_write_marker()
             .get(contract_key)
             .ok_or_else(|| format!("Contract {} not found in context", contract_key))?
             .clone();
-        let contract_addr = Address::from_readable(&contract_addr_str)
-            .map_err(|e| format!("Invalid contract address {}: {:?}", contract_addr_str, e))?;
+        let contract_addr = Address::from_readable(
+            &contract_addr_str,
+            mainnet::params::address_policy().context(),
+        )
+        .map_err(|e| format!("Invalid contract address {}: {:?}", contract_addr_str, e))?;
 
         if matches!(
             scenario,
@@ -1392,7 +1415,7 @@ codecall L.cc_write_marker()
             let (submitted, height, mint_resp, vm_gas_used) =
                 self.run_complex_nested_scenario_multi_tx(&contract_addr, actions, fee, gas_max)?;
             context.last_tx_hex = Some(submitted.tx_hex.clone());
-            record_submitted_tx(context, submitted.tx_hash.clone());
+            record_submitted_tx(context, submitted.tx_id.clone());
             return Ok((submitted.tx_json, height, mint_resp, vm_gas_used));
         }
 
@@ -1470,7 +1493,7 @@ codecall L.cc_write_marker()
             let (submitted, height, vm_gas_used) =
                 self.submit_complex_scenario_actions(&contract_addr, actions, fee, gas_max)?;
             context.last_tx_hex = Some(submitted.tx_hex.clone());
-            record_submitted_tx(context, submitted.tx_hash.clone());
+            record_submitted_tx(context, submitted.tx_id.clone());
             return Ok((
                 submitted.tx_json,
                 height,
@@ -1479,7 +1502,7 @@ codecall L.cc_write_marker()
             ));
         }
 
-        let root_action: Box<dyn Action> = match scenario {
+        let root_action: Action = match scenario {
             ComplexNestedScenario::AstIfSingleIfSuccess => {
                 self.build_scenario_ast_if_single_if_success(&contract_addr_str)?
             }
@@ -1569,7 +1592,7 @@ codecall L.cc_write_marker()
         let (submitted, height, vm_gas_used) =
             self.submit_complex_scenario_action(&contract_addr, root_action, fee, gas_max)?;
         context.last_tx_hex = Some(submitted.tx_hex.clone());
-        record_submitted_tx(context, submitted.tx_hash.clone());
+        record_submitted_tx(context, submitted.tx_id.clone());
         Ok((
             submitted.tx_json,
             height,

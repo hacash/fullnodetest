@@ -3,7 +3,7 @@ pragma fitsh 1.0.0
 // ============================================================================
 // G-06 (PP-22/PP-36) test roots (see g06_guard_stack_rebuild.fitsh).
 //
-// Root matrix (cell -> file -> expectation, mirrored in pack README.md):
+// Root matrix (cell -> file -> expectation):
 //   g06a entry guard + all-fields read (stack balance)  positive assert r["ok"]
 //   g06b overrun rebuild -> trailing walk Arithmetic    negative assert !r["ok"]
 //   g06c overrun rebuild -> fixed-head read survives    positive assert r["ok"]

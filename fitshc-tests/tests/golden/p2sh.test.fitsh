@@ -1,7 +1,7 @@
 pragma fitsh 1.0.0
 
 // Lockscript spend surface, copied from p2sh_accept/madr.test.fitsh.
-// Negative cases assert r["code"], the require code. r["error"] stays the receipt text.
+// Negative cases assert the require value in r["code"]. The lock records the VM code.
 debug P2sh {
     lib main = 255
     lib test = 254

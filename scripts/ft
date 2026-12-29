@@ -4,7 +4,7 @@
 #
 # Expands to, from the corpus repository root:
 #
-#     cargo run --release -p fitshc-runner --offline -- <args...>
+#     cargo run --release --locked -p fitshc-tests --bin fitshc --offline -- <args...>
 #
 # so `ft test defi-tests/smoke/smoke.test.fitsh --state ... --locked` is the
 # full canonical command. `ft` is a thin argument expander: it never changes
@@ -26,6 +26,7 @@
 # ENVIRONMENT:
 #   FITSHC_FT_ROOT   corpus repository root (default: <this scripts dir>/..)
 #   CARGO            cargo binary (default: cargo)
+#   FITSHC           optional prebuilt compiler
 #
 # EXIT: the runner's exit code (0 green, 1 failures / lock mismatch).
 # ============================================================================
@@ -86,5 +87,10 @@ if [ "${args[0]:-}" = "test" ] && [ "${#args[@]}" -ge 2 ]; then
     fi
 fi
 
+if [[ -n "${FITSHC:-}" ]]; then
+    binary=$(realpath "$FITSHC") || exit 1
+    cd "$FT_ROOT" || exit 1
+    exec "$binary" "${args[@]}"
+fi
 cd "$FT_ROOT" || exit 1
-exec "$CARGO" run --release -p fitshc-runner --offline -- "${args[@]}"
+exec "$CARGO" run --release --locked -p fitshc-tests --bin fitshc --offline -- "${args[@]}"

@@ -1,12 +1,11 @@
-//! H5 lane A — the G4 cross-cluster MATRIX (plan H5 item 1 / campaign
-//! hard-h5 task A).
+//! Operator and operand type combinations.
 //!
 //! The full language face: `{u8,u16,u32,u64,u128} × {address,bytes,bool,com}
 //! × {+,-,*,/,%,**,<<,>>,&,|,^,==,!=,<,<=,>,>=}` plus the exempt operators
 //! (`++`, `&&`, `||`) and the same-cluster faces, table-driven (one cell =
 //! one compile), in-process through the public `vm::fitshc` entries.
 //!
-//! The law (vm/src/lang/syntax/expr.rs `check_scalar_cluster_compat`, quoted
+//! The law (compiler/src/lang/syntax/expr.rs `check_scalar_cluster_compat`, quoted
 //! here as the spec):
 //! - arithmetic (`+ - * / % ** << >> & | ^`): a uint mixed with a known
 //!   non-uint scalar is the directed G4 error; two non-uint scalars of the
@@ -19,7 +18,7 @@
 //!   as a condition) never reach the check.
 //!
 //! Every failing cell's panic message carries the input source fragment and
-//! the expected semantics (CONVENTIONS §2.8). Counts are asserted so the
+//! the expected semantics. Counts are asserted so the
 //! matrix cannot silently shrink; the four-quadrant totals (cells / pass /
 //! directed-error / exempt) are printed for the lane log.
 
@@ -49,6 +48,7 @@ fn compile_flavor(level: GuardLevel, src: &str) -> Result<vm::contract::Contract
         level,
         false,
         &[],
+        &hacash_params::address_policy(),
     )
     .map(|out| out.release.0.into_sto())
     .map_err(|e| e.to_string())
@@ -99,7 +99,7 @@ fn count_window(code: &[u8], window: &[u8]) -> usize {
 // The matrix axes
 // ---------------------------------------------------------------------------
 
-/// The uint cluster (§3.1 same-cluster conversion domains).
+/// The uint cluster (same-cluster conversion domains).
 const UINTS: [&str; 5] = ["u8", "u16", "u32", "u64", "u128"];
 /// The other scalar clusters plus the composite face. `com` is spelled
 /// `list<u64>` in source (`parse_type`: "list"/"map" → `ValueTy::Compo`;
@@ -342,8 +342,7 @@ fn g4_same_cluster_cell_is_zero_byte_across_levels() {
 }
 
 // ---------------------------------------------------------------------------
-// Width-alignment casts survive on the literal-comparison face (plan C8
-// task 1's carve-out, matrix-swept): suffixed literal pairs across all uint
+// Width-alignment casts survive literal comparisons. Suffixed pairs across all uint
 // width rows compile and keep the runtime compare op.
 // ---------------------------------------------------------------------------
 
@@ -457,6 +456,7 @@ fn g4_cli_sample_agrees_with_in_process_verdicts() {
         let clean = format!("{}\n", src.trim_end());
         std::fs::write(&file, &clean).expect("write cli sample");
         let out = Command::new(&bin)
+            .args(["--address-policy", "35:0:1:5"])
             .arg("build")
             .arg(&file)
             .arg("--target")

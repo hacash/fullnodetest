@@ -124,18 +124,13 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use base::{
-    ActionRef, BinaryCodecs, BlockRef, Context, Env, ExecFrom, ExecRegistry, ExecutionServices,
-    JsonCodecs, LogEntry, P2sh, StateChunkRef, StateLayer, StateRead, TexLedger, Transaction,
-    TxRef, Vm, VmExecutionParams, VmHostActionDef, VmHostCallKind,
-};
-use field::{Address, Amount, Encode, Hash};
-use sys::{Rerr, Ret, errf};
+use field::Address;
+use protocol::params::ProtocolParams;
 
-use vm::fitshc::{CompiledCode, compile_body};
-use vm::ir::rv64::{ARENA_SIZE_MAX, Rv64Mode, lower_body_mode_arena};
-use vm::lang::Tokenizer;
-use vm::{CodeType, Value, ValueTy};
+use fitsh_compiler::fitshc::{CompiledCode, compile_body};
+use fitsh_compiler::ir::rv64::{ARENA_SIZE_MAX, Rv64Mode, lower_body_mode_arena};
+use fitsh_compiler::lang::Tokenizer;
+use fitsh_compiler::{Value, ValueTy};
 
 pub const MODES: [Rv64Mode; 3] = [Rv64Mode::Im, Rv64Mode::Imc, Rv64Mode::ImcRemap];
 
@@ -179,300 +174,10 @@ impl Rng {
 }
 
 /* ================================================================== */
-/* Section 2: oracle harness (interpreter + rv64, three modes).        */
-/* Rebuild of the C1 `rv64_oracle_ground` wrappers with Result-based    */
-/* builds (so compile rejects are data, not panics) and u64 exit codes  */
-/* (user require/throw values go up to u64::MAX).                       */
+/* Section 2: HVM oracle harness + RV64 engines.                        */
 /* ================================================================== */
-
-pub struct OracleRegistry {
-    vm_assigner: Option<base::VmAssignFn>,
-}
-
-impl ExecRegistry for OracleRegistry {
-    fn set_block_creator(&mut self, _f: base::BlockCreateFn) -> Rerr {
-        Ok(())
-    }
-    fn set_vm_assigner(&mut self, f: base::VmAssignFn) -> Rerr {
-        self.vm_assigner = Some(f);
-        Ok(())
-    }
-    fn register_vm_host_def(&mut self, _def: VmHostActionDef) -> Rerr {
-        Ok(())
-    }
-    fn set_context_creator(&mut self, _f: base::ContextCreateFn) -> Rerr {
-        Ok(())
-    }
-    fn set_vm_params(&mut self, _params: VmExecutionParams) -> Rerr {
-        Ok(())
-    }
-    fn set_execution_profile(&mut self, _profile: &'static dyn base::ExecutionProfile) -> Rerr {
-        Ok(())
-    }
-}
-
-pub fn oracle_vm_assigner() -> &'static base::VmAssignFn {
-    static ASSIGNER: std::sync::OnceLock<base::VmAssignFn> = std::sync::OnceLock::new();
-    ASSIGNER.get_or_init(|| {
-        let mut reg = OracleRegistry { vm_assigner: None };
-        vm::register_exec(&mut reg).expect("register vm exec");
-        reg.vm_assigner
-            .expect("register_exec installs the vm assigner")
-    })
-}
-
-pub static ORACLE_VM_PARAMS: VmExecutionParams = VmExecutionParams {
-    contract_store_perm_periods: 10_000,
-    contract_storage_fee: base::ContractStorageFeeParams::disabled(),
-    initial_fee_purity_floor: 50_000_000_000,
-    fee_purity_reductions: &[],
-    gas_budget_lookup: &base::GAS_BUDGET_LOOKUP_NONE,
-    tx_gas_budget_cap_byte: 0,
-    compute_limit_byte: 0,
-    resource_limit_byte: 0,
-    storage_limit_byte: 0,
-};
-
-#[derive(Default)]
-pub struct MemLayer(std::collections::HashMap<Vec<u8>, Vec<u8>>);
-
-impl StateRead for MemLayer {
-    fn get(&self, key: &[u8]) -> Ret<Option<Vec<u8>>> {
-        Ok(self.0.get(key).cloned())
-    }
-}
-
-impl StateLayer for MemLayer {
-    fn set(&mut self, key: &[u8], val: Vec<u8>) {
-        self.0.insert(key.to_vec(), val);
-    }
-    fn del(&mut self, key: &[u8]) {
-        self.0.remove(&key.to_vec());
-    }
-}
-
-pub struct OracleServices;
-
-impl BinaryCodecs for OracleServices {
-    fn decode_action(&self, _buf: &[u8]) -> Ret<(ActionRef, usize)> {
-        errf!("oracle services: decode_action")
-    }
-    fn decode_transaction(&self, _buf: &[u8]) -> Ret<(TxRef, usize)> {
-        errf!("oracle services: decode_transaction")
-    }
-    fn decode_block(&self, _buf: &[u8]) -> Ret<(BlockRef, usize)> {
-        errf!("oracle services: decode_block")
-    }
-    fn peek_block_size(&self, _buf: &[u8]) -> Ret<usize> {
-        errf!("oracle services: peek_block_size")
-    }
-    fn block_hash(&self, _height: u64, _stuff: &[u8]) -> [u8; base::HASH_SIZE] {
-        [0u8; base::HASH_SIZE]
-    }
-    fn block_hasher_fn(&self) -> base::BlockHasherFn {
-        |_height, _stuff| [0u8; base::HASH_SIZE]
-    }
-}
-
-impl JsonCodecs for OracleServices {
-    fn decode_action_json(&self, _json: &str) -> Ret<ActionRef> {
-        errf!("oracle services: decode_action_json")
-    }
-}
-
-impl ExecutionServices for OracleServices {
-    fn assign_vm(&self, height: u64) -> Option<Box<dyn Vm>> {
-        Some(oracle_vm_assigner()(self, height))
-    }
-    fn vm_host_def(&self, _kind: VmHostCallKind, _id: u8) -> Option<&VmHostActionDef> {
-        None
-    }
-    fn vm_params(&self) -> Ret<&VmExecutionParams> {
-        Ok(&ORACLE_VM_PARAMS)
-    }
-    fn execution_profile(&self) -> Ret<&'static dyn base::ExecutionProfile> {
-        errf!("oracle services: execution_profile")
-    }
-    fn create_context(
-        self: Arc<Self>,
-        _env: Env,
-        _chunk: StateChunkRef,
-        _tx: TxRef,
-    ) -> Ret<Box<dyn Context>> {
-        errf!("oracle services: create_context")
-    }
-}
-
-#[derive(Debug)]
-pub struct OracleTx(Address);
-
-impl Encode for OracleTx {
-    fn size(&self) -> usize {
-        0
-    }
-    fn encode_to(&self, _out: &mut Vec<u8>) {}
-}
-
-impl Transaction for OracleTx {
-    fn ty(&self) -> u8 {
-        3
-    }
-    fn main(&self) -> Address {
-        self.0
-    }
-    fn fee(&self) -> &Amount {
-        Amount::zero_ref()
-    }
-    fn as_any(&self) -> &dyn std::any::Any {
-        self
-    }
-}
-
-impl base::TransactionSign for OracleTx {
-    fn hash(&self) -> Hash {
-        Hash::default()
-    }
-    fn verify_signature(&self) -> Rerr {
-        Ok(())
-    }
-    fn as_execute(&self) -> Option<&dyn base::TransactionExecute> {
-        Some(self)
-    }
-}
-
-impl base::TransactionExecute for OracleTx {
-    fn execute(&self, _ctx: &mut dyn Context) -> Rerr {
-        errf!("oracle tx: execute")
-    }
-}
-
-pub struct OracleCtx {
-    env: Env,
-    tx: OracleTx,
-    layer: MemLayer,
-    exec_from: ExecFrom,
-    tex: TexLedger,
-    gas: i64,
-    vm: Option<Box<dyn Vm>>,
-    vm_active: bool,
-}
-
-impl OracleCtx {
-    fn with_gas(gas: i64) -> Self {
-        let mut env = Env::default();
-        env.tx.ty = 3;
-        let tx = OracleTx(Address::default());
-        env.tx.main = tx.0;
-        Self {
-            env,
-            tx,
-            layer: MemLayer::default(),
-            exec_from: ExecFrom::Top,
-            tex: TexLedger::default(),
-            gas,
-            vm: Some(OracleServices.assign_vm(1).expect("assign oracle vm")),
-            vm_active: false,
-        }
-    }
-}
-
-impl Context for OracleCtx {
-    fn services(&self) -> Arc<dyn ExecutionServices> {
-        Arc::new(OracleServices)
-    }
-    fn env(&self) -> &Env {
-        &self.env
-    }
-    fn tx(&self) -> &dyn Transaction {
-        &self.tx
-    }
-    fn exec_from(&self) -> ExecFrom {
-        self.exec_from
-    }
-    fn exec_from_set(&mut self, from: ExecFrom) {
-        self.exec_from = from;
-    }
-    fn check_sign(&mut self, _adr: &Address) -> Rerr {
-        Ok(())
-    }
-    fn layer(&mut self) -> &mut dyn StateLayer {
-        &mut self.layer
-    }
-    fn emit_log(&mut self, _entry: LogEntry) {}
-    fn gas_remaining(&self) -> i64 {
-        self.gas
-    }
-    fn gas_charge(&mut self, gas: i64) -> Rerr {
-        self.gas -= gas;
-        if self.gas < 0 {
-            return errf!("oracle ctx out of gas");
-        }
-        Ok(())
-    }
-    fn gas_rebate(&mut self, gas: i64) -> Rerr {
-        self.gas += gas;
-        Ok(())
-    }
-    fn gas_initialize(&mut self, _budget: i64) -> Rerr {
-        Ok(())
-    }
-    fn gas_refund(&mut self) -> Rerr {
-        Ok(())
-    }
-    fn snapshot_volatile(&self) -> Box<dyn std::any::Any> {
-        Box::new(())
-    }
-    fn restore_volatile(&mut self, _snap: Box<dyn std::any::Any>) {}
-    fn action_call(&mut self, _kind: u16, _body: Vec<u8>) -> Ret<base::ActOut> {
-        errf!("oracle ctx: action_call")
-    }
-    fn vm_take(&mut self) -> Option<Box<dyn Vm>> {
-        if self.vm_active {
-            return None;
-        }
-        self.vm_active = true;
-        self.vm.take()
-    }
-    fn vm_put(&mut self, vm: Box<dyn Vm>) {
-        self.vm = Some(vm);
-        self.vm_active = false;
-    }
-    fn vm_peek(&mut self) -> Option<&mut (dyn Vm + 'static)> {
-        if self.vm_active {
-            return None;
-        }
-        self.vm.as_deref_mut()
-    }
-    fn as_context_mut(&mut self) -> &mut dyn Context {
-        self
-    }
-    fn tex_ledger(&self) -> &TexLedger {
-        &self.tex
-    }
-    fn p2sh_set(&mut self, _adr: Address, _p2sh: Box<dyn P2sh>) -> Rerr {
-        Ok(())
-    }
-}
-
-/// Interpreter-side fault: the HVM class parsed off `Class(N): tip`.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct InterpFault {
-    pub code: u16,
-    pub msg: String,
-}
-
-pub fn parse_fault(e: &sys::Error) -> InterpFault {
-    let msg = e.as_str().to_string();
-    if let Some(open) = msg.find('(') {
-        let rest = &msg[open + 1..];
-        let digits = rest.chars().take_while(|c| c.is_ascii_digit()).count();
-        if digits > 0 {
-            let code = rest[..digits].parse().unwrap_or(0);
-            return InterpFault { code, msg };
-        }
-    }
-    InterpFault { code: 0, msg }
-}
+mod fault;
+pub use fault::{InterpFault, parse_fault};
 
 pub struct Interp {
     codes: Arc<[u8]>,
@@ -480,7 +185,7 @@ pub struct Interp {
 
 impl Interp {
     pub fn try_build(body: &str) -> Result<Self, String> {
-        let tokens = Tokenizer::new(body.as_bytes())
+        let tokens = Tokenizer::new(body.as_bytes(), test_address_policy())
             .parse()
             .map_err(|e| format!("frontend(tokenize): {e}"))?;
         let (_, compiled, _) = compile_body(
@@ -489,6 +194,7 @@ impl Interp {
             &[],
             &[],
             false,
+            &test_address_policy(),
         )
         .map_err(|e| format!("frontend(compile): {e}"))?;
         let CompiledCode::Bytecode(bts) = compiled else {
@@ -513,16 +219,26 @@ impl Interp {
     pub fn run_bounded(&self, input: &[u8], gas: i64) -> Result<Vec<u8>, InterpFault> {
         let mut codes = Vec::with_capacity(input.len() + 8);
         if input.len() <= u8::MAX as usize {
-            codes.push(vm::Bytecode::PBUF as u8);
+            codes.push(fitsh_compiler::Bytecode::PBUF as u8);
             codes.push(input.len() as u8);
         } else {
-            codes.push(vm::Bytecode::PBUFL as u8);
+            codes.push(fitsh_compiler::Bytecode::PBUFL as u8);
             codes.extend_from_slice(&(input.len() as u16).to_be_bytes());
         }
         codes.extend_from_slice(input);
         codes.extend_from_slice(&self.codes);
-        let mut ctx = OracleCtx::with_gas(gas);
-        let (_, value) = vm::main_call(&mut ctx, CodeType::Bytecode, codes.into())
+        let mut params = devchain::param_table();
+        let mut protocol = params.get::<ProtocolParams>().expect("protocol params");
+        let budget = gas.max(0).min(u32::MAX as i64) as u32;
+        for byte in [1usize, 56, 99] {
+            protocol.gas_budget_lookup[byte] = budget;
+        }
+        params.put_replace(protocol);
+        let profile =
+            devchain::sim::simchain::SimProfile::new(params, [1, 56, 99], test_address_policy());
+        let chain = devchain::sim::simchain::SimChain::new(profile).map_err(|e| parse_fault(&e))?;
+        let value = chain
+            .run_view(codes.into(), Address::default())
             .map_err(|e| parse_fault(&e))?;
         match value {
             Value::Bytes(buf) => Ok(buf),
@@ -539,7 +255,7 @@ impl Interp {
 
 /// One rv64 program: all three lowering modes built once.
 pub struct Rv64 {
-    pub engines: Vec<(Rv64Mode, vm::calc::CalcFnObj)>,
+    pub engines: Vec<(Rv64Mode, rv64::CalcFnObj)>,
     /// each mode's packed container bytes (determinism meta-checks)
     pub containers: Vec<(Rv64Mode, Vec<u8>)>,
     /// HVM bytecode size (budget stats)
@@ -551,8 +267,8 @@ pub struct Rv64 {
 }
 
 /// Compile the shared front end only (tokenizer + compile_body → IR).
-pub fn frontend(body: &str) -> Result<(vm::ir::IRNodeArray, usize), String> {
-    let tokens = Tokenizer::new(body.as_bytes())
+pub fn frontend(body: &str) -> Result<(fitsh_compiler::ir::IRNodeArray, usize), String> {
+    let tokens = Tokenizer::new(body.as_bytes(), test_address_policy())
         .parse()
         .map_err(|e| format!("frontend(tokenize): {e}"))?;
     let (ir, compiled, _) = compile_body(
@@ -561,6 +277,7 @@ pub fn frontend(body: &str) -> Result<(vm::ir::IRNodeArray, usize), String> {
         &[],
         &[],
         false,
+        &test_address_policy(),
     )
     .map_err(|e| format!("frontend(compile): {e}"))?;
     let CompiledCode::Bytecode(bts) = compiled else {
@@ -587,19 +304,19 @@ impl Rv64 {
     /// larger output channel.
     pub fn try_build_out(body: &str, output_max: u16, arena: u64) -> Result<Self, String> {
         let (ir, hvm_size) = frontend(body)?;
-        let cap = vm::calc::SpaceCap::new(0);
+        let cap = vm::rt::calc::SpaceCap::new(0);
         let mut engines = Vec::new();
         let mut containers = Vec::new();
         let mut codes = Vec::new();
         let mut code_size = 0usize;
         for &mode in MODES.iter() {
-            let lo = lower_body_mode_arena(&ir, true, mode, arena)
+            let lo = lower_body_mode_arena(&ir, true, mode, arena, &test_address_policy())
                 .map_err(|e| format!("rv64(lower,{mode:?}): {e}"))?;
             code_size = lo.code.len();
             codes.push((mode, lo.code.clone()));
             let profile = match mode {
-                Rv64Mode::Im => vm::calc::container::CALC_PROFILE_RV64IM,
-                _ => vm::calc::container::CALC_PROFILE_RV64IMC,
+                Rv64Mode::Im => vm::rt::calc::container::CALC_PROFILE_RV64IM,
+                _ => vm::rt::calc::container::CALC_PROFILE_RV64IMC,
             };
             let container = lo
                 .pack_segments_profile(&cap, 64, 4800, output_max, profile)
@@ -607,9 +324,9 @@ impl Rv64 {
             let bytes = container
                 .encode()
                 .map_err(|e| format!("rv64(encode,{mode:?}): {e}"))?;
-            let (rebuilt, _) = vm::calc::container::CalcContainer::decode(&bytes)
+            let (rebuilt, _) = vm::rt::calc::container::CalcContainer::decode(&bytes)
                 .map_err(|e| format!("rv64(roundtrip,{mode:?}): {e}"))?;
-            let fno = vm::calc::CalcFnObj::build(rebuilt, &cap, vm::calc::CalcHostConfig::new())
+            let fno = rv64::CalcFnObj::build(rebuilt, &cap, rv64::CalcHostConfig::new())
                 .map_err(|e| format!("rv64(build,{mode:?}): {e}"))?;
             engines.push((mode, fno));
             containers.push((mode, bytes));
@@ -626,7 +343,7 @@ impl Rv64 {
     pub fn run(&self, input: &[u8]) -> Vec<(Rv64Mode, Result<Vec<u8>, u64>)> {
         self.run_with_limits(
             input,
-            vm::calc::CalcRunLimits {
+            rv64::CalcRunLimits {
                 cycles: RV64_CYCLES,
                 resource: -1,
                 deadline: None,
@@ -637,7 +354,7 @@ impl Rv64 {
     pub fn run_with_limits(
         &self,
         input: &[u8],
-        limits: vm::calc::CalcRunLimits,
+        limits: rv64::CalcRunLimits,
     ) -> Vec<(Rv64Mode, Result<Vec<u8>, u64>)> {
         self.engines
             .iter()
@@ -713,7 +430,7 @@ pub struct Feat {
     pub bigout: bool,
 }
 
-#[derive(Debug)]
+#[derive(Debug, PartialEq, Eq)]
 #[allow(dead_code)] // seed/family/n_stmts/budget: case provenance for the docs
 pub struct Case {
     pub seed: u64,
@@ -1008,9 +725,9 @@ impl Gen {
                 format!("(({a}) {op} ({b}))")
             }
             8 => {
-                // shift: amount sometimes ≥ 64 → D1 pinned row (the
-                // interpreter faults 90, rv64 masks &63 and continues —
-                // possibly into a LATER trap; the classifier handles both)
+                // A literal pair with an invalid count is rejected by the
+                // frontend. Use a runtime count for the trap cases so the
+                // corpus still exercises both execution engines.
                 let a = self.expr_u64(depth - 1);
                 let amt = if self.rng.chance(35) {
                     self.rng.range(60, 130)
@@ -1021,7 +738,11 @@ impl Gen {
                 self.cov.hit(if *op == "<<" { "E_shl" } else { "E_shr" });
                 // the base is parenthesized: without it `cond ? x : y << 3`
                 // parses the shift into the ternary's NO-arm
-                format!("(({a}) {op} {amt}u64)")
+                if amt >= 64 {
+                    format!("(({a}) {op} ({amt}u64 | (size(data) as u64)))")
+                } else {
+                    format!("(({a}) {op} {amt}u64)")
+                }
             }
             9 => {
                 let op = self.rng.pick(&["&", "|", "^"]);
@@ -2441,7 +2162,7 @@ pub fn classify(
             }
         },
         Err(ifault) => {
-            if ifault.msg.contains("out of gas") {
+            if ifault.code == vm::rt::ItrErrCode::OutOfGas.sys_code() {
                 return Verdict::Budget;
             }
             let c = ifault.code;
@@ -2450,7 +2171,13 @@ pub fn classify(
             // that site and CONTINUES; it may then produce Ok OR hit any
             // later trap (its trajectory legitimately diverges after the
             // masked/lazy/silent site). These rows accept any rv64 outcome.
-            if c == 90 && ifault.msg.contains("shift overflow") {
+            if c == 90
+                && ifault.msg.contains("shift amount")
+                && ifault.msg.contains("overflows width")
+            {
+                if matches!(rv[0].1, Err(90)) {
+                    return Verdict::AgreeTrap90;
+                }
                 // narrow-width shift (u8 <<) is D5; u64 shift ≥ 64 is D1
                 return if nar {
                     Verdict::PinD5NarrowWidth
@@ -2467,7 +2194,7 @@ pub fn classify(
                     _ => Verdict::PinD10ClampLoHi,
                 };
             }
-            if c != 151 && ifault.msg.contains("Nil") {
+            if c != 151 && (ifault.msg.contains("Nil") || ifault.msg.contains("nil")) {
                 // use of a never-executed `var` slot (Nil-use). Post
                 // BUG-012 fix: rv64's Nil guards fault with the
                 // interpreter's exact class at the same site — agree rows;
@@ -2722,7 +2449,7 @@ pub fn knock_one(rv: &Rv64, it: &Interp, feat: &Feat, input: &[u8]) -> Verdict {
     if ir.is_ok() && rr.iter().any(|(_, r)| matches!(r, Err(0))) {
         rr = rv.run_with_limits(
             input,
-            vm::calc::CalcRunLimits {
+            rv64::CalcRunLimits {
                 cycles: RV64_CYCLES_RETRY,
                 resource: -1,
                 deadline: None,
@@ -3085,7 +2812,7 @@ pub fn minimize_case(
                 if ir.is_ok() && rr.iter().any(|(_, r)| matches!(r, Err(0))) {
                     rr = rv.run_with_limits(
                         input,
-                        vm::calc::CalcRunLimits {
+                        rv64::CalcRunLimits {
                             cycles: RV64_CYCLES_RETRY,
                             resource: -1,
                             deadline: None,
@@ -3397,4 +3124,13 @@ pub fn rv64_negative_cases() -> Vec<(&'static str, String, Vec<&'static str>, bo
             false, // interpreter faults Arithmetic(90) at runtime
         ),
     ]
+}
+
+fn test_address_policy() -> chain_policy::ChainPolicy {
+    hvm_address::VmPolicy::bind_versions(
+        chain_policy::ChainPolicy::from_bits(35, chain_policy::Signer::ReservedLow32(0)).unwrap(),
+        1,
+        5,
+    )
+    .unwrap()
 }

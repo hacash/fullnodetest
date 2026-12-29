@@ -4,7 +4,7 @@ pragma fitsh 1.0.0
 // guard-matrix/instance cell: instance_refparam @ L3 (the anti-misfire cell
 // for C7 ref-parameter internal calls -- the L3 insurance tier must not
 // reject a legitimate Rc).
-// The level is injected by pack run.sh via --guard-level L3; the lock header
+// The level is injected by pack compat/run.py via --guard-level L3; the lock header
 // guard L3 pins the real level.
 // Cell expectation: a canonical `ref Point { .. }` works normally through
 // the armed boundary (refhelper returns x=5, the receipt passes) -- the L3

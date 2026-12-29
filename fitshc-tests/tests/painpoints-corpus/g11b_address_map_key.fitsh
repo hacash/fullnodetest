@@ -25,7 +25,7 @@ pragma fitsh 1.0.0
 //             sample) into an `address` param fails at the framed argv
 //             shape check -> CastFail family, receipt asserted false.
 //
-// NOTE: lists/maps are not storable (probed CastBeValueFail(76)); this cell
+// NOTE: lists/maps are not storable (probed CastBeValueFail(506)); this cell
 // keeps maps as framed parameters only.
 // ============================================================================
 

@@ -8,7 +8,7 @@ pragma fitsh 1.0.0
 // test.* hooks are available only in the root (plan §domain-table: maincall
 // units have no test slot), so this cell skips the tx_* wrapper and calls
 // test.deploy directly inside the root).
-// The level is injected by pack run.sh via --guard-level L3; the lock header
+// The level is injected by pack compat/run.py via --guard-level L3; the lock header
 // guard L3 pins the real level.
 // Cell expectation: the deployment fails (L3 C7 insurance tier: the
 // Construct entry decode sees 1B != Point 16B -> AST)

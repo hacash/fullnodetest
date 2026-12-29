@@ -69,9 +69,11 @@ use c3lib::{Interp, Rng, Rv64};
 use std::collections::BTreeMap;
 use std::time::Instant;
 
-use vm::Bytecode;
-use vm::ir::rv64::{ARENA_SIZE_MAX, Rv64Mode, lower_body_mode_arena};
-use vm::ir::{IRNode, IRNodeArray, IRNodeParam1, IRNodeParam1Single, IRNodeSingle};
+use fitsh_compiler::Bytecode;
+use fitsh_compiler::ir::rv64::{ARENA_SIZE_MAX, Rv64Mode, lower_body_mode_arena};
+use fitsh_compiler::ir::{
+    FitIR, FitOps, IRNodeArray, IRNodeParam1, IRNodeParam1Single, IRNodeSingle,
+};
 
 const MODES: [Rv64Mode; 3] = [Rv64Mode::Im, Rv64Mode::Imc, Rv64Mode::ImcRemap];
 
@@ -1411,8 +1413,8 @@ const TPL_U64: &str = "var a = 0u64\nvar i = 0u64\nwhile i < 8 { a = a * 256 + b
 /// `var a` = the first 16 input bytes as u128 (slot 1), r slot 3.
 const TPL_U128: &str = "var a = 0u128\nvar i = 0u64\nwhile i < 16 { a = a * 256u128 + (byte(data, i) as u128)\ni += 1 }\nvar r = 0u128\nreturn (r as u128) as bytes";
 
-fn get_node(para: u8) -> Box<dyn IRNode> {
-    Box::new(IRNodeParam1 {
+fn get_node(para: u8) -> Box<FitIR> {
+    fitsh_compiler::ir::boxed(IRNodeParam1 {
         hrtv: true,
         inst: Bytecode::GET,
         para,
@@ -1422,11 +1424,11 @@ fn get_node(para: u8) -> Box<dyn IRNode> {
 
 /// The `var r = <expr>` source of a compiled template, swapped for a
 /// hand-built node — both channels then run the SAME IR tree.
-fn swap_ir(repl: Box<dyn IRNode>, tpl: &str, r_slot: u8) -> IRNodeArray {
+fn swap_ir(repl: Box<FitIR>, tpl: &str, r_slot: u8) -> IRNodeArray {
     let (mut ir, _) = c3lib::frontend(tpl).expect("template frontend");
     let mut hit = false;
     for i in 0..ir.subs.len() {
-        if let Some(p) = ir.subs[i].as_any().downcast_ref::<IRNodeParam1Single>() {
+        if let Some(p) = ir.subs[i].as_param1_single() {
             if p.inst == Bytecode::PUT && p.para == r_slot {
                 let np = IRNodeParam1Single {
                     hrtv: p.hrtv,
@@ -1434,7 +1436,7 @@ fn swap_ir(repl: Box<dyn IRNode>, tpl: &str, r_slot: u8) -> IRNodeArray {
                     para: p.para,
                     subx: repl,
                 };
-                ir.subs[i] = Box::new(np);
+                ir.subs[i] = fitsh_compiler::ir::boxed(np);
                 hit = true;
                 break;
             }
@@ -1450,23 +1452,34 @@ fn run_ir_interp(ir: &IRNodeArray, input: &[u8]) -> Result<Vec<u8>, c3lib::Inter
 }
 
 fn run_ir_rv64(ir: &IRNodeArray, input: &[u8]) -> Vec<(Rv64Mode, Result<Vec<u8>, u64>)> {
-    let cap = vm::calc::SpaceCap::new(0);
+    let cap = vm::rt::calc::SpaceCap::new(0);
     let mut out = Vec::new();
     for &mode in MODES.iter() {
-        let lo = lower_body_mode_arena(ir, true, mode, ARENA_SIZE_MAX)
-            .unwrap_or_else(|e| panic!("rv64 lower {mode:?}: {e}"));
+        let lo = lower_body_mode_arena(
+            ir,
+            true,
+            mode,
+            ARENA_SIZE_MAX,
+            &hvm_address::VmPolicy::bind_versions(
+                chain_policy::ChainPolicy::from_bits(35, chain_policy::Signer::ReservedLow32(0))
+                    .unwrap(),
+                1,
+                5,
+            )
+            .unwrap(),
+        )
+        .unwrap_or_else(|e| panic!("rv64 lower {mode:?}: {e}"));
         let profile = match mode {
-            Rv64Mode::Im => vm::calc::container::CALC_PROFILE_RV64IM,
-            _ => vm::calc::container::CALC_PROFILE_RV64IMC,
+            Rv64Mode::Im => vm::rt::calc::container::CALC_PROFILE_RV64IM,
+            _ => vm::rt::calc::container::CALC_PROFILE_RV64IMC,
         };
         let c = lo
             .pack_segments_profile(&cap, 64, 4800, 16, profile)
             .expect("pack");
-        let fno =
-            vm::calc::CalcFnObj::build(c, &cap, vm::calc::CalcHostConfig::new()).expect("build");
+        let fno = rv64::CalcFnObj::build(c, &cap, rv64::CalcHostConfig::new()).expect("build");
         let ex = fno.run(
             input,
-            vm::calc::CalcRunLimits {
+            rv64::CalcRunLimits {
                 cycles: 10_000_000,
                 resource: -1,
                 deadline: None,
@@ -1658,7 +1671,7 @@ fn audit_sqrt_ir_bombardment() {
     for &v in &u64s {
         for &inst in &[Bytecode::SQRT, Bytecode::SQRTUP] {
             let ir = swap_ir(
-                Box::new(IRNodeSingle {
+                fitsh_compiler::ir::boxed(IRNodeSingle {
                     hrtv: true,
                     inst,
                     subx: get_node(1),
@@ -1674,7 +1687,7 @@ fn audit_sqrt_ir_bombardment() {
     for &v in &u128s {
         for &inst in &[Bytecode::SQRT, Bytecode::SQRTUP] {
             let ir = swap_ir(
-                Box::new(IRNodeSingle {
+                fitsh_compiler::ir::boxed(IRNodeSingle {
                     hrtv: true,
                     inst,
                     subx: get_node(1),
@@ -1734,7 +1747,7 @@ fn audit_determinism() {
 ///
 /// The interpreter runs the body to completion (fall-off-the-end ≡ empty
 /// bytes). At the pin's founding, ALL THREE rv64 lowering modes
-/// hard-trapped with the ENGINE trap class (CalcAbort2::Trap, exit_code
+/// hard-trapped with the ENGINE trap class (CalcAbortKind::Trap, exit_code
 /// 0 — an illegal-guest abort, not a guest-managed fault): the emitted
 /// machine code was broken.
 ///

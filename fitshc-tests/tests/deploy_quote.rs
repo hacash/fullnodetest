@@ -1,21 +1,4 @@
-//! IA-DEPLOY-02 / IA-DEPLOY-01 — `fitshc deploy` against a FAKE quote node.
-//!
-//! Drives the REAL binary (`env!("CARGO_BIN_EXE_fitshc")`) with a loopback
-//! HTTP server that plays `GET /query/contract/storage_fee`, so the quote
-//! pricing branch runs end to end — which no other suite does (the golden
-//! pack pins the `protocol_cost` branch only).
-//!
-//! IA-DEPLOY-02: the deploy price is a fixed point — the price changes the
-//! transaction's billing size, the billing size changes the type3 fee
-//! purity, and the purity rescales the price. With a node floor purity
-//! tuned to the purity the transaction exhibits at the *bigger* price
-//! encoding, the price chases between two encodings and cannot settle; the
-//! deploy must still succeed (exit code unchanged) but must WARN on stderr
-//! with the last price and the move. A floor equal to the current purity
-//! settles in one round and must stay silent.
-//!
-//! Everything is self-contained: fixtures live in a self-deleting /tmp
-//! scratch dir, so the suite produces zero lock-file / golden drift.
+//! Deployment estimates against a local mock quote server.
 
 use std::collections::VecDeque;
 use std::fs;
@@ -81,6 +64,7 @@ impl Drop for Scratch {
 
 fn run_in(dir: &Path, args: &[&str]) -> Output {
     Command::new(env!("CARGO_BIN_EXE_fitshc"))
+        .args(["--address-policy", "35:0:1:5"])
         .current_dir(dir)
         .args(args)
         .output()
@@ -196,7 +180,7 @@ fn tx_len(scr: &Scratch) -> usize {
 fn fee_u232() -> u128 {
     field::Amount::from("1:248")
         .expect("fee amount")
-        .to_unit_u128(base::FEE_PRICING_UNIT)
+        .to_unit_u128(protocol::FEE_PRICING_UNIT)
         .expect("fee in u232")
 }
 

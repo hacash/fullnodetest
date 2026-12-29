@@ -1254,9 +1254,9 @@ fn fin_round_policy_boundary_matrix() {
 ///   gate deliberately keeps at baseline size).
 #[test]
 fn fin_shared_routines_emitted_once() {
-    use vm::calc::container::CALC_PROFILE_RV64IMC;
-    use vm::calc::decode::{Inst, decode_at};
-    use vm::ir::rv64::Rv64Mode;
+    use vm::rt::calc::container::CALC_PROFILE_RV64IMC;
+    use vm::rt::calc::decode::{Inst, decode_at};
+    use fitsh_compiler::ir::rv64::Rv64Mode;
     let count_rets = |code: &[u8], mode: &Rv64Mode| -> usize {
         // body ret link + routine link (D1 mode-scratch a0: x10/x10/x5)
         let scratch = match mode {

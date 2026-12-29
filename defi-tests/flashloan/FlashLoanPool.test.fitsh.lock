@@ -1,5 +1,5 @@
-# fitshc test lock v2
-# fitshc 1.0.0  params mainnet d8bf7d160e305f3e  height 100000  kernels   guard L2
+# fitshc test lock
+# fitshc params mainnet b864d9eaa3f41105  height 100000  kernels   guard L2
 
 [pool::construct_a11_boundary#1]
 gas = compute 627 resource 263 storage 896
@@ -30,39 +30,39 @@ height 100000
 result = ok
 
 [pool::construct_issuer_mismatch]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 91u8
+gas = compute 245 resource 208 storage 0
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":91,"type":"u8"},"vm":651}
 height 100000
 result = ok
 
 [pool::construct_lp_underfunded]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 91u8
+gas = compute 245 resource 208 storage 0
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":91,"type":"u8"},"vm":651}
 height 100000
 result = ok
 
 [pool::dispatch_add_zero]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 35u8
+gas = compute 99 resource 170 storage 0
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":35,"type":"u8"},"vm":651}
 result = ok
 
 [pool::dispatch_flash_zero]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 62u8
+gas = compute 99 resource 155 storage 0
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":62,"type":"u8"},"vm":651}
 result = ok
 
 [pool::dispatch_remove_zero]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 48u8
+gas = compute 99 resource 170 storage 0
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":48,"type":"u8"},"vm":651}
 result = ok
 
 [pool::dispatch_unknown_fn]
-gas = compute 0 resource 0 storage 0
-revert = CallNotExist(51):
+gas = compute 73 resource 114 storage 0
+failure = {"cause":451,"code":451,"exit":"fault","kind":"other","origin":5,"stage":"vm","vm":451}
 result = ok
 
 [pool::flow_add_bound]
-gas = compute 1206 resource 1083 storage 208
+gas = compute 1363 resource 1116 storage 208
 hac alice 1:251 -> 99997656499:240
 asset alice 31 0:0 -> 1:246
 hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 3:240 -> 4:240
@@ -71,7 +71,7 @@ asset FlashLoanPool 31 1:252 -> 999999:246
 result = ok
 
 [pool::flow_add_ceil_up#1]
-gas = compute 1114 resource 841 storage 208
+gas = compute 1271 resource 870 storage 208
 hac alice 1:251 -> 99898825499:240
 asset alice 31 0:0 -> 1:248
 hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 3:240 -> 4:240
@@ -80,14 +80,14 @@ asset FlashLoanPool 31 1:252 -> 9999:248
 result = ok
 
 [pool::flow_add_ceil_up#2]
-gas = compute 1045 resource 565 storage 80
+gas = compute 1202 resource 594 storage 80
 hac alice 99898825499:240 -> 99897884498:240
 hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 4:240 -> 5:240
 hac FlashLoanPool 1:248 -> 100003:243
 result = ok
 
 [pool::flow_add_ceil_up#3]
-gas = compute 1192 resource 835 storage 208
+gas = compute 1349 resource 864 storage 208
 hac alice 99897884498:240 -> 99896673995:240
 asset alice 31 1:248 -> 100000001:240
 hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 5:240 -> 6:240
@@ -102,7 +102,7 @@ hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 3:240 -> 4:240
 result = ok
 
 [pool::flow_add_first]
-gas = compute 1295 resource 895 storage 208
+gas = compute 1452 resource 924 storage 208
 hac alice 1:251 -> 99898707999:240
 asset alice 31 0:0 -> 1:248
 hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 3:240 -> 4:240
@@ -111,8 +111,8 @@ asset FlashLoanPool 31 1:252 -> 9999:248
 result = ok
 
 [pool::flow_add_missing_out_leg#1]
-gas = compute 798 resource 463 storage 208
-revert = require failed: 68u8
+gas = compute 954 resource 492 storage 208
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":68,"type":"u8"},"vm":651}
 result = ok
 
 [pool::flow_add_missing_out_leg#2]
@@ -122,7 +122,7 @@ hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 3:240 -> 4:240
 result = ok
 
 [pool::flow_add_proportional#1]
-gas = compute 1114 resource 841 storage 208
+gas = compute 1271 resource 870 storage 208
 hac alice 1:251 -> 99898825499:240
 asset alice 31 0:0 -> 1:248
 hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 3:240 -> 4:240
@@ -131,14 +131,14 @@ asset FlashLoanPool 31 1:252 -> 9999:248
 result = ok
 
 [pool::flow_add_proportional#2]
-gas = compute 1045 resource 565 storage 80
+gas = compute 1202 resource 594 storage 80
 hac alice 99898825499:240 -> 99897884498:240
 hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 4:240 -> 5:240
 hac FlashLoanPool 1:248 -> 100003:243
 result = ok
 
 [pool::flow_add_proportional#3]
-gas = compute 1253 resource 875 storage 208
+gas = compute 1410 resource 904 storage 208
 hac alice 99897884498:240 -> 99895623467:240
 asset alice 31 1:248 -> 101:246
 hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 5:240 -> 6:240
@@ -147,12 +147,12 @@ asset FlashLoanPool 31 9999:248 -> 999899:246
 result = ok
 
 [pool::flow_bind_mismatch]
-gas = compute 0 resource 0 storage 0
-revert = ActCallError(95): UserAbort(150): require failed: 29u8
+gas = compute 750 resource 432 storage 208
+failure = {"cause":651,"code":604,"depth":1,"exit":"fault","host":{"action":1,"class":null,"code":651,"origin":5,"revert":false},"kind":"require","origin":5,"stage":"host","value":{"data":29,"type":"u8"},"vm":604}
 result = ok
 
 [pool::flow_flash_fee_ceil_unit#1]
-gas = compute 1114 resource 841 storage 208
+gas = compute 1271 resource 870 storage 208
 hac alice 1:251 -> 99898825499:240
 asset alice 31 0:0 -> 1:248
 hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 3:240 -> 4:240
@@ -161,14 +161,14 @@ asset FlashLoanPool 31 1:252 -> 9999:248
 result = ok
 
 [pool::flow_flash_fee_ceil_unit#2]
-gas = compute 1107 resource 581 storage 80
+gas = compute 1264 resource 610 storage 80
 hac alice 99898825499:240 -> 99897848497:240
 hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 4:240 -> 5:240
 hac FlashLoanPool 1:248 -> 100000001:240
 result = ok
 
 [pool::flow_flash_no_repay#1]
-gas = compute 1114 resource 841 storage 208
+gas = compute 1271 resource 870 storage 208
 hac alice 1:251 -> 99898825499:240
 asset alice 31 0:0 -> 1:248
 hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 3:240 -> 4:240
@@ -177,8 +177,8 @@ asset FlashLoanPool 31 1:252 -> 9999:248
 result = ok
 
 [pool::flow_flash_no_repay#2]
-gas = compute 723 resource 439 storage 80
-revert = require failed: 68u8
+gas = compute 879 resource 468 storage 80
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":68,"type":"u8"},"vm":651}
 result = ok
 
 [pool::flow_flash_no_repay#3]
@@ -188,7 +188,7 @@ hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 4:240 -> 5:240
 result = ok
 
 [pool::flow_flash_overborrow#1]
-gas = compute 1114 resource 841 storage 208
+gas = compute 1271 resource 870 storage 208
 hac alice 1:251 -> 99898825499:240
 asset alice 31 0:0 -> 1:248
 hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 3:240 -> 4:240
@@ -197,12 +197,12 @@ asset FlashLoanPool 31 1:252 -> 9999:248
 result = ok
 
 [pool::flow_flash_overborrow#2]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 67u8
+gas = compute 245 resource 187 storage 80
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":67,"type":"u8"},"vm":651}
 result = ok
 
 [pool::flow_flash_repay#1]
-gas = compute 1114 resource 841 storage 208
+gas = compute 1271 resource 870 storage 208
 hac alice 1:251 -> 99898825499:240
 asset alice 31 0:0 -> 1:248
 hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 3:240 -> 4:240
@@ -211,14 +211,14 @@ asset FlashLoanPool 31 1:252 -> 9999:248
 result = ok
 
 [pool::flow_flash_repay#2]
-gas = compute 1110 resource 585 storage 80
+gas = compute 1267 resource 614 storage 80
 hac alice 99898825499:240 -> 99897841998:240
 hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 4:240 -> 5:240
 hac FlashLoanPool 1:248 -> 100003:243
 result = ok
 
 [pool::flow_remove_floor#1]
-gas = compute 1114 resource 841 storage 208
+gas = compute 1271 resource 870 storage 208
 hac alice 1:251 -> 99898825499:240
 asset alice 31 0:0 -> 1:248
 hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 3:240 -> 4:240
@@ -227,14 +227,14 @@ asset FlashLoanPool 31 1:252 -> 9999:248
 result = ok
 
 [pool::flow_remove_floor#2]
-gas = compute 1045 resource 565 storage 80
+gas = compute 1202 resource 594 storage 80
 hac alice 99898825499:240 -> 99897884498:240
 hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 4:240 -> 5:240
 hac FlashLoanPool 1:248 -> 100003:243
 result = ok
 
 [pool::flow_remove_floor#3]
-gas = compute 1141 resource 850 storage 208
+gas = compute 1298 resource 879 storage 208
 hac alice 99897884498:240 -> 99946693497:240
 asset alice 31 1:248 -> 5:247
 hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 5:240 -> 6:240
@@ -243,7 +243,7 @@ asset FlashLoanPool 31 9999:248 -> 99995:247
 result = ok
 
 [pool::flow_remove_floor#4]
-gas = compute 1196 resource 835 storage 208
+gas = compute 1353 resource 864 storage 208
 hac alice 99946693497:240 -> 99945480997:240
 asset alice 31 5:247 -> 49999999:240
 hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 6:240 -> 7:240
@@ -252,7 +252,7 @@ asset FlashLoanPool 31 99995:247 -> 999950000001:240
 result = ok
 
 [pool::flow_remove_over_supply#1]
-gas = compute 1114 resource 841 storage 208
+gas = compute 1271 resource 870 storage 208
 hac alice 1:251 -> 99898825499:240
 asset alice 31 0:0 -> 1:248
 hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 3:240 -> 4:240
@@ -261,11 +261,11 @@ asset FlashLoanPool 31 1:252 -> 9999:248
 result = ok
 
 [pool::flow_remove_over_supply#2]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 50u8
+gas = compute 350 resource 226 storage 208
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":50,"type":"u8"},"vm":651}
 result = ok
 
 [pool::hook_payable_no_intent]
-gas = compute 0 resource 0 storage 0
-revert = ActCallError(95): IntentError(153): intent_use_kind found no open intent of this kind
+gas = compute 271 resource 142 storage 0
+failure = {"cause":705,"code":604,"exit":"fault","host":{"action":1,"class":null,"code":705,"origin":5,"revert":false},"kind":"other","origin":5,"stage":"host","vm":604}
 result = ok

@@ -14,7 +14,7 @@
 //!    fields, duplicate keys, decimals > 16, zero cap, non-canonical serials,
 //!    bad literals) are pinned as failing cases.
 //!
-//! The chain-layer parser ([`testkit::sim::simchain::parse_state_json`]) is
+//! The chain-layer parser ([`devchain::sim::simchain::parse_state_json`]) is
 //! the one exercised here (the world-layer twin lives in the fitshc crate and
 //! has its own unit tests in `fitshc/src/teststate.rs`; the layer split is
 //! documented in the schema description). Embedded samples are verbatim
@@ -25,9 +25,9 @@
 
 use std::collections::HashMap;
 
+use devchain::sim::simchain::{SimStateSetup, parse_state_json};
 use field::Address;
 use serde_json::{Map, Value as Json, json};
-use testkit::sim::simchain::{SimStateSetup, parse_state_json};
 
 // ---------------------------------------------------------------------------
 // Embedded samples — verbatim corpus files (fullnodetest/defi-tests) plus one
@@ -505,7 +505,7 @@ fn constraint_check(v: &Json) -> Result<(), String> {
 // ---------------------------------------------------------------------------
 
 fn is_readable_address(s: &str) -> bool {
-    Address::from_readable(s).is_ok()
+    Address::from_readable(s, test_address_policy().context()).is_ok()
 }
 
 /// Build the lookup map the chain parser needs: every name-like key anywhere
@@ -525,7 +525,7 @@ fn build_names_map(v: &Json) -> HashMap<String, Address> {
             // sequence in byte 1. These placeholders are never written to a
             // chain — they only feed the parser's key resolution.
             let mut bytes = [0u8; Address::SIZE];
-            bytes[0] = Address::VERSION_SCRIPTMH;
+            bytes[0] = 5u8;
             bytes[1] = seq.wrapping_add(1);
             seq += 1;
             map.insert(s.to_string(), Address::from(bytes));
@@ -719,12 +719,12 @@ fn validate_sample(label: &str, text: &str) {
     constraint_check(&v).unwrap_or_else(|e| panic!("{label}: schema constraints: {e}"));
 
     let names = build_names_map(&v);
-    let setup = parse_state_json(text, &names)
+    let setup = parse_state_json(text, &names, test_address_policy().context())
         .unwrap_or_else(|e| panic!("{label}: chain parse_state_json: {e}"));
     let m = mirror(&setup);
     let m_text =
         serde_json::to_string_pretty(&m).unwrap_or_else(|e| panic!("{label}: mirror: {e}"));
-    let setup2 = parse_state_json(&m_text, &names)
+    let setup2 = parse_state_json(&m_text, &names, test_address_policy().context())
         .unwrap_or_else(|e| panic!("{label}: chain parse of mirror: {e}\n{m_text}"));
     assert_setup_eq(label, &setup, &setup2);
 }
@@ -748,12 +748,13 @@ fn drift_guards_reject_what_the_parser_rejects() {
         .into_iter()
         .map(|n| {
             let mut bytes = [0u8; Address::SIZE];
-            bytes[0] = Address::VERSION_SCRIPTMH;
+            bytes[0] = 5u8;
             bytes[1] = 9;
             (n.to_string(), Address::from(bytes))
         })
         .collect();
-    let parse = |text: &str| parse_state_json(text, &names).map(|_| ());
+    let parse =
+        |text: &str| parse_state_json(text, &names, test_address_policy().context()).map(|_| ());
 
     // Unknown top-level field, with line.
     let err = parse(r#"{ "nope": 1 }"#).unwrap_err();
@@ -951,4 +952,13 @@ fn corpus_dir_sweep_from_env() {
         "corpus_dir_sweep_from_env: {} samples validated",
         files.len()
     );
+}
+
+fn test_address_policy() -> chain_policy::ChainPolicy {
+    hvm_address::VmPolicy::bind_versions(
+        chain_policy::ChainPolicy::from_bits(35, chain_policy::Signer::ReservedLow32(0)).unwrap(),
+        1,
+        5,
+    )
+    .unwrap()
 }

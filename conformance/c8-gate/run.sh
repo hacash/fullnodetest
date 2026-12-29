@@ -40,9 +40,9 @@ fi
 
 run_case() { # file...  (extra args passed through)
     if [ -n "$STATE" ]; then
-        "$FITSHC" test "$@" --state "$STATE"
+        "$FITSHC" --address-policy 35:0:1:5 test "$@" --state "$STATE"
     else
-        "$FITSHC" test "$@"
+        "$FITSHC" --address-policy 35:0:1:5 test "$@"
     fi
 }
 

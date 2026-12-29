@@ -4,8 +4,8 @@ pragma fitsh 1.0.0
 // C3-B3 S3 pack test (runs at --guard-level L3 — the kernel param guard's
 // only armed tier; the lock header `guard L3` pins the true level, bare
 // runs without the flag execute at the default L2 and the lock reports
-// the mismatch). Driven by the pack run.sh; bless with the ht/c3-b1
-// branch binary ONLY.
+// the mismatch). See compat/run.py.
+
 //
 // Receipt law (negative_decode's negative/contrast-root pattern):
 //   - good blobs pass through the guard and round-trip (assert r["ok"]);
@@ -64,7 +64,7 @@ debug S3ParamTests {
     }
 
     // S3-neg (bad address version): version byte 0x02 (the protocol
-    // supports {0x00, 0x01, 0x05}) — the eager CTO faults CastFail(71)
+    // supports {0x00, 0x01, 0x05}) — the eager CTO faults CastFail(501)
     function tx_addr_bad_version() {
         var a = S3Param.addr(
             0x0241414141414141414141414141414141414141410000000000000001)

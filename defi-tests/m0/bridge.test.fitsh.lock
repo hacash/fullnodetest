@@ -1,5 +1,5 @@
-# fitshc test lock v2
-# fitshc 1.0.0  params mainnet d8bf7d160e305f3e  height 100000  kernels   guard L2
+# fitshc test lock
+# fitshc params mainnet b864d9eaa3f41105  height 100000  kernels   guard L2
 
 [bridge::construct_ok_min3]
 gas = compute 440 resource 233 storage 296
@@ -25,6 +25,6 @@ storage Bridge 0x01 = 0x080074006405640301007a03e800000000000000c800000000000027
 result = ok
 
 [bridge::rec_revert_period0]
-gas = compute 0 resource 0 storage 0
-revert = require failed: 404u16
+gas = compute 82 resource 87 storage 0
+failure = {"cause":651,"code":651,"depth":0,"exit":"fault","kind":"require","origin":5,"stage":"vm","value":{"data":404,"type":"u16"},"vm":651}
 result = ok

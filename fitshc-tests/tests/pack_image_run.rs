@@ -1,36 +1,4 @@
-//! `fitshc pack` / `image --hex` / `run` positive paths (IA-FNT-06 and
-//! IA-FNT-10). The existing coverage was rejection-only for `pack`
-//! (`e2e_build::pack_guards_and_flag_validation`) and dead-test-only for
-//! `--hex` / `--no-input` / `.elf` packing; this file pins the green sides
-//! against the real binary.
-//!
-//! Fixture: `tests/fixtures/prebuilt/pack.elf` — a minimal RV64 (rv64im,
-//! non-RVC, `e_flags = 0`) static ELF whose `calc_entry` echoes the input.
-//! (Not `hash.elf`: that is F-FNT-2A's e2e fixture with different bytes;
-//! the container sizes / `--mem auto` KiB values asserted below are
-//! content-sensitive, so pack tests pin their own ELF — see the merge
-//! repair in F-FNT-2C. One-time generation recipe (rustc/cargo offline, no
-//! fitshc run needed — the CLI leaves no ELF behind):
-//!
-//! ```text
-//! # container.ld extracted verbatim from fitshc/src/recipe.rs
-//! #   (pub const CONTAINER_LD); hash.rs is the plain README-signature module:
-//! #     pub fn hash(input: &[u8], out: &mut [u8]) -> usize { copy }
-//! # main.rs mirrors fitshc::recipe::wrapper_source(.., "hash", true);
-//! # Cargo.toml mirrors WRAPPER_CARGO_TOML; riscv64im_zicclsm.json mirrors the
-//! # rv64im recipe target (+m,-a,-c,-d,-f). Then, with the extracted files:
-//! RUSTC_BOOTSTRAP=1 \
-//! RUSTFLAGS="-Crelocation-model=static -Clink-arg=-Tcontainer.ld -Clink-arg=-n" \
-//! cargo build --release --offline --target riscv64im_zicclsm.json \
-//!   -Zbuild-std=core,compiler_builtins -Zbuild-std-features=compiler-builtins-mem
-//! cp target/riscv64im_zicclsm/release/calc_kernel pack.elf
-//! ```
-//!
-//! The RVC-profile variant used below is derived at runtime by setting the
-//! EF_RISCV_RVC bit in the committed ELF's header — no second fixture.
-//!
-//! Only the `--no-input` test drives the real rust toolchain (a `.rs`
-//! kernel cannot exist without it); everything else is toolchain-free.
+//! ELF packing, Rust kernel images and local execution.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -58,6 +26,7 @@ struct Out {
 
 fn run(dir: &Path, args: &[&str]) -> Out {
     let out = Command::new(env!("CARGO_BIN_EXE_fitshc"))
+        .args(["--address-policy", "35:0:1:5"])
         .args(args)
         .current_dir(dir)
         .output()
@@ -117,10 +86,6 @@ contract Fold {
     function external run(x: bytes) -> bytes { return self::fold(x) }
 }
 "#;
-
-// ---------------------------------------------------------------------------
-// IA-FNT-06 — pack positive paths
-// ---------------------------------------------------------------------------
 
 #[test]
 fn pack_writes_a_verified_container_to_the_default_target() {
@@ -319,10 +284,6 @@ fn pack_rejects_unpackable_inputs_without_writing_output() {
     assert!(!dir.join("small.hcf1").exists());
 }
 
-// ---------------------------------------------------------------------------
-// IA-FNT-10 — image --hex and the run green paths
-// ---------------------------------------------------------------------------
-
 #[test]
 fn image_hex_prints_the_container_literal() {
     let dir = project("image-hex");
@@ -342,7 +303,7 @@ fn image_hex_prints_the_container_literal() {
     let printed = hex::decode(&hex[2..]).expect("stdout is pure hex");
     assert_eq!(printed, file);
     assert_eq!(&file[..4], b"HCF1");
-    assert_eq!(file[4], 0x01, "v1 container version byte");
+    assert_eq!(file[4], 0x01, "container version byte");
     assert!(
         o.stderr.contains("image fold.fitsh") && o.stderr.contains("profile 0x02"),
         "the summary went to stderr: {}",

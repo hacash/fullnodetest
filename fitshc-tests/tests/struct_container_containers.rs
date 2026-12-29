@@ -1,29 +1,10 @@
-//! HARDENING H6 lane · plan item H6-1 — containers (`list<T>` / `map<K, V>`)
-//! at CLI level: exact matching, element-width tiers, nesting (flat element,
-//! nested struct fields), empty-container forms, choose/ternary same-type
-//! arms, container returns and container params — each across the function
-//! kinds that can carry them (framed / ircode / inline splice / external /
-//! rv64im kernel subset), plus the negative matrix of directed errors.
-//!
-//! Laws probed 2026-12-07 against fullnode `b763451e`
-//! (`vm/src/fitshc/container_type_tests.rs` is the L0 authority; this file
-//! pins the same laws through the real binary, plan layer L1).
-//!
-//! Positive side: fixture `tests/fixtures/struct-container/containers_legal.fitsh`
-//! must build clean and emit `.code`.
-//! Negative side: one-line sources, each rejected with the exact directed
-//! wording (needle pinned in the failure message with the source snippet and
-//! the expected semantics, CONVENTIONS §2.8).
+//! Container literals, accessors and nested operations.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
 const EXE: &str = env!("CARGO_BIN_EXE_fitshc");
 const FIXTURE: &str = "tests/fixtures/struct-container/containers_legal.fitsh";
-
-// ---------------------------------------------------------------------------
-// harness
-// ---------------------------------------------------------------------------
 
 struct Proj {
     dir: PathBuf,
@@ -63,6 +44,7 @@ impl Proj {
 
     fn build(&self, args: &[&str]) -> (Option<i32>, String, String) {
         let out = Command::new(EXE)
+            .args(["--address-policy", "35:0:1:5"])
             .arg("build")
             .args(args)
             .current_dir(&self.dir)
@@ -87,9 +69,6 @@ impl Proj {
         out
     }
 
-    /// One directed-error case: the build must fail and the stderr must
-    /// carry `needle`. The panic carries the input snippet + the expected
-    /// semantics (CONVENTIONS §2.8).
     fn rejects(&self, src: &str, needle: &str, semantics: &str) {
         let path = self.write("neg.fitsh", src);
         let (code, _out, err) = self.build(&[path.to_str().unwrap()]);
@@ -115,10 +94,6 @@ fn neg(body: &str) -> String {
     format!("contract C {{ function f() -> u64 {{ {body} }} }}")
 }
 
-// ---------------------------------------------------------------------------
-// A-positive · legal × every function kind (fixture build)
-// ---------------------------------------------------------------------------
-
 #[test]
 fn legal_containers_across_function_kinds_build_and_emit_code() {
     let p = Proj::new("legal");
@@ -137,10 +112,6 @@ fn legal_containers_across_function_kinds_build_and_emit_code() {
     );
 }
 
-// ---------------------------------------------------------------------------
-// A-negative · directed errors: grammar of the annotation
-// ---------------------------------------------------------------------------
-
 #[test]
 fn annotation_grammar_directed_errors() {
     let p = Proj::new("grammar");
@@ -149,7 +120,7 @@ fn annotation_grammar_directed_errors() {
         (
             "contract C { struct S { v: u8 } function f(a: list<list<u8>>) -> u64 { return 0 } }",
             "nested container/tuple type",
-            "container element types are flat (plan §3.6 D9): list<list<u8>> rejected",
+            "container element types are flat: list<list<u8>> rejected",
         ),
         (
             "contract C { function f(a: map<u64, list<u8>>) -> u64 { return 0 } }",
@@ -164,7 +135,7 @@ fn annotation_grammar_directed_errors() {
         (
             "contract C { struct P { x: u64 } function f(a: list<ref P>) -> u64 { return 0 } }",
             "reference-form structs are forbidden inside containers",
-            "ref structs have no container element wire (plan §3.6 D9)",
+            "ref structs have no container element wire",
         ),
         (
             "contract C { struct P { x: u64 } function f(a: map<u64, ref P>) -> u64 { return 0 } }",
@@ -174,7 +145,7 @@ fn annotation_grammar_directed_errors() {
         (
             "contract C { function f(a: map<bool, u64>) -> u64 { return 0 } }",
             "not a valid map key",
-            "bool is not a map key scalar (plan §3.6 D9)",
+            "bool is not a map key scalar",
         ),
         (
             "contract C { function f(a: list<nil>) -> u64 { return 0 } }",
@@ -236,10 +207,6 @@ fn annotation_grammar_directed_errors() {
         p.rejects(src, needle, semantics);
     }
 }
-
-// ---------------------------------------------------------------------------
-// A-negative · directed errors: exact matching (literals, ops, boundaries)
-// ---------------------------------------------------------------------------
 
 #[test]
 fn exact_match_directed_errors() {
@@ -389,10 +356,6 @@ fn exact_match_directed_errors() {
     }
 }
 
-// ---------------------------------------------------------------------------
-// A-negative · directed errors: casts and struct-element patch crossing
-// ---------------------------------------------------------------------------
-
 #[test]
 fn cast_and_patch_directed_errors() {
     let p = Proj::new("cast");
@@ -428,6 +391,6 @@ fn cast_and_patch_directed_errors() {
     p.rejects(
         "contract C { function f() -> map<u64, map<u64, u64>> { return map { } } }",
         "nested container/tuple type",
-        "nested map annotation is diagnosed as nesting (plan §3.6 D9)",
+        "nested map annotation is diagnosed as nesting",
     );
 }

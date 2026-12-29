@@ -1,22 +1,8 @@
-//! T5 inspection tools: `fitshc fn` / `fitshc show` / `fitshc fmt`.
-//!
-//! Covers the PLAN acceptance list:
-//! - golden files for every view (tests/fixtures/inspect/, FITSHC_BLESS=1
-//!   rewrites them)
-//! - a contract with an error elsewhere still inspects a single function
-//! - `fmt` is idempotent and `--check` exits 0 clean / 1 dirty
-//! - disassemble → assemble reproduces the bytes (bytecode and IR)
-//! - decompile → recompile is byte-identical (the format_ircode_to_lang
-//!   fixed-point facility)
-//! - `fn --all --json` is byte-stable across runs
-//!
-//! No rust toolchain is involved (no external rv64im kernels), so these run
-//! in every default `cargo test` invocation.
+//! Function inspection, source formatting and artifact display.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use vm::IRNode as _;
 use vm::lang::Tokenizer;
 use vm::lang::asm::{
     AsmFormat, assemble_bytecode_as, decode_bytecode, disassemble_bytecode_asm,
@@ -76,6 +62,7 @@ impl Project {
 
     fn run(&self, args: &[&str]) -> (bool, String, String) {
         let out = Command::new(env!("CARGO_BIN_EXE_fitshc"))
+            .args(["--address-policy", "35:0:1:5"])
             .args(args)
             .current_dir(&self.dir)
             .output()
@@ -89,6 +76,7 @@ impl Project {
 
     fn run_code(&self, args: &[&str]) -> (Option<i32>, String, String) {
         let out = Command::new(env!("CARGO_BIN_EXE_fitshc"))
+            .args(["--address-policy", "35:0:1:5"])
             .args(args)
             .current_dir(&self.dir)
             .output()
@@ -129,8 +117,6 @@ fn function_payload(project: &Project, entry: &str, name: &str) -> Vec<u8> {
     let asm = doc["asm"].as_str().unwrap();
     assemble_bytecode_as(asm, AsmFormat::Asm).expect("re-assemble the golden disassembly")
 }
-
-// ---------------- golden views ----------------
 
 #[test]
 fn golden_fn_views() {
@@ -238,7 +224,16 @@ fn golden_show_blob_views() {
     let (_, json, _) = p.run(&["fn", "pool.fitsh", "calc", "--json"]);
     let doc: serde_json::Value = serde_json::from_str(&json).unwrap();
     assert!(doc["lang"].is_string(), "calc is ircode and decompiles");
-    let ir = vm::fitshc::compile_only_fn_at("pool.fitsh", POOL, "calc", &[], &[], &[]).unwrap();
+    let ir = vm::fitshc::compile_only_fn_at(
+        "pool.fitsh",
+        POOL,
+        "calc",
+        &[],
+        &[],
+        &[],
+        &hacash_params::address_policy(),
+    )
+    .unwrap();
     let sto = ir.0.0.into_sto();
     let calc_ir = sto
         .userfuncs
@@ -271,8 +266,6 @@ fn golden_show_blob_views() {
 #[test]
 fn golden_show_code_views() {
     let p = Project::new("show-code");
-    // A buildable variant of the demo (no `broken`) plus a header library
-    // so the ABI lists it (and T3 checks stay quiet).
     p.write(
         "MathLib.fitsh",
         "pragma fitsh 1.0.0\ncontract MathLib {\n    function echo(x: bytes) -> bytes { return x }\n}\n",
@@ -284,7 +277,6 @@ fn golden_show_code_views() {
         ),
     );
     p.write("fitsh.toml", &format!("[addr]\nMathLib = \"{CADDR}\"\n"));
-    // BTP WP4 sync: --target <dir>; artifacts land as <target>/release/<unit>.*
     let (ok, out, err) = p.run(&["build", "lib.fitsh", "--target", "out"]);
     assert!(ok, "build: {out}{err}");
     let code_path = "out/release/Pool.code";
@@ -327,8 +319,6 @@ fn golden_show_container_views() {
     );
     let (ok, out, err) = p.run(&["image", "k.fitsh"]);
     assert!(ok, "image: {out}{err}");
-    // BTP WP4 sync: the default -o for image is <target>/release/<name>.hcf1
-    // (name = the kernel body's function name for a fitsh-body source)
     let hcf1_path = "target/release/size8.hcf1";
     for (golden, args) in [
         (
@@ -399,8 +389,6 @@ fn golden_show_elf_header_view() {
         check_golden(golden, &out);
     }
 }
-
-// ---------------- errors elsewhere ----------------
 
 #[test]
 fn fn_inspects_a_function_despite_errors_elsewhere() {
@@ -477,10 +465,6 @@ fn fn_broken_header_degrades_to_a_warning() {
         "MathLib.fitsh",
         "pragma fitsh 1.0.0\ncontract MathLib {\n    function echo(x: bytes) -> bytes { return x }\n    function echo(y: bytes) -> bytes { return y }\n}\n",
     );
-    // the header itself is broken (duplicate function) — under the opt-in
-    // switch (golden T7 C2: header loading is `--header-check`, default off)
-    // inspection warns on stderr but still compiles the target; the default
-    // run never loads the header at all.
     let (ok, out, err) = p.run(&["fn", "pool.fitsh", "calc", "--stats"]);
     assert!(ok, "{err}");
     assert!(out.contains("encoding:"), "{out}");
@@ -503,8 +487,6 @@ fn fn_and_show_accept_the_tab_indent_option() {
     assert!(out.contains("\treturn t - 100"), "{out}");
 }
 
-// ---------------- round trips ----------------
-
 #[test]
 fn disassemble_assemble_round_trip_is_byte_identical() {
     let p = Project::new("rt");
@@ -524,8 +506,16 @@ fn disassemble_assemble_round_trip_is_byte_identical() {
         );
     }
     // IR form of the ircode function
-    let (out, _, _) =
-        vm::fitshc::compile_only_fn_at("pool.fitsh", POOL, "calc", &[], &[], &[]).unwrap();
+    let (out, _, _) = vm::fitshc::compile_only_fn_at(
+        "pool.fitsh",
+        POOL,
+        "calc",
+        &[],
+        &[],
+        &[],
+        &hacash_params::address_policy(),
+    )
+    .unwrap();
     let sto = out.0.into_sto();
     let ir = sto
         .userfuncs
@@ -545,8 +535,16 @@ fn decompile_recompile_is_byte_identical() {
     // The format_ircode_to_lang fixed point (same facility as
     // compile_body_tests): decompile → recompile must converge to identical
     // IR bytes for the ircode function.
-    let (out, _, _) =
-        vm::fitshc::compile_only_fn_at("pool.fitsh", POOL, "calc", &[], &[], &[]).unwrap();
+    let (out, _, _) = vm::fitshc::compile_only_fn_at(
+        "pool.fitsh",
+        POOL,
+        "calc",
+        &[],
+        &[],
+        &[],
+        &hacash_params::address_policy(),
+    )
+    .unwrap();
     let smaps = out.1;
     let sto = out.0.into_sto();
     let func = sto
@@ -566,13 +564,27 @@ fn decompile_recompile_is_byte_identical() {
         .unwrap_or_default();
     let mut converged = false;
     for _ in 0..3 {
-        let text = vm::lang::format_ircode_to_lang(&ircodes, Some(&smap)).unwrap();
+        let text = vm::lang::format_ircode_to_lang(
+            &ircodes,
+            Some(&smap),
+            &hacash_params::address_policy(),
+        )
+        .unwrap();
         // the decompiled text is self-contained (param { .. } prelude), so
         // recompile without re-injecting args
-        let tokens = Tokenizer::new(text.as_bytes()).parse().unwrap();
-        let (irnodes, _, next_smap) =
-            vm::fitshc::compile_body(tokens, vec![], &[], &[], true).unwrap();
-        let next_ir = vm::ir::drop_irblock_wrap(irnodes.serialize().unwrap()).unwrap();
+        let tokens = Tokenizer::new(text.as_bytes(), hacash_params::address_policy())
+            .parse()
+            .unwrap();
+        let (irnodes, _, next_smap) = vm::fitshc::compile_body(
+            tokens,
+            vec![],
+            &[],
+            &[],
+            true,
+            &hacash_params::address_policy(),
+        )
+        .unwrap();
+        let next_ir = vm::ir::encode_body(&irnodes).unwrap();
         if next_ir == ircodes {
             converged = true;
             break;
@@ -582,8 +594,6 @@ fn decompile_recompile_is_byte_identical() {
     }
     assert!(converged, "decompile/recompile did not converge");
 }
-
-// ---------------- fmt ----------------
 
 #[test]
 fn golden_fmt_output_and_idempotence() {

@@ -1,14 +1,4 @@
-//! BTP-T9 (T7 §10.9, found by the corpus run): `, N not blessed` is a
-//! BLESS-only summary suffix. A plain or `--locked` run writes no lock, so a
-//! failed root there must not produce the count — the report used to take
-//! `failed_bases.len()` unconditionally and every red `--locked` run printed
-//! `, 1 not blessed` (and carried `"not_blessed": 1` in its JSON document).
-//!
-//! Drives the REAL binary (`env!("CARGO_BIN_EXE_fitshc")`) so the assertion
-//! covers the renderers too: the plain-text summary line and the conditional
-//! JSON key.
-//!
-//! `--bless` keeps the T7 law: the failed root is withheld and counted.
+//! Partial lock updates when a test fails during blessing.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -81,6 +71,7 @@ impl Drop for Scratch {
 
 fn run(scratch: &Scratch, extra: &[&str]) -> Output {
     let mut cmd = Command::new(env!("CARGO_BIN_EXE_fitshc"));
+    cmd.args(["--address-policy", "35:0:1:5"]);
     cmd.current_dir(scratch.path())
         .arg("test")
         .arg("pick.test.fitsh")
@@ -133,7 +124,6 @@ fn locked_run_never_reports_not_blessed() {
     );
     assert_eq!(file["failed"], serde_json::json!(1));
 
-    // ---- --bless keeps the T7 law: withheld root counted ----
     let blessed = Scratch::new("bless");
     blessed.fixture();
     let out = run(&blessed, &["--bless"]);

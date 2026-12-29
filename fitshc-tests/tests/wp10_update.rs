@@ -1,16 +1,4 @@
-//! FIX WP10 F10.1 — contract-update chain (N1) acceptance.
-//!
-//! Drives the real `fitshc` binary (CARGO_BIN_EXE) against a scratch copy of
-//! `tests/wp10_fixtures/`, so lock output, exit codes and stderr are observed
-//! exactly as `run-all` sees them. No repo file is written (locks land in the
-//! scratch copy).
-//!
-//! Acceptance (FIX-PLAN WP10 F10.1):
-//!   1. structural edit -> the `Change` hook is called (storage/receipt proof);
-//!   2. purely additive edit -> the `Append` hook is called;
-//!   3. unauthorized update -> transaction fails, zero state change;
-//!   4. edition / behavior change is observable (lock `edition` line +
-//!      post-update call behavior).
+//! Contract updates, edit generation and execution.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -54,6 +42,7 @@ struct Out {
 
 fn run(dir: &Path, args: &[&str]) -> Out {
     let out = Command::new(env!("CARGO_BIN_EXE_fitshc"))
+        .args(["--address-policy", "35:0:1:5"])
         .arg("test")
         .arg("upd.test.fitsh")
         .arg("--state")
@@ -84,10 +73,6 @@ fn blessed_and_locked(tag: &str) -> (PathBuf, String, String) {
     assert_eq!(locked.code, 0, "{}\n{}", locked.stdout, locked.stderr);
     (dir, bless.stdout, lock)
 }
-
-// ---------------------------------------------------------------------------
-// 1 + 2: Change vs Append hook classification
-// ---------------------------------------------------------------------------
 
 #[test]
 fn structural_edit_calls_the_change_hook_and_additive_edit_calls_append() {
@@ -146,10 +131,6 @@ fn project_publication_is_race_free_under_concurrency() {
     );
 }
 
-// ---------------------------------------------------------------------------
-// 3: unauthorized updates (owner check + hookless contract)
-// ---------------------------------------------------------------------------
-
 #[test]
 fn unauthorized_update_fails_with_zero_state_change() {
     let (dir, stdout, _lock) = blessed_and_locked("unauth");
@@ -173,10 +154,6 @@ fn unauthorized_update_fails_with_zero_state_change() {
         "only the two successful updates may change an edition: {lock}"
     );
 }
-
-// ---------------------------------------------------------------------------
-// 4: edition + behavior observability
-// ---------------------------------------------------------------------------
 
 #[test]
 fn edition_and_behavior_changes_are_observable_in_the_lock() {

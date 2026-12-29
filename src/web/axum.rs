@@ -9,11 +9,11 @@ use axum::{
 use std::collections::HashMap;
 use std::path::{Component, Path as FsPath, PathBuf};
 
-use base::{ApiRequest, ApiResponse};
-use field::{AddrOrList, Address, Amount, Encode, Uint1};
-use protocol::tx_std::StdTransaction;
-use sys::{Account, curtimes};
-use vm::action::ContractMainCall;
+use super::{ApiRequest, ApiResponse};
+use crate::wire::Builder;
+use crate::wire::curtimes;
+use field::{AddrOrList, Address, Amount, Encode};
+use sys::Account;
 
 fn request(query: HashMap<String, String>, body: Bytes) -> ApiRequest {
     ApiRequest {
@@ -196,7 +196,7 @@ async fn sandbox_api(body: Bytes) -> Response {
         return response(ApiResponse::json(serde_json::json!({"success":false,"error":"contract_address and function_name are required"}).to_string()));
     }
     let mut url = format!(
-        "{}query/contract/sandboxcall?contract={}&function={}&params={}",
+        "{}contract/call?address={}&function={}&params={}",
         fullnode_base(),
         urlencoding::encode(contract),
         urlencoding::encode(function),
@@ -209,11 +209,7 @@ async fn sandbox_api(body: Bytes) -> Response {
 }
 
 async fn estimate_gas_api(body: Bytes) -> Response {
-    proxy_post(
-        format!("{}query/transaction/simulate", fullnode_base()),
-        body,
-    )
-    .await
+    proxy_post(format!("{}contract/simulate", fullnode_base()), body).await
 }
 
 async fn txcall_api(body: Bytes) -> Response {
@@ -263,7 +259,7 @@ async fn txcall_api(body: Bytes) -> Response {
             contract, function, params, assert_expr
         )
     };
-    let ircode = match vm::lang::lang_to_ircode(&script) {
+    let ircode = match vm::lang::lang_to_ircode(&script, &mainnet::params::address_policy()) {
         Ok(ircode) => ircode,
         Err(error) => return response(ApiResponse::json(serde_json::json!({"success":false,"error":format!("maincall compile failed: {:?}", error),"maincall_fitsh":script}).to_string())),
     };
@@ -271,38 +267,42 @@ async fn txcall_api(body: Bytes) -> Response {
         Ok(bytecode) => bytecode,
         Err(error) => return response(ApiResponse::json(serde_json::json!({"success":false,"error":format!("maincall bytecode failed: {:?}", error),"maincall_fitsh":script}).to_string())),
     };
-    let contract_addr = match Address::from_readable(contract).and_then(vm::ContractAddress::from_addr) {
+    let contract_addr = match Address::from_readable(contract, mainnet::params::address_policy().context()).and_then(|a| vm::ContractAddress::from_addr(a,&mainnet::params::address_policy())) {
         Ok(address) => address,
         Err(error) => return response(ApiResponse::json(serde_json::json!({"success":false,"error":format!("invalid contract address: {}", error),"maincall_fitsh":script}).to_string())),
     };
     let account = Account::create_by_password("123457").expect("built-in test account");
     let main = Address::from(*account.address());
-    let mut tx = StdTransaction::new_by(3, main, Amount::from("8:244").unwrap(), curtimes());
-    tx.addrlist = match AddrOrList::from_list(vec![main, contract_addr.into_addr()]) {
+    let mut tx = Builder::standard_by(3, main, Amount::from("8:244").unwrap(), curtimes())
+        .expect("type-3 transaction");
+    tx.set_addrlist(match AddrOrList::from_list(vec![main, contract_addr.to_addr()]) {
         Ok(value) => value,
         Err(error) => return response(ApiResponse::json(
             serde_json::json!({"success":false,"error":format!("address list failed: {}", error)})
                 .to_string(),
         )),
-    };
-    let action = match ContractMainCall::from_bytecode(bytecode) {
+    }).unwrap();
+    let action = match crate::wire::main_call(bytecode) {
         Ok(action) => action,
         Err(error) => return response(ApiResponse::json(serde_json::json!({"success":false,"error":format!("maincall action failed: {}", error)}).to_string())),
     };
-    tx.push_action_in(std::sync::Arc::new(action));
-    tx.gas_max = Uint1::from(
+    tx.push_action(mainnet::Action::ContractMainCall(action))
+        .unwrap();
+    tx.set_gas_max(
         input
             .get("gas_max")
             .and_then(|v| v.as_u64())
             .unwrap_or(64)
             .min(255) as u8,
-    );
-    if let Err(error) = tx.fill_sign_account(&account) {
+    )
+    .expect("standard transaction");
+    if let Err(error) = tx.fill_sign_account(&account, &mainnet::params::address_policy()) {
         return response(ApiResponse::json(
             serde_json::json!({"success":false,"error":format!("signing failed: {}", error)})
                 .to_string(),
         ));
     }
+    let tx = tx.build();
     let tx_json = serde_json::json!({"hex": hex::encode(tx.encode())}).to_string();
     let client = match reqwest::blocking::Client::builder().no_proxy().build() {
         Ok(client) => client,
@@ -313,7 +313,7 @@ async fn txcall_api(body: Bytes) -> Response {
         }
     };
     let base = fullnode_base();
-    let submit = match client.post(format!("{}submit/transaction?hexbody=false&only_insert_txpool=true", base)).body(tx.encode()).send().and_then(|r| r.text()) {
+    let submit = match client.post(format!("{}submit/transaction?encoding=raw&only_insert_txpool=true", base)).body(tx.encode()).send().and_then(|r| r.text()) {
         Ok(body) => body,
         Err(error) => return response(ApiResponse::json(serde_json::json!({"success":false,"error":format!("submit failed: {}","{}".to_string()+&error.to_string()),"tx_json":tx_json,"maincall_fitsh":script}).to_string())),
     };
@@ -325,7 +325,7 @@ async fn txcall_api(body: Bytes) -> Response {
     }
     let mint = crate::mining::mine_block(&base);
     let latest = client
-        .get(format!("{}query/latest", base))
+        .get(format!("{}latest", base))
         .send()
         .and_then(|r| r.text())
         .unwrap_or_default();
@@ -336,12 +336,12 @@ async fn txcall_api(body: Bytes) -> Response {
         Ok(_) => (true, serde_json::Value::Null),
         Err(e) => (false, serde_json::json!(e)),
     };
-    let hash = submit_value
+    let tx_id = submit_value
         .get("data")
-        .and_then(|v| v.get("hash"))
-        .or_else(|| submit_value.get("hash"))
+        .and_then(|v| v.get("id"))
+        .or_else(|| submit_value.get("id"))
         .and_then(|v| v.as_str());
-    response(ApiResponse::json(serde_json::json!({"success":success,"error":mint_error,"tx_hash":hash,"tx_json":tx_json,"block_height":height,"maincall_fitsh":script}).to_string()))
+    response(ApiResponse::json(serde_json::json!({"success":success,"error":mint_error,"tx_id":tx_id,"tx_json":tx_json,"block_height":height,"maincall_fitsh":script}).to_string()))
 }
 
 async fn list_page() -> Html<String> {

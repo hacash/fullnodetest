@@ -7,8 +7,8 @@
 // It drives the packaged wasm artifact (../.. relative to the fullnode
 // repo), not the rlib, so it runs outside `cargo test`:
 //
-//   ./sdk/pack.sh                                      # in the fullnode repo
-//   node ../fullnodetest/sdk-tests/scripts/raw_build_test.mjs
+//   ../sdk/pack.sh                                     # from fullnodetest/
+//   node sdk-tests/scripts/raw_build_test.mjs
 
 import { pathToFileURL } from "url";
 import path from "path";
@@ -16,9 +16,9 @@ import path from "path";
 const MAIN = "1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9";
 
 const { default: create_hacash_sdk } = await import(
-    pathToFileURL(path.join(import.meta.dirname, "../../../fullnode/sdk/dist/js/hacashsdk.mjs")).href
+    pathToFileURL(path.join(import.meta.dirname, "../../../sdk/dist/js/hacashsdk.mjs")).href
 );
-const sdk = await create_hacash_sdk();
+const sdk = await create_hacash_sdk({ profile: "mainnet" });
 const invoke = (operationId, payload) => {
     const envelope = sdk.sdk_invoke_json(operationId, payload);
     if (envelope.ok !== 1) {
@@ -73,7 +73,7 @@ try {
         ...base,
         actions: [{ kind: 1793 }],
     } });
-    if (envelope.ok !== 0 || envelope.code !== 5) {
+    if (envelope.ok !== 0 || envelope.code !== 7) {
         throw new Error(`unexpected invalid-action result ${JSON.stringify(envelope)}`);
     }
 } catch (error) {

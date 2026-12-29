@@ -1,15 +1,4 @@
-//! IA-GOLD-02: the `--release` flavor half of the golden pack.
-//!
-//! `release.test.fitsh` pins App.tag's RELEASE variant (topic `rel`), so it
-//! must never join the pack's `[test] files`: under the default debug
-//! flavor the deployed App artifact strips the release variant, the hook
-//! logs `dbg` instead and the root is red BY DESIGN. This file pins both
-//! properties against the REAL binary, plus the zero-drift parity of the
-//! committed `release.test.fitsh.release.lock` (the flavor picks the
-//! `<file>.release.lock` name).
-//!
-//! Golden-pack law (see tests/golden/README.md): bless before commit, and
-//! `--locked` must stay green afterwards.
+//! Release mode selection and release test locks.
 
 use std::path::PathBuf;
 use std::process::{Command, Output};
@@ -22,6 +11,7 @@ fn golden_dir() -> PathBuf {
 
 fn run_test(extra: &[&str]) -> Output {
     Command::new(env!("CARGO_BIN_EXE_fitshc"))
+        .args(["--address-policy", "35:0:1:5"])
         .current_dir(golden_dir())
         .args(["test", "release.test.fitsh", "--state", "state.json"])
         .args(extra)
@@ -89,7 +79,8 @@ fn release_entry_is_not_in_the_pack_test_files() {
     // The pack expansion (either flavor) must never pick the entry up —
     // `fitshc test <dir>` runs only the five debug entries.
     for flavor in [TomlFlavor::Debug, TomlFlavor::Release] {
-        let cfg = load_flavored(&golden_dir(), flavor).expect("fitsh.toml");
+        let cfg = load_flavored(&golden_dir(), flavor, &hacash_params::address_policy())
+            .expect("fitsh.toml");
         let names: Vec<String> = cfg
             .test_files
             .iter()

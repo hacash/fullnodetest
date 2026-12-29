@@ -964,7 +964,7 @@ mod tests {
             .collect::<Vec<_>>()
             .join("\n");
         let full = format!("{}\n{}", lib_src, body);
-        let ircode = vm::lang::lang_to_ircode(&full)
+        let ircode = vm::lang::lang_to_ircode(&full, &mainnet::params::address_policy())
             .unwrap_or_else(|err| panic!("{} lang_to_ircode failed: {:?}", label, err));
         vm::ir::convert_ir_to_bytecode(&ircode)
             .unwrap_or_else(|err| panic!("{} convert_ir_to_bytecode failed: {:?}", label, err));

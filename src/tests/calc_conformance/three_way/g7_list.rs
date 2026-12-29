@@ -38,8 +38,10 @@ fn align_trap(body: &str, input: &[u8], code: u32, detail: &str) {
 }
 
 fn try_compile(body: &str) -> Result<Vec<u8>, String> {
-    let tokens = Tokenizer::new(body.as_bytes()).parse().expect("tokenize");
-    let cap = vm::calc::SpaceCap::new(0);
+    let tokens = Tokenizer::new(body.as_bytes(), mainnet::params::address_policy())
+        .parse()
+        .expect("tokenize");
+    let cap = rv64::SpaceCap::new(0);
     compile_rv64im_body_kernel(
         "tw_kernel",
         tokens,
@@ -49,6 +51,7 @@ fn try_compile(body: &str) -> Result<Vec<u8>, String> {
         &[],
         &Rv64imBodyMeta::default(),
         &cap,
+        &mainnet::params::address_policy(),
     )
     .map_err(|e| e.to_string())
 }
@@ -371,19 +374,28 @@ fn g7_list_rx_compile_rejects() {
         "kernel reject text must name the bytes-indexing face: {kern}"
     );
 
-    let tokens = Tokenizer::new(body.as_bytes()).parse().expect("tokenize");
+    let tokens = Tokenizer::new(body.as_bytes(), mainnet::params::address_policy())
+        .parse()
+        .expect("tokenize");
     let (ir, _, _) = vm::fitshc::compile_body(
         tokens,
         vec![("data".to_string(), vm::ValueTy::Bytes)],
         &[],
         &[],
         false,
+        &mainnet::params::address_policy(),
     )
     .expect("plain frontend admits data[0]");
     for m in [Rv64Mode::Im, Rv64Mode::Imc, Rv64Mode::ImcRemap] {
-        let err = vm::ir::rv64::lower_body_mode_arena(&ir, true, m, vm::ir::rv64::ARENA_SIZE_MAX)
-            .err()
-            .expect("rv64 lowering must reject the bytes-receiver itemget");
+        let err = vm::ir::rv64::lower_body_mode_arena(
+            &ir,
+            true,
+            m,
+            vm::ir::rv64::ARENA_SIZE_MAX,
+            &mainnet::params::address_policy(),
+        )
+        .err()
+        .expect("rv64 lowering must reject the bytes-receiver itemget");
         assert!(
             err.to_string().contains("ITEMGET"),
             "mode {m:?} reject text must name ITEMGET: {err}"

@@ -1,18 +1,4 @@
-//! FIX WP5 (C-2) — CLI-level acceptance for the contract
-//! `assert`/`abort` source-line switch, migrated to the current laws (T8
-//! corpus sync): the CLI flag is `--assert-as-require-line` (the WP1-era
-//! rename), the toml rung is `[build] assert_as_require_line`, and the
-//! source-line receipt is the law both with the switch OFF and ON (the
-//! receipts are identical; the compiled artifacts differ). Locks apply in
-//! every mode (`--debug` included — the "debug never touches the lock" law
-//! is retired).
-//!
-//! The tests drive the real `fitshc` binary (CARGO_BIN_EXE) against
-//! `tests/wp5_fixtures/` copied into scratch directories, so exit codes,
-//! stdout/stderr and lock side effects are observed exactly as run-all sees
-//! them. No repo file is ever written.
-//!
-//! Parser/IR-layer unit tests live in `vm/src/fitshc/wp5_assert_lines_tests.rs`.
+//! Assertion locations and guard policy through the CLI.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -51,6 +37,7 @@ struct Out {
 
 fn run(dir: &Path, file: &str, args: &[&str]) -> Out {
     let out = Command::new(env!("CARGO_BIN_EXE_fitshc"))
+        .args(["--address-policy", "35:0:1:5"])
         .arg("test")
         .arg(file)
         .arg("--state")
@@ -142,8 +129,6 @@ fn cli_switch_reports_contract_source_lines() {
             .contains("--- 2 passed, 0 failed, 0 lock mismatch"),
         "{blessed:?}"
     );
-    // The failed receipts are expected negative cases; the green-run noise
-    // contract (WP3 F3.6) keeps their notes out of stderr.
     assert!(
         !blessed.stderr.contains("reverted:"),
         "green run stderr must stay clean: {blessed:?}"
@@ -162,10 +147,6 @@ fn cli_switch_reports_contract_source_lines() {
     );
 }
 
-/// fitsh.toml `[build] assert_as_require_line = true` is the middle rung: it
-/// enables the switch without the CLI flag; and the CLI flag wins over a
-/// false toml value — proven on the ARTIFACT bytes (the receipts are the
-/// same either way; the C-2 rewrite changes the compiled require codes).
 #[test]
 fn toml_rung_and_cli_priority() {
     // toml true, no flag → enabled (the receipt-green run).
@@ -185,6 +166,7 @@ fn toml_rung_and_cli_priority() {
     write_toml(&dir, "[build]\nassert_as_require_line = false\n");
     let build = |extra: &[&str], target: &str| {
         let out = Command::new(env!("CARGO_BIN_EXE_fitshc"))
+            .args(["--address-policy", "35:0:1:5"])
             .arg("build")
             .arg("Wp5Contract.fitsh")
             .args(extra)
@@ -225,7 +207,6 @@ fn call_body_assert_is_not_double_rewritten() {
     );
     for (tag, out) in [("off", &off), ("on", &on)] {
         assert_eq!(out.code, 0, "{tag}: {out:?}");
-        // C7: the receipt renders as the status map (BTree key order).
         assert!(
             out.stdout.contains(
                 r#"main.mc_bad_body() => {"code":13,"error":"require failed: 13u8","gas_compute":0,"gas_resource":0,"gas_storage":0,"ok":false}"#
@@ -244,9 +225,6 @@ fn call_body_assert_is_not_double_rewritten() {
     );
 }
 
-/// An include-fragment assert keeps WP2 F2.8 attribution (fragment path +
-/// fragment real line) under the switch — include fragments ride the test
-/// section rewrite, never the contract switch.
 #[test]
 fn include_fragment_attribution_is_unchanged() {
     let dir = project("include");
@@ -264,9 +242,6 @@ fn include_fragment_attribution_is_unchanged() {
     }
 }
 
-/// Locks apply in every mode (current law): a missing lock is a mismatch,
-/// a bless writes it, a plain run compares it, and a corrupted lock is a
-/// file-level error (T7 dispute law).
 #[test]
 fn the_lock_applies_in_every_mode() {
     let dir = project("debug-lock");
@@ -291,10 +266,6 @@ fn the_lock_applies_in_every_mode() {
     assert!(bad.stderr.contains("on.test.fitsh.lock"), "{bad:?}");
 }
 
-/// `fitshc build` is the artifact path: a `[test]` toml section never
-/// reaches it (only `[build] assert_as_require_line` steers the rewrite),
-/// and the renamed `--use-cache` composes (T8 sync: `--no-build` was
-/// renamed; artifacts live under `<target>/<flavor>/`).
 #[test]
 fn build_ignores_the_test_section_and_honors_build() {
     let mut codes = Vec::new();
@@ -311,6 +282,7 @@ fn build_ignores_the_test_section_and_honors_build() {
         let dir = project(tag);
         write_toml(&dir, toml);
         let out = Command::new(env!("CARGO_BIN_EXE_fitshc"))
+            .args(["--address-policy", "35:0:1:5"])
             .arg("build")
             .arg("Wp5Contract.fitsh")
             .arg("--use-cache")
@@ -336,6 +308,7 @@ fn build_ignores_the_test_section_and_honors_build() {
     // A [test]-only toml is inert for the build: same bytes as no toml.
     let plain_dir = project("build-notest");
     let out = Command::new(env!("CARGO_BIN_EXE_fitshc"))
+        .args(["--address-policy", "35:0:1:5"])
         .arg("build")
         .arg("Wp5Contract.fitsh")
         .arg("--target")

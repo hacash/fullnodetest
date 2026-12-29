@@ -26,7 +26,7 @@ mod c3lib;
 
 use c3lib::{Interp, MODES, Rv64, frontend};
 
-use vm::ir::rv64::{ARENA_SIZE_MAX, Rv64Mode, lower_body_mode_arena_heap};
+use fitsh_compiler::ir::rv64::{ARENA_SIZE_MAX, Rv64Mode, lower_body_mode_arena_heap};
 
 /// Interpreter result mapped to the rv64 observable shape.
 fn interp_obs(it: &Interp, input: &[u8]) -> Result<Vec<u8>, u64> {
@@ -52,14 +52,21 @@ fn agree4(body: &str, inputs: &[Vec<u8>]) {
 /// (the task-A field through the lowering parameter channel).
 fn agree4_field(body: &str, heap_seg_max: usize, inputs: &[Vec<u8>]) {
     let (ir, hvm_size) = frontend(body).unwrap_or_else(|e| panic!("frontend: {body}\n{e}"));
-    let cap = vm::calc::SpaceCap::new(0);
+    let cap = vm::rt::calc::SpaceCap::new(0);
     let mut engines = Vec::new();
     for &mode in MODES.iter() {
-        let lo = lower_body_mode_arena_heap(&ir, true, mode, ARENA_SIZE_MAX, heap_seg_max)
-            .unwrap_or_else(|e| panic!("rv64(lower,{mode:?}): {e}"));
+        let lo = lower_body_mode_arena_heap(
+            &ir,
+            true,
+            mode,
+            ARENA_SIZE_MAX,
+            heap_seg_max,
+            &test_address_policy(),
+        )
+        .unwrap_or_else(|e| panic!("rv64(lower,{mode:?}): {e}"));
         let profile = match mode {
-            Rv64Mode::Im => vm::calc::container::CALC_PROFILE_RV64IM,
-            _ => vm::calc::container::CALC_PROFILE_RV64IMC,
+            Rv64Mode::Im => vm::rt::calc::container::CALC_PROFILE_RV64IM,
+            _ => vm::rt::calc::container::CALC_PROFILE_RV64IMC,
         };
         let container = lo
             .pack_segments_profile(&cap, 64, 4800, 16, profile)
@@ -67,8 +74,8 @@ fn agree4_field(body: &str, heap_seg_max: usize, inputs: &[Vec<u8>]) {
         let bytes = container
             .encode()
             .unwrap_or_else(|e| panic!("rv64(encode): {e}"));
-        let (rebuilt, _) = vm::calc::container::CalcContainer::decode(&bytes).unwrap();
-        let fno = vm::calc::CalcFnObj::build(rebuilt, &cap, vm::calc::CalcHostConfig::new())
+        let (rebuilt, _) = vm::rt::calc::container::CalcContainer::decode(&bytes).unwrap();
+        let fno = rv64::CalcFnObj::build(rebuilt, &cap, rv64::CalcHostConfig::new())
             .unwrap_or_else(|e| panic!("rv64(build,{mode:?}): {e}"));
         engines.push((mode, fno));
     }
@@ -79,7 +86,7 @@ fn agree4_field(body: &str, heap_seg_max: usize, inputs: &[Vec<u8>]) {
         for &(mode, ref fno) in &engines {
             let ex = fno.run(
                 input,
-                vm::calc::CalcRunLimits {
+                rv64::CalcRunLimits {
                     cycles: c3lib::RV64_CYCLES,
                     resource: -1,
                     deadline: None,
@@ -113,10 +120,17 @@ fn rv64_must_reject(body: &str, frag: &str) {
 /// rv64 must reject the body built with the CUSTOM per-grow segment cap.
 fn rv64_field_must_reject(body: &str, heap_seg_max: usize, frag: &str) {
     let (ir, _) = frontend(body).unwrap_or_else(|e| panic!("frontend: {e}"));
-    let err = lower_body_mode_arena_heap(&ir, true, Rv64Mode::Im, ARENA_SIZE_MAX, heap_seg_max)
-        .err()
-        .unwrap_or_else(|| panic!("rv64 must reject: {body}"))
-        .to_string();
+    let err = lower_body_mode_arena_heap(
+        &ir,
+        true,
+        Rv64Mode::Im,
+        ARENA_SIZE_MAX,
+        heap_seg_max,
+        &test_address_policy(),
+    )
+    .err()
+    .unwrap_or_else(|| panic!("rv64 must reject: {body}"))
+    .to_string();
     assert!(
         err.contains(frag),
         "reject text must name {frag:?}: {err:?} (body: {body})"
@@ -464,4 +478,13 @@ fn i1_default_cap_grow_faces_end_to_end() {
     let out = it.run(&[0u8; 4]).unwrap();
     assert_eq!(out, vec![1, 2]);
     rv64_budget_must_reject(body16, "kernel memory budget");
+}
+
+fn test_address_policy() -> chain_policy::ChainPolicy {
+    hvm_address::VmPolicy::bind_versions(
+        chain_policy::ChainPolicy::from_bits(35, chain_policy::Signer::ReservedLow32(0)).unwrap(),
+        1,
+        5,
+    )
+    .unwrap()
 }

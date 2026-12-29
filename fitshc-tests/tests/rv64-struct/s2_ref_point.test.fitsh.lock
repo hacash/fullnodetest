@@ -1,5 +1,5 @@
-# fitshc test lock v2
-# fitshc 1.0.0  params mainnet d8bf7d160e305f3e  height 100000  kernels 20adfe2d7f71fc92bcee09c993bff4e125ff53b323ebf2e2d7f0a833bea6e073, 6425f8936f5138479c04fd875db02f9cc3309a486ae96754f591b55c938e7c1d, 6e2ba06136d8a377f89e10afa3acb333d37fb64a47190c22898125ea71707e64, 8b1318d7d0c5bd22316c077486f3e08d6afdc6f5afb73c1dde28e9fa69add3ec
+# fitshc test lock
+# fitshc params mainnet b864d9eaa3f41105  height 100000  kernels 20adfe2d7f71fc92bcee09c993bff4e125ff53b323ebf2e2d7f0a833bea6e073, 6425f8936f5138479c04fd875db02f9cc3309a486ae96754f591b55c938e7c1d, 6e2ba06136d8a377f89e10afa3acb333d37fb64a47190c22898125ea71707e64, 8b1318d7d0c5bd22316c077486f3e08d6afdc6f5afb73c1dde28e9fa69add3ec  guard L2
 
 [S2RefTests::compound_ok]
 gas = compute 120 resource 192 storage 0

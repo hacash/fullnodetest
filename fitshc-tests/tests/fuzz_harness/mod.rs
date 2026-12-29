@@ -1,14 +1,13 @@
-//! Shared harness for the hard-h10 fuzz lanes (`fuzz_syntax.rs`,
+//! Shared harness for the fuzz suites (`fuzz_syntax.rs`,
 //! `fuzz_entries.rs`): seeded PRNG, corpus loading, mutation engine,
 //! in-process hang watchdog, panic capture and the subprocess probe driver.
 //!
-//! Plan §H10 / brief hard-h10. The two-phase design demanded there:
+//! Each sample runs under a deadline.
 //!
 //! 1. **in-process batch** — thousands of mutated samples per round are
 //!    compiled in-process (fast). Panics are caught with `catch_unwind`;
 //!    hangs cannot be caught in-process, so a watchdog thread watches
-//!    per-sample progress and, 2s after the last progress tick (the
-//!    hard-hang budget of CONVENTIONS §2.9), persists the culprit sample
+//!    per-sample progress and, 2s after the last progress tick, persists the culprit sample
 //!    path (`HANG.txt` + `CURRENT.txt` under the scratch dir) and aborts
 //!    the process — a hang is a defect, never a skip.
 //! 2. **subprocess re-verification** — every pinned regression sample
@@ -18,10 +17,9 @@
 //!    deterministic (exit contract: 0 = compiled, 1 = directed error,
 //!    101 = panic, killed = hang).
 //!
-//! Tiering: the default round executes the reduced tier (≥ 2000 samples
-//! per the brief's 7-lane-concurrency note); `--full` on the test args or
-//! `FITSHC_FUZZ_FULL=1` selects the plan-default 20k tier for the
-//! orchestrator's nightly run. Every number is reported by the tests.
+//! The default tier runs 1,400 mutation and 600 structured cases in
+//! fuzz_syntax and 240 cases per fuzz_entries input type. Set
+//! FITSHC_FUZZ_FULL=1 to run ten times as many.
 
 // The two fuzz test faces use different subsets of this shared module, so
 // dead_code is expected per compilation unit.
@@ -41,14 +39,6 @@ use std::time::{Duration, Instant};
 // ---------------------------------------------------------------------------
 // Tier selection
 // ---------------------------------------------------------------------------
-// Reduced default tier: the brief caps this lane at ≥ 2000 executions in
-// the 7-lane-concurrent daytime window (1400 mutation + 600 structured in
-// `fuzz_syntax`, 240 per entry in `fuzz_entries`) and reserves the
-// plan-default 20k tier for the orchestrator (`--full` = ×10).
-// Plan §H10 default tier: 20k per round, ≤ 120s budget.
-
-/// Returns true when the orchestrator asked for the full tier
-/// (`cargo test -- --full` or `FITSHC_FUZZ_FULL=1`).
 pub fn full_tier() -> bool {
     if std::env::var("FITSHC_FUZZ_FULL").ok().as_deref() == Some("1") {
         return true;
@@ -63,7 +53,7 @@ pub fn tier_iters(base: usize) -> usize {
 }
 
 // ---------------------------------------------------------------------------
-// Seeded PRNG (splitmix64) — fixed seeds only, plan §7.7 reproducibility.
+// Seeded PRNG (splitmix64) — fixed seeds only, reproducibility.
 // ---------------------------------------------------------------------------
 
 pub struct Rng(u64);
@@ -98,10 +88,8 @@ impl Rng {
 // Corpus seeds
 // ---------------------------------------------------------------------------
 
-/// Every committed FitSH corpus file usable as a mutation seed:
-/// `tests/{golden,painpoints-corpus,p2sh_accept,guard-matrix}` (plan §H10.1
-/// names golden/painpoints/p2sh_accept; guard-matrix adds 89 more seeds at
-/// zero cost). Files > 16 KiB are skipped to keep single compiles fast.
+/// Gather seeds from each committed corpus. Skip files larger than
+/// 16 KiB to keep single compiles fast.
 pub fn corpus_sources() -> Vec<(String, String)> {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests");
     let mut out = Vec::new();
@@ -758,13 +746,11 @@ fn keep_finding(label: &str, idx: usize, ext: &str, bytes: &[u8]) -> PathBuf {
     path
 }
 
-/// Compose the failure message for a finding list (CONVENTIONS §2.8: the
-/// input snippet and the expected semantics must be in the message).
+/// Report the input snippet and expected behavior with each failure.
 pub fn assert_no_findings(findings: &[Finding], expected: &str) {
     assert!(
         findings.is_empty(),
-        "fuzz found {} crash(es) — zero-panic law violated (plan §H10: \
-         either compiles or a directed error; {})\n{}",
+        "fuzz found {} crash(es), expected success or a directed error ({})\n{}",
         findings.len(),
         expected,
         format_findings(findings)
@@ -904,9 +890,7 @@ pub fn shrink(mut prop: impl FnMut(&str) -> bool, src: &str) -> String {
     }
     // 2. token deletion. Whitespace tokens are dropped up front: deleting
     // one and re-joining with " " would reproduce the same string, turning
-    // `changed` into a zero-advance infinite loop (the exact failure shape
-    // docs.loc/fsr/hang.md documents for scanners — here in our own
-    // shrinker, caught by its self-test).
+    // `changed` into a loop without progress.
     loop {
         let mut changed = false;
         let toks: Vec<String> = lexish(&cur)

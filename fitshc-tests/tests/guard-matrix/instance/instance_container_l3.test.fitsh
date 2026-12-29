@@ -3,7 +3,7 @@ pragma fitsh 1.0.0
 // ============================================================================
 // guard-matrix/instance cell: instance_container @ L3 (the walkthrough face
 // of the C7 instance-internal container walkthrough).
-// The level is injected by pack run.sh via --guard-level L3; the lock header
+// The level is injected by pack compat/run.py via --guard-level L3; the lock header
 // guard L3 pins the real level.
 // Cell expectation: the bad element fails its receipt (the C7 container
 // walkthrough fails element-by-element TIS in the callee's total frame --

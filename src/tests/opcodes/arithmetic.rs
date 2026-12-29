@@ -67,7 +67,7 @@ pub fn register(registry: &mut TestRegistry) {
             TestStep::Verify {
                 description: "Verify overflow failure".to_string(),
                 assertion: Assertion::TxFailure {
-                    error_contains: Some("Arithmetic(90): arithmetic add check failed with U64(18446744073709551615) and U64(1)".to_string()),
+                    error_contains: Some("Arithmetic(521): arithmetic add check failed with U64(18446744073709551615) and U64(1)".to_string()),
                 },
             },
         ],
@@ -140,7 +140,7 @@ pub fn register(registry: &mut TestRegistry) {
                 description: "Verify underflow failure".to_string(),
                 assertion: Assertion::TxFailure {
                     error_contains: Some(
-                        "Arithmetic(90): arithmetic sub check failed with U64(0) and U64(1)"
+                        "Arithmetic(521): arithmetic sub check failed with U64(0) and U64(1)"
                             .to_string(),
                     ),
                 },
@@ -252,7 +252,7 @@ pub fn register(registry: &mut TestRegistry) {
                 description: "Verify divide by zero failure".to_string(),
                 assertion: Assertion::TxFailure {
                     error_contains: Some(
-                        "Arithmetic(90): arithmetic div check failed with U64(10) and U64(0)"
+                        "Arithmetic(521): arithmetic div check failed with U64(10) and U64(0)"
                             .to_string(),
                     ),
                 },
@@ -327,7 +327,7 @@ pub fn register(registry: &mut TestRegistry) {
                 description: "Verify modulo zero failure".to_string(),
                 assertion: Assertion::TxFailure {
                     error_contains: Some(
-                        "Arithmetic(90): arithmetic mod check failed with U64(10) and U64(0)"
+                        "Arithmetic(521): arithmetic mod check failed with U64(10) and U64(0)"
                             .to_string(),
                     ),
                 },
@@ -707,7 +707,7 @@ pub fn register(registry: &mut TestRegistry) {
                 description: "Verify u8 addition overflow error".to_string(),
                 assertion: Assertion::TxFailure {
                     error_contains: Some(
-                        "Arithmetic(90): arithmetic add check failed with U8(255) and U8(1)"
+                        "Arithmetic(521): arithmetic add check failed with U8(255) and U8(1)"
                             .to_string(),
                     ),
                 },
@@ -786,7 +786,7 @@ pub fn register(registry: &mut TestRegistry) {
                 description: "Verify u8 subtraction underflow error".to_string(),
                 assertion: Assertion::TxFailure {
                     error_contains: Some(
-                        "Arithmetic(90): arithmetic sub check failed with U8(0) and U8(1)"
+                        "Arithmetic(521): arithmetic sub check failed with U8(0) and U8(1)"
                             .to_string(),
                     ),
                 },
@@ -827,7 +827,7 @@ pub fn register(registry: &mut TestRegistry) {
                 description: "Verify u8 multiplication overflow error".to_string(),
                 assertion: Assertion::TxFailure {
                     error_contains: Some(
-                        "Arithmetic(90): arithmetic mul check failed with U8(16) and U8(16)"
+                        "Arithmetic(521): arithmetic mul check failed with U8(16) and U8(16)"
                             .to_string(),
                     ),
                 },
@@ -909,7 +909,7 @@ pub fn register(registry: &mut TestRegistry) {
                 description: "Verify u16 addition overflow error".to_string(),
                 assertion: Assertion::TxFailure {
                     error_contains: Some(
-                        "Arithmetic(90): arithmetic add check failed with U16(65535) and U16(1)"
+                        "Arithmetic(521): arithmetic add check failed with U16(65535) and U16(1)"
                             .to_string(),
                     ),
                 },
@@ -950,7 +950,7 @@ pub fn register(registry: &mut TestRegistry) {
                 description: "Verify u16 subtraction underflow error".to_string(),
                 assertion: Assertion::TxFailure {
                     error_contains: Some(
-                        "Arithmetic(90): arithmetic sub check failed with U16(0) and U16(1)"
+                        "Arithmetic(521): arithmetic sub check failed with U16(0) and U16(1)"
                             .to_string(),
                     ),
                 },
@@ -991,7 +991,7 @@ pub fn register(registry: &mut TestRegistry) {
                 description: "Verify u16 multiplication overflow error".to_string(),
                 assertion: Assertion::TxFailure {
                     error_contains: Some(
-                        "Arithmetic(90): arithmetic mul check failed with U16(256) and U16(257)"
+                        "Arithmetic(521): arithmetic mul check failed with U16(256) and U16(257)"
                             .to_string(),
                     ),
                 },
@@ -1031,7 +1031,7 @@ pub fn register(registry: &mut TestRegistry) {
             TestStep::Verify {
                 description: "Verify u32 addition overflow error".to_string(),
                 assertion: Assertion::TxFailure {
-                    error_contains: Some("Arithmetic(90): arithmetic add check failed with U32(4294967295) and U32(1)".to_string()),
+                    error_contains: Some("Arithmetic(521): arithmetic add check failed with U32(4294967295) and U32(1)".to_string()),
                 },
             },
         ],
@@ -1070,7 +1070,7 @@ pub fn register(registry: &mut TestRegistry) {
                 description: "Verify u32 subtraction underflow error".to_string(),
                 assertion: Assertion::TxFailure {
                     error_contains: Some(
-                        "Arithmetic(90): arithmetic sub check failed with U32(0) and U32(1)"
+                        "Arithmetic(521): arithmetic sub check failed with U32(0) and U32(1)"
                             .to_string(),
                     ),
                 },
@@ -1110,7 +1110,7 @@ pub fn register(registry: &mut TestRegistry) {
             TestStep::Verify {
                 description: "Verify u32 multiplication overflow error".to_string(),
                 assertion: Assertion::TxFailure {
-                    error_contains: Some("Arithmetic(90): arithmetic mul check failed with U32(65536) and U32(65537)".to_string()),
+                    error_contains: Some("Arithmetic(521): arithmetic mul check failed with U32(65536) and U32(65537)".to_string()),
                 },
             },
         ],
@@ -1149,7 +1149,7 @@ pub fn register(registry: &mut TestRegistry) {
                 description: "Verify u8 power overflow error".to_string(),
                 assertion: Assertion::TxFailure {
                     error_contains: Some(
-                        "Arithmetic(90): arithmetic pow check failed with U8(2) and U8(8)"
+                        "Arithmetic(521): arithmetic pow check failed with U8(2) and U8(8)"
                             .to_string(),
                     ),
                 },
@@ -1190,7 +1190,7 @@ pub fn register(registry: &mut TestRegistry) {
                 description: "Verify u8 increment overflow error".to_string(),
                 assertion: Assertion::TxFailure {
                     error_contains: Some(
-                        "Arithmetic(90): arithmetic add check failed with U8(255) and U8(1)"
+                        "Arithmetic(521): arithmetic add check failed with U8(255) and U8(1)"
                             .to_string(),
                     ),
                 },
@@ -1231,7 +1231,7 @@ pub fn register(registry: &mut TestRegistry) {
                 description: "Verify u8 decrement underflow error".to_string(),
                 assertion: Assertion::TxFailure {
                     error_contains: Some(
-                        "Arithmetic(90): arithmetic sub check failed with U8(0) and U8(1)"
+                        "Arithmetic(521): arithmetic sub check failed with U8(0) and U8(1)"
                             .to_string(),
                     ),
                 },

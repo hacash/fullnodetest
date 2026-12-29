@@ -291,7 +291,7 @@ pub fn register(registry: &mut TestRegistry) {
         "raw INC 1 on u8max fails the checked in-place add",
         "op_inc_u8",
         "255:u8",
-        "Arithmetic(90): checked_add failed for 255 and 1",
+        "Arithmetic(521): checked_add failed for 255 and 1",
     );
     reverts_case(
         registry,
@@ -300,7 +300,7 @@ pub fn register(registry: &mut TestRegistry) {
         "raw DEC 1 at zero fails the checked in-place sub",
         "op_dec_u8",
         "0:u8",
-        "Arithmetic(90): checked_sub failed for 0 and 1",
+        "Arithmetic(521): checked_sub failed for 0 and 1",
     );
 
     returns_case(

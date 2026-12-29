@@ -113,7 +113,9 @@ pub fn register(registry: &mut TestRegistry) {
     {
         let mut steps = deploy_pair();
         steps.push(sandbox_on(CROSS, "drive_pop"));
-        steps.push(verify_failure("IntentError(153): intent stack is empty"));
+        steps.push(verify_failure(
+            "IntentEmptyStack(715): intent stack is empty",
+        ));
         registry.register(Box::new(SimpleTestCase {
             metadata: TestMetadata::new(
                 "ITX.2",
@@ -334,7 +336,7 @@ pub fn register(registry: &mut TestRegistry) {
                 "var c = {{PermIntentCross}}\nvar r = C.stash_handle()\nassert r == 0\nreturn 0"
                     .to_string(),
         });
-        steps.push(verify_failure("CastBeValueFail(76)"));
+        steps.push(verify_failure("CastBeValueFail(506)"));
         registry.register(Box::new(SimpleTestCase {
             metadata: TestMetadata::new(
                 "ITX.7",

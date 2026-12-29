@@ -161,15 +161,15 @@ fn c3_frontend_folded_shapes_still_agree() {
     // end.
     frontend_must_reject(
         "return ((2 as u8) ** 10) as bytes",
-        "integer literal expression result 1024 does not fit 'u8' (max 255) (plan C3: a typed literal operation takes the widest operand width; write a wider type)",
+        "integer literal expression result 1024 does not fit 'u8' (max 255) (a typed literal operation takes the widest operand width; write a wider type)",
     );
     frontend_must_reject(
         "return ((255 as u8) + 1) as bytes",
-        "integer literal expression result 256 does not fit 'u8' (max 255) (plan C3: a typed literal operation takes the widest operand width; write a wider type)",
+        "integer literal expression result 256 does not fit 'u8' (max 255) (a typed literal operation takes the widest operand width; write a wider type)",
     );
     frontend_must_reject(
         "return ((200 as u8) + (100 as u8)) as bytes",
-        "integer literal expression result 300 does not fit 'u8' (max 255) (plan C3: a typed literal operation takes the widest operand width; write a wider type)",
+        "integer literal expression result 300 does not fit 'u8' (max 255) (a typed literal operation takes the widest operand width; write a wider type)",
     );
 }
 
@@ -206,23 +206,23 @@ fn c3_fault_shapes_literal_pairs_reject_builtins_trap() {
     // Texts pinned verbatim from the current front end.
     frontend_must_reject(
         "return ((1 - 2)) as bytes",
-        "integer literal expression underflows: 1 - 2 is negative (plan C3: constant underflow is a compile error, even in code that may not execute)",
+        "integer literal expression underflows: 1 - 2 is negative (constant underflow is a compile error, even in code that may not execute)",
     );
     frontend_must_reject(
         "return (((1 as u64) - (2 as u64))) as bytes",
-        "integer literal expression underflows: 1 - 2 is negative (plan C3: constant underflow is a compile error, even in code that may not execute)",
+        "integer literal expression underflows: 1 - 2 is negative (constant underflow is a compile error, even in code that may not execute)",
     );
     frontend_must_reject(
         "return (((5 as u64) / 0)) as bytes",
-        "integer literal expression divides by zero: 5 / 0 (plan C3: constant division by zero is a compile error, even in code that may not execute)",
+        "integer literal expression divides by zero: 5 / 0 (constant division by zero is a compile error, even in code that may not execute)",
     );
     frontend_must_reject(
         "return (((5 as u64) % 0)) as bytes",
-        "integer literal expression divides by zero: 5 % 0 (plan C3: constant division by zero is a compile error, even in code that may not execute)",
+        "integer literal expression divides by zero: 5 % 0 (constant division by zero is a compile error, even in code that may not execute)",
     );
     frontend_must_reject(
         "return (1u64 << 64) as bytes",
-        "integer literal expression result 18446744073709551616 does not fit 'u64' (max 18446744073709551615) (plan C3: a typed literal operation takes the widest operand width; write a wider type)",
+        "shift amount 64 must be less than 64 for 'u64'",
     );
     // the builtin call-arg fault faces keep their runtime Arithmetic-90 trap
     // (call arguments never pass through combine_uint_literals) — the

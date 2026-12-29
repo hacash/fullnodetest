@@ -1,64 +1,7 @@
 pragma fitsh 1.0.0
 
-// ============================================================================
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//   cargo run --release -p fitshc-runner --offline -- test \
-//     defi-tests/flashloan/FlashLoanBase.test.fitsh \
-//     --state defi-tests/flashloan/state.json [--bless | --locked]
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-// ======================================================================
-
 debug flash {
 
-    //
-    //
-    //
     lib main = 255
     lib test = 254
     account deployer
@@ -66,137 +9,128 @@ debug flash {
     account alice
     account bob
 
-    //
-    //
     deploy FlashLoanBase = { src: "FlashLoanBase", by: deployer, gas_max: 60 }
 
-    //
-
-    //
-    //
-    //
     function open_stub_aborts() {
         test.new_tx()
         test.by(alice)
         var r = main.open_stub_aborts_tx()
         assert r["ok"] == false
         assert test.fail_kind(r) == "abort"
-        assert test.fail_code(r) == 151
+        assert test.fail_code(r) == 652
         assert test.fail_value(r) is nil
     }
 
-    //
-    //
     function codehost_add_zero() {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.codehost_add_zero_tx()
         assert r["ok"] == false
         assert test.fail_kind(r) == "require"
-        assert test.fail_code(r) == 150
+        assert test.fail_code(r) == 651
         assert test.fail_value(r) == 35
     }
 
-    //
-    //
     function codehost_add_nil_status() {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.codehost_add_nil_status_tx()
         assert r["ok"] == false
-        assert r["error"] == "BytesHandle(91):"
+        assert test.fail_stage(r) == "vm"
+        assert test.fail_host(r) is nil
+        assert test.fail_cause(r) == 522
+        assert test.fail_kind(r) == "other"
+        assert test.fail_code(r) == 522
+        assert test.fail_value(r) is nil
     }
 
-    //
     function codehost_remove_zero() {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.codehost_remove_zero_tx()
         assert r["ok"] == false
         assert test.fail_kind(r) == "require"
-        assert test.fail_code(r) == 150
+        assert test.fail_code(r) == 651
         assert test.fail_value(r) == 48
     }
 
-    //
-    //
     function codehost_remove_nil_status() {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.codehost_remove_nil_status_tx()
         assert r["ok"] == false
-        assert r["error"] == "BytesHandle(91):"
+        assert test.fail_stage(r) == "vm"
+        assert test.fail_host(r) is nil
+        assert test.fail_cause(r) == 522
+        assert test.fail_kind(r) == "other"
+        assert test.fail_code(r) == 522
+        assert test.fail_value(r) is nil
     }
 
-    //
     function codehost_flash_zero() {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.codehost_flash_zero_tx()
         assert r["ok"] == false
         assert test.fail_kind(r) == "require"
-        assert test.fail_code(r) == 150
+        assert test.fail_code(r) == 651
         assert test.fail_value(r) == 62
     }
 
-    //
     function codehost_flash_nil_status() {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.codehost_flash_nil_status_tx()
         assert r["ok"] == false
-        assert r["error"] == "BytesHandle(91):"
+        assert test.fail_stage(r) == "vm"
+        assert test.fail_host(r) is nil
+        assert test.fail_cause(r) == 522
+        assert test.fail_kind(r) == "other"
+        assert test.fail_code(r) == 522
+        assert test.fail_value(r) is nil
     }
 
-    //
-    //
-    //
     function codehost_rejects_hac_no_hook() {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = main.codehost_rejects_hac_no_hook_tx()
         assert r["ok"] == false
-        assert r["error"] == "ActCallError(95): CallNotExist(51): abst call PayableHAC not found in cdHk6TLDm2eGdmfxckXbGAddXK7Mp7vmS"
+        assert test.fail_stage(r) == "host"
+        assert test.fail_host(r) == 1  // transfer_hac_to
+        assert test.fail_cause(r) == 451
+        assert test.fail_kind(r) == "other"
+        assert test.fail_code(r) == 604
+        assert test.fail_value(r) is nil
     }
 
-    //
-
-    //
     function open_stub_aborts_tx() {
         FlashLoanBase:open()
     }
 
-    //
     function codehost_add_zero_tx() {
         FlashLoanBase.add(0, 0x, 0x)
     }
 
-    //
     function codehost_add_nil_status_tx() {
         FlashLoanBase.add(1, 0x, 0x)
     }
 
-    //
     function codehost_remove_zero_tx() {
         FlashLoanBase.remove(0, 0x, 0x)
     }
 
-    //
     function codehost_remove_nil_status_tx() {
         FlashLoanBase.remove(1, 0x, 0x)
     }
 
-    //
     function codehost_flash_zero_tx() {
         FlashLoanBase.flash(0, 0x, 0x)
     }
 
-    //
     function codehost_flash_nil_status_tx() {
         FlashLoanBase.flash(1, 0x, 0x)
     }
 
-    //
     function codehost_rejects_hac_no_hook_tx() {
         transfer_hac_to(FlashLoanBase, zhu_to_hac(100000000))
     }

@@ -3,10 +3,9 @@ use std::path::PathBuf;
 use std::thread;
 use std::time::{Duration, Instant};
 
-use fullnodetest::automation::clear_test_data;
 use fullnodetest::automation::config::AutoTestConfig;
 use fullnodetest::testing::{TestResult, TestRunner};
-use fullnodetest::{deploy, fullnode, tests, web};
+use fullnodetest::{Simulation, deploy, tests, web};
 use serde::Serialize;
 
 #[derive(Debug, Clone, Serialize)]
@@ -65,7 +64,7 @@ fn wait_for_api_ready(api_base: &str, timeout: Duration) -> bool {
         .timeout(Duration::from_millis(300))
         .build()
         .unwrap_or_else(|_| reqwest::blocking::Client::new());
-    let url = format!("{}query/latest", api_base);
+    let url = format!("{}latest", api_base);
     let start = Instant::now();
     while start.elapsed() < timeout {
         if let Ok(resp) = client.get(&url).send()
@@ -248,18 +247,9 @@ fn main() {
     let cnfpath = fullnodetest::automation::config::resolve_config_path();
     let config = AutoTestConfig::from_ini(&cnfpath);
 
-    let data_dir = fullnodetest::automation::config::engine_data_dir_from_ini(&cnfpath);
-    if let Err(e) = clear_test_data(data_dir.to_str().unwrap_or("./testnet_data")) {
-        eprintln!("[HacdsDeFiReport] Failed to clear data dir: {}", e);
-    }
-
+    let _node = Simulation::start(&cnfpath).expect("start test node");
     deploy::run(&config.api_base);
     web::api::init_registry();
-
-    let cnfpath_for_fullnode = cnfpath.clone();
-    let _fullnode_handle = thread::spawn(move || {
-        fullnode(&cnfpath_for_fullnode);
-    });
 
     if !wait_for_api_ready(&config.api_base, Duration::from_secs(20)) {
         eprintln!("[HacdsDeFiReport] Warning: server readiness check timed out");

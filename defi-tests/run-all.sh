@@ -17,7 +17,15 @@ set -u -o pipefail
 FT_ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd) || exit 1
 DE="$FT_ROOT/defi-tests"
 
-CARGO=(cargo run --release -p fitshc-runner --offline --)
+CARGO=(cargo run --release --locked -p fitshc-tests --bin fitshc --offline --)
+
+if (( $# > 1 )); then
+    echo "Usage: $0 [fitshc path]" >&2
+    exit 2
+fi
+binary=${1:-${FITSHC:-}}
+if [[ -n "$binary" ]]; then CARGO=("$(realpath "$binary")"); fi
+CARGO+=(--address-policy 35:0:1:5)
 
 FAIL=0
 TMP=$(mktemp -d) || exit 1
@@ -31,28 +39,12 @@ touch "$STAMP"
 # 1. Entry matrix: group|label|file|state (explicit file form from FT root).
 #    The lock is <file-full-name>.lock.
 # ---------------------------------------------------------------------------
-NEW_ENTRIES=(
-  "smoke|smoke|smoke/smoke.test.fitsh|smoke/state.json"
-  "core|PoolCore|core/PoolCore.test.fitsh|core/state.json"
-  "flashloan|FlashLoanPool|flashloan/FlashLoanPool.test.fitsh|flashloan/state.json"
-  "flashloan|FlashLoanBase|flashloan/FlashLoanBase.test.fitsh|flashloan/state.json"
-  "flashloan|rejects(construct-negative)|flashloan/rejects.test.fitsh|flashloan/state.json"
-  "cpmm|PoolAssetPairCpmmBase|cpmm/PoolAssetPairCpmmBase.test.fitsh|cpmm/state.json"
-  "cpmm|PoolAssetPair(shell-section)|cpmm/PoolAssetPair.test.fitsh|cpmm/state_shell.json"
-  "fragment|HACDFragment(main)|fragment/HACDFragment.test.fitsh|fragment/state.json"
-  "fragment|HACDFragment.nometa|fragment/HACDFragment.nometa.test.fitsh|fragment/state.nometa.json"
-  "fragment|HACDFragment.negcap|fragment/HACDFragment.negcap.test.fitsh|fragment/state.negcap.json"
-  "fragment|HACDFragment.negdec|fragment/HACDFragment.negdec.test.fitsh|fragment/state.negdec.json"
-  "fragment|HACDFragment.negdia|fragment/HACDFragment.negdia.test.fitsh|fragment/state.negdia.json"
-  "fragment|HACDFragment.negshort|fragment/HACDFragment.negshort.test.fitsh|fragment/state.negshort.json"
-  "bridge|HACDLabsBridge|bridge/HACDLabsBridge.test.fitsh|bridge/state.json"
-  "m0|bridge(WP-S0 gate)|m0/bridge.test.fitsh|bridge/state.json"
-  "assetmeta|HACDFragment|assetmeta/HACDFragment.test.fitsh|assetmeta/fragment.state.json"
-  "assetmeta|HACDLabsBridge|assetmeta/HACDLabsBridge.test.fitsh|assetmeta/bridge.state.json"
-  "assetmeta|FlashLoanBase|assetmeta/FlashLoanBase.test.fitsh|assetmeta/amm.state.json"
-  "exitobs|ExitObs(exit-observation golden)|exitobs/exitobs.test.fitsh|exitobs/state.json"
-)
-
+NEW_ENTRIES=()
+while IFS=$'\t' read -r file state; do
+  label=${file##*/}
+  NEW_ENTRIES+=("${file%%/*}|${label%.test.fitsh}|$file|$state")
+done < "$DE/cases.tsv"
+(( ${#NEW_ENTRIES[@]} > 0 )) || exit 1
 n_entries=${#NEW_ENTRIES[@]}
 n_runs=$((n_entries * 2))
 

@@ -2,13 +2,13 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::PathBuf;
 
-use vm::calc::container::{CalcContainer, profile_has_bitmanip, profile_has_compressed};
-use vm::calc::decode::{self, Inst};
+use rv64::container::{CalcContainer, profile_has_bitmanip, profile_has_compressed};
+use rv64::decode::{self, Inst};
 
 use super::common;
 
 pub(crate) fn form32_name(word: u32, inst: &Inst) -> &'static str {
-    use vm::calc::decode::*;
+    use rv64::decode::*;
     match inst {
         Inst::Lui { .. } => "lui",
         Inst::Auipc { .. } => "auipc",
@@ -401,12 +401,12 @@ fn run() -> (BTreeMap<String, FormRow>, BTreeMap<u8, BTreeSet<String>>) {
                         Err(_) => continue,
                     };
                     let cap = common::engine_cap();
-                    let module = match vm::calc::verify::verify_container_with_cap(&c, &cap) {
+                    let module = match rv64::verify::verify_container_with_cap(&c, &cap) {
                         Ok(m) => m,
                         Err(_) => continue,
                     };
-                    let (r, _, _, trace) =
-                        vm::calc::interp::run_with_state(&module, &c, &[], 50_000_000);
+                    let (_, _, _, trace) =
+                        rv64::interp::run_with_state(&module, &c, &[], 50_000_000);
                     if trace.is_empty() {
                         continue;
                     }
@@ -417,11 +417,11 @@ fn run() -> (BTreeMap<String, FormRow>, BTreeMap<u8, BTreeSet<String>>) {
                 }
             };
             let cap = common::production_cap();
-            let module = match vm::calc::verify::verify_container_with_cap(&c, &cap) {
+            let module = match rv64::verify::verify_container_with_cap(&c, &cap) {
                 Ok(m) => m,
                 Err(_) => continue,
             };
-            let (_, _, _, trace) = vm::calc::interp::run_with_state(&module, &c, &[], 50_000_000);
+            let (_, _, _, trace) = rv64::interp::run_with_state(&module, &c, &[], 50_000_000);
             let forms = executed_forms(&c, &trace);
             let has_c = forms.iter().any(|f| f.starts_with("c."));
             let has_b = forms.iter().any(|f| BITMANIP_FORMS.contains(&f.as_str()));
@@ -508,12 +508,6 @@ fn run() -> (BTreeMap<String, FormRow>, BTreeMap<u8, BTreeSet<String>>) {
 #[test]
 fn coverage_ledger() {
     let (table, _per_profile) = run();
-    let mut missing: Vec<String> = Vec::new();
-    for (f, row) in &table {
-        let _ = row;
-        let _ = f;
-    }
-
     let all_forms: Vec<&str> = whitelist_for(0)
         .into_iter()
         .chain(BITMANIP_FORMS.iter().copied())

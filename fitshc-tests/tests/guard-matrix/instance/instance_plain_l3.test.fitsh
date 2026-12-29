@@ -4,7 +4,7 @@ pragma fitsh 1.0.0
 // guard-matrix/instance cell: instance_plain @ L3 (the C1 plain
 // instance-internal entry state-isolation contrast + the C7 gas-face
 // guard-existence pin).
-// The level is injected by pack run.sh via --guard-level L3; the lock header
+// The level is injected by pack compat/run.py via --guard-level L3; the lock header
 // guard L3 pins the real level.
 // Cell expectation: run()'s receipt passes at all four levels (constructed
 // values are always well-formed); lock-face gas contrast -- L0/L1/L2 have

@@ -13,11 +13,11 @@
 #[cfg(feature = "execute")]
 mod diff {
     use ckb_vm::{CoreMachine, DefaultCoreMachine, DefaultMachineBuilder, FlatMemory, Syscalls};
-    use vm::calc::container::CalcContainer;
-    use vm::calc::decode::decode_at;
-    use vm::calc::interp::run;
-    fn verify_container(c: &CalcContainer) -> Result<vm::calc::verify::CalcModule, String> {
-        vm::calc::verify::verify_container(c).map_err(|e| format!("{e:?}"))
+    use vm::rt::calc::container::CalcContainer;
+    use vm::rt::calc::decode::decode_at;
+    use rv64::interp::run;
+    fn verify_container(c: &CalcContainer) -> Result<vm::rt::calc::verify::CalcModule, String> {
+        vm::rt::calc::verify::verify_container(c).map_err(|e| format!("{e:?}"))
     }
 
     // ---------------- deterministic PRNG (no rand crate) ----------------
@@ -303,13 +303,13 @@ mod diff {
         }
         fn ecall(&mut self, m: &mut Core) -> Result<bool, ckb_vm::Error> {
             let a7 = m.registers()[17];
-            if a7 == vm::calc::ECALL_HALT {
+            if a7 == vm::rt::calc::ECALL_HALT {
                 self.halted.store(true, std::sync::atomic::Ordering::SeqCst);
                 self.out_len
                     .store(m.registers()[11], std::sync::atomic::Ordering::SeqCst);
                 return Ok(true);
             }
-            if let Some(kind) = vm::calc::HashKind::from_a7(a7) {
+            if let Some(kind) = vm::rt::calc::HashKind::from_a7(a7) {
                 let src = m.registers()[10];
                 let len = m.registers()[11];
                 let dst = m.registers()[12];
@@ -323,7 +323,7 @@ mod diff {
                     return Ok(false);
                 }
                 let mut out = vec![0u8; kind.digest_len() as usize];
-                vm::calc::run_hash(kind, &buf, &mut out);
+                vm::rt::calc::run_hash(kind, &buf, &mut out);
                 m.memory_mut()
                     .store_bytes(dst, &out)
                     .map(|_| ())
@@ -339,7 +339,7 @@ mod diff {
 
     fn run_ckbvm(
         c: &CalcContainer,
-        module: &vm::calc::verify::CalcModule,
+        module: &vm::rt::calc::verify::CalcModule,
         input: &[u8],
     ) -> Result<Vec<u8>, String> {
         let lay = module.layout_snapshot();
@@ -360,8 +360,8 @@ mod diff {
             use ckb_vm::Memory as _;
             let m = machine.memory_mut();
             m.store_bytes(
-                vm::calc::container::HALT_STUB,
-                &vm::calc::container::HALT_STUB_BYTES,
+                vm::rt::calc::container::HALT_STUB,
+                &vm::rt::calc::container::HALT_STUB_BYTES,
             )
             .unwrap();
             for s in &c.segs {
@@ -374,7 +374,7 @@ mod diff {
         machine.set_register(12, lay.output_base);
         machine.set_register(13, lay.output_max);
         machine.set_register(2, lay.stack_top);
-        machine.set_register(1, vm::calc::container::HALT_STUB);
+        machine.set_register(1, vm::rt::calc::container::HALT_STUB);
         machine.update_pc(c.entry as u64);
         machine.commit_pc();
         let mut decoder = ckb_vm::decoder::build_decoder::<u64>(machine.isa(), machine.version());
@@ -399,9 +399,9 @@ mod diff {
     fn diff_one(rng: &mut Rng, idx: u64) -> Result<(), String> {
         let prog = gen_program(rng, idx);
         let container = CalcContainer::from_code(
-            vm::calc::CALC_PROFILE_RV64IM,
+            vm::rt::calc::CALC_PROFILE_RV64IM,
             MEM_KIB,
-            vm::calc::CALC_CODE_BASE as u32,
+            vm::rt::calc::CALC_CODE_BASE as u32,
             prog.code.clone(),
             512,
             512,
@@ -522,9 +522,9 @@ mod diff {
                 );
             }
             let container = CalcContainer::from_code(
-                vm::calc::CALC_PROFILE_RV64IM,
+                vm::rt::calc::CALC_PROFILE_RV64IM,
                 MEM_KIB,
-                vm::calc::CALC_CODE_BASE as u32,
+                vm::rt::calc::CALC_CODE_BASE as u32,
                 code,
                 4096,
                 4096,
@@ -595,7 +595,7 @@ mod diff {
             let mut off = 0;
             while off < prog.code.len() {
                 let (_, len) =
-                    decode_at(&prog.code, off, vm::calc::CALC_PROFILE_RV64IM).expect("whitelisted");
+                    decode_at(&prog.code, off, vm::rt::calc::CALC_PROFILE_RV64IM).expect("whitelisted");
                 off += len as usize;
             }
         }

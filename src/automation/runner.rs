@@ -1,4 +1,3 @@
-use std::fs;
 use std::thread;
 use std::time::{Duration, Instant};
 
@@ -7,7 +6,7 @@ use crate::testing::*;
 
 /// Shared server-readiness poll, used by the binary entry point
 /// (`main.rs`). Polling parameters (300ms per-request timeout, 50ms
-/// sleep between probes, success on any 2xx of `{api_base}query/latest`)
+/// sleep between probes, success on any 2xx of `{api_base}latest`)
 /// are the byte-identical union of the two pre-dedup implementations.
 pub fn wait_for_api_ready(api_base: &str, timeout: Duration) -> bool {
     let client = reqwest::blocking::Client::builder()
@@ -16,7 +15,7 @@ pub fn wait_for_api_ready(api_base: &str, timeout: Duration) -> bool {
         .build()
         .unwrap_or_else(|_| reqwest::blocking::Client::new());
     let start = Instant::now();
-    let url = format!("{}query/latest", api_base);
+    let url = format!("{}latest", api_base);
 
     while start.elapsed() < timeout {
         if let Ok(resp) = client.get(&url).send()
@@ -105,13 +104,4 @@ pub fn write_report_html(report: &TestReport, report_path: &str, log: impl Fn(&s
     } else {
         log(&format!("[AutoTest] Report saved to: {}", report_path));
     }
-}
-
-pub fn clear_test_data(data_dir: &str) -> std::io::Result<()> {
-    let path = std::path::Path::new(data_dir);
-    if path.exists() {
-        println!("[AutoTest] Clearing data directory: {}", data_dir);
-        fs::remove_dir_all(path)?;
-    }
-    Ok(())
 }

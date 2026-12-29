@@ -1,23 +1,4 @@
-//! H8 tasks C+D — `fitshc fmt` behaviors and the corpus round-trip gate.
-//!
-//! Plan §H8:
-//! - C fmt: idempotence (`fmt(fmt(x)) == fmt(x)`), `--check` exit codes and
-//!   JSON shape, tabs vs spaces, comment preservation, the new amount
-//!   spellings and `++` printing, and the retired-spelling adjudication.
-//! - D round trip (the acceptance core): a seeded sample of ≥ 100 corpus
-//!   `.fitsh` files must recompile **byte-identically** after `fmt`.
-//!
-//! ## Retired-spelling adjudication (plan H8.3 "choose one of the two", pinned)
-//!
-//! The current implementation **regularizes** retired *spellings* at the
-//! print level and does not reject them: the tight amount face `100:248`
-//! formats to the annotation style `100: 248` (one token boundary further
-//! apart, same characters the compiler lexes as `Integer Colon Integer`),
-//! `inherit[` normalizes to `inherit [`, `! r[0]` to `!r[0]`. Rejection
-//! belongs to the *compiler*: the vm tokenizer still answers the directed
-//! C4 retirement error for the tight form, and fmt is not a validator.
-//! Both halves are pinned below; changing either half is a deliberate,
-//! reviewed act.
+//! Formatting behavior and full-corpus equivalence before and after formatting.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -55,9 +36,6 @@ impl Workspace {
         p
     }
 
-    /// Run the CLI under a hard timeout (conventions §2.9: a hang is a
-    /// defect, never a skip). 30s: whole-corpus debug-build compiles of
-    /// the heaviest packs measured ≤ 6s.
     fn run(&self, args: &[&str]) -> (Option<i32>, String, String) {
         let (code, out, err, killed) = self.run_budget(args, 30);
         assert!(
@@ -74,6 +52,7 @@ impl Workspace {
     /// process that had to be reaped at the budget line.
     fn run_budget(&self, args: &[&str], budget_secs: u64) -> (Option<i32>, String, String, bool) {
         let mut child = Command::new(env!("CARGO_BIN_EXE_fitshc"))
+            .args(["--address-policy", "35:0:1:5"])
             .args(args)
             .current_dir(&self.dir)
             .stdout(Stdio::piped())
@@ -144,7 +123,7 @@ impl Workspace {
 /// The vm token texts of a source — exactly what fmt must preserve
 /// (whitespace and comments carry no tokens).
 fn token_texts(src: &str) -> Vec<String> {
-    let (toks, _) = Tokenizer::new(src.as_bytes())
+    let (toks, _) = Tokenizer::new(src.as_bytes(), hacash_params::address_policy())
         .parse_with_spans()
         .unwrap_or_else(|e| panic!("tokenize: {e}"));
     toks.iter().map(token_text).collect()
@@ -198,10 +177,6 @@ fn strip_comments(src: &str) -> String {
     }
     out
 }
-
-// =====================================================================
-// C — fmt CLI contract
-// =====================================================================
 
 /// `--check` / write / re-run contract with the `--json` shapes: dirty
 /// check exits 1 without writing, fmt writes and says so, a clean check
@@ -258,10 +233,6 @@ fn fmt_check_json_and_exit_codes() {
     assert_eq!(w.read("retro.fitsh"), formatted, "idempotent rewrite");
 }
 
-/// The retired-spelling adjudication: fmt REGULARIZES retired spellings at
-/// the print level (inherit[, 100:248, 100 : 248, ! r) and does not reject
-/// them — while the compiler keeps rejecting the tight amount face. Both
-/// halves pinned; see the module comment for the ruling.
 #[test]
 fn fmt_retired_spellings_regularized_compiler_still_rejects() {
     let w = Workspace::new("retired");
@@ -278,8 +249,6 @@ fn fmt_retired_spellings_regularized_compiler_still_rejects() {
         fmt1
     );
     assert!(fmt1.contains("library [A]"), "library [ stays: {fmt1}");
-    // both retired amount spellings render in the annotation style
-    // (`100: 248`): the print is pinned, the syntax stays retired
     assert!(
         !fmt1.contains("100:248"),
         "the tight retired face is never re-emitted: {fmt1}"
@@ -311,8 +280,6 @@ fn fmt_retired_spellings_regularized_compiler_still_rejects() {
     assert!(out.contains("already formatted"), "{out}");
     assert_eq!(w.read("retro.fitsh"), fmt1, "fmt(fmt(x)) == fmt(x)");
 
-    // the compiler half of the ruling: the tight face stays retired —
-    // a source fmt would happily format still fails to tokenize
     w.write(
         "tight.fitsh",
         "pragma fitsh 1.0.0\ncontract T {\n    function f() {\n        var x = 100:248\n    }\n}\n",
@@ -348,9 +315,6 @@ fn fmt_amounts_and_concat_print_correctly() {
     assert_eq!(code, Some(0), "{out}");
     let fmt1 = w.read("amounts.fitsh");
 
-    // every amount face survives verbatim (the new C4 spellings are single
-    // word faces — the vm token stream equality below pins the lexical
-    // identity, the textual pins here name each face)
     for face in [
         "100hac", "2mei", "3zhu", "4shuo", "5ai", "6miao", "1_000zhu", "3h248", "255h255", "1h0",
         "12h12",
@@ -498,12 +462,6 @@ fn fmt_directed_errors_never_panic() {
     assert!(err.starts_with("fitshc: "), "uniform prefix: {err}");
 }
 
-// =====================================================================
-// D — the corpus round trip (acceptance core)
-// =====================================================================
-
-/// Sample size and the fixed sampler seed (plan H8.4: ≥ 100 files,
-/// "random but fixed seed inside the script").
 const SAMPLE_TARGET: usize = 128;
 const SAMPLE_SEED: u64 = 0xC0FFEE_2026_1207;
 
@@ -635,7 +593,7 @@ fn show_asm(w: &Workspace, file: &str, budget: u64) -> (Result<String, String>, 
 
 /// One workspace holding the four corpus roots as siblings (tree copy, so
 /// ancestor fitsh.toml / relative includes / pack state files resolve
-/// exactly like in the repository; cwd = the ft root, the defi run-all
+/// exactly like in the repository; cwd = the ft root, the DeFi cases.tsv
 /// convention). Files are fmt-mutated in place and restored after each
 /// sample, so later samples never see earlier mutations.
 struct CorpusTree {
@@ -703,29 +661,28 @@ fn has_lock(rel: &str) -> bool {
     root.join(&p).is_file()
 }
 
-/// The defi pack's entry matrix (defi-tests/run-all.sh NEW_ENTRIES): each
-/// entry carries its explicit `--state` file. Parsed at runtime from the
-/// repository file so the battery follows pack updates; entries outside
-/// the matrix run without a state override.
+/// Use the same explicit entry/state pairs as the compatibility runner.
 fn defi_state_map() -> BTreeMap<String, String> {
-    let script = Path::new(env!("CARGO_MANIFEST_DIR"))
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"))
         .parent()
         .unwrap()
-        .join("defi-tests/run-all.sh");
-    let text = std::fs::read_to_string(&script).expect("read defi run-all.sh");
+        .join("defi-tests");
+    let text = std::fs::read_to_string(root.join("cases.tsv")).expect("read DeFi cases.tsv");
     let mut map = BTreeMap::new();
     for line in text.lines() {
-        let line = line.trim();
-        if !line.starts_with('"') || !line.ends_with('"') || !line.contains('|') {
-            continue;
-        }
-        let fields: Vec<&str> = line[1..line.len() - 1].split('|').collect();
-        if fields.len() == 4 && fields[2].ends_with(".test.fitsh") {
-            map.insert(
-                format!("defi-tests/{}", fields[2]),
-                format!("defi-tests/{}", fields[3]),
-            );
-        }
+        let (entry, state) = line
+            .split_once('\t')
+            .expect("entry and state must be tab-separated");
+        assert!(
+            entry.ends_with(".test.fitsh") && root.join(entry).is_file(),
+            "{entry}"
+        );
+        assert!(
+            state.ends_with(".json") && root.join(state).is_file(),
+            "{state}"
+        );
+        let prev = map.insert(format!("defi-tests/{entry}"), format!("defi-tests/{state}"));
+        assert!(prev.is_none(), "duplicate DeFi entry {entry}");
     }
     assert!(
         map.len() >= 15,
@@ -735,9 +692,6 @@ fn defi_state_map() -> BTreeMap<String, String> {
     map
 }
 
-/// The guard-matrix convention: the `_lN` suffix in a test file's name
-/// declares the level; the pack's run.sh injects it per file. A missing
-/// suffix means the default L2 (no flag).
 fn guard_level_flag(rel: &str) -> Option<&'static str> {
     let name = Path::new(rel).file_name().unwrap().to_string_lossy();
     for (suffix, flag) in [
@@ -794,25 +748,6 @@ enum Outcome {
     SemicolonDefect,
 }
 
-/// The round trip (plan H8.4, the acceptance core): for each of 108
-/// seeded-sample corpus files —
-///   1. baseline before fmt: contract-grammar files fingerprint via
-///      `fn --all --json` and take a full byte baseline (`build`
-///      artifacts; falling back to the full-contract asm render when the
-///      entry needs chain addresses build cannot synthesize); lockable
-///      test-grammar files run `test --locked` with the pack's state
-///      file (the blessed lock pins the compiled bytes of the
-///      unformatted source — the byte baseline itself);
-///   2. `fmt` in place;
-///   3. after: contract-grammar artifacts byte-identical; test-grammar
-///      `--locked` still green with "0 lock mismatch" (= recompiled
-///      bytes identical);
-///   4. token stream identical (covers debug-half text no fn lane sees);
-///   5. `fmt` again: "already formatted" and a byte-identical file.
-///      Files that converge only at the third pass are classified
-///      SemicolonDefect (DEFECT h8-01) and disclosed.
-/// Deviations are collected (not fail-fast) with minimal repros so each
-/// can become a DEFECT entry.
 #[test]
 fn roundtrip_corpus_fmt_recompiles_byte_identical() {
     const BUDGET_SECS: u64 = 20;
@@ -1094,17 +1029,20 @@ fn roundtrip_corpus_fmt_recompiles_byte_identical() {
 
         // ---- 4. token stream identical ----
         let src_after = std::fs::read_to_string(&in_ws).unwrap();
-        let tokens_after = match Tokenizer::new(src_after.as_bytes()).parse_with_spans() {
-            Ok((toks, _)) => toks.iter().map(token_text).collect::<Vec<_>>(),
-            Err(e) => {
-                deviations.push(format!(
-                    "{rel}: fmt output does not tokenize: {e}\n  (fmt(x) must stay \
+        let tokens_after =
+            match Tokenizer::new(src_after.as_bytes(), hacash_params::address_policy())
+                .parse_with_spans()
+            {
+                Ok((toks, _)) => toks.iter().map(token_text).collect::<Vec<_>>(),
+                Err(e) => {
+                    deviations.push(format!(
+                        "{rel}: fmt output does not tokenize: {e}\n  (fmt(x) must stay \
                      lexable)"
-                ));
-                tree.restore(&rel, &original);
-                continue;
-            }
-        };
+                    ));
+                    tree.restore(&rel, &original);
+                    continue;
+                }
+            };
         if tokens_before != tokens_after {
             deviations.push(format!(
                 "{rel}: token stream changed under fmt\n  before: {tokens_before:?}\n  \

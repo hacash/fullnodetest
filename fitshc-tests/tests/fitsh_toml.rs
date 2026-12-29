@@ -1,10 +1,4 @@
-//! PLAN T8 — fitsh.toml end-to-end tests through the real `fitshc` binary:
-//! upward discovery, `[project] main` sparing the file argument, deploy
-//! option priority (positional/CLI > fitsh.toml > defaults), section
-//! effects, unknown section/key errors with line numbers, and the rustc
-//! toolchain pin gate. The contracts carry no rv64im kernels, so no rust
-//! toolchain is driven (except the pin-gate tests, which stop at the
-//! `rustc --version` probe).
+//! Project configuration and path resolution through the CLI.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -52,6 +46,7 @@ impl Proj {
 
     fn fitshc<I: AsRef<str>>(&self, cwd: &Path, args: &[I]) -> (bool, String, String) {
         let out = Command::new(EXE)
+            .args(["--address-policy", "35:0:1:5"])
             .args(args.iter().map(|a| a.as_ref()))
             .current_dir(cwd)
             .env("FITSHC_CACHE", self.dir.join("cache"))
@@ -73,9 +68,6 @@ impl Proj {
     }
 }
 
-/// No fitsh.toml at all vs an *empty* fitsh.toml: every output byte
-/// identical. (BTP WP5 sync: the deploy envelope moved to the `deploy`
-/// command's submit.json — the build products are the comparability pin.)
 #[test]
 fn no_toml_and_empty_toml_produce_identical_default_output() {
     let plain = Proj::new("default-plain");
@@ -130,10 +122,6 @@ fn missing_entry_without_main_reports_clearly() {
     assert!(err.contains("[project] main"), "{err}");
 }
 
-/// The [deploy] section applies at the `deploy` command (BTP WP5 sync: the
-/// build no longer reads it and no deploy.json exists). An offline pin
-/// (protocol_cost) lands verbatim with its basis; the periods-estimate path
-/// quotes through [node], so offline it is a directed error.
 #[test]
 fn deploy_section_fields_apply() {
     let proj = Proj::new("section");
@@ -171,8 +159,6 @@ fn deploy_section_fields_apply() {
     );
 }
 
-/// BTP WP5 sync: `build` lost the deploy envelope inputs — positional
-/// fee/nonce and `--periods` are gone; the [deploy] toml feeds `deploy` only.
 #[test]
 fn build_takes_no_envelope_inputs_anymore() {
     let proj = Proj::new("prio");
@@ -226,8 +212,6 @@ fn unknown_section_and_key_fail_with_line_numbers() {
     assert!(err.contains(":6:"), "line number missing: {err}");
     assert!(err.contains("maks"), "{err}");
 
-    // A bad value type also carries its line (the old offline periods
-    // validation went with the build-time deploy envelope — BTP WP5).
     proj.write(
         "fitsh.toml",
         "[project]\nmain = \"c.fitsh\"\n\n[deploy]\nfee = 3\n",
@@ -265,6 +249,7 @@ fn toolchain_rustc_pin_mismatch_reports_all_three_facts() {
         "pub fn hash(input: &[u8], out: &mut [u8]) -> usize { 0 }",
     );
     let out = Command::new(EXE)
+        .args(["--address-policy", "35:0:1:5"])
         .arg("build")
         .current_dir(&proj.dir)
         .env("FITSHC_CACHE", proj.dir.join("cache"))
@@ -319,13 +304,6 @@ fn source_deploy_block_is_rejected_pointing_at_fitsh_toml() {
     assert!(err.contains("c.fitsh:3:"), "{err}");
 }
 
-// ============================================================================
-// PLAN T8 (H-CLI): [project] main spares the file argument on all six
-// commands — build / test / call / gas / fn / show. One battery fixture
-// (ammpool shape, scaled down: one plain view function, one debug section
-// with account/deploy/test, a [test] state), no kernels → no rust toolchain.
-// ============================================================================
-
 /// The battery contract: `quote` for call/gas/fn/show, one debug section
 /// for `test`. Release builds strip the debug section.
 const MAIN_C: &str = "pragma fitsh 1.0.0\n\
@@ -344,8 +322,6 @@ const MAIN_C: &str = "pragma fitsh 1.0.0\n\
      \x20   }\n\
      }\n";
 
-/// FIX WP1: plain battery contract for the new-track entry (no debug
-/// section — the fused deploy stem compiles it as a pure contract).
 const MAIN_PLAIN_C: &str = "pragma fitsh 1.0.0\n\
      contract Simple {\n\
      \x20   function external quote(n: u64) -> u64 {\n\
@@ -353,10 +329,6 @@ const MAIN_PLAIN_C: &str = "pragma fitsh 1.0.0\n\
      \x20   }\n\
      }\n";
 
-/// FIX WP1: the new-track battery entry — `[project] main` points at a
-/// *.test.fitsh; the contract lives in the sibling `c.fitsh` (the fused
-/// deploy stem form). Root = `main.<tx>()` submission + receipt assert;
-/// value assertions live in the template body (call-body law).
 const MAIN_TEST_FITSH: &str = "pragma fitsh 1.0.0\n\
      \n\
      debug smoke {\n\
@@ -410,9 +382,6 @@ fn no_file_arg_build_uses_project_main() {
 
 #[test]
 fn no_file_arg_test_uses_project_main() {
-    // FIX WP1: `fitshc test` runs *.test.fitsh entries only; [project] main
-    // discovery still spares the file argument when the main is one.
-    // (Selector filtering is WP3 F3.1 — not exercised here.)
     let p = Proj::new("m-test");
     p.write(
         "fitsh.toml",
@@ -544,8 +513,6 @@ fn no_file_arg_without_main_reports_guidance() {
         assert!(err.contains(needle), "{args:?}: {err}");
     }
 }
-
-// ---------- helpers ----------
 
 fn local_rustc_version() -> String {
     let out = Command::new("rustc")

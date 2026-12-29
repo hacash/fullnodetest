@@ -6,11 +6,11 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use vm::calc::container::CALC_MEM_KIB_ENGINE_MAX;
-use vm::calc::container::CalcContainer;
-use vm::calc::interp::{self, CalcAbort};
-use vm::calc::verify::verify_container_with_cap;
-use vm::calc::{CALC_CODE_BASE, CALC_PROFILE_RV64IM, SpaceCap};
+use vm::rt::calc::container::CALC_MEM_KIB_ENGINE_MAX;
+use vm::rt::calc::container::CalcContainer;
+use rv64::interp::{self, CalcAbort};
+use vm::rt::calc::verify::verify_container_with_cap;
+use vm::rt::calc::{CALC_CODE_BASE, CALC_PROFILE_RV64IM, SpaceCap};
 
 fn images_dir() -> Option<PathBuf> {
     std::env::var_os("CALC_ARCHTEST_DIR").map(PathBuf::from)
@@ -19,7 +19,7 @@ fn images_dir() -> Option<PathBuf> {
 /// Smallest `mem_kib` whose own layout clears the image (arch-test images
 /// can be large, so this walks the engine ceiling rather than a test cap).
 fn needed_mem_kib(guest_end: u64) -> Result<u32, String> {
-    vm::calc::container::min_mem_kib_for(guest_end, 0, 4096)
+    vm::rt::calc::container::min_mem_kib_for(guest_end, 0, 4096)
         .ok_or_else(|| format!("image needs more than {CALC_MEM_KIB_ENGINE_MAX} KiB"))
 }
 
@@ -41,7 +41,7 @@ fn pack_at(
     init_va: u64,
     entry: u32,
 ) -> Result<CalcContainer, String> {
-    use vm::calc::container::CalcSegment;
+    use vm::rt::calc::container::CalcSegment;
     let mut segs = vec![CalcSegment::rx(code_va as u32, code)];
     if !rodata.is_empty() {
         segs.push(CalcSegment::ro(ro_va as u32, rodata));
@@ -285,7 +285,7 @@ fn load_sig(path: &Path) -> Result<Option<Vec<u8>>, String> {
 /// are an ELF symbol span that can exceed `output_max`, so the guest memory
 /// is read from the interpreter after the same `verify_container_with` the
 /// object constructor uses.
-fn verify_image(container: &CalcContainer) -> Result<vm::calc::verify::CalcModule, String> {
+fn verify_image(container: &CalcContainer) -> Result<vm::rt::calc::verify::CalcModule, String> {
     // Arch-test images may exceed the L1 memory cap, so admit under the
     // engine ceiling. Object construction is the consensus deploy path
     // (verify); `run` is not used here because it returns only the ABI
@@ -294,7 +294,7 @@ fn verify_image(container: &CalcContainer) -> Result<vm::calc::verify::CalcModul
         calc_mem_kib_max: CALC_MEM_KIB_ENGINE_MAX,
         ..SpaceCap::new(0)
     };
-    vm::calc::CalcFnObj::build(container.clone(), &cap, vm::calc::CalcHostConfig::new())
+    rv64::CalcFnObj::build(container.clone(), &cap, rv64::CalcHostConfig::new())
         .map_err(|e| format!("build: {e}"))?;
     verify_container_with_cap(container, &cap).map_err(|e| format!("verify: {e}"))
 }

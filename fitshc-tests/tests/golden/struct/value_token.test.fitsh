@@ -4,10 +4,10 @@ pragma fitsh 1.0.0
 // Golden test entry pinning the variable-length struct standard
 // (value_token.fitsh, semantics V1-V7).
 //
-// NOT registered in fitsh.toml yet: the struct feature is not implemented.
-// When it lands: add this file to [test].files, run
-//   fitshc test fitshc-tests/tests/golden/struct/value_token.test.fitsh --bless
-// and commit the lock.
+// Run this entry from the fitshc workspace.
+//   python3 compat/run.py --locked golden/struct/value_token.test.fitsh
+// The structured lock records execution costs and typed failure facts.
+// See compat/README.md for the baseline update procedure.
 // ============================================================================
 
 include "value_token.fitsh"

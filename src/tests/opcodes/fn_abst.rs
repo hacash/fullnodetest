@@ -410,7 +410,7 @@ fn register_abst1(r: &mut TestRegistry) {
             s.push(call_tx("AbstCallerIntent", "var adr = address_ptr(1)\ntransfer_hac_to(adr, zhu_to_hac(10))", GAS_STD));
             s.push(expect_reject(
                 "CALL out of PayableHAC abst context",
-                "ActCallError(95): CallInAbst(56)",
+                "ActCallError(604): CallInAbst(455)",
             ));
             s
         },
@@ -506,7 +506,7 @@ fn register_abst4(r: &mut TestRegistry) {
             s.push(call_tx("A4", "var adr = address_ptr(1)\ntransfer_hac_to(adr, zhu_to_hac(10))", GAS_STD));
             s.push(expect_reject(
                 "EXTACTION in PayableHAC abst context",
-                "ActDisabled(23): action not supported in current call context",
+                "ActDisabled(363): action not supported in current call context",
             ));
             s
         },
@@ -529,7 +529,7 @@ fn register_abst5(r: &mut TestRegistry) {
             s.push(call_tx("A5", "var adr = address_ptr(1)\ntransfer_hac_to(adr, zhu_to_hac(10))", GAS_STD));
             s.push(expect_reject(
                 "throw inside PayableHAC aborts the tx",
-                "ThrowAbort(151): VM return failed: 42u8",
+                "ThrowAbort(652): VM return failed: 42u8",
             ));
             s
         },
@@ -617,7 +617,7 @@ fn register_abst8(r: &mut TestRegistry) {
             s.push(call_tx("AbstCallerIntent", "var adr = address_ptr(1)\ntransfer_hac_to(adr, zhu_to_hac(10))", GAS_STD));
             s.push(expect_reject(
                 "library CALL out of PayableHAC abst context",
-                "ActCallError(95): CallInAbst(56)",
+                "ActCallError(604): CallInAbst(455)",
             ));
             s
         },
@@ -640,7 +640,7 @@ fn register_abst9(r: &mut TestRegistry) {
             s.push(call_tx("A9", "var adr = address_ptr(1)\ntransfer_hac_to(adr, zhu_to_hac(5))", GAS_MID));
             s.push(expect_reject(
                 "nested defer registration refused",
-                "DeferredError(152): defer can only be registered from",
+                "DeferredError(653): defer can only be registered from",
             ));
             s
         },
@@ -663,7 +663,7 @@ fn register_abst10(r: &mut TestRegistry) {
             s.push(call_tx("A10", "var adr = address_ptr(1)\ntransfer_hac_to(adr, zhu_to_hac(10))", GAS_MID));
             s.push(expect_reject(
                 "EXTACTION in deferred context refused",
-                "ActDisabled(23): action not supported in current call context",
+                "ActDisabled(363): action not supported in current call context",
             ));
             s
         },

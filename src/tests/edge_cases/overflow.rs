@@ -60,7 +60,7 @@ pub fn register(registry: &mut TestRegistry) {
                 description: "Mint deployment transaction".to_string(),
             },
             TestStep::SandboxCall {
-                description: "Call test_u8(256) - expect CastFail(71) (verified by cast_fail_u8_overflow unit test)".to_string(),
+                description: "Call test_u8(256) - expect CastFail(501) (verified by cast_fail_u8_overflow unit test)".to_string(),
                 contract_key: "TypeCastTest".to_string(),
                 function: "test_u8".to_string(),
                 params: "256:u64".to_string(),
@@ -68,7 +68,7 @@ pub fn register(registry: &mut TestRegistry) {
             TestStep::Verify {
                 description: "Verify narrowing conversion reports CastFail".to_string(),
                 assertion: Assertion::TxFailure {
-                    error_contains: Some("CastFail(71): cannot cast U64(256)".to_string()),
+                    error_contains: Some("CastFail(501): cannot cast U64(256)".to_string()),
                 },
             },
         ],
@@ -170,7 +170,7 @@ pub fn register(registry: &mut TestRegistry) {
                 description: "Verify division by zero failed".to_string(),
                 assertion: Assertion::TxFailure {
                     error_contains: Some(
-                        "Arithmetic(90): arithmetic div check failed with U64(10) and U64(0)"
+                        "Arithmetic(521): arithmetic div check failed with U64(10) and U64(0)"
                             .to_string(),
                     ),
                 },
@@ -208,7 +208,7 @@ pub fn register(registry: &mut TestRegistry) {
                 description: "Verify modulo by zero failed".to_string(),
                 assertion: Assertion::TxFailure {
                     error_contains: Some(
-                        "Arithmetic(90): arithmetic mod check failed with U64(10) and U64(0)"
+                        "Arithmetic(521): arithmetic mod check failed with U64(10) and U64(0)"
                             .to_string(),
                     ),
                 },

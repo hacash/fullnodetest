@@ -1,0 +1,14 @@
+[package]
+name = "rv64-probe"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+# This is a test-only build of the sibling backend, whose own tests belong to rv64.
+[lib]
+test = false
+doctest = false
+
+[dependencies]
+rv64 = { path = "../../hvm/rv64" }
+libc = "0.2"

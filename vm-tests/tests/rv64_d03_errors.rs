@@ -5,10 +5,10 @@
 //!
 //! Pre-change behavior is documented per test (doc 66 §5 E19 etc.).
 
-use vm::fitshc::compile_with_rv64im;
+use fitsh_compiler::fitshc::compile_with_rv64im;
 
 fn compile_err(src: &str) -> String {
-    match compile_with_rv64im(src, &[]) {
+    match compile_with_rv64im(src, &[], &test_address_policy()) {
         Ok(_) => panic!("expected compile error for:\n{src}"),
         Err(e) => e.to_string(),
     }
@@ -54,7 +54,7 @@ fn missing_brace_names_the_token() {
 /// `operator MUL cannot start expression` (Debug enum leak).
 #[test]
 fn operator_start_expression_uses_symbol() {
-    let err = match vm::lang::lang_to_irnode("var a = * 5") {
+    let err = match fitsh_compiler::lang::lang_to_irnode("var a = * 5", &test_address_policy()) {
         Ok(_) => panic!("expected operator-start error"),
         Err(e) => e.to_string(),
     };
@@ -123,7 +123,7 @@ fn keyword_desc_uses_source_spelling() {
 /// the ImcRemap default).
 #[test]
 fn nesting_reject_carries_split_hint() {
-    use vm::ir::rv64::{Rv64Mode, lower_body_mode_arena};
+    use fitsh_compiler::ir::rv64::{Rv64Mode, lower_body_mode_arena};
 
     let mut body = String::from("var v0 = (byte(data, 0) as u64)\n");
     for i in 1..9 {
@@ -131,20 +131,27 @@ fn nesting_reject_carries_split_hint() {
     }
     body.push_str("var r = (v0 + (v1 + (v2 + (v3 + (v4 + (v5 + (v6 + (v7 + v8))))))))\n");
     body.push_str("return (r as u64) as bytes\n");
-    let tokens = vm::lang::Tokenizer::new(body.as_bytes())
+    let tokens = fitsh_compiler::lang::Tokenizer::new(body.as_bytes(), test_address_policy())
         .parse()
         .expect("tokenize");
-    let (ir, _, _) = vm::fitshc::compile_body(
+    let (ir, _, _) = fitsh_compiler::fitshc::compile_body(
         tokens,
-        vec![("data".to_string(), vm::ValueTy::Bytes)],
+        vec![("data".to_string(), fitsh_compiler::ValueTy::Bytes)],
         &[],
         &[],
         false,
+        &test_address_policy(),
     )
     .expect("front end accepts the body");
-    let err = lower_body_mode_arena(&ir, true, Rv64Mode::Im, vm::ir::rv64::ARENA_SIZE_MAX)
-        .expect_err("Im must reject the 9-deep nesting");
-    let err = vm::fitshc::kernel::annotate_backend_reject(&err.to_string());
+    let err = lower_body_mode_arena(
+        &ir,
+        true,
+        Rv64Mode::Im,
+        fitsh_compiler::ir::rv64::ARENA_SIZE_MAX,
+        &test_address_policy(),
+    )
+    .expect_err("Im must reject the 9-deep nesting");
+    let err = fitsh_compiler::fitshc::kernel::annotate_backend_reject(&err);
     assert!(err.contains("nesting exceeds"), "{err}");
     assert!(err.contains("hint: split the expression"), "{err}");
 }
@@ -160,7 +167,7 @@ fn rv64im_kernel_bad_param_type_rejected_at_prescan() {
     let src = "pragma fitsh 1.0.0\ncontract D {\n    function rv64im k(x: u32) -> bytes { return 0x00 }\n}\n";
 
     // CLI path: collect_calc_requests guards the pre-lower.
-    let err = match vm::fitshc::collect_calc_requests(src) {
+    let err = match fitsh_compiler::fitshc::collect_calc_requests(src, &test_address_policy()) {
         Ok(_) => panic!("collect must reject non-bytes rv64im param type"),
         Err(e) => e.to_string(),
     };
@@ -278,7 +285,9 @@ fn byte_indexing_reject_names_the_construct() {
 /// T1: tokenizer errors carry `{line}:{col}: ` positions.
 #[test]
 fn tokenizer_errors_carry_positions() {
-    let err = match vm::lang::Tokenizer::new(b"var a = 0xzz").parse() {
+    let err = match fitsh_compiler::lang::Tokenizer::new(b"var a = 0xzz", test_address_policy())
+        .parse()
+    {
         Ok(_) => panic!("expected hex error"),
         Err(e) => e.to_string(),
     };
@@ -287,7 +296,8 @@ fn tokenizer_errors_carry_positions() {
         "{err}"
     );
 
-    let err = match vm::lang::Tokenizer::new(b"return @").parse() {
+    let err = match fitsh_compiler::lang::Tokenizer::new(b"return @", test_address_policy()).parse()
+    {
         Ok(_) => panic!("expected char error"),
         Err(e) => e.to_string(),
     };
@@ -298,13 +308,17 @@ fn tokenizer_errors_carry_positions() {
 #[test]
 fn span_table_matches_token_stream() {
     let src = b"var a = 1u64\nreturn a as bytes // trailing comment\n";
-    let (tokens, spans) = vm::lang::Tokenizer::new(src).parse_with_spans().unwrap();
+    let (tokens, spans) = fitsh_compiler::lang::Tokenizer::new(src, test_address_policy())
+        .parse_with_spans()
+        .unwrap();
     assert_eq!(tokens.len(), spans.len(), "lockstep violated");
     // First token `var` at 1:1 (file 0 = the tokenizer's entry source; the
     // multi-file index is assigned by the loader, not the tokenizer).
     assert_eq!(
         spans[0],
-        vm::lang::TokenSpan {
+        fitsh_compiler::lang::TokenSpan {
+            start: 0,
+            end: 3,
             line: 1,
             col: 1,
             file: 0,
@@ -316,12 +330,13 @@ fn span_table_matches_token_stream() {
 /// through the file-aware entry.
 #[test]
 fn contract_errors_carry_file_positions() {
-    let err = match vm::fitshc::compiler::compile_with_rv64im_at(
+    let err = match fitsh_compiler::fitshc::compiler::compile_with_rv64im_at(
         "t.fitsh",
         &format!("{CONTRACT_OK}garbage\n"),
         &[],
         &[],
         &[],
+        &test_address_policy(),
     ) {
         Ok(_) => panic!("expected error"),
         Err(e) => e.to_string(),
@@ -343,7 +358,14 @@ fn kernel_body_symbol_error_carries_position() {
     assert!(err.contains("4:16: not found: dat"), "{err}");
 
     // File-aware entry prefixes the file too.
-    let err = match vm::fitshc::compiler::compile_with_rv64im_at("t.fitsh", src, &[], &[], &[]) {
+    let err = match fitsh_compiler::fitshc::compiler::compile_with_rv64im_at(
+        "t.fitsh",
+        src,
+        &[],
+        &[],
+        &[],
+        &test_address_policy(),
+    ) {
         Ok(_) => panic!("expected error"),
         Err(e) => e.to_string(),
     };
@@ -356,17 +378,24 @@ fn kernel_body_symbol_error_carries_position() {
 #[test]
 fn spanless_paths_unchanged() {
     let src = b"var a = 1u64\nreturn a";
-    let plain = vm::lang::Tokenizer::new(src).parse().unwrap();
-    let (with, _) = vm::lang::Tokenizer::new(src).parse_with_spans().unwrap();
+    let plain = fitsh_compiler::lang::Tokenizer::new(src, test_address_policy())
+        .parse()
+        .unwrap();
+    let (with, _) = fitsh_compiler::lang::Tokenizer::new(src, test_address_policy())
+        .parse_with_spans()
+        .unwrap();
     assert_eq!(plain, with);
 
     // compile_body (public, spanless) reports the message without position.
-    let err = match vm::fitshc::compile_body(
-        vm::lang::Tokenizer::new(b"return zz").parse().unwrap(),
+    let err = match fitsh_compiler::fitshc::compile_body(
+        fitsh_compiler::lang::Tokenizer::new(b"return zz", test_address_policy())
+            .parse()
+            .unwrap(),
         vec![],
         &[],
         &[],
         false,
+        &test_address_policy(),
     ) {
         Ok(_) => panic!("expected error"),
         Err(e) => e.to_string(),
@@ -430,9 +459,25 @@ fn deploy_block_removed_points_at_fitsh_toml() {
     assert!(!err.contains("duplicate deploy block"), "{err}");
 
     // The file-aware entry prefixes the file name.
-    let err = match vm::fitshc::compiler::compile_with_rv64im_at("t.fitsh", src, &[], &[], &[]) {
+    let err = match fitsh_compiler::fitshc::compiler::compile_with_rv64im_at(
+        "t.fitsh",
+        src,
+        &[],
+        &[],
+        &[],
+        &test_address_policy(),
+    ) {
         Ok(_) => panic!("expected error"),
         Err(e) => e.to_string(),
     };
     assert!(err.contains("t.fitsh:3:"), "{err}");
+}
+
+fn test_address_policy() -> chain_policy::ChainPolicy {
+    hvm_address::VmPolicy::bind_versions(
+        chain_policy::ChainPolicy::from_bits(35, chain_policy::Signer::ReservedLow32(0)).unwrap(),
+        1,
+        5,
+    )
+    .unwrap()
 }

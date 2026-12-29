@@ -1,13 +1,15 @@
 use base::{CoreState, DIAMOND_STATUS_NORMAL, diamond_owned_append, hacd_add};
 use field::*;
-use sys::*;
 
 fn do_initialize(db: &mut dyn StateLayer) -> Rerr {
     let mut state = CoreState::wrap(&mut *db);
     let tadr = "18dekVcACnj6Tbd69SsexVMQ5KLBZZfn5K";
 
-    println!("[Debug Mint] {} => 100000000HAC + 50000BTC + 3600HACD + multi Assets", tadr);
-    let addr = Address::from_readable(tadr).unwrap();
+    println!(
+        "[Debug Mint] {} => 100000000HAC + 50000BTC + 3600HACD + multi Assets",
+        tadr
+    );
+    let addr = Address::from_readable(tadr, mainnet::params::address_policy().context()).unwrap();
     let amt = Amount::small(10, 255);
     let mut bls = Balance::hac(amt);
     bls.satoshi = SatoshiAuto::from_satoshi(&Satoshi::from(5_000_000_000_000))?;
@@ -68,11 +70,14 @@ fn test_add_3870_diamonds(state: &mut CoreState, addr: &Address) -> Rerr {
 
     let mut number = 1u32;
     for one in diamonds.clone().into_iter() {
-        state.diamond_set(&one, &DiamondSto{
-            status: DIAMOND_STATUS_NORMAL,
-            address: *addr,
-            ..DiamondSto::default()
-        });
+        state.diamond_set(
+            &one,
+            &DiamondSto {
+                status: DIAMOND_STATUS_NORMAL,
+                address: *addr,
+                ..DiamondSto::default()
+            },
+        );
         let diasmelt = DiamondSmelt {
             diamond: one.clone(),
             number: DiamondNumber::from(number),
@@ -91,8 +96,8 @@ fn test_add_3870_diamonds(state: &mut CoreState, addr: &Address) -> Rerr {
         number += 1;
     }
 
-    diamond_owned_append(state, addr, diamonds);
+    diamond_owned_append(state.0, addr, diamonds)?;
 
-    hacd_add(state, addr, &DiamondNumber::from(dias))?;
+    hacd_add(state.0, addr, &DiamondNumber::from(dias))?;
     Ok(())
 }

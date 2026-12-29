@@ -1,0 +1,3 @@
+[dev-dependencies]
+db = { path = "../db", features = ["redb"] }
+base = { path = "../../protocol/base", features = ["test-context"] }

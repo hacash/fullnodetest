@@ -1,0 +1,3 @@
+[dev-dependencies]
+# Byte-compat golden fixtures (tx vectors, genesis block, wire amounts).
+fixtures = { path = "../fixtures" }

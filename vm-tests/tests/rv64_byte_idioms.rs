@@ -23,7 +23,7 @@
 mod c3lib;
 
 use c3lib::{Interp, Rv64};
-use vm::ir::rv64::Rv64Mode;
+use fitsh_compiler::ir::rv64::Rv64Mode;
 
 fn interp_obs(it: &Interp, input: &[u8]) -> Result<Vec<u8>, u64> {
     it.run(input).map_err(|f| f.code as u64)
@@ -208,9 +208,9 @@ fn f3_le_expr_trees() {
         let mut terms: Vec<String> = Vec::new();
         for k in 0..n {
             terms.push(if k == 0 {
-                format!("byte(data, {k}u64)")
+                format!("byte(data, {k}u64) as u64")
             } else {
-                format!("(byte(data, {k}u64) << {}u64)", 8 * k)
+                format!("((byte(data, {k}u64) as u64) << {}u64)", 8 * k)
             });
         }
         let fused = format!("var v = {}\nreturn (v) as bytes\n", terms.join(" | "));
@@ -324,8 +324,8 @@ fn f7_be_var_base_boundary_sweep() {
 fn f8_negatives_do_not_fuse() {
     // leaf consumed elsewhere (temp var) vs the pure OR-tree twin
     census_pair(
-        "var t = byte(data, 0u64)\nvar v = (t | (byte(data, 1u64) << 8u64)) as bytes\nreturn v\n",
-        "var v = (byte(data, 0u64) | (byte(data, 1u64) << 8u64)) as bytes\nreturn v\n",
+        "var t = byte(data, 0u64)\nvar v = ((t as u64) | ((byte(data, 1u64) as u64) << 8u64)) as bytes\nreturn v\n",
+        "var v = ((byte(data, 0u64) as u64) | ((byte(data, 1u64) as u64) << 8u64)) as bytes\nreturn v\n",
         2,
         1,
     );

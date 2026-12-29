@@ -3,7 +3,7 @@ pragma fitsh 1.0.0
 // ============================================================================
 // guard-matrix/codecall cell: codecall_cc (G-14, the N17 closing batch).
 // Level: anchored at the default L2 (the callee guard = the external entry
-// slot) -- this file has no _lN suffix; pack run.sh injects it with an
+// slot) -- this file has no _lN suffix; pack compat/run.py injects it with an
 // explicit `--guard-level L2`; the lock header guard L2 pins the real level
 // (running this file bare without the flag is also the default L2, same
 // behavior).

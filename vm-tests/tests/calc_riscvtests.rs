@@ -24,7 +24,8 @@
 use std::collections::HashMap;
 use std::path::PathBuf;
 
-use vm::calc::{CalcFnObj, CalcRunLimits, SpaceCap, pack_elf_min_mem};
+use vm::rt::calc::{SpaceCap, pack_elf_min_mem};
+use rv64::{CalcFnObj, CalcRunLimits};
 
 fn corpus_dir() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/riscvtests/elf")
@@ -66,7 +67,7 @@ fn run_one(name: &str, path: &PathBuf, profile: u8) -> Result<(u64, u64), String
     let elf = std::fs::read(path).unwrap_or_else(|e| panic!("{name}: read failed: {e}"));
     let container = pack_elf_min_mem(&SpaceCap::new(0), &elf, profile, 0, 16)
         .map_err(|e| format!("{name}: pack failed: {}", e.1))?;
-    let obj = CalcFnObj::build_with_aot(container)
+    let obj = CalcFnObj::build_default(container)
         .map_err(|e| format!("{name}: build/verify failed: {}", e.1))?;
     let exec = obj.run(
         &[],
@@ -118,7 +119,7 @@ fn riscvtests_conformance_corpus_passes() {
                     continue;
                 }
             };
-            let obj = match CalcFnObj::build_with_aot(container) {
+            let obj = match CalcFnObj::build_default(container) {
                 Ok(o) => o,
                 Err(e) => {
                     failures.push(format!("{name}: build/verify failed: {}", e.1));
@@ -133,7 +134,7 @@ fn riscvtests_conformance_corpus_passes() {
                     deadline: None,
                 },
             );
-            if !matches!(exec.result, Err(vm::calc::CalcAbort2::Trap)) {
+            if !matches!(exec.result, Err(rv64::CalcAbortKind::Trap)) {
                 failures.push(format!(
                     "{name}: expected a guest-trap abort, got {:?} (exit {})",
                     exec.result, exec.exit_code

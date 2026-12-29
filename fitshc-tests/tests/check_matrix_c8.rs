@@ -1,7 +1,6 @@
-//! H5 lane C — the C8 named-constant MATRIX (plan H5 item 3 / campaign
-//! hard-h5 task C), table-driven through the public `vm::fitshc` entries.
+//! Named-constant checks through the public FitSH compiler.
 //!
-//! The law (vm/src/fitshc/c8_const_tests.rs + expr.rs `combine_uint_literals`,
+//! The law (compiler/src/fitshc/c8_const_tests.rs + expr.rs `combine_uint_literals`,
 //! quoted here as the spec):
 //! - use sites KEEP: a constant reference is a read-only variable face
 //!   (`IRNodeConstRef`) — never a fold participant; the comparison
@@ -35,13 +34,14 @@ fn compile_flavor(src: &str) -> Result<vm::contract::ContractSto, String> {
         GuardLevel::L2,
         false,
         &[],
+        &hacash_params::address_policy(),
     )
     .map(|out| out.release.0.into_sto())
     .map_err(|e| e.to_string())
 }
 
 fn warnings(src: &str) -> Vec<String> {
-    match compile_with_warnings(src) {
+    match compile_with_warnings(src, &hacash_params::address_policy()) {
         Ok((_, warnings)) => warnings,
         Err(e) => panic!("expected compile success for:\n{src}\nerror: {e}"),
     }
@@ -131,7 +131,7 @@ fn c8_matrix_use_sites_keep_the_const_chain() {
             );
             cells += 1;
         }
-        // Bare reference: byte-identical to the inlined literal (C8 task 1).
+        // Bare reference: byte-identical to the inlined literal.
         let src = wrap(&decls, "return N", "u64");
         let cell = format!("C8 bare-ref (N={v})");
         let face = function_code(
@@ -360,12 +360,8 @@ fn c8_matrix_definition_sites_evaluate_with_the_shared_math() {
             Err(e) => panic!("cell [{cell}] must COMPILE; input:\n{src}\nerror: {e}"),
         };
         let twin = function_code(
-            &compile_flavor(&wrap(
-                "",
-                &def_twin(expect, bits_of(a).max(bits_of(b))),
-                "u128",
-            ))
-            .unwrap_or_else(|e| panic!("cell [{cell}] twin: {e}")),
+            &compile_flavor(&wrap("", &def_twin(expect, bits_of(a)), "u128"))
+                .unwrap_or_else(|e| panic!("cell [{cell}] twin: {e}")),
             &cell,
         );
         assert_eq!(

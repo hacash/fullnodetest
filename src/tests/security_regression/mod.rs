@@ -315,7 +315,8 @@ pub fn register(registry: &mut TestRegistry) {
                 description: "Verify rejection: nested transfer in callback refused".to_string(),
                 assertion: Assertion::TxFailure {
                     error_contains: Some(
-                        "ActDisabled(23): action not supported in current call context".to_string(),
+                        "ActDisabled(363): action not supported in current call context"
+                            .to_string(),
                     ),
                 },
             });
@@ -408,7 +409,7 @@ pub fn register(registry: &mut TestRegistry) {
             s.push(TestStep::Verify {
                 description: "Verify rejection: legacy entry denied".to_string(),
                 assertion: Assertion::TxFailure {
-                    error_contains: Some("ThrowAbort(151): VM return failed: 901u16".to_string()),
+                    error_contains: Some("ThrowAbort(652): VM return failed: 901u16".to_string()),
                 },
             });
             s

@@ -64,317 +64,22 @@
 
 use std::sync::Arc;
 
-use base::{
-    ActionRef, BinaryCodecs, BlockRef, Context, Env, ExecFrom, ExecRegistry, ExecutionServices,
-    JsonCodecs, LogEntry, P2sh, StateChunkRef, StateLayer, StateRead, TexLedger, Transaction,
-    TxRef, Vm, VmExecutionParams, VmHostActionDef, VmHostCallKind,
-};
-use field::{Address, Amount, Encode, Hash};
-use sys::{Rerr, Ret, errf};
-
-use vm::fitshc::{CompiledCode, compile_body};
-use vm::ir::rv64::{ARENA_SIZE_MAX, Rv64Mode, lower_body_mode_arena};
-use vm::lang::Tokenizer;
-use vm::{CodeType, Value, ValueTy};
+use field::Address;
+use fitsh_compiler::fitshc::{CompiledCode, compile_body};
+use fitsh_compiler::ir::rv64::{ARENA_SIZE_MAX, Rv64Mode, lower_body_mode_arena};
+use fitsh_compiler::lang::Tokenizer;
+use fitsh_compiler::{Value, ValueTy};
+use protocol::params::ProtocolParams;
 
 const MODES: [Rv64Mode; 3] = [Rv64Mode::Im, Rv64Mode::Imc, Rv64Mode::ImcRemap];
 
 /* ================================================================== */
-/* Interpreter side: fitsh body → bytecode → NativeVm (main_call)      */
+/* Interpreter side: fitsh body → bytecode → production HVM sandbox.    */
 /* ================================================================== */
 
-/// Registry capturing the `vm::register_exec` VM assigner (the only public
-/// constructor of the crate-private `NativeVm`).
-struct OracleRegistry {
-    vm_assigner: Option<base::VmAssignFn>,
-}
-
-impl ExecRegistry for OracleRegistry {
-    fn set_block_creator(&mut self, _f: base::BlockCreateFn) -> Rerr {
-        Ok(())
-    }
-    fn set_vm_assigner(&mut self, f: base::VmAssignFn) -> Rerr {
-        self.vm_assigner = Some(f);
-        Ok(())
-    }
-    fn register_vm_host_def(&mut self, _def: VmHostActionDef) -> Rerr {
-        Ok(())
-    }
-    fn set_context_creator(&mut self, _f: base::ContextCreateFn) -> Rerr {
-        Ok(())
-    }
-    fn set_vm_params(&mut self, _params: VmExecutionParams) -> Rerr {
-        Ok(())
-    }
-    fn set_execution_profile(&mut self, _profile: &'static dyn base::ExecutionProfile) -> Rerr {
-        Ok(())
-    }
-}
-
-/// The assigner installed by `vm::register_exec` (builds a `NativeVm`).
-fn oracle_vm_assigner() -> &'static base::VmAssignFn {
-    static ASSIGNER: std::sync::OnceLock<base::VmAssignFn> = std::sync::OnceLock::new();
-    ASSIGNER.get_or_init(|| {
-        let mut reg = OracleRegistry { vm_assigner: None };
-        vm::register_exec(&mut reg).expect("register vm exec");
-        reg.vm_assigner
-            .expect("register_exec installs the vm assigner")
-    })
-}
-
-/// Stub VM params mirroring `machine::test_ctx::STUB_VM_PARAMS` (that type
-/// is `pub(crate)` + `cfg(test)`, so this integration test rebuilds it).
-static ORACLE_VM_PARAMS: VmExecutionParams = VmExecutionParams {
-    contract_store_perm_periods: 10_000,
-    contract_storage_fee: base::ContractStorageFeeParams::disabled(),
-    initial_fee_purity_floor: 50_000_000_000,
-    fee_purity_reductions: &[],
-    gas_budget_lookup: &base::GAS_BUDGET_LOOKUP_NONE,
-    tx_gas_budget_cap_byte: 0,
-    compute_limit_byte: 0,
-    resource_limit_byte: 0,
-    storage_limit_byte: 0,
-};
-
-/// In-memory KV layer backing the oracle context.
-#[derive(Default)]
-struct MemLayer(std::collections::HashMap<Vec<u8>, Vec<u8>>);
-
-impl StateRead for MemLayer {
-    fn get(&self, key: &[u8]) -> Ret<Option<Vec<u8>>> {
-        Ok(self.0.get(key).cloned())
-    }
-}
-
-impl StateLayer for MemLayer {
-    fn set(&mut self, key: &[u8], val: Vec<u8>) {
-        self.0.insert(key.to_vec(), val);
-    }
-    fn del(&mut self, key: &[u8]) {
-        self.0.remove(key);
-    }
-}
-
-/// Registry-less services stub: enough for bytecode execution that touches
-/// no host actions (the kernel subset cannot).
-struct OracleServices;
-
-impl BinaryCodecs for OracleServices {
-    fn decode_action(&self, _buf: &[u8]) -> Ret<(ActionRef, usize)> {
-        errf!("oracle services: decode_action")
-    }
-    fn decode_transaction(&self, _buf: &[u8]) -> Ret<(TxRef, usize)> {
-        errf!("oracle services: decode_transaction")
-    }
-    fn decode_block(&self, _buf: &[u8]) -> Ret<(BlockRef, usize)> {
-        errf!("oracle services: decode_block")
-    }
-    fn peek_block_size(&self, _buf: &[u8]) -> Ret<usize> {
-        errf!("oracle services: peek_block_size")
-    }
-    fn block_hash(&self, _height: u64, _stuff: &[u8]) -> [u8; base::HASH_SIZE] {
-        [0u8; base::HASH_SIZE]
-    }
-    fn block_hasher_fn(&self) -> base::BlockHasherFn {
-        |_height, _stuff| [0u8; base::HASH_SIZE]
-    }
-}
-
-impl JsonCodecs for OracleServices {
-    fn decode_action_json(&self, _json: &str) -> Ret<ActionRef> {
-        errf!("oracle services: decode_action_json")
-    }
-}
-
-impl ExecutionServices for OracleServices {
-    fn assign_vm(&self, height: u64) -> Option<Box<dyn Vm>> {
-        Some(oracle_vm_assigner()(self, height))
-    }
-    fn vm_host_def(&self, _kind: VmHostCallKind, _id: u8) -> Option<&VmHostActionDef> {
-        None
-    }
-    fn vm_params(&self) -> Ret<&VmExecutionParams> {
-        Ok(&ORACLE_VM_PARAMS)
-    }
-    fn execution_profile(&self) -> Ret<&'static dyn base::ExecutionProfile> {
-        errf!("oracle services: execution_profile")
-    }
-    fn create_context(
-        self: Arc<Self>,
-        _env: Env,
-        _chunk: StateChunkRef,
-        _tx: TxRef,
-    ) -> Ret<Box<dyn Context>> {
-        errf!("oracle services: create_context")
-    }
-}
-
-/// Type-3 transaction stub carrying only a main address.
-#[derive(Debug)]
-struct OracleTx(Address);
-
-impl Encode for OracleTx {
-    fn size(&self) -> usize {
-        0
-    }
-    fn encode_to(&self, _out: &mut Vec<u8>) {}
-}
-
-impl Transaction for OracleTx {
-    fn ty(&self) -> u8 {
-        3
-    }
-    fn main(&self) -> Address {
-        self.0
-    }
-    fn fee(&self) -> &Amount {
-        Amount::zero_ref()
-    }
-    fn as_any(&self) -> &dyn std::any::Any {
-        self
-    }
-}
-
-impl base::TransactionSign for OracleTx {
-    fn hash(&self) -> Hash {
-        Hash::default()
-    }
-    fn verify_signature(&self) -> Rerr {
-        Ok(())
-    }
-    fn as_execute(&self) -> Option<&dyn base::TransactionExecute> {
-        Some(self)
-    }
-}
-
-impl base::TransactionExecute for OracleTx {
-    fn execute(&self, _ctx: &mut dyn Context) -> Rerr {
-        errf!("oracle tx: execute")
-    }
-}
-
-/// Minimal consensus context: fresh in-memory layer, huge fixed gas budget.
-struct OracleCtx {
-    env: Env,
-    tx: OracleTx,
-    layer: MemLayer,
-    exec_from: ExecFrom,
-    tex: TexLedger,
-    gas: i64,
-    vm: Option<Box<dyn Vm>>,
-    vm_active: bool,
-}
-
-impl OracleCtx {
-    /// Bounded-gas constructor: the throttle lever for generator campaigns
-    /// (C2/C4). A runaway generated program must fail as OutOfGas instead of
-    /// hanging the harness — the gas charge fires per instruction, so the
-    /// bound is deterministic. `Interp::run` uses `1 << 40` (effectively
-    /// unbounded) via `run_bounded`.
-    fn with_gas(gas: i64) -> Self {
-        let mut env = Env::default();
-        env.tx.ty = 3;
-        let tx = OracleTx(Address::default());
-        env.tx.main = tx.0;
-        Self {
-            env,
-            tx,
-            layer: MemLayer::default(),
-            exec_from: ExecFrom::Top,
-            tex: TexLedger::default(),
-            gas,
-            vm: Some(OracleServices.assign_vm(1).expect("assign oracle vm")),
-            vm_active: false,
-        }
-    }
-}
-
-impl Context for OracleCtx {
-    fn services(&self) -> Arc<dyn ExecutionServices> {
-        Arc::new(OracleServices)
-    }
-    fn env(&self) -> &Env {
-        &self.env
-    }
-    fn tx(&self) -> &dyn Transaction {
-        &self.tx
-    }
-    fn exec_from(&self) -> ExecFrom {
-        self.exec_from
-    }
-    fn exec_from_set(&mut self, from: ExecFrom) {
-        self.exec_from = from;
-    }
-    fn check_sign(&mut self, _adr: &Address) -> Rerr {
-        Ok(())
-    }
-    fn layer(&mut self) -> &mut dyn StateLayer {
-        &mut self.layer
-    }
-    fn emit_log(&mut self, _entry: LogEntry) {}
-    fn gas_remaining(&self) -> i64 {
-        self.gas
-    }
-    fn gas_charge(&mut self, gas: i64) -> Rerr {
-        self.gas -= gas;
-        if self.gas < 0 {
-            return errf!("oracle ctx out of gas");
-        }
-        Ok(())
-    }
-    fn gas_rebate(&mut self, gas: i64) -> Rerr {
-        self.gas += gas;
-        Ok(())
-    }
-    fn gas_initialize(&mut self, _budget: i64) -> Rerr {
-        Ok(())
-    }
-    fn gas_refund(&mut self) -> Rerr {
-        Ok(())
-    }
-    fn snapshot_volatile(&self) -> Box<dyn std::any::Any> {
-        Box::new(())
-    }
-    fn restore_volatile(&mut self, _snap: Box<dyn std::any::Any>) {}
-    fn action_call(&mut self, _kind: u16, _body: Vec<u8>) -> Ret<base::ActOut> {
-        errf!("oracle ctx: action_call")
-    }
-    fn vm_take(&mut self) -> Option<Box<dyn Vm>> {
-        if self.vm_active {
-            return None;
-        }
-        self.vm_active = true;
-        self.vm.take()
-    }
-    fn vm_put(&mut self, vm: Box<dyn Vm>) {
-        self.vm = Some(vm);
-        self.vm_active = false;
-    }
-    fn vm_peek(&mut self) -> Option<&mut (dyn Vm + 'static)> {
-        if self.vm_active {
-            return None;
-        }
-        self.vm.as_deref_mut()
-    }
-    fn as_context_mut(&mut self) -> &mut dyn Context {
-        self
-    }
-    fn tex_ledger(&self) -> &TexLedger {
-        &self.tex
-    }
-    fn p2sh_set(&mut self, _addr: Address, _p2sh: Box<dyn P2sh>) -> Rerr {
-        Ok(())
-    }
-}
-
-/// Interpreter-side error: the HVM class parsed off the fault message
-/// (`ItrErr` → `sys::Error` keeps the `Class(N): tip` prefix).
-#[derive(Debug, Clone, PartialEq, Eq)]
-struct InterpFault {
-    class: String,
-    code: u16,
-    msg: String,
-}
+#[path = "c3lib/fault.rs"]
+mod fault;
+use fault::{InterpFault, parse_fault};
 
 impl InterpFault {
     fn contains(&self, pat: &str) -> bool {
@@ -382,41 +87,21 @@ impl InterpFault {
     }
 }
 
-fn parse_fault(e: &sys::Error) -> InterpFault {
-    let msg = e.as_str().to_string();
-    // `ItrErr` Display: `Class(N): tip` (rt/error.rs `From<ItrErr> for Error`)
-    if let Some(open) = msg.find('(') {
-        let rest = &msg[open + 1..];
-        let digits = rest.chars().take_while(|c| c.is_ascii_digit()).count();
-        if digits > 0 {
-            let class = msg[..open].to_string();
-            let code = rest[..digits].parse().unwrap_or(0);
-            return InterpFault { class, code, msg };
-        }
-    }
-    InterpFault {
-        class: String::new(),
-        code: 0,
-        msg,
-    }
-}
-
-/// One compiled interpreter program: body bytecode with the input push
-/// prelude, ready for repeated `main_call` runs.
 struct Interp {
     codes: Arc<[u8]>,
 }
-
 impl Interp {
-    /// Compile a kernel body (declared `data: bytes`) to HVM bytecode.
     fn build(body: &str) -> Self {
-        let tokens = Tokenizer::new(body.as_bytes()).parse().expect("tokenize");
+        let tokens = Tokenizer::new(body.as_bytes(), test_address_policy())
+            .parse()
+            .expect("tokenize");
         let (_, compiled, _) = compile_body(
             tokens,
             vec![("data".to_string(), ValueTy::Bytes)],
             &[],
             &[],
             false,
+            &test_address_policy(),
         )
         .expect("compile body for the interpreter channel");
         let CompiledCode::Bytecode(bts) = compiled else {
@@ -425,35 +110,40 @@ impl Interp {
         Self { codes: bts.into() }
     }
 
-    /// Run one input: push bytes prelude (the `data` argv) + body bytecode,
-    /// through the real consensus engine (`vm::main_call` → NativeVm).
     fn run(&self, input: &[u8]) -> Result<Vec<u8>, InterpFault> {
         self.run_bounded(input, 1 << 40)
     }
 
-    /// Same run with a finite gas budget — the throttle lever for generator
-    /// campaigns (C2/C4): a runaway loop dies as an out-of-gas fault instead
-    /// of hanging the harness. The charge fires per instruction, so the bound
-    /// is deterministic (same program + input → same instruction count).
     fn run_bounded(&self, input: &[u8], gas: i64) -> Result<Vec<u8>, InterpFault> {
         let mut codes = Vec::with_capacity(input.len() + 8);
         if input.len() <= u8::MAX as usize {
-            codes.push(vm::Bytecode::PBUF as u8);
+            codes.push(fitsh_compiler::Bytecode::PBUF as u8);
             codes.push(input.len() as u8);
         } else {
-            codes.push(vm::Bytecode::PBUFL as u8);
+            codes.push(fitsh_compiler::Bytecode::PBUFL as u8);
             codes.extend_from_slice(&(input.len() as u16).to_be_bytes());
         }
         codes.extend_from_slice(input);
         codes.extend_from_slice(&self.codes);
-        let mut ctx = OracleCtx::with_gas(gas);
-        let (_, value) = vm::main_call(&mut ctx, CodeType::Bytecode, codes.into())
+        let mut params = devchain::param_table();
+        let mut protocol = params.get::<ProtocolParams>().expect("protocol params");
+        let budget = gas.max(0).min(u32::MAX as i64) as u32;
+        // SimProfile uses the three gas_max bytes below for compute,
+        // resource and storage budgets. Give each bucket the requested oracle
+        // ceiling instead of retaining the mainnet 6,100 compute cap.
+        for byte in [1usize, 56, 99] {
+            protocol.gas_budget_lookup[byte] = budget;
+        }
+        params.put_replace(protocol);
+        let chain = devchain::sim::simchain::SimChain::new(
+            devchain::sim::simchain::SimProfile::new(params, [1, 56, 99], test_address_policy()),
+        )
+        .expect("build HVM sandbox");
+        let value = chain
+            .run_view(codes.into(), Address::default())
             .map_err(|e| parse_fault(&e))?;
         match value {
             Value::Bytes(buf) => Ok(buf),
-            // `end` / fall-off-the-end: the interpreter's boundary value is
-            // Nil; the rv64 epilogue emits a zero-length output. Same
-            // consensus-observable result: empty bytes.
             Value::Nil => Ok(vec![]),
             other => panic!("interpreter returned non-bytes value: {other:?}"),
         }
@@ -465,39 +155,43 @@ impl Interp {
 /* ================================================================== */
 
 struct Rv64 {
-    engines: Vec<(Rv64Mode, vm::calc::CalcFnObj)>,
+    engines: Vec<(Rv64Mode, rv64::CalcFnObj)>,
 }
 
 impl Rv64 {
     fn build(body: &str) -> Self {
-        let tokens = Tokenizer::new(body.as_bytes()).parse().expect("tokenize");
+        let tokens = Tokenizer::new(body.as_bytes(), test_address_policy())
+            .parse()
+            .expect("tokenize");
         let (ir, compiled, _) = compile_body(
             tokens,
             vec![("data".to_string(), ValueTy::Bytes)],
             &[],
             &[],
             false,
+            &test_address_policy(),
         )
         .expect("compile body");
         assert!(
             matches!(compiled, CompiledCode::Bytecode(_)),
             "both channels compile the same body"
         );
-        let cap = vm::calc::SpaceCap::new(0);
+        let cap = vm::rt::calc::SpaceCap::new(0);
         let engines = MODES
             .iter()
             .map(|&mode| {
-                let lo = lower_body_mode_arena(&ir, true, mode, ARENA_SIZE_MAX).expect("lower");
+                let lo =
+                    lower_body_mode_arena(&ir, true, mode, ARENA_SIZE_MAX, &test_address_policy())
+                        .expect("lower");
                 let profile = match mode {
-                    Rv64Mode::Im => vm::calc::container::CALC_PROFILE_RV64IM,
-                    _ => vm::calc::container::CALC_PROFILE_RV64IMC,
+                    Rv64Mode::Im => vm::rt::calc::container::CALC_PROFILE_RV64IM,
+                    _ => vm::rt::calc::container::CALC_PROFILE_RV64IMC,
                 };
                 let container = lo
                     .pack_segments_profile(&cap, 64, 4800, 16, profile)
                     .expect("pack");
-                let fno =
-                    vm::calc::CalcFnObj::build(container, &cap, vm::calc::CalcHostConfig::new())
-                        .expect("verify+build");
+                let fno = rv64::CalcFnObj::build(container, &cap, rv64::CalcHostConfig::new())
+                    .expect("verify+build");
                 (mode, fno)
             })
             .collect();
@@ -507,7 +201,7 @@ impl Rv64 {
     fn run(&self, input: &[u8]) -> Vec<(Rv64Mode, Result<Vec<u8>, u32>)> {
         self.run_with_limits(
             input,
-            vm::calc::CalcRunLimits {
+            rv64::CalcRunLimits {
                 cycles: 10_000_000,
                 resource: -1,
                 deadline: None,
@@ -521,7 +215,7 @@ impl Rv64 {
     fn run_with_limits(
         &self,
         input: &[u8],
-        limits: vm::calc::CalcRunLimits,
+        limits: rv64::CalcRunLimits,
     ) -> Vec<(Rv64Mode, Result<Vec<u8>, u32>)> {
         self.engines
             .iter()
@@ -1337,7 +1031,7 @@ fn g5_pow_shape_divergences_pinned() {
     assert_eq!(got, be(1));
     for (mode, res) in Rv64::build(&body).run_with_limits(
         &input,
-        vm::calc::CalcRunLimits {
+        rv64::CalcRunLimits {
             cycles: 200_000,
             resource: -1,
             deadline: None,
@@ -1399,18 +1093,21 @@ fn g5_expression_depth_limit_is_rv64_compile_only() {
         .run(&input)
         .expect("interpreter runs depth 9");
     assert_eq!(got, be(9));
-    let tokens = Tokenizer::new(body.as_bytes()).parse().unwrap();
+    let tokens = Tokenizer::new(body.as_bytes(), test_address_policy())
+        .parse()
+        .unwrap();
     let (ir, _, _) = compile_body(
         tokens,
         vec![("data".to_string(), ValueTy::Bytes)],
         &[],
         &[],
         false,
+        &test_address_policy(),
     )
     .unwrap();
     // Im/Imc: fixed pool → reject with the limit named
     for mode in [Rv64Mode::Im, Rv64Mode::Imc] {
-        let err = lower_body_mode_arena(&ir, true, mode, ARENA_SIZE_MAX)
+        let err = lower_body_mode_arena(&ir, true, mode, ARENA_SIZE_MAX, &test_address_policy())
             .expect_err("depth 9 must be rejected in Im/Imc");
         assert!(
             err.to_string().contains("nesting exceeds"),
@@ -1418,17 +1115,23 @@ fn g5_expression_depth_limit_is_rv64_compile_only() {
         );
     }
     // ImcRemap: the bank absorbs the locals — compiles and executes
-    let lo = lower_body_mode_arena(&ir, true, Rv64Mode::ImcRemap, ARENA_SIZE_MAX)
-        .expect("ImcRemap lowers depth 9 via the E10 bank");
-    let cap = vm::calc::SpaceCap::new(0);
-    let profile = vm::calc::container::CALC_PROFILE_RV64IMC;
+    let lo = lower_body_mode_arena(
+        &ir,
+        true,
+        Rv64Mode::ImcRemap,
+        ARENA_SIZE_MAX,
+        &test_address_policy(),
+    )
+    .expect("ImcRemap lowers depth 9 via the E10 bank");
+    let cap = vm::rt::calc::SpaceCap::new(0);
+    let profile = vm::rt::calc::container::CALC_PROFILE_RV64IMC;
     let c = lo
         .pack_segments_profile(&cap, 64, 4800, 16, profile)
         .expect("pack");
-    let f = vm::calc::CalcFnObj::build(c, &cap, vm::calc::CalcHostConfig::new()).expect("build");
+    let f = rv64::CalcFnObj::build(c, &cap, rv64::CalcHostConfig::new()).expect("build");
     let ex = f.run(
         &input,
-        vm::calc::CalcRunLimits {
+        rv64::CalcRunLimits {
             cycles: 10_000_000,
             resource: -1,
             deadline: None,
@@ -1450,18 +1153,21 @@ fn g5_u128_agrees_as_lo_hi_pair() {
     let mut want = vec![0u8; 16];
     want[15] = 7;
     assert_eq!(got, want);
-    let tokens = Tokenizer::new(body.as_bytes()).parse().unwrap();
+    let tokens = Tokenizer::new(body.as_bytes(), test_address_policy())
+        .parse()
+        .unwrap();
     let (ir, _, _) = compile_body(
         tokens,
         vec![("data".to_string(), ValueTy::Bytes)],
         &[],
         &[],
         false,
+        &test_address_policy(),
     )
     .unwrap();
     for mode in MODES {
-        let lo =
-            lower_body_mode_arena(&ir, true, mode, ARENA_SIZE_MAX).expect("u128 must lower now");
+        let lo = lower_body_mode_arena(&ir, true, mode, ARENA_SIZE_MAX, &test_address_policy())
+            .expect("u128 must lower now");
         assert!(!lo.code.is_empty());
     }
 }
@@ -2407,15 +2113,16 @@ fn g7c_runaway_loop_is_bounded_on_both_engines() {
     // is deliberately small so the debug-mode suite stays fast; the policy,
     // not the number, is pinned)
     let got = it.run_bounded(&[], 5_000_000).expect_err("must exhaust");
-    assert!(
-        got.msg.contains("out of gas"),
+    assert_eq!(
+        got.code,
+        vm::rt::ItrErrCode::OutOfGas.sys_code(),
         "interpreter runaway must die on gas: {}",
         got.msg
     );
     // rv64 runaway with a finite cycle budget: Err, exit code 0
     for (mode, res) in rv.run_with_limits(
         &[],
-        vm::calc::CalcRunLimits {
+        rv64::CalcRunLimits {
             cycles: 100_000,
             resource: -1,
             deadline: None,
@@ -2578,4 +2285,13 @@ fn a19_b2_merge_across_relaxation_bulk() {
             None => knock_trap(&rv, &it, &input, ARITH as u32),
         }
     }
+}
+
+fn test_address_policy() -> chain_policy::ChainPolicy {
+    hvm_address::VmPolicy::bind_versions(
+        chain_policy::ChainPolicy::from_bits(35, chain_policy::Signer::ReservedLow32(0)).unwrap(),
+        1,
+        5,
+    )
+    .unwrap()
 }

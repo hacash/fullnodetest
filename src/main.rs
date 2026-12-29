@@ -3,16 +3,7 @@ use std::time::Duration;
 
 use automation::config::AutoTestConfig;
 
-mod automation;
-mod deploy;
-mod mining;
-mod minter;
-mod testing;
-mod tests;
-mod web;
-
-include!("./test.rs");
-include!("./fullnode.rs");
+use fullnodetest::{Simulation, automation, deploy, testing, web};
 
 fn configure_local_no_proxy() {
     fn append_env_list(key: &str, item: &str) {
@@ -44,16 +35,10 @@ fn main() {
     let cnfpath = automation::config::resolve_config_path();
     let test_config = AutoTestConfig::from_ini(&cnfpath);
 
-    if test_config.clear_data_on_start {
-        let data_dir = automation::config::engine_data_dir_from_ini(&cnfpath);
-        if let Err(e) = automation::clear_test_data(data_dir.to_str().unwrap_or("./testnet_data")) {
-            eprintln!("[AutoTest] Failed to clear data: {}", e);
-        }
-    }
-
+    let node = Simulation::start(&cnfpath).expect("start test node");
     deploy::run(&test_config.api_base);
 
-    web::api::init_registry();
+    let registry = web::api::init_registry();
 
     let web_port = std::env::var("FULLNODETEST_WEB_PORT")
         .ok()
@@ -63,38 +48,31 @@ fn main() {
 
     let run_tests = test_config.should_run();
 
-    let cnfpath_for_fullnode = cnfpath.clone();
-    let fullnode_handle = thread::spawn(move || {
-        fullnode(&cnfpath_for_fullnode);
-    });
-
     if !automation::runner::wait_for_api_ready(&test_config.api_base, Duration::from_secs(12)) {
-        eprintln!("[AutoTest] Warning: server readiness check timed out");
+        panic!("test API readiness timed out");
     }
     thread::sleep(Duration::from_millis(800));
 
     if run_tests {
         eprintln!("[AutoTest] Auto-running tests...");
-        let registry = tests::create_registry();
-        let mut runner = crate::testing::TestRunner::new(&test_config.api_base);
+        let mut runner = testing::TestRunner::new(&test_config.api_base);
 
         // Shared selection with the automation runner (registry order kept;
         // case-insensitive filters are the union semantics of the two
         // pre-dedup implementations).
-        let all_tests: Vec<&dyn crate::testing::TestCase> =
-            automation::runner::select_test_ids(&registry, &test_config)
+        let all_tests: Vec<&dyn testing::TestCase> =
+            automation::runner::select_test_ids(registry, &test_config)
                 .iter()
                 .filter_map(|id| registry.get(id))
                 .collect();
 
         eprintln!("[AutoTest] Found {} tests to run", all_tests.len());
 
-        let mut collector = crate::testing::ResultCollector::new();
-        let results = runner.run_tests(all_tests);
-        web::api::set_test_results(&results);
-        collector.add_all(results);
-
-        for result in collector.results() {
+        // Stream results so a long campaign still leaves useful diagnostics
+        // if interrupted. Keep one copy until the report is requested.
+        let mut results = Vec::with_capacity(all_tests.len());
+        for test in all_tests {
+            let result = runner.run_single(test);
             eprintln!(
                 "[AutoTest] {} - {}",
                 result.metadata.id,
@@ -113,15 +91,22 @@ fn main() {
                     }
                 }
             }
+            results.push(result);
         }
-
+        let failed = results.is_empty() || results.iter().any(|r| !r.success);
+        // Keep one owner of the step details (contract source, transactions
+        // and receipts) while rendering the report and publishing to the UI.
         if test_config.generate_report {
-            let report = collector.generate_report("VM Test Automation Report");
+            let report = testing::TestReport::new("VM Test Automation Report", results);
             automation::runner::write_report_html(&report, &test_config.report_path, |m| {
                 eprintln!("{}", m)
             });
+            results = report.results;
         }
+        web::api::set_test_results(results);
 
+        let (bodies, indexes, receipts) = node.history_counts();
+        eprintln!("[History] bodies={bodies} indexes={indexes} receipts={receipts}");
         eprintln!("[AutoTest] Testing completed");
         if test_config.auto_exit {
             eprintln!(
@@ -129,9 +114,10 @@ fn main() {
                 test_config.auto_exit_delay_ms
             );
             thread::sleep(Duration::from_millis(test_config.auto_exit_delay_ms));
-            std::process::exit(0);
+            drop(node);
+            std::process::exit(i32::from(failed));
         }
     }
 
-    let _ = fullnode_handle.join();
+    node.wait().expect("test node stopped");
 }

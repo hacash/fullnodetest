@@ -34,10 +34,10 @@ fn be8(v: u64) -> Obs {
 }
 
 fn scan_tiers(body: &str, m: Rv64Mode) -> BTreeSet<String> {
-    use vm::calc::decode::{Inst, decode_at};
+    use rv64::decode::{Inst, decode_at};
     let mmeta = meta(m);
     let container = harness::compile_body_container(body, &mmeta);
-    let (c, _) = vm::calc::container::CalcContainer::decode(&container).expect("container decodes");
+    let (c, _) = rv64::container::CalcContainer::decode(&container).expect("container decodes");
     let code = c.first_rx_data();
     let profile = mmeta.profile_byte();
     let mn = mode_name(m);

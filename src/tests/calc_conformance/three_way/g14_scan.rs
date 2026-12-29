@@ -4,6 +4,7 @@ use super::census;
 use super::coverage_matrix;
 use vm::ValueTy;
 use vm::fitshc::Rv64imBodyMeta;
+use vm::ir::FitIR;
 use vm::ir::rv64::{self, Rv64Mode};
 use vm::lang::Tokenizer;
 
@@ -25,7 +26,7 @@ fn meta(m: Rv64Mode) -> Rv64imBodyMeta {
 }
 
 fn frontend(body: &str) -> Result<vm::ir::IRNodeArray, String> {
-    let tokens = Tokenizer::new(body.as_bytes())
+    let tokens = Tokenizer::new(body.as_bytes(), mainnet::params::address_policy())
         .parse()
         .map_err(|e| format!("frontend(tokenize): {e}"))?;
     let (ir, _, _) = vm::fitshc::compile_body(
@@ -34,51 +35,17 @@ fn frontend(body: &str) -> Result<vm::ir::IRNodeArray, String> {
         &[],
         &[],
         false,
+        &mainnet::params::address_policy(),
     )
     .map_err(|e| format!("frontend(compile): {e}"))?;
     Ok(ir)
 }
 
-fn children(node: &dyn vm::ir::IRNode) -> Vec<&dyn vm::ir::IRNode> {
-    fn push<'a>(out: &mut Vec<&'a dyn vm::ir::IRNode>, b: &'a Box<dyn vm::ir::IRNode>) {
-        out.push(&**b);
+fn children(node: &FitIR) -> Vec<&FitIR> {
+    match node {
+        FitIR::Ext(ext) => ext.children(),
+        _ => node.children(),
     }
-    let any = node.as_any();
-    let mut out = Vec::new();
-    if let Some(n) = any.downcast_ref::<vm::ir::IRNodeWrapOne>() {
-        push(&mut out, &n.node);
-    } else if let Some(n) = any.downcast_ref::<vm::ir::IRNodeSingle>() {
-        push(&mut out, &n.subx);
-    } else if let Some(n) = any.downcast_ref::<vm::ir::IRNodeDouble>() {
-        push(&mut out, &n.subx);
-        push(&mut out, &n.suby);
-    } else if let Some(n) = any.downcast_ref::<vm::ir::IRNodeTriple>() {
-        push(&mut out, &n.subx);
-        push(&mut out, &n.suby);
-        push(&mut out, &n.subz);
-    } else if let Some(n) = any.downcast_ref::<vm::ir::IRNodeQuad>() {
-        push(&mut out, &n.subx);
-        push(&mut out, &n.suby);
-        push(&mut out, &n.subz);
-        push(&mut out, &n.subw);
-    } else if let Some(n) = any.downcast_ref::<vm::ir::IRNodeQuint>() {
-        push(&mut out, &n.suba);
-        push(&mut out, &n.subb);
-        push(&mut out, &n.subc);
-        push(&mut out, &n.subd);
-        push(&mut out, &n.sube);
-    } else if let Some(n) = any.downcast_ref::<vm::ir::IRNodeParamsSingle>() {
-        push(&mut out, &n.subx);
-    } else if let Some(n) = any.downcast_ref::<vm::ir::IRNodeParam1Single>() {
-        push(&mut out, &n.subx);
-    } else if let Some(n) = any.downcast_ref::<vm::ir::IRNodeParam2Single>() {
-        push(&mut out, &n.subx);
-    } else if let Some(n) = any.downcast_ref::<vm::ir::IRNodeArray>() {
-        for s in &n.subs {
-            push(&mut out, s);
-        }
-    }
-    out
 }
 
 #[derive(Default)]
@@ -94,7 +61,7 @@ struct IrFacts {
 fn ir_facts(body: &str) -> Result<IrFacts, String> {
     let ir = frontend(body)?;
     let mut f = IrFacts::default();
-    fn walk(node: &dyn vm::ir::IRNode, f: &mut IrFacts) {
+    fn walk(node: &FitIR, f: &mut IrFacts) {
         let name = match vm::Bytecode::try_from_u8(node.bytecode()) {
             Ok(b) => format!("{b:?}"),
             Err(_) => return,
@@ -105,7 +72,7 @@ fn ir_facts(body: &str) -> Result<IrFacts, String> {
             "XOP" => f.has_xop = true,
             _ => {}
         }
-        if let Some(arr) = node.as_any().downcast_ref::<vm::ir::IRNodeArray>() {
+        if let Some(arr) = node.as_array() {
             for w in arr.subs.windows(2) {
                 let a = vm::Bytecode::try_from_u8(w[0].bytecode()).ok();
                 let b = vm::Bytecode::try_from_u8(w[1].bytecode()).ok();
@@ -120,7 +87,7 @@ fn ir_facts(body: &str) -> Result<IrFacts, String> {
             walk(c, f);
         }
     }
-    walk(&ir, &mut f);
+    walk(&FitIR::Array(ir), &mut f);
     Ok(f)
 }
 
@@ -129,8 +96,14 @@ fn lower_dbg(
     m: Rv64Mode,
 ) -> Result<(vm::ir::rv64::Rv64Lowered, vm::ir::rv64::LowerDbg), String> {
     let ir = frontend(body)?;
-    vm::ir::rv64::lower_body_mode_arena_dbg(&ir, true, m, vm::ir::rv64::ARENA_SIZE_MAX)
-        .map_err(|e| format!("lower {m:?}: {e}"))
+    vm::ir::rv64::lower_body_mode_arena_dbg(
+        &ir,
+        true,
+        m,
+        vm::ir::rv64::ARENA_SIZE_MAX,
+        &mainnet::params::address_policy(),
+    )
+    .map_err(|e| format!("lower {m:?}: {e}"))
 }
 
 fn listing_facts(
@@ -138,7 +111,7 @@ fn listing_facts(
     m: Rv64Mode,
     pool_base: Option<u8>,
 ) -> (BTreeSet<String>, BTreeSet<String>) {
-    use vm::calc::decode::{ImmAluOp, Inst, LoadOp, RegAluOp, decode_at};
+    use ::rv64::decode::{ImmAluOp, Inst, LoadOp, RegAluOp, decode_at};
     let profile = meta(m).profile_byte();
     let mn = mode_name(m);
     let mut off = 0usize;
@@ -308,9 +281,14 @@ fn scan_body_mode(body: &str, m: Rv64Mode, facts: &IrFacts, denom: &HashSet<&str
         }
     }
 
-    let lo =
-        rv64::lower_body_mode_arena(&frontend(body).expect("ir"), true, m, rv64::ARENA_SIZE_MAX)
-            .expect("production lower for listing");
+    let lo = rv64::lower_body_mode_arena(
+        &frontend(body).expect("ir"),
+        true,
+        m,
+        rv64::ARENA_SIZE_MAX,
+        &mainnet::params::address_policy(),
+    )
+    .expect("production lower for listing");
     let (tiers, sites) = listing_facts(&lo.code, m, dbg.pool_base_reg);
     for t in tiers {
         if denom.contains(t.as_str()) {
@@ -324,7 +302,7 @@ fn scan_body_mode(body: &str, m: Rv64Mode, facts: &IrFacts, denom: &HashSet<&str
     }
 
     if m == Rv64Mode::ImcRemap && !dbg.bank_regs.is_empty() {
-        use vm::calc::decode::{ImmAluOp, Inst, RegAluOp, decode_at};
+        use ::rv64::decode::{ImmAluOp, Inst, RegAluOp, decode_at};
         let profile = meta(m).profile_byte();
         let mut off = 0usize;
         while off < lo.code.len() {

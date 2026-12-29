@@ -107,7 +107,12 @@ impl TestRunner {
                 planned.nonce
             };
             planned.nonce = nonce;
-            let planned_addr = vm::ContractAddress::calculate(&deployer_addr, &Uint4::from(nonce));
+            let planned_addr = vm::ContractAddress::calculate(
+                &deployer_addr,
+                &Uint4::from(nonce),
+                &mainnet::params::address_policy(),
+            )
+            .unwrap();
             context.set_contract(&planned.name, &planned_addr.to_readable());
             contracts_map.insert(planned.name.clone(), planned);
         }
@@ -464,7 +469,7 @@ impl TestRunner {
                                 format!("Contract address: {}", deploy_result.contract_address);
                             result.tx_json = Some(deploy_result.tx_json);
                             context.last_tx_hex = Some(deploy_result.tx_hex);
-                            record_submitted_tx(context, deploy_result.tx_hash);
+                            record_submitted_tx(context, deploy_result.tx_id);
                             result.contract_hex = Some(deploy_result.contract_hex);
                             result.contract_size = Some(deploy_result.contract_size);
                         }
@@ -583,7 +588,7 @@ impl TestRunner {
                         result.output = "Transaction submitted successfully".to_string();
                         result.tx_json = Some(submitted.tx_json);
                         context.last_tx_hex = Some(submitted.tx_hex);
-                        record_submitted_tx(context, submitted.tx_hash);
+                        record_submitted_tx(context, submitted.tx_id);
                     }
                     Err(e) => {
                         result.success = false;
@@ -618,7 +623,7 @@ impl TestRunner {
                         result.output = "Multisig transaction submitted successfully".to_string();
                         result.tx_json = Some(submitted.tx_json);
                         context.last_tx_hex = Some(submitted.tx_hex);
-                        record_submitted_tx(context, submitted.tx_hash);
+                        record_submitted_tx(context, submitted.tx_id);
                     }
                     Err(e) => {
                         result.success = false;
@@ -656,7 +661,7 @@ impl TestRunner {
                         );
                         result.tx_json = Some(submitted.tx_json);
                         context.last_tx_hex = Some(submitted.tx_hex);
-                        record_submitted_tx(context, submitted.tx_hash);
+                        record_submitted_tx(context, submitted.tx_id);
                     }
                     Err(e) => {
                         result.success = false;
@@ -682,10 +687,10 @@ impl TestRunner {
                     Ok(built) => {
                         result.success = true;
                         result.output =
-                            format!("Transaction built successfully (hash={})", built.tx_hash);
+                            format!("Transaction built successfully (id={})", built.tx_id);
                         result.tx_json = Some(built.tx_json);
                         context.last_tx_hex = Some(built.tx_hex);
-                        context.last_tx_hash = Some(built.tx_hash);
+                        context.last_tx_id = Some(built.tx_id);
                     }
                     Err(e) => {
                         result.success = false;
@@ -718,12 +723,12 @@ impl TestRunner {
                     Ok(built) => {
                         result.success = true;
                         result.output = format!(
-                            "Raw-gas transaction built successfully (hash={}, gas_max={})",
-                            built.tx_hash, gas_max
+                            "Raw-gas transaction built successfully (id={}, gas_max={})",
+                            built.tx_id, gas_max
                         );
                         result.tx_json = Some(built.tx_json);
                         context.last_tx_hex = Some(built.tx_hex);
-                        context.last_tx_hash = Some(built.tx_hash);
+                        context.last_tx_id = Some(built.tx_id);
                     }
                     Err(e) => {
                         result.success = false;
@@ -755,13 +760,13 @@ impl TestRunner {
                 };
 
                 match self.submit_raw_transaction_hex(&raw_hex, *only_insert_txpool) {
-                    Ok(hash) => {
+                    Ok(tx_id) => {
                         result.success = true;
                         result.output = format!(
-                            "Raw transaction submitted successfully (hash={}, only_insert_txpool={})",
-                            hash, only_insert_txpool
+                            "Raw transaction submitted successfully (id={}, only_insert_txpool={})",
+                            tx_id, only_insert_txpool
                         );
-                        record_submitted_tx(context, hash);
+                        record_submitted_tx(context, tx_id);
                     }
                     Err(e) => {
                         result.success = false;
@@ -781,11 +786,10 @@ impl TestRunner {
                 let mut result = StepResult::new(idx, "MutateLastRawTransaction", description);
 
                 match mutate_last_raw_transaction(context, mutation) {
-                    Ok((hash, note)) => {
+                    Ok((tx_id, note)) => {
                         result.success = true;
-                        result.output =
-                            format!("Raw transaction mutated ({}, hash={})", note, hash);
-                        context.last_tx_hash = Some(hash);
+                        result.output = format!("Raw transaction mutated ({}, id={})", note, tx_id);
+                        context.last_tx_id = Some(tx_id);
                     }
                     Err(e) => {
                         result.success = false;
@@ -821,7 +825,7 @@ impl TestRunner {
                         };
                         result.tx_json = Some(submitted.tx_json);
                         context.last_tx_hex = Some(submitted.tx_hex);
-                        record_submitted_tx(context, submitted.tx_hash);
+                        record_submitted_tx(context, submitted.tx_id);
                         apply_vm_gas_to_step(&mut result, vm_gas_used);
                         context.last_vm_gas_used = vm_gas_used.map(vm_gas_total_u64);
                     }
@@ -875,7 +879,7 @@ impl TestRunner {
                             };
                             result.tx_json = Some(submitted.tx_json);
                             context.last_tx_hex = Some(submitted.tx_hex);
-                            record_submitted_tx(context, submitted.tx_hash);
+                            record_submitted_tx(context, submitted.tx_id);
                             apply_vm_gas_to_step(&mut result, vm_gas_used);
                             context.last_vm_gas_used = vm_gas_used.map(vm_gas_total_u64);
                         }
@@ -942,7 +946,7 @@ impl TestRunner {
                             };
                             result.tx_json = Some(submitted.tx_json);
                             context.last_tx_hex = Some(submitted.tx_hex);
-                            record_submitted_tx(context, submitted.tx_hash);
+                            record_submitted_tx(context, submitted.tx_id);
                             apply_vm_gas_to_step(&mut result, vm_gas_used);
                             context.last_vm_gas_used = vm_gas_used.map(vm_gas_total_u64);
                         }
@@ -1011,7 +1015,7 @@ impl TestRunner {
                                     actions.len()
                                 );
                                 result.tx_json = Some(submitted.tx_json);
-                                record_submitted_tx(context, submitted.tx_hash);
+                                record_submitted_tx(context, submitted.tx_id);
                                 apply_vm_gas_to_step(&mut result, vm_gas_used);
                                 context.last_vm_gas_used = vm_gas_used.map(vm_gas_total_u64);
                             }
@@ -1341,7 +1345,7 @@ impl TestRunner {
                             break;
                         }
                         Err(e) => {
-                            if e.contains("NotFindContract(2)") && retries < 3 {
+                            if e.contains("NotFindContract(302)") && retries < 3 {
                                 retries += 1;
                                 match self.mint_block_once() {
                                     Ok(Some(h)) => {
@@ -1405,7 +1409,7 @@ impl TestRunner {
                             break;
                         }
                         Err(e) => {
-                            if e.contains("NotFindContract(2)") && retries < 3 {
+                            if e.contains("NotFindContract(302)") && retries < 3 {
                                 retries += 1;
                                 match self.mint_block_once() {
                                     Ok(Some(h)) => {
@@ -1638,7 +1642,7 @@ impl TestRunner {
                         result.output = "HACD transfer succeeded".to_string();
                         result.tx_json = Some(submitted.tx_json);
                         context.last_tx_hex = Some(submitted.tx_hex);
-                        record_submitted_tx(context, submitted.tx_hash);
+                        record_submitted_tx(context, submitted.tx_id);
                     }
                     Err(e) => {
                         result.success = false;
@@ -1787,7 +1791,7 @@ impl TestRunner {
                 result.output = format!("Contract updated at address: {}", contract_address);
                 result.tx_json = Some(update_result.tx_json);
                 context.last_tx_hex = Some(update_result.tx_hex);
-                record_submitted_tx(context, update_result.tx_hash);
+                record_submitted_tx(context, update_result.tx_id);
                 result.contract_hex = Some(update_result.contract_hex);
                 result.contract_size = Some(update_result.contract_size);
                 if update_context_revision_on_submit {

@@ -189,7 +189,7 @@ fn register_l2(r: &mut TestRegistry) {
             ));
             s.push(expect_reject(
                 "oversized storage key refused",
-                "StorageKeyInvalid(101): storage key too long",
+                "StorageKeyInvalid(552): storage key too long",
             ));
             s
         },
@@ -270,7 +270,7 @@ fn register_l3(r: &mut TestRegistry) {
             s.push(cc("F", "C.test_overflow(18446744073709551615 as u128)"));
             s.push(expect_reject(
                 "Fold64 overflow refused",
-                "NativeFuncError(92): Fold64 value",
+                "NativeFuncError(601): Fold64 value",
             ));
             s
         },

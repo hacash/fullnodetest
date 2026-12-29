@@ -1,47 +1,14 @@
-//! hard-h13 · plan H13 — chain consistency (compile artifacts × execution).
+//! Compare committed locks with a fresh in-process test run and an
+//! independently assembled transaction replay on SimExec. Replay uses the
+//! same deployment order, account addresses, fee, base height and timestamp.
+//! The checks cover receipt keys, success status, typed failures and gas.
 //!
-//! The plan's three execution channels (sandboxcall / txcall / on-chain) are
-//! exercised here through their IN-PROCESS equivalents; the real-node channel
-//! (a live testnet_data_sim node) is EXEMPT per the lane brief and the fsr
-//! precedent (this machine runs 7 concurrent lanes — no chain is started).
-//! The channel mapping, for every assertion below:
-//!
-//! - **T track** (sandboxcall-equivalent, fork-isolated, no disk writes):
-//!   `fitshc::testrt::run_test_file` — the production test runner; its
-//!   receipts are the six-key status maps (ok / error / code / gas buckets)
-//!   the roots observe, and its per-root lock entries carry the exact
-//!   gas buckets + revert text.
-//! - **W track** (txcall-equivalent, real wire assembly): `txbuild::
-//!   build_deploy_tx` / `build_call_tx` + `SimExec::execute_tx`, replicating
-//!   the run backend's submit assembly exactly (backend.rs: envelope draft
-//!   defaults, addrlist `[by, contracts…]` first-use order, per-root fork
-//!   from the post-prelude state, `from_state_json_at(H−(k+1))`,
-//!   root timestamps restarted at `DEFAULT_BASE_TIMESTAMP`).
-//! - **lock baseline** (stands in for the on-chain baseline): the committed corpus
-//!   locks — every sampled file first passes a STRICT locked compare against
-//!   them (T0: zero drift), the same contract an on-chain replay would
-//!   satisfy.
-//!
-//! Tasks (brief A–D):
-//!   A. three-way matrix over the corpus sampling (golden + painpoints, ≥ 20
-//!      single-maincall units each): T-track receipts (lock) == W-track
-//!      receipts (wire), key-by-key: return-value face (ok), receipt keys
-//!      (error text), gas buckets (compute/resource/storage).
-//!   B. guard ladder: success-path results unchanged across L0→L3; the
-//!      out-of-bounds path's trap FORM steps with the level (L0/L1 pass the
-//!      unguarded decode, L2/L3 trap `CastFail(71) address version …`).
-//!   C. burned artifact end-to-end: `fitshc burn`'s artifact deployed through
-//!      the T track and the W track behaves EXACTLY like the
-//!      same-bindings recompile deployed the same way — receipts, gas
-//!      buckets and driver-route return values, not just bytes.
-//!   D. upgrade consistency: `test.update` reuses the recorded bindings so
-//!      the old value survives the new source's new default; the burn
-//!      record's four-hash tuple predicts the same behavior for the freshly
-//!      burned v2 artifact.
+//! Also exercise guard levels, compare burned and recompiled deployments,
+//! and verify that updates preserve recorded bindings.
 //!
 //! Fixtures: `tests/fixtures/chain-consistency/`. Scratch dirs are
 //! self-deleting; the repo checkout is never written. Failure messages carry
-//! the input fragment + the expected semantic (CONVENTIONS §2.8).
+//! the input fragment + the expected semantic.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -52,7 +19,7 @@ use field::Address;
 use fitshc::plan::{DEFAULT_BASE_TIMESTAMP, DEFAULT_GAS_MAX};
 use fitshc::runner::ExecChain as _;
 use fitshc::simexec::SimExec;
-use fitshc::testrt::{GuardConfig, TestRtOptions, run_test_file};
+use fitshc::testrt::{GuardConfig, TestRtOptions, failure_key, run_test_file};
 use fitshc::testrt_front::{
     PreparedFile, PreparedSection, RunOverrides, execute_prelude, prepare_file_in_flavor,
 };
@@ -143,6 +110,7 @@ fn copy_dir_except(src: &Path, dst: &Path, skip: &[&str]) {
 
 fn run_fitshc(dir: &Path, args: &[&str]) -> (i32, String, String) {
     let out = Command::new(env!("CARGO_BIN_EXE_fitshc"))
+        .args(["--address-policy", "35:0:1:5"])
         .args(args)
         .current_dir(dir)
         .output()
@@ -161,8 +129,8 @@ fn corpus_opts(state: PathBuf, bless: bool) -> TestRtOptions {
     TestRtOptions {
         state: Some(state),
         bless,
-        locked: false,
-        // T15: strict lock compare (the corpus locks pin header heights).
+        locked: !bless,
+        // strict lock compare (the corpus locks pin header heights).
         ignore_lock_height: false,
         debug_mode: true,
         guards: GuardConfig::default(),
@@ -172,7 +140,7 @@ fn corpus_opts(state: PathBuf, bless: bool) -> TestRtOptions {
         assert_lines: true,
         require_as_assert: false,
         verbose: false,
-        // C4/C7: the corpus pins the compiler default (L2) explicitly.
+        // the corpus pins the compiler default (L2) explicitly.
         guard_level: GuardLevel::default(),
         cli: Default::default(),
     }
@@ -431,61 +399,55 @@ fn scan_file_probes(src: &str) -> Vec<(String, Vec<RootProbe>)> {
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct LockSegment {
     gas: (u64, u64, u64),
-    result: LockResult,
+    failure: Option<Value>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
-enum LockResult {
-    Ok,
-    Revert(String),
-}
-
-/// Parse the committed lock format (`lockfile.rs` renderer): `[<id>]` heads,
-/// `gas = compute A resource B storage C`, then `result = ok` or
-/// `revert = <text>`.
+/// Read the same structured locks that the test runner validates. Preserve
+/// every field (including typed trap values and inner host causes) when
+/// comparing against an independently executed transaction.
 fn parse_lock(text: &str) -> Vec<(String, Vec<LockSegment>)> {
-    let mut out: Vec<(String, Vec<LockSegment>)> = Vec::new();
-    let mut seg: Option<LockSegment> = None;
-    for line in text.lines() {
-        let line = line.trim();
-        if line.starts_with('[') && line.ends_with(']') {
-            out.push((line[1..line.len() - 1].to_string(), Vec::new()));
-            continue;
-        }
-        let Some((_, segs)) = out.last_mut() else {
-            continue;
-        };
-        if let Some(rest) = line.strip_prefix("gas = compute ") {
-            // Token shape: `<compute> resource <r> storage <s>` — the labels
-            // sit BETWEEN the numbers (lockfile.rs renderer).
-            let toks: Vec<&str> = rest.split_whitespace().collect();
-            let num = |i: usize| toks.get(i).and_then(|v| v.parse::<u64>().ok()).unwrap_or(0);
-            seg = Some(LockSegment {
-                gas: (num(0), num(2), num(4)),
-                result: LockResult::Ok,
-            });
-            continue;
-        }
-        if let Some(rest) = line.strip_prefix("revert = ") {
-            if let Some(s) = seg.as_mut() {
-                s.result = LockResult::Revert(rest.to_string());
+    let lock = fitshc::lockfile::LockFile::parse(text).expect("valid corpus lock");
+    assert_eq!(text.lines().next(), Some(fitshc::lockfile::MAGIC));
+    lock.entries
+        .into_iter()
+        .map(|entry| {
+            let mut segments = Vec::new();
+            let mut current = None;
+            for line in entry.lines {
+                if let Some(gas) = line.strip_prefix("gas = compute ") {
+                    let fields = gas.split_whitespace().collect::<Vec<_>>();
+                    let [compute, "resource", resource, "storage", storage] = fields.as_slice()
+                    else {
+                        panic!("{}: invalid gas line {line}", entry.id);
+                    };
+                    assert!(current.is_none(), "{}: missing result", entry.id);
+                    current = Some(LockSegment {
+                        gas: (
+                            compute.parse().unwrap(),
+                            resource.parse().unwrap(),
+                            storage.parse().unwrap(),
+                        ),
+                        failure: None,
+                    });
+                } else if let Some(json) = line.strip_prefix("failure = ") {
+                    let segment = current.as_mut().expect("failure after gas");
+                    assert!(segment.failure.is_none(), "{}: duplicate failure", entry.id);
+                    segment.failure = Some(serde_json::from_str(json).expect("structured failure"));
+                } else if let Some(result) = line.strip_prefix("result = ") {
+                    assert_eq!(result, "ok", "{}: root failed", entry.id);
+                    if let Some(segment) = current.take() {
+                        segments.push(segment);
+                    }
+                }
             }
-            continue;
-        }
-        if line == "result = ok"
-            && let Some(s) = seg.take()
-        {
-            segs.push(s);
-        }
-    }
-    // A trailing segment without its `result` line (never the renderer's
-    // shape, but a truncated lock must not silently vanish).
-    if let Some(s) = seg.take()
-        && let Some((_, segs)) = out.last_mut()
-    {
-        segs.push(s);
-    }
-    out
+            assert!(
+                current.is_none(),
+                "{}: missing transaction result",
+                entry.id
+            );
+            (entry.id, segments)
+        })
+        .collect()
 }
 
 // ---------------------------------------------------------------------------
@@ -495,7 +457,7 @@ fn parse_lock(text: &str) -> Vec<(String, Vec<LockSegment>)> {
 #[derive(Debug)]
 struct WireObs {
     ok: bool,
-    error: Option<String>,
+    failure: Option<Value>,
     gas: (u64, u64, u64),
     /// Rendered logs (`emitter: parts…`), for the value/log face.
     logs: Vec<String>,
@@ -534,8 +496,13 @@ fn wire_replay(
         .filter(|d| d.code.is_none())
         .count() as u64;
     let base_height = state_height(&pf.state_text).saturating_sub(k.saturating_add(1));
-    let mut exec = SimExec::from_state_json_at(Some(&pf.state_text), &sec.state_names, base_height)
-        .map_err(|e| format!("probe {}: sim chain: {e}", probe.root))?;
+    let mut exec = SimExec::from_state_json_at(
+        Some(&pf.state_text),
+        &sec.state_names,
+        base_height,
+        &hacash_params::address_policy(),
+    )
+    .map_err(|e| format!("probe {}: sim chain: {e}", probe.root))?;
     execute_prelude(&mut exec, &sec.prelude_steps, &sec.names, &pf.fee, false)
         .map_err(|e| format!("probe {}: prelude: {e}", probe.root))?;
     let by = probe.by.clone().unwrap_or_else(|| sec.default_by.clone());
@@ -578,19 +545,17 @@ fn wire_replay(
         "ok",
     ];
     let rv = fitshc::testrt::receipt_value(&r);
-    let map = rv
-        .compo_ref()
-        .and_then(|c| c.map_ref())
-        .unwrap_or_else(|e| {
-            panic!(
-                "probe {}: the wire receipt must be a status map: {e:?}",
-                probe.root
-            )
-        });
+    let vm::Value::Compo(map) = rv else {
+        panic!("probe {}: expected a receipt map", probe.root)
+    };
     let mut keys: Vec<String> = map
-        .keys()
-        .map(|k| String::from_utf8_lossy(k).into_owned())
-        .collect();
+        .with_map(|entries| {
+            Ok(entries
+                .keys()
+                .map(|key| String::from_utf8(key.clone()).unwrap())
+                .collect())
+        })
+        .expect("receipt keys");
     // The map re-sorts its keys by bytes (dispatch.rs receipt_map_value) —
     // the contract is the KEY SET, not the storage order.
     keys.sort_unstable();
@@ -602,7 +567,7 @@ fn wire_replay(
     );
     Ok(WireObs {
         ok: r.ok,
-        error: r.error,
+        failure: (!r.ok).then(|| failure_key(&r)),
         gas: (r.gas_compute, r.gas_resource, r.gas_storage),
         logs: r
             .logs
@@ -628,6 +593,7 @@ fn prepare_unit(entry: &Path, state_text: &str, debug_mode: bool) -> PreparedFil
         false,
         GuardLevel::L2,
         &RunOverrides::default(),
+        &hacash_params::address_policy(),
     )
     .unwrap_or_else(|e| panic!("prepare {}: {e}", entry.display()))
 }
@@ -636,13 +602,13 @@ fn prepare_unit(entry: &Path, state_text: &str, debug_mode: bool) -> PreparedFil
 /// matrix cells (probe comparisons) it contributed.
 ///
 /// Faces asserted per corpus file:
-///   T0  strict locked compare green — the fresh run reproduces the
+///   strict locked compare green — the fresh run reproduces the
 ///       COMMITTED corpus lock line by line (the third-channel baseline);
 /// Faces asserted per probe unit (the matrix row):
-///   T1  fresh bless run green;
-///   T2  rerun without bless green (same-track determinism, zero drift);
+///   fresh bless run green;
+///   rerun without bless green (same-track determinism, zero drift);
 ///   W   the wire replay of the unit's single maincall carries the SAME
-///       receipt as the T track's lock segment: ok face, error text face,
+///       receipt as the T track's lock segment: ok face, structured failure face,
 ///       and the three gas buckets, key by key;
 ///   K   the wire receipt's key set is EXACTLY the six canonical keys
 ///       (pinned literally — the receipt contract).
@@ -657,11 +623,15 @@ fn corpus_file_matrix(
     let state_path = sc.path().join("state.json");
     fs::write(&state_path, state_text).expect("write state");
 
-    // T0: strict locked compare against the COMMITTED corpus lock (the
+    // strict locked compare against the COMMITTED corpus lock (the
     // third-channel baseline): the fresh run must reproduce it line by line.
-    let baseline = run_test_file(&entry, corpus_opts(state_path.clone(), false));
+    let baseline = run_test_file(
+        &entry,
+        corpus_opts(state_path.clone(), false),
+        &hacash_params::address_policy(),
+    );
     assert!(
-        baseline.error.is_none() && baseline.failed == 0 && baseline.lock_mismatches.is_empty(),
+        baseline.ok() && baseline.passed > 0,
         "{label} {rel}: T0 strict locked compare must reproduce the committed \
          corpus lock (the third-channel baseline), got error {:?}, {} failed, \
          {} mismatches: {:?}",
@@ -671,8 +641,12 @@ fn corpus_file_matrix(
         baseline.lock_mismatches
     );
 
-    // T1: fresh bless run (the lock this file's matrix parses).
-    let report = run_test_file(&entry, corpus_opts(state_path.clone(), true));
+    // fresh bless run (the lock this file's matrix parses).
+    let report = run_test_file(
+        &entry,
+        corpus_opts(state_path.clone(), true),
+        &hacash_params::address_policy(),
+    );
     assert!(
         report.error.is_none() && report.failed == 0,
         "{label} {rel}: T1 fresh bless run must be green, got error {:?}, \
@@ -689,10 +663,14 @@ fn corpus_file_matrix(
         )
     });
 
-    // T2: the written lock reproduces (same-track determinism).
-    let again = run_test_file(&entry, corpus_opts(state_path, false));
+    // the written lock reproduces (same-track determinism).
+    let again = run_test_file(
+        &entry,
+        corpus_opts(state_path, false),
+        &hacash_params::address_policy(),
+    );
     assert!(
-        again.error.is_none() && again.failed == 0 && again.lock_mismatches.is_empty(),
+        again.ok() && again.passed == baseline.passed,
         "{label} {rel}: T2 rerun without bless must be green (zero lock drift), \
          got error {:?}, {} failed, {} mismatches {:?}",
         again.error,
@@ -726,29 +704,18 @@ fn corpus_file_matrix(
                     continue;
                 }
             };
-            // Return-value face: ok class.
             assert_eq!(
                 wire.ok,
-                seg.result == LockResult::Ok,
-                "{label} {id}: T/W ok-face disagreement.\n  T lock: {:?}\n  W wire: ok={} error={:?}\n  (probe: main.{} by {:?} gas {:?})",
-                seg.result,
-                wire.ok,
-                wire.error,
+                seg.failure.is_none(),
+                "{label} {id}: T/W success mismatch for main.{} by {:?} gas {:?}",
                 probe.txname,
                 probe.by,
                 probe.gas
             );
-            // Receipt-key face: the error text is the raw receipt error (plan §8).
-            match (&seg.result, &wire.error) {
-                (LockResult::Ok, None) => {}
-                (LockResult::Revert(t), Some(e)) => assert_eq!(
-                    t, e,
-                    "{label} {id}: T/W error-face disagreement (receipt `error` key)"
-                ),
-                (other, werr) => panic!(
-                    "{label} {id}: T/W error-face shape disagreement: lock {other:?} vs wire error {werr:?}"
-                ),
-            }
+            assert_eq!(
+                wire.failure, seg.failure,
+                "{label} {id}: T/W failure mismatch"
+            );
             // Gas-bucket face: compute/resource/storage, exact.
             assert_eq!(
                 wire.gas, seg.gas,
@@ -762,7 +729,7 @@ fn corpus_file_matrix(
 }
 
 // ---------------------------------------------------------------------------
-// Task A — the corpus sampling matrix
+// the corpus sampling matrix
 // ---------------------------------------------------------------------------
 
 /// Corpus files EXEMPT from the sampling (with the reason — an exemption is
@@ -833,17 +800,17 @@ fn a_three_way_matrix_painpoints_corpus() {
 }
 
 // ---------------------------------------------------------------------------
-// Task B — guard ladder (plan H13.2)
+// guard ladder
 // ---------------------------------------------------------------------------
 
 /// The ladder fixture (fixtures/chain-consistency/guard_ladder/): the
 /// `as Struct` decode bit, exercised at L0→L3.
 ///
-/// Law under test (plan H13.2): raising the guard level must not change any
+/// Law under test: raising the guard level must not change any
 /// SUCCESS-path result (`success_pin` passes with the same pinned values at
 /// every level); it only changes the OUT-OF-BOUNDS path's trap FORM —
 /// L0/L1 admit the bad-version blob (no/weak decode guard), L2/L3 trap with
-/// the directed `CastFail(71)` text (full-strength decode canonicalization).
+/// the `CastFail` cause (501) (full-strength decode canonicalization).
 /// The four per-level files follow the guard-matrix convention: the
 /// assertion direction follows the level.
 const LADDER_LEVELS: &[GuardLevel] = &[
@@ -865,7 +832,7 @@ fn run_ladder_level(level: GuardLevel, green_roots: usize) {
         state: Some(state),
         bless: true,
         locked: false,
-        // T15: strict lock compare (the corpus locks pin header heights).
+        // strict lock compare (the corpus locks pin header heights).
         ignore_lock_height: false,
         debug_mode: true,
         guards: GuardConfig::default(),
@@ -878,7 +845,7 @@ fn run_ladder_level(level: GuardLevel, green_roots: usize) {
         guard_level: level,
         cli: Default::default(),
     };
-    let report = run_test_file(&entry, opts);
+    let report = run_test_file(&entry, opts, &hacash_params::address_policy());
     assert!(
         report.error.is_none() && report.failed == 0,
         "guard ladder {tag}: the level run must be green ({green_roots} roots), got \
@@ -912,14 +879,14 @@ fn b_guard_ladder_success_path_stable_oob_trap_steps() {
     // Every level's file carries: success_pin (green everywhere — the
     // success path is level-invariant), plus the per-level OOB face
     // (l0/l1: oob_passes_pin; l2/l3: oob_traps_pin) and the L2/L3 identical
-    // trap text (full strength at both).
+    // trap code (full strength at both).
     for &level in LADDER_LEVELS {
         run_ladder_level(level, 2);
     }
 }
 
 // ---------------------------------------------------------------------------
-// Task C — burned artifact end-to-end (plan H13.3)
+// burned artifact end-to-end
 // ---------------------------------------------------------------------------
 
 /// The burned artifact (burned through the REAL CLI) deploys through the T
@@ -972,13 +939,19 @@ fn c_burned_artifact_behaves_like_same_bindings_recompile() {
         false,
         GuardLevel::L2,
         &RunOverrides::default(),
+        &hacash_params::address_policy(),
     )
     .expect("probe prepare");
     let sec_probe = &pf_probe.sections[0];
     let alice_addr = Address::from(*sec_probe.names.accounts["alice"].address());
-    let stub_addr = vm::ContractAddress::calculate(&alice_addr, &field::Uint4::from(1u32))
-        .to_addr()
-        .to_readable();
+    let stub_addr = vm::ContractAddress::calculate(
+        &alice_addr,
+        &field::Uint4::from(1u32),
+        &hacash_params::address_policy(),
+    )
+    .unwrap()
+    .to_addr()
+    .to_readable();
 
     // The burn (real CLI): X=5, Callee=<the live stub address>.
     let (code, stdout, stderr) = run_fitshc(
@@ -1077,7 +1050,11 @@ fn c_burned_artifact_behaves_like_same_bindings_recompile() {
         // at deploy must serve the same flavor or the gas comparison below
         // compares different compile modes (not the burn law).
         opts.debug_mode = false;
-        let report = run_test_file(&dir.join("track.test.fitsh"), opts);
+        let report = run_test_file(
+            &dir.join("track.test.fitsh"),
+            opts,
+            &hacash_params::address_policy(),
+        );
         assert!(
             report.error.is_none() && report.failed == 0,
             "{}: the T-track deployment must be green (f(7)=17 / f(1)=5 pinned \
@@ -1096,7 +1073,7 @@ fn c_burned_artifact_behaves_like_same_bindings_recompile() {
 
     // The receipts the two tracks recorded must agree segment by segment:
     // the burned deployment == the recompiled deployment on the full
-    // receipt face (gas buckets + result + revert text).
+    // receipt face (gas buckets + result + structured failure).
     let lock_text_of =
         |p: &Path| fs::read_to_string(p).unwrap_or_else(|e| panic!("read {}: {e}", p.display()));
     let burned_lock = parse_lock(&lock_text_of(&lock_paths[0]));
@@ -1118,13 +1095,13 @@ fn c_burned_artifact_behaves_like_same_bindings_recompile() {
         assert_eq!(
             segs, &twin.1,
             "{id}: the burned deployment's receipt segments must equal the \
-             recompiled deployment's (gas buckets + result + revert text)"
+             recompiled deployment's (gas buckets + result + structured failure)"
         );
     }
 
     // ---- the W-track faces ----
     // The wire replay of the shared unit on both chains: pairwise identical
-    // receipts (ok / error / gas buckets) and logs.
+    // receipts (ok / structured failure / gas buckets) and logs.
     let wire_of = |dir: &Path| -> Vec<(String, WireObs)> {
         let entry = dir.join("track.test.fitsh");
         let pf = prepare_unit(&entry, TRACK_STATE, false);
@@ -1146,10 +1123,10 @@ fn c_burned_artifact_behaves_like_same_bindings_recompile() {
     for ((b_id, b), (r_id, r)) in bw.iter().zip(rw.iter()) {
         assert_eq!(b_id, r_id, "probe order stable");
         assert_eq!(
-            (b.ok, b.error.clone(), b.gas),
-            (r.ok, r.error.clone(), r.gas),
+            (b.ok, &b.failure, b.gas),
+            (r.ok, &r.failure, r.gas),
             "{b_id}: the burned chain's wire receipt must equal the recompiled \
-             chain's (ok / error / gas buckets)"
+             chain's (ok / structured failure / gas buckets)"
         );
         assert_eq!(b.logs, r.logs, "{b_id}: the wire logs must agree");
     }
@@ -1205,8 +1182,13 @@ fn driver_call_value(dir: &Path, state_text: &str, func: &str, arg: &str) -> Str
         .filter(|d| d.code.is_none())
         .count() as u64;
     let base_height = state_height(state_text).saturating_sub(k.saturating_add(1));
-    let mut exec = SimExec::from_state_json_at(Some(state_text), &sec.state_names, base_height)
-        .expect("sim chain");
+    let mut exec = SimExec::from_state_json_at(
+        Some(state_text),
+        &sec.state_names,
+        base_height,
+        &hacash_params::address_policy(),
+    )
+    .expect("sim chain");
     execute_prelude(&mut exec, &sec.prelude_steps, &sec.names, &pf.fee, false).expect("prelude");
     let target_addr = sec
         .names
@@ -1226,8 +1208,16 @@ fn driver_call_value(dir: &Path, state_text: &str, func: &str, arg: &str) -> Str
             addr: Some(target_addr),
         },
     ];
-    let codes = fitshc::driver::compile_driver("C", func, arg, false, &libs, "chain-consistency")
-        .expect("driver compile");
+    let codes = fitshc::driver::compile_driver(
+        "C",
+        func,
+        arg,
+        false,
+        &libs,
+        "chain-consistency",
+        &hacash_params::address_policy(),
+    )
+    .expect("driver compile");
     let by = sec.default_by.clone();
     let mut addrs = vec![sec.names.addr_of(&by).expect("by account")];
     if !addrs.contains(&target_addr) {
@@ -1270,7 +1260,7 @@ fn driver_call_value(dir: &Path, state_text: &str, func: &str, arg: &str) -> Str
 }
 
 // ---------------------------------------------------------------------------
-// Task D — upgrade consistency via the recorded bindings (plan H13.4)
+// upgrade consistency via the recorded bindings
 // ---------------------------------------------------------------------------
 
 /// The update law end-to-end, with the burn-record linkage:
@@ -1441,7 +1431,11 @@ debug BurnedV2 {
         fs::write(dir.join("bv.test.fitsh"), unit).expect("write the burned-v2 unit");
         let state = dir.join("state.json");
         fs::write(&state, TRACK_STATE).expect("write the burned-v2 state");
-        let report = run_test_file(&dir.join("bv.test.fitsh"), corpus_opts(state, true));
+        let report = run_test_file(
+            &dir.join("bv.test.fitsh"),
+            corpus_opts(state, true),
+            &hacash_params::address_policy(),
+        );
         assert!(
             report.error.is_none() && report.failed == 0,
             "burned v2 deployed directly must answer get() == 5 (the burned \
@@ -1478,7 +1472,11 @@ debug DefaultV2 {
         fs::write(dir.join("dv.test.fitsh"), unit).expect("write the default-v2 unit");
         let state = dir.join("state.json");
         fs::write(&state, TRACK_STATE).expect("write the default-v2 state");
-        let report = run_test_file(&dir.join("dv.test.fitsh"), corpus_opts(state, true));
+        let report = run_test_file(
+            &dir.join("dv.test.fitsh"),
+            corpus_opts(state, true),
+            &hacash_params::address_policy(),
+        );
         assert!(
             report.error.is_none() && report.failed == 0,
             "default v2 deployed without the recording must answer get() == 9 \

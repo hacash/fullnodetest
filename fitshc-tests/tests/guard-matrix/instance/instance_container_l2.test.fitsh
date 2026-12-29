@@ -3,7 +3,7 @@ pragma fitsh 1.0.0
 // ============================================================================
 // guard-matrix/instance cell: instance_container @ L2 (the L2 passthrough
 // face of the C7 instance-internal container walkthrough).
-// The level is injected by pack run.sh via --guard-level L2; the lock header
+// The level is injected by pack compat/run.py via --guard-level L2; the lock header
 // guard L2 pins the real level.
 // Cell expectation: the bad element (a u64 scalar posing as the Point wire)
 // reaches the internal function via the bare list + as retype bridge -- L2

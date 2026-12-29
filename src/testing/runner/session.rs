@@ -10,17 +10,73 @@
 //! zero; extra signers are de-duplicated and, in the contract-call path,
 //! backed by a `RequiredSigners` guard action; `check_submit_response`
 //! fails on HTTP errors, `"err"` / `"ret":1` bodies, and ambiguous bodies
-//! carrying neither `ret:0` nor `hash`. `catch_compile_panic` converts
+//! carrying neither `ret:0` nor `id`. `catch_compile_panic` converts
 //! compiler panics into ordinary errors so one bad fixture cannot kill the
 //! harness.
 
 use super::*;
 
-pub(super) fn action_ref(action: Box<dyn Action>) -> ActionRef {
-    std::sync::Arc::from(action)
+/// Disjoint, non-adjacent inclusive ranges. During a burst the whole
+/// timestamp ledger normally fits in a single entry.
+#[derive(Default)]
+pub(super) struct IssuedTimestamps(std::collections::BTreeMap<u64, u64>);
+
+impl IssuedTimestamps {
+    fn issue(&mut self, now: u64) -> u64 {
+        let ranges = &mut self.0;
+        let ts = match ranges.range(..=now).next_back() {
+            Some((&start, &end)) if now <= end => start.checked_sub(1).expect("no timestamps left"),
+            _ => now,
+        };
+        // The predecessor of the containing range is always free.
+        // Inserting it can join two ranges, even after a clock jump.
+        let end = ts
+            .checked_add(1)
+            .and_then(|next| ranges.remove(&next))
+            .unwrap_or(ts);
+        if let Some((_, prev)) = ranges.range_mut(..ts).next_back() {
+            if *prev + 1 == ts {
+                *prev = end;
+                return ts;
+            }
+        }
+        ranges.insert(ts, end);
+        ts
+    }
 }
 
-pub(super) fn tx_json(tx: &StdTransaction) -> String {
+#[test]
+fn issued_ranges_preserve_backwards_search_across_clock_jumps() {
+    let mut stamps = IssuedTimestamps::default();
+    let mut seen = std::collections::HashSet::new();
+    for now in [
+        500,
+        503,
+        503,
+        501,
+        502,
+        489,
+        530,
+        530,
+        503,
+        0,
+        u64::MAX,
+        u64::MAX,
+    ] {
+        let mut expected = now;
+        while !seen.insert(expected) {
+            expected -= 1;
+        }
+        assert_eq!(stamps.issue(now), expected);
+    }
+    let mut burst = IssuedTimestamps::default();
+    for offset in 0..20_000 {
+        assert_eq!(burst.issue(100_000), 100_000 - offset);
+    }
+    assert_eq!(burst.0.len(), 1);
+}
+
+pub(super) fn tx_json(tx: &mainnet::Transaction) -> String {
     serde_json::json!({ "hex": hex::encode(tx.encode()) }).to_string()
 }
 
@@ -58,45 +114,34 @@ pub(super) fn check_submit_response(
     if body.contains("\"err\"") || body.contains("\"ret\":1") {
         return Err(format!("Submission failed: {}", body));
     }
-    if !body.contains("\"ret\":0") && !body.contains("\"hash\"") {
-        return Err(format!("Submission ambiguous (no ret:0 or hash): {}", body));
+    if !body.contains("\"ret\":0") && !body.contains("\"id\"") {
+        return Err(format!("Submission ambiguous (no ret:0 or id): {}", body));
     }
     Ok(body)
 }
 
-pub(super) fn record_submitted_tx(context: &mut TestContext, hash: String) {
-    context.last_tx_hash = Some(hash.clone());
-    context.submitted_tx_hashes.push(hash);
+pub(super) fn record_submitted_tx(context: &mut TestContext, id: String) {
+    context.last_tx_id = Some(id.clone());
+    context.submitted_tx_ids.push(id);
 }
 
-pub(super) fn standard_test_codecs() -> Result<app::Registry, String> {
-    app::standard_registry_with_params(&crate::minter::TESTNET_PARAMS)
-        .map_err(|e| format!("build codecs registry failed: {}", e))
-}
-
-pub(super) fn parse_raw_type3_message(raw: &[u8], what: &str) -> Result<StdTransaction, String> {
-    let registry = standard_test_codecs()?;
-    let (tx, used) = ::protocol::tx_std::create_transaction_type3(&registry, raw)
-        .map_err(|e| format!("{} parse failed: {}", what, e))?;
-    if used != raw.len() {
+pub(super) fn parse_raw_type3_message(
+    raw: &[u8],
+    what: &str,
+) -> Result<mainnet::Transaction, String> {
+    let (tx, used) = mainnet::Transaction::decode(raw, mainnet::params::address_policy().context())
+        .map_err(|e| format!("{what} parse failed: {e}"))?;
+    if used != raw.len() || tx.ty() != 3 {
         return Err(format!(
-            "{} parse consumed {} of {} bytes",
-            what,
-            used,
+            "{what} expected a complete type-3 transaction, decoded type {} and {used}/{} bytes",
+            tx.ty(),
             raw.len()
         ));
     }
-    // Explicit trait call: `tx.as_any()` would resolve to the blanket
-    // `impl<T: Any + Send + Sync> ExecutionProfile for T` on the outer Arc
-    // (whose Any is the Arc itself), never reaching Transaction::as_any.
-    let concrete = base::Transaction::as_any(tx.as_ref())
-        .downcast_ref::<StdTransaction>()
-        .ok_or_else(|| format!("{} is not a standard type-3 transaction", what))?
-        .clone();
-    Ok(concrete)
+    Ok(tx)
 }
 
-pub(super) fn parse_last_raw_type3(context: &TestContext) -> Result<StdTransaction, String> {
+pub(super) fn parse_last_raw_type3(context: &TestContext) -> Result<mainnet::Transaction, String> {
     let raw_hex = context
         .last_tx_hex
         .as_ref()
@@ -112,16 +157,16 @@ pub(super) fn store_mutated_raw(
 ) -> Result<(String, String), String> {
     let tx = parse_raw_type3_message(&raw, "mutated tx")
         .map_err(|e| format!("mutated tx parse failed: {}", e))?;
-    let hash = tx.hash().to_hex();
+    let id = tx.id().to_hex();
     context.last_tx_hex = Some(raw.to_hex());
-    Ok((hash, note.into()))
+    Ok((id, note.into()))
 }
 
 pub(super) fn mutate_last_raw_transaction(
     context: &mut TestContext,
     mutation: &RawTxMutation,
 ) -> Result<(String, String), String> {
-    let mut tx = parse_last_raw_type3(context)?;
+    let tx = parse_last_raw_type3(context)?;
     match mutation {
         RawTxMutation::FlipSignatureByte => {
             let mut raw = tx.encode();
@@ -133,7 +178,9 @@ pub(super) fn mutate_last_raw_transaction(
         }
         RawTxMutation::SetFutureTimestamp { offset_secs } => {
             let future = curtimes().saturating_add(*offset_secs);
-            tx.timestamp = Timestamp::from(future);
+            let mut tx = Builder::from_transaction(tx);
+            tx.set_timestamp(future).map_err(|e| e.to_string())?;
+            let tx = tx.build();
             store_mutated_raw(
                 context,
                 tx.encode(),
@@ -141,16 +188,18 @@ pub(super) fn mutate_last_raw_transaction(
             )
         }
         RawTxMutation::SetGasMax { gas_max } => {
-            tx.gas_max = Uint1::from(*gas_max);
+            let mut tx = Builder::from_transaction(tx);
+            tx.set_gas_max(*gas_max).map_err(|e| e.to_string())?;
+            let tx = tx.build();
             store_mutated_raw(context, tx.encode(), format!("gas_max set to {}", gas_max))
         }
     }
 }
 
-pub(super) fn parse_submit_hash(body: &str) -> Option<String> {
+pub(super) fn parse_submit_id(body: &str) -> Option<String> {
     let v: serde_json::Value = serde_json::from_str(body).ok()?;
-    v.get("hash")
-        .or_else(|| v.get("data").and_then(|d| d.get("hash")))
+    v.get("id")
+        .or_else(|| v.get("data").and_then(|d| d.get("id")))
         .and_then(|h| h.as_str())
         .map(str::to_string)
 }
@@ -171,37 +220,36 @@ impl TestRunner {
             chain_init_checked: AtomicBool::new(false),
             cached_height: AtomicU64::new(0),
             tx_addr_nonce: AtomicU64::new(1),
-            tx_timestamps_issued: std::sync::Mutex::new(std::collections::HashSet::new()),
+            tx_timestamps_issued: Default::default(),
         }
     }
 
     /// Unique-per-submission tx timestamp: candidates start at `now` and walk
     /// backwards past every already-issued value. Across a run this yields
     /// strictly-unique stamps (chain tx dedup rejects an identical
-    /// already-mined hash; admission rejects only future stamps, so a small
+    /// already-mined id; admission rejects only future stamps, so a small
     /// past skew is legal).
     pub(super) fn next_unique_tx_timestamp(&self) -> u64 {
-        let mut issued = self.tx_timestamps_issued.lock().unwrap();
-        let mut ts = curtimes();
-        while issued.contains(&ts) {
-            ts -= 1;
-        }
-        issued.insert(ts);
-        ts
+        self.tx_timestamps_issued.lock().unwrap().issue(curtimes())
     }
 
     pub(super) fn next_nonce(&self) -> u32 {
         self.nonce_counter.fetch_add(1, Ordering::SeqCst)
     }
 
-    pub(super) fn append_tx_nonce_addr(&self, trs: &mut StdTransaction) -> Result<(), String> {
+    pub(super) fn append_tx_nonce_addr(
+        &self,
+        trs: &mut Builder,
+        mut addrlist: Vec<Address>,
+    ) -> Result<(), String> {
         let nonce = self.tx_addr_nonce.fetch_add(1, Ordering::SeqCst);
         let nonce_acc = Account::create_by_password(&format!("fullnodetest-tx-nonce-{}", nonce))
             .map_err(|e| format!("invalid tx nonce account {}: {}", nonce, e))?;
-        let mut addrlist = trs.addrlist.to_list();
         addrlist.push(Address::from(*nonce_acc.address()));
-        trs.addrlist =
-            AddrOrList::from_list(addrlist).map_err(|e| format!("addrlist nonce: {:?}", e))?;
+        trs.set_addrlist(
+            AddrOrList::from_list(addrlist).map_err(|e| format!("addrlist nonce: {:?}", e))?,
+        )
+        .map_err(|e| e.to_string())?;
         Ok(())
     }
 
@@ -269,7 +317,7 @@ impl TestRunner {
             self.build_transaction_with_signers(password, extra_signers, fee, gas_max, actions)?;
         self.submit_raw_transaction_hex(&built.tx_hex, only_insert_txpool)?;
         if !only_insert_txpool {
-            self.wait_for_transaction_visibility(&built.tx_hash)?;
+            self.wait_for_transaction_visibility(&built.tx_id)?;
         }
         Ok(built)
     }
@@ -310,21 +358,23 @@ impl TestRunner {
         let addr = Address::from(*acc.address());
         let fee = Amount::from(if fee.is_empty() { "1:248" } else { fee })
             .map_err(|e| format!("invalid tx fee '{}': {}", fee, e))?;
-        let mut trs = StdTransaction::new_by(3, addr, fee.clone(), self.next_unique_tx_timestamp());
+        let mut trs = Builder::standard_by(3, addr, fee.clone(), self.next_unique_tx_timestamp())
+            .expect("type-3 transaction");
         let normalized_gas = if gas_max == 0 && !preserve_zero_gas {
             DEFAULT_GAS_MAX
         } else {
             gas_max
         };
-        trs.gas_max = Uint1::from(normalized_gas);
+        trs.set_gas_max(normalized_gas)
+            .expect("standard transaction");
         for action in actions {
             let act = self.build_action_from_data(action, &fee)?;
-            trs.push_action(action_ref(act))
+            trs.push_action(act)
                 .map_err(|e| format!("Failed to add action '{}': {:?}", action.name, e))?;
         }
 
+        let mut addrlist = vec![addr];
         if !extra_signers.is_empty() {
-            let mut addrlist = trs.addrlist.to_list();
             for extra_password in extra_signers {
                 let extra_acc = Account::create_by_password(extra_password).map_err(|e| {
                     format!("invalid extra signer password '{}': {}", extra_password, e)
@@ -334,12 +384,10 @@ impl TestRunner {
                     addrlist.push(extra_addr);
                 }
             }
-            trs.addrlist = AddrOrList::from_list(addrlist)
-                .map_err(|e| format!("addrlist extra signers: {:?}", e))?;
         }
-        self.append_tx_nonce_addr(&mut trs)?;
+        self.append_tx_nonce_addr(&mut trs, addrlist)?;
 
-        trs.fill_sign_account(&acc)
+        trs.fill_sign_account(&acc, &mainnet::params::address_policy())
             .map_err(|e| format!("Signing failed: {:?}", e))?;
         let mut signed_addrs = HashSet::from([Address::from(*acc.address()).to_readable()]);
         for extra_password in extra_signers {
@@ -350,22 +398,25 @@ impl TestRunner {
             if !signed_addrs.insert(extra_addr) {
                 continue;
             }
-            trs.fill_sign_account(&extra_acc).map_err(|e| {
-                format!(
-                    "Signing failed for extra signer '{}': {:?}",
-                    extra_password, e
-                )
-            })?;
+            trs.fill_sign_account(&extra_acc, &mainnet::params::address_policy())
+                .map_err(|e| {
+                    format!(
+                        "Signing failed for extra signer '{}': {:?}",
+                        extra_password, e
+                    )
+                })?;
         }
+
+        let trs = trs.build();
 
         let tx_json = tx_json(&trs);
         let tx_hex = hex::encode(trs.encode());
-        let tx_hash = trs.hash().to_hex();
+        let tx_id = trs.id().to_hex();
 
         Ok(SubmitTxResult {
             tx_json,
             tx_hex,
-            tx_hash,
+            tx_id,
         })
     }
 
@@ -421,22 +472,26 @@ impl TestRunner {
         let main_addr = Address::from(*acc.address());
         let fee = Amount::from(if fee.is_empty() { "1:248" } else { fee }).unwrap();
         let mut trs =
-            StdTransaction::new_by(3, main_addr, fee.clone(), self.next_unique_tx_timestamp());
+            Builder::standard_by(3, main_addr, fee.clone(), self.next_unique_tx_timestamp())
+                .expect("type-3 transaction");
 
         if let Some(addrs) = lib_addrs {
             let addrlist = std::iter::once(main_addr).chain(addrs).collect::<Vec<_>>();
-            trs.addrlist = AddrOrList::from_list(addrlist)
-                .map_err(|e| format!("addrlist from_list: {:?}", e))?;
+            trs.set_addrlist(
+                AddrOrList::from_list(addrlist)
+                    .map_err(|e| format!("addrlist from_list: {:?}", e))?,
+            )
+            .map_err(|e| e.to_string())?;
         }
 
-        let call_action = vm::action::ContractMainCall::from_bytecode(bytecode.to_vec())
+        let call_action = crate::wire::main_call(bytecode.to_vec())
             .map_err(|e| format!("Failed to create ContractMainCall: {:?}", e))?;
 
-        trs.push_action(action_ref(Box::new(call_action)))
+        trs.push_action(typed(call_action))
             .map_err(|e| format!("Failed to add Action: {:?}", e))?;
         for extra in extra_actions {
             let action = self.build_action_from_data(extra, &fee)?;
-            trs.push_action(action_ref(action))
+            trs.push_action(action)
                 .map_err(|e| format!("Failed to add '{}' action: {:?}", extra.name, e))?;
         }
 
@@ -445,7 +500,8 @@ impl TestRunner {
         } else {
             gas_max
         };
-        trs.gas_max = Uint1::from(normalized_gas);
+        trs.set_gas_max(normalized_gas)
+            .expect("standard transaction");
 
         let mut extra_accs = Vec::new();
         let mut signed_addrs = HashSet::from([main_addr.to_readable()]);
@@ -466,31 +522,34 @@ impl TestRunner {
                 .collect::<Vec<_>>();
             let guard = paction::RequiredSigners::create_by(signers)
                 .map_err(|e| format!("Failed to build RequiredSigners guard: {:?}", e))?;
-            trs.push_action(action_ref(Box::new(guard)))
+            trs.push_action(typed(guard))
                 .map_err(|e| format!("Failed to add RequiredSigners guard: {:?}", e))?;
         }
 
-        trs.fill_sign_account(&acc)
+        trs.fill_sign_account(&acc, &mainnet::params::address_policy())
             .map_err(|e| format!("Signing failed: {:?}", e))?;
         for extra_acc in &extra_accs {
-            trs.fill_sign_account(extra_acc).map_err(|e| {
-                format!(
-                    "Signing failed for extra signer {}: {:?}",
-                    Address::from(*extra_acc.address()).to_readable(),
-                    e
-                )
-            })?;
+            trs.fill_sign_account(extra_acc, &mainnet::params::address_policy())
+                .map_err(|e| {
+                    format!(
+                        "Signing failed for extra signer {}: {:?}",
+                        Address::from(*extra_acc.address()).to_readable(),
+                        e
+                    )
+                })?;
         }
+
+        let trs = trs.build();
 
         let tx_json = tx_json(&trs);
         let local_tx_size = trs.size();
-        let local_fee_purity = trs.type3_fee_purity();
+        let local_fee_purity = trs.fee_purity(&mainnet::params::address_policy());
         let vm_gas_used = self.estimate_vm_gas_from_tx_json(&tx_json).unwrap_or(None);
         let txdata = trs.encode();
         let tx_hex = hex::encode(txdata.clone());
-        let tx_hash = trs.hash().to_hex();
+        let tx_id = trs.id().to_hex();
         let url = format!(
-            "{}submit/transaction?hexbody=false&only_insert_txpool=true",
+            "{}submit/transaction?encoding=raw&only_insert_txpool=true",
             self.api_base
         );
         let response = self
@@ -510,7 +569,7 @@ impl TestRunner {
             SubmitTxResult {
                 tx_json,
                 tx_hex,
-                tx_hash,
+                tx_id,
             },
             vm_gas_used,
         ))
@@ -532,7 +591,7 @@ impl TestRunner {
         only_insert_txpool: bool,
     ) -> Result<String, String> {
         let url = format!(
-            "{}submit/transaction?hexbody=true{}",
+            "{}submit/transaction?encoding=hex{}",
             self.api_base,
             if only_insert_txpool {
                 "&only_insert_txpool=true"
@@ -547,22 +606,22 @@ impl TestRunner {
             .send()
             .map_err(|e| format!("raw submit HTTP request failed: {}", e))?;
         let body = check_submit_response(response)?;
-        let hash = parse_submit_hash(&body)
-            .ok_or_else(|| format!("submit response missing hash: {}", body))?;
+        let id = parse_submit_id(&body)
+            .ok_or_else(|| format!("submit response missing id: {}", body))?;
         if !only_insert_txpool {
-            self.wait_for_transaction_visibility(&hash)?;
+            self.wait_for_transaction_visibility(&id)?;
         }
-        Ok(hash)
+        Ok(id)
     }
 
-    pub(super) fn wait_for_transaction_visibility(&self, tx_hash: &str) -> Result<(), String> {
+    pub(super) fn wait_for_transaction_visibility(&self, tx_id: &str) -> Result<(), String> {
         const MAX_ATTEMPTS: u32 = 40;
         const DELAY: Duration = Duration::from_millis(50);
 
         let url = format!(
-            "{}query/transaction?hash={}",
+            "{}transaction?id={}",
             self.api_base,
-            urlencoding::encode(tx_hash)
+            urlencoding::encode(tx_id)
         );
         let mut last_err = String::new();
         for _ in 0..MAX_ATTEMPTS {
@@ -582,7 +641,7 @@ impl TestRunner {
 
         Err(format!(
             "transaction {} was not visible via query/transaction before timeout (last={})",
-            tx_hash, last_err
+            tx_id, last_err
         ))
     }
 
@@ -590,7 +649,7 @@ impl TestRunner {
         &self,
         tx_json: &str,
     ) -> Result<Option<VmGasStats>, String> {
-        let url = format!("{}query/transaction/simulate", self.api_base);
+        let url = format!("{}contract/simulate", self.api_base);
         let response = self
             .client
             .post(&url)
@@ -620,30 +679,37 @@ impl TestRunner {
         let main_addr = Address::from(*acc.address());
         let fee = Amount::from(if fee.is_empty() { "1:248" } else { fee }).unwrap();
         let mut trs =
-            StdTransaction::new_by(3, main_addr, fee.clone(), self.next_unique_tx_timestamp());
+            Builder::standard_by(3, main_addr, fee.clone(), self.next_unique_tx_timestamp())
+                .expect("type-3 transaction");
 
         if let Some(addrs) = lib_addrs {
             let addrlist = std::iter::once(main_addr).chain(addrs).collect::<Vec<_>>();
-            trs.addrlist = AddrOrList::from_list(addrlist)
-                .map_err(|e| format!("addrlist from_list: {:?}", e))?;
+            trs.set_addrlist(
+                AddrOrList::from_list(addrlist)
+                    .map_err(|e| format!("addrlist from_list: {:?}", e))?,
+            )
+            .map_err(|e| e.to_string())?;
         }
 
-        let call_action = vm::action::ContractMainCall::from_bytecode(bytecode.to_vec())
+        let call_action = crate::wire::main_call(bytecode.to_vec())
             .map_err(|e| format!("Failed to create ContractMainCall: {:?}", e))?;
-        trs.push_action(action_ref(Box::new(call_action)))
+        trs.push_action(typed(call_action))
             .map_err(|e| format!("Failed to add Action: {:?}", e))?;
         let normalized_gas = if gas_max == 0 {
             DEFAULT_GAS_MAX
         } else {
             gas_max
         };
-        trs.gas_max = Uint1::from(normalized_gas);
-        trs.fill_sign_account(&acc)
+        trs.set_gas_max(normalized_gas)
+            .expect("standard transaction");
+        trs.fill_sign_account(&acc, &mainnet::params::address_policy())
             .map_err(|e| format!("Signing failed: {:?}", e))?;
+
+        let trs = trs.build();
 
         let tx_json = tx_json(&trs);
         let url = format!(
-            "{}query/transaction/simulate?gas_max={}",
+            "{}contract/simulate?gas_max={}",
             self.api_base, normalized_gas
         );
         let response = self
@@ -668,16 +734,18 @@ mod raw_roundtrip_tests {
     fn built_type3_roundtrip_parses() {
         let acc = Account::create_by_password("123456").unwrap();
         let addr = Address::from(*acc.address());
-        let mut trs = StdTransaction::new_by(3, addr, Amount::from("1:248").unwrap(), curtimes());
-        trs.gas_max = Uint1::from(64u8);
+        let mut trs = Builder::standard_by(3, addr, Amount::from("1:248").unwrap(), curtimes())
+            .expect("type-3 transaction");
+        trs.set_gas_max(64u8).expect("standard transaction");
         let act = protocol::action::HacToTrs::create_by(addr, Amount::from("1:0").unwrap());
-        trs.push_action(action_ref(Box::new(act))).unwrap();
-        trs.fill_sign_account(&acc).unwrap();
-        let raw = trs.encode();
+        trs.push_action(typed(act)).unwrap();
+        trs.fill_sign_account(&acc, &mainnet::params::address_policy())
+            .unwrap();
+        let raw = trs.build().encode();
         match parse_raw_type3_message(&raw, "last raw tx") {
             Ok(parsed) => {
-                assert_eq!(parsed.ty.uint(), 3);
-                assert_eq!(parsed.gas_max.uint(), 64);
+                assert_eq!(parsed.ty(), 3);
+                assert_eq!(parsed.gas_max_byte().unwrap(), 64);
                 println!("roundtrip ok (len {})", raw.len());
             }
             Err(e) => panic!("roundtrip failed: {}", e),

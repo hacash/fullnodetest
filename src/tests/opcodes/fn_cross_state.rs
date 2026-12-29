@@ -394,7 +394,8 @@ fn register_d1(r: &mut TestRegistry) {
                 description: "Verify rejection: cross-contract intent handle is refused".into(),
                 assertion: Assertion::TxFailure {
                     error_contains: Some(
-                        "IntentError(153): native ctl 'intent_use' requires intent handle".into(),
+                        "IntentInvalidHandle(710): native ctl 'intent_use' requires intent handle"
+                            .into(),
                     ),
                 },
             });

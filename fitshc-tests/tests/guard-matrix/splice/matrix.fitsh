@@ -2,7 +2,7 @@ pragma fitsh 1.0.0
 
 // ============================================================================
 // guard-matrix/splice -- the C4 registration table splice golden-law row
-// (v5.0 §3.4 track D): spliced functions have no call boundary and zero
+// (track D): spliced functions have no call boundary and zero
 // guard at any level (the spliced return takes the IRNodeSpliceRet early
 // exit, naturally bypassing the exit guard; inline parameters are
 // exact-matched within the splice, with no entry slot).

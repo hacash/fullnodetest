@@ -1,0 +1,8 @@
+[package]
+name = "hvm-test-backend"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+hvm-exec = { path = "../exec", default-features = false }

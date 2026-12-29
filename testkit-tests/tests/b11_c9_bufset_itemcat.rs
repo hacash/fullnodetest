@@ -31,15 +31,14 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use vm::Value;
-use vm::calc::aot::{AotFunc, aot_compile};
-use vm::calc::container::CalcContainer;
-use vm::calc::interp::{self, CalcAbort};
-use vm::calc::verify::{CalcModule, verify_container_with_cap};
-use vm::calc::{CalcAbort2, SpaceCap};
+use rv64::container::CalcContainer;
+use rv64::interp::{self, CalcAbort};
+use rv64::verify::{CalcModule, verify_container_with_cap};
+use rv64::{CalcAbortKind, SpaceCap};
 use vm::fitshc::{Rv64imBodyMeta, compile_rv64im_body_kernel};
 use vm::ir::rv64::Rv64Mode;
 use vm::lang::Tokenizer;
+use vm::rt::Value;
 
 const BUDGET: u64 = 50_000_000;
 
@@ -93,7 +92,7 @@ fn hexs(b: &[u8]) -> String {
 struct Engines {
     container: CalcContainer,
     module: CalcModule,
-    aot: AotFunc,
+    aot: rv64_probe::Probe,
 }
 
 type Cache = HashMap<(&'static str, String, u16), Arc<Engines>>;
@@ -107,7 +106,9 @@ fn mode_key(m: Rv64Mode) -> &'static str {
 }
 
 fn compile_body(body: &str, m: Rv64Mode, output_max: u16) -> Vec<u8> {
-    let tokens = Tokenizer::new(body.as_bytes()).parse().expect("tokenize");
+    let tokens = Tokenizer::new(body.as_bytes(), test_address_policy())
+        .parse()
+        .expect("tokenize");
     let meta = Rv64imBodyMeta {
         mode: m,
         output_max,
@@ -122,6 +123,7 @@ fn compile_body(body: &str, m: Rv64Mode, output_max: u16) -> Vec<u8> {
         &[],
         &meta,
         &cap(),
+        &test_address_policy(),
     )
     .unwrap_or_else(|e| panic!("body must compile ({m:?}): {e}\n{body}"))
 }
@@ -134,7 +136,7 @@ fn engines_for(cache: &mut Cache, body: &str, m: Rv64Mode, output_max: u16) -> A
             let bytes = compile_body(body, m, output_max);
             let (container, _) = CalcContainer::decode(&bytes).expect("container decodes");
             let module = verify_container_with_cap(&container, &cap()).expect("verify");
-            let aot = aot_compile(&module).expect("aot compiles");
+            let aot = rv64_probe::Probe::new(&container, &cap()).expect("aot compiles");
             Arc::new(Engines {
                 container,
                 module,
@@ -167,12 +169,10 @@ fn interp_obs(eng: &Engines, input: &[u8]) -> Obs {
 }
 
 fn aot_obs(eng: &Engines, input: &[u8]) -> Obs {
-    let (out, _regs, _mem) = eng
-        .aot
-        .run_with_state(&eng.module, &eng.container, input, BUDGET);
+    let (out, _regs, _mem) = eng.aot.run_with_state(input, BUDGET);
     match out.abort {
         None => Obs::Ok(out.output.unwrap_or_default()),
-        Some(CalcAbort2::Trap) => Obs::Trap(out.exit_code),
+        Some(CalcAbortKind::Trap) => Obs::Trap(out.exit_code),
         Some(_) => Obs::Trap(u64::MAX),
     }
 }
@@ -538,8 +538,29 @@ fn c9_itemcat_pool_immutability() {
 #[test]
 fn c9_itemcat_mixed_width_rejected() {
     let body = "var l = [1u8, 2u64]\nreturn item_concat(l)";
-    let tokens = Tokenizer::new(body.as_bytes()).parse().unwrap();
+    let tokens = Tokenizer::new(body.as_bytes(), test_address_policy())
+        .parse()
+        .unwrap();
     let meta = Rv64imBodyMeta::default();
-    let r = compile_rv64im_body_kernel("mixed", tokens, Some("data"), &[], &[], &[], &meta, &cap());
+    let r = compile_rv64im_body_kernel(
+        "mixed",
+        tokens,
+        Some("data"),
+        &[],
+        &[],
+        &[],
+        &meta,
+        &cap(),
+        &test_address_policy(),
+    );
     assert!(r.is_err(), "mixed-width pack must be rejected: {r:?}");
+}
+
+fn test_address_policy() -> chain_policy::ChainPolicy {
+    hvm_address::VmPolicy::bind_versions(
+        chain_policy::ChainPolicy::from_bits(35, chain_policy::Signer::ReservedLow32(0)).unwrap(),
+        1,
+        5,
+    )
+    .unwrap()
 }

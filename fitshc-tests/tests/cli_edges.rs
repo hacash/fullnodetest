@@ -1,16 +1,4 @@
-//! H7 CLI robustness & filesystem edges (plan §H7, lane hard-h7).
-//!
-//! Every assertion is "a directed error, not a crash / silent success":
-//! any child process whose stderr carries `panicked at`, or that hangs past
-//! the 2-second hard timeout, is a DEFECT and fails the case. The exit-code
-//! law pinned in `exit_code_contract_*` is the CURRENT convention (success
-//! 0, every user/usage error 1 — no exit code 2 anywhere in the CLI).
-//!
-//! Layout: A argument parsing · B path edges · C input edges ·
-//! D exit-code contract · E output contract · F environment edges.
-//! Fixtures: `tests/fixtures/cli-edges/` (read-only; work happens in
-//! self-deleting /tmp scratch dirs so the suite produces zero lock-file or
-//! golden-target drift).
+//! Command-line parsing, file system edge cases and process exit status.
 
 use std::io::Read;
 use std::path::{Path, PathBuf};
@@ -19,13 +7,7 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use serde_json::Value;
 
-/// CONVENTIONS §2.9: a suspect entry point gets a 2s hard subprocess
-/// timeout; a timeout is a defect, not a skip.
 const TIMEOUT: Duration = Duration::from_secs(2);
-
-// ---------------------------------------------------------------------------
-// infrastructure
-// ---------------------------------------------------------------------------
 
 /// Self-deleting temp dir (no tempfile dev-dependency).
 struct Scratch(PathBuf);
@@ -75,6 +57,7 @@ fn run_cfg<S: AsRef<std::ffi::OsStr>>(
     configure: impl FnOnce(&mut Command),
 ) -> Out {
     let mut cmd = Command::new(env!("CARGO_BIN_EXE_fitshc"));
+    cmd.args(["--address-policy", "35:0:1:5"]);
     cmd.current_dir(dir)
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
@@ -179,10 +162,6 @@ fn expect_directed(out: &Out, ctx: &str) -> String {
     out.stderr.clone()
 }
 
-// ---------------------------------------------------------------------------
-// shared fixtures
-// ---------------------------------------------------------------------------
-
 fn edges_fixture() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/cli-edges/Edges.fitsh")
 }
@@ -201,10 +180,6 @@ fn write_solo(dir: &Path, name: &str) -> PathBuf {
     p
 }
 
-// ---------------------------------------------------------------------------
-// A — argument parsing
-// ---------------------------------------------------------------------------
-
 #[test]
 fn a_unknown_subcommand_and_bare_file_are_directed() {
     let scr = Scratch::new("a-unknown");
@@ -217,7 +192,6 @@ fn a_unknown_subcommand_and_bare_file_are_directed() {
         "{err}"
     );
 
-    // A retired subcommand answers the same generic error (dispatch-time).
     let out = run_in(dir, &["sync-upstream", "all"]);
     let err = expect_directed(&out, "retired subcommand");
     assert!(
@@ -230,7 +204,6 @@ fn a_unknown_subcommand_and_bare_file_are_directed() {
     expect_ok(&out, "top-level --help");
     assert!(out.stdout.contains("USAGE:"), "{}", out.stdout);
 
-    // The retired bare-file form is redirected, not executed.
     write_solo(dir, "Solo.fitsh");
     let out = run_in(dir, &["Solo.fitsh"]);
     let err = expect_directed(&out, "bare-file form");
@@ -437,20 +410,12 @@ fn a_usage_errors_never_touch_the_filesystem() {
     );
 }
 
-// ---------------------------------------------------------------------------
-// D — exit-code contract (the 15-subcommand law; green halves follow)
-// ---------------------------------------------------------------------------
-
 #[test]
 fn d_no_args_prints_usage_on_stdout_with_exit_0() {
     let out = run_in::<&str>(&Scratch::new("d-bare").path(), &[]);
     expect_ok(&out, "bare fitshc invocation");
     assert!(out.stdout.contains("USAGE:"), "{}", out.stdout);
 }
-
-// ---------------------------------------------------------------------------
-// B — path edges
-// ---------------------------------------------------------------------------
 
 /// Build `Solo.fitsh` through `args` and return the .code bytes read from
 /// `<target>/release/Solo.code`.
@@ -661,23 +626,18 @@ fn b_non_utf8_arg_is_a_directed_error_not_a_panic() {
     );
 }
 
-// ---------------------------------------------------------------------------
-// C — input edges
-// ---------------------------------------------------------------------------
-
 /// (tag, bytes) pairs of degenerate sources. `Solo` variants keep the legal
 /// body so only the probed dimension differs.
-fn degenerate_sources(dir: &Path) -> Vec<(String, Vec<u8>)> {
+fn degenerate_sources(_dir: &Path) -> Vec<(String, Vec<u8>)> {
     let solo = SOLO.as_bytes();
-    let mut crlf = SOLO.replace('\n', "\r\n").into_bytes();
+    let crlf = SOLO.replace('\n', "\r\n").into_bytes();
     let mut bom = b"\xef\xbb\xbf".to_vec();
     bom.extend_from_slice(solo);
     let mut nul_comment = b"pragma fitsh 1.0.0\n// nul\x00byte\n".to_vec();
     nul_comment.extend_from_slice(&solo[b"pragma fitsh 1.0.0\n".len()..]);
-    let mut nul_code = solo.to_vec();
     // NUL inside an identifier: unsupported-char territory.
     let patched = String::from_utf8_lossy(solo).replace("ping(a:", "ping(a\x00:");
-    nul_code = patched.into_bytes();
+    let nul_code = patched.into_bytes();
     let mut bad_utf8 = solo.to_vec();
     bad_utf8.splice(70..71, [0xFF]); // inside `return a` -> invalid UTF-8
     let long_line = {
@@ -768,9 +728,6 @@ fn c_empty_and_declarationless_sources_are_directed() {
 
 #[test]
 fn c_bom_prefixed_source_is_a_directed_lex_error() {
-    // Pinned (plan H7.3): a UTF-8 BOM is NOT stripped — the lexer answers
-    // `unsupported char` at 1:1. Directed, so the law holds; the UX note
-    // (BOM-strip or a named diagnostic) rides the lane log.
     let scr = Scratch::new("c-bom");
     let dir = scr.path();
     let mut bom = b"\xef\xbb\xbf".to_vec();
@@ -873,16 +830,6 @@ fn c_invalid_utf8_and_nul_outside_comments_are_directed() {
     assert!(err.contains("unsupported char"), "{err}");
 }
 
-// ---------------------------------------------------------------------------
-// D — exit-code contract (15 subcommands × {green, user error, usage error})
-// ---------------------------------------------------------------------------
-
-/// One row per subcommand: (name, green invocation builder). The green half
-/// constructs its scratch, runs, and asserts exit 0; the user-error half is
-/// a missing/absent input; the usage-error half an unknown flag. The pinned
-/// law: green = 0, user error = 1, usage error = 1 — no exit code 2 anywhere
-/// (this is the CURRENT convention; the plan's "usage = 2" alternative is
-/// explicitly not what the CLI does).
 fn green_pack(tag: &str) -> (Scratch, PathBuf) {
     let scr = Scratch::new(tag);
     let dir = scr.path().to_path_buf();
@@ -1150,10 +1097,6 @@ fn d_verify_mismatch_exits_1_and_fmt_check_matches() {
     assert!(out.stdout.contains("Mismatch"), "{}", out.stdout);
 }
 
-// ---------------------------------------------------------------------------
-// E — output contract
-// ---------------------------------------------------------------------------
-
 #[test]
 fn e_green_stdout_is_product_stderr_stays_silent() {
     let (_scr, dir) = green_pack("e-streams");
@@ -1226,8 +1169,6 @@ fn e_error_runs_keep_stdout_clean() {
     }
 }
 
-/// Every `--json` surface must emit strictly parseable JSON on stdout and
-/// nothing else there — logs and diagnostics never mix in (plan H7.5).
 #[test]
 fn e_json_modes_emit_strict_json_on_stdout() {
     let (_scr, dir) = green_pack("e-json");
@@ -1296,10 +1237,6 @@ fn e_json_modes_emit_strict_json_on_stdout() {
         out.stderr
     );
 }
-
-// ---------------------------------------------------------------------------
-// F — environment edges
-// ---------------------------------------------------------------------------
 
 #[test]
 fn f_home_missing_lanes_stay_green() {
@@ -1381,7 +1318,7 @@ fn f_cwd_deleted_is_directed_not_panic() {
     write_solo(dir, "Solo.fitsh");
     let bin = env!("CARGO_BIN_EXE_fitshc");
     let script = format!(
-        "cd '{d}' && rm -rf '{d}' && exec '{bin}' build Solo.fitsh",
+        "cd '{d}' && rm -rf '{d}' && exec '{bin}' --address-policy 35:0:1:5 build Solo.fitsh",
         d = dir.display(),
         bin = bin
     );
@@ -1409,8 +1346,6 @@ fn f_cwd_deleted_is_directed_not_panic() {
 
 #[test]
 fn f_sequential_same_target_builds_agree() {
-    // Sequential bursts (per brief): four builds racing the same --target, back to
-    // back — every run exits 0 and the artifact is byte-stable.
     let (_scr, dir) = green_pack("f-concurrent");
     let mut first: Option<Vec<u8>> = None;
     for i in 0..4 {

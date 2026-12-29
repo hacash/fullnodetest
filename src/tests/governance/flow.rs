@@ -117,7 +117,7 @@ return 0
             TestStep::Verify {
                 description: "Verify proposal without locked HACD is rejected".to_string(),
                 assertion: Assertion::TxFailure {
-                    error_contains: Some("ThrowAbort(151): VM return failed: nil".to_string()),
+                    error_contains: Some("ThrowAbort(652): VM return failed: nil".to_string()),
                 },
             },
         ],
@@ -163,7 +163,7 @@ return 0
             TestStep::Verify {
                 description: "Verify vote for a missing proposal is rejected".to_string(),
                 assertion: Assertion::TxFailure {
-                    error_contains: Some("ThrowAbort(151): VM return failed: nil".to_string()),
+                    error_contains: Some("ThrowAbort(652): VM return failed: nil".to_string()),
                 },
             },
         ],
@@ -209,7 +209,7 @@ return 0
             TestStep::Verify {
                 description: "Verify execution of a missing proposal is rejected".to_string(),
                 assertion: Assertion::TxFailure {
-                    error_contains: Some("ThrowAbort(151): VM return failed: nil".to_string()),
+                    error_contains: Some("ThrowAbort(652): VM return failed: nil".to_string()),
                 },
             },
         ],

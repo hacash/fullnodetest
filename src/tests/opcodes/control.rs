@@ -276,7 +276,7 @@ pub fn register(registry: &mut TestRegistry) {
             TestStep::Verify {
                 description: "Verify assertion failure aborts".to_string(),
                 assertion: Assertion::TxFailure {
-                    error_contains: Some("ThrowAbort(151): VM return failed: nil".to_string()),
+                    error_contains: Some("ThrowAbort(652): VM return failed: nil".to_string()),
                 },
             },
         ],
@@ -312,7 +312,7 @@ pub fn register(registry: &mut TestRegistry) {
             TestStep::Verify {
                 description: "Verify throw 123 error".to_string(),
                 assertion: Assertion::TxFailure {
-                    error_contains: Some("ThrowAbort(151): VM return failed: 123".to_string()),
+                    error_contains: Some("ThrowAbort(652): VM return failed: 123".to_string()),
                 },
             },
         ],

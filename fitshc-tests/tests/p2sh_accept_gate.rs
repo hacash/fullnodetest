@@ -1,14 +1,4 @@
-//! G4 final-batch p2sh_accept gate (`IA-PROGRESS/A5-golden-gap.md`
-//! IA-GOLD-25): the acceptance pack under `tests/p2sh_accept/` had no test
-//! target driving it (its 12 roots were only ever hand-run, recorded as B8).
-//! This suite turns that hand-run into a gate: the REAL binary
-//! (`env!("CARGO_BIN_EXE_fitshc")`) replays `madr.test.fitsh --locked`
-//! against the committed lock, and a flipped lock byte must come back as a
-//! directed `lock mismatch` — verified on a /tmp COPY so the committed pack
-//! directory is never written (it stays byte-identical, git-clean).
-//!
-//! The pack mirrors golden/p2sh.test.fitsh (copied from it); this gate is
-//! what keeps the "hand-verified" claim from rotting.
+//! P2SH acceptance corpus and directed lock mismatches.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -50,6 +40,7 @@ impl Drop for Scratch {
 
 fn run_in(dir: &Path, args: &[&str]) -> Output {
     Command::new(env!("CARGO_BIN_EXE_fitshc"))
+        .args(["--address-policy", "35:0:1:5"])
         .current_dir(dir)
         .args(args)
         .output()
@@ -117,6 +108,32 @@ fn p2sh_accept_pack_stays_locked() {
     );
 }
 
+#[test]
+fn lockscript_address_and_proofs_match_the_committed_source() {
+    let dir = p2sh_accept();
+    let target = Scratch::new("proofs");
+    let out = run_in(
+        &dir,
+        &[
+            "build",
+            "MultiAddrCtrl.fitsh",
+            "--target",
+            target.path().to_str().unwrap(),
+        ],
+    );
+    assert!(out.status.success(), "{}", stderr_of(&out));
+    let expected = fs::read_to_string(dir.join("MultiAddrCtrl.lockscript.json")).unwrap();
+    let proof: serde_json::Value = serde_json::from_str(&expected).unwrap();
+    let address = proof["address"].as_str().unwrap();
+    for stem in ["MultiAddrCtrl", address] {
+        let path = target
+            .path()
+            .join("release")
+            .join(format!("{stem}.lockscript.json"));
+        assert_eq!(fs::read_to_string(path).unwrap(), expected);
+    }
+}
+
 /// The negative half of the gate: one flipped lock byte must turn the run
 /// red with a directed mismatch — proven on a /tmp copy so the committed
 /// pack directory is never modified.
@@ -134,12 +151,12 @@ fn flipped_lock_byte_is_a_directed_mismatch() {
     }
 
     // Flip the first lock entry's compute-gas value by +1: the file stays a
-    // well-formed v2 lock, but the entry no longer matches the run.
+    // well-formed lock, but the entry no longer matches the run.
     let lock_copy = scr.path().join("madr.test.fitsh.lock");
     let text = fs::read_to_string(&lock_copy).expect("lock copy");
     assert_eq!(
         text.lines().next(),
-        Some("# fitshc test lock v2"),
+        Some("# fitshc test lock"),
         "flip targets an entry line, never the header"
     );
     let mut flipped = false;
@@ -170,8 +187,6 @@ fn flipped_lock_byte_is_a_directed_mismatch() {
         "a flipped lock byte must fail the --locked run; stdout: {}",
         stdout_of(&out)
     );
-    // The mismatch detail stream is unspecified between stdout/stderr;
-    // assert on the combined output (G2 lesson: streams split per topic).
     let combined = format!("{}{}", stdout_of(&out), stderr_of(&out));
     assert!(combined.contains("lock mismatch"), "{combined}");
     assert!(

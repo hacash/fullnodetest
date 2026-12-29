@@ -1,26 +1,8 @@
-//! FIX WP3 — CLI-level acceptance for the new-track capabilities
-//! (FIX-PLAN WP3 F3.1/F3.2/F3.3/F3.4/F3.5/F3.6), migrated to the current
-//! laws (T8 corpus sync): the JSON document is one-per-run with a
-//! `files[]` array (T1); `--debug` is the default FLAVOR and reads/writes
-//! the same lock as any mode (the F3.2 "debug ignores locks / never exits
-//! 1" law is retired); `--locked`/`--bless`/`--prune` compose with
-//! `--debug`; the C-12 artifact flavor follows `--debug` (default) /
-//! `--release`.
-//!
-//! The tests drive the real `fitshc` binary (CARGO_BIN_EXE) against the
-//! `tests/wp3_fixtures/` project copied into a scratch directory, so exit
-//! codes, stdout and stderr surfaces are observed exactly as run-all sees
-//! them. No repo file is ever written (locks land in the scratch copy).
-//!
-//! Library-level unit tests for the same surfaces live in `testrt.rs`
-//! (`wp3_tests` module).
+//! Test output, lock management and artifact flavor selection.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-/// The fixture project: pick.test.fitsh + Counter.fitsh (selector / debug /
-/// merge / summary / noise surfaces) and flavor.test.fitsh +
-/// FlavorCounter.fitsh (C-12 debug/release halves).
 fn fixtures_src() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/wp3_fixtures")
 }
@@ -54,6 +36,7 @@ struct Out {
 
 fn run(dir: &Path, args: &[&str]) -> Out {
     let out = Command::new(env!("CARGO_BIN_EXE_fitshc"))
+        .args(["--address-policy", "35:0:1:5"])
         .arg("test")
         .arg("pick.test.fitsh")
         .arg("--state")
@@ -71,6 +54,7 @@ fn run(dir: &Path, args: &[&str]) -> Out {
 
 fn run_flavor(dir: &Path, args: &[&str]) -> Out {
     let out = Command::new(env!("CARGO_BIN_EXE_fitshc"))
+        .args(["--address-policy", "35:0:1:5"])
         .arg("test")
         .arg("flavor.test.fitsh")
         .arg("--state")
@@ -104,10 +88,6 @@ fn summary_of(stdout: &str) -> String {
 fn lock_text(dir: &Path) -> String {
     std::fs::read_to_string(dir.join("pick.test.fitsh.lock")).expect("lock file")
 }
-
-// ---------------------------------------------------------------------------
-// F3.1 — selectors and --json
-// ---------------------------------------------------------------------------
 
 #[test]
 fn selector_runs_only_the_named_root() {
@@ -163,8 +143,6 @@ fn json_report_is_parseable_and_complete() {
     let o = run(&dir, &["--json", "pick::root_a"]);
     assert_eq!(o.code, 0, "{} {}", o.stdout, o.stderr);
     let doc: serde_json::Value = serde_json::from_str(&o.stdout).expect("parseable JSON");
-    // T1: one document per run — every file is an entry of `files[]`, the
-    // totals sit at the top level.
     let file = doc["files"]
         .as_array()
         .expect("files[]")
@@ -196,10 +174,6 @@ fn json_report_is_parseable_and_complete() {
     assert_eq!(fail["id"], "pick::root_fail");
     assert_ne!(fail["failure"], "");
 }
-
-// ---------------------------------------------------------------------------
-// F3.1 — the lock comparison covers only the selected entries
-// ---------------------------------------------------------------------------
 
 #[test]
 fn locked_selection_compares_only_selected_entries() {
@@ -236,20 +210,11 @@ fn locked_selection_compares_only_selected_entries() {
     assert!(o.stderr.contains("lock mismatch"), "{}", o.stderr);
 }
 
-// ---------------------------------------------------------------------------
-// F3.2, current law — --debug is the default flavor: the lock applies like
-// in every mode; a corrupted lock is a file-level error (T7 dispute law);
-// the lock flags compose with it.
-// ---------------------------------------------------------------------------
-
 #[test]
 fn a_tampered_lock_is_a_file_level_error() {
     let dir = project("debug-tamper");
     run(&dir, &["--bless"]);
     std::fs::write(dir.join("pick.test.fitsh.lock"), "GARBAGE\n").unwrap();
-    // A corrupt lock cannot be kept-or-compared: file-level error, exit 1,
-    // the parse error names the file (T7: bless reads the old lock to keep
-    // failed roots' entries; a plain run reads it to compare).
     let o = run(&dir, &["--debug", "pick::root_a"]);
     assert_eq!(o.code, 1, "{} {}", o.stdout, o.stderr);
     assert!(o.stderr.contains("pick.test.fitsh.lock"), "{}", o.stderr);
@@ -273,20 +238,11 @@ fn lock_flags_compose_with_the_debug_flavor() {
     assert_eq!(summary_of(&o.stdout), "--- 1 passed, 0 failed");
 }
 
-// ---------------------------------------------------------------------------
-// F3.3 — merged bless / --prune
-// ---------------------------------------------------------------------------
-
 #[test]
 fn merge_bless_keeps_unselected_entries_byte_for_byte() {
     let dir = project("merge");
     run(&dir, &["--bless"]);
     let full = lock_text(&dir);
-    // Drift root_b's entry (an unselected one): patch the first gas line
-    // after the [pick::root_b] marker. The gas line is located dynamically
-    // (not spelled) — the END-tail compiler law (plan §function-body-ending) shifts
-    // compute/resource numbers per migration, and this test's subject is
-    // the merge law, not the gas census.
     let marker = "[pick::root_b]";
     let pos = full.find(marker).unwrap();
     let gas_at = pos + full[pos..].find("\ngas = ").unwrap() + 1;
@@ -332,10 +288,6 @@ fn merge_bless_without_a_base_writes_the_selection() {
     assert!(!text.contains("[pick::root_a]"), "no base to merge: {text}");
 }
 
-// ---------------------------------------------------------------------------
-// F3.4 — summary line with the lock mismatch count
-// ---------------------------------------------------------------------------
-
 #[test]
 fn summary_line_carries_the_mismatch_count() {
     let dir = project("summary");
@@ -347,10 +299,6 @@ fn summary_line_carries_the_mismatch_count() {
         "{}",
         o.stdout
     );
-    // After a full bless every GREEN root matches; the failing root is never
-    // blessed (BTP T7 §10.9 — a failed root keeps its old entry, and here it
-    // had none), so `--locked` reports exactly one mismatch for it. The bless
-    // run itself notes the withheld entry.
     let blessed = run(&dir, &["--bless"]);
     assert!(
         blessed
@@ -366,9 +314,6 @@ fn summary_line_carries_the_mismatch_count() {
         "{}",
         o.stdout
     );
-    // F4 negative half (IA-FNT-04): `, N not blessed` is a bless-only suffix.
-    // A --locked run writes no lock, so the withheld failed root must not
-    // produce the count in any form.
     assert!(
         !o.stdout.contains("not blessed"),
         "a --locked run must not print `not blessed`:\n{}",
@@ -391,14 +336,6 @@ fn summary_line_carries_the_mismatch_count() {
     // The run-all extraction still finds the `--- N passed` prefix.
     assert_eq!(summary_of(&o.stdout), "--- 3 passed, 1 failed");
 }
-
-// ---------------------------------------------------------------------------
-// F4 — `not blessed` is a BLESS-only surface, at both report levels
-// (text summary suffix and the conditional `not_blessed` JSON key). The
-// reference behavior lives in the upstream `locked_not_blessed.rs`; here it
-// is pinned against the wp3 fixture (three green roots + one failing root).
-// IA-FNT-04.
-// ---------------------------------------------------------------------------
 
 #[test]
 fn not_blessed_is_a_bless_only_surface_in_text_and_json() {
@@ -436,8 +373,6 @@ fn not_blessed_is_a_bless_only_surface_in_text_and_json() {
     assert_eq!(file["failed"], 1);
     assert_eq!(file["passed"], 3);
     assert_eq!(doc["failed"], 1);
-    // ---- --bless keeps the T7 law: the failed root is withheld, counted,
-    // and stays red (exit 1 even though the lock was written) ----
     let o = run(&dir, &["--bless", "--json"]);
     assert_eq!(
         o.code, 1,
@@ -528,10 +463,6 @@ fn locked_run_reports_stale_entries_and_new_roots() {
     assert_eq!(o.code, 0, "{} {}", o.stdout, o.stderr);
 }
 
-// ---------------------------------------------------------------------------
-// F3.6 — the reverted-noise surface
-// ---------------------------------------------------------------------------
-
 #[test]
 fn green_run_stderr_is_empty_even_with_negative_roots() {
     let dir = project("noise-green");
@@ -558,16 +489,8 @@ fn failing_root_prints_the_reverted_note() {
     );
 }
 
-// ---------------------------------------------------------------------------
-// F3.5 — C-12: the debug artifact under --debug
-// ---------------------------------------------------------------------------
-
 #[test]
 fn flavor_pair_halves_take_effect_per_mode() {
-    // C-12, current law: the DEFAULT flavor is DEBUG — the debug artifact
-    // (debug half, total = 5) runs; `--release` deploys the release
-    // artifact (release half, total = 5 * 10) with its own
-    // `<file>.release.lock`.
     let dir = project("flavor-pair");
     // Default: the debug half runs (selection-scoped bless — the failing
     // roots never bless green).
@@ -576,8 +499,6 @@ fn flavor_pair_halves_take_effect_per_mode() {
     let o = run_flavor(&dir, &["flavor::pair_debug_half"]);
     assert_eq!(o.code, 0, "{} {}", o.stdout, o.stderr);
     assert_eq!(summary_of(&o.stdout), "--- 1 passed, 0 failed");
-    // ... and the release half does not (its value differs) — exit 1, the
-    // honest failure (the F3.2 "debug never exits 1" law is retired).
     let o = run_flavor(&dir, &["flavor::pair_release_half"]);
     assert_eq!(o.code, 1);
     assert!(o.stdout.contains("FAILED"), "{}", o.stdout);
@@ -597,9 +518,6 @@ fn flavor_pair_halves_take_effect_per_mode() {
 #[test]
 fn debug_only_half_runs_in_the_default_debug_artifact() {
     let dir = project("flavor-only");
-    // Default (debug artifact): the debug-only half executes and its log
-    // surfaces with --verbose (GP Phase A T1: the print sugar is retired —
-    // receipt logs render uniformly as `log <tag>: <values>`).
     let o = run_flavor(&dir, &["--verbose", "--bless", "flavor::debug_only_root"]);
     assert_eq!(o.code, 0, "{} {}", o.stdout, o.stderr);
     assert_eq!(summary_of(&o.stdout), "--- 1 passed, 0 failed");
@@ -608,8 +526,6 @@ fn debug_only_half_runs_in_the_default_debug_artifact() {
         "the debug log must surface: {}",
         o.stdout
     );
-    // --release: the function half is absent from the release artifact —
-    // the maincall fails honestly (WP3 ruling: no skip semantics).
     let o = run_flavor(&dir, &["--release", "flavor::debug_only_root"]);
     assert_eq!(o.code, 1);
     assert!(o.stdout.contains("FAILED"), "{}", o.stdout);

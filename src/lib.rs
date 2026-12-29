@@ -10,3 +10,4 @@ pub mod web;
 
 include!("./test.rs");
 include!("./fullnode.rs");
+pub mod wire;

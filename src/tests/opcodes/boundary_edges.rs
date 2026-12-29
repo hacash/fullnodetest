@@ -90,7 +90,7 @@ pub fn register(registry: &mut TestRegistry) {
         bit,
         &bit_src,
         deploy_then_call(bit, "Call shl_u64(1, 64)", "shl_u64", "1:u64,64:u64"),
-        "Arithmetic(90): bit left shift overflow between U64(1) and U64(64)",
+        "Arithmetic(521): shift amount 64 overflows width 64",
     );
     failure_case(
         registry,
@@ -100,7 +100,7 @@ pub fn register(registry: &mut TestRegistry) {
         bit,
         &bit_src,
         deploy_then_call(bit, "Call shr_u64(1, 64)", "shr_u64", "1:u64,64:u64"),
-        "Arithmetic(90): bit right shift overflow between U64(1) and U64(64)",
+        "Arithmetic(521): shift amount 64 overflows width 64",
     );
     success_case(
         registry,
@@ -152,7 +152,7 @@ pub fn register(registry: &mut TestRegistry) {
         bit,
         &bit_src,
         deploy_then_call(bit, "Call shl_u128(1, 128)", "shl_u128", "1:u128,128:u128"),
-        "Arithmetic(90): bit left shift overflow between U128(1) and U128(128)",
+        "Arithmetic(521): shift amount 128 overflows width 128",
     );
     success_case(
         registry,
@@ -460,7 +460,7 @@ pub fn register(registry: &mut TestRegistry) {
             "narrow_u64_u16",
             "70000:u64",
         ),
-        "CastFail(71): cannot cast U64(70000) to U16",
+        "CastFail(501): cannot cast U64(70000) to U16",
     );
     failure_case(
         registry,
@@ -475,7 +475,7 @@ pub fn register(registry: &mut TestRegistry) {
             "narrow_u64_u32",
             "5000000000:u64",
         ),
-        "CastFail(71): cannot cast U64(5000000000) to U32",
+        "CastFail(501): cannot cast U64(5000000000) to U32",
     );
     failure_case(
         registry,
@@ -490,7 +490,7 @@ pub fn register(registry: &mut TestRegistry) {
             "narrow_u128_u64",
             "18446744073709551616:u128",
         ),
-        "CastFail(71): cannot cast U128(18446744073709551616) to U64",
+        "CastFail(501): cannot cast U128(18446744073709551616) to U64",
     );
     failure_case(
         registry,
@@ -505,7 +505,7 @@ pub fn register(registry: &mut TestRegistry) {
             "narrow_u128_u8",
             "256:u128",
         ),
-        "CastFail(71): cannot cast U128(256) to U8",
+        "CastFail(501): cannot cast U128(256) to U8",
     );
     failure_case(
         registry,
@@ -515,7 +515,7 @@ pub fn register(registry: &mut TestRegistry) {
         cast,
         &cast_src,
         deploy_then_call(cast, "Call narrow_u32_u8(256)", "narrow_u32_u8", "256:u32"),
-        "CastFail(71): cannot cast U32(256) to U8",
+        "CastFail(501): cannot cast U32(256) to U8",
     );
     success_case(
         registry,
@@ -740,7 +740,7 @@ pub fn register(registry: &mut TestRegistry) {
         heap,
         &heap_src,
         deploy_then_call(heap, "Call heap_read_overflow()", "heap_read_overflow", ""),
-        "HeapError(44): read overflow",
+        "HeapError(424): read overflow",
     );
     failure_case(
         registry,
@@ -755,7 +755,7 @@ pub fn register(registry: &mut TestRegistry) {
             "heap_read_uint_empty",
             "",
         ),
-        "HeapError(44): read overflow",
+        "HeapError(424): read overflow",
     );
     success_case(
         registry,
@@ -789,7 +789,7 @@ pub fn register(registry: &mut TestRegistry) {
             "heap_read_uint_overflow",
             "",
         ),
-        "HeapError(44): read overflow",
+        "HeapError(424): read overflow",
     );
     failure_case(
         registry,
@@ -799,7 +799,7 @@ pub fn register(registry: &mut TestRegistry) {
         heap,
         &heap_src,
         deploy_then_call(heap, "Call heap_grow_over_max()", "heap_grow_over_max", ""),
-        "HeapError(44): heap grow cannot exceed 16",
+        "HeapError(424): heap grow cannot exceed 16",
     );
     failure_case(
         registry,
@@ -809,7 +809,7 @@ pub fn register(registry: &mut TestRegistry) {
         heap,
         &heap_src,
         deploy_then_call(heap, "Call heap_grow_zero()", "heap_grow_zero", ""),
-        "HeapError(44): heap grow cannot be empty",
+        "HeapError(424): heap grow cannot be empty",
     );
     success_case(
         registry,
@@ -847,7 +847,7 @@ pub fn register(registry: &mut TestRegistry) {
             "heap_write_x_overflow",
             "",
         ),
-        "HeapError(44): write overflow",
+        "HeapError(424): write overflow",
     );
     failure_case(
         registry,
@@ -862,7 +862,7 @@ pub fn register(registry: &mut TestRegistry) {
             "heap_write_xl_overflow",
             "",
         ),
-        "HeapError(44): write overflow",
+        "HeapError(424): write overflow",
     );
 
     let ca = "CompoundAssignTest";
@@ -927,7 +927,7 @@ pub fn register(registry: &mut TestRegistry) {
             "mul_u64_overflow",
             "18446744073709551615:u64,2:u64",
         ),
-        "Arithmetic(90): arithmetic mul check failed with U64(18446744073709551615) and U64(2)",
+        "Arithmetic(521): arithmetic mul check failed with U64(18446744073709551615) and U64(2)",
     );
     failure_case(
         registry,
@@ -942,7 +942,7 @@ pub fn register(registry: &mut TestRegistry) {
             "pow_u16_overflow",
             "300:u16,3:u16",
         ),
-        "Arithmetic(90): arithmetic pow check failed with U16(300) and U16(3)",
+        "Arithmetic(521): arithmetic pow check failed with U16(300) and U16(3)",
     );
     failure_case(
         registry,
@@ -957,7 +957,7 @@ pub fn register(registry: &mut TestRegistry) {
             "pow_u32_overflow",
             "100000:u32,3:u32",
         ),
-        "Arithmetic(90): arithmetic pow check failed with U32(100000) and U32(3)",
+        "Arithmetic(521): arithmetic pow check failed with U32(100000) and U32(3)",
     );
     failure_case(
         registry,
@@ -972,7 +972,7 @@ pub fn register(registry: &mut TestRegistry) {
             "pow_u64_overflow",
             "18446744073709551615:u64,2:u64",
         ),
-        "Arithmetic(90): arithmetic pow check failed with U64(18446744073709551615) and U64(2)",
+        "Arithmetic(521): arithmetic pow check failed with U64(18446744073709551615) and U64(2)",
     );
     failure_case(
         registry,
@@ -987,7 +987,7 @@ pub fn register(registry: &mut TestRegistry) {
             "sub_u16_underflow",
             "0:u16,1:u16",
         ),
-        "Arithmetic(90): arithmetic sub check failed with U16(0) and U16(1)",
+        "Arithmetic(521): arithmetic sub check failed with U16(0) and U16(1)",
     );
     failure_case(
         registry,
@@ -1002,7 +1002,7 @@ pub fn register(registry: &mut TestRegistry) {
             "add_u128_overflow",
             "340282366920938463463374607431768211455:u128,1:u128",
         ),
-        "Arithmetic(90): arithmetic add check failed with U128(340282366920938463463374607431768211455) and U128(1)",
+        "Arithmetic(521): arithmetic add check failed with U128(340282366920938463463374607431768211455) and U128(1)",
     );
     failure_case(
         registry,
@@ -1017,7 +1017,7 @@ pub fn register(registry: &mut TestRegistry) {
             "mul_u128_overflow",
             "340282366920938463463374607431768211455:u128,2:u128",
         ),
-        "Arithmetic(90): arithmetic mul check failed with U128(340282366920938463463374607431768211455) and U128(2)",
+        "Arithmetic(521): arithmetic mul check failed with U128(340282366920938463463374607431768211455) and U128(2)",
     );
     success_case(
         registry,
@@ -1055,7 +1055,7 @@ pub fn register(registry: &mut TestRegistry) {
             "compound_add_u8",
             "255:u8,1:u8",
         ),
-        "Arithmetic(90): arithmetic add check failed with U8(255) and U8(1)",
+        "Arithmetic(521): arithmetic add check failed with U8(255) and U8(1)",
     );
     failure_case(
         registry,
@@ -1070,6 +1070,6 @@ pub fn register(registry: &mut TestRegistry) {
             "compound_sub_u8",
             "0:u8,1:u8",
         ),
-        "Arithmetic(90): arithmetic sub check failed with U8(0) and U8(1)",
+        "Arithmetic(521): arithmetic sub check failed with U8(0) and U8(1)",
     );
 }

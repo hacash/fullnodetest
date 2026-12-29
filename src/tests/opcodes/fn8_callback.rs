@@ -468,7 +468,7 @@ pub fn register(r: &mut TestRegistry) {
             ));
             s.push(expect_reject(
                 "CALL out of PayableHAC abst context",
-                "ActCallError(95): CallInAbst(56)",
+                "ActCallError(604): CallInAbst(455)",
             ));
 
             s
@@ -493,7 +493,7 @@ pub fn register(r: &mut TestRegistry) {
             ));
             s.push(expect_reject(
                 "EXTACTION in PayableHAC abst context",
-                "ActDisabled(23): action not supported in current call context",
+                "ActDisabled(363): action not supported in current call context",
             ));
             s
         },
@@ -517,7 +517,7 @@ pub fn register(r: &mut TestRegistry) {
             ));
             s.push(expect_reject(
                 "throw inside PayableHAC aborts the tx",
-                "ThrowAbort(151): VM return failed: 99u8",
+                "ThrowAbort(652): VM return failed: 99u8",
             ));
             s
         },

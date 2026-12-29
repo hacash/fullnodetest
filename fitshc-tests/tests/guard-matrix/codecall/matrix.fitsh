@@ -9,7 +9,7 @@ pragma fitsh 1.0.0
 // baked entry guard) replaces the current frame's codes and resets pc=0
 // (frame/frame.rs prepare_splice) -- the callee's entry guard necessarily
 // executes, so "the callee guards its own boundary" holds (ruling II-3 /
-// v5.0 §3.4 track C, calibrated by the ruling N9-9 probe). Guard strength =
+// track C, calibrated by the ruling N9-9 probe). Guard strength =
 // **the callee's build level**; caller_output inheritance only affects
 // return type checking, not guard execution.
 //

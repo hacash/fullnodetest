@@ -1,17 +1,8 @@
-//! hard-h10 fuzz lane 1: syntax mutation fuzz (plan §H10.1, task A) and
-//! structured roundtrip fuzz (plan §H10.3, task C).
+//! Fuzz syntax with deterministic mutations and generated programs.
+//! A sample must compile or return a diagnostic. The watchdog checks for
+//! hangs and the separate probe reruns pinned regressions.
 //!
-//! Zero-crash law: every sample either compiles or returns a directed
-//! error — panic or hang is a defect (DEFECTS section of the lane log,
-//! never fixed here). The in-process batch carries the throughput; the
-//! hang watchdog (`fuzz_harness`) enforces the 2s hard budget per sample
-//! in-process and every pinned regression sample is re-driven out of
-//! process with a 2s kill timeout (`fuzz_entries.rs`).
-//!
-//! Tiers: reduced default (1400 mutation + 600 structured iterations) is
-//! what this suite runs under a 7-lane-concurrent machine; `--full` or
-//! `FITSHC_FUZZ_FULL=1` selects the plan-default 20k round for the
-//! orchestrator's nightly gate.
+//! Set FITSHC_FUZZ_FULL=1 for the full iteration budget.
 
 mod fuzz_harness;
 
@@ -21,12 +12,12 @@ use fuzz_harness::{
 };
 use std::time::Duration;
 
-/// The zero-crash law, stated for failure messages (CONVENTIONS §2.8).
+/// The zero-crash law, stated for failure messages.
 const EXPECTED: &str = "expected: compile Ok OR directed error (non-empty Err); \
                         panic/hang = compiler defect";
 
 // ---------------------------------------------------------------------------
-// Task A — syntax mutation fuzz over the committed corpus
+// Syntax mutation fuzz over the committed corpus
 // ---------------------------------------------------------------------------
 
 #[test]
@@ -51,7 +42,16 @@ fn fuzz_syntax_mutation_is_never_a_crash() {
         },
         |sample| {
             let src = sample.as_text_lossy();
-            match vm::fitshc::compile_with_rv64im_flavor_at(None, &src, &[], &[], &[], true, &[]) {
+            match vm::fitshc::compile_with_rv64im_flavor_at(
+                None,
+                &src,
+                &[],
+                &[],
+                &[],
+                true,
+                &[],
+                &hacash_params::address_policy(),
+            ) {
                 Ok(_) => Verdict::Ok,
                 Err(e) => {
                     let msg = format!("{e}");
@@ -68,9 +68,7 @@ fn fuzz_syntax_mutation_is_never_a_crash() {
 }
 
 // ---------------------------------------------------------------------------
-// Task C — structured fuzz: generated-legal sources, compile + decompile/
-// recompile roundtrip (the plan's degraded three-step face; the test-track
-// run face stays with the L3 suites).
+// Generate legal sources and check the compile/decompile/recompile round trip.
 // ---------------------------------------------------------------------------
 
 #[test]
@@ -87,14 +85,22 @@ fn fuzz_syntax_structured_compiles_and_roundtrips() {
         },
         |sample| {
             let src = sample.as_text_lossy();
-            let out =
-                vm::fitshc::compile_with_rv64im_flavor_at(None, &src, &[], &[], &[], true, &[])
-                    .unwrap_or_else(|e| {
-                        panic!(
-                            "generated-legal source failed to compile (generator bug, \
+            let out = vm::fitshc::compile_with_rv64im_flavor_at(
+                None,
+                &src,
+                &[],
+                &[],
+                &[],
+                true,
+                &[],
+                &hacash_params::address_policy(),
+            )
+            .unwrap_or_else(|e| {
+                panic!(
+                    "generated-legal source failed to compile (generator bug, \
                      NOT a compiler defect): {e}\n--- source ---\n{src}"
-                        )
-                    });
+                )
+            });
             for (flavor, output) in [
                 ("debug", out.debug.clone()),
                 ("release", out.release.clone()),
@@ -159,7 +165,7 @@ fn generate_legal_unit(rng: &mut Rng) -> String {
     let mut s = String::from("pragma fitsh 1.0.0\ncontract Gen {\n");
 
     // 1. typed splice helper: one width per generated unit, called from the
-    //    width function below (splice = `function inline`, plan H6 face).
+    //    width function below (splice = `function inline`).
     let ty = rng.pick(UINTS);
     s.push_str(&format!(
         "function inline dbl(x: {ty}) -> {ty} {{ return x + x }}\n"
@@ -179,7 +185,7 @@ fn generate_legal_unit(rng: &mut Rng) -> String {
 
     // 3. container passthroughs (internal; exact-container law typed).
     // Containers stay FLAT: `list<T>`/`map<K,V>` element types must be
-    // scalars or value-form structs (plan §3.6 D9 — nested containers are
+    // scalars or value-form structs (D9 — nested containers are
     // a directed error, the mutation lane covers that face).
     s.push_str("function take(l: list<u64>) -> u64 { return 0 }\n");
     if rng.below(2) == 0 {

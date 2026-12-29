@@ -351,7 +351,7 @@ fn register_hacd_encoding_test(r: &mut TestRegistry) {
             GAS_STD));
             s.push(expect_reject(
                 "reversed EXTACTION diamond args refused",
-                "[normal] diamond name",
+                "ActCallError(604): diamond name",
             ));
             s
         },
@@ -393,7 +393,7 @@ fn register_c2(r: &mut TestRegistry) {
             s.push(call_amm(&format!("var sat={} as u64\nvar max_zhu={} as u64\nvar z=HacSwap.buy(sat,max_zhu,{} as u64)\nreturn 0",BUY_SAT,100_000_000u64,DEADLINE)));
             s.push(expect_reject(
                 "buy with zero liquidity",
-                "ThrowAbort(151): VM return failed: nil",
+                "ThrowAbort(652): VM return failed: nil",
             ));
             s
         },
@@ -460,7 +460,7 @@ fn register_c5(r: &mut TestRegistry) {
             s.push(call_cc("LP", "var pool=address_ptr(1)\nC.prepare_borrow(10000000000 as u64)\ntransfer_hac_from(pool,zhu_to_hac(10000000000 as u64))\nreturn 0"));
             s.push(expect_reject(
                 "borrow over collateral",
-                "ThrowAbort(151): VM return failed: nil",
+                "ThrowAbort(652): VM return failed: nil",
             ));
             s
         },
@@ -476,7 +476,7 @@ fn register_c6(r: &mut TestRegistry) {
             s.push(call_cc("LP", "var pool=address_ptr(1)\nC.prepare_repay(50000000 as u64)\ntransfer_hac_to(pool,zhu_to_hac(50000000 as u64))\nreturn 0"));
             s.push(expect_reject(
                 "repay without debt",
-                "ThrowAbort(151): VM return failed: nil",
+                "ThrowAbort(652): VM return failed: nil",
             ));
             s
         },
@@ -494,7 +494,7 @@ fn register_c7(r: &mut TestRegistry) {
             s.push(call_cc("LP", "var pool=address_ptr(1)\nC.prepare_borrow(50000000 as u64)\ntransfer_hac_from(pool,zhu_to_hac(50000000 as u64))\nreturn 0"));
             s.push(expect_reject(
                 "borrow with no collateral",
-                "ThrowAbort(151): VM return failed: nil",
+                "ThrowAbort(652): VM return failed: nil",
             ));
             s
         },
@@ -529,7 +529,7 @@ fn register_c9(r: &mut TestRegistry) {
             s.push(call_cc_gas("FLPool", &format!("var amt={} as u64\nC.flash_loan(amt)\nC.settle_flash_loan()\nreturn 0",FL_BORROW_ZHU), GAS_FL));
             s.push(expect_reject(
                 "flash loan without repayment",
-                "ThrowAbort(151): VM return failed: nil",
+                "ThrowAbort(652): VM return failed: nil",
             ));
             s
         },
@@ -561,7 +561,7 @@ fn register_c11(r: &mut TestRegistry) {
             s.push(call_cc("V", "C.withdraw(100 as u128)\nvar pool=address_ptr(1)\ntransfer_hac_from(pool,zhu_to_hac(1))\nreturn 0"));
             s.push(expect_reject(
                 "withdraw from empty vault",
-                "ThrowAbort(151): VM return failed: nil",
+                "ThrowAbort(652): VM return failed: nil",
             ));
             s
         },
@@ -622,7 +622,7 @@ fn register_c13(r: &mut TestRegistry) {
             });
             s.push(expect_reject(
                 "zero-eta timelock schedule refused",
-                "ThrowAbort(151): VM return failed: nil",
+                "ThrowAbort(652): VM return failed: nil",
             ));
             s
         },

@@ -14,6 +14,7 @@
 
 use super::protocol;
 use super::*;
+use hvm_address::VmPolicyExt as _;
 
 pub(super) fn compile_and_call_fitsh(
     context: &TestContext,
@@ -33,8 +34,8 @@ pub(super) fn compile_and_call_fitsh(
 
     body = resolve_contract_placeholders(&body, &context.contracts)?;
     let full_fitsh = format!("{}\n{}", parts.join("\n"), body);
-    let ircode =
-        vm::lang::lang_to_ircode(&full_fitsh).map_err(|e| format!("lang_to_ircode: {:?}", e))?;
+    let ircode = vm::lang::lang_to_ircode(&full_fitsh, &mainnet::params::address_policy())
+        .map_err(|e| format!("lang_to_ircode: {:?}", e))?;
     let bytecode = vm::ir::convert_ir_to_bytecode(&ircode)
         .map_err(|e| format!("convert_ir_to_bytecode: {:?}", e))?;
     Ok(bytecode)
@@ -55,7 +56,7 @@ pub(super) fn resolve_lib_addrs(
                 .contracts
                 .get(contract_key)
                 .ok_or_else(|| format!("Contract {} not found in context", contract_key))?;
-            Address::from_readable(addr_str)
+            Address::from_readable(addr_str, mainnet::params::address_policy().context())
                 .map_err(|e| format!("Invalid address {}: {:?}", addr_str, e))
         })
         .collect::<Result<Vec<Address>, String>>()?;
@@ -169,8 +170,11 @@ pub(super) fn split_link_addresses(
             let addr_text = addr_text.or_else(|| lookup(name).map(|a| a.to_string()));
             match addr_text {
                 Some(text) => {
-                    let addr = field::Address::from_readable(&text)
-                        .map_err(|e| format!("link address for '{name}' ('{text}'): {e}"))?;
+                    let addr = field::Address::from_readable(
+                        &text,
+                        mainnet::params::address_policy().context(),
+                    )
+                    .map_err(|e| format!("link address for '{name}' ('{text}'): {e}"))?;
                     overrides.push((name.to_string(), addr));
                     rebuilt.push_str(indent);
                     rebuilt.push_str(name);
@@ -241,8 +245,8 @@ impl TestRunner {
     }
 
     pub(super) fn compile_fitsh_bytecode(&self, fitsh_code: &str) -> Result<Vec<u8>, String> {
-        let ircode =
-            vm::lang::lang_to_ircode(fitsh_code).map_err(|e| format!("lang_to_ircode: {:?}", e))?;
+        let ircode = vm::lang::lang_to_ircode(fitsh_code, &mainnet::params::address_policy())
+            .map_err(|e| format!("lang_to_ircode: {:?}", e))?;
         vm::ir::convert_ir_to_bytecode(&ircode)
             .map_err(|e| format!("convert_ir_to_bytecode: {:?}", e))
     }
@@ -268,9 +272,17 @@ impl TestRunner {
         // `allow_tests_only = true` opens the simulation path: a member whose
         // address the caller did not supply still compiles against the
         // deterministic placeholder (and fails loudly at link time on chain).
-        vm::fitshc::compile_with_rv64im_and_tests_at(None, &source, &refs, &[], &[], &overrides)
-            .map(|(out, _tests, _warnings)| out)
-            .map_err(|e| format!("{:?}", e))
+        vm::fitshc::compile_with_rv64im_and_tests_at(
+            None,
+            &source,
+            &refs,
+            &[],
+            &[],
+            &overrides,
+            &mainnet::params::address_policy(),
+        )
+        .map(|(out, _tests, _warnings)| out)
+        .map_err(|e| format!("{:?}", e))
     }
 
     pub(super) fn compile_fitsh_by_codeconf(
@@ -280,8 +292,10 @@ impl TestRunner {
     ) -> Result<Vec<u8>, String> {
         match codeconf.code_type() {
             vm::CodeType::Bytecode => self.compile_fitsh_bytecode(fitsh_code),
-            vm::CodeType::IRNode => vm::lang::lang_to_ircode(fitsh_code)
-                .map_err(|e| format!("lang_to_ircode(IRNode): {:?}", e)),
+            vm::CodeType::IRNode => {
+                vm::lang::lang_to_ircode(fitsh_code, &mainnet::params::address_policy())
+                    .map_err(|e| format!("lang_to_ircode(IRNode): {:?}", e))
+            }
 
             vm::CodeType::RV64IM => {
                 Err("rv64im container function has no fitsh source body".to_string())
@@ -292,9 +306,9 @@ impl TestRunner {
     pub(super) fn build_maincall_action(
         &self,
         fitsh_code: &str,
-    ) -> Result<vm::action::ContractMainCall, String> {
+    ) -> Result<::vmwire::contract::ContractMainCall, String> {
         let bytecode = self.compile_fitsh_bytecode(fitsh_code)?;
-        vm::action::ContractMainCall::from_bytecode(bytecode)
+        crate::wire::main_call(bytecode)
             .map_err(|e| format!("ContractMainCall::from_bytecode: {:?}", e))
     }
 
@@ -336,8 +350,9 @@ impl TestRunner {
         &self,
         contract_addr: &Address,
     ) -> Result<vm::contract::ContractAddrListW1, String> {
-        let contract_caddr = vm::ContractAddress::from_addr(*contract_addr)
-            .map_err(|e| format!("ContractAddress::from_addr: {}", e))?;
+        let contract_caddr =
+            vm::ContractAddress::from_addr(*contract_addr, &mainnet::params::address_policy())
+                .map_err(|e| format!("ContractAddress::from_addr: {}", e))?;
         vm::contract::ContractAddrListW1::from(vec![contract_caddr])
             .map_err(|e| format!("ContractAddrListW1::from(single): {}", e))
     }
@@ -347,16 +362,14 @@ impl TestRunner {
         tree: &vm::action::P2shMerkleTree,
         idx: usize,
         witness_bytes: Vec<u8>,
-    ) -> Result<(Address, vm::action::P2SHScriptProve), String> {
+    ) -> Result<(Address, ::vmwire::contract::P2SHScriptProve), String> {
         let witness =
             BytesW2::from(witness_bytes).map_err(|e| format!("BytesW2 witness: {}", e))?;
         let current_height = self.current_height_cached_or_query()?.max(1);
-        let services =
-            app::standard_registry().map_err(|e| format!("standard registry for P2SH: {e}"))?;
-        let (script_addr, unlock_action, _) = tree
-            .build_unlock_script_prove_checked(current_height, idx, witness, &services)
+
+        let (script_addr, unlock_action) = checked_unlock(&tree, current_height, idx, witness)
             .map_err(|e| format!("build_unlock_script_prove_checked: {}", e))?;
-        if !script_addr.is_scriptmh() {
+        if !mainnet::params::address_policy().is_scriptmh(&script_addr) {
             return Err(format!(
                 "P2SH derived address {} is not scriptmh",
                 script_addr.to_readable()
@@ -368,12 +381,12 @@ impl TestRunner {
     pub(super) fn build_p2sh_unlock_flow_action(
         &self,
         script_addr: Address,
-        unlock_action: vm::action::P2SHScriptProve,
+        unlock_action: ::vmwire::contract::P2SHScriptProve,
         to_addr: &Address,
         fund_mei: u64,
         transfer_mei: u64,
-    ) -> Result<Vec<Box<dyn Action>>, String> {
-        if !script_addr.is_scriptmh() {
+    ) -> Result<Vec<Action>, String> {
+        if !mainnet::params::address_policy().is_scriptmh(&script_addr) {
             return Err(format!(
                 "P2SH unlock source {} is not scriptmh",
                 script_addr.to_readable()
@@ -381,13 +394,16 @@ impl TestRunner {
         }
 
         let fund_script = protocol::action::HacToTrs::create_by(script_addr, Amount::mei(fund_mei));
-        let script_to_target =
-            protocol::action::HacFromToTrs::new(script_addr, *to_addr, Amount::mei(transfer_mei));
+        let script_to_target = protocol::action::HacFromToTrs::new(
+            (script_addr).into(),
+            (*to_addr).into(),
+            Amount::mei(transfer_mei),
+        );
 
         Ok(vec![
-            Box::new(fund_script),
-            Box::new(unlock_action),
-            Box::new(script_to_target),
+            typed(fund_script),
+            typed(unlock_action),
+            typed(script_to_target),
         ])
     }
 
@@ -395,7 +411,7 @@ impl TestRunner {
         &self,
         contract_addr_str: &str,
         body: &str,
-    ) -> Result<vm::action::ContractMainCall, String> {
+    ) -> Result<::vmwire::contract::ContractMainCall, String> {
         let fitsh = format!(
             r#"
 lib Probe = 1: {}
@@ -412,7 +428,7 @@ return 0
         contract_addr_str: &str,
         body: &str,
         code: u64,
-    ) -> Result<vm::action::ContractMainCall, String> {
+    ) -> Result<::vmwire::contract::ContractMainCall, String> {
         let fitsh = format!(
             r#"
 lib Probe = 1: {}
@@ -431,7 +447,7 @@ return {}
         witness_tag: &str,
         fund_mei: u64,
         transfer_mei: u64,
-    ) -> Result<Vec<Box<dyn Action>>, String> {
+    ) -> Result<Vec<Action>, String> {
         let adrlibs = self.p2sh_empty_libs()?;
         let lockbox_fitsh = format!(
             r#"
@@ -449,8 +465,11 @@ return 0
             codeconf: vm::CodeConf::from_type(vm::CodeType::Bytecode),
             lockbox: lockbox.clone(),
         };
-        let tree = vm::action::P2shTool::build_canonical_tree(vec![leaf])
-            .map_err(|e| format!("P2shTool::build_canonical_tree(ast-probe): {}", e))?;
+        let tree = vm::action::P2shTool::build_canonical_tree(
+            vec![leaf],
+            &mainnet::params::address_policy(),
+        )
+        .map_err(|e| format!("P2shTool::build_canonical_tree(ast-probe): {}", e))?;
         let (script_addr, unlock_action) =
             self.p2sh_checked_unlock(&tree, 0, witness_tag.as_bytes().to_vec())?;
         self.build_p2sh_unlock_flow_action(

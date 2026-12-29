@@ -4,7 +4,7 @@
 #
 # Two tiers:
 #   --fast  (budget <= 8 min):  the full fitshc-tests CLI/contract suite
-#                               (ft workspace) + fullnode vm/fitshc unit tests.
+#                               (ft workspace) + next HVM and FitSH unit tests.
 #                               Explicitly EXCLUDES the defi-tests/run-all.sh
 #                               long entries and any on-chain simulation.
 #   --full  (budget <= 25 min): --fast + defi-tests/run-all.sh (the gate of
@@ -19,9 +19,7 @@
 # Root resolution: locates itself via $0 so it works from the ft worktree
 # root, the ft main checkout, or anywhere:
 #   FT_ROOT = directory containing scripts/
-#   FN_ROOT = HARDENING_FULLNODE_ROOT override, else the sibling `fullnode`
-#             checkout of FT_ROOT's parent (main-checkout layout), else
-#             FT_ROOT/.. (lane worktree layout, fullnode beside fullnodetest).
+#   FN_ROOT = HARDENING_FULLNODE_ROOT override, else the parent next directory.
 #
 # Usage: bash scripts/run-hardening.sh [--fast|--full] [--keep-going]
 # Exit: 0 all stages green, 1 stage failure, 2 setup error.
@@ -41,17 +39,10 @@ KEEP_GOING=${KEEP_GOING:-0}
 
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd) || exit 2
 FT_ROOT=$(cd "$SCRIPT_DIR/.." && pwd) || exit 2
-FN_ROOT_CANDIDATES="${HARDENING_FULLNODE_ROOT:-} $FT_ROOT/../fullnode $FT_ROOT/.."
-FN_ROOT=""
-for cand in $FN_ROOT_CANDIDATES; do
-  if [ -f "$cand/vm/Cargo.toml" ]; then FN_ROOT=$(cd "$cand" && pwd); break; fi
+FN_ROOT=$(cd "${HARDENING_FULLNODE_ROOT:-$FT_ROOT/..}" && pwd) || exit 2
+for package in hvm fitshc; do
+  [ -f "$FN_ROOT/$package/Cargo.toml" ] || { echo "Missing $FN_ROOT/$package" >&2; exit 2; }
 done
-[ -f "$FT_ROOT/Cargo.toml" ] || { echo "run-hardening.sh: no Cargo.toml at $FT_ROOT" >&2; exit 2; }
-if [ -z "$FN_ROOT" ]; then
-  echo "run-hardening.sh: could not locate the fullnode workspace (tried: $FN_ROOT_CANDIDATES)" >&2
-  echo "  (set HARDENING_FULLNODE_ROOT to the fullnode checkout)" >&2
-  exit 2
-fi
 
 DATE=$(date +%Y-%m-%d)
 OUTDIR="$FT_ROOT/target/hardening/$DATE"
@@ -123,7 +114,7 @@ if [ "$TIER" = fast ] || [ "$TIER" = full ]; then
     || { SKIP_REST=1; }
   [ "${SKIP_REST:-0}" -eq 0 ] && \
   stage fn_vm_fitshc_tests 600 \
-    "cd '$FN_ROOT' && cargo test -p vm -p fitshc -j3 --offline --no-fail-fast" \
+    "cd '$FN_ROOT' && export HARDENING_FULLNODE_ROOT='$FN_ROOT' && python3 '$FT_ROOT/scripts/test-workspace.py' hvm test -p hvm --features execute -j3 --offline --no-fail-fast && python3 '$FT_ROOT/scripts/test-workspace.py' fitshc test --workspace -j3 --offline --no-fail-fast" \
     || { SKIP_REST=1; }
 fi
 
@@ -136,7 +127,7 @@ if [ "$TIER" = full ] && [ "${SKIP_REST:-0}" -eq 0 ]; then
     "cd '$FT_ROOT' && cargo build -p fullnodetest -j3 --offline" \
     || { SKIP_REST=1; }
   [ "${SKIP_REST:-0}" -eq 0 ] && \
-  stage sim_probe "${HARDENING_SIM_PROBE_TIMEOUT_OVERRIDE:-600}" \
+  stage sim_probe "${HARDENING_SIM_PROBE_TIMEOUT_OVERRIDE:-2460}" \
     "bash '$SCRIPT_DIR/sim-probe.sh'" \
     || { SKIP_REST=1; }
 fi

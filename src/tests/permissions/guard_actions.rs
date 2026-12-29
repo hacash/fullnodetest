@@ -239,8 +239,8 @@ pub fn register(registry: &mut TestRegistry) {
     register_guard(
         registry,
         "GRD.9.1",
-        "RequiredSigners overlapping R0 rejected (masked diagnostic)",
-        "An entry equal to the tx main address breaks deterministic_signers; the mempool reports purity 0",
+        "RequiredSigners overlapping R0 rejected",
+        "The main address already belongs to the intrinsic signer set",
         vec![
             ActionData::new(
                 0x0414,
@@ -249,7 +249,7 @@ pub fn register(registry: &mut TestRegistry) {
             ),
             tiny_transfer_action(),
         ],
-        Some("is too low"),
+        Some("overlaps intrinsic req_sign"),
     );
 
     register_guard(

@@ -136,7 +136,7 @@ pub fn register(registry: &mut TestRegistry) {
     // MC.1 ("Transfer HAC then throw") removed 2026-11-28: its effect chain
     // needs a callext frame that writes persistent storage and then throws;
     // at txpool admission the callext runs restricted (storage_new ->
-    // InstDisabled(22)), so the fixture cannot be admitted although the same
+    // InstDisabled(362)), so the fixture cannot be admitted although the same
     // flow would execute on-chain. The write-rollback property is covered by
     // MC.3 (Payable hook write + maincall transfer + throw). See
     // notes/IMPC-S2.md BUG candidates.
@@ -223,7 +223,7 @@ pub fn register(registry: &mut TestRegistry) {
     // MC.4 ("Permit transfer then fail") removed 2026-11-28: the Permit-authorized
     // transfer rollback flow needs a real PermitHAC fixture (signature/nonce);
     // its draft called a plain ircode entry whose transfer action is now
-    // disabled (InstDisabled(22)). Not a small fix; permit flows are covered by
+    // disabled (InstDisabled(362)). Not a small fix; permit flows are covered by
     // the registered permissions suites. See notes/IMPC-S2.md.
     // MC.5 ("Two calls second fails") removed 2026-11-28 for the same
     // admission restriction as MC.1 (callext storage write + throw). See

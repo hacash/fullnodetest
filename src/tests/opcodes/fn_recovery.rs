@@ -357,7 +357,7 @@ fn register_k4(r: &mut TestRegistry) {
                 "C.loop_and_create_storage(500 as u64)",
                 GAS_STD,
             ));
-            s.push(expect_reject("gas exhaustion", "OutOfGas(31)"));
+            s.push(expect_reject("gas exhaustion", "OutOfGas(401)"));
             s
         },
     }));

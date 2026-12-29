@@ -195,7 +195,7 @@ pub fn register(r: &mut TestRegistry) {
             ));
             s.push(expect_reject(
                 "throw after defer registration aborts the tx",
-                "ThrowAbort(151): VM return failed: 42u8",
+                "ThrowAbort(652): VM return failed: 42u8",
             ));
             s
         },
@@ -218,7 +218,7 @@ pub fn register(r: &mut TestRegistry) {
             ));
             s.push(expect_reject(
                 "abort after defer registration aborts the tx",
-                "ThrowAbort(151): VM return failed: nil",
+                "ThrowAbort(652): VM return failed: nil",
             ));
             s
         },

@@ -1,25 +1,31 @@
-use field::{Address, AssetAmt, AssetSmelt, BytesW1, Fold64, Uint1, Uint4};
-
 use crate::tests::hacds_defi_4000::{
     CONTRACT_SRC, HACDS_SERIAL, HACDS_SUPPLY, SCORE_SUM_HCF1, SEED_NONCE,
 };
 
 pub(crate) fn seed_hacds_defi(db: &mut dyn StateLayer, genesis: &Address) -> Rerr {
     let refs: Vec<(&str, Vec<u8>)> = vec![("score_sum", SCORE_SUM_HCF1.to_vec())];
-    let (compiled, warnings) = vm::fitshc::compile_with_rv64im_and_warnings(CONTRACT_SRC, &refs)?;
+    let (compiled, warnings) = vm::fitshc::compile_with_rv64im_and_warnings(
+        CONTRACT_SRC,
+        &refs,
+        db.decode_context().address_policy,
+    )?;
     if !warnings.is_empty() {
-        return sys::errf!(
+        return Err(sys::errf!(
             "HacdsDeFi fixture compiled with {} warning(s), first: {}",
             warnings.len(),
             warnings[0]
-        );
+        ));
     }
     let (contract_obj, _maps, _name) = compiled;
     let sto = contract_obj.into_sto();
-    let caddr = vm::ContractAddress::calculate(genesis, &Uint4::from(SEED_NONCE));
+    let caddr = vm::ContractAddress::calculate(
+        genesis,
+        &Uint4::from(SEED_NONCE),
+        db.decode_context().address_policy,
+    )?;
 
     {
-        let mut vsta = vm::VMState::wrap(db);
+        let mut vsta = hvm::state::VMState::wrap(db);
         vsta.contract_set_sync_edition(&caddr, &sto);
     }
 

@@ -4,7 +4,7 @@ pragma fitsh 1.0.0
 // guard-matrix/instance cell: instance_exit @ L2 (the L2 penetration face
 // of the C7 internal exit receipt cell -- bad-value penetration under
 // state-isolation disarm).
-// The level is injected by pack run.sh via --guard-level L2; the lock header
+// The level is injected by pack compat/run.py via --guard-level L2; the lock header
 // guard L2 pins the real level.
 // Cell expectation: the 17B bad wire flows straight through the internal
 // function's `-> Point` return slot to the caller (at L2 the internal exit

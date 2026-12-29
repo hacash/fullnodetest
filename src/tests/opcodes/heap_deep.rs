@@ -171,7 +171,7 @@ pub fn register(registry: &mut TestRegistry) {
         "The window length is extracted as u16; bytes operands fault",
         "heap_read_len_non_uint",
         "",
-        "cannot cast type Bytes([97, 98]) to u16",
+        r#"CastParamFail(502): cannot cast type "\"ab\"" to u16"#,
     );
     reverts_case(
         registry,

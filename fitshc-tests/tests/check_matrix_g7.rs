@@ -1,10 +1,6 @@
-//! H5 lane D — the G7 return-path × function-kind MATRIX (plan H5 item 4 /
-//! campaign hard-h5 task D), driven through the public `vm::fitshc::compile`
-//! entry (the same posture the vm-internal G7 pins use; the abstract-hook
-//! face resolves there, while `fitshc build`'s plan posture additionally
-//! requires abstract calls to resolve — that is C9/H6 territory, not G7).
+//! Return paths by function kind through the public FitSH compiler.
 //!
-//! The law (vm/src/fitshc/compiler.rs C2/G7 split, quoted here as the spec):
+//! The law (compiler/src/fitshc/compiler.rs C2/G7 split, quoted here as the spec):
 //! a DECLARED-return function whose execution falls to the compiler-
 //! appended implicit `end` is a compile error naming the declared type;
 //! explicit `return`, a tail `codecall`, hand-written `end`/`abort`/`throw`,
@@ -25,13 +21,13 @@ use vm::fitshc::compile;
 const PRAGMA: &str = "pragma fitsh 1.0.0";
 
 fn must_compile(src: &str, cell: &str) {
-    if let Err(e) = compile(src) {
+    if let Err(e) = compile(src, &hacash_params::address_policy()) {
         panic!("cell [{cell}] must COMPILE; input:\n{src}\nerror: {e}");
     }
 }
 
 fn must_err(src: &str, cell: &str) {
-    match compile(src) {
+    match compile(src, &hacash_params::address_policy()) {
         Ok(_) => panic!("cell [{cell}] must FAIL with the G7 fall-through error; input:\n{src}"),
         Err(e) => {
             let e = e.to_string();
@@ -217,6 +213,7 @@ fn g7_matrix_splice_kind_block_expression_law() {
     let mut ok = 0usize;
     let mut shape_err = 0usize;
     for (label, body_tpl, terminates) in PATHS {
+        assert_eq!(!terminates, FALL_THROUGH.contains(&label), "{label}");
         let cell = format!("G7 splice/{}", label);
         let body = fill(body_tpl, &Kind::Splice);
         let src = Kind::Splice.contract(&body);
@@ -232,7 +229,7 @@ fn g7_matrix_splice_kind_block_expression_law() {
             } else {
                 NEEDLE_BLOCK
             };
-            match compile(&src) {
+            match compile(&src, &hacash_params::address_policy()) {
                 Ok(_) => panic!("cell [{cell}] must FAIL ({needle}); input:\n{src}"),
                 Err(e) => {
                     let e = e.to_string();

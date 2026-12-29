@@ -563,7 +563,7 @@ pub fn register(registry: &mut TestRegistry) {
         metadata: TestMetadata::new(
             "SYS.3",
             "Call then update same block",
-            "Submit call tx then update tx in same block; verify call uses old (V1) code",
+            "Submit a call before a higher fee-purity update and verify the call uses V2",
             TestCategory::Contract,
             ExpectedOutcome::Success,
             TestPriority::P2,

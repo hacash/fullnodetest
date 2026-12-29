@@ -26,7 +26,7 @@
 
 #![allow(dead_code)]
 
-use vm::calc::container::{
+use vm::rt::calc::container::{
     CALC_PROFILE_RV64IM, CALC_PROFILE_RV64IM_B, CALC_PROFILE_RV64IMC, CALC_PROFILE_RV64IMC_B,
     CODE_BASE, CalcContainer,
 };
@@ -1901,9 +1901,9 @@ fn ecall_cases() -> Vec<Case> {
             a.ecall();
             let mut expect = Vec::new();
             let dlen = if *num == 3 { 20 } else { 32 };
-            let kind = vm::calc::HashKind::from_a7(*num as u64).unwrap();
+            let kind = vm::rt::calc::HashKind::from_a7(*num as u64).unwrap();
             let mut digest = vec![0u8; 32];
-            vm::calc::run_hash(kind, &pat[..32], &mut digest[..dlen]);
+            vm::rt::calc::run_hash(kind, &pat[..32], &mut digest[..dlen]);
             let words = dlen.div_ceil(8);
             for w in 0..words {
                 let mut buf = [0u8; 8];

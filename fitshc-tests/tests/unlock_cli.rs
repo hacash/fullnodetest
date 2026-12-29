@@ -1,15 +1,4 @@
-//! `fitshc unlock` end to end (IA-FNT-05 — the subcommand had zero
-//! coverage). The chain under test: `build` emits the lockscript manifests
-//! (`<unit>.lockscript.json` + the `<address>.lockscript.json` archive);
-//! `unlock --leaf <name|index>` picks a leaf, assembles the prove
-//! transaction and stages `<unit>.<leaf>.tx` + `<unit>.unlock.json` into
-//! the target flavor directory.
-//!
-//! Fixture: `tests/unlock_fixtures/MiniCtrl.fitsh` — a self-contained
-//! minimal MultiAddrCtrl (golden semantics, no library / no `[addr]`
-//! binding): two leaves in source order (`single_a` = 0, `two_of_two` = 1),
-//! the script address is the merkle of that order. Locked outputs never
-//! touch the repo: everything lands in a scratch copy.
+//! Lockscript unlock, witness arguments and local simulation.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -55,6 +44,7 @@ struct Out {
 
 fn run(dir: &Path, args: &[&str]) -> Out {
     let out = Command::new(env!("CARGO_BIN_EXE_fitshc"))
+        .args(["--address-policy", "35:0:1:5"])
         .args(args)
         .current_dir(dir)
         .output()
@@ -91,10 +81,6 @@ fn assert_hex(text: &str, what: &str) {
     );
 }
 
-// ---------------------------------------------------------------------------
-// The green chain: build manifests -> leaf by name -> prove tx + report
-// ---------------------------------------------------------------------------
-
 #[test]
 fn unlock_proves_a_leaf_by_name_and_writes_the_tx_and_report() {
     let (dir, address) = built_project("by-name");
@@ -126,8 +112,7 @@ fn unlock_proves_a_leaf_by_name_and_writes_the_tx_and_report() {
         o.stdout
     );
     assert!(
-        o.stdout
-            .contains(&format!("Sign {OWNER_A} (hash_with_fee): ")),
+        o.stdout.contains(&format!("Sign {OWNER_A} (hash): ")),
         "{}",
         o.stdout
     );
@@ -144,7 +129,6 @@ fn unlock_proves_a_leaf_by_name_and_writes_the_tx_and_report() {
         "the script address from the manifest"
     );
     assert_eq!(doc["by"], OWNER_A);
-    // U9 amount_lit: fee entries render in the unit face ("1hac").
     assert_eq!(doc["fee"], "1hac", "the [unlock]/[deploy]-less default fee");
     assert_eq!(doc["gas_max"], 8, "the default gas_max");
     assert_eq!(
@@ -156,8 +140,12 @@ fn unlock_proves_a_leaf_by_name_and_writes_the_tx_and_report() {
     let signers = doc["signers"].as_array().unwrap();
     assert_eq!(signers.len(), 1);
     assert_eq!(signers[0]["address"], OWNER_A);
-    assert_eq!(signers[0]["with_fee"], true);
-    assert_hex(signers[0]["hash"].as_str().expect("hash"), "signer hash");
+    assert_eq!(signers[0]["sign_by"], "hash");
+    assert_eq!(signers[0]["sign_hash"], doc["hash"]);
+    assert_hex(
+        signers[0]["sign_hash"].as_str().expect("hash"),
+        "signer hash",
+    );
 }
 
 #[test]
@@ -189,25 +177,23 @@ fn unlock_with_an_extra_signer_lists_both_hashes() {
     let doc = unlock_json(&dir);
     let signers = doc["signers"].as_array().unwrap();
     assert_eq!(signers.len(), 2);
-    // The payer signs hash_with_fee; the extra signer gets the body hash.
+    // The payer signs hash(); the extra signer gets id().
     assert_eq!(signers[0]["address"], OWNER_A);
-    assert_eq!(signers[0]["with_fee"], true);
+    assert_eq!(signers[0]["sign_by"], "hash");
+    assert_eq!(signers[0]["sign_hash"], doc["hash"]);
     assert_eq!(signers[1]["address"], OWNER_B);
-    assert_eq!(signers[1]["with_fee"], false);
+    assert_eq!(signers[1]["sign_by"], "id");
+    assert_eq!(signers[1]["sign_hash"], doc["id"]);
     assert_ne!(
-        signers[0]["hash"], signers[1]["hash"],
+        signers[0]["sign_hash"], signers[1]["sign_hash"],
         "two distinct message hashes"
     );
     assert!(
-        o.stdout.contains(&format!("Sign {OWNER_B} (hash): ")),
-        "the extra signer's Sign line names the body hash: {}",
+        o.stdout.contains(&format!("Sign {OWNER_B} (id): ")),
+        "the extra signer's Sign line names the transaction ID: {}",
         o.stdout
     );
 }
-
-// ---------------------------------------------------------------------------
-// The error branches
-// ---------------------------------------------------------------------------
 
 #[test]
 fn unlock_error_branches_name_the_manifest_and_the_offender() {

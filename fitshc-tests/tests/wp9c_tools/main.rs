@@ -1,13 +1,4 @@
-//! FIX WP9c — acceptance for the read-only tool group: F9.6
-//! `fitshc gas-report`. (Golden T9 D4/D6: the F9.7 `--dump-on-fail` flag
-//! and the F9.8 `sync-upstream` subcommand are RETIRED — each now falls to
-//! the generic unknown-flag / unknown-command error, pinned below; the
-//! former dump/sync acceptance suites and their fixtures retired with the
-//! surfaces they drove.)
-//!
-//! Everything runs in scratch directories under `std::env::temp_dir()`, so
-//! no repository/corpus file is written. Lock bytes are compared
-//! before/after every read-only invocation.
+//! Gas-report aggregation and read-only behavior with ordinary and extended locks.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -27,6 +18,7 @@ struct Out {
 
 fn run(dir: &Path, args: &[&str]) -> Out {
     let out = Command::new(env!("CARGO_BIN_EXE_fitshc"))
+        .args(["--address-policy", "35:0:1:5"])
         .args(args)
         .current_dir(dir)
         .output()
@@ -46,13 +38,9 @@ fn write(path: &Path, text: &str) {
     std::fs::write(path, text).unwrap();
 }
 
-// ---------------------------------------------------------------------------
-// F9.6 gas-report
-// ---------------------------------------------------------------------------
-
-const LOCK_V1_A: &str = "\
-# fitshc test lock v1
-# fitshc 1.0.0  params mainnet deadbeef  height 100000  kernels 
+const LOCK_PLAIN: &str = "\
+# fitshc test lock
+# fitshc params mainnet deadbeef  height 100000  kernels   guard L2
 
 [a::root_one]
 gas = compute 10 resource 20 storage 30
@@ -67,27 +55,27 @@ hac alice = 1:248
 result = ok
 ";
 
-/// A v2-shaped lock with an unknown header chunk, an unknown entry line and
-/// an extra `gas` pair — all must be ignored, never rejected (WP4 parallel).
-const LOCK_V2_B: &str = "\
-# fitshc test lock v2
-# fitshc 1.1.0  params mainnet deadbeef  height 100000  kernels aabb  flavor debug  extra chunk
+/// A lock with an unknown header chunk, an unknown entry line and
+/// an extra `gas` pair — all must be ignored, never rejected.
+const LOCK_EXTRA: &str = "\
+# fitshc test lock
+# fitshc params mainnet deadbeef  height 100000  kernels aabb  guard L2  flavor debug  extra chunk
 
 [b::only]
 gas = compute 100 resource 200 storage 300 priority 7
-revert = require failed: 401
+future entry = additional detail
 result = ok
 ";
 
 #[test]
-fn gas_report_reads_v1_and_v2_without_writing() {
+fn gas_report_reads_plain_and_extended_locks_without_writing() {
     let dir = scratch("gas");
     let locks = dir.join("locks");
     std::fs::create_dir_all(&locks).unwrap();
     let p1 = locks.join("one.test.fitsh.lock");
     let p2 = locks.join("two.test.fitsh.lock");
-    write(&p1, LOCK_V1_A);
-    write(&p2, LOCK_V2_B);
+    write(&p1, LOCK_PLAIN);
+    write(&p2, LOCK_EXTRA);
     let before1 = bytes(&p1);
     let before2 = bytes(&p2);
 
@@ -97,7 +85,7 @@ fn gas_report_reads_v1_and_v2_without_writing() {
     assert_eq!(doc["segments"], 4);
     assert_eq!(doc["roots"], 3);
 
-    // v1 file: a::root_one = two segments summed; a::root_two has no gas.
+    // First file: a::root_one = two segments summed; a::root_two has no gas.
     let files = doc["files"].as_array().unwrap();
     let f1 = files
         .iter()
@@ -113,7 +101,7 @@ fn gas_report_reads_v1_and_v2_without_writing() {
     assert_eq!(f1["totals"]["total"], 66);
     assert_eq!(f1["segments"].as_array().unwrap().len(), 3);
 
-    // v2 file: unknown header fields / entry fields ignored.
+    // Second file: unknown header fields / entry fields ignored.
     let f2 = files
         .iter()
         .find(|f| f["path"].as_str().unwrap().ends_with("two.test.fitsh.lock"))
@@ -132,10 +120,26 @@ fn gas_report_reads_v1_and_v2_without_writing() {
 }
 
 #[test]
+fn gas_report_rejects_noncanonical_magic_without_writing() {
+    let dir = scratch("gas-header");
+    let path = dir.join("invalid.test.fitsh.lock");
+    let input = LOCK_PLAIN.replacen("# fitshc test lock", "# fitshc test lock extra", 1);
+    write(&path, &input);
+    let out = run(&dir, &["gas-report", "invalid.test.fitsh.lock", "--json"]);
+    assert_eq!(out.code, 1, "{}", out.stderr);
+    assert!(
+        out.stderr.contains("not a fitshc lock file"),
+        "{}",
+        out.stderr
+    );
+    assert_eq!(bytes(&path), input.as_bytes());
+}
+
+#[test]
 fn gas_report_text_table_matches_the_json_sums() {
     let dir = scratch("gas-text");
     let p = dir.join("one.test.fitsh.lock");
-    write(&p, LOCK_V1_A);
+    write(&p, LOCK_PLAIN);
     let out = run(&dir, &["gas-report", "one.test.fitsh.lock", "--segments"]);
     assert_eq!(out.code, 0, "stderr: {}", out.stderr);
     assert!(
@@ -155,12 +159,6 @@ fn gas_report_text_table_matches_the_json_sums() {
     assert!(out.stderr.contains("no lock files found"));
 }
 
-// ---------------------------------------------------------------------------
-// F9.7/F9.8 retired surfaces (golden T9 D4/D6)
-// ---------------------------------------------------------------------------
-
-/// T9 D4: `--dump-on-fail` is retired — the flag falls into the test
-/// subcommand's generic unknown-flag error (port of golden_cli's pin).
 #[test]
 fn dump_on_fail_flag_is_retired() {
     let dir = scratch("dump-retired");
@@ -184,8 +182,6 @@ fn dump_on_fail_flag_is_retired() {
     );
 }
 
-/// T9 D6: the retired sync-upstream subcommand answers the generic
-/// unknown-command error (port of golden_cli's pin).
 #[test]
 fn sync_upstream_command_is_retired() {
     let dir = scratch("sync-retired");

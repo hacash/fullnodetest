@@ -13,22 +13,26 @@
 
 use std::sync::Arc;
 
-use vm::ValueTy;
-use vm::calc::container::CalcContainer;
-use vm::fitshc::{CompiledCode, compile_body};
-use vm::ir::rv64::{ARENA_SIZE_MAX, Rv64Mode, lower_body_mode_arena};
-use vm::lang::Tokenizer;
+use fitsh_compiler::ValueTy;
+use fitsh_compiler::fitshc::{CompiledCode, compile_body};
+use fitsh_compiler::ir::rv64::{ARENA_SIZE_MAX, Rv64Mode, lower_body_mode_arena};
+use fitsh_compiler::lang::Tokenizer;
+use vm::rt::calc::container::CalcContainer;
 
 fn pack(body: &str, mode: Rv64Mode) -> CalcContainer {
-    let tokens = Tokenizer::new(body.as_bytes()).parse().expect("tokenize");
+    let tokens = Tokenizer::new(body.as_bytes(), test_address_policy())
+        .parse()
+        .expect("tokenize");
     let args: Vec<(String, ValueTy)> = vec![("data".to_string(), ValueTy::Bytes)];
-    let (ir, compiled, _) = compile_body(tokens, args, &[], &[], false).expect("compile body");
+    let (ir, compiled, _) =
+        compile_body(tokens, args, &[], &[], false, &test_address_policy()).expect("compile body");
     assert!(matches!(compiled, CompiledCode::Bytecode(_)));
-    let lo = lower_body_mode_arena(&ir, true, mode, ARENA_SIZE_MAX).expect("lower");
-    let cap = vm::calc::SpaceCap::new(0);
+    let lo = lower_body_mode_arena(&ir, true, mode, ARENA_SIZE_MAX, &test_address_policy())
+        .expect("lower");
+    let cap = vm::rt::calc::SpaceCap::new(0);
     let profile = match mode {
-        Rv64Mode::Im => vm::calc::container::CALC_PROFILE_RV64IM,
-        _ => vm::calc::container::CALC_PROFILE_RV64IMC,
+        Rv64Mode::Im => vm::rt::calc::container::CALC_PROFILE_RV64IM,
+        _ => vm::rt::calc::container::CALC_PROFILE_RV64IMC,
     };
     lo.pack_segments_profile(&cap, 64, 4800, 16, profile)
         .expect("pack")
@@ -138,4 +142,13 @@ fn d04_all_modes_concurrent_agree_serial() {
             h.join().expect("join");
         }
     }
+}
+
+fn test_address_policy() -> chain_policy::ChainPolicy {
+    hvm_address::VmPolicy::bind_versions(
+        chain_policy::ChainPolicy::from_bits(35, chain_policy::Signer::ReservedLow32(0)).unwrap(),
+        1,
+        5,
+    )
+    .unwrap()
 }

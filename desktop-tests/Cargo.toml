@@ -1,0 +1,37 @@
+[package]
+name = "desktop-tests"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+chain-policy = { path = "../../protocol/policy" }
+hvm-address = { path = "../../hvm/address" }
+sys = { path = "../../protocol/sys" }
+hacash-net = { path = "../../kit/net" }
+field = { path = "../../protocol/field" }
+db = { path = "../../kit/db", features = ["redb"] }
+base = { path = "../../protocol/base" }
+protocol = { path = "../../protocol/protocol" }
+node = { path = "../../kit/node" }
+chain = { path = "../../kit/chain", features = ["execute"] }
+txpool = { path = "../../kit/txpool" }
+devchain = { path = "../../fitshc/devchain", features = ["execute"] }
+engine = { path = "../../kit/engine" }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "io-util", "sync", "time"] }
+serde_json = { version = "1" }
+
+runtime-tokio = { path = "../../fullnode/runtime-tokio" }
+
+[dev-dependencies]
+explorer = { path = "../../explorer" }
+explorer-http = { path = "../../explorer/adapters/http" }
+explorer-tokio = { path = "../../explorer/adapters/tokio" }
+runtime-async = { path = "../../adapters/runtime-async" }
+serde = { version = "1", features = ["derive"] }
+http-axum = { path = "../../fullnode/http-axum" }
+fullnode = { path = "../../fullnode" }
+mainnet = { path = "../../fullnode/mainnet", features = ["node"] }
+miner = { path = "../../fullnode/miner" }
+fullnode-api = { path = "../../fullnode/api" }
+node-runtime = { package = "app", path = "../../kit/app" }

@@ -17,7 +17,7 @@ impl TestRunner {
         &self,
         action: &ActionData,
         fee: &Amount,
-    ) -> Result<Box<dyn Action>, String> {
+    ) -> Result<Action, String> {
         let params = &action.params;
         let name_key = action
             .name
@@ -28,85 +28,98 @@ impl TestRunner {
 
         if action.kind == 1 || name_key == "hactotrs" {
             let to = Self::json_required_str(params, "to")?;
-            let to_addr = Address::from_readable(&to)
+            let to_addr = Address::from_readable(&to, mainnet::params::address_policy().context())
                 .map_err(|e| format!("invalid HacToTrs.to '{}': {}", to, e))?;
             let hacash = Self::parse_hac_amount(params, "HacToTrs")?;
-            return Ok(Box::new(protocol::action::HacToTrs::create_by(
-                to_addr, hacash,
+            return Ok(typed(protocol::action::HacToTrs::create_by(
+                to_addr.into(),
+                hacash,
             )));
         }
 
         if action.kind == 14 || name_key == "hacfromtotrs" {
             let from = Self::json_required_str(params, "from")?;
-            let from_addr = Address::from_readable(&from)
-                .map_err(|e| format!("invalid HacFromToTrs.from '{}': {}", from, e))?;
+            let from_addr =
+                Address::from_readable(&from, mainnet::params::address_policy().context())
+                    .map_err(|e| format!("invalid HacFromToTrs.from '{}': {}", from, e))?;
             let to = Self::json_required_str(params, "to")?;
-            let to_addr = Address::from_readable(&to)
+            let to_addr = Address::from_readable(&to, mainnet::params::address_policy().context())
                 .map_err(|e| format!("invalid HacFromToTrs.to '{}': {}", to, e))?;
             let hacash = Self::parse_hac_amount(params, "HacFromToTrs")?;
-            return Ok(Box::new(protocol::action::HacFromToTrs::new(
-                from_addr, to_addr, hacash,
+            return Ok(typed(protocol::action::HacFromToTrs::new(
+                from_addr.into(),
+                to_addr.into(),
+                hacash,
             )));
         }
 
         if action.kind == 13 || name_key == "hacfromtrs" {
             let from = Self::json_required_str(params, "from")?;
-            let from_addr = Address::from_readable(&from)
-                .map_err(|e| format!("invalid HacFromTrs.from '{}': {}", from, e))?;
+            let from_addr =
+                Address::from_readable(&from, mainnet::params::address_policy().context())
+                    .map_err(|e| format!("invalid HacFromTrs.from '{}': {}", from, e))?;
             let hacash = Self::parse_hac_amount(params, "HacFromTrs")?;
-            return Ok(Box::new(paction::TransferHacFrom::new(from_addr, hacash)));
+            return Ok(typed(paction::TransferHacFrom::new(
+                from_addr.into(),
+                hacash,
+            )));
         }
 
         if action.kind == 10 || name_key == "sattotrs" {
             let to = Self::json_required_str(params, "to")?;
-            let to_addr = Address::from_readable(&to)
+            let to_addr = Address::from_readable(&to, mainnet::params::address_policy().context())
                 .map_err(|e| format!("invalid SatToTrs.to '{}': {}", to, e))?;
             let sat = Self::parse_satoshi_amount(params)?;
-            return Ok(Box::new(paction::TransferSatTo::new(
-                to_addr,
+            return Ok(typed(paction::TransferSatTo::new(
+                to_addr.into(),
                 Satoshi::from(sat),
             )));
         }
 
         if action.kind == 11 || name_key == "satfromtrs" {
             let from = Self::json_required_str(params, "from")?;
-            let from_addr = Address::from_readable(&from)
-                .map_err(|e| format!("invalid SatFromTrs.from '{}': {}", from, e))?;
+            let from_addr =
+                Address::from_readable(&from, mainnet::params::address_policy().context())
+                    .map_err(|e| format!("invalid SatFromTrs.from '{}': {}", from, e))?;
             let sat = Self::parse_satoshi_amount(params)?;
-            return Ok(Box::new(paction::TransferSatFrom::new(
-                from_addr,
+            return Ok(typed(paction::TransferSatFrom::new(
+                from_addr.into(),
                 Satoshi::from(sat),
             )));
         }
 
         if action.kind == 12 || name_key == "satfromtotrs" {
             let from = Self::json_required_str(params, "from")?;
-            let from_addr = Address::from_readable(&from)
-                .map_err(|e| format!("invalid SatFromToTrs.from '{}': {}", from, e))?;
+            let from_addr =
+                Address::from_readable(&from, mainnet::params::address_policy().context())
+                    .map_err(|e| format!("invalid SatFromToTrs.from '{}': {}", from, e))?;
             let to = Self::json_required_str(params, "to")?;
-            let to_addr = Address::from_readable(&to)
+            let to_addr = Address::from_readable(&to, mainnet::params::address_policy().context())
                 .map_err(|e| format!("invalid SatFromToTrs.to '{}': {}", to, e))?;
             let sat = Self::parse_satoshi_amount(params)?;
-            return Ok(Box::new(paction::TransferSatFromTo::new(
-                from_addr,
-                to_addr,
+            return Ok(typed(paction::TransferSatFromTo::new(
+                from_addr.into(),
+                to_addr.into(),
                 Satoshi::from(sat),
             )));
         }
 
         if action.kind == 7 || name_key == "diatotrs" {
             let to = Self::json_required_str(params, "to")?;
-            let to_addr = Address::from_readable(&to)
+            let to_addr = Address::from_readable(&to, mainnet::params::address_policy().context())
                 .map_err(|e| format!("invalid DiaToTrs.to '{}': {}", to, e))?;
             let diamonds = Self::parse_diamond_list(params)?;
             let dia_list = DiamondNameListMax200::from_readable(&diamonds)
                 .map_err(|e| format!("invalid DiaToTrs.diamonds '{}': {}", diamonds, e))?;
-            return Ok(Box::new(paction::TransferHacdTo::new(to_addr, dia_list)));
+            return Ok(typed(paction::TransferHacdTo::new(
+                to_addr.into(),
+                dia_list,
+            )));
         }
 
         if action.kind == 5 || name_key == "diasingletrs" {
             let to = Self::json_required_str(params, "to")?;
-            let to_addr = Address::from_readable(&to)
+            let to_addr = Address::from_readable(&to, mainnet::params::address_policy().context())
                 .map_err(|e| format!("invalid DiaSingleTrs.to '{}': {}", to, e))?;
             let diamond_name = Self::parse_diamond_name(params)?;
             let upper = diamond_name.to_ascii_uppercase();
@@ -114,46 +127,51 @@ impl TestRunner {
                 .as_bytes()
                 .try_into()
                 .map_err(|_| format!("diamond must be 6 chars, got '{}'", diamond_name))?;
-            return Ok(Box::new(paction::TransferHacdSingleTo::new(
+            return Ok(typed(paction::TransferHacdSingleTo::new(
                 DiamondName::from(bytes),
-                to_addr,
+                to_addr.into(),
             )));
         }
 
         if action.kind == 6 || name_key == "diafromtotrs" {
             let from = Self::json_required_str(params, "from")?;
-            let from_addr = Address::from_readable(&from)
-                .map_err(|e| format!("invalid DiaFromToTrs.from '{}': {}", from, e))?;
+            let from_addr =
+                Address::from_readable(&from, mainnet::params::address_policy().context())
+                    .map_err(|e| format!("invalid DiaFromToTrs.from '{}': {}", from, e))?;
             let to = Self::json_required_str(params, "to")?;
-            let to_addr = Address::from_readable(&to)
+            let to_addr = Address::from_readable(&to, mainnet::params::address_policy().context())
                 .map_err(|e| format!("invalid DiaFromToTrs.to '{}': {}", to, e))?;
             let diamonds = Self::parse_diamond_list(params)?;
             let dia_list = DiamondNameListMax200::from_readable(&diamonds)
                 .map_err(|e| format!("invalid DiaFromToTrs.diamonds '{}': {}", diamonds, e))?;
-            return Ok(Box::new(paction::TransferHacdFromTo::new(
-                from_addr, to_addr, dia_list,
+            return Ok(typed(paction::TransferHacdFromTo::new(
+                from_addr.into(),
+                to_addr.into(),
+                dia_list,
             )));
         }
 
         if action.kind == 8 || name_key == "diafromtrs" {
             let from = Self::json_required_str(params, "from")?;
-            let from_addr = Address::from_readable(&from)
-                .map_err(|e| format!("invalid DiaFromTrs.from '{}': {}", from, e))?;
+            let from_addr =
+                Address::from_readable(&from, mainnet::params::address_policy().context())
+                    .map_err(|e| format!("invalid DiaFromTrs.from '{}': {}", from, e))?;
             let diamonds = Self::parse_diamond_list(params)?;
             let dia_list = DiamondNameListMax200::from_readable(&diamonds)
                 .map_err(|e| format!("invalid DiaFromTrs.diamonds '{}': {}", diamonds, e))?;
-            return Ok(Box::new(paction::TransferHacdFrom::new(
-                from_addr, dia_list,
+            return Ok(typed(paction::TransferHacdFrom::new(
+                from_addr.into(),
+                dia_list,
             )));
         }
 
         if action.kind == 17 || name_key == "assettotrs" {
             let to = Self::json_required_str(params, "to")?;
-            let to_addr = Address::from_readable(&to)
+            let to_addr = Address::from_readable(&to, mainnet::params::address_policy().context())
                 .map_err(|e| format!("invalid AssetToTrs.to '{}': {}", to, e))?;
             let (serial, amount) = Self::parse_asset_serial_amount(params)?;
             let asset = Self::asset_amount(serial, amount)?;
-            return Ok(Box::new(paction::TransferAssetTo::new(to_addr, asset)));
+            return Ok(typed(paction::TransferAssetTo::new(to_addr.into(), asset)));
         }
 
         if action.kind == 16 || name_key == "assetcreate" {
@@ -164,8 +182,9 @@ impl TestRunner {
                 return Err(format!("AssetCreate.decimal overflow: {}", decimal));
             }
             let issuer = Self::json_required_str(params, "issuer")?;
-            let issuer = Address::from_readable(&issuer)
-                .map_err(|e| format!("invalid AssetCreate.issuer '{}': {}", issuer, e))?;
+            let issuer =
+                Address::from_readable(&issuer, mainnet::params::address_policy().context())
+                    .map_err(|e| format!("invalid AssetCreate.issuer '{}': {}", issuer, e))?;
             let ticket = Self::json_required_str(params, "ticket")?;
             let name = Self::json_required_str(params, "name")?;
             let ticket = BytesW1::from(ticket.into_bytes())
@@ -187,45 +206,51 @@ impl TestRunner {
                 ticket,
                 name,
             };
-            let mut create = mint_core::action::asset::AssetCreate::default();
-            create.metadata = metadata;
-            create.protocol_cost = protocol_cost;
-            return Ok(Box::new(create));
+            let create = ::protocol::mainnet::asset::AssetCreate::new(metadata, protocol_cost);
+            return Ok(typed(create));
         }
 
         if action.kind == 41 || name_key == "contractupdate" {
             let address = Self::json_required_str(params, "address")?;
-            let address = Address::from_readable(&address)
-                .map_err(|e| format!("invalid ContractUpdate.address '{}': {}", address, e))?;
-            let mut update = vm::action::ContractUpdate::new();
+            let address =
+                Address::from_readable(&address, mainnet::params::address_policy().context())
+                    .map_err(|e| format!("invalid ContractUpdate.address '{}': {}", address, e))?;
+            let mut update = crate::wire::update_action();
             update.address = address;
             if let Some(edit_val) = params.get("edit") {
                 update.edit = Self::build_contract_edit(edit_val)?;
                 update.protocol_cost = estimate_contract_update_protocol_cost(&fee, &update.edit);
             }
-            return Ok(Box::new(update));
+            return Ok(typed(update));
         }
 
         if action.kind == 18 || name_key == "assetfromtrs" {
             let from = Self::json_required_str(params, "from")?;
-            let from_addr = Address::from_readable(&from)
-                .map_err(|e| format!("invalid AssetFromTrs.from '{}': {}", from, e))?;
+            let from_addr =
+                Address::from_readable(&from, mainnet::params::address_policy().context())
+                    .map_err(|e| format!("invalid AssetFromTrs.from '{}': {}", from, e))?;
             let (serial, amount) = Self::parse_asset_serial_amount(params)?;
             let asset = Self::asset_amount(serial, amount)?;
-            return Ok(Box::new(paction::TransferAssetFrom::new(from_addr, asset)));
+            return Ok(typed(paction::TransferAssetFrom::new(
+                from_addr.into(),
+                asset,
+            )));
         }
 
         if action.kind == 19 || name_key == "assetfromtotrs" {
             let from = Self::json_required_str(params, "from")?;
-            let from_addr = Address::from_readable(&from)
-                .map_err(|e| format!("invalid AssetFromToTrs.from '{}': {}", from, e))?;
+            let from_addr =
+                Address::from_readable(&from, mainnet::params::address_policy().context())
+                    .map_err(|e| format!("invalid AssetFromToTrs.from '{}': {}", from, e))?;
             let to = Self::json_required_str(params, "to")?;
-            let to_addr = Address::from_readable(&to)
+            let to_addr = Address::from_readable(&to, mainnet::params::address_policy().context())
                 .map_err(|e| format!("invalid AssetFromToTrs.to '{}': {}", to, e))?;
             let (serial, amount) = Self::parse_asset_serial_amount(params)?;
             let asset = Self::asset_amount(serial, amount)?;
-            return Ok(Box::new(paction::TransferAssetFromTo::new(
-                from_addr, to_addr, asset,
+            return Ok(typed(paction::TransferAssetFromTo::new(
+                from_addr.into(),
+                to_addr.into(),
+                asset,
             )));
         }
 
@@ -247,7 +272,7 @@ impl TestRunner {
                         engraved_content, e
                     )
                 })?;
-            return Ok(Box::new(maction::HacdInscPush::new(
+            return Ok(typed(maction::HacdInscPush::new(
                 dia_list,
                 protocol_cost.into(),
                 Uint1::from(engraved_type as u8),
@@ -283,7 +308,7 @@ impl TestRunner {
                         engraved_content, e
                     )
                 })?;
-            return Ok(Box::new(maction::HacdInscEdit::new(
+            return Ok(typed(maction::HacdInscEdit::new(
                 dia,
                 Uint1::from(index as u8),
                 protocol_cost.into(),
@@ -294,21 +319,21 @@ impl TestRunner {
 
         if action.kind == 44 || name_key == "contractmaincall" {
             let fit_body = Self::json_required_str(params, "fit_body")?;
-            let ircode = vm::lang::lang_to_ircode(&fit_body)
+            let ircode = vm::lang::lang_to_ircode(&fit_body, &mainnet::params::address_policy())
                 .map_err(|e| format!("ContractMainCall fit_body compile: {:?}", e))?;
             let bytecode = vm::ir::convert_ir_to_bytecode(&ircode)
                 .map_err(|e| format!("ContractMainCall bytecode: {:?}", e))?;
-            let call = vm::action::ContractMainCall::from_bytecode(bytecode)
+            let call = crate::wire::main_call(bytecode)
                 .map_err(|e| format!("Failed to create ContractMainCall: {:?}", e))?;
-            return Ok(Box::new(call));
+            return Ok(typed(call));
         }
 
         if action.kind == 22 || name_key == "texcellact" {
-            return Ok(Box::new(self.build_tex_action(params)?));
+            return Ok(typed(self.build_tex_action(params)?));
         }
 
         if action.kind == 23 || name_key == "texcellrepeat" {
-            return Ok(Box::new(self.build_tex_repeat_action(params)?));
+            return Ok(typed(self.build_tex_repeat_action(params)?));
         }
 
         if action.kind == 0x0401 || name_key == "message" {
@@ -319,7 +344,7 @@ impl TestRunner {
                 Self::json_required_str(params, "data")?.into_bytes()
             };
             let w1 = BytesW1::from(data).map_err(|e| format!("invalid Message.data: {}", e))?;
-            return Ok(Box::new(paction::Message::new(w1)));
+            return Ok(typed(paction::Message::new(w1)));
         }
 
         if action.kind == 0x0402 || name_key == "blob" {
@@ -330,7 +355,7 @@ impl TestRunner {
                 Self::json_required_str(params, "data")?.into_bytes()
             };
             let w2 = BytesW2::from(data).map_err(|e| format!("invalid Blob.data: {}", e))?;
-            return Ok(Box::new(paction::Blob::new(w2)));
+            return Ok(typed(paction::Blob::new(w2)));
         }
 
         if action.kind == 0x0411 || name_key == "chainallow" {
@@ -348,13 +373,13 @@ impl TestRunner {
                 })
                 .collect::<Result<Vec<_>, _>>()?;
             let list = ChainIDList::from(ids).map_err(|e| format!("ChainAllow.chains: {}", e))?;
-            return Ok(Box::new(paction::ChainAllow::new(list)));
+            return Ok(typed(paction::ChainAllow::new(list)));
         }
 
         if action.kind == 0x0412 || name_key == "heightscope" {
             let start = Self::json_required_u64(params, "start")?;
             let end = params.get("end").and_then(|v| v.as_u64()).unwrap_or(0);
-            return Ok(Box::new(paction::HeightScope::new(
+            return Ok(typed(paction::HeightScope::new(
                 BlockHeight::from(start),
                 BlockHeight::from(end),
             )));
@@ -362,7 +387,7 @@ impl TestRunner {
 
         if action.kind == 0x0413 || name_key == "balancefloor" {
             let addr = Self::json_required_str(params, "addr")?;
-            let addr = Address::from_readable(&addr)
+            let addr = Address::from_readable(&addr, mainnet::params::address_policy().context())
                 .map_err(|e| format!("invalid BalanceFloor.addr '{}': {}", addr, e))?;
             let hacash = match params.get("hacash").and_then(|v| v.as_str()) {
                 Some(v) => Amount::from(v)
@@ -393,7 +418,7 @@ impl TestRunner {
                 floor.assets =
                     AssetAmtW1::from(assets).map_err(|e| format!("BalanceFloor.assets: {}", e))?;
             }
-            return Ok(Box::new(floor));
+            return Ok(typed(floor));
         }
 
         if action.kind == 0x0414 || name_key == "requiredsigners" {
@@ -407,14 +432,20 @@ impl TestRunner {
                     let readable = v
                         .as_str()
                         .ok_or_else(|| "RequiredSigners.signers must be addresses".to_string())?;
-                    Ok(AddrOrPtr::Addr(Address::from_readable(readable).map_err(
-                        |e| format!("invalid RequiredSigners address '{}': {}", readable, e),
-                    )?))
+                    Ok(AddrOrPtr::Addr(
+                        Address::from_readable(
+                            readable,
+                            mainnet::params::address_policy().context(),
+                        )
+                        .map_err(|e| {
+                            format!("invalid RequiredSigners address '{}': {}", readable, e)
+                        })?,
+                    ))
                 })
                 .collect::<Result<Vec<_>, String>>()?;
             let guard = paction::RequiredSigners::create_by(ptrs)
                 .map_err(|e| format!("RequiredSigners: {}", e))?;
-            return Ok(Box::new(guard));
+            return Ok(typed(guard));
         }
 
         Err(format!(

@@ -1,8 +1,8 @@
 pragma fitsh 1.0.0
 
 // ============================================================================
-// StructRef — reference-form struct design standard (golden source; inert
-// until the struct feature lands: not registered in fitsh.toml).
+// StructRef — reference-form struct design standard.
+// Checked with the matching test entry in this directory.
 //
 // This file pins reference-form semantics. `ref Point { .. }` creates a
 // list-backed reference object (`ref Point`): fields are list items, reads are
@@ -32,7 +32,7 @@ pragma fitsh 1.0.0
 //       across framed contract boundaries (see params_boundary.fitsh P6),
 //       while non-frame flattening boundaries (`rv64im`/`ACTION`/Concat-NTFUNC)
 //       require explicit `as bytes` or `as list`.
-//   R6  (Removed in v1 — VM lists/maps only hold scalars, so `ref T` cannot
+//   R6  (Unavailable — VM lists/maps only hold scalars, so `ref T` cannot
 //       be placed in a list; container patch applies to value-form structs.)
 //   R7  Mutation through parameters: a `ref T` passed to an inline (or framed)
 //       function lets the callee's field writes be observed by the caller

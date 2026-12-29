@@ -1,0 +1,9 @@
+[dev-dependencies]
+base = { path = "../../protocol/base", features = ["test-context"] }
+hvm = { path = "../../hvm", features = ["builtin"] }
+rv64 = { path = "../../hvm/rv64" }
+protocol = { path = "../../protocol/protocol" }
+
+[[test]]
+name = "reference_bytes"
+required-features = ["compiler"]

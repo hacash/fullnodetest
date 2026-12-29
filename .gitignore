@@ -69,8 +69,12 @@ __pycache__/
 # campaign working docs (Chinese, local-only; not part of the published corpus)
 conformance/c8-gate/README.md
 conformance/compile-fail/README.md
-fitshc-tests/tests/guard-matrix/README.md
-fitshc-tests/tests/rv64-struct/README.md
-fitshc-tests/tests/painpoints-corpus/README.md
 fitshc-tests/tests/painpoints/PAINPOINTS.md
 fitshc-tests/tests/painpoints/README.md
+
+# Ignore local ELF build outputs. Existing versioned test vectors stay tracked.
+/src/tests/calc_conformance/three_way/fixtures/*.elf
+/vm-tests/tests/fixtures/riscvtests/elf/*.elf
+/vm-tests/tests/fixtures/workloads/elf/*.elf
+/vm-tests/tests/fixtures/calckernel/*.elf
+/vm-tests/tests/fixtures/sha256kernel/*.elf

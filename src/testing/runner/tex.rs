@@ -59,7 +59,7 @@ impl TestRunner {
                     return Err(format!("invalid dianum overflow: {}", dianum));
                 }
                 Ok(TexCell::DiaGet {
-                    dianum: DiamondNumber::from(dianum as u32),
+                    dianum: dianum as u32,
                 })
             }
             7 => {
@@ -233,7 +233,7 @@ impl TestRunner {
             .get(key)
             .ok_or_else(|| format!("tex directed cell must include '{}'", key))?;
         if let Some(s) = v.as_str() {
-            let addr = Address::from_readable(s)
+            let addr = Address::from_readable(s, mainnet::params::address_policy().context())
                 .map_err(|e| format!("invalid tex directed cell {} '{}': {}", key, s, e))?;
             return Ok(AddrOrPtr::from_addr(addr));
         }
@@ -262,8 +262,9 @@ impl TestRunner {
             .map_err(|e| format!("invalid addr_password '{}': {}", addr_password, e))?;
         let addr = Address::from(*acc.address());
         if let Some(addr_str) = params.get("addr").and_then(|v| v.as_str()) {
-            let parsed = Address::from_readable(addr_str)
-                .map_err(|e| format!("invalid tex addr '{}': {}", addr_str, e))?;
+            let parsed =
+                Address::from_readable(addr_str, mainnet::params::address_policy().context())
+                    .map_err(|e| format!("invalid tex addr '{}': {}", addr_str, e))?;
             if parsed != addr {
                 return Err(format!(
                     "tex addr mismatch: addr_password derives {}, but params.addr is {}",
@@ -308,9 +309,10 @@ impl TestRunner {
         use vm::contract::{ContractAddrListW1, ContractAddrReplaceAt, ContractEdit};
 
         fn contract_addr(readable: &str) -> Result<vm::ContractAddress, String> {
-            let addr = Address::from_readable(readable)
-                .map_err(|e| format!("invalid contract address '{}': {:?}", readable, e))?;
-            vm::ContractAddress::from_addr(addr)
+            let addr =
+                Address::from_readable(readable, mainnet::params::address_policy().context())
+                    .map_err(|e| format!("invalid contract address '{}': {:?}", readable, e))?;
+            vm::ContractAddress::from_addr(addr, &mainnet::params::address_policy())
                 .map_err(|e| format!("address '{}' is not a contract address: {:?}", readable, e))
         }
 

@@ -97,7 +97,7 @@ pub fn estimate_contract_protocol_cost_auto(
     const SAFETY_DEN: u128 = 100;
     const MAX_ITERS: usize = 6;
 
-    let charge_bytes = vm::action::contract_deploy_charge_bytes(contract_sto) as u128;
+    let charge_bytes = hvm::contract::contract_deploy_charge_bytes(contract_sto) as u128;
     if charge_bytes == 0 {
         return Amount::zero();
     }
@@ -112,20 +112,24 @@ pub fn estimate_contract_protocol_cost_auto(
     let mut best_need: u128 = 0;
 
     for _ in 0..MAX_ITERS {
-        let mut act = vm::action::ContractDeploy::new();
+        let mut act = crate::wire::deploy_action();
         act.protocol_cost = cur.clone();
         act.nonce = nonce;
         act.construct_argv = construct_argv.clone();
         act.contract = contract_sto.clone();
 
-        let mut tx = StdTransaction::new_by(3, dummy_addr, tx_fee.clone(), curtimes());
-        tx.push_action_in(std::sync::Arc::new(act));
-        tx.gas_max = Uint1::from(0);
-        if tx.fill_sign_account(&dummy_acc).is_err() {
+        let mut tx = Builder::standard_by(3, dummy_addr, tx_fee.clone(), curtimes())
+            .expect("type-3 transaction");
+        tx.push_action(typed(act)).unwrap();
+        tx.set_gas_max(0).expect("standard transaction");
+        if tx
+            .fill_sign_account(&dummy_acc, &mainnet::params::address_policy())
+            .is_err()
+        {
             break;
         }
 
-        let mut fee_purity = tx.type3_fee_purity() as u128;
+        let mut fee_purity = tx.build().fee_purity(&mainnet::params::address_policy()) as u128;
         if fee238 > 0 && fee_purity == 0 {
             fee_purity = 1;
         }
@@ -142,7 +146,10 @@ pub fn estimate_contract_protocol_cost_auto(
             best_need = need;
         }
 
-        let next = base::settlement_amount(best_need.max(1));
+        let next = Amount::coin_u128(
+            best_need.max(1).div_ceil(::protocol::SETTLEMENT_SCALE),
+            ::protocol::GAS_SETTLEMENT_UNIT,
+        );
         if next == cur {
             break;
         }
@@ -175,18 +182,22 @@ pub fn estimate_contract_update_protocol_cost(
     let mut best_need: u128 = 0;
 
     for _ in 0..MAX_ITERS {
-        let mut act = vm::action::ContractUpdate::new();
+        let mut act = crate::wire::update_action();
         act.protocol_cost = cur.clone();
         act.edit = edit.clone();
 
-        let mut tx = StdTransaction::new_by(3, dummy_addr, tx_fee.clone(), curtimes());
-        tx.push_action_in(std::sync::Arc::new(act));
-        tx.gas_max = Uint1::from(0);
-        if tx.fill_sign_account(&dummy_acc).is_err() {
+        let mut tx = Builder::standard_by(3, dummy_addr, tx_fee.clone(), curtimes())
+            .expect("type-3 transaction");
+        tx.push_action(typed(act)).unwrap();
+        tx.set_gas_max(0).expect("standard transaction");
+        if tx
+            .fill_sign_account(&dummy_acc, &mainnet::params::address_policy())
+            .is_err()
+        {
             break;
         }
 
-        let mut fee_purity = tx.type3_fee_purity() as u128;
+        let mut fee_purity = tx.build().fee_purity(&mainnet::params::address_policy()) as u128;
         if fee238 > 0 && fee_purity == 0 {
             fee_purity = 1;
         }
@@ -202,7 +213,10 @@ pub fn estimate_contract_update_protocol_cost(
         if need > best_need {
             best_need = need;
         }
-        let next = base::settlement_amount(best_need.max(1));
+        let next = Amount::coin_u128(
+            best_need.max(1).div_ceil(::protocol::SETTLEMENT_SCALE),
+            ::protocol::GAS_SETTLEMENT_UNIT,
+        );
         if next == cur {
             break;
         }

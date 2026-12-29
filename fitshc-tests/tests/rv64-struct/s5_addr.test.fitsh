@@ -10,7 +10,7 @@ pragma fitsh 1.0.0
 //     wire byte-identical;
 //   - truncation: the length head faults assert(1) (negative_decode
 //     negative-root pattern);
-//   - bad version byte 0x03: the eager CTO faults CastFail(71) AT RUNTIME
+//   - bad version byte 0x03: the eager CTO faults CastFail(501) AT RUNTIME
 //     — the face the pre-fix lower refusal (build-time "no value child")
 //     never reached.
 // ============================================================================
@@ -42,7 +42,7 @@ debug S5AddrTests {
         var w = S5Addr.fieldread(0x01AAAAAAAAAAAAAAAA)
     }
 
-    // bad version 0x03 — the eager CTO faults CastFail(71) at runtime
+    // bad version 0x03 — the eager CTO faults CastFail(501) at runtime
     function tx_freeze_badver() {
         var w = S5Addr.freeze(
             0x03AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA0000000000000005)

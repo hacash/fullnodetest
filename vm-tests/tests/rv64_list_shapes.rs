@@ -670,17 +670,26 @@ fn l22_itemget_constant_oob_compile_reject() {
 /* Section 3: emit-form unit tests (Im mode, raw code bytes).          */
 /* ================================================================== */
 
-fn lower_im(body: &str) -> vm::ir::rv64::Rv64Lowered {
-    let tokens = vm::lang::Tokenizer::new(body.as_bytes()).parse().unwrap();
-    let (ir, _, _) = vm::fitshc::compile_body(
+fn lower_im(body: &str) -> fitsh_compiler::ir::rv64::Rv64Lowered {
+    let tokens = fitsh_compiler::lang::Tokenizer::new(body.as_bytes(), test_address_policy())
+        .parse()
+        .unwrap();
+    let (ir, _, _) = fitsh_compiler::fitshc::compile_body(
         tokens,
-        vec![("data".into(), vm::ValueTy::Bytes)],
+        vec![("data".into(), fitsh_compiler::ValueTy::Bytes)],
         &[],
         &[],
         false,
+        &test_address_policy(),
     )
     .unwrap();
-    vm::ir::rv64::lower_body_mode(&ir, true, vm::ir::rv64::Rv64Mode::Im).unwrap()
+    fitsh_compiler::ir::rv64::lower_body_mode(
+        &ir,
+        true,
+        fitsh_compiler::ir::rv64::Rv64Mode::Im,
+        &test_address_policy(),
+    )
+    .unwrap()
 }
 
 fn contains_seq(hay: &[u8], needle: &[u8]) -> bool {
@@ -1463,4 +1472,13 @@ fn t19_element_into_u128_arith_and_compares() {
              var r = (if (c == 0u64) { l[0] } else { 5u128 })\n\
              return (r as bytes)";
     agree4(b5, &inputs_first_byte());
+}
+
+fn test_address_policy() -> chain_policy::ChainPolicy {
+    hvm_address::VmPolicy::bind_versions(
+        chain_policy::ChainPolicy::from_bits(35, chain_policy::Signer::ReservedLow32(0)).unwrap(),
+        1,
+        5,
+    )
+    .unwrap()
 }

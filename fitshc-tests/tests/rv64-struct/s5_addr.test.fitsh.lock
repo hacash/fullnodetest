@@ -1,5 +1,5 @@
-# fitshc test lock v2
-# fitshc 1.0.0  params mainnet d8bf7d160e305f3e  height 100000  kernels 589409297bdd6b513fc5ba2919a91327768b206e4e95c29e5af4dd34910654af, bf7096891e24282f161c2552ba3979932725d61f6512d4abd24b721fffa5ba95  guard L2
+# fitshc test lock
+# fitshc params mainnet b864d9eaa3f41105  height 100000  kernels 589409297bdd6b513fc5ba2919a91327768b206e4e95c29e5af4dd34910654af, bf7096891e24282f161c2552ba3979932725d61f6512d4abd24b721fffa5ba95  guard L2
 
 [S5AddrTests::field_ok]
 gas = compute 119 resource 190 storage 0
@@ -8,13 +8,13 @@ hac 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9 1:240 -> 2:240
 result = ok
 
 [S5AddrTests::field_short]
-gas = compute 0 resource 0 storage 0
-revert = CalcTrap(155): calc kernel trap
+gas = compute 108 resource 190 storage 0
+failure = {"cause":801,"code":801,"exit":"fault","kind":"other","origin":5,"stage":"vm","vm":801}
 result = ok
 
 [S5AddrTests::freeze_badver]
-gas = compute 0 resource 0 storage 0
-revert = CalcTrap(155): calc kernel trap
+gas = compute 108 resource 192 storage 0
+failure = {"cause":801,"code":801,"exit":"fault","kind":"other","origin":5,"stage":"vm","vm":801}
 result = ok
 
 [S5AddrTests::freeze_ok]

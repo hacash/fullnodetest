@@ -1023,7 +1023,7 @@ mod tests {
         assert!(runner.contains("let normalized_gas = if gas_max == 0"));
         assert!(runner.contains("preserve_zero_gas"));
         assert!(runner.contains("DEFAULT_GAS_MAX"));
-        assert!(runner.contains("StdTransaction::new_by(3, addr, fee"));
+        assert!(runner.contains("Builder::standard_by(3, addr, fee"));
         assert!(runner.contains("MAIN_ACCOUNT_PASSWORD"));
         assert!(!runner.contains("Signing failed for auto extra signer"));
         assert!(!runner.contains(GENESIS_ADDR));

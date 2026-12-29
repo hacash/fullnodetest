@@ -803,7 +803,7 @@ fn staged_call_steps(
         // phase state machine), but two identical tx payloads signed within
         // the same wall-clock second collide on hash and are rejected with
         // "tx already exists". Pad each stage's source with a distinct
-        // never-taken branch so the compiled payload (and tx hash) differs.
+        // never-taken branch so the compiled payload (and transaction ID) differs.
         let padded =
             format!("var __stage_pad = {stage} as u64\nif __stage_pad == 0 {{ return 0 }}\n{body}");
         steps.push(tx_call(

@@ -21,7 +21,7 @@ pragma fitsh 1.0.0
 //   (134B total passes at every level).
 //
 //   (The guard-free face of the SPLICE CALL SITE itself -- zero boundary
-//   bytes at every level -- is the v1 splice cell's four-level gas-
+//   bytes at every level -- is the fixed-width splice cell's four-level gas-
 //   identity pin; this cell adds the body-machinery half of the reworded
 //   law. The splice frame's resource face differs from the hand-written
 //   frame by hygiene-copy overhead, not guards: at L0 -- where no guard

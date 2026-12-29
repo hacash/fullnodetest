@@ -13,11 +13,11 @@
 mod isa_gen;
 
 use isa_gen::{Case, Outcome, all_cases, record_words, rodata_trap_parts};
-use vm::calc::CalcAbort2;
-use vm::calc::container::CalcContainer;
-use vm::calc::interp::{self, CalcAbort};
-fn verify_container(c: &CalcContainer) -> Result<vm::calc::verify::CalcModule, String> {
-    vm::calc::verify::verify_container(c).map_err(|e| format!("{e:?}"))
+use rv64::CalcAbortKind;
+use vm::rt::calc::container::CalcContainer;
+use rv64::interp::{self, CalcAbort};
+fn verify_container(c: &CalcContainer) -> Result<vm::rt::calc::verify::CalcModule, String> {
+    vm::rt::calc::verify::verify_container(c).map_err(|e| format!("{e:?}"))
 }
 
 const BIG: u64 = 10_000_000;
@@ -52,7 +52,7 @@ fn run_interp(case: &Case, container: &CalcContainer, budget: u64) {
             if !case.ra_free {
                 assert_eq!(
                     regs[1],
-                    vm::calc::CALC_HALT_STUB,
+                    vm::rt::calc::CALC_HALT_STUB,
                     "{}: ra starts at HALT_STUB and must be preserved",
                     case.name
                 );
@@ -85,23 +85,21 @@ fn run_interp(case: &Case, container: &CalcContainer, budget: u64) {
 
 #[cfg(all(feature = "calc-aot", target_arch = "x86_64"))]
 fn run_aot_parity(case: &Case, container: &CalcContainer, budget: u64) {
-    use vm::calc::aot;
     let module = verify_container(container).unwrap();
     if case.aot_declines {
         // AOT now implements HALT and hash ecalls; keep the hook so a
         // future decline path can still be pinned.
-        if aot::aot_compile(&module).is_none() {
+        if rv64_probe::run_with_state(container, &vm::rt::SpaceCap::new(0), &[], budget).is_none() {
             return;
         }
     }
-    let f = aot::aot_compile(&module)
-        .unwrap_or_else(|| panic!("{}: AOT declined a supported case", case.name));
     let (ir, iregs, imem, _) = interp::run_with_state(&module, container, &[], budget);
     let icyc = match &ir {
         Ok(x) => x.cycles_used,
         Err((_, u)) => *u,
     };
-    let (out, aregs, amem) = f.run_with_state(&module, container, &[], budget);
+    let (out, aregs, amem) = rv64_probe::run_with_state(container, &vm::rt::SpaceCap::new(0), &[], budget)
+        .unwrap_or_else(|| panic!("{}: AOT declined a supported case", case.name));
     assert_eq!(
         out.cycles_used, icyc,
         "{}: AOT cycle total diverges",
@@ -124,14 +122,14 @@ fn run_aot_parity(case: &Case, container: &CalcContainer, budget: u64) {
         Err((CalcAbort::OutOfGas, _)) => {
             assert_eq!(
                 out.abort,
-                Some(CalcAbort2::OutOfGas),
+                Some(CalcAbortKind::OutOfGas),
                 "{}: AOT abort class (expected OOG)",
                 case.name
             );
         }
         Err((CalcAbort::Trap(_), _)) => {
             assert!(
-                matches!(out.abort, Some(CalcAbort2::Trap)),
+                matches!(out.abort, Some(CalcAbortKind::Trap)),
                 "{}: AOT abort class (expected trap-like), got {:?}",
                 case.name,
                 out.abort
@@ -140,7 +138,7 @@ fn run_aot_parity(case: &Case, container: &CalcContainer, budget: u64) {
         Err((CalcAbort::GuestExit(code), _)) => {
             assert_eq!(
                 out.abort,
-                Some(CalcAbort2::Trap),
+                Some(CalcAbortKind::Trap),
                 "{}: AOT abort class (expected GuestExit)",
                 case.name
             );
@@ -180,16 +178,16 @@ fn store_into_rodata_traps() {
     let (mut code, rodata, _) = rodata_trap_parts();
     // rodata_base = align16(code_len); rebuild the first instruction
     // (addi x30, x0, imm) with that address as the immediate.
-    let rodata_base = (vm::calc::CALC_CODE_BASE + code.len() as u64 + 15) & !15;
-    let rel = rodata_base - vm::calc::CALC_CODE_BASE;
+    let rodata_base = (vm::rt::calc::CALC_CODE_BASE + code.len() as u64 + 15) & !15;
+    let rel = rodata_base - vm::rt::calc::CALC_CODE_BASE;
     assert!(rel <= 2047, "patch immediate must fit i12");
     // second instruction: addi x30, x30, rel (x30 already holds CODE_BASE)
     let word1 = 0x13u32 | (30 << 7) | (30 << 15) | ((rel as u32) << 20);
     code[4..8].copy_from_slice(&word1.to_le_bytes());
     let container = CalcContainer::from_regions(
-        vm::calc::CALC_PROFILE_RV64IM,
+        vm::rt::calc::CALC_PROFILE_RV64IM,
         isa_gen::MEM_KIB,
-        vm::calc::CALC_CODE_BASE as u32,
+        vm::rt::calc::CALC_CODE_BASE as u32,
         code,
         rodata,
         Vec::new(),
@@ -223,9 +221,8 @@ fn oog_boundary_cycles() {
     assert_eq!(r3.unwrap_err().1, 0);
     #[cfg(all(feature = "calc-aot", target_arch = "x86_64"))]
     {
-        let f = vm::calc::aot::aot_compile(&module).unwrap();
         for (budget, ok) in [(4u64, true), (1, false), (0, false)] {
-            let (out, _, _) = f.run_with_state(&module, &container, &[], budget);
+            let (out, _, _) = rv64_probe::run_with_state(&container, &vm::rt::SpaceCap::new(0), &[], budget).unwrap();
             assert_eq!(
                 out.abort.is_none(),
                 ok,
@@ -255,12 +252,11 @@ fn oog_boundary_cycles() {
     assert_eq!(r.unwrap_err().1, 0, "single-block program: charge excluded");
     #[cfg(all(feature = "calc-aot", target_arch = "x86_64"))]
     {
-        let f = vm::calc::aot::aot_compile(&m55).unwrap();
-        let (out, _, _) = f.run_with_state(&m55, &c55, &[], total);
+        let (out, _, _) = rv64_probe::run_with_state(&c55, &vm::rt::SpaceCap::new(0), &[], total).unwrap();
         assert!(out.abort.is_none());
         assert_eq!(out.cycles_used, total);
-        let (out, _, _) = f.run_with_state(&m55, &c55, &[], total - 1);
-        assert_eq!(out.abort, Some(vm::calc::CalcAbort2::OutOfGas));
+        let (out, _, _) = rv64_probe::run_with_state(&c55, &vm::rt::SpaceCap::new(0), &[], total - 1).unwrap();
+        assert_eq!(out.abort, Some(rv64::CalcAbortKind::OutOfGas));
         assert_eq!(out.cycles_used, 0);
     }
     // multi-block partial progress: [addi,beq](2) + halt(4); at
@@ -277,9 +273,8 @@ fn oog_boundary_cycles() {
     assert_eq!(r.unwrap_err().1, 2, "partial progress kept");
     #[cfg(all(feature = "calc-aot", target_arch = "x86_64"))]
     {
-        let f = vm::calc::aot::aot_compile(&mbs).unwrap();
-        let (out, _, _) = f.run_with_state(&mbs, &cbs, &[], 3);
-        assert_eq!(out.abort, Some(vm::calc::CalcAbort2::OutOfGas));
+        let (out, _, _) = rv64_probe::run_with_state(&cbs, &vm::rt::SpaceCap::new(0), &[], 3).unwrap();
+        assert_eq!(out.abort, Some(rv64::CalcAbortKind::OutOfGas));
         assert_eq!(out.cycles_used, 2);
     }
 }
@@ -340,8 +335,8 @@ fn input_echo_end_to_end() {
     a.ecall();
     let container = isa_gen::container_for(a.finish());
     let obj =
-        vm::calc::CalcFnObj::build_with_host(container, vm::calc::CalcHostConfig::new()).unwrap();
-    let limits = vm::calc::CalcRunLimits {
+        rv64::CalcFnObj::build_with_host(container, rv64::CalcHostConfig::new()).unwrap();
+    let limits = rv64::CalcRunLimits {
         cycles: 1_000_000,
         resource: i64::MAX,
         deadline: None,
@@ -356,15 +351,15 @@ fn input_echo_end_to_end() {
     assert!(exec.cycles_used > 320, "setup + body cycles");
     // resource = ceil(in/16) + ceil(out/16) + 2 per declared KiB
     let expect_res =
-        ((100 + 15) / 16) * 2 + isa_gen::MEM_KIB as i64 * vm::calc::CALC_MEM_RESOURCE_PER_KIB;
+        ((100 + 15) / 16) * 2 + isa_gen::MEM_KIB as i64 * vm::rt::calc::CALC_MEM_RESOURCE_PER_KIB;
     assert_eq!(exec.resource, expect_res);
 }
 
 /// RVC profiles are admitted: a c.nop + HALT kernel verifies and runs.
 #[test]
 fn rvc_profiles_are_admitted() {
-    use vm::calc::CALC_CODE_BASE;
-    use vm::calc::container::{CALC_PROFILE_RV64IMC, CALC_PROFILE_RV64IMC_B, CalcContainer};
+    use vm::rt::calc::CALC_CODE_BASE;
+    use vm::rt::calc::container::{CALC_PROFILE_RV64IMC, CALC_PROFILE_RV64IMC_B, CalcContainer};
     let code = vec![0x01, 0x00, 0x73, 0x00, 0x00, 0x00]; // c.nop + ecall (HALT)
     for profile in [CALC_PROFILE_RV64IMC, CALC_PROFILE_RV64IMC_B] {
         let c = CalcContainer::from_code(profile, 8, CALC_CODE_BASE as u32, code.clone(), 64, 64);

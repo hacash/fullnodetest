@@ -1,20 +1,4 @@
-//! HARDENING H3 lane — the `fitshc build` artifact surface through the real
-//! binary: the product-set matrix (`.code` / `.lockscript` / `.build.json` /
-//! `.contractmap.json` × `--unit` / `--all` × debug/release), the
-//! `build.json` schema (field-set snapshots, `burn_relocation` structure,
-//! `source_hash` / output digest, address-slot `default_addr` semantics,
-//! the burnable `consts` list and its `refusal` labels), `--require-burn`
-//! against the recompile fallback, the kernel/body/header resolution chains
-//! (`--calc` / `--body` / `--header-path` / `--use-cache`), the `--const` /
-//! `--addr` compile-time overrides, multi-unit files and the `[project] main`
-//! fallback.
-//!
-//! Every case here is kernel-FREE (no rust toolchain driven): fitsh-body
-//! kernels and prebuilt containers only, so the file stays fast enough for
-//! the 7-lane shared machine.
-//!
-//! Laws come from the plan §H3 plus `fitshc/src/bin/fitshc/build.rs` /
-//! `main.rs` / `burn_wire.rs` at fullnode `b763451e`.
+//! Build output layout, project selection, overrides and diagnostic behavior.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -26,14 +10,9 @@ use vm::calc::sha256_bytes;
 const EXE: &str = env!("CARGO_BIN_EXE_fitshc");
 const FIXTURES: &str = "tests/fixtures/build-surface";
 
-/// CONTRACT-type address (the one every hardening fixture reuses).
 const CONTRACT_ADDR: &str = "emqjNS9PscqdBpMtnC3Jfuc4mvZUPYTPS";
 /// USER-type address — rejected where a contract address is required.
 const USER_ADDR: &str = "1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9";
-
-// ---------------------------------------------------------------------------
-// harness
-// ---------------------------------------------------------------------------
 
 struct Proj {
     dir: PathBuf,
@@ -89,6 +68,7 @@ impl Proj {
 
     fn build_in(&self, cwd: &Path, args: &[&str]) -> (Option<i32>, String, String) {
         let out = Command::new(EXE)
+            .args(["--address-policy", "35:0:1:5"])
             .arg("build")
             .args(args)
             .current_dir(cwd)
@@ -184,13 +164,6 @@ fn const_slot_report(c: &Value) -> String {
     )
 }
 
-// ---------------------------------------------------------------------------
-// A1 · artifact-set matrix
-// ---------------------------------------------------------------------------
-
-/// A kernel-free contract unit ships exactly `.code` + `.contractmap.json` +
-/// `.build.json` under `<target>/release` — no `.lockscript`, no `.deploy.json`
-/// (retired), no `.hcf1` (no kernel), nothing else.
 #[test]
 fn contract_unit_release_artifact_set() {
     let p = Proj::new("set-contract");
@@ -323,14 +296,6 @@ fn explicit_unit_selects_and_unknown_unit_errors() {
     );
 }
 
-// ---------------------------------------------------------------------------
-// A2 · build.json schema
-// ---------------------------------------------------------------------------
-
-/// Field-set snapshot of a plain contract build (no toml, no kernel): the
-/// manifest has exactly the documented top-level keys, `kernels` is empty,
-/// `fitsh_toml_sha256` is null, and both digests are real sha256 of the
-/// bytes on disk (the source_hash + output face of plan §H3 item 2).
 #[test]
 fn build_json_field_set_snapshot_plain_contract() {
     let p = Proj::new("schema-contract");
@@ -347,8 +312,6 @@ fn build_json_field_set_snapshot_plain_contract() {
             "kernels",
             "output",
             "flags",
-            // Every contract build carries the burn relocation table (the
-            // burnable list; empty here) — the C9 wire-A face.
             "burn_relocation",
         ]),
         "top-level field set drifted: {doc}"
@@ -383,7 +346,6 @@ fn build_json_field_set_snapshot_plain_contract() {
         keys_of(flags),
         BTreeSet::from([
             "header_check",
-            // the retired `use_cache` face → `prefer_artifacts` (B1/84ae5017).
             "prefer_artifacts",
             "strict",
             "assert_as_require_line",
@@ -433,7 +395,6 @@ fn build_json_field_set_snapshot_lockscript() {
             "output",
             "flags",
             "address",
-            // The lockscript face of the relocation table: the burn PLAN.
             "burn_relocation",
         ]),
         "lockscript manifest field set drifted: {doc}"
@@ -593,10 +554,6 @@ fn const_type_mismatch_directed_error() {
     );
 }
 
-/// Address-slot `default_addr` semantics (plan §H3 item 2): an INLINE
-/// `library [Callee: <addr>]` records the address itself; a name-only slot
-/// resolved by `[addr]` records `null` (the resolved value is a binding, not
-/// a default) and the burn record carries the bound value instead.
 #[test]
 fn default_addr_inline_is_some_and_name_only_binding_is_null() {
     // Inline: no bindings at all → plain compile, default_addr = the address.
@@ -675,10 +632,6 @@ fn toml_digest_lands_in_the_manifest() {
     );
 }
 
-// ---------------------------------------------------------------------------
-// A3 · --require-burn vs the recompile fallback
-// ---------------------------------------------------------------------------
-
 /// `--require-burn` with a burnable binding succeeds: the burn section
 /// marks `recompiled: false`, carries the binding, and stdout announces the
 /// burn (no silent fallback).
@@ -755,10 +708,6 @@ fn require_burn_without_bindings_is_a_plain_build() {
     );
 }
 
-/// Without `--require-burn` the same unburnable binding falls back to a
-/// full recompile — loudly: warning on stderr, the record marks
-/// `recompiled: true`, the served bytes equal the variant-source build (the
-/// C9 differential law through the build CLI).
 #[test]
 fn fallback_serves_recompile_marked_and_variant_equal() {
     let p = Proj::new("rb-fallback");
@@ -789,10 +738,6 @@ fn fallback_serves_recompile_marked_and_variant_equal() {
     );
 }
 
-// ---------------------------------------------------------------------------
-// A4 · resolution chains (--calc / --body / --header-path / --use-cache)
-// ---------------------------------------------------------------------------
-
 /// Kernel resolution priority: `--calc` (override) > fitsh body > `.rs`
 /// source > prebuilt `.hcf1`. The poisoned `hash.rs` (meta that fails to
 /// parse) is the tripwire: reaching it fails the build, so exit codes alone
@@ -808,6 +753,7 @@ fn calc_override_beats_poisoned_source_and_prebuilt() {
     p.fixture("kernel_body.fitsh", "body.mk.fitsh");
     let hcf1 = p.dir.join("hash.hcf1");
     let img = Command::new(EXE)
+        .args(["--address-policy", "35:0:1:5"])
         .arg("image")
         .arg(p.dir.join("body.mk.fitsh"))
         .arg("-o")
@@ -864,6 +810,7 @@ fn use_cache_flips_body_vs_prebuilt_order() {
     p.fixture("kernel_poison.rs", "hash.rs");
     p.fixture("kernel_body.fitsh", "body.mk.fitsh");
     let img = Command::new(EXE)
+        .args(["--address-policy", "35:0:1:5"])
         .arg("image")
         .arg(p.dir.join("body.mk.fitsh"))
         .arg("-o")
@@ -955,11 +902,6 @@ fn body_chain_sibling_explicit_and_outside_rejected() {
     assert!(err.contains("outside the entry directory"), "{err}");
 }
 
-/// `--header-path` extends the header search: a WRONG-signature header found
-/// through it fails the `--header-check` build with the directed type error;
-/// the RIGHT-signature header passes; an empty search dir (header not found)
-/// keeps the build legal; and without `--header-check` the wrong header is
-/// simply not consulted (default OFF, golden T7 C2).
 #[test]
 fn header_path_extends_the_header_search() {
     let p = Proj::new("header-path");
@@ -999,10 +941,6 @@ fn header_path_extends_the_header_search() {
     // Default OFF: the wrong header present is not consulted.
     p.ok(&["hc.fitsh", "--header-path", wrong.to_str().unwrap()]);
 }
-
-// ---------------------------------------------------------------------------
-// A5 · --const / --addr compile-time overrides
-// ---------------------------------------------------------------------------
 
 /// `--const` overriding the source default burns the CLI value in: the
 /// artifact equals the variant-source build with the same value inline (the
@@ -1102,10 +1040,6 @@ fn addr_binding_burns_into_the_template() {
         "the binding is not a default: {doc}"
     );
 }
-
-// ---------------------------------------------------------------------------
-// A6 · multi-unit files / --all / pack
-// ---------------------------------------------------------------------------
 
 /// `--all` over a `[project] entries` pack builds every entry; the shared
 /// `[const]` chain applies per unit (unit with the slot burns it, unit
@@ -1246,6 +1180,7 @@ fn project_main_fallback_positive_and_negative() {
     // From a deep subdirectory: discovery walks upward.
     let deep = p.mkdir("a/b/c");
     let out = std::process::Command::new(EXE)
+        .args(["--address-policy", "35:0:1:5"])
         .arg("build")
         .current_dir(&deep)
         .env("FITSHC_CACHE", p.dir.join("cache"))

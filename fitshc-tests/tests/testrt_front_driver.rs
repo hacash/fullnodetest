@@ -1,12 +1,6 @@
-//! TESTRT WP-H H1 — frontend driver tests (production parsing, roles, unit
-//! composition, symbol injection, level-1 folding, lint, includes) plus an
-//! on-chain execution smoke: main-call templates and folded payloads are
-//! submitted as real transactions through `txbuild` + `SimExec`, exactly the
-//! way the run backend (H2) will submit them (addrlist law included).
-//!
-//! FT real-asset cases (m0 / core prototype) are existence-guarded: they run
-//! when the FT checkout is present at the documented path and skip
-//! otherwise.
+//! Verify debug syntax, role resolution, templates, composition, lint,
+//! include handling and execution through txbuild and SimExec.
+//! The DeFi samples are required compatibility fixtures.
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -24,16 +18,6 @@ fn fixtures_dir() -> PathBuf {
 }
 
 fn ft_dir() -> PathBuf {
-    // FIX WP6: worktree override — the corpus-coupled asserts must be able to
-    // target a corpus worktree (e.g. fullnodetest-f5c) while the canonical
-    // checkout is owned by a concurrent WP.
-    if let Some(dir) = std::env::var_os("FITSHC_FT_DIR") {
-        return PathBuf::from(dir);
-    }
-    // BTP T8: default to the corpus this test crate belongs to (the repo root
-    // is the parent of the package dir), so a checkout/worktree always drives
-    // its own defi-tests assets instead of a fixed absolute path that pointed
-    // at the canonical checkout.
     Path::new(env!("CARGO_MANIFEST_DIR"))
         .parent()
         .expect("package dir has a parent")
@@ -73,7 +57,7 @@ const STATE_BASIC: &str = r#"{
 #[test]
 fn productions_parse_names_and_manifest() {
     let entry = fixtures_dir().join("basic.test.fitsh");
-    let pf = prepare_file(&entry, STATE_BASIC).expect("prepare");
+    let pf = prepare_file(&entry, STATE_BASIC, &hacash_params::address_policy()).expect("prepare");
     assert_eq!(pf.sections.len(), 1);
     let sec = &pf.sections[0];
     assert_eq!(sec.section, "basic");
@@ -85,7 +69,7 @@ fn productions_parse_names_and_manifest() {
     assert!(sec.names.accounts.contains_key("alice"));
     assert!(sec.names.accounts.contains_key("bob"));
 
-    // Bare import (§5.1): the world-layer anchor identity rides the
+    // Bare import: the world-layer anchor identity rides the
     // STATE_BASIC names node — an address-only passless entry (the
     // account-version address cannot sign) carrying the retired
     // explicit-address library's address.
@@ -99,7 +83,7 @@ fn productions_parse_names_and_manifest() {
     );
 
     // Deploy manifest: one deploy, by alice, gas 99, deterministic address
-    // (BTP T6: the ordered prelude steps; `deploy_steps` filters the deploys).
+    // (T6: the ordered prelude steps; `deploy_steps` filters the deploys).
     let deploys: Vec<_> = sec.deploy_steps().collect();
     assert_eq!(deploys.len(), 1);
     let dep = deploys[0];
@@ -110,7 +94,13 @@ fn productions_parse_names_and_manifest() {
     let alice_addr = Address::from(*sec.names.accounts["alice"].address());
     assert_eq!(
         dep.addr,
-        vm::ContractAddress::calculate(&alice_addr, &field::Uint4::from(1u32)).to_addr()
+        vm::ContractAddress::calculate(
+            &alice_addr,
+            &field::Uint4::from(1u32),
+            &hacash_params::address_policy()
+        )
+        .unwrap()
+        .to_addr()
     );
     assert_eq!(sec.names.contracts["Counter"], dep.addr);
 
@@ -132,7 +122,7 @@ fn productions_parse_names_and_manifest() {
         ]
     );
 
-    // Root lib table (plan §domain-table, B1): the slot-0 __main__ dummy + the
+    // Root lib table: the slot-0 __main__ dummy + the
     // injected pair at EXACTLY the declared slots 254/255 (declared order —
     // the fixture writes `lib main = 255` first). Link lines (deploy /
     // import anchors) and accounts are ADDRESS VALUES now: declared
@@ -149,7 +139,7 @@ fn productions_parse_names_and_manifest() {
     assert!(!root.libs.iter().any(|(n, _)| n == "Anchor"));
 
     // Template addrlist order: only referenced contracts (first-appearance).
-    // GP Phase A: the template carries the RESOLVED addresses (names are
+    // The template carries the RESOLVED addresses (names are
     // bound at compile time), so the single entry is Counter's address.
     assert_eq!(
         sec.maincalls["tx_plain"].contracts,
@@ -231,7 +221,7 @@ fn closed_set_grammar_errors() {
     ];
     for (name, text, needle) in cases {
         let p = scratch(name, &format!("pragma fitsh 1.0.0\n{text}"));
-        let err = match prepare_file(&p, "{}") {
+        let err = match prepare_file(&p, "{}", &hacash_params::address_policy()) {
             Ok(_) => panic!("{name}: expected an error"),
             Err(e) => e,
         };
@@ -239,8 +229,8 @@ fn closed_set_grammar_errors() {
     }
 }
 
-/// REFACTOR-LIST §5.1 (bare `account X` imports the world-layer identity)
-/// + §3.5 (default-`by` three-level fallback: in-section key-carrying
+/// Bare `account X` imports the world-layer identity.
+/// Default `by` resolves to the first in-section key-carrying
 /// binding in source order → world layer's first passphrase entry in JSON
 /// order → the system caller).
 #[test]
@@ -262,7 +252,7 @@ fn bare_account_imports_and_default_by_three_level_fallback() {
             name,
             &format!("pragma fitsh 1.0.0\ndebug s {{\n{decls}\n function t() {{ }} }}\n"),
         );
-        prepare_file(&p, state)
+        prepare_file(&p, state, &hacash_params::address_policy())
     };
     // ① Level 1 — a bare import whose world entry carries a passphrase is
     // a key-carrying binding: default `by` resolves to it, and the name
@@ -295,7 +285,8 @@ fn bare_account_imports_and_default_by_three_level_fallback() {
         "r35_level3_caller",
         "pragma fitsh 1.0.0\ndebug s { function t() { } }\n",
     );
-    let pf = prepare_file(&p, "{}").expect("caller fallback prepares");
+    let pf =
+        prepare_file(&p, "{}", &hacash_params::address_policy()).expect("caller fallback prepares");
     assert_eq!(pf.sections[0].default_by, "caller");
     // An import of a name the world layer does not carry is a compile
     // error (an import needs a source).
@@ -309,12 +300,8 @@ fn bare_account_imports_and_default_by_three_level_fallback() {
     );
 }
 
-/// REFACTOR-LIST §3.2 (the source-name deploy's `src:` slot of the GP-C T3
-/// map form `deploy X = { src: "stem", by: …, gas_max: …, construct: … }` —
-/// stem resolution reuses the `{stem}.fitsh` → `{stem}.code` fallback) +
-/// §3.3 (the gas/construct map slots accept const references; bytes consts
-/// may derive through `++`) + the fused/tuple → map equivalence (§3.4;
-/// GP-C T3 migrated the spellings, the resolution law is unchanged).
+/// Deploys resolve a source stem to a FitSH file or its code fallback.
+/// The gas and construct fields accept constant expressions.
 #[test]
 fn fused_source_deploy_and_const_hoisting() {
     // Stage a scratch project: a copy of Counter.fitsh and a raw .code twin.
@@ -345,7 +332,7 @@ fn fused_source_deploy_and_const_hoisting() {
             ),
         )
         .unwrap();
-        prepare_file(&p, "{}")
+        prepare_file(&p, "{}", &hacash_params::address_policy())
     };
     // (a) fused stem → `{stem}.fitsh` fallback (compiled contract payload).
     let pf_fused = prep(
@@ -369,7 +356,7 @@ fn fused_source_deploy_and_const_hoisting() {
     .expect("code stem");
     let dep = pf.sections[0].deploy_steps().next().expect("deploy step");
     assert_eq!(dep.code.as_deref(), Some(&code_bytes[..]));
-    // (c) §3.4 equivalence: the fused stem and the no-source sibling
+    // (c) equivalence: the fused stem and the no-source sibling
     // fallback (`deploy Counter = { by: a, gas_max: 60 }` → sibling `Counter.fitsh`) plan
     // the SAME deterministic address (same source, same deployer, same
     // nonce stream position) — the retired two-line pairing resolved to the
@@ -395,7 +382,7 @@ fn fused_source_deploy_and_const_hoisting() {
     assert_eq!(dep.gas_max, 60);
     assert_eq!(dep.construct, vec![0x00, 0x11, 0x22]);
     assert_eq!(dep.addr, fused.addr, "same modifiers → same address");
-    // Golden T7 C6: the u8 ceiling is no longer a compile-time rule — a
+    // Golden C6: the u8 ceiling is no longer a compile-time rule — a
     // wide gas const rides prepare (any unsigned width), and the range
     // failure happens where the deploy tx encodes its 1-byte gas field
     // (runtime; the main repo's t7_c6 proof test pins that face).
@@ -439,17 +426,9 @@ fn fused_source_deploy_and_const_hoisting() {
             "const B = NOPE ++ 0x22",
             "unknown const 'NOPE' in a constant expression",
         ),
-        // GP-C T3: the old tuple-grammar `fused_stem_alone` negative
-        // (`deploy C = ("x")`, "expected ','") is gone — a src-only map
-        // deploy is the LEGAL all-defaults form now, so the shape negative
-        // at this spot is an unknown map key instead.
         (
-            // wire-B (fsr/c9w f14837a2) re-homed the C6-era unknown-key
-            // face: a non-built-in brace key is a BINDING now, matched
-            // against the unit's slots at plan time (the plan-time
-            // unknown-name error is pinned fullnode-side in
-            // burn_wire_tests). What stays directed at parse is the
-            // binding value's const-override typing.
+            // Unknown map keys bind unit slots during planning. Parsing
+            // still enforces the type of each override.
             "unknown_map_key",
             "deploy C = { frob: \"x\" }",
             "const override expects an account name, integer, bool, or address",
@@ -465,7 +444,7 @@ fn fused_source_deploy_and_const_hoisting() {
             ),
         )
         .unwrap();
-        let err = match prepare_file(&p, "{}") {
+        let err = match prepare_file(&p, "{}", &hacash_params::address_policy()) {
             Ok(_) => panic!("{name}: expected an error"),
             Err(e) => e,
         };
@@ -505,14 +484,9 @@ fn role_and_main_static_errors() {
             "debug s { function f() { }\n function t() { f() } }\n",
             "not found",
         ),
-        // (GP Phase A T4: the `maincall_test_hook` row retired — a main-call
-        // body calling test.* compiles now; pinned by
-        // maincall_test_hook_compiles_with_the_test_slot_bound below.)
         (
             "maincall_main_hook",
-            // The main binding is equally absent from main-call units (the
-            //
-            // the natural no-lib-binding error.
+            // Main-call units have no main library binding.
             "debug s {\n lib main = 255\n lib test = 254\n function f() { main.f() }\n function t() { var r = main.f() } }\n",
             "no lib binding 'main'",
         ),
@@ -524,7 +498,7 @@ fn role_and_main_static_errors() {
     ];
     for (name, text, needle) in cases {
         let p = scratch(name, &format!("pragma fitsh 1.0.0\n{text}"));
-        let err = match prepare_file(&p, "{}") {
+        let err = match prepare_file(&p, "{}", &hacash_params::address_policy()) {
             Ok(_) => panic!("{name}: expected an error"),
             Err(e) => e,
         };
@@ -532,14 +506,9 @@ fn role_and_main_static_errors() {
     }
 }
 
-/// REFACTOR §1.A.6 + plan §domain-table (B1 D3): `test` / `main` are reserved
-/// harness slot names — a binding production (account / deploy / const /
-/// FUNCTION) taking one is a directed compile error (the retired `library`
-/// production is gone — its spellings now fail the closed set, see
-/// `closed_set_grammar_errors`). The old "function names are unrestricted"
-/// exemption is retired with the domain-table law: the reservation guards
-/// every debug-segment binding kind except the `lib` rows themselves
-/// (contract blocks are exempt — a different parser).
+/// The debug harness reserves `test` and `main` for lib rows. Account,
+/// deployment, constant and function declarations must reject both names.
+/// Contract blocks use their own namespace.
 #[test]
 fn reserved_binding_names_rejected() {
     let cases: &[(&str, &str)] = &[
@@ -574,7 +543,7 @@ fn reserved_binding_names_rejected() {
     ];
     for (name, text) in cases {
         let p = scratch(name, &format!("pragma fitsh 1.0.0\n{text}"));
-        let err = match prepare_file(&p, "{}") {
+        let err = match prepare_file(&p, "{}", &hacash_params::address_policy()) {
             Ok(_) => panic!("{name}: expected an error"),
             Err(e) => e,
         };
@@ -590,7 +559,7 @@ fn reserved_binding_names_rejected() {
         "pragma fitsh 1.0.0\ndebug s {\n lib main = 255\n lib test = 254\n function maincall() { assert 1 == 1 }\n \
          function t() { var r = main.maincall()\n assert r[\"ok\"] }\n }\n",
     );
-    let pf = prepare_file(&p, "{}");
+    let pf = prepare_file(&p, "{}", &hacash_params::address_policy());
     assert!(
         pf.is_ok(),
         "function named 'maincall' must stay legal: {:?}",
@@ -607,7 +576,7 @@ fn deploy_third_argument_is_a_directed_error() {
         "deploy_arity",
         "pragma fitsh 1.0.0\ndebug s {\n lib main = 255\n lib test = 254\n function t() { test.deploy(\"C\", 0x, 5) }\n }\n",
     );
-    let err = match prepare_file(&p, "{}") {
+    let err = match prepare_file(&p, "{}", &hacash_params::address_policy()) {
         Ok(_) => panic!("expected an error"),
         Err(e) => e,
     };
@@ -617,21 +586,15 @@ fn deploy_third_argument_is_a_directed_error() {
     );
 }
 
-/// GP Phase A T4 retired by plan §domain-table (B1): a main-call unit projects
-/// NEITHER `main` NOR `test` — its addrlist is [signer, referenced
-/// contracts...] with NO test slot, and the synthetic test-slot address
-/// (`…0x7e`) is deleted. A main-call body reaching the `test` binding is
-/// therefore the natural compile-time `no lib binding 'test'` error (the
-/// old "compiles + fails on chain" retirement shape is gone). The twin
-/// `main.` pin lives in `role_and_main_static_errors`
-/// (`maincall_main_hook`).
+/// A main-call unit sees the signer and referenced contracts. Accessing
+/// the test library from that unit must fail during compilation.
 #[test]
 fn test_hook_inside_a_maincall_is_a_compile_error() {
     let p = scratch(
         "hook_shape",
         "debug s {\n lib main = 255\n lib test = 254\n function f() { test.height() }\n function t() { var r = main.f() } }\n",
     );
-    let err = match prepare_file(&p, "{}") {
+    let err = match prepare_file(&p, "{}", &hacash_params::address_policy()) {
         Ok(_) => panic!("a main-call body calling test.* must not compile"),
         Err(e) => e,
     };
@@ -642,10 +605,10 @@ fn test_hook_inside_a_maincall_is_a_compile_error() {
 }
 
 // ---------------------------------------------------------------------------
-// One materialization path (BTP T4: the constant-folding registry is gone)
+// One materialization path (T4: the constant-folding registry is gone)
 // ---------------------------------------------------------------------------
 
-/// BTP T4: the frontend registers ONE template per main-call name — no
+/// the frontend registers ONE template per main-call name — no
 /// per-constant-argument folded payloads (`find_const_payload` is gone with
 /// the registry). Constant call sites, variable call sites and the
 /// zero-argument form all ride the same template codes; the runtime burns
@@ -655,7 +618,7 @@ fn test_hook_inside_a_maincall_is_a_compile_error() {
 #[test]
 fn const_and_variable_args_share_one_template_path() {
     let entry = fixtures_dir().join("basic.test.fitsh");
-    let pf = prepare_file(&entry, STATE_BASIC).expect("prepare");
+    let pf = prepare_file(&entry, STATE_BASIC, &hacash_params::address_policy()).expect("prepare");
     let sec = &pf.sections[0];
 
     // One template per name; the parameterized one declares its params (the
@@ -690,26 +653,30 @@ fn const_and_variable_args_share_one_template_path() {
     let _ = std::fs::create_dir_all(&dir);
     let state = dir.join("state.json");
     std::fs::write(&state, STATE_BASIC).unwrap();
-    let report = fitshc::testrt::run_test_file(
-        &entry,
-        TestRtOptions {
-            state: Some(state),
-            bless: false,
-            locked: false,
-            // T15: strict lock compare.
-            ignore_lock_height: false,
-            debug_mode: true,
-            guards: fitshc::testrt::GuardConfig::default(),
-            selectors: Vec::new(),
-            json: false,
-            prune: false,
-            assert_lines: false,
-            require_as_assert: false,
-            verbose: false,
-            guard_level: vm::lang::syntax::GuardLevel::default(),
-            cli: Default::default(),
-        },
-    );
+    let run = |path: &Path, bless: bool| {
+        fitshc::testrt::run_test_file(
+            path,
+            TestRtOptions {
+                state: Some(state.clone()),
+                bless,
+                locked: false,
+                // strict lock compare.
+                ignore_lock_height: false,
+                debug_mode: true,
+                guards: fitshc::testrt::GuardConfig::default(),
+                selectors: Vec::new(),
+                json: false,
+                prune: false,
+                assert_lines: false,
+                require_as_assert: false,
+                verbose: false,
+                guard_level: vm::lang::syntax::GuardLevel::default(),
+                cli: Default::default(),
+            },
+            &hacash_params::address_policy(),
+        )
+    };
+    let report = run(&entry, false);
     assert!(
         report.error.is_none(),
         "prepare/run error: {:?}",
@@ -719,14 +686,41 @@ fn const_and_variable_args_share_one_template_path() {
     assert_eq!(report.failed, 1);
     let failed = &report.roots[2];
     assert_eq!(failed.id, "basic::root_runtime_arg");
-    assert!(
-        failed
-            .failure
-            .as_deref()
-            .is_some_and(|f| f.contains("assert failed")),
-        "the variable arg must reach the contract's assert: {:?}",
-        failed.failure
+    assert!(!failed.ok);
+
+    // The root report intentionally has no machine-readable trap fields.
+    // Replay the same call with receipt assertions in a scratch fixture.
+    let source = std::fs::read_to_string(&entry).unwrap();
+    let assert_line = source
+        .lines()
+        .position(|l| l.trim() == "assert v == 15 + extra")
+        .expect("tx_composed assertion")
+        + 1;
+    let checks = format!(
+        r#"var r = main.tx_composed(n, 0)
+        assert !r["ok"]
+        assert test.fail_stage(r) == "vm"
+        assert test.fail_kind(r) == "require"
+        assert test.fail_value(r) == {assert_line}
+        assert test.fail_cause(r) == {}
+        assert test.fail_host(r) is nil"#,
+        vm::rt::ItrErrCode::UserAbort.sys_code()
     );
+    let checked = source.replace(
+        "var r = main.tx_composed(n, 0)\n        assert r[\"ok\"]",
+        &checks,
+    );
+    assert_ne!(source, checked, "missing variable call in fixture");
+    let replay = dir.join("basic.test.fitsh");
+    std::fs::copy(
+        fixtures_dir().join("Counter.fitsh"),
+        dir.join("Counter.fitsh"),
+    )
+    .unwrap();
+    std::fs::write(&replay, checked).unwrap();
+    let observed = run(&replay, true);
+    std::fs::remove_dir_all(dir).unwrap();
+    assert!(observed.ok() && observed.passed == 4, "{observed:?}");
 }
 
 // ---------------------------------------------------------------------------
@@ -738,7 +732,7 @@ fn const_and_variable_args_share_one_template_path() {
 #[test]
 fn templates_and_payloads_execute_on_chain() {
     let entry = fixtures_dir().join("basic.test.fitsh");
-    let pf = prepare_file(&entry, STATE_BASIC).expect("prepare");
+    let pf = prepare_file(&entry, STATE_BASIC, &hacash_params::address_policy()).expect("prepare");
     let sec = &pf.sections[0];
 
     // Base chain: state.json + the prelude deploy manifest (real txs).
@@ -749,7 +743,12 @@ fn templates_and_payloads_execute_on_chain() {
     for (name, addr) in &sec.names.contracts {
         names_map.insert(name.clone(), *addr);
     }
-    let mut exec = SimExec::from_state_json(Some(&pf.state_text), &names_map).expect("chain");
+    let mut exec = SimExec::from_state_json(
+        Some(&pf.state_text),
+        &names_map,
+        &hacash_params::address_policy(),
+    )
+    .expect("chain");
     let mut ts = pf.base_timestamp;
     for dep in sec.deploy_steps() {
         let cost = fitshc::plan::estimate_deploy_cost(
@@ -757,6 +756,7 @@ fn templates_and_payloads_execute_on_chain() {
             &pf.fee,
             dep.nonce,
             &dep.construct,
+            &hacash_params::address_policy(),
         );
         let tx = txbuild::build_deploy_tx(
             &sec.names,
@@ -807,7 +807,7 @@ fn templates_and_payloads_execute_on_chain() {
     let (ok, err) = submit(&mut exec, "alice", 99, &tpl.codes, &tpl.contracts);
     assert!(ok, "tx_plain template failed: {err:?}");
 
-    // A parameterized template's RAW codes must NOT run un-burned: BTP T4
+    // A parameterized template's RAW codes must NOT run un-burned: T4
     // moved the argument supply to the runtime burn in front of the param
     // prelude — codes submitted without the burn decode garbage arguments
     // and revert (the assert fires). The burned constant/variable forms run
@@ -821,13 +821,13 @@ fn templates_and_payloads_execute_on_chain() {
 }
 
 // ---------------------------------------------------------------------------
-// Driver lint (RULES-MAPPING §5.3)
+// Driver lint
 // ---------------------------------------------------------------------------
 
 #[test]
 fn cross_step_splice_lint_reports() {
     let entry = fixtures_dir().join("lint.test.fitsh");
-    let pf = prepare_file(&entry, "{}").expect("prepare");
+    let pf = prepare_file(&entry, "{}", &hacash_params::address_policy()).expect("prepare");
     let sec = &pf.sections[0];
     assert_eq!(sec.lints.len(), 1, "expected exactly one lint");
     let lint = &sec.lints[0];
@@ -841,13 +841,13 @@ fn cross_step_splice_lint_reports() {
 }
 
 // ---------------------------------------------------------------------------
-// Includes (§3.2.1 law)
+// Includes (law)
 // ---------------------------------------------------------------------------
 
 #[test]
 fn includes_merge_sections_with_collision_guard() {
     let entry = fixtures_dir().join("inc_main.test.fitsh");
-    let pf = prepare_file(&entry, "{}").expect("prepare");
+    let pf = prepare_file(&entry, "{}", &hacash_params::address_policy()).expect("prepare");
     let mut names: Vec<&str> = pf.sections.iter().map(|s| s.section.as_str()).collect();
     names.sort();
     assert_eq!(names, ["mainsec", "subsec"]);
@@ -870,7 +870,7 @@ fn includes_merge_sections_with_collision_guard() {
         ),
     )
     .unwrap();
-    let err = match prepare_file(&dup, "{}") {
+    let err = match prepare_file(&dup, "{}", &hacash_params::address_policy()) {
         Ok(_) => panic!("duplicate section must fail"),
         Err(e) => e,
     };
@@ -878,58 +878,16 @@ fn includes_merge_sections_with_collision_guard() {
 }
 
 // ---------------------------------------------------------------------------
-// FT real assets (existence-guarded)
+// DeFi fixtures from fullnodetest/defi-tests
 // ---------------------------------------------------------------------------
 
-fn prepare_ft(rel: &str, state_rel: &str) -> Option<(fitshc::testrt_front::PreparedFile, String)> {
+fn prepare_ft(rel: &str, state_rel: &str) -> (fitshc::testrt_front::PreparedFile, String) {
     let entry = ft_dir().join(rel);
-    if !entry.exists() {
-        eprintln!("skipping (FT not present): {}", entry.display());
-        return None;
-    }
-    let state_text = std::fs::read_to_string(ft_dir().join(state_rel)).expect("state.json");
-    Some((
-        prepare_file(&entry, &state_text).expect("FT prepare"),
-        state_text,
-    ))
-}
-
-/// REFACTOR WP-R1 interim gate: the FT assets still spell the retired
-///
-/// The two tests asserting the POST-migration maincall shape skip while the
-///
-fn ft_still_pre_w3(rel: &str) -> bool {
-    let entry = ft_dir().join(rel);
-    if !entry.exists() {
-        return false; // absent FT skips through prepare_ft's own guard
-    }
-    let src = std::fs::read_to_string(&entry).unwrap_or_default();
-    let pre = src.contains("test.run(");
-    if pre {
-        eprintln!("skipping (FT pre-W3 form, test.run still in source): {rel}");
-    }
-    pre
-}
-
-/// REFACTOR WP-R35 interim gate: the FT assets still spell the retired
-/// `library` production (by-name pairing / explicit-address binding) until
-/// the FT migration batch rewrites them to the fused deploy form + bare
-/// world-anchor imports. Unlike `test.run` (a method call — parse-legal
-/// through the transition, faults at runtime), `library` is a keyword: the
-/// closed-set retirement makes PREPARE fail, so tests that prepare FT
-/// sources skip while the old spelling is present (known impact,
-///
-fn ft_still_pre_r35(rel: &str) -> bool {
-    let entry = ft_dir().join(rel);
-    if !entry.exists() {
-        return false; // absent FT skips through prepare_ft's own guard
-    }
-    let src = std::fs::read_to_string(&entry).unwrap_or_default();
-    let pre = src.lines().any(|l| l.trim_start().starts_with("library "));
-    if pre {
-        eprintln!("skipping (FT pre-R35 form, library still in source): {rel}");
-    }
-    pre
+    let state = std::fs::read_to_string(ft_dir().join(state_rel)).expect("state.json");
+    (
+        prepare_file(&entry, &state, &hacash_params::address_policy()).expect("DeFi fixture"),
+        state,
+    )
 }
 
 /// m0 (bridge, three cases): full production surface — by-name library with
@@ -937,12 +895,7 @@ fn ft_still_pre_r35(rel: &str) -> bool {
 /// default-`by` anchor (vault), and zero-argument templates only.
 #[test]
 fn ft_m0_bridge_prepares() {
-    if ft_still_pre_w3("m0/bridge.test.fitsh") {
-        return;
-    }
-    let Some((pf, _)) = prepare_ft("m0/bridge.test.fitsh", "bridge/state.json") else {
-        return;
-    };
+    let (pf, _) = prepare_ft("m0/bridge.test.fitsh", "bridge/state.json");
     let sec = &pf.sections[0];
     assert_eq!(sec.section, "bridge");
     assert_eq!(sec.default_by, "vault");
@@ -967,7 +920,7 @@ fn ft_m0_bridge_prepares() {
         ["construct_ok_min3", "deposit_hac_ok", "rec_revert_period0"]
     );
     assert_eq!(sec.maincalls.len(), 4);
-    // BTP T4: no folding registry — the zero-argument run point's template
+    // no folding registry — the zero-argument run point's template
     // registers once and submits its codes as-is (vacuously all-constant).
     assert!(sec.maincalls.contains_key("construct_ok_min3_tx"));
     assert!(
@@ -981,18 +934,9 @@ fn ft_m0_bridge_prepares() {
 /// pin to the file-order cumulative nonce law (calculate(alice, 1/2)), the
 /// declared contracts must resolve through the identity table, and the
 /// sanctioned tx_open composition must stay lint-free.
-/// (FIX WP1: the retired old-lock key pairing pin — "every root matches an
-///
-/// old `*.test.lock` assets; the migration-era §3.4.7 precondition has no
-/// remaining counterparty.)
 #[test]
 fn ft_core_prototype_prepares() {
-    if ft_still_pre_w3("core/PoolCore.test.fitsh") {
-        return;
-    }
-    let Some((pf, _)) = prepare_ft("core/PoolCore.test.fitsh", "core/state.json") else {
-        return;
-    };
+    let (pf, _) = prepare_ft("core/PoolCore.test.fitsh", "core/state.json");
     let sec = &pf.sections[0];
     assert_eq!(sec.section, "poolcore");
     assert_eq!(sec.default_by, "alice");
@@ -1001,11 +945,23 @@ fn ft_core_prototype_prepares() {
     let alice = Address::from(*sec.names.accounts["alice"].address());
     assert_eq!(
         deploys[0].addr,
-        vm::ContractAddress::calculate(&alice, &field::Uint4::from(1u32)).to_addr()
+        vm::ContractAddress::calculate(
+            &alice,
+            &field::Uint4::from(1u32),
+            &hacash_params::address_policy()
+        )
+        .unwrap()
+        .to_addr()
     );
     assert_eq!(
         deploys[1].addr,
-        vm::ContractAddress::calculate(&alice, &field::Uint4::from(2u32)).to_addr()
+        vm::ContractAddress::calculate(
+            &alice,
+            &field::Uint4::from(2u32),
+            &hacash_params::address_policy()
+        )
+        .unwrap()
+        .to_addr()
     );
 
     assert!(!sec.roots.is_empty(), "the prototype declares roots");
@@ -1021,22 +977,16 @@ fn ft_core_prototype_prepares() {
     assert!(sec.names.contracts.contains_key("Shell"));
 }
 
-/// The state.json name table resolves the m0 issuers (asset_metas) — the
-/// old-backend law: the chain builder accepts the same names map.
+/// The chain builder resolves the m0 issuers from the state's names map.
 #[test]
 fn ft_state_names_drive_chain_builder() {
-    if ft_still_pre_r35("m0/bridge.test.fitsh") {
-        return;
-    }
-    let Some((pf, state_text)) = prepare_ft("m0/bridge.test.fitsh", "bridge/state.json") else {
-        return;
-    };
+    let (pf, state_text) = prepare_ft("m0/bridge.test.fitsh", "bridge/state.json");
     let sec = &pf.sections[0];
     // Bbal/Bdec are asset_metas issuer names in bridge/state.json.
     let text = std::fs::read_to_string(ft_dir().join("bridge/state.json")).unwrap();
     assert!(text.contains("Bbal"), "state.json issuer names present");
     let map: HashMap<String, Address> = sec.state_names.clone();
-    let exec = SimExec::from_state_json(Some(&state_text), &map);
+    let exec = SimExec::from_state_json(Some(&state_text), &map, &hacash_params::address_policy());
     assert!(exec.is_ok(), "state.json resolves against the name table");
 }
 
@@ -1054,7 +1004,7 @@ fn keyword_selectors_and_splice_closure_libs() {
         "balances": { "alice": { "hac": "100:248" } },
         "storage": {}
     }"#;
-    let pf = prepare_file(&entry, state).expect("prepare");
+    let pf = prepare_file(&entry, state, &hacash_params::address_policy()).expect("prepare");
 
     // The keyword hooks parse and compile into the root bytecode.
     let sec = &pf.sections[0];
@@ -1063,7 +1013,7 @@ fn keyword_selectors_and_splice_closure_libs() {
 
     // Splice-closure lib coverage: tx_via_helper's own body has no contract
     // selector, its spliced helper does — the template binds Counter
-    // (GP Phase A: the addrlist carries Counter's resolved address).
+    // The address list carries Counter's resolved address.
     let tpl = &sec.maincalls["tx_via_helper"];
     assert_eq!(
         tpl.contracts,
@@ -1079,7 +1029,12 @@ fn keyword_selectors_and_splice_closure_libs() {
     for (name, addr) in &sec.names.contracts {
         names_map.insert(name.clone(), *addr);
     }
-    let mut exec = SimExec::from_state_json(Some(&pf.state_text), &names_map).expect("chain");
+    let mut exec = SimExec::from_state_json(
+        Some(&pf.state_text),
+        &names_map,
+        &hacash_params::address_policy(),
+    )
+    .expect("chain");
     let mut ts = pf.base_timestamp;
     for dep in sec.deploy_steps() {
         let cost = fitshc::plan::estimate_deploy_cost(
@@ -1087,6 +1042,7 @@ fn keyword_selectors_and_splice_closure_libs() {
             &pf.fee,
             dep.nonce,
             &dep.construct,
+            &hacash_params::address_policy(),
         );
         let tx = txbuild::build_deploy_tx(
             &sec.names,
@@ -1160,7 +1116,7 @@ fn link_addrs(
 #[test]
 fn shell_deploy_backfills_bare_names_explicit_and_implicit() {
     let entry = fixtures_dir().join("hfix/shell.test.fitsh");
-    let pf = prepare_file(&entry, STATE_HFIX).expect("prepare");
+    let pf = prepare_file(&entry, STATE_HFIX, &hacash_params::address_policy()).expect("prepare");
     assert_eq!(pf.sections.len(), 5);
     let alice = Address::from(*pf.sections[0].names.accounts["alice"].address());
 
@@ -1173,7 +1129,13 @@ fn shell_deploy_backfills_bare_names_explicit_and_implicit() {
         assert_eq!(dep.nonce, (i + 1) as u32, "declaration-order nonces");
         assert_eq!(
             dep.addr,
-            vm::ContractAddress::calculate(&alice, &field::Uint4::from((i + 1) as u32)).to_addr()
+            vm::ContractAddress::calculate(
+                &alice,
+                &field::Uint4::from((i + 1) as u32),
+                &hacash_params::address_policy()
+            )
+            .unwrap()
+            .to_addr()
         );
     }
     let libc = pre_deploys[0].addr;
@@ -1227,7 +1189,13 @@ fn shell_deploy_backfills_bare_names_explicit_and_implicit() {
     );
     assert_eq!(
         shell.addr,
-        vm::ContractAddress::calculate(&alice, &field::Uint4::from(4u32)).to_addr(),
+        vm::ContractAddress::calculate(
+            &alice,
+            &field::Uint4::from(4u32),
+            &hacash_params::address_policy()
+        )
+        .unwrap()
+        .to_addr(),
         "implicit planning consumed nonces 1..3 before the shell's"
     );
     assert_eq!(
@@ -1236,7 +1204,7 @@ fn shell_deploy_backfills_bare_names_explicit_and_implicit() {
         "the section's counter state covers the implicit plans"
     );
 
-    // ---- shellrt / shellrtfile / shellrtneg: runtime sections (BTP T3) ----
+    // ---- shellrt / shellrtfile / shellrtneg: runtime sections ----
     // The ONE address law: the prepared artifact carries ONLY the
     // post-PRELUDE counter state (the pinned per-root plans are gone —
     // `PreparedRoot` has no `deploy_plans`). Every root seeds a FRESH stream
@@ -1276,7 +1244,7 @@ fn shell_deploy_backfills_bare_names_explicit_and_implicit() {
     );
 }
 
-/// BTP T3 law (4), pinned end-to-end on the shell fixture: a root that
+/// law (4), pinned end-to-end on the shell fixture: a root that
 /// deploys at runtime derives the SAME contract address when it runs ALONE
 /// (selector-scoped) as in the FULL pass — every root re-seeds its deploy
 /// counter stream from the post-prelude state, so `rt_deploy_first` and
@@ -1314,7 +1282,7 @@ fn shellrt_runtime_deploys_address_identity_single_vs_full() {
         state: Some(state.clone()),
         bless: true,
         locked: false,
-        // T15: strict lock compare.
+        // strict lock compare.
         ignore_lock_height: false,
         debug_mode: true,
         guards: fitshc::testrt::GuardConfig::default(),
@@ -1329,7 +1297,8 @@ fn shellrt_runtime_deploys_address_identity_single_vs_full() {
     };
 
     // Full pass, blessed.
-    let full = fitshc::testrt::run_test_file(&entry, opts(Vec::new()));
+    let full =
+        fitshc::testrt::run_test_file(&entry, opts(Vec::new()), &hacash_params::address_policy());
     assert!(full.error.is_none(), "{:?}", full.error);
     assert_eq!(full.failed, 0, "{:?}", full.roots);
     let lock_full = std::fs::read_to_string(&full.lock_path).unwrap();
@@ -1353,7 +1322,11 @@ fn shellrt_runtime_deploys_address_identity_single_vs_full() {
         "shellrtfile::rt_deploy_first",
         "shellrtfile::rt_deploy_second",
     ] {
-        let one = fitshc::testrt::run_test_file(&entry, opts(vec![root.to_string()]));
+        let one = fitshc::testrt::run_test_file(
+            &entry,
+            opts(vec![root.to_string()]),
+            &hacash_params::address_policy(),
+        );
         assert!(one.error.is_none(), "{root}: {:?}", one.error);
         assert_eq!(one.failed, 0, "{root}: {:?}", one.roots);
     }
@@ -1376,14 +1349,24 @@ fn shellrt_runtime_deploys_address_identity_single_vs_full() {
 #[test]
 fn shell_fixture_prelude_executes_on_chain() {
     let entry = fixtures_dir().join("hfix/shell.test.fitsh");
-    let pf = prepare_file(&entry, STATE_HFIX).expect("prepare");
+    let pf = prepare_file(&entry, STATE_HFIX, &hacash_params::address_policy()).expect("prepare");
     for sec in &pf.sections[..2] {
-        let mut exec =
-            SimExec::from_state_json(Some(&pf.state_text), &sec.state_names).expect("base chain");
+        let mut exec = SimExec::from_state_json(
+            Some(&pf.state_text),
+            &sec.state_names,
+            &hacash_params::address_policy(),
+        )
+        .expect("base chain");
         let mut ts = pf.base_timestamp;
         for dep in sec.deploy_steps() {
             let sto = dep.sto().expect("contract payload");
-            let cost = fitshc::plan::estimate_deploy_cost(sto, &pf.fee, dep.nonce, &dep.construct);
+            let cost = fitshc::plan::estimate_deploy_cost(
+                sto,
+                &pf.fee,
+                dep.nonce,
+                &dep.construct,
+                &hacash_params::address_policy(),
+            );
             let tx = txbuild::build_deploy_tx(
                 &sec.names,
                 &dep.by,
@@ -1445,21 +1428,29 @@ fn shell_fixture_prelude_executes_on_chain() {
 // ---------------------------------------------------------------------------
 
 fn wacct_addr() -> Address {
-    Address::from_readable("1PiEqWshHDFWH7B57LJu2byJr4NjrmLySX").unwrap()
+    Address::from_readable(
+        "1PiEqWshHDFWH7B57LJu2byJr4NjrmLySX",
+        hacash_params::address_policy().context(),
+    )
+    .unwrap()
 }
 
 fn dup_declared_addr() -> Address {
-    Address::from_readable("1AEVUoEXrrhBKPaxGr7naCksWwKgwvp262").unwrap()
+    Address::from_readable(
+        "1AEVUoEXrrhBKPaxGr7naCksWwKgwvp262",
+        hacash_params::address_policy().context(),
+    )
+    .unwrap()
 }
 
-/// The four names consumption cases at the prepare level (REFACTOR-LIST
-/// §4.8): anchor resolution, same-name override, render-name order, and
+/// Check how preparation resolves names, including
+/// anchor resolution, same-name override, render-name order, and
 /// same-address multi-name first-hit order.
 #[test]
 fn world_names_four_projections() {
     let entry = fixtures_dir().join("names.test.fitsh");
     let state = std::fs::read_to_string(fixtures_dir().join("names-state.json")).unwrap();
-    let pf = prepare_file(&entry, &state).expect("prepare");
+    let pf = prepare_file(&entry, &state, &hacash_params::address_policy()).expect("prepare");
     assert_eq!(pf.sections.len(), 1);
     let sec = &pf.sections[0];
 
@@ -1469,8 +1460,16 @@ fn world_names_four_projections() {
     assert_eq!(sec.names.addr_of("wacct"), Some(wacct_addr()));
     // passless anchors: account-version fixed addresses, resolvable but
     // never injected and never signable.
-    let author = Address::from_readable("1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9").unwrap();
-    let pair = Address::from_readable("31h1vYVSYuh2r9f8gPfqz4MbQuoU3Gqk1x").unwrap();
+    let author = Address::from_readable(
+        "1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9",
+        hacash_params::address_policy().context(),
+    )
+    .unwrap();
+    let pair = Address::from_readable(
+        "31h1vYVSYuh2r9f8gPfqz4MbQuoU3Gqk1x",
+        hacash_params::address_policy().context(),
+    )
+    .unwrap();
     assert_eq!(sec.names.addr_of("vault"), Some(author));
     assert_eq!(sec.names.passless.len(), 3, "vault + beta + alpha");
     assert_eq!(sec.names.addr_of("beta"), Some(pair));
@@ -1522,7 +1521,7 @@ fn world_names_blind_use_stays_out_of_scope() {
         "r35_blind_world",
         &scratch_src("root_blind", "        var x = wacct"),
     );
-    let err = match prepare_file(&p, &state) {
+    let err = match prepare_file(&p, &state, &hacash_params::address_policy()) {
         Ok(_) => panic!("bare world name must not resolve in the body scope"),
         Err(e) => e,
     };
@@ -1538,7 +1537,7 @@ fn world_names_blind_use_stays_out_of_scope() {
         "r35_blind_plain",
         &scratch_src("root_blind_plain", "        var x = ghostname"),
     );
-    let err = match prepare_file(&p, &state) {
+    let err = match prepare_file(&p, &state, &hacash_params::address_policy()) {
         Ok(_) => panic!("bare unknown name must not resolve"),
         Err(e) => e,
     };
@@ -1550,7 +1549,8 @@ fn world_names_blind_use_stays_out_of_scope() {
         "pragma fitsh 1.0.0\ndebug blindsec {\n    account wacct\n    function \
          root_imported() {\n        var x = wacct\n    }\n}\n",
     );
-    prepare_file(&p, &state).expect("imported blind use resolves");
+    prepare_file(&p, &state, &hacash_params::address_policy())
+        .expect("imported blind use resolves");
 }
 
 ///
@@ -1561,7 +1561,7 @@ fn world_names_blind_use_stays_out_of_scope() {
 #[test]
 fn test_domain_macros_declare_and_expand() {
     let entry = fixtures_dir().join("macro.test.fitsh");
-    let pf = prepare_file(&entry, "{}").expect("prepare");
+    let pf = prepare_file(&entry, "{}", &hacash_params::address_policy()).expect("prepare");
     let sec = &pf.sections[0];
     assert_eq!(
         sec.maincalls.len(),
@@ -1572,10 +1572,8 @@ fn test_domain_macros_declare_and_expand() {
     assert!(sec.roots.iter().all(|r| !r.codes.is_empty()));
 }
 
-/// C7 (the retired boundary): a main-call point hidden inside a macro body
-/// expands BEFORE the role scan, so the unknown maincall is the
-/// compile-time directed error — the old runtime selector-reverse-lookup
-/// miss is unreachable.
+/// Macro expansion precedes role checks. This makes an unknown maincall
+/// visible to the compiler even if it originates inside a macro.
 #[test]
 fn macro_hidden_main_point_is_a_compile_error() {
     let dir = std::env::temp_dir().join(format!(
@@ -1605,7 +1603,7 @@ debug macrosec {
 "#;
     let entry = dir.join("macrohidden.test.fitsh");
     std::fs::write(&entry, src).unwrap();
-    let err = match prepare_file(&entry, "{}") {
+    let err = match prepare_file(&entry, "{}", &hacash_params::address_policy()) {
         Ok(_) => panic!("hidden main point must be a compile error now"),
         Err(e) => e,
     };
@@ -1615,7 +1613,7 @@ debug macrosec {
     );
 }
 
-/// C7: a stray `macro f(..)` invocation with no `define f` is the same
+/// A stray `macro f(..)` invocation with no `define f` is the same
 /// directed expansion error, at parse (the compile paths carry no table).
 #[test]
 fn unknown_macro_is_a_directed_parse_error() {
@@ -1640,7 +1638,7 @@ debug sec {
 "#;
     let entry = dir.join("macrounknown.test.fitsh");
     std::fs::write(&entry, src).unwrap();
-    let err = match prepare_file(&entry, "{}") {
+    let err = match prepare_file(&entry, "{}", &hacash_params::address_policy()) {
         Ok(_) => panic!("unknown macro must fail prepare"),
         Err(e) => e,
     };
@@ -1662,7 +1660,11 @@ debug m {
     function root_x() { test.height() }
 }
 "#;
-    let err = match prepare_file(&scratch("r4_macro_dup", dup_fn), "{}") {
+    let err = match prepare_file(
+        &scratch("r4_macro_dup", dup_fn),
+        "{}",
+        &hacash_params::address_policy(),
+    ) {
         Ok(_) => panic!("macro/function name collision must fail"),
         Err(e) => e,
     };
@@ -1675,7 +1677,7 @@ debug m {
 #[test]
 fn section_include_merges_namespace_with_collision_guard() {
     let entry = fixtures_dir().join("include.test.fitsh");
-    let pf = prepare_file(&entry, "{}").expect("prepare");
+    let pf = prepare_file(&entry, "{}", &hacash_params::address_policy()).expect("prepare");
     let sec = &pf.sections[0];
     assert_eq!(sec.section, "incsec");
     // Fragment production merged: carol is a declared account of the section
@@ -1709,7 +1711,7 @@ fn section_include_merges_namespace_with_collision_guard() {
         "pragma fitsh 1.0.0\ndebug incdup {\n    include \"frag.fitsh\"\n    account carol = \"own-pass\"\n    function root_x() { test.height() }\n}\n",
     )
     .unwrap();
-    let err = match prepare_file(&coll, "{}") {
+    let err = match prepare_file(&coll, "{}", &hacash_params::address_policy()) {
         Ok(_) => panic!("include name collision must fail"),
         Err(e) => e,
     };
@@ -1724,7 +1726,7 @@ fn section_include_merges_namespace_with_collision_guard() {
         "pragma fitsh 1.0.0\ndebug inccyc {\n    include \"frag_a.fitsh\"\n    function root_y() { test.height() }\n}\n",
     )
     .unwrap();
-    let err = match prepare_file(&cyc, "{}") {
+    let err = match prepare_file(&cyc, "{}", &hacash_params::address_policy()) {
         Ok(_) => panic!("include cycle must fail"),
         Err(e) => e,
     };
@@ -1732,7 +1734,7 @@ fn section_include_merges_namespace_with_collision_guard() {
 }
 
 // ---------------------------------------------------------------------------
-// BTP T4 — const-name arguments ride the declared-width cast like literals
+// const-name arguments ride the declared-width cast like literals
 // (core-D4), through the ONE runtime path
 // ---------------------------------------------------------------------------
 
@@ -1789,7 +1791,7 @@ debug consts {
 "#,
     )
     .unwrap();
-    let pf = prepare_file(&entry, STATE_BASIC).expect("prepare");
+    let pf = prepare_file(&entry, STATE_BASIC, &hacash_params::address_policy()).expect("prepare");
     let sec = &pf.sections[0];
 
     // One template for `sat`, carrying the declared u64 param — the burn
@@ -1808,7 +1810,7 @@ debug consts {
             state: Some(state),
             bless: false,
             locked: false,
-            // T15: strict lock compare.
+            // strict lock compare.
             ignore_lock_height: false,
             debug_mode: true,
             guards: fitshc::testrt::GuardConfig::default(),
@@ -1821,6 +1823,7 @@ debug consts {
             guard_level: vm::lang::syntax::GuardLevel::default(),
             cli: Default::default(),
         },
+        &hacash_params::address_policy(),
     );
     assert!(
         report.error.is_none(),

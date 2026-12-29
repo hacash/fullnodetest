@@ -4,7 +4,7 @@ pragma fitsh 1.0.0
 // guard-matrix/instance cell: instance_as_source @ L0 (the L0 passthrough
 // face of the C7 value cell -- a typed-param internal function fed a bad
 // blob via the as source).
-// The level is injected by pack run.sh via --guard-level L0; the lock header
+// The level is injected by pack compat/run.py via --guard-level L0; the lock header
 // guard L0 pins the real level.
 // Cell expectation: the 17B bad blob passes through and the receipt passes
 // (at L0 the as is a 0-instruction retype and the internal boundary has

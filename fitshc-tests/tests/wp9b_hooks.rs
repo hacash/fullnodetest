@@ -1,12 +1,4 @@
-//! FIX WP9b — CLI-level acceptance for the smooth-package additions
-//! (FIX-PLAN WP9b F9.1 `test.fee`, F9.2 `test.expect_log`, F9.5
-//! `test.advance_to`).
-//!
-//! Every test drives the real `fitshc` binary (CARGO_BIN_EXE) against a
-//! scratch copy of `tests/wp9b_fixtures/`, so exit codes and the lock
-//! surface are observed exactly as run-all sees them. The repository is
-//! never written (locks land in the scratch copy); the fixture's green and
-//! negative roots are run through selectors.
+//! Testing hooks for fees, expected logs and advancing chain height.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -44,6 +36,7 @@ struct Out {
 
 fn run(dir: &Path, args: &[&str]) -> Out {
     let out = Command::new(env!("CARGO_BIN_EXE_fitshc"))
+        .args(["--address-policy", "35:0:1:5"])
         .arg("test")
         .arg("wp9b.test.fitsh")
         .arg("--state")
@@ -77,10 +70,6 @@ fn block<'a>(lock: &'a str, id: &str) -> &'a str {
 /// The fixture author (state.json) receives the transaction fee.
 const AUTHOR: &str = "1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9";
 
-// ---------------------------------------------------------------------------
-// F9.1 — fee is configurable per envelope draft
-// ---------------------------------------------------------------------------
-
 #[test]
 fn fee_hook_changes_the_paid_fee_and_new_tx_resets_it() {
     let dir = project("fee");
@@ -98,14 +87,7 @@ fn fee_hook_changes_the_paid_fee_and_new_tx_resets_it() {
         fee.contains(&format!("hac {AUTHOR} 1:240 -> 10000000001:240")),
         "custom fee line must carry 1:250:\n{fee}"
     );
-    // The same run's `by` account pays the fee plus the protocol gas burn
-    // (the start balance is the post-prelude state; the prelude deploy's
-    // cost shape moved with the T4/T6 deploy path).
     assert!(fee.contains("hac alice 9999999999175999:240 -> "), "{fee}");
-    // T4 sync: the parameterized maincall submits burn+template —
-    // compute +3 / resource +9 over the folded-payload shape; the
-    // END-tail law (plan §function-body-ending) takes one compute unit back off
-    // the template body (was compute 112 under the PNIL+RET tail).
     assert!(
         fee.contains("gas = compute 111 resource 54 storage 15"),
         "{fee}"
@@ -122,7 +104,10 @@ fn fee_hook_changes_the_paid_fee_and_new_tx_resets_it() {
 #[test]
 fn insufficient_fee_fails_whole_tx_with_zero_state_change() {
     let dir = project("fee-insufficient");
-    let o = run(&dir, &["--bless", "wp9b::root_fee_insufficient"]);
+    let o = run(
+        &dir,
+        &["--verbose", "--bless", "wp9b::root_fee_insufficient"],
+    );
     // The root passes: it asserts the receipt failure and the unchanged
     // balances/height (the failed submit measured its own failure).
     assert_eq!(o.code, 0, "{}\n{}", o.stdout, o.stderr);
@@ -141,13 +126,27 @@ fn insufficient_fee_fails_whole_tx_with_zero_state_change() {
     );
     assert!(!entry.contains(&format!("hac {AUTHOR}")), "{entry}");
     assert!(entry.contains("result = ok"), "{entry}");
-    // The discarded submit's revert reason renders on its own line.
-    assert!(entry.contains("revert = address "), "{entry}");
+    // The lock records the transaction failure. The verbose trace also
+    // identifies the balance that prevented the submit.
+    let failures: Vec<serde_json::Value> = entry
+        .lines()
+        .filter_map(|line| line.strip_prefix("failure = "))
+        .map(|line| serde_json::from_str(line).unwrap())
+        .collect();
+    assert_eq!(
+        failures,
+        [serde_json::json!({"code": 0, "exit": "revert", "origin": 0, "stage": "transaction"})],
+        "{entry}"
+    );
+    let streams = format!("{}\n{}", o.stdout, o.stderr);
+    assert!(
+        streams
+            .lines()
+            .any(|line| line.contains("[testrt] reverted: address ")
+                && line.contains("balance 5:240 is insufficient")),
+        "{streams}"
+    );
 }
-
-// ---------------------------------------------------------------------------
-// F9.2 — test.expect_log
-// ---------------------------------------------------------------------------
 
 #[test]
 fn expect_log_matches_a_successful_transaction_log() {
@@ -208,9 +207,6 @@ fn expect_log_accepts_the_debug_text_topic() {
     // ("Deposit" instead of 0x4465...). expect_log accepts BOTH forms, so
     // the same root pattern matches the debug observation too.
     let dir = project("log-debug");
-    // Locks apply in every mode now: bless under the same debug flavor,
-    // then the debug run compares green. T8 sync: `--debug` now names the
-    // FLAVOR only — the live `[emitter] log tag: parts` surface is `--verbose`.
     let bless = run(
         &dir,
         &[
@@ -234,10 +230,6 @@ fn expect_log_accepts_the_debug_text_topic() {
         o.stdout
     );
 }
-
-// ---------------------------------------------------------------------------
-// F9.5 — test.advance_to
-// ---------------------------------------------------------------------------
 
 #[test]
 fn advance_to_lands_exactly_on_the_target_height() {

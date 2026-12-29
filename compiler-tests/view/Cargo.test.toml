@@ -1,0 +1,2 @@
+[dev-dependencies]
+hvm = { path = "../../hvm", features = ["execute"] }

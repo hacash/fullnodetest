@@ -703,7 +703,7 @@ async function deployContract() {
                     <hr style="border-color: rgba(16, 185, 129, 0.3); margin: 12px 0;">
                     <div class="grid grid-cols-1 gap-2">
                         <div><span class="info-label">Contract Address</span><div class="info-value mt-1">${data.contract_address}</div></div>
-                        <div><span class="info-label">TX Hash</span><div class="text-slate-300 mt-1 font-mono text-sm">${data.tx_hash || '-'}</div></div>
+                        <div><span class="info-label">TX ID</span><div class="text-slate-300 mt-1 font-mono text-sm">${data.tx_id || '-'}</div></div>
                         <div><span class="info-label">Block Height</span><div class="text-emerald-400 mt-1 font-bold">${data.block_height || '-'}</div></div>
                     </div>
                 </div>
@@ -752,7 +752,7 @@ async function sandboxCall() {
         });
         const data = await resp.json();
         
-        if (data.success) {
+        if (data.ret === 0 || data.success) {
             document.getElementById('sandbox-result').innerHTML = `
                 <div class="success-box">
                     <i class="fas fa-check-circle mr-2"></i><strong>Query successful!</strong>
@@ -760,7 +760,7 @@ async function sandboxCall() {
                     <div class="grid grid-cols-2 gap-4">
                         <div>
                             <span class="info-label">Result</span>
-                            <div class="text-white font-semibold mt-1" style="font-size: 1.2rem;">${data.result ?? data.return_value ?? data.ret_val ?? '-'}</div>
+                            <div class="text-white font-semibold mt-1" style="font-size: 1.2rem;">${data.result ?? data.return_value?.value ?? data.return_value ?? data.ret_val ?? '-'}</div>
                         </div>
                         <div>
                             <span class="info-label">Gas Used</span>
@@ -772,7 +772,7 @@ async function sandboxCall() {
         } else {
             document.getElementById('sandbox-result').innerHTML = `
                 <div class="error-box">
-                    <i class="fas fa-times-circle mr-2"></i>${data.error}
+                    <i class="fas fa-times-circle mr-2"></i>${data.err ?? data.error}
                 </div>
             `;
         }
@@ -819,8 +819,8 @@ async function txCall() {
                     <hr style="border-color: rgba(16, 185, 129, 0.3); margin: 12px 0;">
                     <div class="grid grid-cols-2 gap-4 mb-3">
                         <div>
-                            <span class="info-label">TX Hash</span>
-                            <div class="text-slate-300 mt-1 font-mono text-sm">${data.tx_hash || '-'}</div>
+                            <span class="info-label">TX ID</span>
+                            <div class="text-slate-300 mt-1 font-mono text-sm">${data.tx_id || '-'}</div>
                         </div>
                         <div>
                             <span class="info-label">Block Height</span>

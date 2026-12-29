@@ -1,7 +1,7 @@
-use vm::calc::container::{self, CalcContainer, CalcSegment, profile_has_compressed};
-use vm::calc::decode::{self, Inst};
-use vm::calc::interp;
-use vm::calc::verify::CalcModule;
+use rv64::container::{self, CalcContainer, CalcSegment, profile_has_compressed};
+use rv64::decode::{self, Inst};
+use rv64::interp;
+use rv64::verify::CalcModule;
 
 use super::common;
 use super::golden::{golden32, ref_branch, ref_i, ref_load, ref_lui, ref_r, ref_store, ref_unary};
@@ -386,50 +386,47 @@ struct TwoRun {
     layout: container::CalcLayout,
     imem: Vec<u8>,
     amem: Vec<u8>,
-    iregs: [u64; 32],
-    aregs: [u64; 32],
-    ic: u64,
     ok: bool,
 }
 
 fn run_two(c: &CalcContainer, input: &[u8]) -> TwoRun {
-    let module: CalcModule =
-        match vm::calc::verify::verify_container_with_cap(c, &common::engine_cap()) {
-            Ok(m) => m,
-            Err(e) => {
-                for seg in &c.segs {
-                    if seg.flags & 1 == 0 {
-                        continue;
-                    }
-                    let mut off = 0usize;
-                    while off < seg.data.len() {
-                        match decode::decode_at(&seg.data, off, c.profile) {
-                            Ok((_, len)) => off += len as usize,
-                            Err(_) => {
-                                let w = u32::from_le_bytes([
-                                    seg.data[off],
-                                    seg.data.get(off + 1).copied().unwrap_or(0),
-                                    seg.data.get(off + 2).copied().unwrap_or(0),
-                                    seg.data.get(off + 3).copied().unwrap_or(0),
-                                ]);
-                                panic!(
-                                    "verify failed ({e:?}) at seg {:#x}+{off:#x} word {w:#010x}",
-                                    seg.vaddr
-                                );
-                            }
+    let module: CalcModule = match rv64::verify::verify_container_with_cap(c, &common::engine_cap())
+    {
+        Ok(m) => m,
+        Err(e) => {
+            for seg in &c.segs {
+                if seg.flags & 1 == 0 {
+                    continue;
+                }
+                let mut off = 0usize;
+                while off < seg.data.len() {
+                    match decode::decode_at(&seg.data, off, c.profile) {
+                        Ok((_, len)) => off += len as usize,
+                        Err(_) => {
+                            let w = u32::from_le_bytes([
+                                seg.data[off],
+                                seg.data.get(off + 1).copied().unwrap_or(0),
+                                seg.data.get(off + 2).copied().unwrap_or(0),
+                                seg.data.get(off + 3).copied().unwrap_or(0),
+                            ]);
+                            panic!(
+                                "verify failed ({e:?}) at seg {:#x}+{off:#x} word {w:#010x}",
+                                seg.vaddr
+                            );
                         }
                     }
                 }
-                panic!("verify failed without a decode error: {e:?}");
             }
-        };
+            panic!("verify failed without a decode error: {e:?}");
+        }
+    };
     let (ir, iregs, imem, _trace) = interp::run_with_state(&module, c, input, BUDGET);
-    let af = vm::calc::aot::aot_compile(&module).expect("aot compiles");
-    let (aout, aregs, amem) = af.run_with_state(&module, c, input, BUDGET);
+    let af = rv64_probe::Probe::new(c, &common::engine_cap()).expect("aot compiles");
+    let (aout, aregs, amem) = af.run_with_state(input, BUDGET);
     let ok_i = matches!(&ir, Ok(_) | Err((interp::CalcAbort::GuestExit(0), _)));
     let ok_a = matches!(
         &aout,
-        vm::calc::aot::AotOutcome {
+        rv64_probe::AotOutcome {
             output: Some(_),
             abort: None,
             ..
@@ -465,9 +462,6 @@ fn run_two(c: &CalcContainer, input: &[u8]) -> TwoRun {
         layout: module.layout_snapshot(),
         imem,
         amem,
-        iregs,
-        aregs,
-        ic,
         ok: ok_i,
     }
 }
@@ -1053,7 +1047,6 @@ fn sweep_x0_and_register_fields() {
     for (name, op, f3, f7) in R_FORMS {
         let mut code = vec![i_type(0, 12, 0, 28, 0b0010011)];
         let mut expected = Vec::new();
-        let mut slot = 0usize;
         for (rd, rs1, rs2) in &combos {
             let mut pre = Vec::new();
 
@@ -1075,7 +1068,6 @@ fn sweep_x0_and_register_fields() {
                 let vb = if *rs2 == 0 { 0 } else { b };
                 expected.push(ref_r(name, va, vb));
                 code.push(i_type(8, 28, 0, 28, 0b0010011));
-                slot += 1;
             }
         }
         code.extend(halt_seq());
@@ -1146,7 +1138,7 @@ fn sweep_c_addi4spn_full_imm_field() {
             if field == 0 {
                 continue;
             }
-            for d in [0u32, 1, 5] {
+            for _ in [0u32, 1, 5] {
                 let want = (run.layout.stack_top as i64 + c_addi4spn_imm(field)) as u64;
                 store_out_slot(g, &run.layout, i, want);
                 i += 1;
@@ -1283,7 +1275,7 @@ fn sweep_c_reg_reg_ops() {
     ];
     let mut code = c_case_prelude();
     for (a, b) in &pairs {
-        for (name, b12, f2) in &forms {
+        for (_, b12, f2) in &forms {
             for rd3 in 0..8u32 {
                 for rs3 in 0..8u32 {
                     code.extend(li64(8 + rd3, *a));
@@ -1589,7 +1581,6 @@ fn sweep16_decode_full() {
                 (None, false, DecodeKind16::Form(name)) => {
                     policy.push(format!("{tag}: spec-valid {name} refused at admission"));
                 }
-                _ => unreachable!(),
             }
             if failures.len() > 32 {
                 break;

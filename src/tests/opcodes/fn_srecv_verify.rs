@@ -196,7 +196,7 @@ fn register_test2(r: &mut TestRegistry) {
             s.push(cc("SR", r#"C.recv("nonexistent", 10)"#));
             s.push(expect_reject(
                 "recv on missing key",
-                "StorageKeyNotFind(102)",
+                "StorageKeyNotFind(553)",
             ));
             s
         },
@@ -249,7 +249,7 @@ fn register_test3(r: &mut TestRegistry) {
             s.push(cc("SR", r#"C.load("rk")"#));
             s.push(expect_reject(
                 "load on recoverable key refused",
-                "StorageNotActive(108)",
+                "StorageNotActive(559)",
             ));
             s
         },

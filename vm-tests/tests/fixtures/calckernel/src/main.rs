@@ -10,8 +10,22 @@
 //  - `oracle` feature: adds `_start` with Linux write/exit syscalls so the
 //    same logic runs under qemu-riscv64 -user as a differential oracle.
 
-#[cfg(feature = "oracle")]
-use core::arch::global_asm;
+// The container exits through the guest HALT ABI. The oracle returns
+// normally to the Linux harness, which writes the digest and exits.
+#[cfg(not(feature = "oracle"))]
+#[inline(never)]
+fn halt(out_len: u64) -> ! {
+    loop {
+        unsafe {
+            core::arch::asm!(
+                "ecall",
+                in("a0") 0u64,
+                in("a1") out_len,
+                in("a7") 0u64,
+            );
+        }
+    }
+}
 
 #[no_mangle]
 pub extern "C" fn calc_entry(
@@ -24,9 +38,7 @@ pub extern "C" fn calc_entry(
     let mut out = unsafe { core::slice::from_raw_parts_mut(out_ptr, 32) };
     mix256(input, &mut out);
     #[cfg(not(feature = "oracle"))]
-    {
-        32
-    }
+    halt(32);
     #[cfg(feature = "oracle")]
     {
         32

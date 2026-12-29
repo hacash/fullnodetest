@@ -4,19 +4,19 @@ pragma fitsh 1.0.0
 // Golden test entry pinning the decode-failure negative standard (fifth
 // pair; negative_decode.fitsh, runtime negatives DN1–DN13 + G-gap closure).
 //
-// NOT registered in fitsh.toml yet: the struct feature is not implemented.
-// When it lands: add this file to [test].files, run
-//   fitshc test fitshc-tests/tests/golden/struct/negative_decode.test.fitsh --bless
-// and commit the lock.
+// Run this entry from the fitshc workspace.
+//   python3 compat/run.py --locked golden/struct/negative_decode.test.fitsh
+// The structured lock records execution costs and typed failure facts.
+// See compat/README.md for the baseline update procedure.
 //
-// Root convention (§8.7/SG7/D-S14): every decode failure is an
-// unrecoverable `Error::fault` — either a structural guard (`AST`, no
-// error code) or an address version check (`CTO Address`, CastFail(71)).
-// The only test-visible shape is a failed receipt, so negative roots
-// assert `!r["ok"]`. Roots named dn*_<failure> map 1:1 onto the DN table in
-// negatives-plan.md; roots with a c/b/d suffix and an `_ok` name are the
-// plan's CONTRAST roots: the same entry decodes a well-formed blob, pinning
-// that guards are selective rather than a blanket failure.
+// Structural guards (AST) produce assert traps, while address version
+// checks (CTO Address) produce CastFail. The negative roots below
+// check failed receipts and the structured lock pins the precise
+// kind, stage and VM code for every receipt.
+//
+// Root names follow the DN table in negative_decode.fitsh. For each
+// _ok root the same entry decodes a well-formed blob, demonstrating
+// that valid inputs pass the guard.
 //
 // Each test root forks fresh from the prelude; a faulted main-call leaves
 // the root alive so the receipt can be asserted (same idiom as
@@ -172,7 +172,7 @@ debug StructGuardTests {
     }
 
     // DN2: address version byte 0x02 (invalid; protocol supports {0x00, 0x01, 0x05}) in fixed-width Holder
-    // -> CTO Address -> CastFail(71).
+    // -> CTO Address -> CastFail(501).
     function dn02_bad_address_version() {
         test.by(alice)
         test.gas(99)
@@ -180,7 +180,7 @@ debug StructGuardTests {
         assert !r["ok"]
     }
 
-    // DN2 CONTRAST: same layout, version 0x00 decodes — the CastFail(71)
+    // DN2 CONTRAST: same layout, version 0x00 decodes — the CastFail(501)
     // is selective about the version byte, not the whole type.
     function dn02c_holder_decode_ok() {
         test.by(alice)
@@ -190,7 +190,7 @@ debug StructGuardTests {
     }
 
     // G1/DN2b: address version byte 0x02 inside a VARLEN frame (Cert)
-    // -> CastFail(71) from within the frame walk.
+    // -> CastFail(501) from within the frame walk.
     function dn02b_varlen_address_bad_version() {
         test.by(alice)
         test.gas(99)

@@ -1,21 +1,4 @@
-//! HARDENING H3 lane — `fitshc build` determinism (plan §H3 item 4): the
-//! same source × the same parameters must build BYTE-IDENTICAL artifacts,
-//! and none of the ambient axes — different `--target` directories,
-//! different cwd, absolute vs relative invocation paths, different TMPDIR,
-//! concurrent sibling builds — may change a byte.
-//!
-//! Lane note (brief §C): 7 hardening lanes compile concurrently on this
-//! machine, so every case here uses tiny kernel-free sources and short
-//! runs to avoid load-jitter false drifts. A non-deterministic byte found
-//! here is a DEFECT (recorded in the lane log), never a relaxed assertion.
-//!
-//! The `fitshc build` CLI has NO `--jobs` / CPU-count flag (the 12 build
-//! flags of plan §1.1 carry none), so the "different CPU number" face of
-//! the plan reduces to ambient parallelism — covered by the concurrent
-//! sibling-build case below.
-//!
-//! Orchestration acceptance runs this file 10×; the lane log records the
-//! 3 in-lane rounds as green.
+//! Repeatability of build products across paths, configurations and runs.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -52,15 +35,6 @@ impl Proj {
         dst
     }
 
-    fn write(&self, rel: &str, text: &str) -> PathBuf {
-        let p = self.dir.join(rel);
-        if let Some(parent) = p.parent() {
-            std::fs::create_dir_all(parent).unwrap();
-        }
-        std::fs::write(&p, text).unwrap();
-        p
-    }
-
     fn mkdir(&self, rel: &str) -> PathBuf {
         let d = self.dir.join(rel);
         std::fs::create_dir_all(&d).unwrap();
@@ -75,6 +49,7 @@ impl Proj {
         envs: &[(&str, &Path)],
     ) -> (Option<i32>, String, String) {
         let mut cmd = Command::new(EXE);
+        cmd.args(["--address-policy", "35:0:1:5"]);
         cmd.arg("build").args(args).current_dir(cwd);
         cmd.env("FITSHC_CACHE", self.dir.join("cache"))
             .env_remove("HACASH_STORAGE_FEE_PERIODS");
@@ -261,11 +236,6 @@ fn different_target_dirs_do_not_change_bytes() {
     );
 }
 
-/// Environment invariance — cwd and path spelling: building from a
-/// subdirectory through a relative path, from the project root through the
-/// bare name, and from the project root through the absolute path all
-/// produce identical artifact sets (provenance is normalized to the
-/// toml-base-relative spelling — audit A1 IA-BUILD-14).
 #[test]
 fn cwd_and_path_spelling_do_not_change_bytes() {
     let p = contract_proj("env-cwd");
@@ -332,6 +302,7 @@ fn concurrent_sibling_builds_agree_with_the_serial_build() {
         let cache = p.dir.join("cache").display().to_string();
         std::thread::spawn(move || {
             Command::new(exe)
+                .args(["--address-policy", "35:0:1:5"])
                 .arg("build")
                 .arg(&entry)
                 .arg("--target")
@@ -366,9 +337,6 @@ fn concurrent_sibling_builds_agree_with_the_serial_build() {
     );
 }
 
-/// The lane's determinism gate: THREE full rounds, each in a fresh project,
-/// every round byte-identical to the first (brief §C: 3 in-lane rounds; the
-/// orchestrator's acceptance runs 10).
 #[test]
 fn three_rounds_of_determinism() {
     let mut reference: Option<Vec<(String, Vec<u8>)>> = None;

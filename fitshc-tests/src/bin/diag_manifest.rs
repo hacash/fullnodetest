@@ -1,55 +1,38 @@
-//! H1 diagnostic manifest scanner (hardening plan §H1.1 / D2 denominator).
+//! Inventory the compiler, view and CLI diagnostics, including their test coverage.
 //!
-//! Text-level scan (no syn) of every `errf!(` / `err_here(` call site under
-//! the lane's `fullnode/vm/src` and `fullnode/fitshc/src`, producing the
-//! diagnostics inventory:
+//! The TSV records a source location, macro and function, format template
+//! and a class plus its test, invariant proof, exemption or TODO. Match rows by file,
+//! category and template so formatting changes can only move a location.
+//! Repeated calls are tracked individually in source order. The final column
+//! is a durable coverage identifier independent of line numbers and VM codes.
+//! Keep it when moving a diagnostic. Refresh assigns a new id only to new rows.
 //!
-//! `fitshc-tests/tests/fixtures/diagnostics/diagnostics.tsv`
-//!
-//! TSV columns (tab-separated, no quoting — templates are sanitized):
-//!   1. `file:line`      call site, repo-relative to the fullnode root
-//!   2. `category`       macro form + enclosing fn, e.g. `errf!::parse_pragma`
-//!   3. `template`       message literal skeleton (format args stripped to
-//!                        `{}`; non-literal first args become `?nonliteral`)
-//!   4. `status`         `case:<diag-key>` when pinned by the matrix,
-//!                        `exempt:<reason-id>` when waived, else `TODO`
-//!
-//! Modes:
-//!   (default)       re-scan and REWRITE the TSV (status column is carried
-//!                    over from the previous TSV by `file:line` key; sites
-//!                    that vanished drop their status, new sites enter as
-//!                    `TODO`)
-//!   `--check`       compare scan vs on-disk TSV + the matrix + exemptions
-//!                    and report:
-//!                      total sites / pinned / exempt / TODO + coverage %
-//!                      MISSING   - new call sites not in the TSV (gate red)
-//!                      STALE PIN - matrix/exemption file:line that the scan
-//!                                  no longer finds (gate red: the copy or
-//!                                  its site moved, cases must be re-pinned)
-//!                      TODO GAP  - sites with neither case nor exemption
-//!                                  (backlog, listed but NOT a gate failure)
-//!                    gate failures (MISSING / STALE PIN / TSV drift) exit 1;
-//!                    `--strict` additionally requires TODO GAP == 0.
+//! Run without arguments to refresh diagnostics.tsv. Use --check to report
+//! new or removed diagnostics and stale source references. Adding --strict
+//! also rejects uncovered diagnostics and verifies unit tests in a temporary workspace.
 
-use std::collections::BTreeMap;
+// Only the runner needs the command arguments and expected output.
+#[allow(dead_code)]
+#[path = "../diagnostic_cases.rs"]
+mod diagnostic_cases;
+
+use std::collections::{BTreeMap, VecDeque};
 use std::fmt::Write as _;
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 
-/// Scan roots, relative to the fullnode root (see [`fullnode_root`]).
-const ROOTS: [&str; 2] = ["vm/src", "fitshc/src"];
+const ROOTS: [&str; 3] = ["compiler/src", "src", "view/src"];
 
 const TSV_REL: &str = "tests/fixtures/diagnostics/diagnostics.tsv";
-const MATRIX_REL: &str = "tests/diagnostics_matrix.rs";
 const EXEMPT_REL: &str = "tests/fixtures/diagnostics/exemptions.tsv";
 
 /// One scanned call site.
 struct Site {
-    /// repo-relative path, e.g. `vm/src/fitshc/parse_top.rs`
+    /// repo-relative path, e.g. `compiler/src/fitshc/parse_top.rs`
     file: String,
     line: u32,
-    /// macro form: `errf!` or `err_here`
+    /// Error-producing function or macro.
     form: &'static str,
     /// enclosing fn name at scan time (best effort, text level)
     func: String,
@@ -71,25 +54,21 @@ fn manifest_dir() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 }
 
-/// Fullnode root as seen from `fitshc-tests/` (lane worktree: the
-/// `fullnode -> .` symlink under the lane dir makes this the lane copy).
-fn fullnode_root() -> PathBuf {
-    manifest_dir().join("../../fullnode")
+fn fitshc_root() -> PathBuf {
+    manifest_dir().join("../../fitshc")
 }
 
-fn walk_rs(dir: &Path, out: &mut Vec<PathBuf>) {
-    let entries = match fs::read_dir(dir) {
-        Ok(e) => e,
-        Err(_) => return,
-    };
-    for ent in entries.flatten() {
-        let p = ent.path();
-        if p.is_dir() {
-            walk_rs(&p, out);
-        } else if p.extension().and_then(|e| e.to_str()) == Some("rs") {
-            out.push(p);
+fn walk_rs(dir: &Path, out: &mut Vec<PathBuf>) -> io::Result<()> {
+    for entry in fs::read_dir(dir)? {
+        let entry = entry?;
+        let path = entry.path();
+        if entry.file_type()?.is_dir() {
+            walk_rs(&path, out)?;
+        } else if path.extension().is_some_and(|ext| ext == "rs") {
+            out.push(path);
         }
     }
+    Ok(())
 }
 
 /// Name of the enclosing `fn` for the given line: last line at or before it
@@ -195,35 +174,26 @@ fn first_string_literal(lines: &[&str], from: usize, max_lines: usize) -> Option
     if capture { Some(buf) } else { None }
 }
 
-fn scan_file(path: &Path, repo_root: &Path) -> Vec<Site> {
-    let text = match fs::read_to_string(path) {
-        Ok(t) => t,
-        Err(_) => return Vec::new(),
-    };
+fn scan_file(path: &Path, repo_root: &Path) -> io::Result<Vec<Site>> {
+    let text = fs::read_to_string(path)?;
     let lines: Vec<&str> = text.lines().collect();
+    if lines.iter().any(|line| line.trim() == "#![cfg(test)]") {
+        return Ok(Vec::new());
+    }
     let rel = path
         .strip_prefix(repo_root)
         .unwrap_or(path)
         .to_string_lossy()
-        .to_string();
+        .replace('\\', "/");
     let mut sites = Vec::new();
     for (i, line) in lines.iter().enumerate() {
-        let mut hits: Vec<&'static str> = Vec::new();
-        if line.contains("err_here(") {
-            hits.push("err_here");
+        let code_part = line.split("//").next().unwrap_or("");
+        // Neither the forwarding macro nor a method declaration emits a diagnostic.
+        if code_part.contains("errf!($($args)") || code_part.contains("fn err_here(") {
+            continue;
         }
-        if line.contains("errf!(") {
-            hits.push("errf!");
-        }
-        for form in hits {
-            let needle = if form == "err_here" {
-                "err_here("
-            } else {
-                "errf!("
-            };
-            // skip occurrences in comments
-            let code_part = line.split("//").next().unwrap_or("");
-            if !code_part.contains(needle) {
+        for form in ["err_here", "errf!", "fail!"] {
+            if !code_part.contains(&format!("{form}(")) {
                 continue;
             }
             let func = enclosing_fn(&lines, i);
@@ -248,72 +218,62 @@ fn scan_file(path: &Path, repo_root: &Path) -> Vec<Site> {
             });
         }
     }
-    sites
+    Ok(sites)
 }
 
 fn scan_all() -> io::Result<Vec<Site>> {
-    let root = fullnode_root();
+    let root = fitshc_root();
     let mut files = Vec::new();
     for r in ROOTS {
-        walk_rs(&root.join(r), &mut files);
+        walk_rs(&root.join(r), &mut files)?;
     }
     files.sort();
     let mut sites = Vec::new();
     for f in &files {
-        sites.extend(scan_file(f, &root));
+        sites.extend(scan_file(f, &root)?);
     }
     Ok(sites)
 }
 
-/// status column carried across regenerations, keyed by `file:line`.
-fn read_status_map(tsv: &str) -> BTreeMap<String, (String, String, String)> {
-    // key -> (category, template, status)
-    let mut map = BTreeMap::new();
-    for l in tsv.lines().skip(1) {
-        let cols: Vec<&str> = l.split('\t').collect();
-        if cols.len() != 4 {
-            continue;
-        }
-        map.insert(
-            cols[0].to_string(),
-            (
-                cols[1].to_string(),
-                cols[2].to_string(),
-                cols[3].to_string(),
-            ),
-        );
-    }
-    map
+type SiteKey = (String, String, String);
+type Inventory = BTreeMap<SiteKey, VecDeque<(String, String, String, String)>>;
+
+fn site_number(id: &str) -> u32 {
+    let n = id
+        .strip_prefix('D')
+        .and_then(|s| s.parse::<u32>().ok())
+        .unwrap_or_default();
+    assert!(
+        n > 0 && id == format!("D{n:04}"),
+        "invalid diagnostic id {id}"
+    );
+    n
 }
 
-/// `case:<key>` / `exempt:<id>` tokens present in the on-disk TSV.
-fn tsv_status_tokens(tsv: &str) -> Vec<(String, String)> {
-    let mut out = Vec::new();
-    for l in tsv.lines().skip(1) {
-        let cols: Vec<&str> = l.split('\t').collect();
-        if cols.len() == 4 && (cols[3].starts_with("case:") || cols[3].starts_with("exempt:")) {
-            out.push((cols[0].to_string(), cols[3].to_string()));
-        }
+fn read_inventory(tsv: &str) -> Inventory {
+    let mut inventory = Inventory::new();
+    let mut ids = std::collections::BTreeSet::new();
+    for line in tsv.lines().skip(1) {
+        let cols: Vec<_> = line.split('\t').collect();
+        let [location, category, template, status, class, id] = cols.as_slice() else {
+            panic!("invalid inventory row: {line}");
+        };
+        let number = site_number(id);
+        assert!(ids.insert(number), "duplicate diagnostic id {id}");
+        let (file, _) = location.rsplit_once(':').expect("expected file:line");
+        let key = (file.to_string(), category.to_string(), template.to_string());
+        inventory.entry(key).or_default().push_back((
+            location.to_string(),
+            status.to_string(),
+            class.to_string(),
+            id.to_string(),
+        ));
     }
-    out
+    inventory
 }
 
-/// String literals in the matrix that look like call-site pins
-/// (`<root-relative>.rs:<line>`).
-fn matrix_pins(matrix_src: &str) -> Vec<String> {
-    let mut pins = Vec::new();
-    for l in matrix_src.lines() {
-        let t = l.trim_start();
-        if !t.starts_with("point:") {
-            continue;
-        }
-        if let Some(q1) = t.find('"') {
-            if let Some(q2) = t[q1 + 1..].find('"') {
-                pins.push(t[q1 + 1..q1 + 1 + q2].to_string());
-            }
-        }
-    }
-    pins
+fn normalize(text: &str) -> String {
+    text.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
 /// A matrix pin that is not in the errf!/err_here inventory is still valid
@@ -321,13 +281,18 @@ fn matrix_pins(matrix_src: &str) -> Vec<String> {
 /// construct (the wider diagnostic surface: `Error::fault`, `directed`,
 /// `Err(format!`, config wrappers, warning emitters).
 fn line_is_error_site(pin: &str) -> bool {
+    if let Some((file, marker)) = pin.split_once('@') {
+        return !marker.trim().is_empty()
+            && fs::read_to_string(fitshc_root().join(file))
+                .is_ok_and(|source| normalize(&source).contains(&normalize(marker)));
+    }
     let Some((rel, line)) = pin.rsplit_once(':') else {
         return false;
     };
     let Ok(n) = line.parse::<usize>() else {
         return false;
     };
-    let path = fullnode_root().join(rel);
+    let path = fitshc_root().join(rel);
     let Ok(text) = fs::read_to_string(&path) else {
         return false;
     };
@@ -338,7 +303,8 @@ fn line_is_error_site(pin: &str) -> bool {
     if t.is_empty() {
         return false;
     }
-    const MARKERS: [&str; 10] = [
+    const MARKERS: [&str; 11] = [
+        "fail!(",
         "errf!(",
         "err_here(",
         "Error::fault(",
@@ -355,19 +321,29 @@ fn line_is_error_site(pin: &str) -> bool {
         || t.contains("fn serde_err")
 }
 
-fn exemption_pins(exempt_src: &str) -> Vec<String> {
-    exempt_src
-        .lines()
-        .filter(|l| !l.trim_start().starts_with('#') && !l.trim().is_empty())
-        .map(|l| l.split('\t').next().unwrap_or("").trim().to_string())
-        .filter(|s| !s.is_empty())
-        .collect()
-}
-
 fn main() {
-    let args: Vec<String> = std::env::args().collect();
-    let check = args.iter().any(|a| a == "--check");
-    let strict = args.iter().any(|a| a == "--strict");
+    // Only a deliberate invocation without arguments refreshes the file.
+    let mut check = false;
+    let mut strict = false;
+    for arg in std::env::args().skip(1) {
+        match arg.as_str() {
+            "--check" => check = true,
+            "--strict" => {
+                strict = true;
+                check = true;
+            }
+            "-h" | "--help" => {
+                println!("diag_manifest [--check] [--strict]");
+                println!("Run without arguments to refresh diagnostics.tsv.");
+                println!("Both checks are read-only. Strict mode also rejects unassigned sites.");
+                return;
+            }
+            _ => {
+                eprintln!("diag_manifest: unknown argument {arg} (try --help)");
+                std::process::exit(2);
+            }
+        }
+    }
 
     let sites = match scan_all() {
         Ok(s) => s,
@@ -379,34 +355,105 @@ fn main() {
 
     let tsv_path = manifest_dir().join(TSV_REL);
     let old_tsv = fs::read_to_string(&tsv_path).unwrap_or_default();
-    let old_status = read_status_map(&old_tsv);
+    let mut inventory = read_inventory(&old_tsv);
+    let mut last_id = inventory
+        .values()
+        .flatten()
+        .map(|row| site_number(&row.3))
+        .max()
+        .unwrap_or_default();
+    let cases: BTreeMap<_, _> = diagnostic_cases::diagnostic_points().collect();
+    let mut stale_pins = Vec::new();
+    if cases.len() != diagnostic_cases::diagnostic_points().count() {
+        stale_pins.push("duplicate diagnostic case key".to_owned());
+    }
+    let mut missing = Vec::new();
+    let mut drifted = Vec::new();
+    let mut exemption_sites = BTreeMap::new();
+    let mut pinned = 0;
+    let mut units = 0;
+    let mut invariants = 0;
+    let mut classes = BTreeMap::new();
+    let mut exempt = 0;
+    let mut gaps = Vec::new();
+    let mut out = String::from("file:line\tcategory\ttemplate\tstatus\tclass\tsite_id\n");
+    for site in &sites {
+        let category = site.category();
+        let id = (site.file.clone(), category.clone(), site.template.clone());
+        let (status, class, site_id) = inventory
+            .get_mut(&id)
+            .and_then(VecDeque::pop_front)
+            .map(|(location, status, class, site_id)| {
+                if location != site.key() {
+                    drifted.push(format!("{site_id} {location} moved to {}", site.key()));
+                }
+                (status, class, site_id)
+            })
+            .unwrap_or_else(|| {
+                missing.push(site.key());
+                last_id += 1;
+                ("TODO".into(), "TODO".into(), format!("D{last_id:04}"))
+            });
+        *classes.entry(class.clone()).or_insert(0usize) += 1;
+        let internal = class == "invariant";
+        if !matches!(class.as_str(), "input" | "limit" | "invariant" | "TODO")
+            || (class == "TODO" && status != "TODO")
+            || (!internal && (status.starts_with("proof:") || status.starts_with("exempt:")))
+        {
+            stale_pins.push(format!(
+                "{} inconsistent class {class} for {status}",
+                site.key()
+            ));
+        }
+        if let Some(key) = status.strip_prefix("case:") {
+            pinned += 1;
+            let matches = cases
+                .get(key)
+                .and_then(|p| p.split_once('@'))
+                .is_some_and(|(file, marker)| file == site.file && site.template.contains(marker));
+            if !matches {
+                stale_pins.push(format!(
+                    "{} refers to unknown or mismatched {status}",
+                    site.key()
+                ));
+            }
+        } else if let Some(name) = status.strip_prefix("unit:") {
+            if !name.contains("::") || name.chars().any(char::is_whitespace) {
+                stale_pins.push(format!("{} invalid unit test {name}", site.key()));
+            }
+            units += 1;
+        } else if let Some(proof) = status.strip_prefix("proof:") {
+            if !proof.split_once(" | ").is_some_and(|(test, reason)| {
+                test.contains("::")
+                    && !test.chars().any(char::is_whitespace)
+                    && !reason.trim().is_empty()
+            }) {
+                stale_pins.push(format!("{} needs an invariant test and reason", site.key()));
+            }
+            invariants += 1;
+        } else if let Some(id) = status.strip_prefix("exempt:") {
+            if id.trim().is_empty() || exemption_sites.insert(id.to_owned(), site).is_some() {
+                stale_pins.push(format!(
+                    "{} invalid or duplicate exemption {id}",
+                    site.key()
+                ));
+            }
+            exempt += 1;
+        } else {
+            gaps.push(site.key());
+        }
+        writeln!(
+            out,
+            "{}\t{category}\t{}\t{status}\t{class}\t{site_id}",
+            site.key(),
+            site.template
+        )
+        .unwrap();
+    }
 
     if !check {
-        let mut out = String::new();
-        let _ = writeln!(out, "file:line\tcategory\ttemplate\tstatus");
-        let mut carried = 0usize;
-        let mut fresh = 0usize;
-        for s in &sites {
-            let key = s.key();
-            let status = match old_status.get(&key) {
-                Some((_c, _t, st)) => {
-                    carried += 1;
-                    st.clone()
-                }
-                None => {
-                    fresh += 1;
-                    "TODO".to_string()
-                }
-            };
-            let _ = writeln!(
-                out,
-                "{}\t{}\t{}\t{}",
-                key,
-                s.category(),
-                s.template.replace('\t', " "),
-                status
-            );
-        }
+        let fresh = missing.len();
+        let carried = sites.len() - fresh;
         if let Some(parent) = tsv_path.parent() {
             let _ = fs::create_dir_all(parent);
         }
@@ -420,87 +467,79 @@ fn main() {
     }
 
     // ---- --check mode -------------------------------------------------
-    // 1. TSV freshness: on-disk TSV keys+templates must equal a fresh scan.
-    let mut missing: Vec<String> = Vec::new(); // scanned but not in TSV
-    let mut drifted: Vec<String> = Vec::new(); // in TSV but scan differs
-    let scanned: BTreeMap<String, (&Site, String, String)> = sites
+    // Remaining inventory rows refer to removed or changed diagnostics.
+    let mut dangling_status = Vec::new();
+    for (location, status, _, id) in inventory.into_values().flatten() {
+        if status != "TODO" {
+            dangling_status.push(format!("{id} {location} -> {status}"));
+        }
+        drifted.push(location);
+    }
+    let scanned = sites
         .iter()
-        .map(|s| (s.key(), (s, s.category(), s.template.clone())))
-        .collect();
-    let on_disk: BTreeMap<String, (String, String, String)> = read_status_map(&old_tsv);
-    for (key, (_site, cat, tpl)) in &scanned {
-        match on_disk.get(key) {
-            None => missing.push(key.clone()),
-            Some((c, t, _)) => {
-                if c != cat || t != tpl {
-                    drifted.push(format!("{key}: tsv='{}|{}' now='{}|{}'", c, t, cat, tpl));
-                }
-            }
-        }
-    }
-    for key in on_disk.keys() {
-        if !scanned.contains_key(key) {
-            drifted.push(format!("{key}: no longer present in source scan"));
-        }
-    }
+        .map(|site| (site.key(), site))
+        .collect::<BTreeMap<_, _>>();
 
     // 2. pin + exemption cross-validation.
-    let matrix_src = fs::read_to_string(manifest_dir().join(MATRIX_REL)).unwrap_or_default();
     let exempt_src = fs::read_to_string(manifest_dir().join(EXEMPT_REL)).unwrap_or_default();
-    let mut stale_pins: Vec<String> = Vec::new();
     let mut pin_count = 0usize;
-    let mut extra_pins = 0usize;
-    for p in matrix_pins(&matrix_src) {
+    let mut source_pins = 0usize;
+    for (key, p) in cases {
         pin_count += 1;
-        if !scanned.contains_key(&p) && !line_is_error_site(&p) {
-            stale_pins.push(format!("matrix {p}"));
-        } else if !scanned.contains_key(&p) {
+        if !scanned.contains_key(p) && !line_is_error_site(p) {
+            stale_pins.push(format!("matrix {key} {p}"));
+        } else if !scanned.contains_key(p) {
             // Pinned outside the errf!/err_here inventory (Error::fault,
             // directed(, Err(format!, config wrappers): validated against
             // the live source line, not the TSV denominator.
-            extra_pins += 1;
+            source_pins += 1;
         }
     }
     let mut exempt_refs = 0usize;
-    for p in exemption_pins(&exempt_src) {
+    for row in exempt_src
+        .lines()
+        .filter(|l| !l.trim_start().starts_with('#') && !l.trim().is_empty())
+    {
         exempt_refs += 1;
-        if !scanned.contains_key(&p) && !line_is_error_site(&p) {
-            stale_pins.push(format!("exemptions {p}"));
+        let mut cols = row.splitn(3, '\t');
+        let id = cols.next().unwrap_or_default();
+        let marker = cols.next().and_then(|s| s.split_once('@'));
+        let reason = cols.next().unwrap_or_default();
+        let matches = exemption_sites
+            .remove(id)
+            .zip(marker)
+            .is_some_and(|(site, (file, text))| {
+                file == site.file && !text.trim().is_empty() && site.template.contains(text)
+            });
+        if !matches || reason.trim().is_empty() {
+            stale_pins.push(format!("unknown, duplicate or incomplete exemption {id}"));
         }
     }
-
-    // 3. coverage bookkeeping: TSV status tokens must point at live sites.
-    let mut dangling_status: Vec<String> = Vec::new();
-    let mut pinned = 0usize;
-    let mut exempt = 0usize;
-    for (key, tok) in tsv_status_tokens(&old_tsv) {
-        if !scanned.contains_key(&key) {
-            dangling_status.push(format!("tsv {key} -> {tok}"));
-            continue;
-        }
-        if tok.starts_with("case:") {
-            pinned += 1;
-        } else {
-            exempt += 1;
-        }
+    for id in exemption_sites.keys() {
+        stale_pins.push(format!("missing exemption {id}"));
     }
 
     let total = sites.len();
-    let todo = total.saturating_sub(pinned + exempt);
+    let todo = total.saturating_sub(pinned + units + exempt + invariants);
     let pct = if total == 0 {
         100.0
     } else {
-        (pinned + exempt) as f64 * 100.0 / total as f64
+        (pinned + units + exempt + invariants) as f64 * 100.0 / total as f64
     };
 
     println!("diag_manifest --check");
     println!("  total sites        : {total}");
+    for (class, count) in classes {
+        println!("  class {class:<13}: {count}");
+    }
     println!("  pinned (case:...)  : {pinned}");
+    println!("  unit test sites    : {units}");
+    println!("  invariant proofs   : {invariants}");
     println!("  exempt (exempt:..) : {exempt}");
     println!("  TODO backlog       : {todo}");
-    println!("  coverage (D2)      : {pct:.1}%  (pinned+exempt / total)");
-    println!("  matrix `point:` refs: {pin_count}   exemptions.tsv refs: {exempt_refs}");
-    println!("  extra pins (outside TSV denominator, line-validated): {extra_pins}");
+    println!("  assigned           : {pct:.1}%  (tests and exemptions)");
+    println!("  matrix cases: {pin_count}   exemptions.tsv refs: {exempt_refs}");
+    println!("  source anchors checked directly: {source_pins}");
 
     let mut gate = Vec::new();
     if !missing.is_empty() {
@@ -532,13 +571,6 @@ fn main() {
         gate.extend(dangling_status.iter().map(|k| format!("  DANGLING {k}")));
     }
     if todo > 0 {
-        // backlog listing: every TSV row still TODO (no case / exemption)
-        let gaps: Vec<String> = on_disk
-            .iter()
-            .filter(|(k, v)| scanned.contains_key(*k) && v.2 == "TODO")
-            .map(|(k, _)| k.clone())
-            .chain(missing.iter().cloned())
-            .collect();
         gate.push(format!(
             "TODO GAP {} sites without case or exemption:",
             gaps.len()
@@ -565,5 +597,17 @@ fn main() {
     for l in &gate {
         println!("{l}");
     }
-    println!("diag_manifest --check: OK (no gate violations; backlog is tracked)");
+    if strict && (units > 0 || invariants > 0) {
+        let verifier = manifest_dir().join("../scripts/verify_sites.py");
+        let verified = std::process::Command::new("python3")
+            .arg(verifier)
+            .arg("--inventory")
+            .arg(tsv_path)
+            .status()
+            .expect("start the diagnostic site verifier");
+        if !verified.success() {
+            std::process::exit(1);
+        }
+    }
+    println!("diag_manifest --check: OK");
 }

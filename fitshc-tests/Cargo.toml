@@ -1,46 +1,38 @@
 [package]
 name = "fitshc-tests"
-#
-#
 version = "1.0.0"
 edition = "2024"
 publish = false
 
-#
-#
-#
-#
-#
-#
-#
-#
+
 [[bin]]
 name = "fitshc"
-path = "../../fullnode/fitshc/src/bin/fitshc/main.rs"
+path = "../../fitshc/src/bin/fitshc.rs"
+required-features = ["cli"]
 
-# hard-h1 (FITSHC-HARDENING H1): diagnostic manifest scanner, plan §H1.1.
-[[bin]]
-name = "diag_manifest"
-path = "src/bin/diag_manifest.rs"
+[features]
+# The shared CLI source evaluates its command features in this package.
+default = ["cli"]
+cli = ["fitshc/cli", "offline-cli", "online-quote"]
+offline-cli = ["fitshc/offline-cli", "deploy"]
+online-quote = ["fitshc/online-quote", "deploy"]
+deploy = ["fitshc/deploy"]
+close-rv64-aot = ["fitshc/close-rv64-aot"]
 
-# hard-h10 (FITSHC-HARDENING H10): subprocess fuzz probe, plan §H10 / brief
-# hard-h10 phase 2 — one parser/loader entry per invocation, exit contract
-# 0=Ok / 1=directed error / 101=panic / kill=hang, so the fuzz lane can hold
-# every pinned sample against the 2s hard-hang budget (CONVENTIONS §2.9).
-[[bin]]
-name = "fuzz_probe"
-path = "src/bin/fuzz_probe.rs"
-
-#
-#
 [dependencies]
-fitshc        = { path = "../../fullnode/fitshc" }
-sys           = { path = "../../fullnode/sys" }
-field         = { path = "../../fullnode/field" }
-base          = { path = "../../fullnode/base" }
-protocol      = { path = "../../fullnode/protocol" }
-hacash-params = { path = "../../fullnode/hacash-params" }
-vm            = { path = "../../fullnode/vm" }
-serde_json    = "1.0"
-hex           = "0.4"
-toml          = "0.8"
+chain-policy = { path = "../../protocol/policy" }
+hvm-address = { path = "../../hvm/address" }
+fitshc = { path = "../../fitshc" }
+vm = { package = "fitsh-compiler", path = "../../fitshc/compiler" }
+sys = { path = "../../protocol/sys" }
+field = { path = "../../protocol/field" }
+base = { path = "../../protocol/base" }
+protocol = { path = "../../protocol/protocol" }
+hacash-params = { path = "../../mainnet/params" }
+rv64 = { path = "../../hvm/rv64" }
+hvm = { path = "../../hvm", features = ["execute"] }
+serde_json = "1"
+hex = "0.4"
+toml = "0.8"
+
+vmwire = { path = "../../hvm/wire", features = ["actions", "program"] }

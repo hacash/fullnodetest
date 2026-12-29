@@ -1,8 +1,8 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use vm::calc::container::CalcContainer;
-use vm::calc::{
+use rv64::container::CalcContainer;
+use rv64::{
     CALC_PROFILE_RV64IM, CALC_PROFILE_RV64IM_B, CALC_PROFILE_RV64IMC, CALC_PROFILE_RV64IMC_B,
     SpaceCap,
 };
@@ -30,7 +30,7 @@ pub fn production_cap() -> SpaceCap {
 
 pub fn engine_cap() -> SpaceCap {
     SpaceCap {
-        calc_mem_kib_max: vm::calc::container::CALC_MEM_KIB_ENGINE_MAX,
+        calc_mem_kib_max: rv64::container::CALC_MEM_KIB_ENGINE_MAX,
         calc_image_max: u16::MAX as usize * 8,
         ..SpaceCap::new(0)
     }
@@ -62,7 +62,7 @@ impl OfficialImage {
     pub fn pack(&self, cap: &SpaceCap) -> Result<CalcContainer, String> {
         let bytes = fs::read(&self.elf).map_err(|e| format!("read {}: {e}", self.elf.display()))?;
         let (input_max, output_max) = self.io_window();
-        vm::calc::pack_elf_min_mem(
+        rv64::pack_elf_min_mem(
             cap,
             &bytes,
             profile_byte(self.profile),
@@ -82,7 +82,7 @@ impl OfficialImage {
         let phentsize = u16::from_le_bytes(bytes[54..56].try_into().unwrap()) as usize;
         let phnum = u16::from_le_bytes(bytes[56..58].try_into().unwrap()) as usize;
         let mut segs = Vec::new();
-        let mut guest_end: u64 = vm::calc::CALC_CODE_BASE;
+        let mut guest_end: u64 = rv64::CALC_CODE_BASE;
         for i in 0..phnum {
             let o = phoff + i * phentsize;
             let p_type = u32::from_le_bytes(bytes[o..o + 4].try_into().unwrap());
@@ -97,7 +97,7 @@ impl OfficialImage {
             let data = &bytes[p_offset..p_offset + filesz];
             let exec = flags & 1 != 0;
             let write = flags & 2 != 0;
-            use vm::calc::container::CalcSegment;
+            use rv64::container::CalcSegment;
             let seg = if exec {
                 CalcSegment::rx(vaddr as u32, data.to_vec())
             } else if write {
@@ -111,7 +111,7 @@ impl OfficialImage {
         segs.sort_by_key(|s| s.vaddr);
         let (input_max, output_max) = self.io_window();
         let mem_kib =
-            vm::calc::container::min_mem_kib_for(guest_end, input_max as u64, output_max as u64)
+            rv64::container::min_mem_kib_for(guest_end, input_max as u64, output_max as u64)
                 .ok_or_else(|| {
                     format!(
                         "{}: image cannot fit even under the engine memory ceiling",
@@ -126,7 +126,7 @@ impl OfficialImage {
             input_max,
             output_max,
         };
-        vm::calc::verify::verify_container_with_cap(&c, &engine_cap())
+        rv64::verify::verify_container_with_cap(&c, &engine_cap())
             .map_err(|e| format!("verify {}: {e:?}", self.elf.display()))?;
         Ok(c)
     }

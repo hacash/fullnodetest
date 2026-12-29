@@ -1,11 +1,5 @@
-//! `c9-gate-probe` — the per-unit worker of the C9 corpus gates (plan C9
-//! task 7.3 shape-invariant test / 7.4 differential-equivalence test).
-//!
-//! The test driver (`tests/c9_gates.rs`) spawns ONE probe process per corpus
-//! unit under a timeout: a unit that hangs at compile time (the known hang
-//! family on main) only costs its own process — the test itself can never
-//! hang. The probe prints exactly one JSON record on stdout and exits 0; a
-//! non-zero exit (panic, kill) is the driver's signal.
+//! Compile, burn and recompile a source file in an isolated worker.
+//! The driver reads one JSON record from stdout and checks the exit status.
 //!
 //! What one probe run does for a unit (file):
 //! 1. compile the unit the way `fitshc build` does, per (flavor, guard level)
@@ -22,7 +16,7 @@
 //!    recompile's relocation table must carry the template's structure
 //!    (targets / region names / jump counts / coefficients — the
 //!    binding-independent emission-side face of build.json);
-//! 4. dependency sources (plan task 6): constants whose folded node changes
+//! 4. dependency sources: constants whose folded node changes
 //!    when a slot is bound are excluded from the differential (burning A
 //!    leaves `const B = A + 1` unchanged) — identified empirically per slot,
 //!    counted and listed.
@@ -188,7 +182,7 @@ fn phase(opts: &Opts, name: &str) {
 
 fn trunc(s: String) -> String {
     if s.len() > 600 {
-        format!("{}…(truncated)", &s[..600])
+        format!("{}…(truncated)", &s[..s.floor_char_boundary(600)])
     } else {
         s
     }
@@ -230,7 +224,8 @@ fn cfg_for(ctx: &Ctx, debug_flavor: bool, guard: GuardLevel) -> Result<BuildConf
     } else {
         TomlFlavor::Release
     };
-    let fcfg = fitshcfg::load_for_entry_flavor(&ctx.opts.file, flavor)?;
+    let fcfg =
+        fitshcfg::load_for_entry_flavor(&ctx.opts.file, flavor, &hacash_params::address_policy())?;
     let require_as_assert = fcfg.build_require_as_assert.unwrap_or(false);
     let assert_lines = fcfg.build_assert_as_require_line.unwrap_or(debug_flavor);
     if assert_lines && require_as_assert {
@@ -239,14 +234,9 @@ fn cfg_for(ctx: &Ctx, debug_flavor: bool, guard: GuardLevel) -> Result<BuildConf
     Ok(BuildConfig {
         overrides: ctx.pinned.clone(),
         body_overrides: fitshcfg::merge_bodies(BTreeMap::new(), &fcfg.body),
-        // fullnode@84ae5017 API alignment (aud-ftfix): the retired
-        // use_cache/emit_artifacts/artifact_dir fields are gone; the probe
-        // keeps its hermetic, no-prebuild semantics via no_cache + the
-        // neutral defaults below (no prebuilt preference, no pre-probed
-        // toolchain, fresh in-command reuse map).
+        // Compile from source with a fresh in-process kernel map.
         prefer_artifacts: false,
         toolchain_versions: None,
-        kernel_reuse: std::sync::Arc::new(std::sync::Mutex::new(std::collections::HashMap::new())),
         strict: fcfg.toolchain_strict.unwrap_or(false),
         elf_defaults: ElfDefaults::default(),
         cache_root: None,
@@ -259,8 +249,8 @@ fn cfg_for(ctx: &Ctx, debug_flavor: bool, guard: GuardLevel) -> Result<BuildConf
         require_as_assert,
         debug_flavor,
         addr_overrides: fitshcfg::merge_addrs(BTreeMap::new(), &fcfg.addr),
-        const_overrides: fitshcfg::const_scalar_overrides(&fcfg)?,
-        // C9 wire-B: template-compile switch for value-less typed consts —
+        const_overrides: fitshcfg::const_scalar_overrides(&fcfg, &hacash_params::address_policy())?,
+        // template-compile switch for value-less typed consts —
         // the corpus gates keep it OFF (every user-facing entry does): the
         // corpus templates carry the same "unbound value-less const is an
         // error" law `fitshc build` enforces.
@@ -271,15 +261,29 @@ fn cfg_for(ctx: &Ctx, debug_flavor: bool, guard: GuardLevel) -> Result<BuildConf
 }
 
 /// Compile the unit on the configured lane (`auto` = strict first, then the
-/// T6 simulation path with deterministic placeholder addresses).
+/// simulation path with deterministic placeholder addresses).
 fn compile(ctx: &Ctx, cfg: &BuildConfig) -> Result<(BurnUnit, bool), String> {
     let strict = || -> Result<(BurnUnit, bool), String> {
         phase(ctx.opts, "compile:strict");
-        compile_burn_unit(&ctx.source, &ctx.opts.file, cfg, false).map(|u| (u, false))
+        compile_burn_unit(
+            &ctx.source,
+            &ctx.opts.file,
+            cfg,
+            false,
+            &hacash_params::address_policy(),
+        )
+        .map(|u| (u, false))
     };
     let sim = || -> Result<(BurnUnit, bool), String> {
         phase(ctx.opts, "compile:sim");
-        compile_burn_unit(&ctx.source, &ctx.opts.file, cfg, true).map(|u| (u, true))
+        compile_burn_unit(
+            &ctx.source,
+            &ctx.opts.file,
+            cfg,
+            true,
+            &hacash_params::address_policy(),
+        )
+        .map(|u| (u, true))
     };
     match ctx.opts.mode {
         "strict" => strict(),
@@ -307,11 +311,17 @@ fn recompile(
     }
     cfg.const_overrides = overs.into_iter().collect();
     phase(ctx.opts, "recompile");
-    compile_burn_unit(&ctx.source, &ctx.opts.file, &cfg, ctx.sim)
+    compile_burn_unit(
+        &ctx.source,
+        &ctx.opts.file,
+        &cfg,
+        ctx.sim,
+        &hacash_params::address_policy(),
+    )
 }
 
 // ---------------------------------------------------------------------------
-// Encoding-band sample tables (plan C9 task 7.3: 0–3, 4–255, 256–65535,
+// Encoding-band sample tables (0–3, 4–255, 256–65535,
 // larger, type maximum)
 // ---------------------------------------------------------------------------
 
@@ -367,10 +377,13 @@ fn raw_samples(ty: ValueTy) -> Vec<Sample> {
             (2, ConstOverride::Bytes(vec![0x0d; 300])),
         ],
         ValueTy::Address => {
-            let corpus = Address::from_readable("1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9")
-                .expect("corpus address");
+            let corpus = Address::from_readable(
+                "1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9",
+                hacash_params::address_policy().context(),
+            )
+            .expect("corpus address");
             let mut ph = [0u8; Address::SIZE];
-            ph[0] = Address::VERSION_CONTRACT;
+            ph[0] = 1u8;
             vec![
                 (0, ConstOverride::Address(Address::from(ph))),
                 (0, ConstOverride::Address(corpus)),
@@ -390,7 +403,7 @@ fn raw_samples(ty: ValueTy) -> Vec<Sample> {
 /// says, the two sides must agree.
 fn cross_samples(ty: ValueTy) -> Vec<Sample> {
     let mut ph = [0u8; Address::SIZE];
-    ph[0] = Address::VERSION_CONTRACT;
+    ph[0] = 1u8;
     ph[20] = 7;
     match ty {
         ValueTy::Bytes => vec![(0, ConstOverride::Address(Address::from(ph)))],
@@ -405,7 +418,7 @@ fn cross_samples(ty: ValueTy) -> Vec<Sample> {
 /// Any value at all — the refusal sweep of a non-burnable slot.
 fn probe_values() -> Vec<ConstOverride> {
     let mut ph = [0u8; Address::SIZE];
-    ph[0] = Address::VERSION_CONTRACT;
+    ph[0] = 1u8;
     vec![
         ConstOverride::Int(0),
         ConstOverride::Int(7),
@@ -427,7 +440,7 @@ fn minimal_value(ty: Option<ValueTy>) -> ConstOverride {
         Some(ValueTy::Bytes) => ConstOverride::Bytes(Vec::new()),
         Some(ValueTy::Address) => {
             let mut ph = [0u8; Address::SIZE];
-            ph[0] = Address::VERSION_CONTRACT;
+            ph[0] = 1u8;
             ConstOverride::Address(Address::from(ph))
         }
         _ => ConstOverride::Int(0),
@@ -435,7 +448,7 @@ fn minimal_value(ty: Option<ValueTy>) -> ConstOverride {
 }
 
 // ---------------------------------------------------------------------------
-// Shape invariant (plan C9 task 7.3)
+// Shape invariant
 // ---------------------------------------------------------------------------
 
 /// `mask(code, regions)`: the decoded instruction stream with every region
@@ -626,9 +639,20 @@ fn burn(
     eval_only: bool,
 ) -> Result<BurnReport, BurnRejection> {
     if eval_only {
-        burn_contract_with_family_gate(&rel.template, bindings, &[], true)
+        burn_contract_with_family_gate(
+            &rel.template,
+            bindings,
+            &[],
+            true,
+            &hacash_params::address_policy(),
+        )
     } else {
-        burn_contract(&rel.template, bindings, &[])
+        burn_contract(
+            &rel.template,
+            bindings,
+            &[],
+            &hacash_params::address_policy(),
+        )
     }
 }
 
@@ -649,7 +673,7 @@ fn encodings_of(
             .ok_or_else(|| format!("slot {name} untyped"))?;
         out.insert(
             name.clone(),
-            encode_const_region(name, value, ty)
+            encode_const_region(name, value, ty, &hacash_params::address_policy())
                 .map_err(|e| format!("encode {name}: {}", e.message))?,
         );
     }
@@ -682,9 +706,7 @@ fn burn_and_shape(
 /// types, the address-slot list and the size cap. Displacements and region
 /// lengths legitimately track the bound values — everything the
 /// coefficients are made of does not (the coefficient law is pure geometry).
-/// This is the `build.json` `burn_relocation` byproduct face of the plan's
-/// task-7.4 differential, up to the fields that are functions of the already
-/// compared `.code` bytes.
+/// Compare the burn_relocation metadata independently from artifact bytes.
 fn table_structure_check(
     template_rel: &BurnRelocation,
     recompiled_rel: &BurnRelocation,
@@ -853,7 +875,7 @@ fn plan_slots(
             let mut raw = raw_samples(ty);
             raw.extend(cross_samples(ty));
             for smp in raw {
-                if check_value_binding(info, &smp.1).is_ok() {
+                if check_value_binding(info, &smp.1, &hacash_params::address_policy()).is_ok() {
                     samples.push(smp);
                 } else {
                     refused_samples.push(smp);
@@ -914,7 +936,12 @@ fn gate_config(
             continue;
         }
         for v in &probes {
-            let res = burn_contract(&rel.template, &[(p.name.clone(), v.clone())], &[]);
+            let res = burn_contract(
+                &rel.template,
+                &[(p.name.clone(), v.clone())],
+                &[],
+                &hacash_params::address_policy(),
+            );
             counts.refusal_assertions += 1;
             match res {
                 Err(e) if e.kind == BurnRejectionKind::NotBurnableSlot => {}
@@ -955,9 +982,14 @@ fn gate_config(
                 if failures.len() == before
                     && let Some(t) = tlen
                 {
-                    let elen = encode_const_region(&name, &v, ty.unwrap_or(ValueTy::U64))
-                        .map(|b| b.len())
-                        .unwrap_or(t);
+                    let elen = encode_const_region(
+                        &name,
+                        &v,
+                        ty.unwrap_or(ValueTy::U64),
+                        &hacash_params::address_policy(),
+                    )
+                    .map(|b| b.len())
+                    .unwrap_or(t);
                     let dir = if elen < t {
                         "shrink"
                     } else if elen > t {
@@ -974,7 +1006,7 @@ fn gate_config(
     }
 
     // 3. Differential: combined bindings per encoding band. Dependency
-    //    sources stay out (plan task 6: burning A leaves `const B = A + 1`
+    //    sources stay out (burning A leaves `const B = A + 1`
     //    folded, so no recompile can match that burn).
     let eligible = |p: &SlotPlan| (p.official || p.eval_only) && !dep_sources.contains(&p.name);
     let max_bands = plans
@@ -1089,7 +1121,13 @@ fn gate_config(
                     ConstOverride::Bytes(b) => vm::Value::Bytes(b.clone()),
                 };
                 let Some(ty) = info.declared_ty else { continue };
-                if vm::lang::check_const_value_same_cluster(&value, ty).is_ok() {
+                if vm::lang::check_const_value_same_cluster(
+                    &value,
+                    ty,
+                    &hacash_params::address_policy(),
+                )
+                .is_ok()
+                {
                     continue; // refused by an `as T` face — the compiler accepts it
                 }
                 if checked >= 2 {
@@ -1161,13 +1199,13 @@ fn differential(
 }
 
 // ---------------------------------------------------------------------------
-// Dependency sources (plan C9 task 6, D-G6)
+// Dependency sources
 // ---------------------------------------------------------------------------
 
 /// A slot is a dependency source when binding it changes the folded node of
 /// ANOTHER file-level const (`const B = A + 1`): compile-time folding makes
-/// the burn-vs-recompile comparison impossible for such slots, and the plan
-/// exempts them from the differential. Identified empirically: one recompile
+/// a burn differ from recompilation for these slots. Exclude them from
+/// the differential check by tracking changes during one recompile
 /// per distinct probe value per eligible slot, consts compared by serialized
 /// node bytes (two values per slot so a binding that happens to equal the
 /// template's current value cannot hide a dependency).
@@ -1365,16 +1403,15 @@ fn run(opts: &Opts) -> Value {
         }
     }
     let Some(rel0) = &unit0.relocation else {
-        // Lockscript principal: its relocation table is a wire-B deliverable
-        // (plan task 8-c). The gate interface (BurnUnit.address / bytes) is
-        // in place; this unit is counted, not gated.
+        // Lockscript principals have a separate leaf plan. This probe
+        // checks contract relocation tables only.
         return json!({
             "file": opts.file.display().to_string(),
             "outcome": "skipped_lockscript",
             "principal": unit0.principal.name(),
             "units_order": unit0.units_order.iter().map(|u| u.name()).collect::<Vec<_>>(),
             "address": unit0.address,
-            "reason": "lockscript relocation table lands with wire-B (plan task 8-c); burn_lockscript interface ready (C9-prep)",
+            "reason": "lockscript leaf plan has no contract relocation table",
         });
     };
     for (n, node) in &unit0.consts {

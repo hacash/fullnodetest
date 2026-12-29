@@ -374,7 +374,12 @@ fn g2_rowc_constant_overflow_probe() {
         let err = compile_body_err(&body)
             .unwrap_or_else(|| panic!("g2 const-fold face {name} must not compile"));
         assert!(
-            err.contains("plan C3"),
+            match name {
+                "sub" => err.contains("integer literal expression underflows: 0 - 1 is negative"),
+                _ =>
+                    err.contains("does not fit 'u64'")
+                        && err.contains("a typed literal operation takes the widest operand width"),
+            },
             "g2 const-fold face {name}: expected the C3 width law, got {err:?}"
         );
     }
@@ -382,10 +387,12 @@ fn g2_rowc_constant_overflow_probe() {
 
 /// Fallible twin of `harness::compile_body_container` for negative faces.
 fn compile_body_err(body: &str) -> Option<String> {
-    use vm::calc::SpaceCap;
+    use rv64::SpaceCap;
     use vm::fitshc::compile_rv64im_body_kernel;
     use vm::lang::Tokenizer;
-    let tokens = Tokenizer::new(body.as_bytes()).parse().ok()?;
+    let tokens = Tokenizer::new(body.as_bytes(), mainnet::params::address_policy())
+        .parse()
+        .ok()?;
     let cap = SpaceCap::new(0);
     compile_rv64im_body_kernel(
         "tw_kernel",
@@ -396,13 +403,14 @@ fn compile_body_err(body: &str) -> Option<String> {
         &[],
         &Rv64imBodyMeta::default(),
         &cap,
+        &mainnet::params::address_policy(),
     )
     .err()
     .map(|e| e.to_string())
 }
 
 fn mul_merges_of(body: &str) -> Vec<vm::ir::rv64::MulMergeRecord> {
-    let tokens = vm::lang::Tokenizer::new(body.as_bytes())
+    let tokens = vm::lang::Tokenizer::new(body.as_bytes(), mainnet::params::address_policy())
         .parse()
         .expect("tokenize");
     let (ir, _, _) = vm::fitshc::compile_body(
@@ -411,6 +419,7 @@ fn mul_merges_of(body: &str) -> Vec<vm::ir::rv64::MulMergeRecord> {
         &[],
         &[],
         false,
+        &mainnet::params::address_policy(),
     )
     .expect("compile body for merge dbg");
     let (_lo, dbg) = vm::ir::rv64::lower_body_mode_arena_dbg(
@@ -418,6 +427,7 @@ fn mul_merges_of(body: &str) -> Vec<vm::ir::rv64::MulMergeRecord> {
         true,
         Rv64Mode::ImcRemap,
         vm::ir::rv64::ARENA_SIZE_MAX,
+        &mainnet::params::address_policy(),
     )
     .expect("lower body for merge dbg");
     dbg.mul_merges

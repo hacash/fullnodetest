@@ -17,7 +17,7 @@ pragma fitsh 1.0.0
 //     29B wire refreezes byte-identical;
 //   - the same block's full-strength faces: a truncated wire faults the
 //     length head assert(1); a bad address version byte faults the eager
-//     CTO CastFail(71) AT RUNTIME (pre-fix this shape never reached the
+//     CTO CastFail(501) AT RUNTIME (pre-fix this shape never reached the
 //     run — it died at the lower as a build refusal).
 //
 // Wire: WithAddr = 21B address (version byte + 20B content) ++ 8B BE(f)

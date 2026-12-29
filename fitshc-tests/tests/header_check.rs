@@ -1,13 +1,4 @@
-//! T3: cross-contract call checks against sibling `<Name>.fitsh` header
-//! files — header loading, every call target, the reject rules (contract
-//! name mismatch, inherit in a header, cycles, `super` without parents),
-//! argument counts, missing-header tolerance, the opt-in `--header-check`
-//! switch and zero-false-positives on correct contracts. Golden T7 C2 made
-//! the whole feature opt-in (`--header-check`, default off — the misuse
-//! shapes build by default and fail at runtime with the deterministic call
-//! dispatch error), so every directed-error case below drives the build
-//! with the flag. No rust toolchain is involved, so these run in every
-//! default `cargo test` invocation.
+//! Cross-contract checks against sibling contract headers.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -76,7 +67,9 @@ impl Project {
 fn deploy_action_hex(source: &str, fitsh: &Path) -> String {
     // The inline `[Kern: <addr>]` spellings are gone (addresses belong in
     // fitsh.toml `[addr]` / `--addr`); the lib API takes them as overrides.
-    let addr = |s: &str| field::Address::from_readable(s).unwrap();
+    let addr = |s: &str| {
+        field::Address::from_readable(s, hacash_params::address_policy().context()).unwrap()
+    };
     let cfg = BuildConfig {
         addr_overrides: vec![
             ("Parent".to_string(), addr(CADDR)),
@@ -84,17 +77,24 @@ fn deploy_action_hex(source: &str, fitsh: &Path) -> String {
         ],
         ..BuildConfig::default()
     };
-    let ((contract, _, _), _, _, _, _) = compile_fitsh_with_calcs(source, fitsh, &cfg)
-        .unwrap_or_else(|e| panic!("{}: {e}", fitsh.display()));
+    let ((contract, _, _), _, _, _, _) =
+        compile_fitsh_with_calcs(source, fitsh, &cfg, &hacash_params::address_policy())
+            .unwrap_or_else(|e| panic!("{}: {e}", fitsh.display()));
     let sto = contract.into_sto();
-    let mut action = vm::action::ContractDeploy::default();
-    action.contract = sto;
+    let action = vmwire::contract::ContractDeploy::new(
+        field::Amount::zero(),
+        field::Uint4::from(0),
+        field::BytesW2::default(),
+        field::Fixed4::default(),
+        sto,
+    );
     hex::encode(action.encode())
 }
 
 fn run_build(dir: &Path, fitsh: &str, extra: &[&str]) -> (bool, String) {
     let exe = env!("CARGO_BIN_EXE_fitshc");
     let mut cmd = Command::new(exe);
+    cmd.args(["--address-policy", "35:0:1:5"]);
     cmd.arg("build").arg(dir.join(fitsh));
     for a in extra {
         cmd.arg(a);
@@ -134,12 +134,6 @@ fn correct_contract_with_headers_builds_byte_identical_to_headerless() {
     assert!(ok, "{out}");
 }
 
-/// Acceptance: every call target checked against the header — a function
-/// missing on `self` / `super` / `this` / `upper` / `LibName` fails the
-/// `--header-check` build with a message naming the function and the
-/// target. Golden T7 C2: the default build does not check — the misuse
-/// compiles (its failure moves to runtime dispatch), the opt-in flag keeps
-/// the directed compile error.
 #[test]
 fn unknown_function_on_each_target_fails_the_build() {
     let cases = [
@@ -299,9 +293,6 @@ fn header_cycle_fails_the_build() {
     );
 }
 
-/// Acceptance: `super.x` without any parent contract fails the
-/// `--header-check` build outright; the default build compiles the misuse
-/// (its failure moves to the runtime call dispatch) — golden T7 C2.
 #[test]
 fn super_without_parents_fails_the_build() {
     let p = Project::new("nosuper");
@@ -319,9 +310,6 @@ fn super_without_parents_fails_the_build() {
     );
 }
 
-/// Acceptance: a reference whose sibling `<Name>.fitsh` does not exist is
-/// skipped — the build proceeds exactly as before T3, with or without the
-/// opt-in flag.
 #[test]
 fn missing_header_files_compile_as_before() {
     let p = Project::new("missing");
@@ -335,10 +323,6 @@ fn missing_header_files_compile_as_before() {
     assert!(ok, "{out}");
 }
 
-/// Acceptance: golden T7 C2/C11 — the check switch is opt-in, so the
-/// default build of the misuse shapes below succeeds (the old
-/// `--no-header-check` opt-OUT is retired: it now answers the generic
-/// unknown-flag error), and `--header-check` keeps reporting the misuse.
 #[test]
 fn no_header_check_flag_disables_the_checks() {
     let p = Project::new("flag");
@@ -352,7 +336,6 @@ fn no_header_check_flag_disables_the_checks() {
     // Default path: the whole feature is off — the misuse builds.
     let (ok, out) = run_build(&p.dir, "main.fitsh", &[]);
     assert!(ok, "{out}");
-    // The retired opt-out flag carries no rename hint: generic unknown flag.
     let (ok, out) = run_build(&p.dir, "main.fitsh", &["--no-header-check"]);
     assert!(!ok, "{out}");
     assert!(out.contains("unknown flag '--no-header-check'"), "{out}");
@@ -362,8 +345,6 @@ fn no_header_check_flag_disables_the_checks() {
     assert!(out2.contains("not found in parent contracts"), "{out2}");
 }
 
-/// A header's top-level `debug <section> { .. }` block (T6 syntax) is
-/// skipped whole — the header still provides its signatures.
 #[test]
 fn header_debug_sections_are_skipped() {
     let p = Project::new("debugsec");
@@ -446,14 +427,13 @@ fn calls_inside_fi_body_files_are_checked() {
     assert!(out.contains("run.fi:2:"), "{out}");
 }
 
-/// `--header-check` is rejected for subcommands that do not compile a
-/// `.fitsh` contract (the golden T7 C2 opt-in switch).
 #[test]
 fn no_header_check_is_build_only() {
     let p = Project::new("flagonly");
     let kern = p.write("hash.rs", "// fitshc: input_max = 64\n// fitshc: output_max = 64\npub extern \"C\" fn kern(input: &[u8], out: &mut [u8]) -> usize { out[..input.len()].copy_from_slice(input); input.len() }\n");
     let exe = env!("CARGO_BIN_EXE_fitshc");
     let out = Command::new(exe)
+        .args(["--address-policy", "35:0:1:5"])
         .arg("image")
         .arg(&kern)
         .arg("--header-check")

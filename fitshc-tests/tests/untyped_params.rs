@@ -1,16 +1,13 @@
-//! T4: parameters that omit their type — CLI-level assertions.
-//!
-//! `function entry(x)` / `function pair(a, b)` compile to the `()` signature
-//! plus an injected `param { .. }` prelude (byte-identical to the hand-written
-//! form), the contract map annotates such parameters as "any", calling a `()`
-//! function with arguments warns, and abstracts reject omitted types.
+//! Inferred parameter types at CLI boundaries.
 
 use std::fs;
 use std::path::PathBuf;
 use std::process::Command;
 
 fn bin() -> Command {
-    Command::new(env!("CARGO_BIN_EXE_fitshc"))
+    let mut cmd = Command::new(env!("CARGO_BIN_EXE_fitshc"));
+    cmd.args(["--address-policy", "35:0:1:5"]);
+    cmd
 }
 
 fn tmp_dir(tag: &str) -> PathBuf {
@@ -35,7 +32,6 @@ fn run_build(path: &PathBuf) -> (bool, String, String) {
     )
 }
 
-/// The same build with the opt-in call checks enabled (golden T7 C2).
 fn run_build_flagged(path: &PathBuf) -> (bool, String, String) {
     let out = bin()
         .arg("build")
@@ -71,12 +67,6 @@ contract Untyped {
 }
 "#;
 
-/// Build succeeds and the contract map annotates untyped parameters as
-/// "any", typed ones with the declared type name, and `()` functions with an
-/// empty list. The build record carries the new-format fields.
-/// (BTP WP4/WP5 sync: artifacts live under `<target>/<flavor>/`, the old
-/// source-side `*.deploy.json` product is gone — the build record
-/// (`*.build.json`) is the on-disk metadata contract now.)
 #[test]
 fn build_annotates_untyped_params_as_any() {
     let dir = tmp_dir("any");
@@ -84,7 +74,6 @@ fn build_annotates_untyped_params_as_any() {
     let (ok, stdout, stderr) = run_build(&f);
     assert!(ok, "stdout={stdout} stderr={stderr}");
 
-    // BTP WP4 sync: artifacts carry the UNIT (contract) name.
     let flavor = dir.join("target/release");
     let map = read_json(&flavor.join("Untyped.contractmap.json"));
     let funcs: Vec<_> = map["funcs"].as_array().unwrap().to_vec();
@@ -128,7 +117,6 @@ fn build_annotates_untyped_params_as_any() {
         ]
     );
     assert_eq!(build["unit"], "Untyped");
-    // the retired `use_cache` face → `prefer_artifacts` (B1/84ae5017).
     assert_eq!(build["flags"]["prefer_artifacts"], false);
     fs::remove_dir_all(&dir).ok();
 }
@@ -138,9 +126,6 @@ fn build_annotates_untyped_params_as_any() {
 /// hex under identical fee/nonce.
 #[test]
 fn untyped_function_deploys_identical_bytes_to_manual_param_block() {
-    // Two separate projects: artifacts carry the UNIT name now (BTP WP4),
-    // and both forms declare the same contract `Same` — one directory would
-    // collide on Same.code.
     let dir_a = tmp_dir("bytes-a");
     let dir_b = tmp_dir("bytes-b");
     let untyped = write(
@@ -169,12 +154,6 @@ fn untyped_function_deploys_identical_bytes_to_manual_param_block() {
     fs::remove_dir_all(&dir_b).ok();
 }
 
-/// Calling a `()` function with arguments warns on both build paths:
-/// fsr/c2 G3 un-gated the framed call argument checks ("no longer depend
-/// on --header-check" — argument counts can't fabricate false negatives
-/// against incomplete header sets; only the name-shape check keeps the
-/// switch), so the default build warns exactly like the flagged one.
-/// Calling an untyped-parameter function with any arity stays silent.
 #[test]
 fn calling_zero_param_function_with_args_warns_on_stdout() {
     let dir = tmp_dir("warn");
@@ -183,7 +162,6 @@ fn calling_zero_param_function_with_args_warns_on_stdout() {
         "warn.fitsh",
         "pragma fitsh 1.0.0\ncontract Warn {\n    function external take(x) {\n        return self.noargs(1, 2)\n    }\n    function external noargs() {\n        return 2\n    }\n}\n",
     );
-    // Default path: fsr/c2 G3 — the `()` arity warning surfaces here too.
     let (ok, stdout, stderr) = run_build(&f);
     assert!(ok, "stdout={stdout} stderr={stderr}");
     assert!(
@@ -193,8 +171,6 @@ fn calling_zero_param_function_with_args_warns_on_stdout() {
             && stdout.contains("2 argument"),
         "stdout={stdout}"
     );
-    // `--header-check`: same warning (the framed checks were never
-    // switch-gated after G3; this path just adds the name-shape checks).
     let (ok, stdout, stderr) = run_build_flagged(&f);
     assert!(ok, "stdout={stdout} stderr={stderr}");
     assert!(

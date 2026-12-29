@@ -1,12 +1,4 @@
-//! FIX WP8b — CLI/tooling acceptance (F8.1/F8.2/F8.3/F8.8/F8.10/F8.11).
-//!
-//! Drives the real `fitshc` binary (CARGO_BIN_EXE) against a scratch copy of
-//! `tests/wp8b_fixtures/`, so stdout/stderr/exit codes are observed exactly
-//! as a user sees them. Locks and reports land in the scratch copy only.
-//!
-//! T8 sync: locks apply in every mode now (the "no lock read/write" era is
-//! gone) — the runs that compare green bless first; a prepare error rides
-//! the JUnit document as an `<error>` case (T1).
+//! Help, test selection and command-line tool behavior.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -42,6 +34,7 @@ struct Out {
 
 fn run(dir: &Path, args: &[&str]) -> Out {
     let out = Command::new(env!("CARGO_BIN_EXE_fitshc"))
+        .args(["--address-policy", "35:0:1:5"])
         .args(args)
         .current_dir(dir)
         .output()
@@ -59,8 +52,6 @@ fn run_test(dir: &Path, file: &str, extra: &[&str]) -> Out {
     run(dir, &args)
 }
 
-/// F8.1 — `fitshc test --help` exits 0 and lists the flag surface (the WP3
-/// selectors/--json/--debug/--bless/--prune/--locked set included).
 #[test]
 fn test_help_exits_zero_and_lists_the_flags() {
     let dir = project("help");
@@ -91,8 +82,6 @@ fn test_help_exits_zero_and_lists_the_flags() {
     assert!(short.stdout.contains("--junit"));
 }
 
-/// F8.2 — per-test `(Nms)` and the `finished in` total line; the
-/// `--- N passed` summary keeps its exact prefix (run-all's extraction).
 #[test]
 fn timings_and_total_line_are_printed_in_plain_mode() {
     let dir = project("timing");
@@ -137,9 +126,6 @@ fn timings_and_total_line_are_printed_in_plain_mode() {
     assert_eq!(doc["passed"], 2);
 }
 
-/// F8.3 — the three canonical error samples: no duplicated path prefix and
-/// the directed error text (T9 D7: the Levenshtein "did you mean" suffix is
-/// retired — the closed-set listing is the guidance).
 #[test]
 fn error_reports_are_unified_and_directed() {
     let dir = project("errors");
@@ -183,8 +169,6 @@ fn error_reports_are_unified_and_directed() {
     assert_eq!(main.stderr.matches("bad_main.test.fitsh").count(), 2);
 }
 
-/// F8.8 — `--junit <path>` writes a JUnit document; escaping keeps it
-/// well-formed and the counts/attributes match the run.
 #[test]
 fn junit_report_is_written_and_well_formed() {
     let dir = project("junit");
@@ -223,8 +207,6 @@ fn junit_report_is_written_and_well_formed() {
         "bad_main.test.fitsh",
         &["--debug", "--junit", report2.to_str().unwrap()],
     );
-    // A prepare failure exits non-zero — and lands IN the document as an
-    // `<error>` case now (T1's file-level error law).
     assert_ne!(bad.code, 0);
     assert!(
         bad.stderr
@@ -266,26 +248,18 @@ debug sec {
         "fail.test.fitsh",
         &["--debug", "--junit", report3.to_str().unwrap()],
     );
-    // The F3.2 "debug never exits 1" law is retired (BTP WP3/T8 sync): a
-    // failed root — or a missing lock — is non-zero in every flavor. The JUnit
-    // document still carries the failure.
     assert_ne!(
         out3.code, 0,
         "--debug keeps the exit contract: {}",
         out3.stderr
     );
     let xml3 = std::fs::read_to_string(&report3).expect("junit report (fail)");
-    // T1 (§10.3): a lock mismatch is its own `<failure name="lock">` case, so
-    // this scratch run (no lock file) carries two failures — the failing root
-    // and the lock.
     assert!(xml3.contains("failures=\"2\""), "{xml3}");
     assert!(xml3.contains("name=\"broken\""), "{xml3}");
     assert!(xml3.contains("name=\"lock\""), "{xml3}");
     assert!(xml3.contains("<failure message="), "{xml3}");
 }
 
-/// F8.10 — the inline `test.submit(...)` primitive and the draft form run
-/// side by side (old-form cases unchanged).
 #[test]
 fn submit_primitive_passes_and_draft_form_is_unchanged() {
     let dir = project("submit");
@@ -312,8 +286,6 @@ fn submit_primitive_passes_and_draft_form_is_unchanged() {
     assert!(locked.stdout.contains("--- 2 passed"));
 }
 
-/// F8.11 — the entry file's own `contract` block deploys (prelude statement
-/// and the runtime `test.deploy` hook), no sibling source needed.
 #[test]
 fn same_file_contract_deploys_in_prelude_and_at_runtime() {
     let dir = project("selfdep");

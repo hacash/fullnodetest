@@ -1,51 +1,21 @@
 pragma fitsh 1.0.0
 
-// ============================================================================
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//
-//   cargo run --release -p fitshc --offline -- test \
-//     defi-tests/fragment/HACDFragment.nometa.test.fitsh \
-//     --state defi-tests/fragment/state.nometa.json [--bless | --locked]
-// ======================================================================
-
 debug negnometa {
 
     lib main = 255
     lib test = 254
     account alice
 
-    //
-    //
     function construct_meta_missing() {
         test.new_tx()
         test.by(alice); test.gas(60)
         var r = test.deploy("HACDFragment", 0x)
         assert r["ok"] == false
-        assert r["error"] == "ActCallError(95): asset serial 1028 not found"
+        assert test.fail_stage(r) == "host"
+        assert test.fail_host(r) == 1540  // asset_meta (ACTVIEW, 0x0604)
+        assert test.fail_cause(r) == 604
+        assert test.fail_kind(r) == "other"
+        assert test.fail_code(r) == 604
+        assert test.fail_value(r) is nil
     }
 }

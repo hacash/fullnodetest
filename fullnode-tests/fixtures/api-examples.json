@@ -1,0 +1,2537 @@
+{
+  "description": "fullnode 1.5.0 本地离线节点的响应样例。method、target、head_height、receipt_enabled、input_note 为采集上下文，写入区块时记录响应后的高度。仅 response 为实际 JSON 响应体。HTML 与区块流只记录内容类型、字节数和可选续页头。时间、哈希和费用取决于样例环境。未记录请求体。",
+  "examples": [
+    {
+      "method": "GET",
+      "target": "/",
+      "head_height": 0,
+      "receipt_enabled": true,
+      "http_status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "response_bytes": 5202
+    },
+    {
+      "method": "GET",
+      "target": "/status",
+      "head_height": 0,
+      "receipt_enabled": false,
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "block_target_seconds": 300,
+        "chain_id": 0,
+        "height": 0,
+        "max_size": 10485760,
+        "peers": 0,
+        "production_allowed": true,
+        "receipt": {
+          "enabled": false
+        },
+        "ret": 0,
+        "stable_height": 0,
+        "sync": "local_ready",
+        "uptime": 0,
+        "vm": "enabled",
+        "vm_contract_storage_enabled": true,
+        "vm_contract_storage_periods": 10,
+        "vm_contract_store_perm_periods": 10000,
+        "vm_fee_purity_floor": "50000000000",
+        "vm_fee_purity_unit": 232
+      }
+    },
+    {
+      "method": "GET",
+      "target": "/status",
+      "head_height": 0,
+      "receipt_enabled": true,
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "block_target_seconds": 300,
+        "chain_id": 0,
+        "height": 0,
+        "max_size": 10485760,
+        "peers": 0,
+        "production_allowed": true,
+        "receipt": {
+          "enabled": true,
+          "features": [
+            "gas",
+            "ast",
+            "maincall_return",
+            "transfer",
+            "contract_log",
+            "tex",
+            "fee",
+            "gas_fee",
+            "reward",
+            "burn"
+          ],
+          "keep_blocks": 0,
+          "open_height": 0
+        },
+        "ret": 0,
+        "stable_height": 0,
+        "sync": "local_ready",
+        "uptime": 0,
+        "vm": "enabled",
+        "vm_contract_storage_enabled": true,
+        "vm_contract_storage_periods": 10,
+        "vm_contract_store_perm_periods": 10000,
+        "vm_fee_purity_floor": "50000000000",
+        "vm_fee_purity_unit": 232
+      }
+    },
+    {
+      "method": "GET",
+      "target": "/status",
+      "head_height": 520,
+      "receipt_enabled": true,
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "block_target_seconds": 300,
+        "chain_id": 0,
+        "height": 520,
+        "max_size": 10485760,
+        "peers": 0,
+        "production_allowed": true,
+        "receipt": {
+          "enabled": true,
+          "features": [
+            "gas",
+            "ast",
+            "maincall_return",
+            "transfer",
+            "contract_log",
+            "tex",
+            "fee",
+            "gas_fee",
+            "reward",
+            "burn"
+          ],
+          "keep_blocks": 0,
+          "open_height": 0
+        },
+        "ret": 0,
+        "stable_height": 516,
+        "sync": "local_ready",
+        "uptime": 7,
+        "vm": "enabled",
+        "vm_contract_storage_enabled": true,
+        "vm_contract_storage_periods": 10,
+        "vm_contract_store_perm_periods": 10000,
+        "vm_fee_purity_floor": "50000000000",
+        "vm_fee_purity_unit": 232
+      }
+    },
+    {
+      "method": "GET",
+      "target": "/latest",
+      "head_height": 520,
+      "receipt_enabled": true,
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "block_hash": "002ffab2520d7a230404406d5ce364b5a16294e995ac66ce919ccfd03e66758c",
+        "diamond_number": 0,
+        "height": 520,
+        "ret": 0,
+        "stable_height": 516
+      }
+    },
+    {
+      "method": "GET",
+      "target": "/peers",
+      "head_height": 0,
+      "receipt_enabled": true,
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "count": 0,
+        "list": [],
+        "ret": 0
+      }
+    },
+    {
+      "method": "GET",
+      "target": "/txpool",
+      "head_height": 0,
+      "receipt_enabled": true,
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "groups": [
+          {
+            "capacity": 2000,
+            "count": 0,
+            "id": 0,
+            "max_bytes": 32768000
+          },
+          {
+            "capacity": 100,
+            "count": 0,
+            "id": 1,
+            "max_bytes": 1638400
+          }
+        ],
+        "min_fee_purity": "6024000000",
+        "ret": 0
+      }
+    },
+    {
+      "method": "GET",
+      "target": "/txpool?include=transactions",
+      "head_height": 0,
+      "receipt_enabled": true,
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "list": [],
+        "next_cursor": null,
+        "ret": 0
+      }
+    },
+    {
+      "method": "GET",
+      "target": "/block?height=24&include=tx_ids",
+      "head_height": 520,
+      "receipt_enabled": true,
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "difficulty": 4294967294,
+        "hash": "00103217684a5fea7750b363ff9534f5be52bc446ccdc037455cb36b988257ef",
+        "height": 24,
+        "merkle_root": "f8a79def34a6c3358903ab1378b8d8e2970d31a9152103cbf5673de908a36c68",
+        "message": "",
+        "miner": "127717zvZWFjEghjEpyyRSnitEEbnMuuLn",
+        "nonce": 1241,
+        "prev_hash": "00027b3cdb9730237836ba36bc1f0f8f604732deb2ab9bccf40855082b26a461",
+        "ret": 0,
+        "reward": "1:248",
+        "size": 290,
+        "timestamp": 1549257971,
+        "tx_count": 1,
+        "tx_ids": [
+          "494fceb08dbd5a8ca7cf0bfe4e1f82ac79b3f154208dde0f23e57e1f26deecd6"
+        ],
+        "version": 1
+      }
+    },
+    {
+      "method": "GET",
+      "target": "/block/recent",
+      "head_height": 520,
+      "receipt_enabled": true,
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "list": [
+          {
+            "arrival_time": 1798336775,
+            "hash": "002ffab2520d7a230404406d5ce364b5a16294e995ac66ce919ccfd03e66758c",
+            "height": 520,
+            "message": "",
+            "miner": "129877upotaKLajSRhmBwczeehmjXCPndG",
+            "prev_hash": "001ca4c1f7c678f6321964612e8770431ef6fdd745ef499605dcb03fecc83887",
+            "reward": "1:248",
+            "timestamp": 1549404199,
+            "tx_count": 0
+          },
+          {
+            "arrival_time": 1798336775,
+            "hash": "001ca4c1f7c678f6321964612e8770431ef6fdd745ef499605dcb03fecc83887",
+            "height": 519,
+            "message": "",
+            "miner": "115425MdcHYuJRUSEnrThaRMQgvmGaSWnt",
+            "prev_hash": "0012368b4e19d2f4665cc9e459b1187fef461301b42e321ea673a0ad97aa3898",
+            "reward": "1:248",
+            "timestamp": 1549404014,
+            "tx_count": 0
+          },
+          {
+            "arrival_time": 1798336775,
+            "hash": "0012368b4e19d2f4665cc9e459b1187fef461301b42e321ea673a0ad97aa3898",
+            "height": 518,
+            "message": "",
+            "miner": "123895JqdBxFdDJPAPxHutRZoiyAURFSAv",
+            "prev_hash": "000dd8b30e836edd0ce8e8d945607a44dcea260762f1003217ee460929529cf8",
+            "reward": "1:248",
+            "timestamp": 1549403826,
+            "tx_count": 0
+          },
+          {
+            "arrival_time": 1798336775,
+            "hash": "000dd8b30e836edd0ce8e8d945607a44dcea260762f1003217ee460929529cf8",
+            "height": 517,
+            "message": "",
+            "miner": "124347qcRPrJJtosaQYdHWCUbKfrtfUjTJ",
+            "prev_hash": "002a862c0068061c964d052da7807d533086522a197a8b0ce3518e46be4726eb",
+            "reward": "1:248",
+            "timestamp": 1549403612,
+            "tx_count": 0
+          },
+          {
+            "arrival_time": 1798336774,
+            "hash": "002a862c0068061c964d052da7807d533086522a197a8b0ce3518e46be4726eb",
+            "height": 516,
+            "message": "",
+            "miner": "194917kEkMgPfjBpSxuXQyXSsGDKzxtMrN",
+            "prev_hash": "000daf1c496eed6b707cfd2a576450b166895a9d6bc82c479730a58c444ca043",
+            "reward": "1:248",
+            "timestamp": 1549403288,
+            "tx_count": 0
+          },
+          {
+            "arrival_time": 1798336774,
+            "hash": "000daf1c496eed6b707cfd2a576450b166895a9d6bc82c479730a58c444ca043",
+            "height": 515,
+            "message": "",
+            "miner": "124347qcRPrJJtosaQYdHWCUbKfrtfUjTJ",
+            "prev_hash": "006dedb41c812bff72e4e4dd52cd3c2fca5b67ef94745b73fa2fa46ea95d24ee",
+            "reward": "1:248",
+            "timestamp": 1549402846,
+            "tx_count": 0
+          },
+          {
+            "arrival_time": 1798336774,
+            "hash": "006dedb41c812bff72e4e4dd52cd3c2fca5b67ef94745b73fa2fa46ea95d24ee",
+            "height": 514,
+            "message": "",
+            "miner": "129877upotaKLajSRhmBwczeehmjXCPndG",
+            "prev_hash": "000ae09418ca8d7a16f85b57018f9189fe5ac86a6da5f1fd0697b3171c9ae177",
+            "reward": "1:248",
+            "timestamp": 1549402694,
+            "tx_count": 0
+          },
+          {
+            "arrival_time": 1798336774,
+            "hash": "000ae09418ca8d7a16f85b57018f9189fe5ac86a6da5f1fd0697b3171c9ae177",
+            "height": 513,
+            "message": "",
+            "miner": "16359495TTMnsrsGapMQNAomkzeCJbVFoC",
+            "prev_hash": "0028f0b62f590fc9f43bd63a58cb9fe6843cd9643d99708b80580f559ce1647f",
+            "reward": "1:248",
+            "timestamp": 1549402503,
+            "tx_count": 0
+          }
+        ],
+        "ret": 0
+      }
+    },
+    {
+      "method": "GET",
+      "target": "/block/list?order=desc&limit=2",
+      "head_height": 520,
+      "receipt_enabled": true,
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "latest_height": 520,
+        "list": [
+          {
+            "hash": "002ffab2520d7a230404406d5ce364b5a16294e995ac66ce919ccfd03e66758c",
+            "height": 520,
+            "message": "",
+            "miner": "129877upotaKLajSRhmBwczeehmjXCPndG",
+            "prev_hash": "001ca4c1f7c678f6321964612e8770431ef6fdd745ef499605dcb03fecc83887",
+            "reward": "1:248",
+            "timestamp": 1549404199,
+            "tx_count": 0
+          },
+          {
+            "hash": "001ca4c1f7c678f6321964612e8770431ef6fdd745ef499605dcb03fecc83887",
+            "height": 519,
+            "message": "",
+            "miner": "115425MdcHYuJRUSEnrThaRMQgvmGaSWnt",
+            "prev_hash": "0012368b4e19d2f4665cc9e459b1187fef461301b42e321ea673a0ad97aa3898",
+            "reward": "1:248",
+            "timestamp": 1549404014,
+            "tx_count": 0
+          }
+        ],
+        "next_cursor": 518,
+        "ret": 0
+      }
+    },
+    {
+      "method": "GET",
+      "target": "/block/list?confirm=1&order=desc&limit=3",
+      "head_height": 5,
+      "receipt_enabled": true,
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "latest_height": 5,
+        "list": [
+          {
+            "hash": "001e231cb03f9938d54f04407797b8188f0375eb10f0bcb426dccae87dcadb56",
+            "height": 1,
+            "message": "",
+            "miner": "127717zvZWFjEghjEpyyRSnitEEbnMuuLn",
+            "prev_hash": "000000077790ba2fcdeaef4a4299d9b667135bac577ce204dee8388f1b97f7e6",
+            "reward": "1:248",
+            "timestamp": 1549250864,
+            "tx_count": 0
+          }
+        ],
+        "next_cursor": null,
+        "ret": 0
+      }
+    },
+    {
+      "method": "GET",
+      "target": "/block/data?encoding=base64",
+      "head_height": 0,
+      "receipt_enabled": true,
+      "http_status": 200,
+      "content_type": "text/plain",
+      "response_bytes": 176
+    },
+    {
+      "method": "GET",
+      "target": "/block/data?cursor=23&limit=2&confirm=1",
+      "head_height": 520,
+      "receipt_enabled": true,
+      "http_status": 200,
+      "content_type": "application/octet-stream",
+      "x-next-height": "25",
+      "response_bytes": 421
+    },
+    {
+      "method": "GET",
+      "target": "/block/data?cursor=23&limit=2&encoding=hex",
+      "head_height": 520,
+      "receipt_enabled": true,
+      "http_status": 200,
+      "content_type": "text/plain",
+      "x-next-height": "25",
+      "response_bytes": 842
+    },
+    {
+      "method": "GET",
+      "target": "/block/data?cursor=1",
+      "head_height": 0,
+      "receipt_enabled": true,
+      "http_status": 200,
+      "content_type": "application/octet-stream",
+      "response_bytes": 0
+    },
+    {
+      "method": "GET",
+      "target": "/block/data?size=1",
+      "head_height": 0,
+      "receipt_enabled": true,
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "err": "size too small for one block",
+        "ret": 1
+      }
+    },
+    {
+      "method": "GET",
+      "target": "/block/pools",
+      "head_height": 520,
+      "receipt_enabled": true,
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "latest_height": 520,
+        "periods": [
+          {
+            "blocks": 288,
+            "key": "1d",
+            "list": [
+              {
+                "count": 17,
+                "miner": "164831dMnhpdcUmwjnJsANrzPKUjucLWXH",
+                "name": ""
+              },
+              {
+                "count": 16,
+                "miner": "127717zvZWFjEghjEpyyRSnitEEbnMuuLn",
+                "name": ""
+              },
+              {
+                "count": 16,
+                "miner": "142159YdbweQdhqnBdXpqbyUDWEbGkhKBq",
+                "name": ""
+              },
+              {
+                "count": 16,
+                "miner": "156919pzFQgCVgeZQcmWLthngCpdyYUskX",
+                "name": ""
+              },
+              {
+                "count": 16,
+                "miner": "195569fTbHrmYpPZLmWANWjFwLqwybHTTF",
+                "name": ""
+              },
+              {
+                "count": 15,
+                "miner": "113372WDaowsRdcsYGNMPKZEgrrjknhiBE",
+                "name": ""
+              },
+              {
+                "count": 15,
+                "miner": "124347qcRPrJJtosaQYdHWCUbKfrtfUjTJ",
+                "name": ""
+              }
+            ],
+            "total": 288
+          },
+          {
+            "blocks": 2016,
+            "key": "7d",
+            "list": [
+              {
+                "count": 119,
+                "miner": "127717zvZWFjEghjEpyyRSnitEEbnMuuLn",
+                "name": ""
+              },
+              {
+                "count": 23,
+                "miner": "129957RnnUGUSkbRQLtutGBfYSpRcTDCus",
+                "name": ""
+              },
+              {
+                "count": 22,
+                "miner": "156919pzFQgCVgeZQcmWLthngCpdyYUskX",
+                "name": ""
+              },
+              {
+                "count": 21,
+                "miner": "142159YdbweQdhqnBdXpqbyUDWEbGkhKBq",
+                "name": ""
+              },
+              {
+                "count": 20,
+                "miner": "123895JqdBxFdDJPAPxHutRZoiyAURFSAv",
+                "name": ""
+              },
+              {
+                "count": 20,
+                "miner": "129877upotaKLajSRhmBwczeehmjXCPndG",
+                "name": ""
+              },
+              {
+                "count": 20,
+                "miner": "164831dMnhpdcUmwjnJsANrzPKUjucLWXH",
+                "name": ""
+              }
+            ],
+            "total": 520
+          },
+          {
+            "blocks": 8640,
+            "key": "30d",
+            "list": [
+              {
+                "count": 119,
+                "miner": "127717zvZWFjEghjEpyyRSnitEEbnMuuLn",
+                "name": ""
+              },
+              {
+                "count": 23,
+                "miner": "129957RnnUGUSkbRQLtutGBfYSpRcTDCus",
+                "name": ""
+              },
+              {
+                "count": 22,
+                "miner": "156919pzFQgCVgeZQcmWLthngCpdyYUskX",
+                "name": ""
+              },
+              {
+                "count": 21,
+                "miner": "142159YdbweQdhqnBdXpqbyUDWEbGkhKBq",
+                "name": ""
+              },
+              {
+                "count": 20,
+                "miner": "123895JqdBxFdDJPAPxHutRZoiyAURFSAv",
+                "name": ""
+              },
+              {
+                "count": 20,
+                "miner": "129877upotaKLajSRhmBwczeehmjXCPndG",
+                "name": ""
+              },
+              {
+                "count": 20,
+                "miner": "164831dMnhpdcUmwjnJsANrzPKUjucLWXH",
+                "name": ""
+              }
+            ],
+            "total": 520
+          }
+        ],
+        "ret": 0
+      }
+    },
+    {
+      "method": "POST",
+      "target": "/submit/block",
+      "head_height": 520,
+      "receipt_enabled": true,
+      "input_note": "历史区块 520 原始字节",
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "hash": "002ffab2520d7a230404406d5ce364b5a16294e995ac66ce919ccfd03e66758c",
+        "height": 520,
+        "relay_queued": false,
+        "ret": 0,
+        "status": "connected"
+      }
+    },
+    {
+      "method": "POST",
+      "target": "/submit/block",
+      "head_height": 1,
+      "receipt_enabled": true,
+      "input_note": "历史区块 1 原始字节",
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "hash": "001e231cb03f9938d54f04407797b8188f0375eb10f0bcb426dccae87dcadb56",
+        "height": 1,
+        "relay_queued": false,
+        "ret": 0,
+        "status": "connected"
+      }
+    },
+    {
+      "method": "POST",
+      "target": "/submit/block",
+      "head_height": 1,
+      "receipt_enabled": true,
+      "input_note": "历史区块 1 原始字节",
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "hash": "001e231cb03f9938d54f04407797b8188f0375eb10f0bcb426dccae87dcadb56",
+        "height": 1,
+        "relay_queued": false,
+        "ret": 0,
+        "status": "already_known"
+      }
+    },
+    {
+      "method": "GET",
+      "target": "/asset?serial=7",
+      "head_height": 0,
+      "receipt_enabled": true,
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "asset": {
+          "metadata": false,
+          "serial": "7"
+        },
+        "height": 0,
+        "ret": 0
+      }
+    },
+    {
+      "method": "GET",
+      "target": "/balance?address=1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9&include=diamonds,asset_meta",
+      "head_height": 0,
+      "receipt_enabled": true,
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "height": 0,
+        "list": [
+          {
+            "address": "1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9",
+            "assets": [],
+            "diamond_count": 0,
+            "diamonds": "",
+            "hacash": "0:0",
+            "satoshi": "0"
+          }
+        ],
+        "ret": 0
+      }
+    },
+    {
+      "method": "GET",
+      "target": "/balance?confirm=true&address=1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9",
+      "head_height": 0,
+      "receipt_enabled": true,
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "hash": "000000077790ba2fcdeaef4a4299d9b667135bac577ce204dee8388f1b97f7e6",
+        "height": 0,
+        "list": [
+          {
+            "address": "1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9",
+            "diamond_count": 0,
+            "hacash": "0:0",
+            "satoshi": "0"
+          }
+        ],
+        "ret": 0,
+        "stable": true
+      }
+    },
+    {
+      "method": "GET",
+      "target": "/balance?address=1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9&include=asset_meta&coinkind=a",
+      "head_height": 0,
+      "receipt_enabled": true,
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "height": 0,
+        "list": [
+          {
+            "address": "1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9",
+            "assets": []
+          }
+        ],
+        "ret": 0
+      }
+    },
+    {
+      "method": "POST",
+      "target": "/create/account?quantity=0",
+      "head_height": 0,
+      "receipt_enabled": true,
+      "input_note": "空请求体",
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "err": "quantity must be 1..200",
+        "ret": 1
+      }
+    },
+    {
+      "method": "GET",
+      "target": "/channel",
+      "head_height": 0,
+      "receipt_enabled": true,
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "err": "missing id",
+        "ret": 1
+      }
+    },
+    {
+      "method": "GET",
+      "target": "/transaction?height=0&tx_index=0&include=receipt",
+      "head_height": 0,
+      "receipt_enabled": false,
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "action_count": 0,
+        "addresses": [
+          "1271438866CSDpJUqrnchoJAiGGBFSQhjd"
+        ],
+        "billing_size": 42,
+        "block": {
+          "hash": "000000077790ba2fcdeaef4a4299d9b667135bac577ce204dee8388f1b97f7e6",
+          "height": 0,
+          "timestamp": 1549250700,
+          "tx_index": 0
+        },
+        "confirmations": 0,
+        "fee": "0:0",
+        "fee_got": "0:0",
+        "id": "ad557702fc70afaf70a855e7b8a4400159643cb5a7fc8a89ba2bce6f818a9b01",
+        "hash": "ad557702fc70afaf70a855e7b8a4400159643cb5a7fc8a89ba2bce6f818a9b01",
+        "main_address": "1271438866CSDpJUqrnchoJAiGGBFSQhjd",
+        "message": "hardertodobetter",
+        "pending": false,
+        "receipt": {
+          "available": false
+        },
+        "ret": 0,
+        "reward": "1:248",
+        "stable": true,
+        "timestamp": 0,
+        "type": 0
+      }
+    },
+    {
+      "method": "GET",
+      "target": "/transaction?height=24&tx_index=1&confirm=true",
+      "head_height": 24,
+      "receipt_enabled": true,
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "ret": 0,
+        "unstable": true
+      }
+    },
+    {
+      "method": "GET",
+      "target": "/transaction?height=24&tx_index=1&include=actions,description,body,receipt,signatures",
+      "head_height": 520,
+      "receipt_enabled": true,
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "action_count": 1,
+        "actions": [
+          {
+            "hacash": "1:244",
+            "kind": 1,
+            "to": "1969418WSUCXPBSyGeLytkAqKUspDZJYWt"
+          }
+        ],
+        "addresses": [
+          "127717zvZWFjEghjEpyyRSnitEEbnMuuLn"
+        ],
+        "billing_size": 159,
+        "block": {
+          "hash": "00103217684a5fea7750b363ff9534f5be52bc446ccdc037455cb36b988257ef",
+          "height": 24,
+          "timestamp": 1549257971,
+          "tx_index": 1
+        },
+        "body": "01005c6fefc4000c1fa1c032d90fd7afc54deb03941e87b4c59756f40101000100010058b9ceaea0e0bd4cfcca96ef2cec052234a5e6d3f401010001039ffe91e6b39c21c32d282272ce83ce852d021cd34044181e94dad754b0f7c7d5eaf574dd8ca9cdd83b14fb12ad86749dc7bf569550c7ad486158a6598946231a3612b343603f69811ff7b4c3977ee6faaae383626de1be53a3d8f9e38676d82c0000",
+        "confirmations": 496,
+        "description": "Main account 127717zvZWFjEghjEpyyRSnitEEbnMuuLn pay 1:244 HAC tx fee",
+        "descriptions": [
+          "TransferHacTo (kind 1): to, hacash"
+        ],
+        "fee": "1:244",
+        "fee_got": "1:244",
+        "gas_max": 0,
+        "id": "494fceb08dbd5a8ca7cf0bfe4e1f82ac79b3f154208dde0f23e57e1f26deecd6",
+        "hash": "6a513661ce5c750be14f31dda12b2f6f9f11494fe847b0b59108f0c6e772daf7",
+        "main_address": "127717zvZWFjEghjEpyyRSnitEEbnMuuLn",
+        "pending": false,
+        "receipt": {
+          "available": true,
+          "events": [
+            {
+              "asset": {
+                "amount": "1:244",
+                "type": "hac"
+              },
+              "event_index": 0,
+              "from": "127717zvZWFjEghjEpyyRSnitEEbnMuuLn",
+              "kind": 1,
+              "path": [
+                0
+              ],
+              "to": "1969418WSUCXPBSyGeLytkAqKUspDZJYWt",
+              "type": "transfer"
+            },
+            {
+              "event_index": 1,
+              "paid": "1:244",
+              "path": [],
+              "payer": "127717zvZWFjEghjEpyyRSnitEEbnMuuLn",
+              "received": "1:244",
+              "type": "fee"
+            }
+          ],
+          "features": [
+            "gas",
+            "ast",
+            "maincall_return",
+            "transfer",
+            "contract_log",
+            "tex",
+            "fee",
+            "gas_fee",
+            "reward",
+            "burn"
+          ],
+          "gas_charged": 0,
+          "gas_used": 0,
+          "status": "applied"
+        },
+        "ret": 0,
+        "signatures": [
+          {
+            "address": "127717zvZWFjEghjEpyyRSnitEEbnMuuLn",
+            "complete": true,
+            "sign_hash": "494fceb08dbd5a8ca7cf0bfe4e1f82ac79b3f154208dde0f23e57e1f26deecd6"
+          }
+        ],
+        "stable": true,
+        "timestamp": 1550839748,
+        "type": 1
+      }
+    },
+    {
+      "method": "GET",
+      "target": "/transaction?cursor=24:0&include=receipt&limit=2",
+      "head_height": 520,
+      "receipt_enabled": true,
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "latest_height": 520,
+        "list": [
+          {
+            "action_count": 0,
+            "addresses": [
+              "127717zvZWFjEghjEpyyRSnitEEbnMuuLn"
+            ],
+            "billing_size": 42,
+            "block": {
+              "hash": "00103217684a5fea7750b363ff9534f5be52bc446ccdc037455cb36b988257ef",
+              "height": 24,
+              "timestamp": 1549257971,
+              "tx_index": 0
+            },
+            "confirmations": 496,
+            "fee": "0:0",
+            "fee_got": "0:0",
+            "id": "4448ea1749d50416b41848e62edb30f8570153f80bd463f6b76de8d2948050f3",
+            "hash": "4448ea1749d50416b41848e62edb30f8570153f80bd463f6b76de8d2948050f3",
+            "main_address": "127717zvZWFjEghjEpyyRSnitEEbnMuuLn",
+            "message": "",
+            "pending": false,
+            "receipt": {
+              "available": true,
+              "events": [
+                {
+                  "amount": "1:248",
+                  "event_index": 0,
+                  "path": [],
+                  "receiver": "127717zvZWFjEghjEpyyRSnitEEbnMuuLn",
+                  "type": "reward"
+                }
+              ],
+              "features": [
+                "gas",
+                "ast",
+                "maincall_return",
+                "transfer",
+                "contract_log",
+                "tex",
+                "fee",
+                "gas_fee",
+                "reward",
+                "burn"
+              ],
+              "gas_charged": 0,
+              "gas_used": 0,
+              "status": "applied"
+            },
+            "reward": "1:248",
+            "stable": true,
+            "timestamp": 0,
+            "type": 0
+          },
+          {
+            "action_count": 1,
+            "addresses": [
+              "127717zvZWFjEghjEpyyRSnitEEbnMuuLn"
+            ],
+            "billing_size": 159,
+            "block": {
+              "hash": "00103217684a5fea7750b363ff9534f5be52bc446ccdc037455cb36b988257ef",
+              "height": 24,
+              "timestamp": 1549257971,
+              "tx_index": 1
+            },
+            "block_events": [
+              {
+                "amount": "1:244",
+                "event_index": 0,
+                "path": [],
+                "receiver": "127717zvZWFjEghjEpyyRSnitEEbnMuuLn",
+                "type": "fee_credit"
+              }
+            ],
+            "confirmations": 496,
+            "fee": "1:244",
+            "fee_got": "1:244",
+            "gas_max": 0,
+            "id": "494fceb08dbd5a8ca7cf0bfe4e1f82ac79b3f154208dde0f23e57e1f26deecd6",
+            "hash": "6a513661ce5c750be14f31dda12b2f6f9f11494fe847b0b59108f0c6e772daf7",
+            "main_address": "127717zvZWFjEghjEpyyRSnitEEbnMuuLn",
+            "pending": false,
+            "receipt": {
+              "available": true,
+              "events": [
+                {
+                  "asset": {
+                    "amount": "1:244",
+                    "type": "hac"
+                  },
+                  "event_index": 0,
+                  "from": "127717zvZWFjEghjEpyyRSnitEEbnMuuLn",
+                  "kind": 1,
+                  "path": [
+                    0
+                  ],
+                  "to": "1969418WSUCXPBSyGeLytkAqKUspDZJYWt",
+                  "type": "transfer"
+                },
+                {
+                  "event_index": 1,
+                  "paid": "1:244",
+                  "path": [],
+                  "payer": "127717zvZWFjEghjEpyyRSnitEEbnMuuLn",
+                  "received": "1:244",
+                  "type": "fee"
+                }
+              ],
+              "features": [
+                "gas",
+                "ast",
+                "maincall_return",
+                "transfer",
+                "contract_log",
+                "tex",
+                "fee",
+                "gas_fee",
+                "reward",
+                "burn"
+              ],
+              "gas_charged": 0,
+              "gas_used": 0,
+              "status": "applied"
+            },
+            "stable": true,
+            "timestamp": 1550839748,
+            "type": 1
+          }
+        ],
+        "next_cursor": "25:0",
+        "ret": 0
+      }
+    },
+    {
+      "method": "GET",
+      "target": "/transaction?height=1&cursor=1:0&confirm=true",
+      "head_height": 1,
+      "receipt_enabled": true,
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "ret": 0,
+        "unstable": true
+      }
+    },
+    {
+      "method": "GET",
+      "target": "/transaction?height=5&tx_index=0",
+      "head_height": 5,
+      "receipt_enabled": true,
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "action_count": 0,
+        "addresses": [
+          "127717zvZWFjEghjEpyyRSnitEEbnMuuLn"
+        ],
+        "billing_size": 42,
+        "block": {
+          "hash": "004fc675773657de765c1a355e9123624d7524bc3cdaaeea298a49c74583fe40",
+          "height": 5,
+          "timestamp": 1549252149,
+          "tx_index": 0
+        },
+        "confirmations": 0,
+        "fee": "0:0",
+        "fee_got": "0:0",
+        "id": "4448ea1749d50416b41848e62edb30f8570153f80bd463f6b76de8d2948050f3",
+        "hash": "4448ea1749d50416b41848e62edb30f8570153f80bd463f6b76de8d2948050f3",
+        "main_address": "127717zvZWFjEghjEpyyRSnitEEbnMuuLn",
+        "message": "",
+        "pending": false,
+        "ret": 0,
+        "reward": "1:248",
+        "stable": false,
+        "timestamp": 0,
+        "type": 0
+      }
+    },
+    {
+      "method": "GET",
+      "target": "/transaction?id=ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "head_height": 0,
+      "receipt_enabled": true,
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "err": "transaction not found",
+        "ret": 1
+      }
+    },
+    {
+      "method": "GET",
+      "target": "/transaction?height=1&cursor=1:0&confirm=true",
+      "head_height": 5,
+      "receipt_enabled": true,
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "err": "cursor conflicts with transaction selector",
+        "ret": 1
+      }
+    },
+    {
+      "method": "GET",
+      "target": "/transfer?cursor=24:0&limit=2",
+      "head_height": 520,
+      "receipt_enabled": true,
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "latest_height": 520,
+        "list": [
+          {
+            "block": {
+              "hash": "00103217684a5fea7750b363ff9534f5be52bc446ccdc037455cb36b988257ef",
+              "height": 24,
+              "timestamp": 1549257971,
+              "tx_index": 0
+            },
+            "confirmations": 496,
+            "id": "4448ea1749d50416b41848e62edb30f8570153f80bd463f6b76de8d2948050f3",
+            "main_address": "127717zvZWFjEghjEpyyRSnitEEbnMuuLn",
+            "pending": false,
+            "stable": true,
+            "timestamp": 0,
+            "transfers": []
+          },
+          {
+            "block": {
+              "hash": "00103217684a5fea7750b363ff9534f5be52bc446ccdc037455cb36b988257ef",
+              "height": 24,
+              "timestamp": 1549257971,
+              "tx_index": 1
+            },
+            "confirmations": 496,
+            "id": "494fceb08dbd5a8ca7cf0bfe4e1f82ac79b3f154208dde0f23e57e1f26deecd6",
+            "main_address": "127717zvZWFjEghjEpyyRSnitEEbnMuuLn",
+            "pending": false,
+            "stable": true,
+            "timestamp": 1550839748,
+            "transfers": [
+              {
+                "action": {
+                  "hacash": "1:244",
+                  "kind": 1,
+                  "to": "1969418WSUCXPBSyGeLytkAqKUspDZJYWt"
+                },
+                "action_index": 0,
+                "asset": {
+                  "amount": "1:244",
+                  "type": "hac"
+                },
+                "from": "127717zvZWFjEghjEpyyRSnitEEbnMuuLn",
+                "to": "1969418WSUCXPBSyGeLytkAqKUspDZJYWt"
+              }
+            ]
+          }
+        ],
+        "next_cursor": "25:0",
+        "ret": 0
+      }
+    },
+    {
+      "method": "GET",
+      "target": "/transfer?height=1&cursor=1:0&confirm=true",
+      "head_height": 1,
+      "receipt_enabled": true,
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "ret": 0,
+        "unstable": true
+      }
+    },
+    {
+      "method": "GET",
+      "target": "/transfer?height=1&cursor=1:0&confirm=true",
+      "head_height": 5,
+      "receipt_enabled": true,
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "err": "cursor conflicts with transaction selector",
+        "ret": 1
+      }
+    },
+    {
+      "method": "GET",
+      "target": "/receipt?height=0",
+      "head_height": 0,
+      "receipt_enabled": false,
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "available": false,
+        "block_hash": "000000077790ba2fcdeaef4a4299d9b667135bac577ce204dee8388f1b97f7e6",
+        "height": 0,
+        "ret": 0,
+        "stable": true,
+        "timestamp": 1549250700
+      }
+    },
+    {
+      "method": "GET",
+      "target": "/receipt?height=24&confirm=true",
+      "head_height": 24,
+      "receipt_enabled": true,
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "ret": 0,
+        "unstable": true
+      }
+    },
+    {
+      "method": "GET",
+      "target": "/receipt?height=24",
+      "head_height": 520,
+      "receipt_enabled": true,
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "available": true,
+        "block_events": [
+          {
+            "amount": "1:244",
+            "event_index": 0,
+            "path": [],
+            "receiver": "127717zvZWFjEghjEpyyRSnitEEbnMuuLn",
+            "type": "fee_credit"
+          }
+        ],
+        "block_hash": "00103217684a5fea7750b363ff9534f5be52bc446ccdc037455cb36b988257ef",
+        "features": [
+          "gas",
+          "ast",
+          "maincall_return",
+          "transfer",
+          "contract_log",
+          "tex",
+          "fee",
+          "gas_fee",
+          "reward",
+          "burn"
+        ],
+        "height": 24,
+        "ret": 0,
+        "stable": true,
+        "timestamp": 1549257971,
+        "transactions": [
+          {
+            "events": [
+              {
+                "amount": "1:248",
+                "event_index": 0,
+                "path": [],
+                "receiver": "127717zvZWFjEghjEpyyRSnitEEbnMuuLn",
+                "type": "reward"
+              }
+            ],
+            "gas_charged": 0,
+            "gas_used": 0,
+            "status": "applied",
+            "tx_id": "4448ea1749d50416b41848e62edb30f8570153f80bd463f6b76de8d2948050f3",
+            "tx_index": 0
+          },
+          {
+            "events": [
+              {
+                "asset": {
+                  "amount": "1:244",
+                  "type": "hac"
+                },
+                "event_index": 0,
+                "from": "127717zvZWFjEghjEpyyRSnitEEbnMuuLn",
+                "kind": 1,
+                "path": [
+                  0
+                ],
+                "to": "1969418WSUCXPBSyGeLytkAqKUspDZJYWt",
+                "type": "transfer"
+              },
+              {
+                "event_index": 1,
+                "paid": "1:244",
+                "path": [],
+                "payer": "127717zvZWFjEghjEpyyRSnitEEbnMuuLn",
+                "received": "1:244",
+                "type": "fee"
+              }
+            ],
+            "gas_charged": 0,
+            "gas_used": 0,
+            "status": "applied",
+            "tx_id": "494fceb08dbd5a8ca7cf0bfe4e1f82ac79b3f154208dde0f23e57e1f26deecd6",
+            "tx_index": 1
+          }
+        ]
+      }
+    },
+    {
+      "method": "GET",
+      "target": "/receipt?height=24&tx_index=1",
+      "head_height": 520,
+      "receipt_enabled": true,
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "available": true,
+        "block": {
+          "hash": "00103217684a5fea7750b363ff9534f5be52bc446ccdc037455cb36b988257ef",
+          "height": 24,
+          "timestamp": 1549257971,
+          "tx_index": 1
+        },
+        "confirmations": 496,
+        "events": [
+          {
+            "asset": {
+              "amount": "1:244",
+              "type": "hac"
+            },
+            "event_index": 0,
+            "from": "127717zvZWFjEghjEpyyRSnitEEbnMuuLn",
+            "kind": 1,
+            "path": [
+              0
+            ],
+            "to": "1969418WSUCXPBSyGeLytkAqKUspDZJYWt",
+            "type": "transfer"
+          },
+          {
+            "event_index": 1,
+            "paid": "1:244",
+            "path": [],
+            "payer": "127717zvZWFjEghjEpyyRSnitEEbnMuuLn",
+            "received": "1:244",
+            "type": "fee"
+          }
+        ],
+        "features": [
+          "gas",
+          "ast",
+          "maincall_return",
+          "transfer",
+          "contract_log",
+          "tex",
+          "fee",
+          "gas_fee",
+          "reward",
+          "burn"
+        ],
+        "gas_charged": 0,
+        "gas_used": 0,
+        "pending": false,
+        "ret": 0,
+        "stable": true,
+        "status": "applied",
+        "tx_id": "494fceb08dbd5a8ca7cf0bfe4e1f82ac79b3f154208dde0f23e57e1f26deecd6"
+      }
+    },
+    {
+      "method": "GET",
+      "target": "/receipt?cursor=24:0&limit=2",
+      "head_height": 520,
+      "receipt_enabled": true,
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "latest_height": 520,
+        "list": [
+          {
+            "available": true,
+            "block": {
+              "hash": "00103217684a5fea7750b363ff9534f5be52bc446ccdc037455cb36b988257ef",
+              "height": 24,
+              "timestamp": 1549257971,
+              "tx_index": 0
+            },
+            "confirmations": 496,
+            "events": [
+              {
+                "amount": "1:248",
+                "event_index": 0,
+                "path": [],
+                "receiver": "127717zvZWFjEghjEpyyRSnitEEbnMuuLn",
+                "type": "reward"
+              }
+            ],
+            "features": [
+              "gas",
+              "ast",
+              "maincall_return",
+              "transfer",
+              "contract_log",
+              "tex",
+              "fee",
+              "gas_fee",
+              "reward",
+              "burn"
+            ],
+            "gas_charged": 0,
+            "gas_used": 0,
+            "pending": false,
+            "stable": true,
+            "status": "applied",
+            "tx_id": "4448ea1749d50416b41848e62edb30f8570153f80bd463f6b76de8d2948050f3"
+          },
+          {
+            "available": true,
+            "block": {
+              "hash": "00103217684a5fea7750b363ff9534f5be52bc446ccdc037455cb36b988257ef",
+              "height": 24,
+              "timestamp": 1549257971,
+              "tx_index": 1
+            },
+            "block_events": [
+              {
+                "amount": "1:244",
+                "event_index": 0,
+                "path": [],
+                "receiver": "127717zvZWFjEghjEpyyRSnitEEbnMuuLn",
+                "type": "fee_credit"
+              }
+            ],
+            "confirmations": 496,
+            "events": [
+              {
+                "asset": {
+                  "amount": "1:244",
+                  "type": "hac"
+                },
+                "event_index": 0,
+                "from": "127717zvZWFjEghjEpyyRSnitEEbnMuuLn",
+                "kind": 1,
+                "path": [
+                  0
+                ],
+                "to": "1969418WSUCXPBSyGeLytkAqKUspDZJYWt",
+                "type": "transfer"
+              },
+              {
+                "event_index": 1,
+                "paid": "1:244",
+                "path": [],
+                "payer": "127717zvZWFjEghjEpyyRSnitEEbnMuuLn",
+                "received": "1:244",
+                "type": "fee"
+              }
+            ],
+            "features": [
+              "gas",
+              "ast",
+              "maincall_return",
+              "transfer",
+              "contract_log",
+              "tex",
+              "fee",
+              "gas_fee",
+              "reward",
+              "burn"
+            ],
+            "gas_charged": 0,
+            "gas_used": 0,
+            "pending": false,
+            "stable": true,
+            "status": "applied",
+            "tx_id": "494fceb08dbd5a8ca7cf0bfe4e1f82ac79b3f154208dde0f23e57e1f26deecd6"
+          }
+        ],
+        "next_cursor": "25:0",
+        "ret": 0
+      }
+    },
+    {
+      "method": "GET",
+      "target": "/receipt?height=1&cursor=1:0&confirm=true",
+      "head_height": 1,
+      "receipt_enabled": true,
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "ret": 0,
+        "unstable": true
+      }
+    },
+    {
+      "method": "GET",
+      "target": "/receipt?height=1&cursor=1:0&confirm=true",
+      "head_height": 5,
+      "receipt_enabled": true,
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "err": "cursor conflicts with transaction selector",
+        "ret": 1
+      }
+    },
+    {
+      "method": "GET",
+      "target": "/events?height=0",
+      "head_height": 0,
+      "receipt_enabled": false,
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "available": false,
+        "features": [],
+        "latest_height": 0,
+        "list": [],
+        "next_cursor": null,
+        "ret": 0,
+        "stable_height": 0,
+        "start_height": 0,
+        "target_height": 0
+      }
+    },
+    {
+      "method": "GET",
+      "target": "/events?height=24&confirm=true",
+      "head_height": 24,
+      "receipt_enabled": true,
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "ret": 0,
+        "unstable": true
+      }
+    },
+    {
+      "method": "GET",
+      "target": "/events?height=24",
+      "head_height": 520,
+      "receipt_enabled": true,
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "available": true,
+        "features": [
+          "gas",
+          "ast",
+          "maincall_return",
+          "transfer",
+          "contract_log",
+          "tex",
+          "fee",
+          "gas_fee",
+          "reward",
+          "burn"
+        ],
+        "latest_height": 520,
+        "list": [
+          {
+            "amount": "1:248",
+            "block_hash": "00103217684a5fea7750b363ff9534f5be52bc446ccdc037455cb36b988257ef",
+            "event_index": 0,
+            "height": 24,
+            "ordinal": 0,
+            "path": [],
+            "receiver": "127717zvZWFjEghjEpyyRSnitEEbnMuuLn",
+            "timestamp": 1549257971,
+            "tx_id": "4448ea1749d50416b41848e62edb30f8570153f80bd463f6b76de8d2948050f3",
+            "tx_index": 0,
+            "type": "reward"
+          },
+          {
+            "asset": {
+              "amount": "1:244",
+              "type": "hac"
+            },
+            "block_hash": "00103217684a5fea7750b363ff9534f5be52bc446ccdc037455cb36b988257ef",
+            "event_index": 0,
+            "from": "127717zvZWFjEghjEpyyRSnitEEbnMuuLn",
+            "height": 24,
+            "kind": 1,
+            "ordinal": 1,
+            "path": [
+              0
+            ],
+            "timestamp": 1549257971,
+            "to": "1969418WSUCXPBSyGeLytkAqKUspDZJYWt",
+            "tx_id": "494fceb08dbd5a8ca7cf0bfe4e1f82ac79b3f154208dde0f23e57e1f26deecd6",
+            "tx_index": 1,
+            "type": "transfer"
+          },
+          {
+            "block_hash": "00103217684a5fea7750b363ff9534f5be52bc446ccdc037455cb36b988257ef",
+            "event_index": 1,
+            "height": 24,
+            "ordinal": 2,
+            "paid": "1:244",
+            "path": [],
+            "payer": "127717zvZWFjEghjEpyyRSnitEEbnMuuLn",
+            "received": "1:244",
+            "timestamp": 1549257971,
+            "tx_id": "494fceb08dbd5a8ca7cf0bfe4e1f82ac79b3f154208dde0f23e57e1f26deecd6",
+            "tx_index": 1,
+            "type": "fee"
+          },
+          {
+            "amount": "1:244",
+            "block_hash": "00103217684a5fea7750b363ff9534f5be52bc446ccdc037455cb36b988257ef",
+            "event_index": 0,
+            "height": 24,
+            "ordinal": 3,
+            "path": [],
+            "receiver": "127717zvZWFjEghjEpyyRSnitEEbnMuuLn",
+            "timestamp": 1549257971,
+            "tx_id": null,
+            "tx_index": null,
+            "type": "fee_credit"
+          }
+        ],
+        "next_cursor": null,
+        "ret": 0,
+        "stable_height": 516,
+        "start_height": 24,
+        "target_height": 24
+      }
+    },
+    {
+      "method": "GET",
+      "target": "/events?type=channel_open",
+      "head_height": 520,
+      "receipt_enabled": true,
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "available": true,
+        "features": [
+          "gas",
+          "ast",
+          "maincall_return",
+          "transfer",
+          "contract_log",
+          "tex",
+          "fee",
+          "gas_fee",
+          "reward",
+          "burn"
+        ],
+        "latest_height": 520,
+        "list": [],
+        "next_cursor": "513:0",
+        "ret": 0,
+        "stable_height": 516,
+        "start_height": 1,
+        "target_height": 520
+      }
+    },
+    {
+      "method": "GET",
+      "target": "/events?cursor=24:1&limit=1",
+      "head_height": 520,
+      "receipt_enabled": true,
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "available": true,
+        "features": [
+          "gas",
+          "ast",
+          "maincall_return",
+          "transfer",
+          "contract_log",
+          "tex",
+          "fee",
+          "gas_fee",
+          "reward",
+          "burn"
+        ],
+        "latest_height": 520,
+        "list": [
+          {
+            "asset": {
+              "amount": "1:244",
+              "type": "hac"
+            },
+            "block_hash": "00103217684a5fea7750b363ff9534f5be52bc446ccdc037455cb36b988257ef",
+            "event_index": 0,
+            "from": "127717zvZWFjEghjEpyyRSnitEEbnMuuLn",
+            "height": 24,
+            "kind": 1,
+            "ordinal": 1,
+            "path": [
+              0
+            ],
+            "timestamp": 1549257971,
+            "to": "1969418WSUCXPBSyGeLytkAqKUspDZJYWt",
+            "tx_id": "494fceb08dbd5a8ca7cf0bfe4e1f82ac79b3f154208dde0f23e57e1f26deecd6",
+            "tx_index": 1,
+            "type": "transfer"
+          }
+        ],
+        "next_cursor": "24:2",
+        "ret": 0,
+        "stable_height": 516,
+        "start_height": 24,
+        "target_height": 520
+      }
+    },
+    {
+      "method": "POST",
+      "target": "/create/transaction?include=actions",
+      "head_height": 0,
+      "receipt_enabled": true,
+      "input_note": "SAT 转账动作",
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "action_count": 1,
+        "actions": [
+          {
+            "kind": 10,
+            "satoshi": 8,
+            "to": "1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9"
+          }
+        ],
+        "addresses": [
+          "1LRi6Wn38JtUppbFv2uWyAwtctcDLtFDFr"
+        ],
+        "billing_size": 67,
+        "body": "02006b30710900d516ad6a365398ddea2216c35125ba93dd485f3df401010001000a00e63c33a796b3032ce6b856f68fccf06608d9ed18000000000000000800000000",
+        "fee": "1:244",
+        "fee_got": "1:244",
+        "fee_purity": "14925373134",
+        "gas_max": 0,
+        "id": "9e467ad90f389d6fda5451fd958976dcce45b5e6814c38733dc53b8e7cbe315c",
+        "hash": "c39e7900738a60575ac4de96c3f7f611af5af68a1651b5080f1b59208b420c3a",
+        "main_address": "1LRi6Wn38JtUppbFv2uWyAwtctcDLtFDFr",
+        "ret": 0,
+        "size": 67,
+        "timestamp": 1798336777,
+        "type": 2
+      }
+    },
+    {
+      "method": "POST",
+      "target": "/create/transaction?include=actions",
+      "head_height": 5,
+      "receipt_enabled": true,
+      "input_note": "铸钻动作，字段使用 mint",
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "action_count": 1,
+        "actions": [
+          {
+            "kind": 4,
+            "mint": {
+              "address": "1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9",
+              "custom_message": "0xcccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "diamond": "WTYUIA",
+              "nonce": "0xbbbbbbbbbbbbbbbb",
+              "number": 20001,
+              "prev_hash": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          }
+        ],
+        "addresses": [
+          "1271438866CSDpJUqrnchoJAiGGBFSQhjd"
+        ],
+        "billing_size": 237,
+        "body": "03006553f100000c1aaa4e6007cc58cfb932052ac0ec25ca356183f4010100010004575459554941004e21aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaabbbbbbbbbbbbbbbb00e63c33a796b3032ce6b856f68fccf06608d9ed18cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc00000000",
+        "fee": "1:244",
+        "fee_got": "1:244",
+        "fee_purity": "4219409282",
+        "gas_max": 0,
+        "id": "f6353dbe4409968dbcf2b77bc6fe369dcfd5d951a8e5cba8b0d30cd44a9e6dce",
+        "hash": "979e04a6f9af680a1fec4f6e3c8ed040eac56ffbdf5615d5351457e8f27020b9",
+        "main_address": "1271438866CSDpJUqrnchoJAiGGBFSQhjd",
+        "ret": 0,
+        "size": 140,
+        "timestamp": 1700000000,
+        "type": 3
+      }
+    },
+    {
+      "method": "POST",
+      "target": "/create/transaction",
+      "head_height": 0,
+      "receipt_enabled": true,
+      "input_note": "空请求体",
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "code": "create_transaction_invalid_json_body",
+        "err": "invalid transaction JSON: EOF while parsing a value at line 1 column 0",
+        "ret": 1,
+        "stage": "parse_body"
+      }
+    },
+    {
+      "method": "POST",
+      "target": "/create/transaction",
+      "head_height": 0,
+      "receipt_enabled": true,
+      "input_note": "空 JSON 对象",
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "code": "create_transaction_invalid_main_address",
+        "err": "missing main_address",
+        "field": "main_address",
+        "ret": 1,
+        "stage": "parse_main_address"
+      }
+    },
+    {
+      "method": "POST",
+      "target": "/create/transaction",
+      "head_height": 0,
+      "receipt_enabled": true,
+      "input_note": "未知动作 9999",
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "action_index": 0,
+        "action_kind": 9999,
+        "code": "create_transaction_invalid_action",
+        "err": "action kind 9999 is not on the SdkAction list",
+        "ret": 1,
+        "stage": "action_decode"
+      }
+    },
+    {
+      "method": "POST",
+      "target": "/create/transfer?unit=mei&include=actions,description,signatures",
+      "head_height": 0,
+      "receipt_enabled": true,
+      "input_note": "未签名的 HAC 转账构造",
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "action_count": 1,
+        "actions": [
+          {
+            "hacash": "1:248",
+            "kind": 1,
+            "to": "1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9"
+          }
+        ],
+        "addresses": [
+          "1LRi6Wn38JtUppbFv2uWyAwtctcDLtFDFr"
+        ],
+        "billing_size": 62,
+        "body": "02006b30710000d516ad6a365398ddea2216c35125ba93dd485f3df401010001000100e63c33a796b3032ce6b856f68fccf06608d9ed18f8010100000000",
+        "description": "Main account 1LRi6Wn38JtUppbFv2uWyAwtctcDLtFDFr pay 0.0001 HAC tx fee",
+        "descriptions": [
+          "TransferHacTo (kind 1): to, hacash"
+        ],
+        "fee": "0.0001",
+        "fee_got": "0.0001",
+        "fee_purity": "16129032258",
+        "gas_max": 0,
+        "id": "b2fccd734b2a0a8cd89c982cbb226970a056e9d2c74026619f69f7d9b0062593",
+        "hash": "e990a0c6fcf2b6668e79a533b8d9cb7ae513ea6086c2027dc171d54e28715cf1",
+        "main_address": "1LRi6Wn38JtUppbFv2uWyAwtctcDLtFDFr",
+        "ret": 0,
+        "signatures": [
+          {
+            "address": "1LRi6Wn38JtUppbFv2uWyAwtctcDLtFDFr",
+            "complete": false,
+            "sign_hash": "e990a0c6fcf2b6668e79a533b8d9cb7ae513ea6086c2027dc171d54e28715cf1"
+          }
+        ],
+        "size": 62,
+        "timestamp": 1798336768,
+        "type": 2
+      }
+    },
+    {
+      "method": "POST",
+      "target": "/transaction/parse",
+      "head_height": 0,
+      "receipt_enabled": true,
+      "input_note": "未签名的类型 2 转账",
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "action_count": 1,
+        "actions": [
+          {
+            "hacash": "1:248",
+            "kind": 1,
+            "to": "1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9"
+          }
+        ],
+        "addresses": [
+          "1LRi6Wn38JtUppbFv2uWyAwtctcDLtFDFr"
+        ],
+        "billing_size": 62,
+        "body": "02006b30710000d516ad6a365398ddea2216c35125ba93dd485f3df401010001000100e63c33a796b3032ce6b856f68fccf06608d9ed18f8010100000000",
+        "fee": "1:244",
+        "fee_got": "1:244",
+        "fee_purity": "16129032258",
+        "gas_max": 0,
+        "id": "b2fccd734b2a0a8cd89c982cbb226970a056e9d2c74026619f69f7d9b0062593",
+        "hash": "e990a0c6fcf2b6668e79a533b8d9cb7ae513ea6086c2027dc171d54e28715cf1",
+        "main_address": "1LRi6Wn38JtUppbFv2uWyAwtctcDLtFDFr",
+        "ret": 0,
+        "size": 62,
+        "timestamp": 1798336768,
+        "type": 2
+      }
+    },
+    {
+      "method": "POST",
+      "target": "/transaction/parse",
+      "head_height": 23,
+      "receipt_enabled": true,
+      "input_note": "区块 24 的类型 1 交易",
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "code": "unsupported",
+        "err": "transaction type 1 is excluded by the SDK profile (deprecated envelope)",
+        "ret": 1
+      }
+    },
+    {
+      "method": "POST",
+      "target": "/transaction/sign",
+      "head_height": 0,
+      "receipt_enabled": true,
+      "input_note": "空 JSON 对象",
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "err": "missing body",
+        "ret": 1
+      }
+    },
+    {
+      "method": "POST",
+      "target": "/fee/raise",
+      "head_height": 0,
+      "receipt_enabled": true,
+      "input_note": "空 JSON 对象",
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "err": "missing body",
+        "ret": 1
+      }
+    },
+    {
+      "method": "POST",
+      "target": "/transaction/preflight",
+      "head_height": 0,
+      "receipt_enabled": true,
+      "input_note": "未签名的类型 2 转账",
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "code": null,
+        "err": "Address(Fixed<21>(0x)00d516ad6a365398ddea2216c35125ba93dd485f3d) signature verification failed",
+        "execution_height": 1,
+        "id": "b2fccd734b2a0a8cd89c982cbb226970a056e9d2c74026619f69f7d9b0062593",
+        "head_hash": "000000077790ba2fcdeaef4a4299d9b667135bac577ce204dee8388f1b97f7e6",
+        "head_height": 0,
+        "ret": 1,
+        "status": "rejected"
+      }
+    },
+    {
+      "method": "POST",
+      "target": "/transaction/simulate",
+      "head_height": 0,
+      "receipt_enabled": true,
+      "input_note": "未签名的类型 2 转账",
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "code": null,
+        "err": "Address(Fixed<21>(0x)00d516ad6a365398ddea2216c35125ba93dd485f3d) signature verification failed",
+        "execution_height": 1,
+        "id": "b2fccd734b2a0a8cd89c982cbb226970a056e9d2c74026619f69f7d9b0062593",
+        "head_hash": "000000077790ba2fcdeaef4a4299d9b667135bac577ce204dee8388f1b97f7e6",
+        "head_height": 0,
+        "ret": 1,
+        "status": "rejected"
+      }
+    },
+    {
+      "method": "POST",
+      "target": "/submit/transaction",
+      "head_height": 0,
+      "receipt_enabled": true,
+      "input_note": "空请求体",
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "code": "invalid_format",
+        "err": "buffer too short for transaction",
+        "ret": 1
+      }
+    },
+    {
+      "method": "GET",
+      "target": "/fee?consumption=200&tx_type=3&gas_charged=10",
+      "head_height": 0,
+      "receipt_enabled": true,
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "execution_height": 1,
+        "feasible": "12048:240",
+        "gas_fee": "5:243",
+        "gas_purity_floor": "50000000000",
+        "minimum": "6024000000",
+        "purity": "6024000000",
+        "purity_unit": 232,
+        "quote_purity": "6024000000",
+        "ret": 0
+      }
+    },
+    {
+      "method": "GET",
+      "target": "/contract?address=XFfLWaUpJR5KqrYg4Fh2BiyEMRdHA48ki",
+      "head_height": 0,
+      "receipt_enabled": true,
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "address": "XFfLWaUpJR5KqrYg4Fh2BiyEMRdHA48ki",
+        "exists": false,
+        "height": 0,
+        "ret": 0
+      }
+    },
+    {
+      "method": "GET",
+      "target": "/contract/storage?address=XFfLWaUpJR5KqrYg4Fh2BiyEMRdHA48ki&key=1:u8",
+      "head_height": 0,
+      "receipt_enabled": true,
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "active": false,
+        "address": "XFfLWaUpJR5KqrYg4Fh2BiyEMRdHA48ki",
+        "exists": false,
+        "height": 1,
+        "kind": "storage",
+        "live_rest": 0,
+        "recover_rest": 0,
+        "recoverable": false,
+        "ret": 0,
+        "value": {
+          "type": "nil",
+          "value": null
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "target": "/contract/storage?address=XFfLWaUpJR5KqrYg4Fh2BiyEMRdHA48ki&key=1:u8&kind=status",
+      "head_height": 0,
+      "receipt_enabled": true,
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "address": "XFfLWaUpJR5KqrYg4Fh2BiyEMRdHA48ki",
+        "exists": false,
+        "height": 1,
+        "kind": "status",
+        "ret": 0,
+        "value": {
+          "type": "nil",
+          "value": null
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "target": "/p2sh/scriptmh?lockbox=25ef",
+      "head_height": 0,
+      "receipt_enabled": true,
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "address": "33xT8QQUBCWu2G3VTVSRrFge2uYonYtJyL",
+        "ret": 0,
+        "root": "957707a1e20d2b8f708c802158ecdd8a4b422927ea75b49e0d4c8a7a34c1c397"
+      }
+    },
+    {
+      "method": "GET",
+      "target": "/contract/call?address=XFfLWaUpJR5KqrYg4Fh2BiyEMRdHA48ki&function=read",
+      "head_height": 0,
+      "receipt_enabled": true,
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "err": "NotFindContract(302): cannot find contract edition XFfLWaUpJR5KqrYg4Fh2BiyEMRdHA48ki",
+        "ret": 1
+      }
+    },
+    {
+      "method": "POST",
+      "target": "/contract/simulate",
+      "head_height": 0,
+      "receipt_enabled": true,
+      "input_note": "未签名的类型 2 转账",
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "err": "simulation requires a type 3 transaction",
+        "ret": 1
+      }
+    },
+    {
+      "method": "GET",
+      "target": "/contract/storage_fee?charge_bytes=100&operation=deploy",
+      "head_height": 0,
+      "receipt_enabled": true,
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "activation_height": 0,
+        "capacity": 1000000,
+        "charge_bytes": 100,
+        "deploy_free_bytes": 0,
+        "enabled": true,
+        "fee_discount_u232": "50000000000000",
+        "fee_full_u232": "50000000000000000",
+        "fee_purity_floor": "50000000000",
+        "fee_purity_unit": 232,
+        "head_height": 0,
+        "k_max": 16384,
+        "next_block_quota": 16384,
+        "next_periods_hi": 160,
+        "next_periods_lo": 10,
+        "next_remaining_hi": 1000000,
+        "next_remaining_lo": 984616,
+        "p_max": 10000,
+        "p_min": 10,
+        "pending_height": 1,
+        "periods": 10,
+        "rate": 1000,
+        "raw_charge_bytes": 100,
+        "remaining": 1000000,
+        "ret": 0,
+        "rule_version": 1,
+        "schedule": [
+          [
+            0,
+            1000
+          ]
+        ],
+        "target_capacity_blocks": 1000,
+        "update_free_bytes": 0
+      }
+    },
+    {
+      "method": "GET",
+      "target": "/contract/logs",
+      "head_height": 0,
+      "receipt_enabled": false,
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "available": false,
+        "end": true,
+        "height": 0,
+        "ret": 0
+      }
+    },
+    {
+      "method": "GET",
+      "target": "/contract/logs?height=24",
+      "head_height": 520,
+      "receipt_enabled": true,
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "available": true,
+        "end": true,
+        "height": 24,
+        "ret": 0
+      }
+    },
+    {
+      "method": "GET",
+      "target": "/contract/logs?height=520",
+      "head_height": 520,
+      "receipt_enabled": true,
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "ret": 0,
+        "unstable": true
+      }
+    },
+    {
+      "method": "POST",
+      "target": "/contract/logs/delete",
+      "head_height": 0,
+      "receipt_enabled": true,
+      "input_note": "空请求体",
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "err": "invalid log deletion JSON",
+        "ret": 1
+      }
+    },
+    {
+      "method": "GET",
+      "target": "/diamond",
+      "head_height": 0,
+      "receipt_enabled": true,
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "err": "provide name or number",
+        "ret": 1
+      }
+    },
+    {
+      "method": "GET",
+      "target": "/diamond/list",
+      "head_height": 0,
+      "receipt_enabled": true,
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "latest_number": 0,
+        "list": [],
+        "next_cursor": null,
+        "ret": 0
+      }
+    },
+    {
+      "method": "GET",
+      "target": "/diamond/bidding?include=since",
+      "head_height": 0,
+      "receipt_enabled": true,
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "list": [],
+        "minimum_bid": "0:0",
+        "number": 1,
+        "prev_hash": "000000077790ba2fcdeaef4a4299d9b667135bac577ce204dee8388f1b97f7e6",
+        "ret": 0,
+        "since": 1549250700
+      }
+    },
+    {
+      "method": "GET",
+      "target": "/diamond/inscription/cost",
+      "head_height": 0,
+      "receipt_enabled": true,
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "err": "missing name",
+        "ret": 1
+      }
+    },
+    {
+      "method": "GET",
+      "target": "/diamond/inscription",
+      "head_height": 520,
+      "receipt_enabled": true,
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "latest_height": 520,
+        "list": [],
+        "next_cursor": "513:0",
+        "ret": 0
+      }
+    },
+    {
+      "method": "GET",
+      "target": "/supply",
+      "head_height": 520,
+      "receipt_enabled": true,
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "blackhole_asset_burn_count": 0,
+        "blackhole_hacd_burn_count": 0,
+        "blackhole_sat_burn": "0",
+        "block_reward": "52:249",
+        "burned_asset_issue": "0:0",
+        "burned_ast_vm_gas": "0:0",
+        "burned_blackhole_hac": "0:0",
+        "burned_contract_protocol_cost": "0:0",
+        "burned_diamond_bid": "0:0",
+        "burned_diamond_insc": "0:0",
+        "burned_fee": "0:0",
+        "burned_legacy_tx_extra9_fee": "0:0",
+        "channel_close_total": 0,
+        "channel_closed_hac_volume": "0:0",
+        "channel_deposit": "0:0",
+        "channel_deposit_sat": "0",
+        "channel_interest": "0:0",
+        "channel_open_total": 0,
+        "channel_opening": 0,
+        "contract_charge_bytes_total": "0",
+        "contract_deploy_count": 0,
+        "contract_update_count": 0,
+        "created_asset": 0,
+        "current_circulation": "52:249",
+        "diamond_engraved": 0,
+        "diamond_inscription_clean": 0,
+        "diamond_inscription_created": 0,
+        "diamond_inscription_destroyed": 0,
+        "diamond_inscription_edit": 0,
+        "diamond_inscription_live": 0,
+        "diamond_inscription_live_diamond": 0,
+        "diamond_inscription_move": 0,
+        "latest_height": 520,
+        "minted_diamond": 0,
+        "ret": 0,
+        "transferred_bitcoin": 0,
+        "trsbtc_subsidy": 0,
+        "tx_fee_got_total": "1:244",
+        "tx_fee_pay_total": "1:244"
+      }
+    },
+    {
+      "method": "GET",
+      "target": "/hashrate?days=3&include=intervals",
+      "head_height": 520,
+      "receipt_enabled": true,
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "all": [
+          0,
+          0,
+          0
+        ],
+        "height": 520,
+        "interval_seconds": {
+          "all": 295,
+          "day": 288
+        },
+        "realtime": {
+          "rate": 0.0037091405392514105,
+          "show": "0.00H/s",
+          "unit": "H/s"
+        },
+        "recent": [
+          0,
+          0,
+          0
+        ],
+        "ret": 0,
+        "target": {
+          "difficulty": 4294819523,
+          "hash": "fdbec2ffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "rate": 0.003362954088921279,
+          "show": "0.00H/s",
+          "unit": "H/s"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "target": "/hashrate?scale=1000&target=true",
+      "head_height": 5,
+      "receipt_enabled": true,
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "height": 5,
+        "realtime": {
+          "rate": 0.0033333337306976794,
+          "show": "0.00H/s",
+          "unit": "H/s"
+        },
+        "ret": 0,
+        "target": {
+          "difficulty": 4294967294,
+          "hash": "fffffdffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "rate": 0.0033333337306976794,
+          "show": "0.00H/s",
+          "unit": "H/s"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "target": "/hashrate?days=3&scale=1000&target=true",
+      "head_height": 5,
+      "receipt_enabled": true,
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "all": [
+          0,
+          0,
+          0
+        ],
+        "height": 5,
+        "realtime": {
+          "rate": 0.0033333337306976794,
+          "show": "0.00H/s",
+          "unit": "H/s"
+        },
+        "recent": [
+          0,
+          0,
+          0
+        ],
+        "ret": 0,
+        "target": {
+          "difficulty": 4294967294,
+          "hash": "fffffdffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+          "rate": 0.0033333337306976794,
+          "show": "0.00H/s",
+          "unit": "H/s"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "target": "/miner/pending?include=detail,transactions,stuff",
+      "head_height": 520,
+      "receipt_enabled": true,
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "block_intro": "010000000209006b307108002ffab2520d7a230404406d5ce364b5a16294e995ac66ce919ccfd03e66758c6cec027a9ec1f22edc02635cbcecebb3d12a1c77478dfcf30510429a1ff97a430000000100000000fffdbec30000",
+        "coinbase_body": "0000e63c33a796b3032ce6b856f68fccf06608d9ed18f80101202020202020202020202020202020200177133bed175897d4da87a74d4dbad5d14464ecb5c8938ea0000000000000000100",
+        "coinbase_nonce": "77133bed175897d4da87a74d4dbad5d14464ecb5c8938ea00000000000000001",
+        "difficulty": 4294819523,
+        "height": 521,
+        "merkle_branch": [],
+        "prev_hash": "002ffab2520d7a230404406d5ce364b5a16294e995ac66ce919ccfd03e66758c",
+        "ret": 0,
+        "reward": "1:248",
+        "reward_address": "1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9",
+        "target_hash": "fedf610000000000000000000000000000000000000000000000000000000000",
+        "timestamp": 1798336776,
+        "transaction_body_list": [
+          "0000e63c33a796b3032ce6b856f68fccf06608d9ed18f80101202020202020202020202020202020200177133bed175897d4da87a74d4dbad5d14464ecb5c8938ea0000000000000000100"
+        ],
+        "tx_count": 0,
+        "version": 1
+      }
+    },
+    {
+      "method": "GET",
+      "target": "/miner/notice?wait=1",
+      "head_height": 0,
+      "receipt_enabled": true,
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "changed": false,
+        "hash": "000000077790ba2fcdeaef4a4299d9b667135bac577ce204dee8388f1b97f7e6",
+        "height": 0,
+        "ret": 0
+      }
+    },
+    {
+      "method": "POST",
+      "target": "/submit/miner/success",
+      "head_height": 0,
+      "receipt_enabled": true,
+      "input_note": "空请求体",
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "err": "missing height",
+        "ret": 1
+      }
+    },
+    {
+      "method": "GET",
+      "target": "/miner/pending_replay",
+      "head_height": 0,
+      "receipt_enabled": true,
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "block_waiters": 0,
+        "diamond_waiters": 0,
+        "pending_replay": 0,
+        "ret": 0
+      }
+    },
+    {
+      "method": "GET",
+      "target": "/diamondminer/init",
+      "head_height": 0,
+      "receipt_enabled": true,
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "bid_address": "1EeTxsVPK3C9bJyp3soBJfzwide5V9mU1f",
+        "custom_message_required": false,
+        "number": 1,
+        "prev_hash": "000000077790ba2fcdeaef4a4299d9b667135bac577ce204dee8388f1b97f7e6",
+        "ret": 0,
+        "reward_address": "1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9"
+      }
+    },
+    {
+      "method": "GET",
+      "target": "/diamondminer/init",
+      "head_height": 0,
+      "receipt_enabled": true,
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "err": "miner not enabled",
+        "ret": 1
+      }
+    },
+    {
+      "method": "GET",
+      "target": "/diamondminer/notice?wait=1&number=1&prev_hash=000000077790ba2fcdeaef4a4299d9b667135bac577ce204dee8388f1b97f7e6",
+      "head_height": 0,
+      "receipt_enabled": true,
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "bid_address": "1EeTxsVPK3C9bJyp3soBJfzwide5V9mU1f",
+        "changed": false,
+        "custom_message_required": false,
+        "number": 1,
+        "prev_hash": "000000077790ba2fcdeaef4a4299d9b667135bac577ce204dee8388f1b97f7e6",
+        "ret": 0,
+        "reward_address": "1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9"
+      }
+    },
+    {
+      "method": "GET",
+      "target": "/diamondminer/notice",
+      "head_height": 0,
+      "receipt_enabled": true,
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "err": "miner not enabled",
+        "ret": 1
+      }
+    },
+    {
+      "method": "POST",
+      "target": "/submit/diamondminer/success",
+      "head_height": 0,
+      "receipt_enabled": true,
+      "input_note": "空请求体",
+      "http_status": 200,
+      "content_type": "application/json",
+      "response": {
+        "code": "invalid_format",
+        "err": "buffer too short: need 2 got 0",
+        "ret": 1
+      }
+    }
+  ]
+}

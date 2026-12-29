@@ -19,13 +19,13 @@ pragma fitsh 1.0.0
 // VARIABLE FIELD WRITE rebuilds the whole buffer with NO total assertion,
 // so the rebuilt value can exceed the 255-byte total law. The overrun
 // value fails LOUDLY on the next walk that crosses the oversized region:
-// the U8 walk cursor advance `cur + 1 + len8` overflows -> Arithmetic(90)
+// the U8 walk cursor advance `cur + 1 + len8` overflows -> Arithmetic(521)
 // (probed: U8(9) ADD U8(250)). A subsequent full RE-DECODE of the same
 // value instead hits the decode-side total assert -> AST. Both are the
 // accepted C4-L0 "naturally loud failure" semantics and are pinned here.
 //
 // Probe-verified precision (this is what the roots pin):
-//   rebuild_over_read_meta  250B name -> Arithmetic(90) at the meta walk
+//   rebuild_over_read_meta  250B name -> Arithmetic(521) at the meta walk
 //   rebuild_over_read_id    250B name -> the FIXED-head field read still
 //                           succeeds (the value is alive; only the walk
 //                           across the oversized varlen region faults)
@@ -52,7 +52,7 @@ contract TokenGuard {
 
     // PP-36: single field inside its len8 cap, rebuilt TOTAL over 255
     // (8 + 1 + 250 + 1 + 1 = 261). Reading the trailing variable field
-    // walks across the oversized region -> Arithmetic(90).
+    // walks across the oversized region -> Arithmetic(521).
     function external rebuild_over_read_meta(name: bytes) -> bytes {
         var t = Token { id: 7, name: 0x01, meta: 0x02 }
         t.name = name

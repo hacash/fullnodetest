@@ -135,7 +135,7 @@ pub fn register(registry: &mut TestRegistry) {
         "FIN2 div_floor rejects a zero divisor",
         "div_floor with divisor 0 reverts with the pinned arithmetic fault",
         "fin2_err_div_zero",
-        "Arithmetic(90): arithmetic div_floor check failed with U128(7) and U128(0)",
+        "Arithmetic(521): arithmetic div_floor check failed with U128(7) and U128(0)",
     );
     revert_case(
         registry,
@@ -143,7 +143,7 @@ pub fn register(registry: &mut TestRegistry) {
         "FIN2 div_exact rejects a remainder",
         "div_exact reverts when the division is not exact",
         "fin2_err_div_exact_remainder",
-        "Arithmetic(90): arithmetic div_exact check failed with U128(10) and U128(3)",
+        "Arithmetic(521): arithmetic div_exact check failed with U128(10) and U128(3)",
     );
     revert_case(
         registry,
@@ -151,7 +151,7 @@ pub fn register(registry: &mut TestRegistry) {
         "FIN2 quantize rejects a zero step",
         "quantize_floor with step 0 reverts instead of dividing by zero",
         "fin2_err_quantize_zero_step",
-        "Arithmetic(90): arithmetic quantize_floor check failed with U128(17) and U128(0)",
+        "Arithmetic(521): arithmetic quantize_floor check failed with U128(17) and U128(0)",
     );
     revert_case(
         registry,
@@ -159,7 +159,7 @@ pub fn register(registry: &mut TestRegistry) {
         "FIN2 quantize_ceil overflows the u8 result width",
         "quantize_ceil(253, 7) rounds to 259 which no longer fits the u8 first operand",
         "fin2_err_quantize_ceil_width",
-        "Arithmetic(90): arithmetic quantize_ceil check failed with U8(253) and U8(7)",
+        "Arithmetic(521): arithmetic quantize_ceil check failed with U8(253) and U8(7)",
     );
 
     success_case(
@@ -224,7 +224,7 @@ pub fn register(registry: &mut TestRegistry) {
         "FIN3 mul_div rejects a zero divisor",
         "mul_div_floor with divisor 0 reverts",
         "fin3_err_mul_div_zero",
-        "Arithmetic(90): arithmetic mul_div_floor check failed with U128(7), U128(7) and U128(0)",
+        "Arithmetic(521): arithmetic mul_div_floor check failed with U128(7), U128(7) and U128(0)",
     );
     revert_case(
         registry,
@@ -232,7 +232,7 @@ pub fn register(registry: &mut TestRegistry) {
         "FIN3 mul_div_exact rejects a remainder",
         "mul_div_exact reverts when the wide product does not divide evenly",
         "fin3_err_mul_div_exact_remainder",
-        "Arithmetic(90): arithmetic mul_div_exact check failed with U128(10), U128(3) and U128(4)",
+        "Arithmetic(521): arithmetic mul_div_exact check failed with U128(10), U128(3) and U128(4)",
     );
     revert_case(
         registry,
@@ -240,7 +240,7 @@ pub fn register(registry: &mut TestRegistry) {
         "FIN3 mul_div rejects a quotient beyond u128",
         "u128max * u128max / 2 needs more than 128 bits of quotient",
         "fin3_err_mul_div_quotient_wide",
-        "Arithmetic(90): arithmetic mul_div_floor check failed with U128(340282366920938463463374607431768211455), U128(340282366920938463463374607431768211455) and U128(2)",
+        "Arithmetic(521): arithmetic mul_div_floor check failed with U128(340282366920938463463374607431768211455), U128(340282366920938463463374607431768211455) and U128(2)",
     );
     revert_case(
         registry,
@@ -248,7 +248,7 @@ pub fn register(registry: &mut TestRegistry) {
         "FIN3 dev_scaled rejects a zero reference",
         "dev_scaled with reference 0 reverts",
         "fin3_err_dev_scaled_zero_ref",
-        "Arithmetic(90): arithmetic dev_scaled_floor check failed with U128(120), U128(0) and U128(100)",
+        "Arithmetic(521): arithmetic dev_scaled_floor check failed with U128(120), U128(0) and U128(100)",
     );
     revert_case(
         registry,
@@ -256,7 +256,7 @@ pub fn register(registry: &mut TestRegistry) {
         "FIN3 dev_scaled rejects a zero scale",
         "dev_scaled with scale 0 reverts",
         "fin3_err_dev_scaled_zero_scale",
-        "Arithmetic(90): arithmetic dev_scaled_floor check failed with U128(120), U128(100) and U128(0)",
+        "Arithmetic(521): arithmetic dev_scaled_floor check failed with U128(120), U128(100) and U128(0)",
     );
     revert_case(
         registry,
@@ -264,7 +264,7 @@ pub fn register(registry: &mut TestRegistry) {
         "FIN3 scaled_add overflows the u64 width",
         "u64max + u64max*2/1 exceeds the first operand's width",
         "fin3_err_scaled_add_width_overflow",
-        "Arithmetic(90): arithmetic scaled_add_floor check failed with U64(18446744073709551615), U64(2) and U64(1)",
+        "Arithmetic(521): arithmetic scaled_add_floor check failed with U64(18446744073709551615), U64(2) and U64(1)",
     );
     revert_case(
         registry,
@@ -272,7 +272,7 @@ pub fn register(registry: &mut TestRegistry) {
         "FIN3 scaled_sub rejects underflow",
         "scaled_sub reverts when the delta exceeds the value",
         "fin3_err_scaled_sub_underflow",
-        "Arithmetic(90): arithmetic scaled_sub_floor check failed with U128(3), U128(10) and U128(1)",
+        "Arithmetic(521): arithmetic scaled_sub_floor check failed with U128(3), U128(10) and U128(1)",
     );
     revert_case(
         registry,
@@ -280,7 +280,7 @@ pub fn register(registry: &mut TestRegistry) {
         "FIN3 den_sub rejects a zero denominator",
         "mul_div_den_sub with z == y leaves an empty denominator",
         "fin3_err_den_sub_zero",
-        "Arithmetic(90): arithmetic mul_div_den_sub_floor check failed with U128(10), U128(5) and U128(5)",
+        "Arithmetic(521): arithmetic mul_div_den_sub_floor check failed with U128(10), U128(5) and U128(5)",
     );
     revert_case(
         registry,
@@ -288,7 +288,7 @@ pub fn register(registry: &mut TestRegistry) {
         "FIN3 den_sub rejects an inverted denominator",
         "mul_div_den_sub with y > z underflows the denominator",
         "fin3_err_den_sub_inverted",
-        "Arithmetic(90): arithmetic mul_div_den_sub_floor check failed with U128(10), U128(8) and U128(5)",
+        "Arithmetic(521): arithmetic mul_div_den_sub_floor check failed with U128(10), U128(8) and U128(5)",
     );
     revert_case(
         registry,
@@ -296,7 +296,7 @@ pub fn register(registry: &mut TestRegistry) {
         "FIN3 u64_mad rejects a product beyond u128",
         "u128max * 2 does not fit the 128-bit product window",
         "fin3_err_u64_mad_product_wide",
-        "Arithmetic(90): arithmetic u64_mad check failed with U128(340282366920938463463374607431768211455), U128(340282366920938463463374607431768211455) and U128(2)",
+        "Arithmetic(521): arithmetic u64_mad check failed with U128(340282366920938463463374607431768211455), U128(340282366920938463463374607431768211455) and U128(2)",
     );
     revert_case(
         registry,
@@ -304,7 +304,7 @@ pub fn register(registry: &mut TestRegistry) {
         "FIN3 u64_mad overflows the u64 base width",
         "u64max + 1*1 exceeds the base operand's width",
         "fin3_err_u64_mad_sum_width",
-        "Arithmetic(90): arithmetic u64_mad check failed with U64(18446744073709551615), U64(1) and U64(1)",
+        "Arithmetic(521): arithmetic u64_mad check failed with U64(18446744073709551615), U64(1) and U64(1)",
     );
 
     success_case(
@@ -348,7 +348,7 @@ pub fn register(registry: &mut TestRegistry) {
         "FIN4 mul_add_div_exact rejects a remainder",
         "mul_add_div_exact reverts when (x*y+z)/w is not exact",
         "fin4_err_mul_add_div_remainder",
-        "Arithmetic(90): arithmetic mul_add_div_exact check failed with U128(10), U128(10), U128(5) and U128(8)",
+        "Arithmetic(521): arithmetic mul_add_div_exact check failed with U128(10), U128(10), U128(5) and U128(8)",
     );
     revert_case(
         registry,
@@ -356,7 +356,7 @@ pub fn register(registry: &mut TestRegistry) {
         "FIN4 mul_sub_div rejects underflow",
         "mul_sub_div reverts when z exceeds the wide product",
         "fin4_err_mul_sub_div_underflow",
-        "Arithmetic(90): arithmetic mul_sub_div_floor check failed with U128(3), U128(3), U128(20) and U128(6)",
+        "Arithmetic(521): arithmetic mul_sub_div_floor check failed with U128(3), U128(3), U128(20) and U128(6)",
     );
     revert_case(
         registry,
@@ -364,7 +364,7 @@ pub fn register(registry: &mut TestRegistry) {
         "FIN4 mul3_div_exact rejects a remainder",
         "mul3_div_exact reverts on a non-exact triple product division",
         "fin4_err_mul3_div_remainder",
-        "Arithmetic(90): arithmetic mul3_div_exact check failed with U128(1), U128(1), U128(1) and U128(2)",
+        "Arithmetic(521): arithmetic mul3_div_exact check failed with U128(1), U128(1), U128(1) and U128(2)",
     );
     revert_case(
         registry,
@@ -372,7 +372,7 @@ pub fn register(registry: &mut TestRegistry) {
         "FIN4 mul3_div rejects a product beyond 256 bits",
         "u128max cubed overflows the 256-bit product window",
         "fin4_err_mul3_div_wide",
-        "Arithmetic(90): arithmetic mul3_div_floor check failed with U128(340282366920938463463374607431768211455), U128(340282366920938463463374607431768211455), U128(340282366920938463463374607431768211455) and U128(1)",
+        "Arithmetic(521): arithmetic mul3_div_floor check failed with U128(340282366920938463463374607431768211455), U128(340282366920938463463374607431768211455), U128(340282366920938463463374607431768211455) and U128(1)",
     );
     revert_case(
         registry,
@@ -380,7 +380,7 @@ pub fn register(registry: &mut TestRegistry) {
         "FIN4 wavg2 rejects zero total weight",
         "wavg2 with weights summing to zero has no defined blend",
         "fin4_err_wavg2_zero_weights",
-        "Arithmetic(90): arithmetic wavg2_floor check failed with U128(100), U128(0), U128(200) and U128(0)",
+        "Arithmetic(521): arithmetic wavg2_floor check failed with U128(100), U128(0), U128(200) and U128(0)",
     );
     revert_case(
         registry,
@@ -388,7 +388,7 @@ pub fn register(registry: &mut TestRegistry) {
         "FIN4 lerp rejects a zero base",
         "lerp with base 0 reverts",
         "fin4_err_lerp_zero_base",
-        "Arithmetic(90): arithmetic lerp_floor check failed with U128(100), U128(200), U128(1) and U128(0)",
+        "Arithmetic(521): arithmetic lerp_floor check failed with U128(100), U128(200), U128(1) and U128(0)",
     );
     revert_case(
         registry,
@@ -396,7 +396,7 @@ pub fn register(registry: &mut TestRegistry) {
         "FIN4 lerp rejects weight above base",
         "lerp requires weight <= base",
         "fin4_err_lerp_weight_gt_base",
-        "Arithmetic(90): arithmetic lerp_floor check failed with U128(100), U128(200), U128(3) and U128(2)",
+        "Arithmetic(521): arithmetic lerp_floor check failed with U128(100), U128(200), U128(3) and U128(2)",
     );
 
     success_case(
@@ -426,7 +426,7 @@ pub fn register(registry: &mut TestRegistry) {
         "within_bps rejects a zero reference",
         "within_bps with reference 0 reverts",
         "finp_err_within_bps_zero_ref",
-        "Arithmetic(90): arithmetic within_bps check failed with U128(105), U128(0), U128(500) and U128(10000)",
+        "Arithmetic(521): arithmetic within_bps check failed with U128(105), U128(0), U128(500) and U128(10000)",
     );
     revert_case(
         registry,
@@ -434,7 +434,7 @@ pub fn register(registry: &mut TestRegistry) {
         "within_bps rejects a zero scale",
         "within_bps with scale 0 reverts",
         "finp_err_within_bps_zero_scale",
-        "Arithmetic(90): arithmetic within_bps check failed with U128(105), U128(100), U128(500) and U128(0)",
+        "Arithmetic(521): arithmetic within_bps check failed with U128(105), U128(100), U128(500) and U128(0)",
     );
     revert_case(
         registry,
@@ -442,7 +442,7 @@ pub fn register(registry: &mut TestRegistry) {
         "within_bps rejects tolerance above scale",
         "within_bps requires tolerance <= scale",
         "finp_err_within_bps_tolerance_gt_scale",
-        "Arithmetic(90): arithmetic within_bps check failed with U128(105), U128(100), U128(20000) and U128(10000)",
+        "Arithmetic(521): arithmetic within_bps check failed with U128(105), U128(100), U128(20000) and U128(10000)",
     );
 
     success_case(
@@ -458,6 +458,6 @@ pub fn register(registry: &mut TestRegistry) {
         "rpow rejects a zero base",
         "rpow_half_up with base 0 reverts",
         "finp_err_rpow_zero_base",
-        "Arithmetic(90): arithmetic rpow_half_up check failed with U128(5), U128(2) and U128(0)",
+        "Arithmetic(521): arithmetic rpow_half_up check failed with U128(5), U128(2) and U128(0)",
     );
 }
