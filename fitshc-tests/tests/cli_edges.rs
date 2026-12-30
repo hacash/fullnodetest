@@ -57,7 +57,9 @@ fn run_cfg<S: AsRef<std::ffi::OsStr>>(
     configure: impl FnOnce(&mut Command),
 ) -> Out {
     let mut cmd = Command::new(env!("CARGO_BIN_EXE_fitshc"));
-    cmd.args(["--address-policy", "35:0:1:5"]);
+    if !args.is_empty() {
+        cmd.args(["--address-policy", "35:0:1:5"]);
+    }
     cmd.current_dir(dir)
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());

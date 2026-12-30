@@ -94,7 +94,10 @@ fn reference(db: &mut Store, a: Address, amt: &Amount, add: bool) -> Ret<Vec<u8>
     b.hacash.check_store_long()?;
     s.balance_set(&a, &b);
     if add && blackhole_engulf(&mut s, &a)? {
-        total_record_blackhole_hac(&mut s, amt)?;
+        let mut flows = HacReconciliation::read(db)?;
+        flows.blackhole_burn = flows.blackhole_burn.add_exact(amt)?;
+        db.set(HacReconciliation::KEY, flows.encode());
+        total_record_blackhole_hac(&mut CoreState::wrap(db), amt)?;
     }
     Ok(vec![])
 }
@@ -185,6 +188,7 @@ fn hac_failures_keep_partial_writes_and_blackhole_order() {
             Some(balance_key(&from).to_vec()),
             Some(balance_key(&to).to_vec()),
             Some(diamond_owned_key(&to).to_vec()),
+            Some(HacReconciliation::KEY.to_vec()),
             Some(base_total_key().to_vec()),
         ] {
             for row in [vec![0xff], Balance::hac(Amount::zhu(8)).encode()] {
@@ -509,7 +513,7 @@ fn hac_carries_borrows_and_zero_have_exact_wire_bytes() {
 }
 
 #[test]
-fn diamond_rewrite_matches_typed_setter_on_failure_and_partial_batches() {
+fn diamond_rewrite_matches_typed_setter_and_failed_batches_never_write() {
     use field::{
         BlockHeight, BytesW1, DiamondInscript, DiamondName, DiamondNameListMax200, DiamondSto,
         Inscripts, Uint1,
@@ -576,21 +580,59 @@ fn diamond_rewrite_matches_typed_setter_on_failure_and_partial_batches() {
             );
             for fail in [None, Some(key.clone())] {
                 let mut db = setup();
+                let injected = fail.is_some();
                 db.fail = fail;
-                compare(
-                    db,
-                    |s| {
-                        for name in &names {
-                            typed(s, name)?;
-                        }
-                        // The source has no balance, so even complete ownership
-                        // rewrites are followed by a failure at the count update.
-                        hacd_sub(s, &from, &field::DiamondNumber::from(2u32))?;
-                        Ok(vec![])
-                    },
-                    |s| hacd_transfer(s, &from, &to, &batch, false),
-                );
+                // At least one confirmed name, but no source balance. This
+                // remains a fault even when the second name is unavailable.
+                let before = db.rows.clone();
+                let err = hacd_transfer(&mut db, &from, &to, &batch, false).unwrap_err();
+                assert!(err.is_fault(), "{err:?}");
+                if injected {
+                    assert_eq!(
+                        err.code,
+                        sys::errc(sys::codes::STORAGE_READ_FAILED, "").code
+                    );
+                }
+                assert_eq!(db.rows, before);
+                assert!(db
+                    .log
+                    .lock()
+                    .unwrap()
+                    .iter()
+                    .all(|op| matches!(op, Op::Read(_))));
             }
+        }
+    }
+}
+
+#[test]
+fn absent_name_cannot_mask_read_failure_in_either_order() {
+    use field::{DiamondName, DiamondNameListMax200};
+    let [a, b] = [*b"WTYUIA", *b"WTYUIH"].map(DiamondName::from);
+    for order in [[a, b], [b, a]] {
+        let names = DiamondNameListMax200::from(order.to_vec()).unwrap();
+        for key in [
+            diamond_key(&b).to_vec(),
+            diamond_smelt_key(&b).to_vec(),
+            balance_key(&addr(4)).to_vec(),
+            diamond_owned_key(&addr(5)).to_vec(),
+        ] {
+            let mut db = Store {
+                fail: Some(key),
+                ..Default::default()
+            };
+            let err = hacd_transfer(&mut db, &addr(4), &addr(5), &names, true).unwrap_err();
+            assert_eq!(
+                err,
+                sys::errc(sys::codes::STORAGE_READ_FAILED, "injected read")
+            );
+            assert!(err.is_fatal());
+            assert!(db
+                .log
+                .get_mut()
+                .unwrap()
+                .iter()
+                .all(|op| matches!(op, Op::Read(_))));
         }
     }
 }

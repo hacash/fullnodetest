@@ -34,6 +34,7 @@ enum Fault {
 struct KVInner {
     rows: Arc<Rows>,
     body_reads: Arc<AtomicUsize>,
+    receipt_meta_reads: Arc<AtomicUsize>,
     writes: usize,
     check_next_write: Option<WriteCheck>,
     fault: Fault,
@@ -47,6 +48,7 @@ struct TestKV(Arc<Mutex<KVInner>>);
 struct TestRead {
     rows: Arc<Rows>,
     body_reads: Arc<AtomicUsize>,
+    receipt_meta_reads: Arc<AtomicUsize>,
     scan_fault: bool,
 }
 
@@ -56,6 +58,9 @@ fn fault() -> sys::Error {
 
 impl DBRead for TestRead {
     fn get(&self, key: &[u8]) -> Ret<Option<Vec<u8>>> {
+        if key == b"\0pruned" || key == b"\0receipts.v2" {
+            self.receipt_meta_reads.fetch_add(1, Ordering::Relaxed);
+        }
         if key.len() == 33 && key[0] == 1 {
             self.body_reads.fetch_add(1, Ordering::Relaxed);
         }
@@ -82,6 +87,7 @@ impl StateDB for TestKV {
         Ok(Arc::new(TestRead {
             rows: Arc::clone(&inner.rows),
             body_reads: Arc::clone(&inner.body_reads),
+            receipt_meta_reads: Arc::clone(&inner.receipt_meta_reads),
             scan_fault: inner.scan_fault,
         }))
     }

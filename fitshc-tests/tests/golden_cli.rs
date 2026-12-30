@@ -1024,7 +1024,17 @@ fn test_assert_require_rewrite_flags_change_the_receipts() {
         streams.contains("[testrt] reverted: VM return failed: nil"),
         "the contract assert degrades to a plain return:\n{streams}"
     );
-    assert!(streams.contains("1 lock mismatch"), "{streams}");
+    // Reducing the shared contract's code size changes measured resource
+    // gas in both simulated receipts. Only blow changes its failure.
+    assert!(streams.contains("2 lock mismatch"), "{streams}");
+    for entry in ["main_hit", "main_blow"] {
+        assert!(
+            streams.contains(&format!("lock mismatch: [rewrite::{entry}] changed:")),
+            "{streams}"
+        );
+    }
+    assert_eq!(streams.matches("  + gas = ").count(), 2, "{streams}");
+    assert_eq!(streams.matches("  + failure = ").count(), 1, "{streams}");
 
     // The CLI law: on the debug default the two rewrites exclude each other.
     let out = run_in(

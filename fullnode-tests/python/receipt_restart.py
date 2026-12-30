@@ -15,7 +15,7 @@ BLOCKS = [bytes.fromhex(b) for b in (Path(__file__).resolve().parent.parent / "f
 
 
 @contextlib.contextmanager
-def running(binary, directory, extra="core=true"):
+def running(binary, directory, extra="core=true", keep_blocks=0, startup_seconds=12.5):
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
@@ -33,21 +33,22 @@ listen_ip=127.0.0.1
 listen_port={port}
 [receipt]
 enable=true
+keep_blocks={keep_blocks}
 [receipt.collect]
 {extra}
 """)
-    def request(target, body=None):
+    def request(target, body=None, status=200):
         with contextlib.closing(http.client.HTTPConnection("127.0.0.1", port, timeout=10)) as conn:
             conn.request("GET" if body is None else "POST", target, body)
             response = conn.getresponse()
             data = response.read()
-            assert response.status == 200, (target, response.status, data[:300])
+            assert response.status == status, (target, response.status, data[:300])
             return json.loads(data)
 
     process = subprocess.Popen([binary, "--config", config, "--data-dir", directory / "data"],
                                cwd=directory, stdout=subprocess.DEVNULL)
     try:
-        for _ in range(250):
+        for _ in range(int(20 * startup_seconds)):
             assert process.poll() is None, "node exited during startup"
             try:
                 if request("/status")["ret"] == 0:
@@ -108,11 +109,45 @@ def scan(request, query):
         suffix = "&" + urlencode(dict(cursor=cursor, resume=page["scan"]["resume"]))
 
 
+def check_genesis(get):
+    row = get("/v2/transaction?height=0&tx_index=0&include=receipt")
+    assert row["stable"] and not row["pending"] and not row["receipt"]["available"]
+    for confirm in (0, 1):
+        for route in ("transaction", "transfer", "receipt", "events"):
+            prefix = f"/v2/{route}?confirm={confirm}&include=context&"
+            expected = get(prefix + "height=0&tx_index=0")
+            actual = get(prefix + "id=" + row["id"])
+            # ID lookup also consults the head. Scan metadata binds each
+            # selector to its own filters, even when both select genesis.
+            for value in (expected, actual):
+                value.pop("scan", None)
+                value.pop("context", None)
+            assert actual == expected, (route, actual, expected)
+    assert get("/v2/transactions/" + row["id"] + "?include=receipt") == row
+    assert get("/v2/receipt?id=" + "ff" * 32, status=404)["code"] == "transaction_not_found"
+
+
 def run(binary):
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp)
         with running(binary, path) as get:
+            check_genesis(get)
+            # A prelude can be unique now and repeat after the next commit.
+            advance(get, 1)
+            reward_id = get("/receipt?height=1&tx_index=0")["tx_id"]
+            for route in ("transaction", "receipt", "transfer"):
+                row = get(f"/{route}?id={reward_id}")
+                assert row["block"]["height"] == 1 and row["block"]["tx_index"] == 0
+            assert get("/events?id=" + reward_id)["list"][0]["height"] == 1
+            assert get("/events?height=1&tx_index=100")["ret"] == 1
             advance(get, 6)
+            for route in ("transaction", "receipt", "transfer", "events"):
+                row = get(f"/{route}?id={reward_id}")
+                assert row["code"] == "ambiguous_transaction" and row["tx_index"] == 0
+                assert row["heights"] == list(range(1, 7))
+                stable = get(f"/{route}?id={reward_id}&confirm=1")
+                assert stable["heights"] == list(range(1, get("/latest")["stable_height"] + 1))
+            assert get("/v2/transactions/" + reward_id, status=409)["heights"] == row["heights"]
             first = receipts(get, 5)
             for row in first:
                 reward, = row["transactions"][0]["events"]
@@ -133,6 +168,7 @@ def run(binary):
             current = get("/events?include=context&limit=1")
         with running(binary, path, "core=true\nlog=true") as get:
             assert get("/latest")["height"] >= 9
+            check_genesis(get)
             assert receipts(get, 9) == mixed
             advance(get, 10)
             assert get(resume(current))["target_height"] == 10
@@ -140,6 +176,13 @@ def run(binary):
             assert [e["height"] for e in rewards] == list(range(1, 11))
             for miss in ("namespace=50", "code=999", "version=2"):
                 assert scan(get, miss) == []
+        with running(binary, path, keep_blocks=3) as get:
+            assert get("/events?height=1&tx_index=100")["ret"] == 1
+            assert get("/events?height=1&cursor=1:1")["ret"] == 1
+            missing = get("/events?height=1&tx_index=0")
+            assert missing["ret"] == 0 and missing["list"] == [] and not missing["available"]
+            assert get("/receipt?id=" + reward_id)["heights"][:2] == [1, 2]
+            assert get(resume(current))["code"] == "cursor_invalidated"
     with tempfile.TemporaryDirectory() as tmp:
         with running(binary, Path(tmp), """
 core=false

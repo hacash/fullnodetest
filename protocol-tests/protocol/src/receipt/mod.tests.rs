@@ -106,4 +106,62 @@ mod tests {
             assert_eq!(EventData::decode(&event, policy.context()).unwrap(), value);
         }
     }
+
+    #[test]
+    fn miner_burn_classifies_and_preserves_wide_amounts() {
+        let policy =
+            chain_policy::ChainPolicy::from_bits(1, chain_policy::Signer::Version(0)).unwrap();
+        let mut addr = [0; 21];
+        addr[20] = 1;
+        let miner = Address::from(addr);
+        let dust = Amount::small(1, 0);
+        let gross = Amount::mei(25).add_exact(&dust).unwrap();
+        for kind in [BURN_REWARD_KIND, BURN_FEE_CREDIT_KIND] {
+            assert!(EventData::miner_burn(miner, &gross, Amount::zero(), kind).is_none());
+            for (owner, loss, expected_kind, expected_amount) in [
+                (miner, dust.clone(), BURN_MINER_PRECISION_KIND, dust.clone()),
+                (base::BLACKHOLE_ADDR, Amount::zero(), kind, gross.clone()),
+            ] {
+                let burn = EventData::miner_burn(owner, &gross, loss, kind).unwrap();
+                let event = Event::new(ActionPath::default(), burn);
+                assert_eq!(
+                    EventData::decode(&event, policy.context()).unwrap(),
+                    EventData::Burn {
+                        owner,
+                        kind: expected_kind,
+                        asset: TransferAsset::Hac(expected_amount)
+                    }
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn gas_settlement_checks_explicit_and_derived_refunds_in_exact_units() {
+    let policy = chain_policy::ChainPolicy::from_bits(1, chain_policy::Signer::Version(0)).unwrap();
+    let decode = |escrow, burned, refund| {
+        let event = Event::new(
+            ActionPath::default(),
+            EventData::GasFee {
+                payer: Address::default(),
+                escrow,
+                burned,
+                refund,
+            },
+        );
+        EventData::decode(&event, policy.context())
+    };
+    let one = Amount::mei(1);
+    assert!(decode(one.clone(), one.clone(), Amount::mei(3)).is_err());
+    assert!(decode(one.clone(), Amount::mei(2), Amount::zero()).is_err());
+    assert!(decode(one.clone(), Amount::zero(), Amount::zero()).is_err());
+    assert!(decode(Amount::from("-1").unwrap(), Amount::zero(), Amount::zero()).is_err());
+    assert!(decode(one.clone(), one.clone(), Amount::zero()).is_ok());
+    assert!(decode(
+        one,
+        Amount::from("0.999999999999999999").unwrap(),
+        Amount::from("0.000000000000000001").unwrap()
+    )
+    .is_ok());
 }

@@ -130,3 +130,18 @@ fn diamond_bid_rewards_control_follow_up_bids_for_a_shared_account() {
         assert!(parse(&format!("bid_rewards={list}")).is_err(), "{list}");
     }
 }
+
+#[test]
+fn startup_supply_audit_is_opt_in_and_independent_of_display() {
+    for (input, enabled) in [
+        ("", false),
+        ("[chain]\nsupply_audit=false", false),
+        ("[chain]\nsupply_audit=true\n[display]\nenable=false", true),
+    ] {
+        let mut ini = Ini::parse(input).unwrap();
+        let settings = parse_settings(&mut ini, &mut vec![]).unwrap();
+        assert_eq!(settings.chain.supply_audit, enabled);
+    }
+    let mut ini = Ini::parse("[chain]\nsupply_audit=invalid").unwrap();
+    assert!(parse_settings(&mut ini, &mut vec![]).is_err());
+}

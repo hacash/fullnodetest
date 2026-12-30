@@ -86,6 +86,31 @@ fn transfer_legs_move_the_composite_record() {
         serial: Fold64::from(11).unwrap(),
         amount: Fold64::from(4).unwrap(),
     };
+    // A balance alone cannot substitute for issuance.
+    assert!(asset_transfer(&mut st, &a, &b, &four)
+        .unwrap_err()
+        .is_fault());
+    assert!(asset_check(&mut st, &b, &four).unwrap_err().is_fault());
+    let mut issuance = field::AssetSmelt {
+        serial: Fold64::from(12).unwrap(),
+        supply: asset.amount,
+        decimal: Default::default(),
+        issuer: a,
+        ticket: Default::default(),
+        name: Default::default(),
+    };
+    CoreState::wrap(&mut st).asset_set(&asset.serial, &issuance);
+    assert!(asset_sub(&mut st, &b, &four).unwrap_err().is_fault());
+    issuance.serial = asset.serial;
+    CoreState::wrap(&mut st).asset_set(&asset.serial, &issuance);
+    assert!(asset_check(&mut st, &b, &four).unwrap_err().is_revert());
+    assert!(asset_sub(&mut st, &b, &four).unwrap_err().is_revert());
+    let zero = AssetAmt {
+        serial: Default::default(),
+        amount: four.amount,
+    };
+    assert!(asset_check(&mut st, &b, &zero).unwrap_err().is_fault());
+    assert!(four.checked_sub(&asset).unwrap_err().is_fault());
     asset_transfer(&mut st, &a, &b, &four).unwrap();
     let read = CoreStateRead::wrap(&st);
     assert_eq!(
@@ -206,4 +231,131 @@ fn corrupted_persisted_bytes_decode_as_fatal() {
     let read = CoreStateRead::wrap(&st);
     let e = read.balance(&a).unwrap_err();
     assert!(e.is_fatal(), "state decode failure must be fatal: {:?}", e);
+}
+
+#[test]
+fn miner_credit_preserves_existing_balance_and_rolls_back_exact_burn() {
+    let mut st = state();
+    let miner = privkey(3);
+    let old = Amount::coin_u128((1u128 << 80) - 1, 224);
+    let dust = Amount::small(1, 224);
+    hac_add(&mut st, &miner, &old).unwrap();
+    sat_add(&mut st, &miner, &Satoshi::from(12)).unwrap();
+    assert!(hac_add(&mut st, &miner, &dust).is_err());
+    let snapshot = st.push();
+    assert_eq!(hac_miner_credit(&mut st, &miner, &dust).unwrap(), dust);
+    assert_eq!(CoreStateRead::wrap(&st).balance_hac(&miner).unwrap(), old);
+    let wide = Amount::mei(8).add_exact(&Amount::small(1, 0)).unwrap();
+    let loss = hac_miner_credit(&mut st, &miner, &wide).unwrap();
+    let balance = CoreStateRead::wrap(&st).balance(&miner).unwrap().unwrap();
+    assert_eq!(balance.satoshi.uint(), 12);
+    assert!(balance.hacash >= old);
+    assert_eq!(
+        balance.hacash.add_exact(&loss).unwrap(),
+        old.add_exact(&wide).unwrap()
+    );
+    assert!(hac_miner_credit(&mut st, &BLACKHOLE_ADDR, &wide)
+        .unwrap()
+        .is_zero());
+    hac_add(&mut st, &BLACKHOLE_ADDR, &dust).unwrap();
+    let exact = HacReconciliation::read(&st).unwrap();
+    assert_eq!(exact.miner_precision_burn, loss.add_exact(&dust).unwrap());
+    assert_eq!(exact.blackhole_burn, wide.add_exact(&dust).unwrap());
+    assert!(CoreStateRead::wrap(&st)
+        .balance_hac(&BLACKHOLE_ADDR)
+        .unwrap()
+        .is_zero());
+    st.discard_to(snapshot).unwrap();
+    assert_eq!(
+        HacReconciliation::read(&st).unwrap(),
+        HacReconciliation::default()
+    );
+    assert_eq!(CoreStateRead::wrap(&st).balance_hac(&miner).unwrap(), old);
+}
+
+#[test]
+fn aggregate_blackhole_fee_can_exceed_u64_at_unit_238() {
+    let mut st = state();
+    let amount = Amount::coin_u128(1u128 << 64, 238);
+    assert!(hac_miner_credit(&mut st, &BLACKHOLE_ADDR, &amount)
+        .unwrap()
+        .is_zero());
+    assert_eq!(HacReconciliation::read(&st).unwrap().blackhole_burn, amount);
+    let total = CoreStateRead::wrap(&st).get_base_total().unwrap();
+    assert_eq!(total.blackhole_hac_burn_238.uint(), 1u128 << 64);
+}
+
+#[test]
+fn reward_and_fees_are_rounded_separately() {
+    let mut st = state();
+    let miner = privkey(4);
+    let old = Amount::small(5, 224);
+    let reward = Amount::mei(8);
+    let fee_tail = Amount::small(95, 224);
+    let fees = Amount::mei(25).add_exact(&fee_tail).unwrap();
+    hac_add(&mut st, &miner, &old).unwrap();
+    let reward_loss = hac_miner_credit(&mut st, &miner, &reward).unwrap();
+    assert_eq!(reward_loss, old);
+    assert_eq!(
+        CoreStateRead::wrap(&st).balance_hac(&miner).unwrap(),
+        reward
+    );
+    let fee_loss = hac_miner_credit(&mut st, &miner, &fees).unwrap();
+    assert_eq!(fee_loss, fee_tail);
+    let stored = CoreStateRead::wrap(&st).balance_hac(&miner).unwrap();
+    assert_eq!(stored, Amount::mei(33));
+    let burned = HacReconciliation::read(&st).unwrap().miner_precision_burn;
+    assert_eq!(burned, Amount::small(1, 226));
+    // One combined rounding would have kept both tails.
+    let merged = old.add_exact(&reward).unwrap().add_exact(&fees).unwrap();
+    assert_eq!(
+        merged.floor_to_store().unwrap(),
+        stored.add_exact(&burned).unwrap()
+    );
+}
+
+#[test]
+fn miner_spending_reward_changes_fee_precision() {
+    let mut st = state();
+    let miner = privkey(4);
+    let dust = Amount::small(5, 224);
+    hac_add(&mut st, &miner, &dust).unwrap();
+    let reward = Amount::mei(8);
+    assert_eq!(hac_miner_credit(&mut st, &miner, &reward).unwrap(), dust);
+    hac_transfer(&mut st, &miner, &privkey(8), &Amount::mei(7), false).unwrap();
+    hac_sub(&mut st, &miner, &Amount::mei(1)).unwrap();
+    assert!(CoreStateRead::wrap(&st)
+        .balance_hac(&miner)
+        .unwrap()
+        .is_zero());
+    let fees = Amount::mei(1).add_exact(&dust).unwrap();
+    assert!(hac_miner_credit(&mut st, &miner, &fees).unwrap().is_zero());
+    assert_eq!(CoreStateRead::wrap(&st).balance_hac(&miner).unwrap(), fees);
+    assert_eq!(
+        HacReconciliation::read(&st).unwrap().miner_precision_burn,
+        dust
+    );
+}
+
+#[test]
+fn protocol_burn_and_interest_ignore_statistical_tables_and_revert_together() {
+    let mut st = state();
+    let payer = privkey(7);
+    let dust = Amount::small(1, 0);
+    hac_add(&mut st, &payer, &dust).unwrap();
+    let token = st.push();
+    hac_protocol_burn(&mut st, &payer, &dust).unwrap();
+    assert!(hac_protocol_burn(&mut st, &payer, &dust).is_err());
+    HacReconciliation::record_protocol_burn(&mut st, &Amount::mei(2)).unwrap();
+    HacReconciliation::record_interest(&mut st, &dust).unwrap();
+    assert!(st.get(&base_total_key()).unwrap().is_none());
+    let flows = HacReconciliation::read(&st).unwrap();
+    assert_eq!(
+        flows.protocol_burn,
+        Amount::mei(2).add_exact(&dust).unwrap()
+    );
+    assert_eq!(flows.channel_interest, dust);
+    st.discard_to(token).unwrap();
+    assert_eq!(CoreStateRead::wrap(&st).balance_hac(&payer).unwrap(), dust);
+    assert!(st.get(HacReconciliation::KEY).unwrap().is_none());
 }

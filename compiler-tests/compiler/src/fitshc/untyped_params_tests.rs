@@ -379,10 +379,17 @@ contract Untyped {
     /// entry(x): a tuple call data binds to x whole — not unpacked.
     #[test]
     fn entry_untyped_binds_tuple_call_data() {
-        check_rejected_return(
-            drive_call("entry", &push_tuple(&[7, 9])),
-            &push_tuple(&[7, 9]),
-        );
+        let mut body = drive_call("entry", &push_tuple(&[7, 9]));
+        body.extend(push_tuple(&[7, 9]));
+        body.extend([EQ as u8, AST as u8, P0 as u8]);
+        run(body).unwrap();
+    }
+
+    #[test]
+    fn construct_rejects_forwarded_tuple_as_invalid_status() {
+        let err = run(drive_call("entry", &push_tuple(&[7, 9]))).unwrap_err();
+        assert!(err.is_fault(), "{err}");
+        assert_eq!(err.code, ItrErrCode::CastBeFnRetvFail.sys_code(), "{err}");
     }
 
     /// pair(a, b): a 2-item tuple unpacks into a and b.

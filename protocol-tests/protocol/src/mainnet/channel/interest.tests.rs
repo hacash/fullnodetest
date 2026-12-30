@@ -176,3 +176,81 @@ mod tests {
         .is_err());
     }
 }
+
+#[cfg(test)]
+mod settlement_tests {
+    use super::*;
+    use field::{
+        CHANNEL_INTEREST_ATTRIBUTION_TYPE_ALL_TO_LEFT as LEFT,
+        CHANNEL_INTEREST_ATTRIBUTION_TYPE_ALL_TO_RIGHT as RIGHT,
+        CHANNEL_INTEREST_ATTRIBUTION_TYPE_DEFAULT as BOTH,
+    };
+
+    #[test]
+    fn gain_limit_is_inclusive_and_truncates_only_excess_digits() {
+        let max = u64::MAX as u128;
+        for (n, expected) in [
+            (max - 1, Amount::coin(u64::MAX - 1, 232)),
+            (max, Amount::coin(u64::MAX, 232)),
+            (max + 1, Amount::coin_u128((max + 1) / 10, 233)),
+            (max * 100 + 99, Amount::coin(u64::MAX, 234)),
+        ] {
+            let bytes = Amount::from_unit_byte(232, n.to_be_bytes().to_vec()).unwrap();
+            assert_eq!(limit_interest(232, bytes.byte().clone()).unwrap(), expected);
+        }
+        assert!(limit_interest(255, vec![1; 9]).is_err());
+    }
+
+    #[test]
+    fn full_precision_payouts_even_when_their_sum_exceeds_u64() {
+        let l = Amount::mei(2500);
+        let r = Amount::zhu(123456789);
+        let x = settle_channel(30000, 0, BOTH, &l, &r).unwrap();
+        assert_eq!(x.left_paid, Amount::coin(2507507502, 242));
+        assert_eq!(x.right_paid, Amount::coin(12382752986082378, 232));
+        assert!(x.left_paid.add_mode_u64(&x.right_paid).is_err());
+        assert_eq!(x.interest_238, 75112094086);
+        assert_eq!(
+            calculate_interest_of_height(30000, 0, BOTH, &l, &r).unwrap(),
+            (x.left_paid, x.right_paid)
+        );
+    }
+
+    #[test]
+    fn wide_gain_discards_only_the_final_gain_digits() {
+        let l = Amount::mei(2500);
+        let r = Amount::zhu(123456789);
+        let base = (2500u128 * 100_000_000 + 123456789) * 100_000_000;
+        let mut gross = base;
+        for _ in 0..601 {
+            gross = gross * 1001 / 1000;
+        }
+        let gain = gross - base;
+        assert!(gain > u64::MAX as u128 && gain % 10 != 0);
+        let expected = Amount::coin_u128(gain / 10, 233);
+        for mode in [LEFT, RIGHT] {
+            let x = settle_channel(6010000, 0, mode, &l, &r).unwrap();
+            assert_eq!(x.interest_238, expected.to_238_u64().unwrap());
+            for (side, before, after) in [(LEFT, &l, x.left_paid), (RIGHT, &r, x.right_paid)] {
+                assert_eq!(
+                    after.sub_mode_u128(before).unwrap(),
+                    if side == mode {
+                        expected.clone()
+                    } else {
+                        Amount::zero()
+                    }
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn zero_period_and_counter_limits() {
+        let p = Amount::mei(900_000_000);
+        assert_eq!(earned(&p, 0, 10).unwrap(), Amount::zero());
+        assert!(earned(&p, 1000, 10).unwrap().to_238_u64().unwrap() > u64::MAX / 2);
+        assert!(settle_channel(10_000_000, 0, BOTH, &p, &p).is_err());
+        let huge = earned(&Amount::coin(1, 8), 75000, 10).unwrap();
+        assert!(huge.is_positive() && huge.byte().len() <= 8);
+    }
+}

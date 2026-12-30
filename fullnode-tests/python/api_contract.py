@@ -129,6 +129,10 @@ def check_schemas(doc):
         assert {"application/json", "text/plain"} <= paths[path]["post"]["requestBody"]["content"].keys()
     error = doc["components"]["responses"]["Error"]["content"]["application/json"]["schema"]
     assert {"check_by", "retry_at", "retry", "id", "hash", "pool_accepted"} <= error["properties"].keys()
+    assert {"tx_id", "heights", "height", "tx_index", "tx_indexes", "block_hash"} <= error["properties"].keys()
+    for path, key in [("/events", "selectors"), ("/receipt", "selectors"), ("/supply", "exact_fees")]:
+        schema = paths[path]["get"]["responses"]["200"]["content"]["application/json"]["schema"]
+        assert key in schema["properties"]
     kinds = {bool: "boolean", dict: "object", list: "array", str: "string",
              int: "integer", type(None): "null", float: "number"}
     for example in EXAMPLES:
@@ -329,6 +333,14 @@ def test():
         for height, block in enumerate(BLOCKS, 1):
             result = get("/submit/block", block)
             assert result.get("status") == "connected", (height, result)
+            if height == 1:
+                tid = get("/receipt?height=1&tx_index=0")["tx_id"]
+                for route in ("transaction", "receipt", "events", "transfer"):
+                    target = f"/{route}?id={tid}&include=context&confirm=true"
+                    result = get(target)
+                    assert result.get("unstable") and result["context"]["coverage"] == "unstable"
+                    error = get(target + "&cursor=1:0&resume=x")
+                    assert error["code"] == ("cursor_invalidated" if route == "events" else "invalid_selector")
             if height in [1, 5]:
                 for route in ["/receipt", "/transaction", "/transfer"]:
                     assert get(route + "?height=1&cursor=1:0&confirm=1")["code"] == "invalid_selector"
@@ -382,6 +394,13 @@ def test():
         assert get("/receipt?height=1&size=" + str(len(record)))["ret"] == 0
         assert get("/receipt?height=1&size=" + str(len(record) - 1))["ret"] == 1
         assert get("/supply?include=groups")["groups"]["burn"]["burned_fee"] == get("/supply")["burned_fee"]
+        legacy = get("/supply?unit=mei&include=groups")
+        response = get("/supply?unit=mei&include=groups,exact_fees")
+        exact = response.pop("exact_fees")
+        assert response == legacy and exact["unit"] == "mei"
+        if len(BLOCKS) <= 10:
+            for key in ("tx_fee_pay_total", "tx_fee_got_total", "burned_legacy_tx_extra9_fee", "burned_ast_vm_gas"):
+                assert exact[key] == legacy[key]
         if len(BLOCKS) >= 520:
             for t in ["/events?type=channel_open&", "/diamond/inscription?"]:
                 page = get(t + "include=context")

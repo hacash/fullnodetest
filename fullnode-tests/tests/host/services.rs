@@ -270,3 +270,74 @@ fn injected_http_uses_selected_runtime_and_releases_listener() -> Ret<()> {
     TcpListener::bind(address).unwrap();
     Ok(())
 }
+
+#[test]
+fn supply_audit_uses_one_canonical_view_and_detects_the_smallest_difference() -> Ret<()> {
+    use base::corestate::KEY_BALANCE;
+    use field::{Amount, Balance, Decode, Encode};
+    use mainnet::supply::Audit;
+    let host = offline();
+    let node = host.node();
+    let reader = node.node.reader();
+    for change in [false, true] {
+        let report = reader.read_canonical(|head, state| {
+            let tip = head.tip();
+            let mut audit = Audit::new(tip.height, tip.block_hash, state)?;
+            let mut changed = false;
+            head.scan_state(|key, raw| {
+                if change && !changed && key[0] == KEY_BALANCE {
+                    let mut balance = Balance::decode(raw, state.decode_context())?.0;
+                    balance.hacash = balance.hacash.add_exact(&Amount::small(1, 0))?;
+                    audit.observe(key, &balance.encode())?;
+                    changed = true;
+                } else {
+                    audit.observe(key, raw)?;
+                }
+                Ok(())
+            })?;
+            audit.finish()
+        })?;
+        assert_eq!(report.balanced, !change);
+        assert!(report.summary.contains(if change {
+            "EXCESS HAC"
+        } else {
+            "BALANCED difference=0 HAC"
+        }));
+    }
+    let failed = reader
+        .read_canonical(|head, _| head.scan_state(|_, _| Err(sys::errf!("injected scan failure"))));
+    assert!(failed.unwrap_err().msg.contains("injected scan failure"));
+    Ok(())
+}
+
+#[test]
+fn supply_audit_includes_blocks_above_the_durable_root() -> Ret<()> {
+    use base::consensus::LongestHeightForkChoice;
+    use engine::{memstore::MemStorage, Engine};
+    let mut chain = mainnet::Chain::open(
+        Engine::open(mainnet::Mainnet, MemStorage::new())?,
+        mainnet::MainnetRules::new(),
+        mainnet::MainnetHooks::live(mainnet::params::mint_params()),
+        LongestHeightForkChoice,
+    )?;
+    for line in include_str!("../../fixtures/blocks-1-10.hex")
+        .lines()
+        .take(3)
+    {
+        let block = sys::fixed_from_hex::<131>(line.as_bytes()).unwrap();
+        chain.submit_block(sys::Bytes::from_slice(&block), 1_700_000_000)?;
+        chain.select_best()?;
+    }
+    let reader = chain.reader();
+    assert_eq!(reader.stable()?.height, 0);
+    let report = reader.read_canonical(|head, state| {
+        let tip = head.tip();
+        assert_eq!(tip.height, 3);
+        let mut audit = mainnet::supply::Audit::new(tip.height, tip.block_hash, state)?;
+        head.scan_state(|k, v| audit.observe(k, v).map(|_| ()))?;
+        audit.finish()
+    })?;
+    assert!(report.balanced, "{}", report.summary);
+    assert!(report.summary.contains("held: 3.109 HAC"));
+    Ok(())
+}

@@ -832,6 +832,23 @@ fn compat_value_rules() {
 }
 
 #[test]
+fn raw_address_override_checks_policy_before_encoding() {
+    let policy = crate::test_address_policy();
+    let invalid = ConstOverride::Address(Address::from([0xff; Address::SIZE]));
+    let valid = ConstOverride::Address(make_addr(7));
+    for ty in [ValueTy::Address, ValueTy::Bytes] {
+        let slot = typed_const("ADMIN", ty);
+        for (value, accepted) in [(&valid, true), (&invalid, false)] {
+            assert_eq!(check_value_binding(&slot, value, &policy).is_ok(), accepted);
+            assert_eq!(
+                encode_const_region("ADMIN", value, ty, &policy).is_ok(),
+                accepted
+            );
+        }
+    }
+}
+
+#[test]
 fn compat_addr_rules() {
     // Contract-type addresses pass.
     assert!(check_addr_binding(&make_addr(7), &crate::test_address_policy()).is_ok());

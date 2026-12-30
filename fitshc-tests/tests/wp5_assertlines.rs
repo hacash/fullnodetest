@@ -209,7 +209,7 @@ fn call_body_assert_is_not_double_rewritten() {
         assert_eq!(out.code, 0, "{tag}: {out:?}");
         assert!(
             out.stdout.contains(
-                r#"main.mc_bad_body() => {"code":13,"error":"require failed: 13u8","gas_compute":0,"gas_resource":0,"gas_storage":0,"ok":false}"#
+                r#"main.mc_bad_body() => {"code":13,"error":"require failed: 13u8","gas_compute":54,"gas_resource":1,"gas_storage":0,"ok":false}"#
             ),
             "{tag}: call-body receipt must carry the test-file line: {out:?}"
         );

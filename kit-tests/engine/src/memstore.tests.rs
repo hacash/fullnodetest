@@ -106,3 +106,53 @@ mod retention_tests {
         }
     }
 }
+
+#[test]
+#[cfg(feature = "execute")]
+fn future_pruning_stops_at_the_committed_tip_even_before_initialization() {
+    use crate::state::{FrozenDelta, VersionStep};
+    let storage = MemStorage::with_receipts(Some(ReceiptConfig {
+        open_height: 1,
+        keep_blocks: 0,
+        features: Default::default(),
+    }));
+    storage.prune_receipts(u64::MAX).unwrap();
+    assert_eq!(storage.receipt_revision().unwrap().1, 0);
+    let marker = |height| CommitMeta {
+        height,
+        hash: Hash::from([height as u8; 32]),
+        marker: vec![],
+    };
+    let mut base = storage.initialize(vec![], marker(0), vec![]).unwrap();
+    for h in 1..=3 {
+        storage.prune_receipts(100).unwrap();
+        assert_eq!(storage.receipt_revision().unwrap().1, h - 1);
+        assert!(storage
+            .load_receipts(h - 1, &marker(h - 1).hash)
+            .unwrap()
+            .is_none());
+        let mut step =
+            VersionStep::new(base.id(), marker(h).hash, Arc::new(FrozenDelta::default()));
+        step.set_receipts(BlockReceipts {
+            block_hash: marker(h).hash,
+            features: Default::default(),
+            transactions: vec![],
+            block_events: vec![],
+        });
+        base = storage
+            .commit_batch(
+                base.as_ref(),
+                StorageBatch {
+                    steps: vec![step],
+                    state_marker: Some(marker(h)),
+                    bodies: vec![],
+                    meta_puts: vec![],
+                    meta_dels: vec![],
+                },
+            )
+            .unwrap();
+        assert!(storage.load_receipts(h, &marker(h).hash).unwrap().is_some());
+        storage.prune_receipts(1).unwrap();
+        assert_eq!(storage.receipt_revision().unwrap().1, h - 1);
+    }
+}

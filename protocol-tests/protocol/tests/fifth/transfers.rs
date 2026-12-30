@@ -115,78 +115,88 @@ fn diamond_endpoints_are_checked_after_the_list_before_any_read() {
 }
 
 #[test]
-fn diamond_batch_matches_sequential_moves_even_on_partial_failure() {
-    let (from, to) = (addr(0, 1), addr(0, 2));
+fn diamond_batch_preflights_every_record_before_writing() {
+    let (from, to, other) = (addr(0, 1), addr(0, 2), addr(0, 3));
     let list = Batch::from((0..3).map(name).collect()).unwrap();
     for form in [false, true] {
-        for fault in [
+        for case in [
             "ok",
             "missing",
-            "mortgaged",
+            "unknown",
             "wrong_owner",
             "malformed",
             "no_index",
             "low_count",
+            "stale_sender",
+            "stale_recipient",
+            "duplicate",
         ] {
             for pos in 0..3 {
                 let mut st = Trace::new();
-                let count = DiamondNumber::from(if fault == "low_count" { 2u32 } else { 3 });
-                hacd_add(&mut st, &from, &count).unwrap();
+                let count = match case {
+                    "low_count" | "missing" | "wrong_owner" => 2,
+                    "duplicate" => 4,
+                    _ => 3,
+                };
+                hacd_add(&mut st, &from, &DiamondNumber::from(count as u32)).unwrap();
                 for i in 0..3 {
-                    if form && fault != "no_index" {
+                    let unavailable = i == pos && matches!(case, "missing" | "wrong_owner");
+                    if form && !unavailable && case != "no_index" {
                         diamond_owned_push_one(&mut st, &from, &name(i)).unwrap();
+                        if case == "duplicate" && i == pos {
+                            diamond_owned_push_one(&mut st, &from, &name(i)).unwrap();
+                        }
                     }
-                    if i == pos && fault == "missing" {
+                    if i == pos && matches!(case, "missing" | "stale_sender") {
                         continue;
                     }
                     let item = DiamondSto {
-                        status: if i == pos && fault == "mortgaged" {
+                        status: if i == pos && case == "unknown" {
                             field::Uint1::from(2)
                         } else {
                             DIAMOND_STATUS_NORMAL
                         },
-                        address: if i == pos && fault == "wrong_owner" {
-                            to
-                        } else {
-                            from
-                        },
-                        prev_engraved_height: Default::default(),
-                        inscripts: Default::default(),
+                        address: if unavailable { other } else { from },
+                        ..Default::default()
                     };
                     CoreState::wrap(&mut st).diamond_set(&name(i), &item);
-                    if i == pos && fault == "malformed" {
+                    if i == pos && case == "malformed" {
                         st.set(&diamond_key(&name(i)), vec![1]);
                     }
                 }
-                let (res, ops) = compare(
-                    st,
-                    |s| {
-                        let n = DiamondNumber::from(list.check()? as u32);
-                        for d in list.as_list() {
-                            hacd_move_one_diamond(s, &from, &to, d)?;
-                        }
-                        if form {
-                            diamond_owned_move(s, &from, &to, &list)?;
-                        }
-                        hacd_sub(s, &from, &n)?;
-                        hacd_add(s, &to, &n)?;
-                        Ok(vec![])
-                    },
-                    |s| hacd_transfer(s, &from, &to, &list, form),
-                );
-                assert_eq!(res.is_ok(), fault == "ok" || (fault == "no_index" && !form));
-                if matches!(fault, "missing" | "mortgaged" | "wrong_owner" | "malformed") {
-                    assert_eq!(ops.len(), pos * 2 + 1);
-                    assert_eq!(
-                        ops.last(),
-                        Some(&Op::Read(diamond_key(&name(pos)).to_vec()))
-                    );
-                    let err = res.unwrap_err();
-                    assert_eq!(
-                        err.is_revert(),
-                        matches!(fault, "mortgaged" | "wrong_owner")
-                    );
+                if case == "stale_recipient" {
+                    hacd_add(&mut st, &to, &DiamondNumber::from(1)).unwrap();
+                    diamond_owned_push_one(&mut st, &to, &name(pos)).unwrap();
                 }
+                st.take();
+                let result = hacd_transfer(&mut st, &from, &to, &list, form);
+                let ops = st.take();
+                if case == "ok"
+                    || (!form && matches!(case, "no_index" | "stale_recipient" | "duplicate"))
+                {
+                    result.unwrap();
+                    let state = CoreState::wrap(&mut st);
+                    for d in list.as_list() {
+                        assert_eq!(state.diamond(d).unwrap().unwrap().address, to);
+                    }
+                    if form {
+                        assert!(!state.diamond_owned_exist(&from).unwrap());
+                        assert!(state.diamond_owned_exist(&to).unwrap());
+                    }
+                    continue;
+                }
+                let err = result.unwrap_err();
+                assert!(
+                    ops.iter().all(|op| matches!(op, Op::Read(_))),
+                    "{case}: {ops:?}"
+                );
+                let soft =
+                    matches!(case, "missing" | "wrong_owner") || (!form && case == "stale_sender");
+                assert_eq!(
+                    err.is_revert(),
+                    soft,
+                    "{case} at {pos}, form {form}: {err:?}"
+                );
             }
         }
     }

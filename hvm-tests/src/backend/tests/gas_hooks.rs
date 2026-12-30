@@ -227,3 +227,63 @@ fn reentry_guard_runs_before_hook_load_and_restores_origin() {
     assert!(entry.diagnostics().unwrap().exit.is_none());
     assert_eq!(entry.ledger().exec_from(), ExecFrom::Ast);
 }
+
+#[test]
+fn only_action_propagates_a_host_rejection() {
+    use vmwire::rt::Bytecode::*;
+    for (inst, expected) in [
+        (ACTION, ItrErrCode::ActCallRevert),
+        (ACTVIEW, ItrErrCode::ActCallError),
+        (ACTENV, ItrErrCode::ActCallError),
+    ] {
+        let ctx = &mut fresh_ctx(10_000);
+        let bridge = FakeBridge::new(vec![(1, Reply::Failure(sys::Error::revert("denied")))]);
+        let err = run_code(
+            ctx,
+            &bridge,
+            SpaceCap::new(0),
+            GasExtra::default(),
+            &[P1 as u8, inst as u8, 1, END as u8],
+            EffectMode::Edit,
+            None,
+        )
+        .unwrap_err();
+        assert_eq!(bridge.calls().len(), 1);
+        assert_eq!(err.0, expected, "{inst:?}: {err}");
+    }
+}
+
+#[test]
+fn action_step_out_of_gas_preserves_fatal_storage_errors_only() {
+    use vmwire::rt::{Bytecode::*, ItrErr};
+    for (code, expected) in [
+        (ItrErrCode::ActCallRevert, ItrErrCode::OutOfGas),
+        (ItrErrCode::ActCallError, ItrErrCode::OutOfGas),
+        (ItrErrCode::StateReadFailed, ItrErrCode::StateReadFailed),
+        (ItrErrCode::StateDecodeFailed, ItrErrCode::StateDecodeFailed),
+    ] {
+        let ctx = &mut fresh_ctx(2);
+        ctx.runtime.diag = Some(Box::default());
+        let bridge = FakeBridge::new(vec![(1, Reply::Failure(ItrErr::code(code).into()))]);
+        let err = run_code(
+            ctx,
+            &bridge,
+            SpaceCap::new(0),
+            GasExtra::default(),
+            &[P1 as u8, ACTION as u8, 1, END as u8],
+            EffectMode::Edit,
+            None,
+        )
+        .unwrap_err();
+        assert_eq!(bridge.calls().len(), 1);
+        assert_eq!(err.0, expected, "{code:?}: {err}");
+        let obs = ctx.runtime.diag.as_mut().unwrap().exit.take().unwrap();
+        assert_eq!(obs.code, expected.sys_code());
+        if expected == ItrErrCode::OutOfGas {
+            assert!(obs.host.is_none());
+        } else {
+            assert_eq!(obs.kind, crate::diag::ExitKind::Abort);
+            assert_eq!(obs.host.unwrap().code, code.sys_code());
+        }
+    }
+}

@@ -25,6 +25,19 @@ fn hacd_name(i: usize) -> DiamondName {
     DiamondName::from(raw)
 }
 
+fn seed_asset(ctx: &mut TestContext, owner: &Address, asset: &AssetAmt) {
+    let record = field::AssetSmelt {
+        serial: asset.serial,
+        supply: asset.amount,
+        decimal: Default::default(),
+        issuer: *owner,
+        ticket: Default::default(),
+        name: Default::default(),
+    };
+    CoreState::wrap(ctx.layer()).asset_set(&asset.serial, &record);
+    asset_add(ctx.layer(), owner, asset).unwrap();
+}
+
 fn seed_diamond(ctx: &mut TestContext, owner: &Address, name: &DiamondName) {
     let mut state = CoreState::wrap(ctx.layer());
     state.diamond_set(
@@ -109,7 +122,7 @@ fn asset_transfer_leg_moves_atoms() {
         serial: Fold64::from(11).unwrap(),
         amount: Fold64::from(9).unwrap(),
     };
-    asset_add(ctx.layer(), &main, &asset).unwrap();
+    seed_asset(&mut ctx, &main, &asset);
 
     TransferAssetTo::new(AddrOrPtr::Addr(to), asset.clone())
         .execute(&mut ctx)
@@ -302,7 +315,7 @@ fn every_transfer_reports_the_actual_debit_and_credit_in_both_paths() {
             ctx.sign = Some(field::Sign::default());
             hac_add(ctx.layer(), &from, &Amount::zhu(4)).unwrap();
             sat_add(ctx.layer(), &from, &Satoshi::from(4)).unwrap();
-            asset_add(ctx.layer(), &from, &asset()).unwrap();
+            seed_asset(&mut ctx, &from, &asset());
             seed_diamond(&mut ctx, &from, &hacd_name(1));
             hacd_add(ctx.layer(), &from, &field::DiamondNumber::from(1)).unwrap();
             let out = if host {

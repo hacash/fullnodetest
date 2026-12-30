@@ -1,0 +1,2 @@
+[dev-dependencies]
+leaf = { package = "kit-test-chain", path = "../chain/tests/leaf" }

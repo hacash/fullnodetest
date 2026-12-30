@@ -167,10 +167,11 @@ fn expect_log_sees_the_logs_of_a_failed_transaction() {
     assert_eq!(o.code, 0, "{}\n{}", o.stdout, o.stderr);
     let lock = lock_text(&dir);
     let entry = block(&lock, "wp9b::root_expect_log_failed_tx");
-    // The tx reverted (gas 0/0/0 on the lock segment) yet `BeforeBoom 7`
-    // was captured before SimChain discarded the child draft.
+    // The receipt retains measured gas and BeforeBoom even though the
+    // failed transaction's state changes were discarded.
+    assert!(entry.contains(r#""kind":"require""#), "{entry}");
     assert!(
-        entry.contains("gas = compute 0 resource 0 storage 0"),
+        entry.contains("gas = compute 109 resource 53 storage 18"),
         "{entry}"
     );
     assert!(entry.contains("log Depot BeforeBoom 7"), "{entry}");

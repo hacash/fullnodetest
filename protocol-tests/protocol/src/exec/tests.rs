@@ -1,6 +1,6 @@
 use super::admission::{check_tex_repeat_caps, check_tex_repeat_gas, check_tex_repeat_window};
 use base::action::RepeatShape;
-use base::corestate::CoreState;
+use base::corestate::{hac_add, CoreState};
 
 use super::*;
 use base::context::TestContext;

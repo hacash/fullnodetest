@@ -19,24 +19,25 @@
 
 set -u
 
-cd "$(dirname "$0")" || exit 2
-HERE="$(pwd)"
+HERE="$(cd "$(dirname "$0")" && pwd)" || exit 2
 
 STATE=""
 FITSHC=""
 while [ $# -gt 0 ]; do
     case "$1" in
-        --state) STATE="$2"; shift 2 ;;
+        --state) STATE="$(realpath "$2")" || exit 2; shift 2 ;;
         -h|--help) sed -n '2,18p' "$0"; exit 0 ;;
-        *) FITSHC="$1"; shift ;;
+        *) FITSHC="$(realpath "$1")" || exit 2; shift ;;
     esac
 done
 FITSHC="${FITSHC:-$HERE/../../target/debug/fitshc}"
 if [ ! -x "$FITSHC" ]; then
     echo "fitshc binary not found/executable: $FITSHC" >&2
-    echo "build it first: cargo build -p fitshc --bin fitshc" >&2
+    echo "build it first: cargo build -p fitshc-tests --bin fitshc" >&2
     exit 2
 fi
+
+cd "$HERE" || exit 2
 
 run_case() { # file...  (extra args passed through)
     if [ -n "$STATE" ]; then
@@ -73,29 +74,14 @@ check_neg c8_fingerprint_neg.test.fitsh "layout fingerprint" c8-fingerprint-neg
 check_neg c8_container_neg.test.fitsh "require exact match with no covariance" c8-container-neg
 
 # --- positive: compiles clean and every section passes ---------------------
-# NOTE: the positive has no .lock file by design — creating one needs
-# `--bless`, which corpus authors must not run (the lock is pinned by the
-# merge orchestrator after the compiler branch lands). So the runner
-# accepts a run whose ONLY problem is the missing-lock notice: every
-# section ran green, the compile carried the armed framed checks with
-# zero false positives.
-run_case c8_pos.test.fitsh >/tmp/c8-gate-pos.log 2>&1
-pos_status=$?
-sections_green=$(grep -c "\.\.\. ok" /tmp/c8-gate-pos.log)
-roots_failed=$(grep -c "\.\.\. FAILED" /tmp/c8-gate-pos.log)
-summary_green=$(grep -cE "[0-9]+ passed, 0 failed" /tmp/c8-gate-pos.log)
-lock_missing=$(grep -c "no lock file at" /tmp/c8-gate-pos.log)
-# The ONLY tolerated nonzero-exit reason is the missing .lock (see NOTE
-# above): every root ran green and the summary reports 0 failed.
-if [ "$pos_status" -eq 0 ] && [ "$sections_green" -ge 1 ] && [ "$roots_failed" -eq 0 ]; then
-    printf 'PASS  %-28s [sections green, checks zero-false-positive]\n' c8-pos
-    PASS=$((PASS + 1))
-elif [ "$sections_green" -ge 1 ] && [ "$roots_failed" -eq 0 ] && [ "$summary_green" -ge 1 ] && [ "$lock_missing" -ge 1 ]; then
-    printf 'PASS  %-28s [sections green; no .lock yet (bless after merge)]\n' c8-pos
+STATE="${STATE:-$HERE/c8_pos.state.json}"
+if output=$(run_case c8_pos.test.fitsh --locked 2>&1) &&
+    grep -qF 'C8Pos::probe ... ok' <<<"$output"; then
+    printf 'PASS  %-28s [locked probe passed]\n' c8-pos
     PASS=$((PASS + 1))
 else
     printf 'FAIL  %-28s correct caller must compile and pass\n' c8-pos
-    head -5 /tmp/c8-gate-pos.log
+    printf '%s\n' "$output"
     FAIL=$((FAIL + 1))
 fi
 

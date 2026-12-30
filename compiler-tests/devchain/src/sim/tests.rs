@@ -134,6 +134,9 @@ fn signed_transactions_preserve_observations_but_only_publish_success() {
     );
     assert_eq!(chain.state_root(), original);
     assert!(failure.writes.is_empty());
+    // A failed transaction reports VM work, but commits no fee or gas debit.
+    assert!(failure.gas_buckets.compute > 0);
+    assert_eq!(balance_of(&chain, &sender).hacash, Amount::mei(1_000_000));
     assert_eq!(failure.logs.len(), 1);
     assert_eq!(failure.logs[0].topic, vmwire::receipt::LOG_TOPIC);
     let log = VmLog::from_bytes(
@@ -158,6 +161,8 @@ fn signed_transactions_preserve_observations_but_only_publish_success() {
     assert_eq!(obs.kind, ExitKind::Revert);
     assert_eq!(obs.returned, Some(Value::U8(1)));
     assert_eq!(chain.state_root(), original);
+    assert!(rejected.gas_buckets.compute > 0);
+    assert_eq!(balance_of(&chain, &sender).hacash, Amount::mei(1_000_000));
 
     let mut good = body(sender, vec![P0 as u8, RET as u8]);
     chain.stamp_and_sign(&mut good, &signer, &[]).unwrap();
@@ -703,6 +708,35 @@ fn state_json_diamonds_and_setter_agree() {
         ref_chain.state_get(&owned_key).unwrap(),
         "owned-form bytes must agree across the two paths"
     );
+}
+
+#[test]
+fn caught_ast_revert_charges_the_successful_transaction() {
+    let signer = Account::create_by("ast-gas").unwrap();
+    let sender = Address::from(*signer.address());
+    let run = |op| {
+        let mut chain = chain();
+        chain
+            .set_balance_hac(&sender, Amount::mei(1_000_000))
+            .unwrap();
+        // Keep the byte length, fee, result and selected action identical.
+        // Only the work done by the reverting child changes.
+        let mut code = [P2 as u8, P2 as u8, op, POP as u8].repeat(32);
+        code.extend([P1 as u8, RET as u8]);
+        let children = vec![main_call(code), main_call(vec![P0 as u8, RET as u8])];
+        let select =
+            crate::ChainAction::AstSelect(crate::actions::AstSelect::new(1, 1, children).unwrap());
+        let receipt = chain.execute_signed(actions(sender, vec![select]), &signer, &[]);
+        receipt.expect_success();
+        (
+            receipt.gas_buckets.compute,
+            balance_of(&chain, &sender).hacash,
+        )
+    };
+    let (light_gas, light_balance) = run(ADD as u8);
+    let (heavy_gas, heavy_balance) = run(MUL as u8);
+    assert!(heavy_gas > light_gas);
+    assert!(heavy_balance < light_balance);
 }
 
 #[test]

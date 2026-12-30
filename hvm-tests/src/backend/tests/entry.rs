@@ -200,7 +200,7 @@ fn in_machine_permit_hook_runs_and_gates() {
             .unwrap()
     };
 
-    // PermitHAC (sign byte 55) body: REQ false -> the hook reverts.
+    // PermitHAC (sign byte 55) body: REQ false -> the hook faults.
     // `P0 REQ` needs an error value first: PU8 9 (error), P0 (cond), REQ.
     let permit_reject: Arc<Vec<u8>> = arc(&[0x20u8, 9, 0x24, 0xea, 0xee]);
     verify::verify_bytecodes(&permit_reject).unwrap();

@@ -48,6 +48,39 @@ fn check_kv(backend: Backend) -> Rerr {
             ]
         );
 
+        assert_eq!(empty.prefix_bounds(b"")?, None);
+        assert_eq!(
+            snapshot.prefix_bounds(b"a")?,
+            Some((b"a1".to_vec(), b"a2".to_vec()))
+        );
+        assert_eq!(snapshot.prefix_bounds(b"aa")?, None);
+        assert_eq!(
+            snapshot.prefix_bounds(b"b")?,
+            Some((b"b".to_vec(), b"b".to_vec()))
+        );
+        db.write_sync(&[
+            put(b"a\xff", b""),
+            put(b"a\xff\0", b""),
+            put(b"\xff", b""),
+            put(b"\xff\xff", b""),
+        ])?;
+        let later = db.snapshot()?;
+        for prefix in [
+            b"".as_slice(),
+            b"a",
+            b"a\xff",
+            b"\xff",
+            b"\xff\xff",
+            b"missing",
+        ] {
+            let mut keys = Vec::new();
+            later.scan_prefix(prefix, &mut |k, _| keys.push(k.to_vec()))?;
+            assert_eq!(
+                later.prefix_bounds(prefix)?,
+                keys.first().cloned().zip(keys.last().cloned())
+            );
+        }
+        assert_eq!(snapshot.prefix_bounds(b"\xff")?, None);
         let mut visits = 0;
         let error = snapshot
             .try_scan_prefix(b"a", &mut |_, _| {

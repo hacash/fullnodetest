@@ -157,3 +157,61 @@ fn cmp_matches_bigint() {
 }
 
 mod boundaries;
+
+#[test]
+fn exact_unsigned_difference_matches_biguint() {
+    let mut rng = Lcg(0x238);
+    for _ in 0..2000 {
+        let a: Vec<u8> = (0..rng.pick(128)).map(|_| rng.byte()).collect();
+        let b: Vec<u8> = (0..rng.pick(128)).map(|_| rng.byte()).collect();
+        let x = BigUint::from_bytes_be(&a);
+        let y = BigUint::from_bytes_be(&b);
+        let got = sub_b256(a, &b);
+        if x < y {
+            assert!(got.is_err());
+        } else {
+            let bytes = got.unwrap();
+            assert_ne!(bytes.first(), Some(&0));
+            assert_eq!(BigUint::from_bytes_be(&bytes), x - y);
+        }
+    }
+    assert_eq!(sub_b256(vec![1, 0, 0, 0], &[1]).unwrap(), vec![255; 3]);
+    assert!(sub_b256(vec![255], &[0, 255]).unwrap().is_empty());
+}
+
+#[test]
+fn exact_amount_and_miner_floor_match_all_scales() {
+    use crate::Amount;
+    let ten = BigUint::from(10u8);
+    let max = (BigUint::from(1u8) << 80usize) - 1u8;
+    let number = |v: &Amount| BigUint::from_bytes_be(v.byte()) * ten.pow(v.unit().into());
+    let mut rng = Lcg(0x812542);
+    for _ in 0..512 {
+        let mut amount = || {
+            let len = 1 + rng.pick(12);
+            Amount::from_unit_byte(rng.byte(), (0..len).map(|_| rng.byte()).collect()).unwrap()
+        };
+        let a = amount();
+        let b = amount();
+        let sum = a.add_exact(&b).unwrap();
+        let n = number(&a) + number(&b);
+        assert_eq!(number(&sum), n);
+        assert_eq!(number(&sum.sub_exact(&a).unwrap()), number(&b));
+        assert_eq!(number(&sum.sub_exact(&b).unwrap()), number(&a));
+        let stored = sum.floor_to_store().unwrap();
+        stored.check_store_long().unwrap();
+        let mut best = BigUint::zero();
+        let mut scale = BigUint::from(1u8);
+        for _ in 0..=255 {
+            best = best.max((&n / &scale).min(max.clone()) * &scale);
+            scale *= 10u8;
+        }
+        assert_eq!(number(&stored), best);
+        assert_eq!(number(&sum.sub_exact(&stored).unwrap()) + best, n);
+    }
+    let edge = Amount::from_unit_byte(255, vec![255; 127]).unwrap();
+    assert!(edge.add_exact(&Amount::small(1, 255)).is_err());
+    assert!(Amount::zero().sub_exact(&edge).is_err());
+    assert!(edge.sub_exact(&edge).unwrap().is_zero());
+    assert_eq!(number(&edge.floor_to_store().unwrap()), max * ten.pow(255));
+}

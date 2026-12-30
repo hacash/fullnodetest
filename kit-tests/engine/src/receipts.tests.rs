@@ -65,3 +65,36 @@ mod tests {
         }
     }
 }
+
+#[test]
+fn collection_must_cover_transaction_and_settlement_even_for_unknown_versions() {
+    let kind = EventKind::new(700, 51, 255);
+    let event = Event {
+        path: Default::default(),
+        kind,
+        data: vec![1],
+    };
+    for tx in [false, true] {
+        let mut r = BlockReceipts {
+            block_hash: Hash::default(),
+            features: Features::default(),
+            transactions: vec![TxReceipt {
+                gas_used: 0,
+                gas_charged: 0,
+                events: if tx {
+                    vec![event.clone()].into()
+                } else {
+                    Arc::default()
+                },
+            }],
+            block_events: if tx { vec![] } else { vec![event.clone()] },
+        };
+        assert!(r.storage_bytes().is_err());
+        assert!(BlockReceipts::decode(&r.encode()).is_err());
+        r.features = Features::new([kind.selector()]);
+        assert_eq!(
+            BlockReceipts::decode(&r.storage_bytes().unwrap()).unwrap(),
+            r
+        );
+    }
+}

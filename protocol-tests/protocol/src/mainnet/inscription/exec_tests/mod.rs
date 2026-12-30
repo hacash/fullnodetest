@@ -183,11 +183,8 @@ fn push_cost_tier_and_shortfall() {
         e.msg.contains("diamond inscription cost expected"),
         "got {e:?}"
     );
-    // Old body order: the loop writes the diamonds BEFORE the cost
-    // comparison (a failing tx discards them; the bare action context
-    // shows the pre-revert state). The totals come after the compare,
-    // so they stay empty, and no fee was debited.
-    assert_eq!(diamond_of(&mut ctx, &name("WTYUIA")).inscripts.length(), 11);
+    // The full cost is checked before any record or cooldown changes.
+    assert_eq!(diamond_of(&mut ctx, &name("WTYUIA")).inscripts.length(), 10);
     assert_eq!(totals(&mut ctx), MintTotal::default());
     assert_eq!(
         crate::mainnet::state::MintStateRead::wrap(&ctx.state)
@@ -196,12 +193,9 @@ fn push_cost_tier_and_shortfall() {
         Amount::mei(1_000)
     );
 
-    // The shortfall push started the cooldown; advance a cooldown
-    // window before the paid push.
-    ctx.env.height += TEST_INSCRIPTION_RULES.cooldown_blocks;
     let ok = push_action(&["WTYUIA"], 200, 1, b"x");
     ok.execute(&mut ctx).unwrap();
-    assert_eq!(diamond_of(&mut ctx, &name("WTYUIA")).inscripts.length(), 12);
+    assert_eq!(diamond_of(&mut ctx, &name("WTYUIA")).inscripts.length(), 11);
     assert_eq!(
         crate::mainnet::state::MintStateRead::wrap(&ctx.state)
             .balance_hac(&main)
@@ -210,7 +204,7 @@ fn push_cost_tier_and_shortfall() {
     );
 }
 
-/// The push guard rails: cooldown, cap, mortgaged, wrong owner (a
+/// The push guard rails: cooldown, cap, unknown status, wrong owner (a
 /// REVERT), non-privkey owner, and the content rules.
 #[test]
 fn push_guard_rails() {
@@ -234,7 +228,7 @@ fn push_guard_rails() {
         .unwrap_err();
     assert!(e.msg.contains("maximum inscriptions"), "got {e:?}");
 
-    // Mortgaged (status 2) — plain error from the loader.
+    // Status 2 has no defined meaning.
     seed_diamond(&mut ctx, &name("MEKBSZ"), &main, 10, 0, vec![]);
     let mut st = MintState::wrap(&mut ctx.state);
     let mut sto = st.read().diamond(&name("MEKBSZ")).unwrap().unwrap();
@@ -244,7 +238,10 @@ fn push_guard_rails() {
     let e = push_action(&["MEKBSZ"], 5, 1, b"hi")
         .execute(&mut ctx)
         .unwrap_err();
-    assert!(e.msg.contains("cannot operate inscription"), "got {e:?}");
+    assert!(
+        e.is_fault() && e.msg.contains("unknown status 2"),
+        "got {e:?}"
+    );
 
     // Non-privkey owner.
     let contract = {
@@ -308,4 +305,44 @@ fn insufficient_fee_is_revert() {
         Amount::mei(2),
         "no partial debit"
     );
+}
+
+#[test]
+fn inscription_batch_defers_missing_and_wrong_owner_but_not_corrupt_records() {
+    use base::state::StateLayer;
+    let main = addr(1);
+    let mut ctx = ctx_with(&main, 1_000);
+    let a = name("WTYUIA");
+    let b = name("WTYUIH");
+    let c = name("HYXYHY");
+    seed_diamond(&mut ctx, &a, &main, 10, 0, vec![insc(1, b"keep")]);
+    seed_diamond(&mut ctx, &b, &addr(2), 10, 0, vec![insc(1, b"other")]);
+    let original = diamond_of(&mut ctx, &a);
+    for orphan in [false, true] {
+        if orphan {
+            seed_diamond(&mut ctx, &c, &main, 10, 0, vec![]);
+            ctx.state.del(&base::corestate::diamond_key(&c));
+        }
+        for order in [
+            ["WTYUIA", "WTYUIH", "HYXYHY"],
+            ["HYXYHY", "WTYUIH", "WTYUIA"],
+        ] {
+            let push = push_action(&order, 100, 1, b"x");
+            let clean = HacdInscClean {
+                diamonds: push.diamonds.clone(),
+                protocol_cost: Amount::mei(100),
+            };
+            for e in [
+                push.execute(&mut ctx).unwrap_err(),
+                clean.execute(&mut ctx).unwrap_err(),
+            ] {
+                assert_eq!(e.is_fault(), orphan, "{e:?}");
+                if orphan {
+                    assert!(e.msg.contains("no ownership record"), "{e:?}");
+                }
+            }
+            assert_eq!(diamond_of(&mut ctx, &a), original);
+            assert_eq!(totals(&mut ctx), MintTotal::default());
+        }
+    }
 }

@@ -30,6 +30,7 @@ mod hosts {
     /// What the fake bridge answers for a host id.
     #[derive(Clone, Debug)]
     pub enum Reply {
+        Failure(sys::Error),
         /// Return this value, no hooks.
         Value(Value),
         /// Return zero and a transfer for in-machine reentry.
@@ -103,6 +104,7 @@ mod hosts {
                 exec_from_was_call: ctx.exec_from() == ExecFrom::Call,
             });
             let (ret, op) = match self.replies.get(&id) {
+                Some(Reply::Failure(error)) => return Err(error.clone()),
                 Some(Reply::Value(Value::U64(v))) => (v.to_be_bytes().to_vec(), None),
                 Some(Reply::Transfer(t)) => (
                     vec![0; 8],

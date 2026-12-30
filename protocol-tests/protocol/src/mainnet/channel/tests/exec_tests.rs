@@ -276,3 +276,42 @@ fn open_rejects_bad_ids_same_addrs_and_empty_locks() {
         .unwrap_err();
     assert!(e.msg.contains("channel not found"), "got {:?}", e);
 }
+
+#[test]
+fn close_keeps_fine_interest_and_returns_principal_in_full() {
+    let mut ctx = ctx_with(123);
+    let id = ChannelId::from([17; 16]);
+    let left = addr(1);
+    let right = addr(2);
+    let p = Amount::coin(19999, 237);
+    for a in [left, right] {
+        crate::mainnet::state::balance_hac_set(&mut ctx.state, &a, &p);
+    }
+    ChannelOpen::new(
+        id,
+        AddrHac {
+            address: left,
+            amount: p.clone(),
+        },
+        AddrHac {
+            address: right,
+            amount: p.clone(),
+        },
+    )
+    .execute(&mut ctx)
+    .unwrap();
+    ctx.env.height += 10_000;
+    ChannelClose::new(id).execute(&mut ctx).unwrap();
+    let state = MintStateRead::wrap(&ctx.state);
+    for a in [left, right] {
+        assert_eq!(state.balance_hac(&a).unwrap(), Amount::coin(20018999, 234));
+    }
+    let total = state.get_mint_total().unwrap();
+    assert_eq!(total.opening_channel.uint(), 0);
+    assert_eq!(total.channel_deposit_238.uint(), 0);
+    assert_eq!(total.channel_interest_238.uint(), 3);
+    let ch = state.channel(&id).unwrap().unwrap();
+    let bills = ch.if_distribution.closed_distribution.unwrap();
+    assert_eq!(bills.left_bill.hacash, p);
+    assert_eq!(bills.right_bill.hacash, p);
+}

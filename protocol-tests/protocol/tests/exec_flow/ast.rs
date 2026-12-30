@@ -273,3 +273,148 @@ fn run_ast_if_branch_selection() {
         assert_eq!(out.ret, vec![expected]);
     }
 }
+
+#[test]
+fn hacd_batch_order_cannot_change_select_or_if_fallback() {
+    use base::corestate::{
+        diamond_key, diamond_owned_push_one, hacd_add, CoreState, DIAMOND_STATUS_NORMAL,
+    };
+    use field::{DiamondNameListMax200 as Batch, DiamondNumber, DiamondSto};
+    use protocol::transfer::TransferHacdTo;
+    let (main, to, other, fallback) = (
+        addr_of(&acc(1)),
+        addr_of(&acc(2)),
+        addr_of(&acc(3)),
+        addr_of(&acc(4)),
+    );
+    let list = Batch::from_readable("WTYUIA,WTYUIH,HYXYHY,MEKBSZ,VMEKBS").unwrap();
+    let names = list.as_list();
+    let select = |actions| AstSelect {
+        exe_min: 1,
+        exe_max: 1,
+        actions,
+    };
+    let send = |n| {
+        Action::TransferHacTo(TransferHacTo::new(
+            AddrOrPtr::Addr(fallback),
+            Amount::zhu(n),
+        ))
+    };
+    // 0 owned, 1 wrong owner, 2 absent, 3 unknown status, 4 undecodable.
+    for (items, soft) in [
+        ([0, 1, 2], true),
+        ([0, 1, 3], false),
+        ([0, 2, 3], false),
+        ([0, 1, 4], false),
+        ([0, 2, 4], false),
+    ] {
+        for [a, b, c] in [
+            [0, 1, 2],
+            [0, 2, 1],
+            [1, 0, 2],
+            [1, 2, 0],
+            [2, 0, 1],
+            [2, 1, 0],
+        ] {
+            let batch = Batch::from([a, b, c].iter().map(|&i| names[items[i]]).collect()).unwrap();
+            let pay = Action::TransferHacdTo(TransferHacdTo::new(AddrOrPtr::Addr(to), batch));
+            for action in [
+                Action::AstSelect(select(vec![pay.clone(), send(1)])),
+                Action::AstIf(AstIf::new(
+                    select(vec![pay]),
+                    select(vec![send(2)]),
+                    select(vec![send(1)]),
+                )),
+            ] {
+                let mut ctx = flow_ctx(&main, 1_000);
+                ctx.env.flags.0 = params().diamond_form_flag;
+                ctx.sign = Some(field::Sign::default());
+                ctx.gas = GasMeter::new(100_000);
+                for (i, owner) in [(0, main), (1, other), (3, other)] {
+                    let status = if i == 3 {
+                        Uint1::from(2)
+                    } else {
+                        DIAMOND_STATUS_NORMAL
+                    };
+                    CoreState::wrap(ctx.layer()).diamond_set(
+                        &names[i],
+                        &DiamondSto {
+                            status,
+                            address: owner,
+                            ..Default::default()
+                        },
+                    );
+                }
+                ctx.layer().set(&diamond_key(&names[4]), vec![1]);
+                hacd_add(ctx.layer(), &main, &DiamondNumber::from(1)).unwrap();
+                diamond_owned_push_one(ctx.layer(), &main, &names[0]).unwrap();
+                let result = base::action_runtime::top(&mut ctx.session(), &action, &[]);
+                if soft {
+                    result.unwrap();
+                    assert_eq!(balance(&mut ctx, &fallback), Amount::zhu(1));
+                } else {
+                    let e = result.unwrap_err();
+                    assert!(e.is_fault(), "{e:?}");
+                    if items[2] == 3 {
+                        assert!(e.msg.contains("unknown status 2"), "{e:?}");
+                    } else {
+                        assert_eq!(e.code, sys::errc(sys::codes::STATE_DECODE_FAILED, "").code);
+                    }
+                    assert_eq!(balance(&mut ctx, &fallback), Amount::zero());
+                }
+                assert_eq!(
+                    CoreState::wrap(ctx.layer())
+                        .diamond(&names[0])
+                        .unwrap()
+                        .unwrap()
+                        .address,
+                    main
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn empty_chain_allow_and_unissued_asset_cannot_select_a_fallback() {
+    use field::{AssetAmt, ChainIDList};
+    use protocol::{guard::ChainAllow, transfer::TransferAssetTo};
+    let (main, to) = (addr_of(&acc(1)), addr_of(&acc(2)));
+    let empty = Action::ChainAllow(ChainAllow::new(ChainIDList::default()));
+    assert!(empty.chain_id_guard(0).unwrap().unwrap_err().is_fault());
+    let other = Action::ChainAllow(ChainAllow::new(
+        ChainIDList::from(vec![123u32.into()]).unwrap(),
+    ));
+    assert!(other.chain_id_guard(0).unwrap().unwrap_err().is_revert());
+    let asset = AssetAmt {
+        serial: Fold64::from(123).unwrap(),
+        amount: Fold64::from(1).unwrap(),
+    };
+    for (candidate, hard) in [
+        (empty, true),
+        (other, false),
+        (
+            Action::TransferAssetTo(TransferAssetTo::new(AddrOrPtr::Addr(to), asset)),
+            true,
+        ),
+    ] {
+        let mut ctx = flow_ctx(&main, 1_000);
+        ctx.gas = GasMeter::new(100_000);
+        ctx.sign = Some(field::Sign::default());
+        let fallback =
+            Action::TransferHacTo(TransferHacTo::new(AddrOrPtr::Addr(to), Amount::zhu(1)));
+        let select = Action::AstSelect(AstSelect {
+            exe_min: 1,
+            exe_max: 1,
+            actions: vec![candidate, fallback],
+        });
+        let result = base::action_runtime::top(&mut ctx.session(), &select, &[]);
+        if hard {
+            assert!(result.unwrap_err().is_fault());
+            assert_eq!(balance(&mut ctx, &to), Amount::zero());
+        } else {
+            result.unwrap();
+            assert_eq!(balance(&mut ctx, &to), Amount::zhu(1));
+        }
+    }
+}

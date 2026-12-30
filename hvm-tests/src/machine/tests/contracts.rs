@@ -469,3 +469,40 @@ fn update_replaces_warm_code_and_library_together_and_rollback_restores_both() {
         Some(original.calc_edition())
     );
 }
+
+#[test]
+fn container_data_crosses_sandbox_and_simulation_but_cannot_be_a_main_status() {
+    use crate::diag::{ExitKind, VmDiagLevel};
+    use vmwire::rt::{Bytecode::*, ItrErrCode};
+    for codes in [
+        vec![NEWLIST as u8, RET as u8],
+        vec![NEWMAP as u8, RET as u8],
+        vec![P0 as u8, P0 as u8, P2 as u8, PACKTUPLE as u8, RET as u8],
+    ] {
+        let mut ctx = sync_ctx();
+        let mut vm = machine();
+        vm.set_diag_level(VmDiagLevel::Full);
+        let (ledger, gas) = ctx.split();
+        let raw = vm
+            .run_sandbox(ledger, gas, codes.clone().into(), None)
+            .unwrap();
+        assert!(matches!(raw, Value::Compo(_) | Value::Tuple(_)));
+        let call = ContractMainCallLeg { codeconf: 0, codes };
+        let (ledger, gas) = ctx.split();
+        let simulated = simulate_main(call.clone(), ledger, gas, &mut HvmTx::new(test_config()))
+            .unwrap();
+        assert!(vmwire::rt::value::value_content_eq(&simulated.value, &raw).unwrap());
+        let code = ItrErrCode::CastBeFnRetvFail;
+        assert_eq!(
+            VmEntry::check_vm_return_value(&raw, "hook").unwrap_err().0,
+            code
+        );
+        let err = execute_main_call(&mut vm, &mut ctx, call).unwrap_err();
+        assert!(err.is_fault() && !err.is_fatal(), "{err}");
+        assert_eq!(err.code, code.sys_code());
+        let obs = vm.take_exit_observation().unwrap();
+        assert_eq!(obs.kind, ExitKind::Fault);
+        assert_eq!(obs.code, code.sys_code());
+        assert!(obs.returned.is_none() && obs.gas.is_some());
+    }
+}

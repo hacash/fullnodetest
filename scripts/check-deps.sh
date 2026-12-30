@@ -137,7 +137,6 @@ assert_deps    fullnode mainnet db fullnode-api
 assert_no_deps fullnode hacash-params devchain worker worker-opencl supply-audit ocl
 assert_no_deps fullnode/apps/worker fullnode fullnode-api chain engine node db miner hvm api sdk
 assert_no_deps fullnode/apps/worker/gpu fullnode fullnode-api chain engine node db miner hvm api sdk mainnet protocol worker
-assert_no_deps fullnode/apps/supply-audit fullnode fullnode-api chain node miner hvm api sdk
 assert_no_deps kit/db chain mainnet protocol vmwire
 assert_no_deps fitshc/compiler chain engine devchain sdk
 assert_no_deps fitshc fullnode mint x16rs
@@ -502,7 +501,7 @@ PY
     done
     for workspace in 'base hacash-sys hacash-field field-derive hacash-api' \
         'protocol base protocol action-derive' 'hvm hvm hvm-exec vmwire hvm-codegen rv64' \
-        'kit runtime transport hacash-net app engine chain node txpool node-api api-service' 'mainnet hacash-params mainnet-tx mainnet-exec-params mainnet-headers mainnet-mint-params x16rs' 'fitshc fitshc fitsh-compiler fitsh-view devchain' 'fullnode fullnode runtime-tokio http-axum fullnode-api hvm-api mainnet miner worker worker-opencl supply-audit' \
+        'kit runtime transport hacash-net app engine chain node txpool node-api api-service' 'mainnet hacash-params mainnet-tx mainnet-exec-params mainnet-headers mainnet-mint-params x16rs' 'fitshc fitshc fitsh-compiler fitsh-view devchain' 'fullnode fullnode runtime-tokio http-axum fullnode-api hvm-api mainnet miner worker worker-opencl' \
         'fullnodetest/tools/replay-host replay-host'; do
         read -r -a members <<< "$workspace"
         manifest="${members[0]}/Cargo.toml"
@@ -543,8 +542,10 @@ if [ -n "$dyn_hits" ]; then
 fi
 
 # Removed base::context::Context alias must not be used or re-declared.
+# The GPU worker imports opencl3::context::Context in a grouped use statement.
 context_pat='(^|[^A-Za-z0-9_])(base::)?context::Context\b|\bdyn[[:space:]]+Context\b|pub[[:space:]]+trait[[:space:]]+Context\b'
 context_hits=$(grep -RnE "$context_pat" $SCAN_DIRS --include='*.rs' --exclude-dir=target 2>/dev/null \
+    | grep -vE '^fullnode/apps/worker/gpu/src/lib[.]rs:[0-9]+:[[:space:]]*context::Context as ClContext,$' \
     | grep -vE ':[0-9]+:[[:space:]]*(//|/\*|\*)' || true)
 if [ -n "$context_hits" ]; then
     bad "removed Context trait alias still referenced in code"

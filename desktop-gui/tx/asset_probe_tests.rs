@@ -242,8 +242,8 @@ fn devkit_atomic_hac_hacd_all_fee_roles_and_signature_orders() {
 
 #[test]
 fn devkit_atomic_hac_hacd_rolls_back_late_failures() {
-    // The first HAC transfer and one diamond move succeed before the
-    // mortgaged second diamond fails. In the other cases both legs
+    // The first HAC transfer succeeds before the second diamond
+    // fails the batch status check. In the other cases both legs
     // execute but the final debit of the designated fee payer fails.
     for (main, x_funds, z_funds, status, signers) in [
         (X, "10", Some("1"), Uint1::from(2), vec![X, Y]),
@@ -264,7 +264,11 @@ fn devkit_atomic_hac_hacd_rolls_back_late_failures() {
             panic!("invalid swap must be rejected without a committed block")
         };
         assert!(
-            error.msg.contains("mortgaged") || error.msg.contains("insufficient"),
+            error.msg.contains(if status == DIAMOND_STATUS_NORMAL {
+                "insufficient"
+            } else {
+                "unknown status 2"
+            }),
             "{}",
             error.msg
         );
