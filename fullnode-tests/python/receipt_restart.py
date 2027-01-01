@@ -15,16 +15,16 @@ BLOCKS = [bytes.fromhex(b) for b in (Path(__file__).resolve().parent.parent / "f
 
 
 @contextlib.contextmanager
-def running(binary, directory, extra="core=true", keep_blocks=0, startup_seconds=12.5):
+def running(binary, directory, extra="gas=true\nfee=true\ngas_fee=true\nreward=true\nburn=true", keep_blocks=0, startup_seconds=12.5):
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
     config = directory / "node.ini"
     config.write_text(f"""
 [p2p]
-enable=false
+offline=true
 [display]
-enable=false
+quiet=true
 [chain]
 unstable_block=1
 [server]
@@ -32,7 +32,6 @@ enable=true
 listen_ip=127.0.0.1
 listen_port={port}
 [receipt]
-enable=true
 keep_blocks={keep_blocks}
 [receipt.collect]
 {extra}
@@ -127,7 +126,34 @@ def check_genesis(get):
     assert get("/v2/receipt?id=" + "ff" * 32, status=404)["code"] == "transaction_not_found"
 
 
+def check_offline_rewind(binary):
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        config = root / "node.ini"
+        args = [binary, "--config", config, "--data-dir", root / "data"]
+        with running(binary, root) as get:
+            advance(get, 10)
+            busy = subprocess.run([*args, "--check-config"], capture_output=True, text=True)
+            assert busy.returncode == 0 and "not verified" in busy.stderr, busy
+        original = config.read_text()
+        config.write_text(original.replace("[chain]", "[chain]\ndiamond_form=true"))
+        mismatch = subprocess.run([*args, "--check-config"], capture_output=True, text=True)
+        assert mismatch.returncode and "diamond_form" in mismatch.stderr, mismatch
+        limited = original.replace("[chain]", "[chain]\nheight_max=5")
+        config.write_text(limited)
+        refused = subprocess.run(args, capture_output=True, text=True, timeout=10)
+        assert refused.returncode and "height_max" in refused.stderr, refused
+        with running(binary, root) as get:
+            assert get("/latest")["height"] == 10
+        config.write_text(limited)
+        subprocess.run([*args, "--rewind-to", "5"], timeout=20, check=True)
+        with running(binary, root) as get:
+            assert get("/latest")["height"] == 5
+            advance(get, 10)
+
+
 def run(binary):
+    check_offline_rewind(binary)
     with tempfile.TemporaryDirectory() as tmp:
         path = Path(tmp)
         with running(binary, path) as get:
@@ -157,7 +183,7 @@ def run(binary):
             assert get(resume(page))["target_height"] == 6
         # Only change collection for subsequent blocks. Scans must continue
         # through the change without adding this feature to earlier history.
-        with running(binary, path, "core=true\nlog=true") as get:
+        with running(binary, path, "gas=true\nfee=true\ngas_fee=true\nreward=true\nburn=true\nlog=true") as get:
             assert get("/latest")["height"] >= 5
             assert receipts(get, 5) == first
             advance(get, 10)
@@ -166,7 +192,7 @@ def run(binary):
             assert "log" not in first[0]["features"] and "log" in mixed[-1]["features"]
             assert get(resume(page))["target_height"] == 6
             current = get("/events?include=context&limit=1")
-        with running(binary, path, "core=true\nlog=true") as get:
+        with running(binary, path, "gas=true\nfee=true\ngas_fee=true\nreward=true\nburn=true\nlog=true") as get:
             assert get("/latest")["height"] >= 9
             check_genesis(get)
             assert receipts(get, 9) == mixed
@@ -185,7 +211,6 @@ def run(binary):
             assert get(resume(current))["code"] == "cursor_invalidated"
     with tempfile.TemporaryDirectory() as tmp:
         with running(binary, Path(tmp), """
-core=false
 transfer=false
 ast=false
 tex=false

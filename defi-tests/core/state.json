@@ -5,6 +5,9 @@
     "alice": { "pass": "core-alice-pass" },
     "bob": { "pass": "core-bob-pass" }
   },
+  "asset_metas": {
+    "36": { "issuer": "alice", "cap": 1000000000, "decimals": 8 }
+  },
   "balances": {
     "alice": {
       "hac": "100:248",

@@ -138,47 +138,42 @@ fn entry_diagnostics_cover_settlement_and_preserve_primary_faults() {
 fn entry_merge_exec_settle_faces() {
     let revert = ItrErr::new(ItrErrCode::ActCallRevert, "biz fail");
     let settle = ItrErr::new(ItrErrCode::OutOfGas, "gas has run out");
-    let merged = merge_entry_errors(entry_error(revert), entry_error(settle));
-    assert_eq!(merged.code, ItrErrCode::OutOfGas.sys_code());
-    assert!(
-        merged.msg.contains(&format!(
-            "OutOfGas({}): gas has run out",
-            ItrErrCode::OutOfGas.sys_code()
-        )),
-        "{}",
-        merged.msg
-    );
-    assert!(
-        merged.msg.contains(&format!(
-            "[revert] ActCallRevert({}): biz fail",
+    let merged = merge_entry_errors(revert, settle);
+    assert_eq!(merged.0, ItrErrCode::OutOfGas);
+    assert_eq!(
+        merged.1,
+        format!(
+            "OutOfGas({}): gas has run out | secondary: [revert] ActCallRevert({}): biz fail",
+            ItrErrCode::OutOfGas.sys_code(),
             ItrErrCode::ActCallRevert.sys_code()
-        )),
-        "{}",
-        merged.msg
+        )
     );
-    assert!(merged.msg.contains("secondary:"), "{}", merged.msg);
 
     let body = ItrErr::new(ItrErrCode::Arithmetic, "bad body");
-    let settle2 = ItrErr::new(ItrErrCode::OutOfGas, "gas has run out");
-    let merged2 = merge_entry_errors(entry_error(body), entry_error(settle2));
-    assert_eq!(merged2.code, ItrErrCode::Arithmetic.sys_code());
-    assert!(
-        merged2.msg.contains(&format!(
-            "Arithmetic({}): bad body",
-            ItrErrCode::Arithmetic.sys_code()
-        )),
-        "{}",
-        merged2.msg
-    );
-    assert!(
-        merged2.msg.contains(&format!(
-            "OutOfGas({}): gas has run out",
+    let settle = ItrErr::new(ItrErrCode::OutOfGas, "gas has run out");
+    let merged = merge_entry_errors(body, settle);
+    assert_eq!(merged.0, ItrErrCode::Arithmetic);
+    assert_eq!(
+        merged.1,
+        format!(
+            "Arithmetic({}): bad body | secondary: OutOfGas({}): gas has run out",
+            ItrErrCode::Arithmetic.sys_code(),
             ItrErrCode::OutOfGas.sys_code()
-        )),
-        "{}",
-        merged2.msg
+        )
     );
-    assert!(merged2.msg.contains("secondary:"), "{}", merged2.msg);
+
+    let body = ItrErr::new(ItrErrCode::Arithmetic, "bad body");
+    let settle = ItrErr::new(ItrErrCode::StateDecodeFailed, "bad state");
+    let merged = merge_entry_errors(body, settle);
+    assert_eq!(merged.0, ItrErrCode::StateDecodeFailed);
+    assert_eq!(
+        merged.1,
+        format!(
+            "StateDecodeFailed({}): bad state | secondary: Arithmetic({}): bad body",
+            ItrErrCode::StateDecodeFailed.sys_code(),
+            ItrErrCode::Arithmetic.sys_code()
+        )
+    );
 }
 
 #[test]

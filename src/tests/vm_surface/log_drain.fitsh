@@ -1,0 +1,45 @@
+pragma fitsh 1.0.0
+contract LogDrain {
+    abstract PayableHAC(from_addr: address, amount: bytes) {
+        assert tx_main_addr() == from_addr
+        memory_once("amount", hac_to_zhu(amount))
+        storage_new("order", 3 as u64, 100)
+        var first = intent_new("first")
+        intent_use(first)
+        intent_put("digit", 1 as u64)
+        defer(first)
+        var second = intent_new("second")
+        intent_use(second)
+        intent_put("digit", 2 as u64)
+        defer_current()
+        log("t0", "d0")
+        log("t0", "t1", "d1")
+        return 0
+    }
+    abstract Deferred() {
+        var digit = intent_require("digit") as u64
+        var previous = storage_load("order") as u64
+        storage_edit("order", previous * 10 + digit)
+        if digit == 2 {
+            assert previous == 3
+            log("t0", "t1", "t2", "d2")
+        } else {
+            assert digit == 1
+            assert previous == 32
+            log("t0", "t1", "t2", "t3", "d3")
+            if memory_get("amount") == 2 { throw 741 }
+        }
+        return 0
+    }
+    function external order() -> u64 {
+        var n = storage_load("order")
+        if n is nil { return 0 }
+        return n as u64
+    }
+    function external fresh() -> u64 {
+        assert memory_get("amount") is nil
+        assert intent_bound() == false
+        assert length(item_get(intent_open_page(nil, 8), 1)) == 0
+        return 1
+    }
+}

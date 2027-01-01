@@ -22,8 +22,9 @@ fn compile_and_encode_contract() {
 #[cfg(feature = "syntax")]
 #[test]
 fn encoded_body_matches_direct_emission() {
-    let body = fitsh_compiler::lang::lang_to_irnode("return 42", &policy()).unwrap();
-    let (bytes, _) = ir::emit_with_map(&body).unwrap();
+    let (body, origins) =
+        fitsh_compiler::lang::lang_to_irnode_with_sourcemap("return 42", &policy()).unwrap();
+    let (bytes, _) = ir::emit_with_map(&body, &origins).unwrap();
     let encoded = ir::encode_body(&body).unwrap();
     assert_eq!(
         bytes,

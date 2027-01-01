@@ -4105,6 +4105,64 @@ debug sec {
 }
 
 #[test]
+fn maincall_argv_packs_each_composite_as_one_expression() {
+    use crate::vm::{Bytecode, CompoItem, TupleItem, ValueTy};
+    let exec =
+        SimExec::from_state_json(None, &Default::default(), &crate::test_address_policy()).unwrap();
+    let run = |args: &[Value], params: &[(String, ValueTy)]| {
+        let mut codes = burn_prologue(args, params).unwrap();
+        codes.push(Bytecode::RET as u8);
+        exec.chain
+            .probe(codes.into(), Address::default(), 1_000_000)
+            .unwrap()
+    };
+    let list = Value::Compo(CompoItem::from_list(vec![Value::U8(1), Value::U8(2)]).unwrap());
+    let map = Value::Compo(CompoItem::from_map([(b"k".to_vec(), Value::U8(3))].into()).unwrap());
+    let tuple = Value::Tuple(TupleItem::new(vec![list.clone(), map.clone()]).unwrap());
+    assert_eq!(run(&[], &[]), Value::Nil);
+    for value in [
+        Value::Compo(CompoItem::new_list()),
+        Value::Compo(CompoItem::new_map()),
+        list.clone(),
+        map.clone(),
+        tuple.clone(),
+    ] {
+        let observed = run(std::slice::from_ref(&value), &[]);
+        assert!(observed.content_eq(&value).unwrap(), "{observed:?}");
+    }
+    assert!(run(&[list, map], &[]).content_eq(&tuple).unwrap());
+    let params = [("a".into(), ValueTy::U16), ("b".into(), ValueTy::U64)];
+    let Value::Tuple(pair) = run(&[Value::U8(1), Value::U8(2)], &params) else {
+        panic!("packed arguments must form a tuple");
+    };
+    assert_eq!(pair.as_slice(), &[Value::U16(1), Value::U64(2)]);
+
+    // Numeric content equality ignores widths. Check actual variants after
+    // crossing the ABI when there is no declared cast (view or nested item).
+    let numbers = [Value::U16(1), Value::U32(2), Value::U64(3), Value::U128(4)];
+    for value in &numbers {
+        assert_eq!(&run(std::slice::from_ref(value), &[]), value);
+    }
+    let Value::Tuple(wide) = run(&numbers, &[]) else {
+        panic!("expected a tuple");
+    };
+    assert_eq!(wide.as_slice(), &numbers);
+    let list = Value::Compo(CompoItem::from_list(numbers.to_vec()).unwrap());
+    let map = Value::Compo(CompoItem::from_map([(b"k".to_vec(), Value::U64(1))].into()).unwrap());
+    let Value::Tuple(pair) = run(&[list, map], &[]) else {
+        panic!("expected a pair");
+    };
+    let [Value::Compo(list), Value::Compo(map)] = pair.as_slice() else {
+        panic!("expected list and map arguments");
+    };
+    assert_eq!(list.with_list(|l| Ok(l.clone())).unwrap(), numbers);
+    assert_eq!(
+        map.with_map(|m| Ok(m[b"k".as_slice()].clone())).unwrap(),
+        Value::U64(1)
+    );
+}
+
+#[test]
 fn maincall_burn_rejects_runtime_values() {
     use crate::vm::CompoItem;
     let map = CompoItem::from_map(Default::default()).unwrap();

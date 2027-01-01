@@ -89,7 +89,7 @@ pub const UNREACHABLE: &[(&str, &str)] = &[
     ),
 ];
 
-pub const DENOMINATOR_LEN: usize = 368;
+pub const DENOMINATOR_LEN: usize = 371;
 
 pub static COVERAGE_ITEMS: &[CovItem] = &[
     (
@@ -975,6 +975,21 @@ pub static COVERAGE_ITEMS: &[CovItem] = &[
     (
         "op:IRLIST:ImcRemap",
         "Lowering path of IR opcode IRLIST under ImcRemap",
+        "B side (same kernel body as fitsh_rv64_obs): IR-walk/LowerDbg confirms this op's lowering; three-way assert3 output/Trap aligned",
+    ),
+    (
+        "op:IRLISTR:Im",
+        "Lowering path of IR opcode IRLISTR under Im",
+        "B side (same kernel body as fitsh_rv64_obs): IR-walk/LowerDbg confirms this op's lowering; three-way assert3 output/Trap aligned",
+    ),
+    (
+        "op:IRLISTR:Imc",
+        "Lowering path of IR opcode IRLISTR under Imc",
+        "B side (same kernel body as fitsh_rv64_obs): IR-walk/LowerDbg confirms this op's lowering; three-way assert3 output/Trap aligned",
+    ),
+    (
+        "op:IRLISTR:ImcRemap",
+        "Lowering path of IR opcode IRLISTR under ImcRemap",
         "B side (same kernel body as fitsh_rv64_obs): IR-walk/LowerDbg confirms this op's lowering; three-way assert3 output/Trap aligned",
     ),
     (
@@ -1946,7 +1961,7 @@ mod tests {
     fn denominator_len_is_garded() {
         assert_eq!(
             COVERAGE_ITEMS.len(),
-            76 * 3 + 38 + 27 + SITE_ITEMS.len() + 17 + 9 + 2,
+            77 * 3 + 38 + 27 + SITE_ITEMS.len() + 17 + 9 + 2,
             "denominator drift: resync with fullnode vm/tests/rv64_c3_coverage.rs",
         );
         assert_eq!(COVERAGE_ITEMS.len(), DENOMINATOR_LEN);

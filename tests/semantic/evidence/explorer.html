@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hacash · Consensus evidence</title>
+<style>
+:root{--paper:#f6f6f1;--ink:#142e32;--muted:#546c70;--line:#dce2dc;--accent:#006d62;--base:#fff;--f:ui-monospace,SFMono-Regular,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);font:14px/1.52 system-ui,sans-serif;background:var(--paper)}
+header,main{max-width:1560px;margin:auto;padding:0 clamp(16px,3.5vw,68px)}
+header{padding-top:22px;padding-bottom:16px}header>div{display:flex;align-items:center;gap:14px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(21px,2vw,30px);line-height:1.2;letter-spacing:-1px}
+small,.overline{font:11px var(--f);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+p{color:var(--muted)}header p{margin-top:7px;max-width:1000px}
+.logo{display:inline-block;background:var(--ink);color:#e6f6cf;border-radius:8px;padding:7px 10px;font:700 19px var(--f);letter-spacing:-2px}
+button,input,select{border:1px solid #c9d3cc;background:var(--base);color:inherit;border-radius:7px;font:inherit;padding:9px 12px}
+button,select{cursor:pointer}button:hover{border-color:var(--accent)}:focus-visible{outline:3px solid #008475;outline-offset:2px}
+#totals,#filters{display:flex;gap:10px;margin-bottom:14px}#totals button{flex:1;text-align:left;display:flex;align-items:center;justify-content:space-between;padding:10px 16px;gap:8px}
+#totals strong{font-size:23px;font-variant-numeric:tabular-nums;letter-spacing:-.05em}
+#totals button[aria-pressed=true]{color:white;background:var(--ink);border-color:var(--ink)}
+#filters input{min-width:180px;flex:1}#filters select{min-width:110px}
+.split{display:grid;gap:16px;grid-template-columns:minmax(270px,26%) minmax(0,1fr);align-items:start;margin-bottom:28px}
+aside,article{border:1px solid var(--line);background:var(--base);border-radius:12px;overflow:hidden}
+aside{position:sticky;top:16px}
+#hits{padding:12px 15px;display:flex;justify-content:space-between;align-items:center;color:var(--muted);border-bottom:1px solid var(--line);font-size:13px}
+#results{max-height:calc(100vh - 320px);overflow-y:auto;min-height:210px;padding:5px}
+#results button{display:flex;flex-wrap:wrap;gap:3px;justify-content:space-between;width:100%;border:0;border-left:3px solid transparent;padding:10px 11px;text-align:left}
+#results button:hover{background:#f1f5f3}#results button[aria-current=true]{background:#e9f5f1;border-left-color:var(--accent)}
+#results p{width:100%;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#results b{font:600 14px var(--f)}.pagebar{border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:8px 12px;font-size:13px}.pagebar button{padding:4px 10px}
+button:disabled{opacity:.35;cursor:default}
+article{padding:clamp(16px,2.2vw,34px)}.title{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+h2{font-size:26px;line-height:1.25;letter-spacing:-.7px;margin-right:5px}h3{font-size:16px;margin:23px 0 8px}
+.tag{font:600 11px var(--f);display:inline-block;padding:4px 6px;border-radius:5px;color:#416064;background:#eef1f1}
+.MATCH{color:#096454;background:#dcf2e9}.BLOCKED{color:#673f86;background:#f3eafa}
+.INCOMPLETE{color:#83520e;background:#fdf1d5}.MISMATCH{color:#9c272a;background:#ffebe7}
+.rule{font:13px var(--f);margin:9px 0 18px}.pair{display:grid;grid-template-columns:1fr 1fr;background:#f4f6f4;border-radius:9px}
+.pair div{padding:12px 16px}.pair div+div{border-left:1px solid #d6e1da}
+.pair b{display:block;font-size:19px;overflow-wrap:anywhere}.callout{margin-top:10px;border-radius:7px;padding:12px 16px;font-size:14px}
+dl{display:grid;grid-template-columns:148px 1fr;margin:4px 0}dt,dd{margin:0;padding:7px 0;overflow-wrap:anywhere;border-bottom:1px solid var(--line)}dt{color:var(--muted);padding-right:12px}
+details{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}summary{font-weight:650;font-size:15px;cursor:pointer}summary:hover{color:var(--accent)}
+details p{font-size:13px;margin-top:10px}code,.mono{font:12px/1.55 var(--f);overflow-wrap:anywhere}
+.scroller{overflow:auto;max-height:400px;margin-top:12px}table{border-collapse:collapse;min-width:100%;font:12px/1.4 var(--f)}
+th,td{border-bottom:1px solid var(--line);text-align:left;padding:8px 9px;vertical-align:top}
+th{color:var(--muted);white-space:nowrap;background:#edf1ef;position:sticky;top:0}td{max-width:320px;overflow-wrap:anywhere}
+#message{padding:18px 0}#message:empty{display:none}footer{font-size:12px;padding:14px 0 28px;color:var(--muted)}
+@media(max-width:1000px){#totals,#filters{flex-wrap:wrap}#totals button{padding:6px 10px}#results{max-height:50vh}dl{grid-template-columns:126px 1fr}}
+@media(max-width:760px){.split{display:block}aside{position:static;margin-bottom:12px}#results{min-height:0;max-height:165px}#totals button{min-width:117px}#filters input{width:100%;flex-basis:100%}#filters select{flex:1;max-width:45%}dl{display:block}dt{border:0;font-size:12px;padding-bottom:0}dd{padding-top:2px}.pair b{font-size:16px}.pair div{padding:10px}}
+</style>
+</head>
+<body>
+<header>
+<div><span class="logo" aria-hidden="true">Hc</span><h1>Consensus evidence</h1><small>Hacash / fullnodetest</small></div>
+<p>Each row binds one frozen prediction to its concrete fixture. Agreement remains conditional on the stated rules and opening. Model results and unresolved policies retain their original scope.</p>
+</header>
+<main>
+<div id="message" role="status">Opening the embedded evidence…</div>
+<nav id="totals" aria-label="Outcomes"></nav>
+<div id="filters">
+<input type="search" id="search" placeholder="Search an ID, rule, feature or expected effect" aria-label="Search predictions">
+<select id="domain" aria-label="Domain"></select>
+<select id="topic" aria-label="Topic"></select>
+<select id="basis" aria-label="Basis"></select>
+<select id="reach" aria-label="Reach"></select>
+<button id="reset">Reset</button>
+</div>
+<div class="split">
+<aside>
+<div id="hits" aria-live="polite"></div><div id="results" aria-label="Primary cases"></div>
+<div class="pagebar"><button id="prev">Previous</button><span id="page"></span><button id="next">Next</button></div>
+</aside>
+<article id="case" aria-label="Case evidence"></article>
+</div>
+<footer>Offline record · All journal lines are one-based. Block ordinals and transaction indices start at zero. A dash indicates missing or inapplicable evidence. The complete raw evidence is in the companion archive.</footer>
+</main>
+<script type="application/octet-stream" id="payload">__PAYLOAD__</script>
+<script>
+'use strict';
+const $ = s => document.getElementById(s);
+const number = n => Number(n).toLocaleString('en-US');
+const pretty = s => String(s).replaceAll('_',' ').toLowerCase();
+function add(parent, type, value, cls) {
+  const node = document.createElement(type);
+  if(value !== undefined) node.textContent = value;
+  if(cls) node.className = cls;
+  parent.append(node);
+  return node;
+}
+function describe(parent, rows) {
+  const dl=add(parent,'dl');
+  for(const [label,value,cls] of rows){
+    if(value === undefined || value === '' || value==='-') continue;
+    add(dl,'dt',label);
+    add(dl,'dd',value,cls);
+  }
+}
+function fold(parent,label,desc){
+  const d=add(parent,'details');
+  add(d,'summary',label);
+  if(desc) add(d,'p',desc);
+  return d;
+}
+function grid(parent,name,columns,rows,hint){
+  if(!rows.length) return;
+  const d=fold(parent,name+' · '+number(rows.length),hint);
+  const draw=()=>{
+    if(!d.open) return;
+    d.removeEventListener('toggle',draw);
+    const t=add(add(d,'div',undefined,'scroller'),'table');
+    const head=add(add(t,'thead'),'tr');
+    for(const c of columns) add(head,'th',c);
+    const body=add(t,'tbody');
+    for(const row of rows){
+      const tr=add(body,'tr');
+      for(const cell of row) add(tr,'td',cell);
+    }
+  };
+  d.addEventListener('toggle',draw);
+}
+let cases=[], selection=[], current=null, filter='', page=0;
+const size=40;
+const descriptions={MATCH:'Matches',MISMATCH:'Mismatches',BLOCKED:'Blocked',INCOMPLETE:'Incomplete'};
+function detail(c) {
+  const node=$('case');
+  node.replaceChildren();
+  if(!c){add(node,'p','No matching cases. Clear a filter to broaden the search.');return}
+  const f=c.frozen,r=c.result,s=c.scope;
+  const title=add(node,'div',undefined,'title');
+  add(title,'h2',f.id);
+  for(const label of [r.status,f.basis,f.reach]) add(title,'span',label,'tag '+label);
+  add(node,'p',[f.rule,f.family,pretty(s.domain),pretty(s.interpretation)].join('  ·  '),'rule');
+  const pair=add(node,'div',undefined,'pair');
+  const expect=add(pair,'div'),actual=add(pair,'div');
+  add(expect,'small','Frozen decision');add(expect,'b',f.decision);
+  add(actual,'small',r.status==='BLOCKED'?'On seeded state':r.actual==='UNBOUND'?'Missing premise':'Observed decision');
+  add(actual,'b',r.actual+(r.code!=='-'?' · '+r.code:''));
+  if(r.qualification!=='-') add(node,'div',r.qualification,'callout '+r.status);
+  if(f.question!=='-') add(node,'div',f.question,'callout INCOMPLETE');
+  add(node,'h3','Frozen prediction');
+  describe(node,[['Features',f.features.replaceAll('|',' · ')],['Opening',f.pre],['Sequence',f.sequence],
+    ['Path',f.path],['Commit',f.commit],['Discard',f.discard],['Cost',f.cost],['Next check',f.next],
+    ['Rationale',f.why],['Expected evidence',f.observe]]);
+  add(node,'h3','Observed execution');
+  describe(node,[['Evidence',pretty(s.initial)],['Focal candidate',r.focal!=='-'?'Block '+r.focal+' at height '+r.height+' · '+r.stage:undefined],
+    ['History',r.accepts+' accepted · '+r.refusals+' refused, including setup and controls'],
+    ['First diagnostic',c.error,'mono'],['Review',s.diagnostic],['Qualification',s.details],['Controls',s.continuation],
+    ['Local work',c.operations?c.operations[0]+' reads · '+c.operations[1]+' writes · '+c.operations[2]+' deletes · '+c.operations[3]+' reverted · '+c.operations[4]+' unpublished':undefined]]);
+  if(c.site){
+    const p=c.stop,spec=c.site;
+    const d=fold(node,!p?'Control on a different opening':r.actual==='ABORT'?'Local interruption':'First refusal',
+      'The transaction index includes the prelude at zero. Frame order runs from the innermost unhandled error to the outer entry. A separate control uses its own opening.');
+    describe(d,[['Predicted condition',spec.condition],['Expected site',spec.site],['Operation',spec.operation],
+      ['Evidence',spec.detail],['Check',pretty(spec.method)+' · '+spec.review]]);
+    if(p) describe(d,[['Last attempt',p.tx==='-'?undefined:'Transaction '+p.tx+' · '+p.unattempted+' more unattempted'],
+      ['Explicit prediction',p.frozen_terms],['Error comparison',p.comparison==='DOMAIN'?'Family condition':pretty(p.comparison)],
+      ['Boundary',pretty(p.boundary)],['Code',p.code],['Return',p.returned,'mono'],['Kind inside VM',p.kind],
+      ['Frames',p.frames.replaceAll('>',' → '),'mono'],['Host propagation',p.wrap,'mono'],['Control',p.control]]);
+    if(p?.comparison==='DIFFERENT') d.open=true;
+  }
+  if(c.policy){
+    const p=c.policy[0];
+    grid(node,'Policy comparisons for '+p.issue,['Case','Input',p.left,p.right,'Observed','Instrumented','Distinction','Detail'],
+      c.policy.map(t=>[t.id,t.input,t.left_decision,t.right_decision,t.observed,t.control,t.distinction,t.detail]),
+      'Each row compares two frozen predictions with an ordinary candidate. An instrumented sibling adds explicit resource debits. Local charges include work in refused attempts. The policy remains open.');
+  }
+  grid(node,'Focal transactions',['Index','Type','Actions','Gross gas','Charged gas','Fee in HAC','Gas in HAC','ID'],c.tx,
+    'The candidate may include unentered transactions. Missing receipts cannot establish a zero charge.');
+  grid(node,'Focal HVM observations',['Index','Compute','Resource','Storage','Frames','Yields','Interrupted','Handlers'],c.calls,
+    'Attempted transactions only. Bucket costs include failed calls. Transaction-only charges and refunds are separate.');
+  if(c.cost){
+    const bill=c.cost;
+    const fmt=x=>Array.isArray(x)?'['+x.join(', ')+']':String(x);
+    grid(node,'Cost comparisons',['Term','Check','Required','Measured'],
+      c.terms.map(([key,op,target,result])=>[key,op==='ge'?'At least':'Equal',fmt(target),fmt(result)]),
+      'C, R, S and J denote compute, resource, storage and other action work. Block indices '+bill.span+
+      '. Published amounts in zhu include any surviving prefix. Fees '+bill.fee_zhu+', gas '+bill.charge_zhu+
+      ', refunds '+bill.refund_zhu+'. A final_posted vector covers the last candidate only.');
+  }
+  if(c.attempt){
+    const a=c.attempt, d=a.details;
+    let note='Local work can survive in the meter after a rollback. Published fees are checked separately.';
+    if(d.steps) note='Measured compute minus '+d.surrounding_compute+' units of surrounding work. The individual instruction prices are reconstructed from the reached code.';
+    if(d.transactions) note='Attempted charges by transaction '+d.transactions.join(' + ')+'. Prior settled transactions excluded '+d.skip+'.';
+    if(a.term==='draft_selector') note='Local fault injection. Subtract '+d.vm+' VM units from '+d.spent+' total units.';
+    grid(node,'Attempted work',['Term','Prediction','Observed','Local C / R / S / J','False price'],
+      [[pretty(a.term),a.predicted,a.observed,a.local_crsj,a.wrong_price]],note);
+    if(d.steps) grid(node,'Arithmetic charges',['Frame','PC','Operation','Units'],d.steps);
+  }
+  grid(node,'Account movements',['Index','Principal','Asset','Before','Change','After','Disposition'],c.balances,
+    'HAC uses exact decimal units. Frozen writes survive publication. Reverted and unpublished writes do not.');
+  grid(node,'Contract and storage writes',['Index','Key','Before','After','Disposition'],c.cells,
+    'Raw bytes from the transaction overlay. Long values show their length and digest. Internal VM writes can be rolled back before reaching this overlay.');
+  const trace=fold(node,'Whole history and signed controls',
+    'Counts in this section cover the whole recorded history. A separate signed control does not promote the primary claim.');
+  describe(trace,[['Frames',s.frames+' frames · '+s.yields+' yields · '+s.resumed+' resumed · '+s.interrupted+' interrupted'],
+    ['Host calls',s.host_calls+' handled · '+s.stopped_hosts+' stopped before dispatch'],
+    ['Meter comparison',s.meter==='-'?undefined:s.meter_vectors+' transaction vectors · '+pretty(s.meter)],
+    ['Balance checks',s.quantities+' quantities over '+s.accounts+' accounts · '+s.sibling_pairs+' positive and negative pairs'],
+    ['Balance anchor',s.portfolio_anchor+' · '+pretty(s.portfolio_role)],
+    ['HVM predicates',s.hvm_predicates],['Revision lines',s.revision_lines],['Numeric line',s.numeric_line],
+    ['Follow-up blocks',s.follow_up_blocks],['Follow-up lines',s.follow_up_lines],
+    ['Other observations',s.supplements],['Compared fields',s.scope]]);
+  grid(node,'Additional evidence',['Observation','Role','Block','Outcome','Code','Scope'],c.extra.map(e=>
+    [e.observation,e.evidence,e.ordinal,e.observed,e.code,e.scope]));
+  const sources=fold(node,'Block identity and source references');
+  if(c.checks){
+    const x=c.checks;
+    describe(sources,[
+      ['Validation journal',x.check_journal,'mono'],
+      ['Receipt-free pass','Line '+x.q_line+' · Same block, decision and final state'],
+      ['Header pass', x.header==='ORIGINAL'?'Admitted original header':'Line '+x.e_line+
+        (x.header==='BIRTH_RECOMPUTED'?' · Recomputed birth '+x.e_birth:' · Same signed transactions and final state')],
+      ['Alternate gene',x.e_gene==='-'?undefined:x.e_gene,'mono'],
+      ['Alternate state',x.e_gene==='-'?undefined:x.e_state,'mono'],
+      ['Reopened head','Line '+x.head_line+' · Generation '+x.generation+' · '+x.stored_receipts+' receipt sets']
+    ]);
+  }
+  describe(sources,[['Catalog', 'semantics/catalog/cases.tsv · line '+s.catalog_line],
+    ['Frozen row',s.row_sha256,'mono'],['Execution',r.journal+' · line '+r.line,'mono'],['Journal record',r.line_sha256,'mono'],
+    ['Block hash',r.block_hash,'mono'],['Opening digest',r.before,'mono'],['Closing digest',r.after,'mono'],
+    ['Domain review',s.review+' · line '+s.review_line,'mono'],['Limits',s.scope_source+' · '+f.id,'mono'],
+    ['Overlay line',s.witness_line],['Frame line',s.frames_line],['Portfolio line',s.portfolio_line],['HVM probe line',s.hvm_line]]);
+  if(c.state){
+    const state=c.state;
+    const d=fold(node,'Published state operations',
+      'The published delta may contain equal writes and deletions of absent keys. Earlier work discarded during execution is recorded separately.');
+    describe(d,[['Key count',state.rows_before+' → '+state.rows_after],
+      ['Changed',state.create+' created · '+state.replace+' replaced · '+state.remove+' removed'],
+      ['Same contents',state.keep+' retained · '+state.equal_put+' equal writes · '+state.absent_delete+' absent deletes'],
+      ['Operations digest',state.effects_sha256,'mono']]);
+  }
+  if(c.disk){
+    const d=fold(node,'Reopened redb state',
+      'A fresh database was initialized from the detached opening. The engine ran the original candidate, then the database was closed and reopened. A refusal must leave the parent in place.');
+    describe(d,[['Head height',c.disk.head_height],['State rows',c.disk.rows],['Snapshot ID',c.disk.snapshot,'mono'],
+      ['Stored receipt',c.disk.receipts==='1'?'Yes':'No']]);
+  }
+}
+function show(pageChange){
+  const result=$('results');
+  result.replaceChildren();
+  const lo=page*size, hi=Math.min(selection.length,lo+size);
+  $('hits').textContent=number(selection.length)+' cases in view';
+  $('page').textContent=selection.length?number(lo+1)+'–'+number(hi):'0';
+  $('prev').disabled=page===0;
+  $('next').disabled=hi===selection.length;
+  for(const c of selection.slice(lo,hi)){
+    const el=add(result,'button');
+    el.setAttribute('aria-current',String(current===c));
+    add(el,'b',c.frozen.id);
+    add(el,'span',c.result.status,'tag '+c.result.status);
+    add(el,'p',c.frozen.family+' · '+c.frozen.decision+' / '+c.result.actual);
+    el.onclick=()=>{current=c;show(false)};
+  }
+  if(pageChange) result.scrollTop=0;
+  detail(current);
+  if(current) history.replaceState(null,'','#'+current.frozen.id);
+}
+function choose(selected){
+  const text=$('search').value.trim().toLowerCase(),fields=['topic','basis','reach','domain'];
+  selection=cases.filter(c=>(!filter||c.result.status===filter)&&fields.every(k=>!$(k).value||c[k]===$(k).value)
+                              && (!text || c.text.includes(text)));
+  current=selection.find(c=>c.frozen.id===selected)||selection[0];
+  page=Math.max(0,Math.floor(selection.indexOf(current)/size));
+  for(const btn of $('totals').children) btn.setAttribute('aria-pressed',String(filter===btn.dataset.status));
+  show(true);
+  const focused=$('results').querySelector('[aria-current="true"]');
+  if(focused) $('results').scrollTop=focused.offsetTop-$('results').offsetTop;
+}
+async function init(){
+  const raw=Uint8Array.from(atob($('payload').textContent.trim()),c=>c.charCodeAt(0));
+  const stream=new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'));
+  cases=await new Response(stream).json();
+  $('payload').remove();
+  for(const c of cases){
+    c.topic=c.frozen.id.split('-')[0];c.domain=c.scope.domain;
+    c.basis=c.frozen.basis;c.reach=c.frozen.reach;
+    c.text=[...Object.values(c.frozen),c.result.block_hash,c.result.qualification,c.scope.details,c.error,
+      ...Object.values(c.stop||{}),...Object.values(c.site||{}),...(c.policy||[]).map(p=>p.id+' '+p.input)].join(' ').toLowerCase();
+  }
+  for(const k of ['', 'MISMATCH','BLOCKED','INCOMPLETE','MATCH']){
+    const button=add($('totals'),'button');button.dataset.status=k;
+    add(button,'span',descriptions[k]||'All cases');
+    add(button,'strong',number(cases.filter(c=>!k||c.result.status===k).length));
+    button.onclick=()=>{filter=k;choose()};
+  }
+  for(const key of ['domain','basis','reach','topic']){
+    const menu=$(key);
+    menu.add(new Option('All '+({domain:'domains',basis:'bases',reach:'scopes',topic:'topics'})[key],''));
+    for(const val of [...new Set(cases.map(c=>c[key]))].sort()) menu.add(new Option(val,val));
+    menu.onchange=()=>choose();
+  }
+  $('search').oninput=()=>choose();
+  $('reset').onclick=()=>{
+    for(const field of document.querySelectorAll('input,select')) field.value='';
+    filter='';choose();
+  };
+  for(const [key,step] of [['prev',-1],['next',1]]) $(key).onclick=()=>{
+    page+=step;current=selection[page*size];show(true);
+  };
+  $('message').textContent='';
+  choose(location.hash.slice(1)||cases.find(c=>c.result.status==='MISMATCH')?.frozen.id);
+}
+init().catch(e=>{$('message').textContent='Unable to open the embedded data. Use a browser with gzip DecompressionStream support or open the TSV index. '+e.message;});
+</script>
+</body>
+</html>

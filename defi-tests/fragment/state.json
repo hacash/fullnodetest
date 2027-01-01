@@ -6,6 +6,7 @@
     "bob": { "pass": "fragment-bob-pass" }
   },
   "asset_metas": {
+    "1029": { "issuer": "bob", "cap": 10000007777, "decimals": 8 },
     "1028": { "issuer": "HacdsFragment", "cap": 1677721600000000, "decimals": 8 }
   },
   "balances": {

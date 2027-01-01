@@ -287,10 +287,15 @@ impl TestRunner {
         let txs = v["tx_ids"]
             .as_array()
             .ok_or_else(|| format!("block intro missing tx_ids: {}", body))?;
-        Ok(txs
-            .iter()
-            .filter_map(|h| h.as_str().map(|s| s.to_string()))
-            .collect())
+        txs.iter()
+            .map(|value| {
+                value
+                    .as_str()
+                    .filter(|id| id.len() == 64 && id.bytes().all(|b| b.is_ascii_hexdigit()))
+                    .map(str::to_ascii_lowercase)
+                    .ok_or_else(|| format!("Invalid transaction ID in block {height}"))
+            })
+            .collect()
     }
 
     pub(super) fn recent_submitted_ids<'a>(

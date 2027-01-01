@@ -1,4 +1,5 @@
 use super::*;
+use vmwire::rt::ir::verify_ir_runtime_safe_bytecodes;
 use vmwire::rt::ItrErrCode;
 
 const MAINNET_VECTOR: [u8; 45] = [

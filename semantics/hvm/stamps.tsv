@@ -1,0 +1,1153 @@
+id	guard	relay	first	payer	layout	signal	second_seen	second_route	decision	retained	blocks	S_HAC	Z_HAC	A_HAC	F_zhu	A_q	A_d	attempted_payable	created_callbacks	entered_deferred	local_edges	local_entry_c	local_status_s	surviving_status_s	agreement
+STAMP-0001	GLOBAL	PASS	KEEP	S	ONE	clean	hit	lock refuses	ACCEPT	X	1	8	9	1	2	1	1	1	1	1	3	384	136	136	same outcome
+STAMP-0002	GLOBAL	PASS	KEEP	S	ONE	soft	hit	lock refuses	ACCEPT	X	1	8	9	1	2	1	1	1	1	1	3	384	136	136	same outcome
+STAMP-0003	GLOBAL	PASS	KEEP	S	ONE	hard	hit	lock refuses	ACCEPT	X	1	8	9	1	2	1	1	1	1	1	3	384	136	136	same outcome
+STAMP-0004	GLOBAL	PASS	KEEP	S	ONE	late	hit	lock refuses	ACCEPT	X	1	8	9	1	2	1	1	1	1	1	3	384	136	136	same outcome
+STAMP-0005	GLOBAL	PASS	KEEP	S	TWO	clean	new	deliver	ACCEPT	IJ	1	6	9	3	0	3	3	2	2	2	2	544	280	280	same outcome
+STAMP-0006	GLOBAL	PASS	KEEP	S	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	8	9	1	2	1	1	2	2	1	3	464	208	208	same outcome
+STAMP-0007	GLOBAL	PASS	KEEP	S	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	2	464	208	0	same outcome
+STAMP-0008	GLOBAL	PASS	KEEP	S	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	2	2	544	280	0	same outcome
+STAMP-0009	GLOBAL	PASS	KEEP	S	CUT	clean	new	deliver	ACCEPT	IJ	2	6	9	3	0	3	3	2	2	2	2	544	280	280	same outcome
+STAMP-0010	GLOBAL	PASS	KEEP	S	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	8	9	1	2	1	1	2	2	1	3	464	208	208	same outcome
+STAMP-0011	GLOBAL	PASS	KEEP	S	CUT	hard	new	receiver fault	REJECT	I	1	8	9	1	0	1	1	2	2	1	2	464	208	136	same outcome
+STAMP-0012	GLOBAL	PASS	KEEP	S	CUT	late	new	cleanup refuses	REJECT	I	1	8	9	1	0	1	1	2	2	2	2	544	280	136	same outcome
+STAMP-0013	GLOBAL	PASS	KEEP	Z	ONE	clean	hit	lock refuses	ACCEPT	X	1	8	9	1	2	1	1	1	1	1	3	384	136	136	other payer blocked
+STAMP-0014	GLOBAL	PASS	KEEP	Z	ONE	soft	hit	lock refuses	ACCEPT	X	1	8	9	1	2	1	1	1	1	1	3	384	136	136	other payer blocked
+STAMP-0015	GLOBAL	PASS	KEEP	Z	ONE	hard	hit	lock refuses	ACCEPT	X	1	8	9	1	2	1	1	1	1	1	3	384	136	136	other payer blocked
+STAMP-0016	GLOBAL	PASS	KEEP	Z	ONE	late	hit	lock refuses	ACCEPT	X	1	8	9	1	2	1	1	1	1	1	3	384	136	136	other payer blocked
+STAMP-0017	GLOBAL	PASS	KEEP	Z	TWO	clean	new	deliver	ACCEPT	IJ	1	8	7	3	0	3	3	2	2	2	2	544	280	280	same outcome
+STAMP-0018	GLOBAL	PASS	KEEP	Z	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	8	9	1	2	1	1	2	2	1	3	464	208	208	same outcome
+STAMP-0019	GLOBAL	PASS	KEEP	Z	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	2	464	208	0	same outcome
+STAMP-0020	GLOBAL	PASS	KEEP	Z	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	2	2	544	280	0	same outcome
+STAMP-0021	GLOBAL	PASS	KEEP	Z	CUT	clean	new	deliver	ACCEPT	IJ	2	8	7	3	0	3	3	2	2	2	2	544	280	280	same outcome
+STAMP-0022	GLOBAL	PASS	KEEP	Z	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	8	9	1	2	1	1	2	2	1	3	464	208	208	same outcome
+STAMP-0023	GLOBAL	PASS	KEEP	Z	CUT	hard	new	receiver fault	REJECT	I	1	8	9	1	0	1	1	2	2	1	2	464	208	136	same outcome
+STAMP-0024	GLOBAL	PASS	KEEP	Z	CUT	late	new	cleanup refuses	REJECT	I	1	8	9	1	0	1	1	2	2	2	2	544	280	136	same outcome
+STAMP-0025	GLOBAL	PASS	PAY	S	ONE	clean	new	deliver	ACCEPT	X	1	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0026	GLOBAL	PASS	PAY	S	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0027	GLOBAL	PASS	PAY	S	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0028	GLOBAL	PASS	PAY	S	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0029	GLOBAL	PASS	PAY	S	TWO	clean	new	deliver	ACCEPT	IJ	1	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0030	GLOBAL	PASS	PAY	S	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0031	GLOBAL	PASS	PAY	S	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0032	GLOBAL	PASS	PAY	S	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0033	GLOBAL	PASS	PAY	S	CUT	clean	new	deliver	ACCEPT	IJ	2	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0034	GLOBAL	PASS	PAY	S	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0035	GLOBAL	PASS	PAY	S	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	3	384	128	64	same outcome
+STAMP-0036	GLOBAL	PASS	PAY	S	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	3	464	200	64	same outcome
+STAMP-0037	GLOBAL	PASS	PAY	Z	ONE	clean	new	deliver	ACCEPT	X	1	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0038	GLOBAL	PASS	PAY	Z	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0039	GLOBAL	PASS	PAY	Z	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0040	GLOBAL	PASS	PAY	Z	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0041	GLOBAL	PASS	PAY	Z	TWO	clean	new	deliver	ACCEPT	IJ	1	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0042	GLOBAL	PASS	PAY	Z	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0043	GLOBAL	PASS	PAY	Z	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0044	GLOBAL	PASS	PAY	Z	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0045	GLOBAL	PASS	PAY	Z	CUT	clean	new	deliver	ACCEPT	IJ	2	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0046	GLOBAL	PASS	PAY	Z	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0047	GLOBAL	PASS	PAY	Z	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	3	384	128	64	same outcome
+STAMP-0048	GLOBAL	PASS	PAY	Z	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	3	464	200	64	same outcome
+STAMP-0049	GLOBAL	PASS	MAIN	S	ONE	clean	new	deliver	ACCEPT	X	1	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0050	GLOBAL	PASS	MAIN	S	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0051	GLOBAL	PASS	MAIN	S	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0052	GLOBAL	PASS	MAIN	S	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0053	GLOBAL	PASS	MAIN	S	TWO	clean	new	deliver	ACCEPT	IJ	1	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0054	GLOBAL	PASS	MAIN	S	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0055	GLOBAL	PASS	MAIN	S	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0056	GLOBAL	PASS	MAIN	S	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0057	GLOBAL	PASS	MAIN	S	CUT	clean	new	deliver	ACCEPT	IJ	2	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0058	GLOBAL	PASS	MAIN	S	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0059	GLOBAL	PASS	MAIN	S	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	3	384	128	64	same outcome
+STAMP-0060	GLOBAL	PASS	MAIN	S	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	3	464	200	64	same outcome
+STAMP-0061	GLOBAL	PASS	MAIN	Z	ONE	clean	new	deliver	ACCEPT	X	1	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0062	GLOBAL	PASS	MAIN	Z	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0063	GLOBAL	PASS	MAIN	Z	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0064	GLOBAL	PASS	MAIN	Z	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0065	GLOBAL	PASS	MAIN	Z	TWO	clean	new	deliver	ACCEPT	IJ	1	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0066	GLOBAL	PASS	MAIN	Z	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0067	GLOBAL	PASS	MAIN	Z	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0068	GLOBAL	PASS	MAIN	Z	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0069	GLOBAL	PASS	MAIN	Z	CUT	clean	new	deliver	ACCEPT	IJ	2	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0070	GLOBAL	PASS	MAIN	Z	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0071	GLOBAL	PASS	MAIN	Z	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	3	384	128	64	same outcome
+STAMP-0072	GLOBAL	PASS	MAIN	Z	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	3	464	200	64	same outcome
+STAMP-0073	GLOBAL	PASS	GROUP	S	ONE	clean	new	deliver	ACCEPT	X	1	7	9	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-0074	GLOBAL	PASS	GROUP	S	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-0075	GLOBAL	PASS	GROUP	S	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	5	432	128	0	same outcome
+STAMP-0076	GLOBAL	PASS	GROUP	S	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	5	512	200	0	same outcome
+STAMP-0077	GLOBAL	PASS	GROUP	S	TWO	clean	new	deliver	ACCEPT	IJ	1	7	9	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-0078	GLOBAL	PASS	GROUP	S	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-0079	GLOBAL	PASS	GROUP	S	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	5	432	128	0	same outcome
+STAMP-0080	GLOBAL	PASS	GROUP	S	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	5	512	200	0	same outcome
+STAMP-0081	GLOBAL	PASS	GROUP	S	CUT	clean	new	deliver	ACCEPT	IJ	2	7	9	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-0082	GLOBAL	PASS	GROUP	S	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-0083	GLOBAL	PASS	GROUP	S	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	5	432	128	64	same outcome
+STAMP-0084	GLOBAL	PASS	GROUP	S	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	5	512	200	64	same outcome
+STAMP-0085	GLOBAL	PASS	GROUP	Z	ONE	clean	new	deliver	ACCEPT	X	1	9	7	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-0086	GLOBAL	PASS	GROUP	Z	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-0087	GLOBAL	PASS	GROUP	Z	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	5	432	128	0	same outcome
+STAMP-0088	GLOBAL	PASS	GROUP	Z	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	5	512	200	0	same outcome
+STAMP-0089	GLOBAL	PASS	GROUP	Z	TWO	clean	new	deliver	ACCEPT	IJ	1	9	7	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-0090	GLOBAL	PASS	GROUP	Z	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-0091	GLOBAL	PASS	GROUP	Z	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	5	432	128	0	same outcome
+STAMP-0092	GLOBAL	PASS	GROUP	Z	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	5	512	200	0	same outcome
+STAMP-0093	GLOBAL	PASS	GROUP	Z	CUT	clean	new	deliver	ACCEPT	IJ	2	9	7	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-0094	GLOBAL	PASS	GROUP	Z	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-0095	GLOBAL	PASS	GROUP	Z	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	5	432	128	64	same outcome
+STAMP-0096	GLOBAL	PASS	GROUP	Z	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	5	512	200	64	same outcome
+STAMP-0097	GLOBAL	TAIL	KEEP	S	ONE	clean	hit	lock refuses	ACCEPT	X	1	8	9	1	2	1	1	1	1	1	3	384	136	136	same outcome
+STAMP-0098	GLOBAL	TAIL	KEEP	S	ONE	soft	hit	lock refuses	ACCEPT	X	1	8	9	1	2	1	1	1	1	1	3	384	136	136	same outcome
+STAMP-0099	GLOBAL	TAIL	KEEP	S	ONE	hard	hit	lock refuses	ACCEPT	X	1	8	9	1	2	1	1	1	1	1	3	384	136	136	same outcome
+STAMP-0100	GLOBAL	TAIL	KEEP	S	ONE	late	hit	lock refuses	ACCEPT	X	1	8	9	1	2	1	1	1	1	1	3	384	136	136	same outcome
+STAMP-0101	GLOBAL	TAIL	KEEP	S	TWO	clean	new	deliver	ACCEPT	IJ	1	6	9	3	0	3	3	2	2	2	2	544	280	280	same outcome
+STAMP-0102	GLOBAL	TAIL	KEEP	S	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	8	9	1	2	1	1	2	2	1	3	464	208	208	same outcome
+STAMP-0103	GLOBAL	TAIL	KEEP	S	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	2	464	208	0	same outcome
+STAMP-0104	GLOBAL	TAIL	KEEP	S	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	2	2	544	280	0	same outcome
+STAMP-0105	GLOBAL	TAIL	KEEP	S	CUT	clean	new	deliver	ACCEPT	IJ	2	6	9	3	0	3	3	2	2	2	2	544	280	280	same outcome
+STAMP-0106	GLOBAL	TAIL	KEEP	S	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	8	9	1	2	1	1	2	2	1	3	464	208	208	same outcome
+STAMP-0107	GLOBAL	TAIL	KEEP	S	CUT	hard	new	receiver fault	REJECT	I	1	8	9	1	0	1	1	2	2	1	2	464	208	136	same outcome
+STAMP-0108	GLOBAL	TAIL	KEEP	S	CUT	late	new	cleanup refuses	REJECT	I	1	8	9	1	0	1	1	2	2	2	2	544	280	136	same outcome
+STAMP-0109	GLOBAL	TAIL	KEEP	Z	ONE	clean	hit	lock refuses	ACCEPT	X	1	8	9	1	2	1	1	1	1	1	3	384	136	136	other payer blocked
+STAMP-0110	GLOBAL	TAIL	KEEP	Z	ONE	soft	hit	lock refuses	ACCEPT	X	1	8	9	1	2	1	1	1	1	1	3	384	136	136	other payer blocked
+STAMP-0111	GLOBAL	TAIL	KEEP	Z	ONE	hard	hit	lock refuses	ACCEPT	X	1	8	9	1	2	1	1	1	1	1	3	384	136	136	other payer blocked
+STAMP-0112	GLOBAL	TAIL	KEEP	Z	ONE	late	hit	lock refuses	ACCEPT	X	1	8	9	1	2	1	1	1	1	1	3	384	136	136	other payer blocked
+STAMP-0113	GLOBAL	TAIL	KEEP	Z	TWO	clean	new	deliver	ACCEPT	IJ	1	8	7	3	0	3	3	2	2	2	2	544	280	280	same outcome
+STAMP-0114	GLOBAL	TAIL	KEEP	Z	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	8	9	1	2	1	1	2	2	1	3	464	208	208	same outcome
+STAMP-0115	GLOBAL	TAIL	KEEP	Z	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	2	464	208	0	same outcome
+STAMP-0116	GLOBAL	TAIL	KEEP	Z	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	2	2	544	280	0	same outcome
+STAMP-0117	GLOBAL	TAIL	KEEP	Z	CUT	clean	new	deliver	ACCEPT	IJ	2	8	7	3	0	3	3	2	2	2	2	544	280	280	same outcome
+STAMP-0118	GLOBAL	TAIL	KEEP	Z	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	8	9	1	2	1	1	2	2	1	3	464	208	208	same outcome
+STAMP-0119	GLOBAL	TAIL	KEEP	Z	CUT	hard	new	receiver fault	REJECT	I	1	8	9	1	0	1	1	2	2	1	2	464	208	136	same outcome
+STAMP-0120	GLOBAL	TAIL	KEEP	Z	CUT	late	new	cleanup refuses	REJECT	I	1	8	9	1	0	1	1	2	2	2	2	544	280	136	same outcome
+STAMP-0121	GLOBAL	TAIL	PAY	S	ONE	clean	new	deliver	ACCEPT	X	1	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0122	GLOBAL	TAIL	PAY	S	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0123	GLOBAL	TAIL	PAY	S	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0124	GLOBAL	TAIL	PAY	S	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0125	GLOBAL	TAIL	PAY	S	TWO	clean	new	deliver	ACCEPT	IJ	1	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0126	GLOBAL	TAIL	PAY	S	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0127	GLOBAL	TAIL	PAY	S	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0128	GLOBAL	TAIL	PAY	S	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0129	GLOBAL	TAIL	PAY	S	CUT	clean	new	deliver	ACCEPT	IJ	2	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0130	GLOBAL	TAIL	PAY	S	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0131	GLOBAL	TAIL	PAY	S	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	3	384	128	64	same outcome
+STAMP-0132	GLOBAL	TAIL	PAY	S	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	3	464	200	64	same outcome
+STAMP-0133	GLOBAL	TAIL	PAY	Z	ONE	clean	new	deliver	ACCEPT	X	1	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0134	GLOBAL	TAIL	PAY	Z	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0135	GLOBAL	TAIL	PAY	Z	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0136	GLOBAL	TAIL	PAY	Z	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0137	GLOBAL	TAIL	PAY	Z	TWO	clean	new	deliver	ACCEPT	IJ	1	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0138	GLOBAL	TAIL	PAY	Z	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0139	GLOBAL	TAIL	PAY	Z	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0140	GLOBAL	TAIL	PAY	Z	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0141	GLOBAL	TAIL	PAY	Z	CUT	clean	new	deliver	ACCEPT	IJ	2	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0142	GLOBAL	TAIL	PAY	Z	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0143	GLOBAL	TAIL	PAY	Z	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	3	384	128	64	same outcome
+STAMP-0144	GLOBAL	TAIL	PAY	Z	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	3	464	200	64	same outcome
+STAMP-0145	GLOBAL	TAIL	MAIN	S	ONE	clean	new	deliver	ACCEPT	X	1	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0146	GLOBAL	TAIL	MAIN	S	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0147	GLOBAL	TAIL	MAIN	S	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0148	GLOBAL	TAIL	MAIN	S	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0149	GLOBAL	TAIL	MAIN	S	TWO	clean	new	deliver	ACCEPT	IJ	1	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0150	GLOBAL	TAIL	MAIN	S	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0151	GLOBAL	TAIL	MAIN	S	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0152	GLOBAL	TAIL	MAIN	S	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0153	GLOBAL	TAIL	MAIN	S	CUT	clean	new	deliver	ACCEPT	IJ	2	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0154	GLOBAL	TAIL	MAIN	S	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0155	GLOBAL	TAIL	MAIN	S	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	3	384	128	64	same outcome
+STAMP-0156	GLOBAL	TAIL	MAIN	S	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	3	464	200	64	same outcome
+STAMP-0157	GLOBAL	TAIL	MAIN	Z	ONE	clean	new	deliver	ACCEPT	X	1	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0158	GLOBAL	TAIL	MAIN	Z	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0159	GLOBAL	TAIL	MAIN	Z	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0160	GLOBAL	TAIL	MAIN	Z	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0161	GLOBAL	TAIL	MAIN	Z	TWO	clean	new	deliver	ACCEPT	IJ	1	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0162	GLOBAL	TAIL	MAIN	Z	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0163	GLOBAL	TAIL	MAIN	Z	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0164	GLOBAL	TAIL	MAIN	Z	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0165	GLOBAL	TAIL	MAIN	Z	CUT	clean	new	deliver	ACCEPT	IJ	2	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0166	GLOBAL	TAIL	MAIN	Z	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0167	GLOBAL	TAIL	MAIN	Z	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	3	384	128	64	same outcome
+STAMP-0168	GLOBAL	TAIL	MAIN	Z	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	3	464	200	64	same outcome
+STAMP-0169	GLOBAL	TAIL	GROUP	S	ONE	clean	new	deliver	ACCEPT	X	1	7	9	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-0170	GLOBAL	TAIL	GROUP	S	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-0171	GLOBAL	TAIL	GROUP	S	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	5	432	128	0	same outcome
+STAMP-0172	GLOBAL	TAIL	GROUP	S	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	5	512	200	0	same outcome
+STAMP-0173	GLOBAL	TAIL	GROUP	S	TWO	clean	new	deliver	ACCEPT	IJ	1	7	9	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-0174	GLOBAL	TAIL	GROUP	S	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-0175	GLOBAL	TAIL	GROUP	S	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	5	432	128	0	same outcome
+STAMP-0176	GLOBAL	TAIL	GROUP	S	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	5	512	200	0	same outcome
+STAMP-0177	GLOBAL	TAIL	GROUP	S	CUT	clean	new	deliver	ACCEPT	IJ	2	7	9	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-0178	GLOBAL	TAIL	GROUP	S	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-0179	GLOBAL	TAIL	GROUP	S	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	5	432	128	64	same outcome
+STAMP-0180	GLOBAL	TAIL	GROUP	S	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	5	512	200	64	same outcome
+STAMP-0181	GLOBAL	TAIL	GROUP	Z	ONE	clean	new	deliver	ACCEPT	X	1	9	7	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-0182	GLOBAL	TAIL	GROUP	Z	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-0183	GLOBAL	TAIL	GROUP	Z	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	5	432	128	0	same outcome
+STAMP-0184	GLOBAL	TAIL	GROUP	Z	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	5	512	200	0	same outcome
+STAMP-0185	GLOBAL	TAIL	GROUP	Z	TWO	clean	new	deliver	ACCEPT	IJ	1	9	7	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-0186	GLOBAL	TAIL	GROUP	Z	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-0187	GLOBAL	TAIL	GROUP	Z	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	5	432	128	0	same outcome
+STAMP-0188	GLOBAL	TAIL	GROUP	Z	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	5	512	200	0	same outcome
+STAMP-0189	GLOBAL	TAIL	GROUP	Z	CUT	clean	new	deliver	ACCEPT	IJ	2	9	7	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-0190	GLOBAL	TAIL	GROUP	Z	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-0191	GLOBAL	TAIL	GROUP	Z	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	5	432	128	64	same outcome
+STAMP-0192	GLOBAL	TAIL	GROUP	Z	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	5	512	200	64	same outcome
+STAMP-0193	GLOBAL	DROP	KEEP	S	ONE	clean	hit	deliver	ACCEPT	X	1	6	9	3	0	3	3	2	1	1	2	464	208	208	duplicate paid
+STAMP-0194	GLOBAL	DROP	KEEP	S	ONE	soft	hit	receiver refuses	ACCEPT	X	1	8	9	1	2	1	1	2	1	1	3	464	208	208	wrong refusal site
+STAMP-0195	GLOBAL	DROP	KEEP	S	ONE	hard	hit	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	1	0	2	384	136	0	unexpected rejection
+STAMP-0196	GLOBAL	DROP	KEEP	S	ONE	late	hit	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	1	1	2	464	208	0	unexpected rejection
+STAMP-0197	GLOBAL	DROP	KEEP	S	TWO	clean	new	deliver	ACCEPT	IJ	1	6	9	3	0	3	3	2	2	2	2	544	280	280	same outcome
+STAMP-0198	GLOBAL	DROP	KEEP	S	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	8	9	1	2	1	1	2	2	1	3	464	208	208	same outcome
+STAMP-0199	GLOBAL	DROP	KEEP	S	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	2	464	208	0	same outcome
+STAMP-0200	GLOBAL	DROP	KEEP	S	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	2	2	544	280	0	same outcome
+STAMP-0201	GLOBAL	DROP	KEEP	S	CUT	clean	new	deliver	ACCEPT	IJ	2	6	9	3	0	3	3	2	2	2	2	544	280	280	same outcome
+STAMP-0202	GLOBAL	DROP	KEEP	S	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	8	9	1	2	1	1	2	2	1	3	464	208	208	same outcome
+STAMP-0203	GLOBAL	DROP	KEEP	S	CUT	hard	new	receiver fault	REJECT	I	1	8	9	1	0	1	1	2	2	1	2	464	208	136	same outcome
+STAMP-0204	GLOBAL	DROP	KEEP	S	CUT	late	new	cleanup refuses	REJECT	I	1	8	9	1	0	1	1	2	2	2	2	544	280	136	same outcome
+STAMP-0205	GLOBAL	DROP	KEEP	Z	ONE	clean	hit	deliver	ACCEPT	X	1	8	7	3	0	3	3	2	1	1	2	464	208	208	same outcome
+STAMP-0206	GLOBAL	DROP	KEEP	Z	ONE	soft	hit	receiver refuses	ACCEPT	X	1	8	9	1	2	1	1	2	1	1	3	464	208	208	same outcome
+STAMP-0207	GLOBAL	DROP	KEEP	Z	ONE	hard	hit	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	1	0	2	384	136	0	same outcome
+STAMP-0208	GLOBAL	DROP	KEEP	Z	ONE	late	hit	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	1	1	2	464	208	0	same outcome
+STAMP-0209	GLOBAL	DROP	KEEP	Z	TWO	clean	new	deliver	ACCEPT	IJ	1	8	7	3	0	3	3	2	2	2	2	544	280	280	same outcome
+STAMP-0210	GLOBAL	DROP	KEEP	Z	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	8	9	1	2	1	1	2	2	1	3	464	208	208	same outcome
+STAMP-0211	GLOBAL	DROP	KEEP	Z	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	2	464	208	0	same outcome
+STAMP-0212	GLOBAL	DROP	KEEP	Z	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	2	2	544	280	0	same outcome
+STAMP-0213	GLOBAL	DROP	KEEP	Z	CUT	clean	new	deliver	ACCEPT	IJ	2	8	7	3	0	3	3	2	2	2	2	544	280	280	same outcome
+STAMP-0214	GLOBAL	DROP	KEEP	Z	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	8	9	1	2	1	1	2	2	1	3	464	208	208	same outcome
+STAMP-0215	GLOBAL	DROP	KEEP	Z	CUT	hard	new	receiver fault	REJECT	I	1	8	9	1	0	1	1	2	2	1	2	464	208	136	same outcome
+STAMP-0216	GLOBAL	DROP	KEEP	Z	CUT	late	new	cleanup refuses	REJECT	I	1	8	9	1	0	1	1	2	2	2	2	544	280	136	same outcome
+STAMP-0217	GLOBAL	DROP	PAY	S	ONE	clean	new	deliver	ACCEPT	X	1	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0218	GLOBAL	DROP	PAY	S	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0219	GLOBAL	DROP	PAY	S	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0220	GLOBAL	DROP	PAY	S	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0221	GLOBAL	DROP	PAY	S	TWO	clean	new	deliver	ACCEPT	IJ	1	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0222	GLOBAL	DROP	PAY	S	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0223	GLOBAL	DROP	PAY	S	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0224	GLOBAL	DROP	PAY	S	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0225	GLOBAL	DROP	PAY	S	CUT	clean	new	deliver	ACCEPT	IJ	2	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0226	GLOBAL	DROP	PAY	S	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0227	GLOBAL	DROP	PAY	S	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	3	384	128	64	same outcome
+STAMP-0228	GLOBAL	DROP	PAY	S	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	3	464	200	64	same outcome
+STAMP-0229	GLOBAL	DROP	PAY	Z	ONE	clean	new	deliver	ACCEPT	X	1	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0230	GLOBAL	DROP	PAY	Z	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0231	GLOBAL	DROP	PAY	Z	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0232	GLOBAL	DROP	PAY	Z	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0233	GLOBAL	DROP	PAY	Z	TWO	clean	new	deliver	ACCEPT	IJ	1	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0234	GLOBAL	DROP	PAY	Z	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0235	GLOBAL	DROP	PAY	Z	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0236	GLOBAL	DROP	PAY	Z	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0237	GLOBAL	DROP	PAY	Z	CUT	clean	new	deliver	ACCEPT	IJ	2	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0238	GLOBAL	DROP	PAY	Z	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0239	GLOBAL	DROP	PAY	Z	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	3	384	128	64	same outcome
+STAMP-0240	GLOBAL	DROP	PAY	Z	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	3	464	200	64	same outcome
+STAMP-0241	GLOBAL	DROP	MAIN	S	ONE	clean	new	deliver	ACCEPT	X	1	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0242	GLOBAL	DROP	MAIN	S	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0243	GLOBAL	DROP	MAIN	S	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0244	GLOBAL	DROP	MAIN	S	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0245	GLOBAL	DROP	MAIN	S	TWO	clean	new	deliver	ACCEPT	IJ	1	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0246	GLOBAL	DROP	MAIN	S	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0247	GLOBAL	DROP	MAIN	S	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0248	GLOBAL	DROP	MAIN	S	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0249	GLOBAL	DROP	MAIN	S	CUT	clean	new	deliver	ACCEPT	IJ	2	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0250	GLOBAL	DROP	MAIN	S	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0251	GLOBAL	DROP	MAIN	S	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	3	384	128	64	same outcome
+STAMP-0252	GLOBAL	DROP	MAIN	S	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	3	464	200	64	same outcome
+STAMP-0253	GLOBAL	DROP	MAIN	Z	ONE	clean	new	deliver	ACCEPT	X	1	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0254	GLOBAL	DROP	MAIN	Z	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0255	GLOBAL	DROP	MAIN	Z	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0256	GLOBAL	DROP	MAIN	Z	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0257	GLOBAL	DROP	MAIN	Z	TWO	clean	new	deliver	ACCEPT	IJ	1	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0258	GLOBAL	DROP	MAIN	Z	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0259	GLOBAL	DROP	MAIN	Z	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0260	GLOBAL	DROP	MAIN	Z	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0261	GLOBAL	DROP	MAIN	Z	CUT	clean	new	deliver	ACCEPT	IJ	2	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0262	GLOBAL	DROP	MAIN	Z	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0263	GLOBAL	DROP	MAIN	Z	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	3	384	128	64	same outcome
+STAMP-0264	GLOBAL	DROP	MAIN	Z	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	3	464	200	64	same outcome
+STAMP-0265	GLOBAL	DROP	GROUP	S	ONE	clean	new	deliver	ACCEPT	X	1	7	9	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-0266	GLOBAL	DROP	GROUP	S	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-0267	GLOBAL	DROP	GROUP	S	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	5	432	128	0	same outcome
+STAMP-0268	GLOBAL	DROP	GROUP	S	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	5	512	200	0	same outcome
+STAMP-0269	GLOBAL	DROP	GROUP	S	TWO	clean	new	deliver	ACCEPT	IJ	1	7	9	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-0270	GLOBAL	DROP	GROUP	S	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-0271	GLOBAL	DROP	GROUP	S	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	5	432	128	0	same outcome
+STAMP-0272	GLOBAL	DROP	GROUP	S	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	5	512	200	0	same outcome
+STAMP-0273	GLOBAL	DROP	GROUP	S	CUT	clean	new	deliver	ACCEPT	IJ	2	7	9	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-0274	GLOBAL	DROP	GROUP	S	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-0275	GLOBAL	DROP	GROUP	S	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	5	432	128	64	same outcome
+STAMP-0276	GLOBAL	DROP	GROUP	S	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	5	512	200	64	same outcome
+STAMP-0277	GLOBAL	DROP	GROUP	Z	ONE	clean	new	deliver	ACCEPT	X	1	9	7	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-0278	GLOBAL	DROP	GROUP	Z	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-0279	GLOBAL	DROP	GROUP	Z	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	5	432	128	0	same outcome
+STAMP-0280	GLOBAL	DROP	GROUP	Z	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	5	512	200	0	same outcome
+STAMP-0281	GLOBAL	DROP	GROUP	Z	TWO	clean	new	deliver	ACCEPT	IJ	1	9	7	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-0282	GLOBAL	DROP	GROUP	Z	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-0283	GLOBAL	DROP	GROUP	Z	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	5	432	128	0	same outcome
+STAMP-0284	GLOBAL	DROP	GROUP	Z	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	5	512	200	0	same outcome
+STAMP-0285	GLOBAL	DROP	GROUP	Z	CUT	clean	new	deliver	ACCEPT	IJ	2	9	7	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-0286	GLOBAL	DROP	GROUP	Z	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-0287	GLOBAL	DROP	GROUP	Z	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	5	432	128	64	same outcome
+STAMP-0288	GLOBAL	DROP	GROUP	Z	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	5	512	200	64	same outcome
+STAMP-0289	KEYED	PASS	KEEP	S	ONE	clean	hit	lock refuses	ACCEPT	X	1	8	9	1	2	1	1	1	1	1	3	384	136	136	same outcome
+STAMP-0290	KEYED	PASS	KEEP	S	ONE	soft	hit	lock refuses	ACCEPT	X	1	8	9	1	2	1	1	1	1	1	3	384	136	136	same outcome
+STAMP-0291	KEYED	PASS	KEEP	S	ONE	hard	hit	lock refuses	ACCEPT	X	1	8	9	1	2	1	1	1	1	1	3	384	136	136	same outcome
+STAMP-0292	KEYED	PASS	KEEP	S	ONE	late	hit	lock refuses	ACCEPT	X	1	8	9	1	2	1	1	1	1	1	3	384	136	136	same outcome
+STAMP-0293	KEYED	PASS	KEEP	S	TWO	clean	new	deliver	ACCEPT	IJ	1	6	9	3	0	3	3	2	2	2	2	544	280	280	same outcome
+STAMP-0294	KEYED	PASS	KEEP	S	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	8	9	1	2	1	1	2	2	1	3	464	208	208	same outcome
+STAMP-0295	KEYED	PASS	KEEP	S	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	2	464	208	0	same outcome
+STAMP-0296	KEYED	PASS	KEEP	S	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	2	2	544	280	0	same outcome
+STAMP-0297	KEYED	PASS	KEEP	S	CUT	clean	new	deliver	ACCEPT	IJ	2	6	9	3	0	3	3	2	2	2	2	544	280	280	same outcome
+STAMP-0298	KEYED	PASS	KEEP	S	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	8	9	1	2	1	1	2	2	1	3	464	208	208	same outcome
+STAMP-0299	KEYED	PASS	KEEP	S	CUT	hard	new	receiver fault	REJECT	I	1	8	9	1	0	1	1	2	2	1	2	464	208	136	same outcome
+STAMP-0300	KEYED	PASS	KEEP	S	CUT	late	new	cleanup refuses	REJECT	I	1	8	9	1	0	1	1	2	2	2	2	544	280	136	same outcome
+STAMP-0301	KEYED	PASS	KEEP	Z	ONE	clean	new	deliver	ACCEPT	X	1	8	7	3	0	3	3	2	1	1	2	464	208	208	same outcome
+STAMP-0302	KEYED	PASS	KEEP	Z	ONE	soft	new	receiver refuses	ACCEPT	X	1	8	9	1	2	1	1	2	1	1	3	464	208	208	same outcome
+STAMP-0303	KEYED	PASS	KEEP	Z	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	1	0	2	384	136	0	same outcome
+STAMP-0304	KEYED	PASS	KEEP	Z	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	1	1	2	464	208	0	same outcome
+STAMP-0305	KEYED	PASS	KEEP	Z	TWO	clean	new	deliver	ACCEPT	IJ	1	8	7	3	0	3	3	2	2	2	2	544	280	280	same outcome
+STAMP-0306	KEYED	PASS	KEEP	Z	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	8	9	1	2	1	1	2	2	1	3	464	208	208	same outcome
+STAMP-0307	KEYED	PASS	KEEP	Z	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	2	464	208	0	same outcome
+STAMP-0308	KEYED	PASS	KEEP	Z	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	2	2	544	280	0	same outcome
+STAMP-0309	KEYED	PASS	KEEP	Z	CUT	clean	new	deliver	ACCEPT	IJ	2	8	7	3	0	3	3	2	2	2	2	544	280	280	same outcome
+STAMP-0310	KEYED	PASS	KEEP	Z	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	8	9	1	2	1	1	2	2	1	3	464	208	208	same outcome
+STAMP-0311	KEYED	PASS	KEEP	Z	CUT	hard	new	receiver fault	REJECT	I	1	8	9	1	0	1	1	2	2	1	2	464	208	136	same outcome
+STAMP-0312	KEYED	PASS	KEEP	Z	CUT	late	new	cleanup refuses	REJECT	I	1	8	9	1	0	1	1	2	2	2	2	544	280	136	same outcome
+STAMP-0313	KEYED	PASS	PAY	S	ONE	clean	new	deliver	ACCEPT	X	1	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0314	KEYED	PASS	PAY	S	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0315	KEYED	PASS	PAY	S	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0316	KEYED	PASS	PAY	S	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0317	KEYED	PASS	PAY	S	TWO	clean	new	deliver	ACCEPT	IJ	1	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0318	KEYED	PASS	PAY	S	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0319	KEYED	PASS	PAY	S	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0320	KEYED	PASS	PAY	S	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0321	KEYED	PASS	PAY	S	CUT	clean	new	deliver	ACCEPT	IJ	2	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0322	KEYED	PASS	PAY	S	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0323	KEYED	PASS	PAY	S	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	3	384	128	64	same outcome
+STAMP-0324	KEYED	PASS	PAY	S	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	3	464	200	64	same outcome
+STAMP-0325	KEYED	PASS	PAY	Z	ONE	clean	new	deliver	ACCEPT	X	1	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0326	KEYED	PASS	PAY	Z	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0327	KEYED	PASS	PAY	Z	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0328	KEYED	PASS	PAY	Z	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0329	KEYED	PASS	PAY	Z	TWO	clean	new	deliver	ACCEPT	IJ	1	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0330	KEYED	PASS	PAY	Z	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0331	KEYED	PASS	PAY	Z	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0332	KEYED	PASS	PAY	Z	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0333	KEYED	PASS	PAY	Z	CUT	clean	new	deliver	ACCEPT	IJ	2	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0334	KEYED	PASS	PAY	Z	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0335	KEYED	PASS	PAY	Z	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	3	384	128	64	same outcome
+STAMP-0336	KEYED	PASS	PAY	Z	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	3	464	200	64	same outcome
+STAMP-0337	KEYED	PASS	MAIN	S	ONE	clean	new	deliver	ACCEPT	X	1	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0338	KEYED	PASS	MAIN	S	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0339	KEYED	PASS	MAIN	S	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0340	KEYED	PASS	MAIN	S	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0341	KEYED	PASS	MAIN	S	TWO	clean	new	deliver	ACCEPT	IJ	1	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0342	KEYED	PASS	MAIN	S	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0343	KEYED	PASS	MAIN	S	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0344	KEYED	PASS	MAIN	S	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0345	KEYED	PASS	MAIN	S	CUT	clean	new	deliver	ACCEPT	IJ	2	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0346	KEYED	PASS	MAIN	S	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0347	KEYED	PASS	MAIN	S	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	3	384	128	64	same outcome
+STAMP-0348	KEYED	PASS	MAIN	S	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	3	464	200	64	same outcome
+STAMP-0349	KEYED	PASS	MAIN	Z	ONE	clean	new	deliver	ACCEPT	X	1	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0350	KEYED	PASS	MAIN	Z	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0351	KEYED	PASS	MAIN	Z	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0352	KEYED	PASS	MAIN	Z	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0353	KEYED	PASS	MAIN	Z	TWO	clean	new	deliver	ACCEPT	IJ	1	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0354	KEYED	PASS	MAIN	Z	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0355	KEYED	PASS	MAIN	Z	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0356	KEYED	PASS	MAIN	Z	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0357	KEYED	PASS	MAIN	Z	CUT	clean	new	deliver	ACCEPT	IJ	2	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0358	KEYED	PASS	MAIN	Z	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0359	KEYED	PASS	MAIN	Z	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	3	384	128	64	same outcome
+STAMP-0360	KEYED	PASS	MAIN	Z	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	3	464	200	64	same outcome
+STAMP-0361	KEYED	PASS	GROUP	S	ONE	clean	new	deliver	ACCEPT	X	1	7	9	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-0362	KEYED	PASS	GROUP	S	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-0363	KEYED	PASS	GROUP	S	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	5	432	128	0	same outcome
+STAMP-0364	KEYED	PASS	GROUP	S	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	5	512	200	0	same outcome
+STAMP-0365	KEYED	PASS	GROUP	S	TWO	clean	new	deliver	ACCEPT	IJ	1	7	9	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-0366	KEYED	PASS	GROUP	S	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-0367	KEYED	PASS	GROUP	S	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	5	432	128	0	same outcome
+STAMP-0368	KEYED	PASS	GROUP	S	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	5	512	200	0	same outcome
+STAMP-0369	KEYED	PASS	GROUP	S	CUT	clean	new	deliver	ACCEPT	IJ	2	7	9	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-0370	KEYED	PASS	GROUP	S	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-0371	KEYED	PASS	GROUP	S	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	5	432	128	64	same outcome
+STAMP-0372	KEYED	PASS	GROUP	S	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	5	512	200	64	same outcome
+STAMP-0373	KEYED	PASS	GROUP	Z	ONE	clean	new	deliver	ACCEPT	X	1	9	7	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-0374	KEYED	PASS	GROUP	Z	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-0375	KEYED	PASS	GROUP	Z	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	5	432	128	0	same outcome
+STAMP-0376	KEYED	PASS	GROUP	Z	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	5	512	200	0	same outcome
+STAMP-0377	KEYED	PASS	GROUP	Z	TWO	clean	new	deliver	ACCEPT	IJ	1	9	7	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-0378	KEYED	PASS	GROUP	Z	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-0379	KEYED	PASS	GROUP	Z	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	5	432	128	0	same outcome
+STAMP-0380	KEYED	PASS	GROUP	Z	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	5	512	200	0	same outcome
+STAMP-0381	KEYED	PASS	GROUP	Z	CUT	clean	new	deliver	ACCEPT	IJ	2	9	7	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-0382	KEYED	PASS	GROUP	Z	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-0383	KEYED	PASS	GROUP	Z	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	5	432	128	64	same outcome
+STAMP-0384	KEYED	PASS	GROUP	Z	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	5	512	200	64	same outcome
+STAMP-0385	KEYED	TAIL	KEEP	S	ONE	clean	hit	lock refuses	ACCEPT	X	1	8	9	1	2	1	1	1	1	1	3	384	136	136	same outcome
+STAMP-0386	KEYED	TAIL	KEEP	S	ONE	soft	hit	lock refuses	ACCEPT	X	1	8	9	1	2	1	1	1	1	1	3	384	136	136	same outcome
+STAMP-0387	KEYED	TAIL	KEEP	S	ONE	hard	hit	lock refuses	ACCEPT	X	1	8	9	1	2	1	1	1	1	1	3	384	136	136	same outcome
+STAMP-0388	KEYED	TAIL	KEEP	S	ONE	late	hit	lock refuses	ACCEPT	X	1	8	9	1	2	1	1	1	1	1	3	384	136	136	same outcome
+STAMP-0389	KEYED	TAIL	KEEP	S	TWO	clean	new	deliver	ACCEPT	IJ	1	6	9	3	0	3	3	2	2	2	2	544	280	280	same outcome
+STAMP-0390	KEYED	TAIL	KEEP	S	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	8	9	1	2	1	1	2	2	1	3	464	208	208	same outcome
+STAMP-0391	KEYED	TAIL	KEEP	S	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	2	464	208	0	same outcome
+STAMP-0392	KEYED	TAIL	KEEP	S	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	2	2	544	280	0	same outcome
+STAMP-0393	KEYED	TAIL	KEEP	S	CUT	clean	new	deliver	ACCEPT	IJ	2	6	9	3	0	3	3	2	2	2	2	544	280	280	same outcome
+STAMP-0394	KEYED	TAIL	KEEP	S	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	8	9	1	2	1	1	2	2	1	3	464	208	208	same outcome
+STAMP-0395	KEYED	TAIL	KEEP	S	CUT	hard	new	receiver fault	REJECT	I	1	8	9	1	0	1	1	2	2	1	2	464	208	136	same outcome
+STAMP-0396	KEYED	TAIL	KEEP	S	CUT	late	new	cleanup refuses	REJECT	I	1	8	9	1	0	1	1	2	2	2	2	544	280	136	same outcome
+STAMP-0397	KEYED	TAIL	KEEP	Z	ONE	clean	new	deliver	ACCEPT	X	1	8	7	3	0	3	3	2	1	1	2	464	208	208	same outcome
+STAMP-0398	KEYED	TAIL	KEEP	Z	ONE	soft	new	receiver refuses	ACCEPT	X	1	8	9	1	2	1	1	2	1	1	3	464	208	208	same outcome
+STAMP-0399	KEYED	TAIL	KEEP	Z	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	1	0	2	384	136	0	same outcome
+STAMP-0400	KEYED	TAIL	KEEP	Z	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	1	1	2	464	208	0	same outcome
+STAMP-0401	KEYED	TAIL	KEEP	Z	TWO	clean	new	deliver	ACCEPT	IJ	1	8	7	3	0	3	3	2	2	2	2	544	280	280	same outcome
+STAMP-0402	KEYED	TAIL	KEEP	Z	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	8	9	1	2	1	1	2	2	1	3	464	208	208	same outcome
+STAMP-0403	KEYED	TAIL	KEEP	Z	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	2	464	208	0	same outcome
+STAMP-0404	KEYED	TAIL	KEEP	Z	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	2	2	544	280	0	same outcome
+STAMP-0405	KEYED	TAIL	KEEP	Z	CUT	clean	new	deliver	ACCEPT	IJ	2	8	7	3	0	3	3	2	2	2	2	544	280	280	same outcome
+STAMP-0406	KEYED	TAIL	KEEP	Z	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	8	9	1	2	1	1	2	2	1	3	464	208	208	same outcome
+STAMP-0407	KEYED	TAIL	KEEP	Z	CUT	hard	new	receiver fault	REJECT	I	1	8	9	1	0	1	1	2	2	1	2	464	208	136	same outcome
+STAMP-0408	KEYED	TAIL	KEEP	Z	CUT	late	new	cleanup refuses	REJECT	I	1	8	9	1	0	1	1	2	2	2	2	544	280	136	same outcome
+STAMP-0409	KEYED	TAIL	PAY	S	ONE	clean	new	deliver	ACCEPT	X	1	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0410	KEYED	TAIL	PAY	S	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0411	KEYED	TAIL	PAY	S	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0412	KEYED	TAIL	PAY	S	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0413	KEYED	TAIL	PAY	S	TWO	clean	new	deliver	ACCEPT	IJ	1	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0414	KEYED	TAIL	PAY	S	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0415	KEYED	TAIL	PAY	S	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0416	KEYED	TAIL	PAY	S	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0417	KEYED	TAIL	PAY	S	CUT	clean	new	deliver	ACCEPT	IJ	2	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0418	KEYED	TAIL	PAY	S	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0419	KEYED	TAIL	PAY	S	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	3	384	128	64	same outcome
+STAMP-0420	KEYED	TAIL	PAY	S	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	3	464	200	64	same outcome
+STAMP-0421	KEYED	TAIL	PAY	Z	ONE	clean	new	deliver	ACCEPT	X	1	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0422	KEYED	TAIL	PAY	Z	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0423	KEYED	TAIL	PAY	Z	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0424	KEYED	TAIL	PAY	Z	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0425	KEYED	TAIL	PAY	Z	TWO	clean	new	deliver	ACCEPT	IJ	1	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0426	KEYED	TAIL	PAY	Z	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0427	KEYED	TAIL	PAY	Z	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0428	KEYED	TAIL	PAY	Z	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0429	KEYED	TAIL	PAY	Z	CUT	clean	new	deliver	ACCEPT	IJ	2	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0430	KEYED	TAIL	PAY	Z	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0431	KEYED	TAIL	PAY	Z	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	3	384	128	64	same outcome
+STAMP-0432	KEYED	TAIL	PAY	Z	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	3	464	200	64	same outcome
+STAMP-0433	KEYED	TAIL	MAIN	S	ONE	clean	new	deliver	ACCEPT	X	1	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0434	KEYED	TAIL	MAIN	S	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0435	KEYED	TAIL	MAIN	S	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0436	KEYED	TAIL	MAIN	S	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0437	KEYED	TAIL	MAIN	S	TWO	clean	new	deliver	ACCEPT	IJ	1	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0438	KEYED	TAIL	MAIN	S	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0439	KEYED	TAIL	MAIN	S	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0440	KEYED	TAIL	MAIN	S	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0441	KEYED	TAIL	MAIN	S	CUT	clean	new	deliver	ACCEPT	IJ	2	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0442	KEYED	TAIL	MAIN	S	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0443	KEYED	TAIL	MAIN	S	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	3	384	128	64	same outcome
+STAMP-0444	KEYED	TAIL	MAIN	S	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	3	464	200	64	same outcome
+STAMP-0445	KEYED	TAIL	MAIN	Z	ONE	clean	new	deliver	ACCEPT	X	1	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0446	KEYED	TAIL	MAIN	Z	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0447	KEYED	TAIL	MAIN	Z	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0448	KEYED	TAIL	MAIN	Z	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0449	KEYED	TAIL	MAIN	Z	TWO	clean	new	deliver	ACCEPT	IJ	1	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0450	KEYED	TAIL	MAIN	Z	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0451	KEYED	TAIL	MAIN	Z	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0452	KEYED	TAIL	MAIN	Z	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0453	KEYED	TAIL	MAIN	Z	CUT	clean	new	deliver	ACCEPT	IJ	2	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0454	KEYED	TAIL	MAIN	Z	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0455	KEYED	TAIL	MAIN	Z	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	3	384	128	64	same outcome
+STAMP-0456	KEYED	TAIL	MAIN	Z	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	3	464	200	64	same outcome
+STAMP-0457	KEYED	TAIL	GROUP	S	ONE	clean	new	deliver	ACCEPT	X	1	7	9	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-0458	KEYED	TAIL	GROUP	S	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-0459	KEYED	TAIL	GROUP	S	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	5	432	128	0	same outcome
+STAMP-0460	KEYED	TAIL	GROUP	S	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	5	512	200	0	same outcome
+STAMP-0461	KEYED	TAIL	GROUP	S	TWO	clean	new	deliver	ACCEPT	IJ	1	7	9	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-0462	KEYED	TAIL	GROUP	S	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-0463	KEYED	TAIL	GROUP	S	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	5	432	128	0	same outcome
+STAMP-0464	KEYED	TAIL	GROUP	S	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	5	512	200	0	same outcome
+STAMP-0465	KEYED	TAIL	GROUP	S	CUT	clean	new	deliver	ACCEPT	IJ	2	7	9	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-0466	KEYED	TAIL	GROUP	S	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-0467	KEYED	TAIL	GROUP	S	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	5	432	128	64	same outcome
+STAMP-0468	KEYED	TAIL	GROUP	S	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	5	512	200	64	same outcome
+STAMP-0469	KEYED	TAIL	GROUP	Z	ONE	clean	new	deliver	ACCEPT	X	1	9	7	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-0470	KEYED	TAIL	GROUP	Z	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-0471	KEYED	TAIL	GROUP	Z	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	5	432	128	0	same outcome
+STAMP-0472	KEYED	TAIL	GROUP	Z	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	5	512	200	0	same outcome
+STAMP-0473	KEYED	TAIL	GROUP	Z	TWO	clean	new	deliver	ACCEPT	IJ	1	9	7	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-0474	KEYED	TAIL	GROUP	Z	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-0475	KEYED	TAIL	GROUP	Z	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	5	432	128	0	same outcome
+STAMP-0476	KEYED	TAIL	GROUP	Z	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	5	512	200	0	same outcome
+STAMP-0477	KEYED	TAIL	GROUP	Z	CUT	clean	new	deliver	ACCEPT	IJ	2	9	7	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-0478	KEYED	TAIL	GROUP	Z	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-0479	KEYED	TAIL	GROUP	Z	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	5	432	128	64	same outcome
+STAMP-0480	KEYED	TAIL	GROUP	Z	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	5	512	200	64	same outcome
+STAMP-0481	KEYED	DROP	KEEP	S	ONE	clean	hit	deliver	ACCEPT	X	1	6	9	3	0	3	3	2	1	1	2	464	208	208	duplicate paid
+STAMP-0482	KEYED	DROP	KEEP	S	ONE	soft	hit	receiver refuses	ACCEPT	X	1	8	9	1	2	1	1	2	1	1	3	464	208	208	wrong refusal site
+STAMP-0483	KEYED	DROP	KEEP	S	ONE	hard	hit	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	1	0	2	384	136	0	unexpected rejection
+STAMP-0484	KEYED	DROP	KEEP	S	ONE	late	hit	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	1	1	2	464	208	0	unexpected rejection
+STAMP-0485	KEYED	DROP	KEEP	S	TWO	clean	new	deliver	ACCEPT	IJ	1	6	9	3	0	3	3	2	2	2	2	544	280	280	same outcome
+STAMP-0486	KEYED	DROP	KEEP	S	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	8	9	1	2	1	1	2	2	1	3	464	208	208	same outcome
+STAMP-0487	KEYED	DROP	KEEP	S	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	2	464	208	0	same outcome
+STAMP-0488	KEYED	DROP	KEEP	S	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	2	2	544	280	0	same outcome
+STAMP-0489	KEYED	DROP	KEEP	S	CUT	clean	new	deliver	ACCEPT	IJ	2	6	9	3	0	3	3	2	2	2	2	544	280	280	same outcome
+STAMP-0490	KEYED	DROP	KEEP	S	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	8	9	1	2	1	1	2	2	1	3	464	208	208	same outcome
+STAMP-0491	KEYED	DROP	KEEP	S	CUT	hard	new	receiver fault	REJECT	I	1	8	9	1	0	1	1	2	2	1	2	464	208	136	same outcome
+STAMP-0492	KEYED	DROP	KEEP	S	CUT	late	new	cleanup refuses	REJECT	I	1	8	9	1	0	1	1	2	2	2	2	544	280	136	same outcome
+STAMP-0493	KEYED	DROP	KEEP	Z	ONE	clean	new	deliver	ACCEPT	X	1	8	7	3	0	3	3	2	1	1	2	464	208	208	same outcome
+STAMP-0494	KEYED	DROP	KEEP	Z	ONE	soft	new	receiver refuses	ACCEPT	X	1	8	9	1	2	1	1	2	1	1	3	464	208	208	same outcome
+STAMP-0495	KEYED	DROP	KEEP	Z	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	1	0	2	384	136	0	same outcome
+STAMP-0496	KEYED	DROP	KEEP	Z	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	1	1	2	464	208	0	same outcome
+STAMP-0497	KEYED	DROP	KEEP	Z	TWO	clean	new	deliver	ACCEPT	IJ	1	8	7	3	0	3	3	2	2	2	2	544	280	280	same outcome
+STAMP-0498	KEYED	DROP	KEEP	Z	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	8	9	1	2	1	1	2	2	1	3	464	208	208	same outcome
+STAMP-0499	KEYED	DROP	KEEP	Z	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	2	464	208	0	same outcome
+STAMP-0500	KEYED	DROP	KEEP	Z	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	2	2	544	280	0	same outcome
+STAMP-0501	KEYED	DROP	KEEP	Z	CUT	clean	new	deliver	ACCEPT	IJ	2	8	7	3	0	3	3	2	2	2	2	544	280	280	same outcome
+STAMP-0502	KEYED	DROP	KEEP	Z	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	8	9	1	2	1	1	2	2	1	3	464	208	208	same outcome
+STAMP-0503	KEYED	DROP	KEEP	Z	CUT	hard	new	receiver fault	REJECT	I	1	8	9	1	0	1	1	2	2	1	2	464	208	136	same outcome
+STAMP-0504	KEYED	DROP	KEEP	Z	CUT	late	new	cleanup refuses	REJECT	I	1	8	9	1	0	1	1	2	2	2	2	544	280	136	same outcome
+STAMP-0505	KEYED	DROP	PAY	S	ONE	clean	new	deliver	ACCEPT	X	1	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0506	KEYED	DROP	PAY	S	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0507	KEYED	DROP	PAY	S	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0508	KEYED	DROP	PAY	S	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0509	KEYED	DROP	PAY	S	TWO	clean	new	deliver	ACCEPT	IJ	1	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0510	KEYED	DROP	PAY	S	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0511	KEYED	DROP	PAY	S	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0512	KEYED	DROP	PAY	S	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0513	KEYED	DROP	PAY	S	CUT	clean	new	deliver	ACCEPT	IJ	2	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0514	KEYED	DROP	PAY	S	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0515	KEYED	DROP	PAY	S	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	3	384	128	64	same outcome
+STAMP-0516	KEYED	DROP	PAY	S	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	3	464	200	64	same outcome
+STAMP-0517	KEYED	DROP	PAY	Z	ONE	clean	new	deliver	ACCEPT	X	1	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0518	KEYED	DROP	PAY	Z	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0519	KEYED	DROP	PAY	Z	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0520	KEYED	DROP	PAY	Z	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0521	KEYED	DROP	PAY	Z	TWO	clean	new	deliver	ACCEPT	IJ	1	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0522	KEYED	DROP	PAY	Z	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0523	KEYED	DROP	PAY	Z	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0524	KEYED	DROP	PAY	Z	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0525	KEYED	DROP	PAY	Z	CUT	clean	new	deliver	ACCEPT	IJ	2	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0526	KEYED	DROP	PAY	Z	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0527	KEYED	DROP	PAY	Z	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	3	384	128	64	same outcome
+STAMP-0528	KEYED	DROP	PAY	Z	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	3	464	200	64	same outcome
+STAMP-0529	KEYED	DROP	MAIN	S	ONE	clean	new	deliver	ACCEPT	X	1	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0530	KEYED	DROP	MAIN	S	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0531	KEYED	DROP	MAIN	S	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0532	KEYED	DROP	MAIN	S	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0533	KEYED	DROP	MAIN	S	TWO	clean	new	deliver	ACCEPT	IJ	1	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0534	KEYED	DROP	MAIN	S	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0535	KEYED	DROP	MAIN	S	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0536	KEYED	DROP	MAIN	S	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0537	KEYED	DROP	MAIN	S	CUT	clean	new	deliver	ACCEPT	IJ	2	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0538	KEYED	DROP	MAIN	S	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0539	KEYED	DROP	MAIN	S	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	3	384	128	64	same outcome
+STAMP-0540	KEYED	DROP	MAIN	S	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	3	464	200	64	same outcome
+STAMP-0541	KEYED	DROP	MAIN	Z	ONE	clean	new	deliver	ACCEPT	X	1	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0542	KEYED	DROP	MAIN	Z	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0543	KEYED	DROP	MAIN	Z	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0544	KEYED	DROP	MAIN	Z	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0545	KEYED	DROP	MAIN	Z	TWO	clean	new	deliver	ACCEPT	IJ	1	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0546	KEYED	DROP	MAIN	Z	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0547	KEYED	DROP	MAIN	Z	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0548	KEYED	DROP	MAIN	Z	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0549	KEYED	DROP	MAIN	Z	CUT	clean	new	deliver	ACCEPT	IJ	2	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0550	KEYED	DROP	MAIN	Z	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0551	KEYED	DROP	MAIN	Z	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	3	384	128	64	same outcome
+STAMP-0552	KEYED	DROP	MAIN	Z	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	3	464	200	64	same outcome
+STAMP-0553	KEYED	DROP	GROUP	S	ONE	clean	new	deliver	ACCEPT	X	1	7	9	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-0554	KEYED	DROP	GROUP	S	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-0555	KEYED	DROP	GROUP	S	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	5	432	128	0	same outcome
+STAMP-0556	KEYED	DROP	GROUP	S	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	5	512	200	0	same outcome
+STAMP-0557	KEYED	DROP	GROUP	S	TWO	clean	new	deliver	ACCEPT	IJ	1	7	9	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-0558	KEYED	DROP	GROUP	S	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-0559	KEYED	DROP	GROUP	S	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	5	432	128	0	same outcome
+STAMP-0560	KEYED	DROP	GROUP	S	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	5	512	200	0	same outcome
+STAMP-0561	KEYED	DROP	GROUP	S	CUT	clean	new	deliver	ACCEPT	IJ	2	7	9	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-0562	KEYED	DROP	GROUP	S	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-0563	KEYED	DROP	GROUP	S	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	5	432	128	64	same outcome
+STAMP-0564	KEYED	DROP	GROUP	S	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	5	512	200	64	same outcome
+STAMP-0565	KEYED	DROP	GROUP	Z	ONE	clean	new	deliver	ACCEPT	X	1	9	7	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-0566	KEYED	DROP	GROUP	Z	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-0567	KEYED	DROP	GROUP	Z	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	5	432	128	0	same outcome
+STAMP-0568	KEYED	DROP	GROUP	Z	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	5	512	200	0	same outcome
+STAMP-0569	KEYED	DROP	GROUP	Z	TWO	clean	new	deliver	ACCEPT	IJ	1	9	7	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-0570	KEYED	DROP	GROUP	Z	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-0571	KEYED	DROP	GROUP	Z	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	5	432	128	0	same outcome
+STAMP-0572	KEYED	DROP	GROUP	Z	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	5	512	200	0	same outcome
+STAMP-0573	KEYED	DROP	GROUP	Z	CUT	clean	new	deliver	ACCEPT	IJ	2	9	7	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-0574	KEYED	DROP	GROUP	Z	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-0575	KEYED	DROP	GROUP	Z	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	5	432	128	64	same outcome
+STAMP-0576	KEYED	DROP	GROUP	Z	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	5	512	200	64	same outcome
+STAMP-0577	LOCAL	PASS	KEEP	S	ONE	clean	hit	lock refuses	ACCEPT	X	1	8	9	1	2	1	1	1	1	1	3	384	136	136	same outcome
+STAMP-0578	LOCAL	PASS	KEEP	S	ONE	soft	hit	lock refuses	ACCEPT	X	1	8	9	1	2	1	1	1	1	1	3	384	136	136	same outcome
+STAMP-0579	LOCAL	PASS	KEEP	S	ONE	hard	hit	lock refuses	ACCEPT	X	1	8	9	1	2	1	1	1	1	1	3	384	136	136	same outcome
+STAMP-0580	LOCAL	PASS	KEEP	S	ONE	late	hit	lock refuses	ACCEPT	X	1	8	9	1	2	1	1	1	1	1	3	384	136	136	same outcome
+STAMP-0581	LOCAL	PASS	KEEP	S	TWO	clean	new	deliver	ACCEPT	IJ	1	6	9	3	0	3	3	2	2	2	2	544	280	280	same outcome
+STAMP-0582	LOCAL	PASS	KEEP	S	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	8	9	1	2	1	1	2	2	1	3	464	208	208	same outcome
+STAMP-0583	LOCAL	PASS	KEEP	S	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	2	464	208	0	same outcome
+STAMP-0584	LOCAL	PASS	KEEP	S	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	2	2	544	280	0	same outcome
+STAMP-0585	LOCAL	PASS	KEEP	S	CUT	clean	new	deliver	ACCEPT	IJ	2	6	9	3	0	3	3	2	2	2	2	544	280	280	same outcome
+STAMP-0586	LOCAL	PASS	KEEP	S	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	8	9	1	2	1	1	2	2	1	3	464	208	208	same outcome
+STAMP-0587	LOCAL	PASS	KEEP	S	CUT	hard	new	receiver fault	REJECT	I	1	8	9	1	0	1	1	2	2	1	2	464	208	136	same outcome
+STAMP-0588	LOCAL	PASS	KEEP	S	CUT	late	new	cleanup refuses	REJECT	I	1	8	9	1	0	1	1	2	2	2	2	544	280	136	same outcome
+STAMP-0589	LOCAL	PASS	KEEP	Z	ONE	clean	new	deliver	ACCEPT	X	1	8	7	3	0	3	3	2	1	1	2	464	208	208	same outcome
+STAMP-0590	LOCAL	PASS	KEEP	Z	ONE	soft	new	receiver refuses	ACCEPT	X	1	8	9	1	2	1	1	2	1	1	3	464	208	208	same outcome
+STAMP-0591	LOCAL	PASS	KEEP	Z	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	1	0	2	384	136	0	same outcome
+STAMP-0592	LOCAL	PASS	KEEP	Z	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	1	1	2	464	208	0	same outcome
+STAMP-0593	LOCAL	PASS	KEEP	Z	TWO	clean	new	deliver	ACCEPT	IJ	1	8	7	3	0	3	3	2	2	2	2	544	280	280	same outcome
+STAMP-0594	LOCAL	PASS	KEEP	Z	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	8	9	1	2	1	1	2	2	1	3	464	208	208	same outcome
+STAMP-0595	LOCAL	PASS	KEEP	Z	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	2	464	208	0	same outcome
+STAMP-0596	LOCAL	PASS	KEEP	Z	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	2	2	544	280	0	same outcome
+STAMP-0597	LOCAL	PASS	KEEP	Z	CUT	clean	new	deliver	ACCEPT	IJ	2	8	7	3	0	3	3	2	2	2	2	544	280	280	same outcome
+STAMP-0598	LOCAL	PASS	KEEP	Z	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	8	9	1	2	1	1	2	2	1	3	464	208	208	same outcome
+STAMP-0599	LOCAL	PASS	KEEP	Z	CUT	hard	new	receiver fault	REJECT	I	1	8	9	1	0	1	1	2	2	1	2	464	208	136	same outcome
+STAMP-0600	LOCAL	PASS	KEEP	Z	CUT	late	new	cleanup refuses	REJECT	I	1	8	9	1	0	1	1	2	2	2	2	544	280	136	same outcome
+STAMP-0601	LOCAL	PASS	PAY	S	ONE	clean	new	deliver	ACCEPT	X	1	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0602	LOCAL	PASS	PAY	S	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0603	LOCAL	PASS	PAY	S	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0604	LOCAL	PASS	PAY	S	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0605	LOCAL	PASS	PAY	S	TWO	clean	new	deliver	ACCEPT	IJ	1	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0606	LOCAL	PASS	PAY	S	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0607	LOCAL	PASS	PAY	S	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0608	LOCAL	PASS	PAY	S	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0609	LOCAL	PASS	PAY	S	CUT	clean	new	deliver	ACCEPT	IJ	2	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0610	LOCAL	PASS	PAY	S	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0611	LOCAL	PASS	PAY	S	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	3	384	128	64	same outcome
+STAMP-0612	LOCAL	PASS	PAY	S	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	3	464	200	64	same outcome
+STAMP-0613	LOCAL	PASS	PAY	Z	ONE	clean	new	deliver	ACCEPT	X	1	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0614	LOCAL	PASS	PAY	Z	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0615	LOCAL	PASS	PAY	Z	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0616	LOCAL	PASS	PAY	Z	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0617	LOCAL	PASS	PAY	Z	TWO	clean	new	deliver	ACCEPT	IJ	1	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0618	LOCAL	PASS	PAY	Z	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0619	LOCAL	PASS	PAY	Z	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0620	LOCAL	PASS	PAY	Z	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0621	LOCAL	PASS	PAY	Z	CUT	clean	new	deliver	ACCEPT	IJ	2	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0622	LOCAL	PASS	PAY	Z	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0623	LOCAL	PASS	PAY	Z	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	3	384	128	64	same outcome
+STAMP-0624	LOCAL	PASS	PAY	Z	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	3	464	200	64	same outcome
+STAMP-0625	LOCAL	PASS	MAIN	S	ONE	clean	new	deliver	ACCEPT	X	1	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0626	LOCAL	PASS	MAIN	S	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0627	LOCAL	PASS	MAIN	S	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0628	LOCAL	PASS	MAIN	S	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0629	LOCAL	PASS	MAIN	S	TWO	clean	new	deliver	ACCEPT	IJ	1	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0630	LOCAL	PASS	MAIN	S	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0631	LOCAL	PASS	MAIN	S	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0632	LOCAL	PASS	MAIN	S	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0633	LOCAL	PASS	MAIN	S	CUT	clean	new	deliver	ACCEPT	IJ	2	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0634	LOCAL	PASS	MAIN	S	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0635	LOCAL	PASS	MAIN	S	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	3	384	128	64	same outcome
+STAMP-0636	LOCAL	PASS	MAIN	S	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	3	464	200	64	same outcome
+STAMP-0637	LOCAL	PASS	MAIN	Z	ONE	clean	new	deliver	ACCEPT	X	1	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0638	LOCAL	PASS	MAIN	Z	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0639	LOCAL	PASS	MAIN	Z	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0640	LOCAL	PASS	MAIN	Z	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0641	LOCAL	PASS	MAIN	Z	TWO	clean	new	deliver	ACCEPT	IJ	1	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0642	LOCAL	PASS	MAIN	Z	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0643	LOCAL	PASS	MAIN	Z	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0644	LOCAL	PASS	MAIN	Z	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0645	LOCAL	PASS	MAIN	Z	CUT	clean	new	deliver	ACCEPT	IJ	2	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0646	LOCAL	PASS	MAIN	Z	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0647	LOCAL	PASS	MAIN	Z	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	3	384	128	64	same outcome
+STAMP-0648	LOCAL	PASS	MAIN	Z	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	3	464	200	64	same outcome
+STAMP-0649	LOCAL	PASS	GROUP	S	ONE	clean	new	deliver	ACCEPT	X	1	7	9	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-0650	LOCAL	PASS	GROUP	S	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-0651	LOCAL	PASS	GROUP	S	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	5	432	128	0	same outcome
+STAMP-0652	LOCAL	PASS	GROUP	S	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	5	512	200	0	same outcome
+STAMP-0653	LOCAL	PASS	GROUP	S	TWO	clean	new	deliver	ACCEPT	IJ	1	7	9	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-0654	LOCAL	PASS	GROUP	S	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-0655	LOCAL	PASS	GROUP	S	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	5	432	128	0	same outcome
+STAMP-0656	LOCAL	PASS	GROUP	S	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	5	512	200	0	same outcome
+STAMP-0657	LOCAL	PASS	GROUP	S	CUT	clean	new	deliver	ACCEPT	IJ	2	7	9	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-0658	LOCAL	PASS	GROUP	S	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-0659	LOCAL	PASS	GROUP	S	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	5	432	128	64	same outcome
+STAMP-0660	LOCAL	PASS	GROUP	S	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	5	512	200	64	same outcome
+STAMP-0661	LOCAL	PASS	GROUP	Z	ONE	clean	new	deliver	ACCEPT	X	1	9	7	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-0662	LOCAL	PASS	GROUP	Z	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-0663	LOCAL	PASS	GROUP	Z	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	5	432	128	0	same outcome
+STAMP-0664	LOCAL	PASS	GROUP	Z	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	5	512	200	0	same outcome
+STAMP-0665	LOCAL	PASS	GROUP	Z	TWO	clean	new	deliver	ACCEPT	IJ	1	9	7	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-0666	LOCAL	PASS	GROUP	Z	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-0667	LOCAL	PASS	GROUP	Z	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	5	432	128	0	same outcome
+STAMP-0668	LOCAL	PASS	GROUP	Z	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	5	512	200	0	same outcome
+STAMP-0669	LOCAL	PASS	GROUP	Z	CUT	clean	new	deliver	ACCEPT	IJ	2	9	7	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-0670	LOCAL	PASS	GROUP	Z	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-0671	LOCAL	PASS	GROUP	Z	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	5	432	128	64	same outcome
+STAMP-0672	LOCAL	PASS	GROUP	Z	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	5	512	200	64	same outcome
+STAMP-0673	LOCAL	TAIL	KEEP	S	ONE	clean	hit	lock refuses	ACCEPT	X	1	8	9	1	2	1	1	1	1	1	3	384	136	136	same outcome
+STAMP-0674	LOCAL	TAIL	KEEP	S	ONE	soft	hit	lock refuses	ACCEPT	X	1	8	9	1	2	1	1	1	1	1	3	384	136	136	same outcome
+STAMP-0675	LOCAL	TAIL	KEEP	S	ONE	hard	hit	lock refuses	ACCEPT	X	1	8	9	1	2	1	1	1	1	1	3	384	136	136	same outcome
+STAMP-0676	LOCAL	TAIL	KEEP	S	ONE	late	hit	lock refuses	ACCEPT	X	1	8	9	1	2	1	1	1	1	1	3	384	136	136	same outcome
+STAMP-0677	LOCAL	TAIL	KEEP	S	TWO	clean	new	deliver	ACCEPT	IJ	1	6	9	3	0	3	3	2	2	2	2	544	280	280	same outcome
+STAMP-0678	LOCAL	TAIL	KEEP	S	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	8	9	1	2	1	1	2	2	1	3	464	208	208	same outcome
+STAMP-0679	LOCAL	TAIL	KEEP	S	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	2	464	208	0	same outcome
+STAMP-0680	LOCAL	TAIL	KEEP	S	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	2	2	544	280	0	same outcome
+STAMP-0681	LOCAL	TAIL	KEEP	S	CUT	clean	new	deliver	ACCEPT	IJ	2	6	9	3	0	3	3	2	2	2	2	544	280	280	same outcome
+STAMP-0682	LOCAL	TAIL	KEEP	S	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	8	9	1	2	1	1	2	2	1	3	464	208	208	same outcome
+STAMP-0683	LOCAL	TAIL	KEEP	S	CUT	hard	new	receiver fault	REJECT	I	1	8	9	1	0	1	1	2	2	1	2	464	208	136	same outcome
+STAMP-0684	LOCAL	TAIL	KEEP	S	CUT	late	new	cleanup refuses	REJECT	I	1	8	9	1	0	1	1	2	2	2	2	544	280	136	same outcome
+STAMP-0685	LOCAL	TAIL	KEEP	Z	ONE	clean	new	deliver	ACCEPT	X	1	8	7	3	0	3	3	2	1	1	2	464	208	208	same outcome
+STAMP-0686	LOCAL	TAIL	KEEP	Z	ONE	soft	new	receiver refuses	ACCEPT	X	1	8	9	1	2	1	1	2	1	1	3	464	208	208	same outcome
+STAMP-0687	LOCAL	TAIL	KEEP	Z	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	1	0	2	384	136	0	same outcome
+STAMP-0688	LOCAL	TAIL	KEEP	Z	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	1	1	2	464	208	0	same outcome
+STAMP-0689	LOCAL	TAIL	KEEP	Z	TWO	clean	new	deliver	ACCEPT	IJ	1	8	7	3	0	3	3	2	2	2	2	544	280	280	same outcome
+STAMP-0690	LOCAL	TAIL	KEEP	Z	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	8	9	1	2	1	1	2	2	1	3	464	208	208	same outcome
+STAMP-0691	LOCAL	TAIL	KEEP	Z	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	2	464	208	0	same outcome
+STAMP-0692	LOCAL	TAIL	KEEP	Z	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	2	2	544	280	0	same outcome
+STAMP-0693	LOCAL	TAIL	KEEP	Z	CUT	clean	new	deliver	ACCEPT	IJ	2	8	7	3	0	3	3	2	2	2	2	544	280	280	same outcome
+STAMP-0694	LOCAL	TAIL	KEEP	Z	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	8	9	1	2	1	1	2	2	1	3	464	208	208	same outcome
+STAMP-0695	LOCAL	TAIL	KEEP	Z	CUT	hard	new	receiver fault	REJECT	I	1	8	9	1	0	1	1	2	2	1	2	464	208	136	same outcome
+STAMP-0696	LOCAL	TAIL	KEEP	Z	CUT	late	new	cleanup refuses	REJECT	I	1	8	9	1	0	1	1	2	2	2	2	544	280	136	same outcome
+STAMP-0697	LOCAL	TAIL	PAY	S	ONE	clean	new	deliver	ACCEPT	X	1	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0698	LOCAL	TAIL	PAY	S	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0699	LOCAL	TAIL	PAY	S	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0700	LOCAL	TAIL	PAY	S	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0701	LOCAL	TAIL	PAY	S	TWO	clean	new	deliver	ACCEPT	IJ	1	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0702	LOCAL	TAIL	PAY	S	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0703	LOCAL	TAIL	PAY	S	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0704	LOCAL	TAIL	PAY	S	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0705	LOCAL	TAIL	PAY	S	CUT	clean	new	deliver	ACCEPT	IJ	2	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0706	LOCAL	TAIL	PAY	S	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0707	LOCAL	TAIL	PAY	S	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	3	384	128	64	same outcome
+STAMP-0708	LOCAL	TAIL	PAY	S	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	3	464	200	64	same outcome
+STAMP-0709	LOCAL	TAIL	PAY	Z	ONE	clean	new	deliver	ACCEPT	X	1	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0710	LOCAL	TAIL	PAY	Z	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0711	LOCAL	TAIL	PAY	Z	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0712	LOCAL	TAIL	PAY	Z	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0713	LOCAL	TAIL	PAY	Z	TWO	clean	new	deliver	ACCEPT	IJ	1	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0714	LOCAL	TAIL	PAY	Z	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0715	LOCAL	TAIL	PAY	Z	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0716	LOCAL	TAIL	PAY	Z	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0717	LOCAL	TAIL	PAY	Z	CUT	clean	new	deliver	ACCEPT	IJ	2	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0718	LOCAL	TAIL	PAY	Z	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0719	LOCAL	TAIL	PAY	Z	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	3	384	128	64	same outcome
+STAMP-0720	LOCAL	TAIL	PAY	Z	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	3	464	200	64	same outcome
+STAMP-0721	LOCAL	TAIL	MAIN	S	ONE	clean	new	deliver	ACCEPT	X	1	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0722	LOCAL	TAIL	MAIN	S	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0723	LOCAL	TAIL	MAIN	S	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0724	LOCAL	TAIL	MAIN	S	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0725	LOCAL	TAIL	MAIN	S	TWO	clean	new	deliver	ACCEPT	IJ	1	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0726	LOCAL	TAIL	MAIN	S	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0727	LOCAL	TAIL	MAIN	S	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0728	LOCAL	TAIL	MAIN	S	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0729	LOCAL	TAIL	MAIN	S	CUT	clean	new	deliver	ACCEPT	IJ	2	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0730	LOCAL	TAIL	MAIN	S	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0731	LOCAL	TAIL	MAIN	S	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	3	384	128	64	same outcome
+STAMP-0732	LOCAL	TAIL	MAIN	S	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	3	464	200	64	same outcome
+STAMP-0733	LOCAL	TAIL	MAIN	Z	ONE	clean	new	deliver	ACCEPT	X	1	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0734	LOCAL	TAIL	MAIN	Z	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0735	LOCAL	TAIL	MAIN	Z	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0736	LOCAL	TAIL	MAIN	Z	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0737	LOCAL	TAIL	MAIN	Z	TWO	clean	new	deliver	ACCEPT	IJ	1	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0738	LOCAL	TAIL	MAIN	Z	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0739	LOCAL	TAIL	MAIN	Z	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0740	LOCAL	TAIL	MAIN	Z	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0741	LOCAL	TAIL	MAIN	Z	CUT	clean	new	deliver	ACCEPT	IJ	2	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0742	LOCAL	TAIL	MAIN	Z	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0743	LOCAL	TAIL	MAIN	Z	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	3	384	128	64	same outcome
+STAMP-0744	LOCAL	TAIL	MAIN	Z	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	3	464	200	64	same outcome
+STAMP-0745	LOCAL	TAIL	GROUP	S	ONE	clean	new	deliver	ACCEPT	X	1	7	9	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-0746	LOCAL	TAIL	GROUP	S	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-0747	LOCAL	TAIL	GROUP	S	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	5	432	128	0	same outcome
+STAMP-0748	LOCAL	TAIL	GROUP	S	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	5	512	200	0	same outcome
+STAMP-0749	LOCAL	TAIL	GROUP	S	TWO	clean	new	deliver	ACCEPT	IJ	1	7	9	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-0750	LOCAL	TAIL	GROUP	S	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-0751	LOCAL	TAIL	GROUP	S	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	5	432	128	0	same outcome
+STAMP-0752	LOCAL	TAIL	GROUP	S	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	5	512	200	0	same outcome
+STAMP-0753	LOCAL	TAIL	GROUP	S	CUT	clean	new	deliver	ACCEPT	IJ	2	7	9	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-0754	LOCAL	TAIL	GROUP	S	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-0755	LOCAL	TAIL	GROUP	S	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	5	432	128	64	same outcome
+STAMP-0756	LOCAL	TAIL	GROUP	S	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	5	512	200	64	same outcome
+STAMP-0757	LOCAL	TAIL	GROUP	Z	ONE	clean	new	deliver	ACCEPT	X	1	9	7	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-0758	LOCAL	TAIL	GROUP	Z	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-0759	LOCAL	TAIL	GROUP	Z	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	5	432	128	0	same outcome
+STAMP-0760	LOCAL	TAIL	GROUP	Z	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	5	512	200	0	same outcome
+STAMP-0761	LOCAL	TAIL	GROUP	Z	TWO	clean	new	deliver	ACCEPT	IJ	1	9	7	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-0762	LOCAL	TAIL	GROUP	Z	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-0763	LOCAL	TAIL	GROUP	Z	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	5	432	128	0	same outcome
+STAMP-0764	LOCAL	TAIL	GROUP	Z	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	5	512	200	0	same outcome
+STAMP-0765	LOCAL	TAIL	GROUP	Z	CUT	clean	new	deliver	ACCEPT	IJ	2	9	7	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-0766	LOCAL	TAIL	GROUP	Z	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-0767	LOCAL	TAIL	GROUP	Z	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	5	432	128	64	same outcome
+STAMP-0768	LOCAL	TAIL	GROUP	Z	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	5	512	200	64	same outcome
+STAMP-0769	LOCAL	DROP	KEEP	S	ONE	clean	hit	deliver	ACCEPT	X	1	6	9	3	0	3	3	2	1	1	2	464	208	208	duplicate paid
+STAMP-0770	LOCAL	DROP	KEEP	S	ONE	soft	hit	receiver refuses	ACCEPT	X	1	8	9	1	2	1	1	2	1	1	3	464	208	208	wrong refusal site
+STAMP-0771	LOCAL	DROP	KEEP	S	ONE	hard	hit	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	1	0	2	384	136	0	unexpected rejection
+STAMP-0772	LOCAL	DROP	KEEP	S	ONE	late	hit	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	1	1	2	464	208	0	unexpected rejection
+STAMP-0773	LOCAL	DROP	KEEP	S	TWO	clean	new	deliver	ACCEPT	IJ	1	6	9	3	0	3	3	2	2	2	2	544	280	280	same outcome
+STAMP-0774	LOCAL	DROP	KEEP	S	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	8	9	1	2	1	1	2	2	1	3	464	208	208	same outcome
+STAMP-0775	LOCAL	DROP	KEEP	S	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	2	464	208	0	same outcome
+STAMP-0776	LOCAL	DROP	KEEP	S	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	2	2	544	280	0	same outcome
+STAMP-0777	LOCAL	DROP	KEEP	S	CUT	clean	new	deliver	ACCEPT	IJ	2	6	9	3	0	3	3	2	2	2	2	544	280	280	same outcome
+STAMP-0778	LOCAL	DROP	KEEP	S	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	8	9	1	2	1	1	2	2	1	3	464	208	208	same outcome
+STAMP-0779	LOCAL	DROP	KEEP	S	CUT	hard	new	receiver fault	REJECT	I	1	8	9	1	0	1	1	2	2	1	2	464	208	136	same outcome
+STAMP-0780	LOCAL	DROP	KEEP	S	CUT	late	new	cleanup refuses	REJECT	I	1	8	9	1	0	1	1	2	2	2	2	544	280	136	same outcome
+STAMP-0781	LOCAL	DROP	KEEP	Z	ONE	clean	new	deliver	ACCEPT	X	1	8	7	3	0	3	3	2	1	1	2	464	208	208	same outcome
+STAMP-0782	LOCAL	DROP	KEEP	Z	ONE	soft	new	receiver refuses	ACCEPT	X	1	8	9	1	2	1	1	2	1	1	3	464	208	208	same outcome
+STAMP-0783	LOCAL	DROP	KEEP	Z	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	1	0	2	384	136	0	same outcome
+STAMP-0784	LOCAL	DROP	KEEP	Z	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	1	1	2	464	208	0	same outcome
+STAMP-0785	LOCAL	DROP	KEEP	Z	TWO	clean	new	deliver	ACCEPT	IJ	1	8	7	3	0	3	3	2	2	2	2	544	280	280	same outcome
+STAMP-0786	LOCAL	DROP	KEEP	Z	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	8	9	1	2	1	1	2	2	1	3	464	208	208	same outcome
+STAMP-0787	LOCAL	DROP	KEEP	Z	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	2	464	208	0	same outcome
+STAMP-0788	LOCAL	DROP	KEEP	Z	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	2	2	544	280	0	same outcome
+STAMP-0789	LOCAL	DROP	KEEP	Z	CUT	clean	new	deliver	ACCEPT	IJ	2	8	7	3	0	3	3	2	2	2	2	544	280	280	same outcome
+STAMP-0790	LOCAL	DROP	KEEP	Z	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	8	9	1	2	1	1	2	2	1	3	464	208	208	same outcome
+STAMP-0791	LOCAL	DROP	KEEP	Z	CUT	hard	new	receiver fault	REJECT	I	1	8	9	1	0	1	1	2	2	1	2	464	208	136	same outcome
+STAMP-0792	LOCAL	DROP	KEEP	Z	CUT	late	new	cleanup refuses	REJECT	I	1	8	9	1	0	1	1	2	2	2	2	544	280	136	same outcome
+STAMP-0793	LOCAL	DROP	PAY	S	ONE	clean	new	deliver	ACCEPT	X	1	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0794	LOCAL	DROP	PAY	S	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0795	LOCAL	DROP	PAY	S	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0796	LOCAL	DROP	PAY	S	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0797	LOCAL	DROP	PAY	S	TWO	clean	new	deliver	ACCEPT	IJ	1	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0798	LOCAL	DROP	PAY	S	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0799	LOCAL	DROP	PAY	S	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0800	LOCAL	DROP	PAY	S	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0801	LOCAL	DROP	PAY	S	CUT	clean	new	deliver	ACCEPT	IJ	2	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0802	LOCAL	DROP	PAY	S	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0803	LOCAL	DROP	PAY	S	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	3	384	128	64	same outcome
+STAMP-0804	LOCAL	DROP	PAY	S	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	3	464	200	64	same outcome
+STAMP-0805	LOCAL	DROP	PAY	Z	ONE	clean	new	deliver	ACCEPT	X	1	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0806	LOCAL	DROP	PAY	Z	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0807	LOCAL	DROP	PAY	Z	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0808	LOCAL	DROP	PAY	Z	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0809	LOCAL	DROP	PAY	Z	TWO	clean	new	deliver	ACCEPT	IJ	1	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0810	LOCAL	DROP	PAY	Z	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0811	LOCAL	DROP	PAY	Z	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0812	LOCAL	DROP	PAY	Z	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0813	LOCAL	DROP	PAY	Z	CUT	clean	new	deliver	ACCEPT	IJ	2	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0814	LOCAL	DROP	PAY	Z	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0815	LOCAL	DROP	PAY	Z	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	3	384	128	64	same outcome
+STAMP-0816	LOCAL	DROP	PAY	Z	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	3	464	200	64	same outcome
+STAMP-0817	LOCAL	DROP	MAIN	S	ONE	clean	new	deliver	ACCEPT	X	1	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0818	LOCAL	DROP	MAIN	S	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0819	LOCAL	DROP	MAIN	S	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0820	LOCAL	DROP	MAIN	S	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0821	LOCAL	DROP	MAIN	S	TWO	clean	new	deliver	ACCEPT	IJ	1	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0822	LOCAL	DROP	MAIN	S	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0823	LOCAL	DROP	MAIN	S	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0824	LOCAL	DROP	MAIN	S	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0825	LOCAL	DROP	MAIN	S	CUT	clean	new	deliver	ACCEPT	IJ	2	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0826	LOCAL	DROP	MAIN	S	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0827	LOCAL	DROP	MAIN	S	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	3	384	128	64	same outcome
+STAMP-0828	LOCAL	DROP	MAIN	S	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	3	464	200	64	same outcome
+STAMP-0829	LOCAL	DROP	MAIN	Z	ONE	clean	new	deliver	ACCEPT	X	1	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0830	LOCAL	DROP	MAIN	Z	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0831	LOCAL	DROP	MAIN	Z	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0832	LOCAL	DROP	MAIN	Z	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0833	LOCAL	DROP	MAIN	Z	TWO	clean	new	deliver	ACCEPT	IJ	1	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0834	LOCAL	DROP	MAIN	Z	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0835	LOCAL	DROP	MAIN	Z	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0836	LOCAL	DROP	MAIN	Z	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0837	LOCAL	DROP	MAIN	Z	CUT	clean	new	deliver	ACCEPT	IJ	2	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0838	LOCAL	DROP	MAIN	Z	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0839	LOCAL	DROP	MAIN	Z	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	3	384	128	64	same outcome
+STAMP-0840	LOCAL	DROP	MAIN	Z	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	3	464	200	64	same outcome
+STAMP-0841	LOCAL	DROP	GROUP	S	ONE	clean	new	deliver	ACCEPT	X	1	7	9	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-0842	LOCAL	DROP	GROUP	S	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-0843	LOCAL	DROP	GROUP	S	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	5	432	128	0	same outcome
+STAMP-0844	LOCAL	DROP	GROUP	S	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	5	512	200	0	same outcome
+STAMP-0845	LOCAL	DROP	GROUP	S	TWO	clean	new	deliver	ACCEPT	IJ	1	7	9	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-0846	LOCAL	DROP	GROUP	S	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-0847	LOCAL	DROP	GROUP	S	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	5	432	128	0	same outcome
+STAMP-0848	LOCAL	DROP	GROUP	S	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	5	512	200	0	same outcome
+STAMP-0849	LOCAL	DROP	GROUP	S	CUT	clean	new	deliver	ACCEPT	IJ	2	7	9	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-0850	LOCAL	DROP	GROUP	S	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-0851	LOCAL	DROP	GROUP	S	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	5	432	128	64	same outcome
+STAMP-0852	LOCAL	DROP	GROUP	S	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	5	512	200	64	same outcome
+STAMP-0853	LOCAL	DROP	GROUP	Z	ONE	clean	new	deliver	ACCEPT	X	1	9	7	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-0854	LOCAL	DROP	GROUP	Z	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-0855	LOCAL	DROP	GROUP	Z	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	5	432	128	0	same outcome
+STAMP-0856	LOCAL	DROP	GROUP	Z	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	5	512	200	0	same outcome
+STAMP-0857	LOCAL	DROP	GROUP	Z	TWO	clean	new	deliver	ACCEPT	IJ	1	9	7	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-0858	LOCAL	DROP	GROUP	Z	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-0859	LOCAL	DROP	GROUP	Z	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	5	432	128	0	same outcome
+STAMP-0860	LOCAL	DROP	GROUP	Z	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	5	512	200	0	same outcome
+STAMP-0861	LOCAL	DROP	GROUP	Z	CUT	clean	new	deliver	ACCEPT	IJ	2	9	7	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-0862	LOCAL	DROP	GROUP	Z	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-0863	LOCAL	DROP	GROUP	Z	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	5	432	128	64	same outcome
+STAMP-0864	LOCAL	DROP	GROUP	Z	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	5	512	200	64	same outcome
+STAMP-0865	ONCE	PASS	KEEP	S	ONE	clean	hit	memory fault	REJECT	∅	0	9	9	0	0	∅	∅	1	1	0	2	304	64	0	fault for refusal
+STAMP-0866	ONCE	PASS	KEEP	S	ONE	soft	hit	memory fault	REJECT	∅	0	9	9	0	0	∅	∅	1	1	0	2	304	64	0	fault for refusal
+STAMP-0867	ONCE	PASS	KEEP	S	ONE	hard	hit	memory fault	REJECT	∅	0	9	9	0	0	∅	∅	1	1	0	2	304	64	0	fault for refusal
+STAMP-0868	ONCE	PASS	KEEP	S	ONE	late	hit	memory fault	REJECT	∅	0	9	9	0	0	∅	∅	1	1	0	2	304	64	0	fault for refusal
+STAMP-0869	ONCE	PASS	KEEP	S	TWO	clean	new	deliver	ACCEPT	IJ	1	6	9	3	0	3	3	2	2	2	2	544	280	280	same outcome
+STAMP-0870	ONCE	PASS	KEEP	S	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	8	9	1	2	1	1	2	2	1	3	464	208	208	same outcome
+STAMP-0871	ONCE	PASS	KEEP	S	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	2	464	208	0	same outcome
+STAMP-0872	ONCE	PASS	KEEP	S	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	2	2	544	280	0	same outcome
+STAMP-0873	ONCE	PASS	KEEP	S	CUT	clean	new	deliver	ACCEPT	IJ	2	6	9	3	0	3	3	2	2	2	2	544	280	280	same outcome
+STAMP-0874	ONCE	PASS	KEEP	S	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	8	9	1	2	1	1	2	2	1	3	464	208	208	same outcome
+STAMP-0875	ONCE	PASS	KEEP	S	CUT	hard	new	receiver fault	REJECT	I	1	8	9	1	0	1	1	2	2	1	2	464	208	136	same outcome
+STAMP-0876	ONCE	PASS	KEEP	S	CUT	late	new	cleanup refuses	REJECT	I	1	8	9	1	0	1	1	2	2	2	2	544	280	136	same outcome
+STAMP-0877	ONCE	PASS	KEEP	Z	ONE	clean	new	deliver	ACCEPT	X	1	8	7	3	0	3	3	2	1	1	2	464	208	208	same outcome
+STAMP-0878	ONCE	PASS	KEEP	Z	ONE	soft	new	receiver refuses	ACCEPT	X	1	8	9	1	2	1	1	2	1	1	3	464	208	208	same outcome
+STAMP-0879	ONCE	PASS	KEEP	Z	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	1	0	2	384	136	0	same outcome
+STAMP-0880	ONCE	PASS	KEEP	Z	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	1	1	2	464	208	0	same outcome
+STAMP-0881	ONCE	PASS	KEEP	Z	TWO	clean	new	deliver	ACCEPT	IJ	1	8	7	3	0	3	3	2	2	2	2	544	280	280	same outcome
+STAMP-0882	ONCE	PASS	KEEP	Z	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	8	9	1	2	1	1	2	2	1	3	464	208	208	same outcome
+STAMP-0883	ONCE	PASS	KEEP	Z	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	2	464	208	0	same outcome
+STAMP-0884	ONCE	PASS	KEEP	Z	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	2	2	544	280	0	same outcome
+STAMP-0885	ONCE	PASS	KEEP	Z	CUT	clean	new	deliver	ACCEPT	IJ	2	8	7	3	0	3	3	2	2	2	2	544	280	280	same outcome
+STAMP-0886	ONCE	PASS	KEEP	Z	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	8	9	1	2	1	1	2	2	1	3	464	208	208	same outcome
+STAMP-0887	ONCE	PASS	KEEP	Z	CUT	hard	new	receiver fault	REJECT	I	1	8	9	1	0	1	1	2	2	1	2	464	208	136	same outcome
+STAMP-0888	ONCE	PASS	KEEP	Z	CUT	late	new	cleanup refuses	REJECT	I	1	8	9	1	0	1	1	2	2	2	2	544	280	136	same outcome
+STAMP-0889	ONCE	PASS	PAY	S	ONE	clean	new	deliver	ACCEPT	X	1	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0890	ONCE	PASS	PAY	S	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0891	ONCE	PASS	PAY	S	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0892	ONCE	PASS	PAY	S	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0893	ONCE	PASS	PAY	S	TWO	clean	new	deliver	ACCEPT	IJ	1	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0894	ONCE	PASS	PAY	S	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0895	ONCE	PASS	PAY	S	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0896	ONCE	PASS	PAY	S	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0897	ONCE	PASS	PAY	S	CUT	clean	new	deliver	ACCEPT	IJ	2	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0898	ONCE	PASS	PAY	S	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0899	ONCE	PASS	PAY	S	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	3	384	128	64	same outcome
+STAMP-0900	ONCE	PASS	PAY	S	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	3	464	200	64	same outcome
+STAMP-0901	ONCE	PASS	PAY	Z	ONE	clean	new	deliver	ACCEPT	X	1	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0902	ONCE	PASS	PAY	Z	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0903	ONCE	PASS	PAY	Z	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0904	ONCE	PASS	PAY	Z	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0905	ONCE	PASS	PAY	Z	TWO	clean	new	deliver	ACCEPT	IJ	1	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0906	ONCE	PASS	PAY	Z	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0907	ONCE	PASS	PAY	Z	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0908	ONCE	PASS	PAY	Z	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0909	ONCE	PASS	PAY	Z	CUT	clean	new	deliver	ACCEPT	IJ	2	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0910	ONCE	PASS	PAY	Z	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0911	ONCE	PASS	PAY	Z	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	3	384	128	64	same outcome
+STAMP-0912	ONCE	PASS	PAY	Z	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	3	464	200	64	same outcome
+STAMP-0913	ONCE	PASS	MAIN	S	ONE	clean	new	deliver	ACCEPT	X	1	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0914	ONCE	PASS	MAIN	S	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0915	ONCE	PASS	MAIN	S	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0916	ONCE	PASS	MAIN	S	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0917	ONCE	PASS	MAIN	S	TWO	clean	new	deliver	ACCEPT	IJ	1	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0918	ONCE	PASS	MAIN	S	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0919	ONCE	PASS	MAIN	S	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0920	ONCE	PASS	MAIN	S	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0921	ONCE	PASS	MAIN	S	CUT	clean	new	deliver	ACCEPT	IJ	2	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0922	ONCE	PASS	MAIN	S	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0923	ONCE	PASS	MAIN	S	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	3	384	128	64	same outcome
+STAMP-0924	ONCE	PASS	MAIN	S	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	3	464	200	64	same outcome
+STAMP-0925	ONCE	PASS	MAIN	Z	ONE	clean	new	deliver	ACCEPT	X	1	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0926	ONCE	PASS	MAIN	Z	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0927	ONCE	PASS	MAIN	Z	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0928	ONCE	PASS	MAIN	Z	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0929	ONCE	PASS	MAIN	Z	TWO	clean	new	deliver	ACCEPT	IJ	1	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0930	ONCE	PASS	MAIN	Z	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0931	ONCE	PASS	MAIN	Z	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0932	ONCE	PASS	MAIN	Z	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0933	ONCE	PASS	MAIN	Z	CUT	clean	new	deliver	ACCEPT	IJ	2	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0934	ONCE	PASS	MAIN	Z	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0935	ONCE	PASS	MAIN	Z	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	3	384	128	64	same outcome
+STAMP-0936	ONCE	PASS	MAIN	Z	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	3	464	200	64	same outcome
+STAMP-0937	ONCE	PASS	GROUP	S	ONE	clean	new	deliver	ACCEPT	X	1	7	9	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-0938	ONCE	PASS	GROUP	S	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-0939	ONCE	PASS	GROUP	S	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	5	432	128	0	same outcome
+STAMP-0940	ONCE	PASS	GROUP	S	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	5	512	200	0	same outcome
+STAMP-0941	ONCE	PASS	GROUP	S	TWO	clean	new	deliver	ACCEPT	IJ	1	7	9	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-0942	ONCE	PASS	GROUP	S	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-0943	ONCE	PASS	GROUP	S	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	5	432	128	0	same outcome
+STAMP-0944	ONCE	PASS	GROUP	S	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	5	512	200	0	same outcome
+STAMP-0945	ONCE	PASS	GROUP	S	CUT	clean	new	deliver	ACCEPT	IJ	2	7	9	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-0946	ONCE	PASS	GROUP	S	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-0947	ONCE	PASS	GROUP	S	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	5	432	128	64	same outcome
+STAMP-0948	ONCE	PASS	GROUP	S	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	5	512	200	64	same outcome
+STAMP-0949	ONCE	PASS	GROUP	Z	ONE	clean	new	deliver	ACCEPT	X	1	9	7	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-0950	ONCE	PASS	GROUP	Z	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-0951	ONCE	PASS	GROUP	Z	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	5	432	128	0	same outcome
+STAMP-0952	ONCE	PASS	GROUP	Z	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	5	512	200	0	same outcome
+STAMP-0953	ONCE	PASS	GROUP	Z	TWO	clean	new	deliver	ACCEPT	IJ	1	9	7	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-0954	ONCE	PASS	GROUP	Z	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-0955	ONCE	PASS	GROUP	Z	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	5	432	128	0	same outcome
+STAMP-0956	ONCE	PASS	GROUP	Z	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	5	512	200	0	same outcome
+STAMP-0957	ONCE	PASS	GROUP	Z	CUT	clean	new	deliver	ACCEPT	IJ	2	9	7	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-0958	ONCE	PASS	GROUP	Z	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-0959	ONCE	PASS	GROUP	Z	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	5	432	128	64	same outcome
+STAMP-0960	ONCE	PASS	GROUP	Z	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	5	512	200	64	same outcome
+STAMP-0961	ONCE	TAIL	KEEP	S	ONE	clean	hit	memory fault	REJECT	∅	0	9	9	0	0	∅	∅	1	1	0	2	304	64	0	fault for refusal
+STAMP-0962	ONCE	TAIL	KEEP	S	ONE	soft	hit	memory fault	REJECT	∅	0	9	9	0	0	∅	∅	1	1	0	2	304	64	0	fault for refusal
+STAMP-0963	ONCE	TAIL	KEEP	S	ONE	hard	hit	memory fault	REJECT	∅	0	9	9	0	0	∅	∅	1	1	0	2	304	64	0	fault for refusal
+STAMP-0964	ONCE	TAIL	KEEP	S	ONE	late	hit	memory fault	REJECT	∅	0	9	9	0	0	∅	∅	1	1	0	2	304	64	0	fault for refusal
+STAMP-0965	ONCE	TAIL	KEEP	S	TWO	clean	new	deliver	ACCEPT	IJ	1	6	9	3	0	3	3	2	2	2	2	544	280	280	same outcome
+STAMP-0966	ONCE	TAIL	KEEP	S	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	8	9	1	2	1	1	2	2	1	3	464	208	208	same outcome
+STAMP-0967	ONCE	TAIL	KEEP	S	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	2	464	208	0	same outcome
+STAMP-0968	ONCE	TAIL	KEEP	S	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	2	2	544	280	0	same outcome
+STAMP-0969	ONCE	TAIL	KEEP	S	CUT	clean	new	deliver	ACCEPT	IJ	2	6	9	3	0	3	3	2	2	2	2	544	280	280	same outcome
+STAMP-0970	ONCE	TAIL	KEEP	S	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	8	9	1	2	1	1	2	2	1	3	464	208	208	same outcome
+STAMP-0971	ONCE	TAIL	KEEP	S	CUT	hard	new	receiver fault	REJECT	I	1	8	9	1	0	1	1	2	2	1	2	464	208	136	same outcome
+STAMP-0972	ONCE	TAIL	KEEP	S	CUT	late	new	cleanup refuses	REJECT	I	1	8	9	1	0	1	1	2	2	2	2	544	280	136	same outcome
+STAMP-0973	ONCE	TAIL	KEEP	Z	ONE	clean	new	deliver	ACCEPT	X	1	8	7	3	0	3	3	2	1	1	2	464	208	208	same outcome
+STAMP-0974	ONCE	TAIL	KEEP	Z	ONE	soft	new	receiver refuses	ACCEPT	X	1	8	9	1	2	1	1	2	1	1	3	464	208	208	same outcome
+STAMP-0975	ONCE	TAIL	KEEP	Z	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	1	0	2	384	136	0	same outcome
+STAMP-0976	ONCE	TAIL	KEEP	Z	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	1	1	2	464	208	0	same outcome
+STAMP-0977	ONCE	TAIL	KEEP	Z	TWO	clean	new	deliver	ACCEPT	IJ	1	8	7	3	0	3	3	2	2	2	2	544	280	280	same outcome
+STAMP-0978	ONCE	TAIL	KEEP	Z	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	8	9	1	2	1	1	2	2	1	3	464	208	208	same outcome
+STAMP-0979	ONCE	TAIL	KEEP	Z	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	2	464	208	0	same outcome
+STAMP-0980	ONCE	TAIL	KEEP	Z	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	2	2	544	280	0	same outcome
+STAMP-0981	ONCE	TAIL	KEEP	Z	CUT	clean	new	deliver	ACCEPT	IJ	2	8	7	3	0	3	3	2	2	2	2	544	280	280	same outcome
+STAMP-0982	ONCE	TAIL	KEEP	Z	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	8	9	1	2	1	1	2	2	1	3	464	208	208	same outcome
+STAMP-0983	ONCE	TAIL	KEEP	Z	CUT	hard	new	receiver fault	REJECT	I	1	8	9	1	0	1	1	2	2	1	2	464	208	136	same outcome
+STAMP-0984	ONCE	TAIL	KEEP	Z	CUT	late	new	cleanup refuses	REJECT	I	1	8	9	1	0	1	1	2	2	2	2	544	280	136	same outcome
+STAMP-0985	ONCE	TAIL	PAY	S	ONE	clean	new	deliver	ACCEPT	X	1	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0986	ONCE	TAIL	PAY	S	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0987	ONCE	TAIL	PAY	S	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0988	ONCE	TAIL	PAY	S	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0989	ONCE	TAIL	PAY	S	TWO	clean	new	deliver	ACCEPT	IJ	1	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0990	ONCE	TAIL	PAY	S	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0991	ONCE	TAIL	PAY	S	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-0992	ONCE	TAIL	PAY	S	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-0993	ONCE	TAIL	PAY	S	CUT	clean	new	deliver	ACCEPT	IJ	2	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0994	ONCE	TAIL	PAY	S	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0995	ONCE	TAIL	PAY	S	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	3	384	128	64	same outcome
+STAMP-0996	ONCE	TAIL	PAY	S	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	3	464	200	64	same outcome
+STAMP-0997	ONCE	TAIL	PAY	Z	ONE	clean	new	deliver	ACCEPT	X	1	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-0998	ONCE	TAIL	PAY	Z	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-0999	ONCE	TAIL	PAY	Z	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-1000	ONCE	TAIL	PAY	Z	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-1001	ONCE	TAIL	PAY	Z	TWO	clean	new	deliver	ACCEPT	IJ	1	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-1002	ONCE	TAIL	PAY	Z	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-1003	ONCE	TAIL	PAY	Z	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-1004	ONCE	TAIL	PAY	Z	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-1005	ONCE	TAIL	PAY	Z	CUT	clean	new	deliver	ACCEPT	IJ	2	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-1006	ONCE	TAIL	PAY	Z	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-1007	ONCE	TAIL	PAY	Z	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	3	384	128	64	same outcome
+STAMP-1008	ONCE	TAIL	PAY	Z	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	3	464	200	64	same outcome
+STAMP-1009	ONCE	TAIL	MAIN	S	ONE	clean	new	deliver	ACCEPT	X	1	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-1010	ONCE	TAIL	MAIN	S	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-1011	ONCE	TAIL	MAIN	S	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-1012	ONCE	TAIL	MAIN	S	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-1013	ONCE	TAIL	MAIN	S	TWO	clean	new	deliver	ACCEPT	IJ	1	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-1014	ONCE	TAIL	MAIN	S	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-1015	ONCE	TAIL	MAIN	S	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-1016	ONCE	TAIL	MAIN	S	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-1017	ONCE	TAIL	MAIN	S	CUT	clean	new	deliver	ACCEPT	IJ	2	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-1018	ONCE	TAIL	MAIN	S	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-1019	ONCE	TAIL	MAIN	S	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	3	384	128	64	same outcome
+STAMP-1020	ONCE	TAIL	MAIN	S	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	3	464	200	64	same outcome
+STAMP-1021	ONCE	TAIL	MAIN	Z	ONE	clean	new	deliver	ACCEPT	X	1	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-1022	ONCE	TAIL	MAIN	Z	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-1023	ONCE	TAIL	MAIN	Z	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-1024	ONCE	TAIL	MAIN	Z	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-1025	ONCE	TAIL	MAIN	Z	TWO	clean	new	deliver	ACCEPT	IJ	1	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-1026	ONCE	TAIL	MAIN	Z	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-1027	ONCE	TAIL	MAIN	Z	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-1028	ONCE	TAIL	MAIN	Z	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-1029	ONCE	TAIL	MAIN	Z	CUT	clean	new	deliver	ACCEPT	IJ	2	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-1030	ONCE	TAIL	MAIN	Z	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-1031	ONCE	TAIL	MAIN	Z	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	3	384	128	64	same outcome
+STAMP-1032	ONCE	TAIL	MAIN	Z	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	3	464	200	64	same outcome
+STAMP-1033	ONCE	TAIL	GROUP	S	ONE	clean	new	deliver	ACCEPT	X	1	7	9	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-1034	ONCE	TAIL	GROUP	S	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-1035	ONCE	TAIL	GROUP	S	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	5	432	128	0	same outcome
+STAMP-1036	ONCE	TAIL	GROUP	S	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	5	512	200	0	same outcome
+STAMP-1037	ONCE	TAIL	GROUP	S	TWO	clean	new	deliver	ACCEPT	IJ	1	7	9	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-1038	ONCE	TAIL	GROUP	S	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-1039	ONCE	TAIL	GROUP	S	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	5	432	128	0	same outcome
+STAMP-1040	ONCE	TAIL	GROUP	S	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	5	512	200	0	same outcome
+STAMP-1041	ONCE	TAIL	GROUP	S	CUT	clean	new	deliver	ACCEPT	IJ	2	7	9	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-1042	ONCE	TAIL	GROUP	S	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-1043	ONCE	TAIL	GROUP	S	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	5	432	128	64	same outcome
+STAMP-1044	ONCE	TAIL	GROUP	S	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	5	512	200	64	same outcome
+STAMP-1045	ONCE	TAIL	GROUP	Z	ONE	clean	new	deliver	ACCEPT	X	1	9	7	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-1046	ONCE	TAIL	GROUP	Z	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-1047	ONCE	TAIL	GROUP	Z	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	5	432	128	0	same outcome
+STAMP-1048	ONCE	TAIL	GROUP	Z	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	5	512	200	0	same outcome
+STAMP-1049	ONCE	TAIL	GROUP	Z	TWO	clean	new	deliver	ACCEPT	IJ	1	9	7	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-1050	ONCE	TAIL	GROUP	Z	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-1051	ONCE	TAIL	GROUP	Z	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	5	432	128	0	same outcome
+STAMP-1052	ONCE	TAIL	GROUP	Z	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	5	512	200	0	same outcome
+STAMP-1053	ONCE	TAIL	GROUP	Z	CUT	clean	new	deliver	ACCEPT	IJ	2	9	7	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-1054	ONCE	TAIL	GROUP	Z	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-1055	ONCE	TAIL	GROUP	Z	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	5	432	128	64	same outcome
+STAMP-1056	ONCE	TAIL	GROUP	Z	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	5	512	200	64	same outcome
+STAMP-1057	ONCE	DROP	KEEP	S	ONE	clean	hit	memory fault	REJECT	∅	0	9	9	0	0	∅	∅	1	1	0	2	304	64	0	fault for refusal
+STAMP-1058	ONCE	DROP	KEEP	S	ONE	soft	hit	memory fault	REJECT	∅	0	9	9	0	0	∅	∅	1	1	0	2	304	64	0	fault for refusal
+STAMP-1059	ONCE	DROP	KEEP	S	ONE	hard	hit	memory fault	REJECT	∅	0	9	9	0	0	∅	∅	1	1	0	2	304	64	0	fault for refusal
+STAMP-1060	ONCE	DROP	KEEP	S	ONE	late	hit	memory fault	REJECT	∅	0	9	9	0	0	∅	∅	1	1	0	2	304	64	0	fault for refusal
+STAMP-1061	ONCE	DROP	KEEP	S	TWO	clean	new	deliver	ACCEPT	IJ	1	6	9	3	0	3	3	2	2	2	2	544	280	280	same outcome
+STAMP-1062	ONCE	DROP	KEEP	S	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	8	9	1	2	1	1	2	2	1	3	464	208	208	same outcome
+STAMP-1063	ONCE	DROP	KEEP	S	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	2	464	208	0	same outcome
+STAMP-1064	ONCE	DROP	KEEP	S	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	2	2	544	280	0	same outcome
+STAMP-1065	ONCE	DROP	KEEP	S	CUT	clean	new	deliver	ACCEPT	IJ	2	6	9	3	0	3	3	2	2	2	2	544	280	280	same outcome
+STAMP-1066	ONCE	DROP	KEEP	S	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	8	9	1	2	1	1	2	2	1	3	464	208	208	same outcome
+STAMP-1067	ONCE	DROP	KEEP	S	CUT	hard	new	receiver fault	REJECT	I	1	8	9	1	0	1	1	2	2	1	2	464	208	136	same outcome
+STAMP-1068	ONCE	DROP	KEEP	S	CUT	late	new	cleanup refuses	REJECT	I	1	8	9	1	0	1	1	2	2	2	2	544	280	136	same outcome
+STAMP-1069	ONCE	DROP	KEEP	Z	ONE	clean	new	deliver	ACCEPT	X	1	8	7	3	0	3	3	2	1	1	2	464	208	208	same outcome
+STAMP-1070	ONCE	DROP	KEEP	Z	ONE	soft	new	receiver refuses	ACCEPT	X	1	8	9	1	2	1	1	2	1	1	3	464	208	208	same outcome
+STAMP-1071	ONCE	DROP	KEEP	Z	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	1	0	2	384	136	0	same outcome
+STAMP-1072	ONCE	DROP	KEEP	Z	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	1	1	2	464	208	0	same outcome
+STAMP-1073	ONCE	DROP	KEEP	Z	TWO	clean	new	deliver	ACCEPT	IJ	1	8	7	3	0	3	3	2	2	2	2	544	280	280	same outcome
+STAMP-1074	ONCE	DROP	KEEP	Z	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	8	9	1	2	1	1	2	2	1	3	464	208	208	same outcome
+STAMP-1075	ONCE	DROP	KEEP	Z	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	2	464	208	0	same outcome
+STAMP-1076	ONCE	DROP	KEEP	Z	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	2	2	544	280	0	same outcome
+STAMP-1077	ONCE	DROP	KEEP	Z	CUT	clean	new	deliver	ACCEPT	IJ	2	8	7	3	0	3	3	2	2	2	2	544	280	280	same outcome
+STAMP-1078	ONCE	DROP	KEEP	Z	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	8	9	1	2	1	1	2	2	1	3	464	208	208	same outcome
+STAMP-1079	ONCE	DROP	KEEP	Z	CUT	hard	new	receiver fault	REJECT	I	1	8	9	1	0	1	1	2	2	1	2	464	208	136	same outcome
+STAMP-1080	ONCE	DROP	KEEP	Z	CUT	late	new	cleanup refuses	REJECT	I	1	8	9	1	0	1	1	2	2	2	2	544	280	136	same outcome
+STAMP-1081	ONCE	DROP	PAY	S	ONE	clean	new	deliver	ACCEPT	X	1	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-1082	ONCE	DROP	PAY	S	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-1083	ONCE	DROP	PAY	S	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-1084	ONCE	DROP	PAY	S	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-1085	ONCE	DROP	PAY	S	TWO	clean	new	deliver	ACCEPT	IJ	1	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-1086	ONCE	DROP	PAY	S	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-1087	ONCE	DROP	PAY	S	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-1088	ONCE	DROP	PAY	S	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-1089	ONCE	DROP	PAY	S	CUT	clean	new	deliver	ACCEPT	IJ	2	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-1090	ONCE	DROP	PAY	S	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-1091	ONCE	DROP	PAY	S	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	3	384	128	64	same outcome
+STAMP-1092	ONCE	DROP	PAY	S	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	3	464	200	64	same outcome
+STAMP-1093	ONCE	DROP	PAY	Z	ONE	clean	new	deliver	ACCEPT	X	1	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-1094	ONCE	DROP	PAY	Z	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-1095	ONCE	DROP	PAY	Z	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-1096	ONCE	DROP	PAY	Z	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-1097	ONCE	DROP	PAY	Z	TWO	clean	new	deliver	ACCEPT	IJ	1	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-1098	ONCE	DROP	PAY	Z	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-1099	ONCE	DROP	PAY	Z	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-1100	ONCE	DROP	PAY	Z	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-1101	ONCE	DROP	PAY	Z	CUT	clean	new	deliver	ACCEPT	IJ	2	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-1102	ONCE	DROP	PAY	Z	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-1103	ONCE	DROP	PAY	Z	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	3	384	128	64	same outcome
+STAMP-1104	ONCE	DROP	PAY	Z	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	3	464	200	64	same outcome
+STAMP-1105	ONCE	DROP	MAIN	S	ONE	clean	new	deliver	ACCEPT	X	1	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-1106	ONCE	DROP	MAIN	S	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-1107	ONCE	DROP	MAIN	S	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-1108	ONCE	DROP	MAIN	S	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-1109	ONCE	DROP	MAIN	S	TWO	clean	new	deliver	ACCEPT	IJ	1	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-1110	ONCE	DROP	MAIN	S	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-1111	ONCE	DROP	MAIN	S	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-1112	ONCE	DROP	MAIN	S	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-1113	ONCE	DROP	MAIN	S	CUT	clean	new	deliver	ACCEPT	IJ	2	7	9	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-1114	ONCE	DROP	MAIN	S	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-1115	ONCE	DROP	MAIN	S	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	3	384	128	64	same outcome
+STAMP-1116	ONCE	DROP	MAIN	S	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	3	464	200	64	same outcome
+STAMP-1117	ONCE	DROP	MAIN	Z	ONE	clean	new	deliver	ACCEPT	X	1	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-1118	ONCE	DROP	MAIN	Z	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-1119	ONCE	DROP	MAIN	Z	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-1120	ONCE	DROP	MAIN	Z	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-1121	ONCE	DROP	MAIN	Z	TWO	clean	new	deliver	ACCEPT	IJ	1	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-1122	ONCE	DROP	MAIN	Z	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-1123	ONCE	DROP	MAIN	Z	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	3	384	128	0	same outcome
+STAMP-1124	ONCE	DROP	MAIN	Z	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	3	464	200	0	same outcome
+STAMP-1125	ONCE	DROP	MAIN	Z	CUT	clean	new	deliver	ACCEPT	IJ	2	9	7	2	1	2	2	2	2	1	3	464	200	200	same outcome
+STAMP-1126	ONCE	DROP	MAIN	Z	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	4	384	128	128	same outcome
+STAMP-1127	ONCE	DROP	MAIN	Z	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	3	384	128	64	same outcome
+STAMP-1128	ONCE	DROP	MAIN	Z	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	3	464	200	64	same outcome
+STAMP-1129	ONCE	DROP	GROUP	S	ONE	clean	new	deliver	ACCEPT	X	1	7	9	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-1130	ONCE	DROP	GROUP	S	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-1131	ONCE	DROP	GROUP	S	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	5	432	128	0	same outcome
+STAMP-1132	ONCE	DROP	GROUP	S	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	5	512	200	0	same outcome
+STAMP-1133	ONCE	DROP	GROUP	S	TWO	clean	new	deliver	ACCEPT	IJ	1	7	9	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-1134	ONCE	DROP	GROUP	S	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-1135	ONCE	DROP	GROUP	S	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	5	432	128	0	same outcome
+STAMP-1136	ONCE	DROP	GROUP	S	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	5	512	200	0	same outcome
+STAMP-1137	ONCE	DROP	GROUP	S	CUT	clean	new	deliver	ACCEPT	IJ	2	7	9	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-1138	ONCE	DROP	GROUP	S	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-1139	ONCE	DROP	GROUP	S	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	5	432	128	64	same outcome
+STAMP-1140	ONCE	DROP	GROUP	S	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	5	512	200	64	same outcome
+STAMP-1141	ONCE	DROP	GROUP	Z	ONE	clean	new	deliver	ACCEPT	X	1	9	7	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-1142	ONCE	DROP	GROUP	Z	ONE	soft	new	receiver refuses	ACCEPT	X	1	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-1143	ONCE	DROP	GROUP	Z	ONE	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	5	432	128	0	same outcome
+STAMP-1144	ONCE	DROP	GROUP	Z	ONE	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	5	512	200	0	same outcome
+STAMP-1145	ONCE	DROP	GROUP	Z	TWO	clean	new	deliver	ACCEPT	IJ	1	9	7	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-1146	ONCE	DROP	GROUP	Z	TWO	soft	new	receiver refuses	ACCEPT	IJ	1	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-1147	ONCE	DROP	GROUP	Z	TWO	hard	new	receiver fault	REJECT	∅	0	9	9	0	0	∅	∅	2	2	0	5	432	128	0	same outcome
+STAMP-1148	ONCE	DROP	GROUP	Z	TWO	late	new	cleanup refuses	REJECT	∅	0	9	9	0	0	∅	∅	2	2	1	5	512	200	0	same outcome
+STAMP-1149	ONCE	DROP	GROUP	Z	CUT	clean	new	deliver	ACCEPT	IJ	2	9	7	2	1	2	2	2	2	1	5	512	200	200	same outcome
+STAMP-1150	ONCE	DROP	GROUP	Z	CUT	soft	new	receiver refuses	ACCEPT	IJ	2	9	9	0	3	∅	∅	2	2	0	6	432	128	128	same outcome
+STAMP-1151	ONCE	DROP	GROUP	Z	CUT	hard	new	receiver fault	REJECT	I	1	9	9	0	1	∅	∅	2	2	0	5	432	128	64	same outcome
+STAMP-1152	ONCE	DROP	GROUP	Z	CUT	late	new	cleanup refuses	REJECT	I	1	9	9	0	1	∅	∅	2	2	1	5	512	200	64	same outcome

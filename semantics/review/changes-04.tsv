@@ -1,0 +1,14 @@
+id	field	change	edition_03	edition_04	reason
+LIF-008	observe	REVISE	Two identities and first r posted before the second debit at S	Two identities. S goes 32→31→29 before r=2 is posted, then to 26 in the second transaction	Two separate debits precede the first cleanup
+LIF-021	discard	REVISE	Both b attempts in first Main, d payment and old b2	Both b attempts in the first child M(bb) of K, the d payment and the earlier b2 registration	The preceding M(a) and its registration survive
+LIF-029	observe	CLARIFY	At first V read 4,2,32 and 800000000,400000000 zhu. Second D rewrites identical r	At first V read 4,2,32 and 800000000,400000000 zhu. D(a), third callback of the second booking, rewrites identical r	Specify both the booking and callback ordinal
+LIF-048	path	CLARIFY	B's confirmed mark supplies 2, new a refuses 32 as in LIF-043	B.Deferred borrows the confirmed L.mark returning 2. New a refuses 32 as in LIF-043	Separate the code provider from the calling venue
+HLD-019	next	REVISE	Next eligible height 1000000 with owner B	Cooldown threshold 1000000. Earliest next candidate 1000001 with owner B	The retained block already occupies height H
+HLD-021	next	REVISE	Next eligible height 1000000 with owner A	Cooldown threshold 1000000. Earliest next candidate 1000001 with owner A	The retained block already occupies height H
+HLD-022	next	REVISE	Next eligible height 1000000 with owner A	Cooldown threshold 1000000. Earliest next candidate 1000001 with owner A	The retained block already occupies height H
+HLD-023	next	REVISE	Next eligible height 1000000 with owner A	Cooldown threshold 1000000. Earliest next candidate 1000001 with owner A	The retained block already occupies height H
+HLD-025	next	REVISE	Next eligible height 1000000 with owner A	Cooldown threshold 1000000. Earliest next candidate 1000001 with owner A	The retained block already occupies height H
+HLD-029	next	REVISE	Next eligible height 1000000 with owner A	Cooldown threshold 1000000. Earliest next candidate 1000001 with owner A	The retained block already occupies height H
+HLD-030	next	REVISE	Next eligible height 1000000 with owner A	Cooldown threshold 1000000. Earliest next candidate 1000001 with owner A	The retained block already occupies height H
+HLD-031	next	REVISE	Next eligible height 1000000 with owner A	Cooldown threshold 1000000. Earliest next candidate 1000001 with owner A	The retained block already occupies height H
+HLD-056	next	REVISE	Next eligible height 1000000 with owner A	Cooldown threshold 1000000. Earliest next candidate 1000001 with owner A	The retained block already occupies height H

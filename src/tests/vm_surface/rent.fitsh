@@ -1,0 +1,57 @@
+pragma fitsh 1.0.0
+contract RentBoundary {
+    function check(k: bytes, live: u64, recovery: u64) -> u64 {
+        var stat = storage_stat(k)
+        assert item_get(stat, 0) == live
+        assert item_get(stat, 1) == recovery
+        return 1
+    }
+    function external start() -> u64 {
+        storage_new("start", block_height(), 5)
+        storage_new("plain", "A", 1)
+        storage_new("cold", "B", 1)
+        storage_new("renew", "C", 1)
+        storage_recv("cold", 1)
+        storage_recv("renew", 1)
+        self.check("plain", 100, 0)
+        self.check("cold", 100, 100)
+        self.check("renew", 100, 100)
+        return 1
+    }
+    function external last_live() -> u64 {
+        assert block_height() - (storage_load("start") as u64) == 99
+        self.check("plain", 1, 0)
+        self.check("cold", 1, 100)
+        assert storage_load("cold") == "B"
+        return 1
+    }
+    function external read_inactive() -> bytes {
+        storage_edit("start", 0 as u64)
+        return storage_load("cold")
+    }
+    function external recover() -> u64 {
+        assert block_height() - (storage_load("start") as u64) == 100
+        assert storage_stat("plain") is nil
+        assert storage_load("plain") is nil
+        self.check("cold", 0, 100)
+        self.check("renew", 0, 100)
+        storage_rent("renew", 2)
+        self.check("renew", 200, 100)
+        assert storage_load("renew") == "C"
+        return 1
+    }
+    function external last_recovery() -> u64 {
+        assert block_height() - (storage_load("start") as u64) == 199
+        self.check("cold", 0, 1)
+        self.check("renew", 101, 100)
+        return 1
+    }
+    function external expired() -> u64 {
+        assert block_height() - (storage_load("start") as u64) == 200
+        assert storage_stat("cold") is nil
+        assert storage_load("cold") is nil
+        self.check("renew", 100, 100)
+        assert storage_load("renew") == "C"
+        return 1
+    }
+}

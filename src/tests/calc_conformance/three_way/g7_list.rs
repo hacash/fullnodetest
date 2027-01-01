@@ -74,7 +74,17 @@ fn g7_list_create_literal_three_modes() {
             Obs::Ok(4u64.to_be_bytes().to_vec()),
             "mode {m:?} drifted"
         );
-        census::record_case(&format!("op:IRLIST:{}", mode_name(m)), "g7.create.modes");
+        census::record_case(&format!("op:IRLISTR:{}", mode_name(m)), "g7.create.modes");
+        let update = "var l = [1u64, 2u64]\nl[0] += 3u64\nreturn l[0] as bytes";
+        let out = harness::assert3_full(
+            update,
+            &[0u8],
+            None,
+            &meta_mode(m),
+            harness::DEFAULT_RUST_OBS,
+        );
+        assert_eq!(out, Obs::Ok(4u64.to_be_bytes().to_vec()), "mode {m:?}");
+        census::record_case(&format!("op:IRLIST:{}", mode_name(m)), "g7.update.modes");
     }
     census::record_case("s:list-rodata", "g7.create.modes");
 }

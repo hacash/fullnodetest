@@ -231,7 +231,7 @@ pub fn register(r: &mut TestRegistry) {
             ));
             s.push(expect_reject(
                 "nested EXTACTION refused",
-                "ActDisabled(363): action not supported in current call context",
+                "ActDisabled(223): action not supported in current call context",
             ));
             s
         },

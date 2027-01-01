@@ -106,7 +106,7 @@ return 0"#
                 gas_max: 64,
                 lib_bindings: vec![],
                 fit_body: r#"var sink = {{TransferSink}}
-var held = hacd_name_list(sink, "\x00\x00\x00", "\x00\x00\x01")
+var held = "ZIYNAW"
 assert size(held) == 6
 transfer_hacd_from(sink, 0x01 ++ held)
 return 0"#
@@ -182,7 +182,7 @@ return 0"#
                 gas_max: 64,
                 lib_bindings: vec![],
                 fit_body: r#"var sink = {{TransferSink}}
-var held = hacd_name_list(sink, "\x00\x00\x00", "\x00\x00\x01")
+var held = "IAINSB"
 assert size(held) == 6
 transfer_hacd_from_to(sink, {1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9}, 0x01 ++ held)
 return 0"#

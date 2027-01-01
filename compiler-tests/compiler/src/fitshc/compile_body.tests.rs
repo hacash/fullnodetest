@@ -1,13 +1,43 @@
 #[cfg(test)]
-use crate::ir::FitOps;
-
-#[cfg(test)]
-use crate::ir::drop_irblock_wrap;
+use crate::ir::{encode_body, lower};
 
 #[cfg(test)]
 mod compile_body_tests {
     use super::*;
     use crate::lang::Tokenizer;
+
+    #[test]
+    fn all_body_targets_use_the_declared_entry_stack() {
+        let policy = crate::test_address_policy();
+        let tokens = Tokenizer::new(b"param { a } return a", policy.clone())
+            .parse()
+            .unwrap();
+        for entry in [BodyEntry::Function, BodyEntry::MainCall] {
+            let options = || BodyOptions {
+                entry,
+                ..BodyOptions::default()
+            };
+            let accepts = entry == BodyEntry::Function;
+            for ircode in [true, false] {
+                assert_eq!(
+                    options().compile(tokens.clone(), ircode, &policy).is_ok(),
+                    accepts
+                );
+            }
+            assert_eq!(options().kernel(tokens.clone(), &policy).is_ok(), accepts);
+        }
+    }
+
+    #[test]
+    fn main_entry_cannot_borrow_an_argument_from_fragment_mode() {
+        let policy = crate::test_address_policy();
+        let hosts = vmwire::catalog::HostInterface::mainnet();
+        let main = |source| crate::lang::bytecode_for(source, &policy, hosts, hosts.version());
+        let pop = "bytecode { POP } end";
+        assert!(crate::lang::lang_to_bytecode(pop, &policy).is_ok());
+        assert!(main(pop).is_err());
+        assert!(main("bytecode { P1 POP } end").is_ok());
+    }
 
     #[test]
     fn parse_const_bytes_keeps_first_byte() {
@@ -19,7 +49,10 @@ mod compile_body_tests {
         .unwrap()
         .node;
         let expected = crate::ir::push_bytes(&vec![0x57, 0x54, 0x59]).unwrap();
-        assert_eq!(parsed.serialize().unwrap(), expected.serialize().unwrap());
+        assert_eq!(
+            lower(&parsed).unwrap().serialize().unwrap(),
+            lower(&expected).unwrap().serialize().unwrap()
+        );
     }
 
     #[test]
@@ -186,12 +219,8 @@ mod compile_body_tests {
                 &crate::test_address_policy(),
             )
             .unwrap_or_else(|e| panic!("body {:?} failed to compile: {}", label, e));
-            let mut ircodes = drop_irblock_wrap(
-                irnodes
-                    .serialize()
-                    .unwrap_or_else(|e| panic!("body {:?} failed to serialize: {}", label, e)),
-            )
-            .unwrap_or_else(|e| panic!("body {:?} failed to serialize: {}", label, e));
+            let mut ircodes = encode_body(&irnodes)
+                .unwrap_or_else(|e| panic!("body {:?} failed to serialize: {}", label, e));
             let mut converged = false;
             for _ in 0..3 {
                 let text =
@@ -211,12 +240,8 @@ mod compile_body_tests {
                     &crate::test_address_policy(),
                 )
                 .unwrap_or_else(|e| panic!("body {:?} recompile failed: {}", label, e));
-                let next = drop_irblock_wrap(
-                    irnodes
-                        .serialize()
-                        .unwrap_or_else(|e| panic!("body {:?} failed to serialize: {}", label, e)),
-                )
-                .unwrap_or_else(|e| panic!("body {:?} failed to serialize: {}", label, e));
+                let next = encode_body(&irnodes)
+                    .unwrap_or_else(|e| panic!("body {:?} failed to serialize: {}", label, e));
                 if next == ircodes {
                     converged = true;
                     break;

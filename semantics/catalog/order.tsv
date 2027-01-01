@@ -1,0 +1,481 @@
+id	B0	order	visited_and_B_before	first_failed	reason	decision	end	committed_txs	fee_zhu
+ORDER-001	0	IOXDG	I(0)→O(3)→X(0)→D(3)→G(2)	G	G needs B at least 3	REJECT	block discarded, B=0, K unused	0	0
+ORDER-002	0	IOXGD	I(0)→O(3)→X(0)→G(3)→D(3)	-	all prefix conditions hold	ACCEPT	B=2, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-003	0	IODXG	I(0)→O(3)→D(0)	D	D needs 1 available at B	REJECT	block discarded, B=0, K unused	0	0
+ORDER-004	0	IODGX	I(0)→O(3)→D(0)	D	D needs 1 available at B	REJECT	block discarded, B=0, K unused	0	0
+ORDER-005	0	IOGXD	I(0)→O(3)→G(0)	G	G needs B at least 3	REJECT	block discarded, B=0, K unused	0	0
+ORDER-006	0	IOGDX	I(0)→O(3)→G(0)	G	G needs B at least 3	REJECT	block discarded, B=0, K unused	0	0
+ORDER-007	0	IXODG	I(0)→X(3)	X	X needs open K	REJECT	block discarded, B=0, K unused	0	0
+ORDER-008	0	IXOGD	I(0)→X(3)	X	X needs open K	REJECT	block discarded, B=0, K unused	0	0
+ORDER-009	0	IXDOG	I(0)→X(3)	X	X needs open K	REJECT	block discarded, B=0, K unused	0	0
+ORDER-010	0	IXDGO	I(0)→X(3)	X	X needs open K	REJECT	block discarded, B=0, K unused	0	0
+ORDER-011	0	IXGOD	I(0)→X(3)	X	X needs open K	REJECT	block discarded, B=0, K unused	0	0
+ORDER-012	0	IXGDO	I(0)→X(3)	X	X needs open K	REJECT	block discarded, B=0, K unused	0	0
+ORDER-013	0	IDOXG	I(0)→D(3)→O(2)	O	O needs 3 available at B	REJECT	block discarded, B=0, K unused	0	0
+ORDER-014	0	IDOGX	I(0)→D(3)→O(2)	O	O needs 3 available at B	REJECT	block discarded, B=0, K unused	0	0
+ORDER-015	0	IDXOG	I(0)→D(3)→X(2)	X	X needs open K	REJECT	block discarded, B=0, K unused	0	0
+ORDER-016	0	IDXGO	I(0)→D(3)→X(2)	X	X needs open K	REJECT	block discarded, B=0, K unused	0	0
+ORDER-017	0	IDGOX	I(0)→D(3)→G(2)	G	G needs B at least 3	REJECT	block discarded, B=0, K unused	0	0
+ORDER-018	0	IDGXO	I(0)→D(3)→G(2)	G	G needs B at least 3	REJECT	block discarded, B=0, K unused	0	0
+ORDER-019	0	IGOXD	I(0)→G(3)→O(3)→X(0)→D(3)	-	all prefix conditions hold	ACCEPT	B=2, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-020	0	IGODX	I(0)→G(3)→O(3)→D(0)	D	D needs 1 available at B	REJECT	block discarded, B=0, K unused	0	0
+ORDER-021	0	IGXOD	I(0)→G(3)→X(3)	X	X needs open K	REJECT	block discarded, B=0, K unused	0	0
+ORDER-022	0	IGXDO	I(0)→G(3)→X(3)	X	X needs open K	REJECT	block discarded, B=0, K unused	0	0
+ORDER-023	0	IGDOX	I(0)→G(3)→D(3)→O(2)	O	O needs 3 available at B	REJECT	block discarded, B=0, K unused	0	0
+ORDER-024	0	IGDXO	I(0)→G(3)→D(3)→X(2)	X	X needs open K	REJECT	block discarded, B=0, K unused	0	0
+ORDER-025	0	OIXDG	O(0)	O	O needs 3 available at B	REJECT	block discarded, B=0, K unused	0	0
+ORDER-026	0	OIXGD	O(0)	O	O needs 3 available at B	REJECT	block discarded, B=0, K unused	0	0
+ORDER-027	0	OIDXG	O(0)	O	O needs 3 available at B	REJECT	block discarded, B=0, K unused	0	0
+ORDER-028	0	OIDGX	O(0)	O	O needs 3 available at B	REJECT	block discarded, B=0, K unused	0	0
+ORDER-029	0	OIGXD	O(0)	O	O needs 3 available at B	REJECT	block discarded, B=0, K unused	0	0
+ORDER-030	0	OIGDX	O(0)	O	O needs 3 available at B	REJECT	block discarded, B=0, K unused	0	0
+ORDER-031	0	OXIDG	O(0)	O	O needs 3 available at B	REJECT	block discarded, B=0, K unused	0	0
+ORDER-032	0	OXIGD	O(0)	O	O needs 3 available at B	REJECT	block discarded, B=0, K unused	0	0
+ORDER-033	0	OXDIG	O(0)	O	O needs 3 available at B	REJECT	block discarded, B=0, K unused	0	0
+ORDER-034	0	OXDGI	O(0)	O	O needs 3 available at B	REJECT	block discarded, B=0, K unused	0	0
+ORDER-035	0	OXGID	O(0)	O	O needs 3 available at B	REJECT	block discarded, B=0, K unused	0	0
+ORDER-036	0	OXGDI	O(0)	O	O needs 3 available at B	REJECT	block discarded, B=0, K unused	0	0
+ORDER-037	0	ODIXG	O(0)	O	O needs 3 available at B	REJECT	block discarded, B=0, K unused	0	0
+ORDER-038	0	ODIGX	O(0)	O	O needs 3 available at B	REJECT	block discarded, B=0, K unused	0	0
+ORDER-039	0	ODXIG	O(0)	O	O needs 3 available at B	REJECT	block discarded, B=0, K unused	0	0
+ORDER-040	0	ODXGI	O(0)	O	O needs 3 available at B	REJECT	block discarded, B=0, K unused	0	0
+ORDER-041	0	ODGIX	O(0)	O	O needs 3 available at B	REJECT	block discarded, B=0, K unused	0	0
+ORDER-042	0	ODGXI	O(0)	O	O needs 3 available at B	REJECT	block discarded, B=0, K unused	0	0
+ORDER-043	0	OGIXD	O(0)	O	O needs 3 available at B	REJECT	block discarded, B=0, K unused	0	0
+ORDER-044	0	OGIDX	O(0)	O	O needs 3 available at B	REJECT	block discarded, B=0, K unused	0	0
+ORDER-045	0	OGXID	O(0)	O	O needs 3 available at B	REJECT	block discarded, B=0, K unused	0	0
+ORDER-046	0	OGXDI	O(0)	O	O needs 3 available at B	REJECT	block discarded, B=0, K unused	0	0
+ORDER-047	0	OGDIX	O(0)	O	O needs 3 available at B	REJECT	block discarded, B=0, K unused	0	0
+ORDER-048	0	OGDXI	O(0)	O	O needs 3 available at B	REJECT	block discarded, B=0, K unused	0	0
+ORDER-049	0	XIODG	X(0)	X	X needs open K	REJECT	block discarded, B=0, K unused	0	0
+ORDER-050	0	XIOGD	X(0)	X	X needs open K	REJECT	block discarded, B=0, K unused	0	0
+ORDER-051	0	XIDOG	X(0)	X	X needs open K	REJECT	block discarded, B=0, K unused	0	0
+ORDER-052	0	XIDGO	X(0)	X	X needs open K	REJECT	block discarded, B=0, K unused	0	0
+ORDER-053	0	XIGOD	X(0)	X	X needs open K	REJECT	block discarded, B=0, K unused	0	0
+ORDER-054	0	XIGDO	X(0)	X	X needs open K	REJECT	block discarded, B=0, K unused	0	0
+ORDER-055	0	XOIDG	X(0)	X	X needs open K	REJECT	block discarded, B=0, K unused	0	0
+ORDER-056	0	XOIGD	X(0)	X	X needs open K	REJECT	block discarded, B=0, K unused	0	0
+ORDER-057	0	XODIG	X(0)	X	X needs open K	REJECT	block discarded, B=0, K unused	0	0
+ORDER-058	0	XODGI	X(0)	X	X needs open K	REJECT	block discarded, B=0, K unused	0	0
+ORDER-059	0	XOGID	X(0)	X	X needs open K	REJECT	block discarded, B=0, K unused	0	0
+ORDER-060	0	XOGDI	X(0)	X	X needs open K	REJECT	block discarded, B=0, K unused	0	0
+ORDER-061	0	XDIOG	X(0)	X	X needs open K	REJECT	block discarded, B=0, K unused	0	0
+ORDER-062	0	XDIGO	X(0)	X	X needs open K	REJECT	block discarded, B=0, K unused	0	0
+ORDER-063	0	XDOIG	X(0)	X	X needs open K	REJECT	block discarded, B=0, K unused	0	0
+ORDER-064	0	XDOGI	X(0)	X	X needs open K	REJECT	block discarded, B=0, K unused	0	0
+ORDER-065	0	XDGIO	X(0)	X	X needs open K	REJECT	block discarded, B=0, K unused	0	0
+ORDER-066	0	XDGOI	X(0)	X	X needs open K	REJECT	block discarded, B=0, K unused	0	0
+ORDER-067	0	XGIOD	X(0)	X	X needs open K	REJECT	block discarded, B=0, K unused	0	0
+ORDER-068	0	XGIDO	X(0)	X	X needs open K	REJECT	block discarded, B=0, K unused	0	0
+ORDER-069	0	XGOID	X(0)	X	X needs open K	REJECT	block discarded, B=0, K unused	0	0
+ORDER-070	0	XGODI	X(0)	X	X needs open K	REJECT	block discarded, B=0, K unused	0	0
+ORDER-071	0	XGDIO	X(0)	X	X needs open K	REJECT	block discarded, B=0, K unused	0	0
+ORDER-072	0	XGDOI	X(0)	X	X needs open K	REJECT	block discarded, B=0, K unused	0	0
+ORDER-073	0	DIOXG	D(0)	D	D needs 1 available at B	REJECT	block discarded, B=0, K unused	0	0
+ORDER-074	0	DIOGX	D(0)	D	D needs 1 available at B	REJECT	block discarded, B=0, K unused	0	0
+ORDER-075	0	DIXOG	D(0)	D	D needs 1 available at B	REJECT	block discarded, B=0, K unused	0	0
+ORDER-076	0	DIXGO	D(0)	D	D needs 1 available at B	REJECT	block discarded, B=0, K unused	0	0
+ORDER-077	0	DIGOX	D(0)	D	D needs 1 available at B	REJECT	block discarded, B=0, K unused	0	0
+ORDER-078	0	DIGXO	D(0)	D	D needs 1 available at B	REJECT	block discarded, B=0, K unused	0	0
+ORDER-079	0	DOIXG	D(0)	D	D needs 1 available at B	REJECT	block discarded, B=0, K unused	0	0
+ORDER-080	0	DOIGX	D(0)	D	D needs 1 available at B	REJECT	block discarded, B=0, K unused	0	0
+ORDER-081	0	DOXIG	D(0)	D	D needs 1 available at B	REJECT	block discarded, B=0, K unused	0	0
+ORDER-082	0	DOXGI	D(0)	D	D needs 1 available at B	REJECT	block discarded, B=0, K unused	0	0
+ORDER-083	0	DOGIX	D(0)	D	D needs 1 available at B	REJECT	block discarded, B=0, K unused	0	0
+ORDER-084	0	DOGXI	D(0)	D	D needs 1 available at B	REJECT	block discarded, B=0, K unused	0	0
+ORDER-085	0	DXIOG	D(0)	D	D needs 1 available at B	REJECT	block discarded, B=0, K unused	0	0
+ORDER-086	0	DXIGO	D(0)	D	D needs 1 available at B	REJECT	block discarded, B=0, K unused	0	0
+ORDER-087	0	DXOIG	D(0)	D	D needs 1 available at B	REJECT	block discarded, B=0, K unused	0	0
+ORDER-088	0	DXOGI	D(0)	D	D needs 1 available at B	REJECT	block discarded, B=0, K unused	0	0
+ORDER-089	0	DXGIO	D(0)	D	D needs 1 available at B	REJECT	block discarded, B=0, K unused	0	0
+ORDER-090	0	DXGOI	D(0)	D	D needs 1 available at B	REJECT	block discarded, B=0, K unused	0	0
+ORDER-091	0	DGIOX	D(0)	D	D needs 1 available at B	REJECT	block discarded, B=0, K unused	0	0
+ORDER-092	0	DGIXO	D(0)	D	D needs 1 available at B	REJECT	block discarded, B=0, K unused	0	0
+ORDER-093	0	DGOIX	D(0)	D	D needs 1 available at B	REJECT	block discarded, B=0, K unused	0	0
+ORDER-094	0	DGOXI	D(0)	D	D needs 1 available at B	REJECT	block discarded, B=0, K unused	0	0
+ORDER-095	0	DGXIO	D(0)	D	D needs 1 available at B	REJECT	block discarded, B=0, K unused	0	0
+ORDER-096	0	DGXOI	D(0)	D	D needs 1 available at B	REJECT	block discarded, B=0, K unused	0	0
+ORDER-097	0	GIOXD	G(0)	G	G needs B at least 3	REJECT	block discarded, B=0, K unused	0	0
+ORDER-098	0	GIODX	G(0)	G	G needs B at least 3	REJECT	block discarded, B=0, K unused	0	0
+ORDER-099	0	GIXOD	G(0)	G	G needs B at least 3	REJECT	block discarded, B=0, K unused	0	0
+ORDER-100	0	GIXDO	G(0)	G	G needs B at least 3	REJECT	block discarded, B=0, K unused	0	0
+ORDER-101	0	GIDOX	G(0)	G	G needs B at least 3	REJECT	block discarded, B=0, K unused	0	0
+ORDER-102	0	GIDXO	G(0)	G	G needs B at least 3	REJECT	block discarded, B=0, K unused	0	0
+ORDER-103	0	GOIXD	G(0)	G	G needs B at least 3	REJECT	block discarded, B=0, K unused	0	0
+ORDER-104	0	GOIDX	G(0)	G	G needs B at least 3	REJECT	block discarded, B=0, K unused	0	0
+ORDER-105	0	GOXID	G(0)	G	G needs B at least 3	REJECT	block discarded, B=0, K unused	0	0
+ORDER-106	0	GOXDI	G(0)	G	G needs B at least 3	REJECT	block discarded, B=0, K unused	0	0
+ORDER-107	0	GODIX	G(0)	G	G needs B at least 3	REJECT	block discarded, B=0, K unused	0	0
+ORDER-108	0	GODXI	G(0)	G	G needs B at least 3	REJECT	block discarded, B=0, K unused	0	0
+ORDER-109	0	GXIOD	G(0)	G	G needs B at least 3	REJECT	block discarded, B=0, K unused	0	0
+ORDER-110	0	GXIDO	G(0)	G	G needs B at least 3	REJECT	block discarded, B=0, K unused	0	0
+ORDER-111	0	GXOID	G(0)	G	G needs B at least 3	REJECT	block discarded, B=0, K unused	0	0
+ORDER-112	0	GXODI	G(0)	G	G needs B at least 3	REJECT	block discarded, B=0, K unused	0	0
+ORDER-113	0	GXDIO	G(0)	G	G needs B at least 3	REJECT	block discarded, B=0, K unused	0	0
+ORDER-114	0	GXDOI	G(0)	G	G needs B at least 3	REJECT	block discarded, B=0, K unused	0	0
+ORDER-115	0	GDIOX	G(0)	G	G needs B at least 3	REJECT	block discarded, B=0, K unused	0	0
+ORDER-116	0	GDIXO	G(0)	G	G needs B at least 3	REJECT	block discarded, B=0, K unused	0	0
+ORDER-117	0	GDOIX	G(0)	G	G needs B at least 3	REJECT	block discarded, B=0, K unused	0	0
+ORDER-118	0	GDOXI	G(0)	G	G needs B at least 3	REJECT	block discarded, B=0, K unused	0	0
+ORDER-119	0	GDXIO	G(0)	G	G needs B at least 3	REJECT	block discarded, B=0, K unused	0	0
+ORDER-120	0	GDXOI	G(0)	G	G needs B at least 3	REJECT	block discarded, B=0, K unused	0	0
+ORDER-121	1	IOXDG	I(1)→O(4)→X(1)→D(4)→G(3)	-	all prefix conditions hold	ACCEPT	B=3, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-122	1	IOXGD	I(1)→O(4)→X(1)→G(4)→D(4)	-	all prefix conditions hold	ACCEPT	B=3, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-123	1	IODXG	I(1)→O(4)→D(1)→X(0)→G(3)	-	all prefix conditions hold	ACCEPT	B=3, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-124	1	IODGX	I(1)→O(4)→D(1)→G(0)	G	G needs B at least 3	REJECT	block discarded, B=1, K unused	0	0
+ORDER-125	1	IOGXD	I(1)→O(4)→G(1)	G	G needs B at least 3	REJECT	block discarded, B=1, K unused	0	0
+ORDER-126	1	IOGDX	I(1)→O(4)→G(1)	G	G needs B at least 3	REJECT	block discarded, B=1, K unused	0	0
+ORDER-127	1	IXODG	I(1)→X(4)	X	X needs open K	REJECT	block discarded, B=1, K unused	0	0
+ORDER-128	1	IXOGD	I(1)→X(4)	X	X needs open K	REJECT	block discarded, B=1, K unused	0	0
+ORDER-129	1	IXDOG	I(1)→X(4)	X	X needs open K	REJECT	block discarded, B=1, K unused	0	0
+ORDER-130	1	IXDGO	I(1)→X(4)	X	X needs open K	REJECT	block discarded, B=1, K unused	0	0
+ORDER-131	1	IXGOD	I(1)→X(4)	X	X needs open K	REJECT	block discarded, B=1, K unused	0	0
+ORDER-132	1	IXGDO	I(1)→X(4)	X	X needs open K	REJECT	block discarded, B=1, K unused	0	0
+ORDER-133	1	IDOXG	I(1)→D(4)→O(3)→X(0)→G(3)	-	all prefix conditions hold	ACCEPT	B=3, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-134	1	IDOGX	I(1)→D(4)→O(3)→G(0)	G	G needs B at least 3	REJECT	block discarded, B=1, K unused	0	0
+ORDER-135	1	IDXOG	I(1)→D(4)→X(3)	X	X needs open K	REJECT	block discarded, B=1, K unused	0	0
+ORDER-136	1	IDXGO	I(1)→D(4)→X(3)	X	X needs open K	REJECT	block discarded, B=1, K unused	0	0
+ORDER-137	1	IDGOX	I(1)→D(4)→G(3)→O(3)→X(0)	-	all prefix conditions hold	ACCEPT	B=3, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-138	1	IDGXO	I(1)→D(4)→G(3)→X(3)	X	X needs open K	REJECT	block discarded, B=1, K unused	0	0
+ORDER-139	1	IGOXD	I(1)→G(4)→O(4)→X(1)→D(4)	-	all prefix conditions hold	ACCEPT	B=3, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-140	1	IGODX	I(1)→G(4)→O(4)→D(1)→X(0)	-	all prefix conditions hold	ACCEPT	B=3, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-141	1	IGXOD	I(1)→G(4)→X(4)	X	X needs open K	REJECT	block discarded, B=1, K unused	0	0
+ORDER-142	1	IGXDO	I(1)→G(4)→X(4)	X	X needs open K	REJECT	block discarded, B=1, K unused	0	0
+ORDER-143	1	IGDOX	I(1)→G(4)→D(4)→O(3)→X(0)	-	all prefix conditions hold	ACCEPT	B=3, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-144	1	IGDXO	I(1)→G(4)→D(4)→X(3)	X	X needs open K	REJECT	block discarded, B=1, K unused	0	0
+ORDER-145	1	OIXDG	O(1)	O	O needs 3 available at B	REJECT	block discarded, B=1, K unused	0	0
+ORDER-146	1	OIXGD	O(1)	O	O needs 3 available at B	REJECT	block discarded, B=1, K unused	0	0
+ORDER-147	1	OIDXG	O(1)	O	O needs 3 available at B	REJECT	block discarded, B=1, K unused	0	0
+ORDER-148	1	OIDGX	O(1)	O	O needs 3 available at B	REJECT	block discarded, B=1, K unused	0	0
+ORDER-149	1	OIGXD	O(1)	O	O needs 3 available at B	REJECT	block discarded, B=1, K unused	0	0
+ORDER-150	1	OIGDX	O(1)	O	O needs 3 available at B	REJECT	block discarded, B=1, K unused	0	0
+ORDER-151	1	OXIDG	O(1)	O	O needs 3 available at B	REJECT	block discarded, B=1, K unused	0	0
+ORDER-152	1	OXIGD	O(1)	O	O needs 3 available at B	REJECT	block discarded, B=1, K unused	0	0
+ORDER-153	1	OXDIG	O(1)	O	O needs 3 available at B	REJECT	block discarded, B=1, K unused	0	0
+ORDER-154	1	OXDGI	O(1)	O	O needs 3 available at B	REJECT	block discarded, B=1, K unused	0	0
+ORDER-155	1	OXGID	O(1)	O	O needs 3 available at B	REJECT	block discarded, B=1, K unused	0	0
+ORDER-156	1	OXGDI	O(1)	O	O needs 3 available at B	REJECT	block discarded, B=1, K unused	0	0
+ORDER-157	1	ODIXG	O(1)	O	O needs 3 available at B	REJECT	block discarded, B=1, K unused	0	0
+ORDER-158	1	ODIGX	O(1)	O	O needs 3 available at B	REJECT	block discarded, B=1, K unused	0	0
+ORDER-159	1	ODXIG	O(1)	O	O needs 3 available at B	REJECT	block discarded, B=1, K unused	0	0
+ORDER-160	1	ODXGI	O(1)	O	O needs 3 available at B	REJECT	block discarded, B=1, K unused	0	0
+ORDER-161	1	ODGIX	O(1)	O	O needs 3 available at B	REJECT	block discarded, B=1, K unused	0	0
+ORDER-162	1	ODGXI	O(1)	O	O needs 3 available at B	REJECT	block discarded, B=1, K unused	0	0
+ORDER-163	1	OGIXD	O(1)	O	O needs 3 available at B	REJECT	block discarded, B=1, K unused	0	0
+ORDER-164	1	OGIDX	O(1)	O	O needs 3 available at B	REJECT	block discarded, B=1, K unused	0	0
+ORDER-165	1	OGXID	O(1)	O	O needs 3 available at B	REJECT	block discarded, B=1, K unused	0	0
+ORDER-166	1	OGXDI	O(1)	O	O needs 3 available at B	REJECT	block discarded, B=1, K unused	0	0
+ORDER-167	1	OGDIX	O(1)	O	O needs 3 available at B	REJECT	block discarded, B=1, K unused	0	0
+ORDER-168	1	OGDXI	O(1)	O	O needs 3 available at B	REJECT	block discarded, B=1, K unused	0	0
+ORDER-169	1	XIODG	X(1)	X	X needs open K	REJECT	block discarded, B=1, K unused	0	0
+ORDER-170	1	XIOGD	X(1)	X	X needs open K	REJECT	block discarded, B=1, K unused	0	0
+ORDER-171	1	XIDOG	X(1)	X	X needs open K	REJECT	block discarded, B=1, K unused	0	0
+ORDER-172	1	XIDGO	X(1)	X	X needs open K	REJECT	block discarded, B=1, K unused	0	0
+ORDER-173	1	XIGOD	X(1)	X	X needs open K	REJECT	block discarded, B=1, K unused	0	0
+ORDER-174	1	XIGDO	X(1)	X	X needs open K	REJECT	block discarded, B=1, K unused	0	0
+ORDER-175	1	XOIDG	X(1)	X	X needs open K	REJECT	block discarded, B=1, K unused	0	0
+ORDER-176	1	XOIGD	X(1)	X	X needs open K	REJECT	block discarded, B=1, K unused	0	0
+ORDER-177	1	XODIG	X(1)	X	X needs open K	REJECT	block discarded, B=1, K unused	0	0
+ORDER-178	1	XODGI	X(1)	X	X needs open K	REJECT	block discarded, B=1, K unused	0	0
+ORDER-179	1	XOGID	X(1)	X	X needs open K	REJECT	block discarded, B=1, K unused	0	0
+ORDER-180	1	XOGDI	X(1)	X	X needs open K	REJECT	block discarded, B=1, K unused	0	0
+ORDER-181	1	XDIOG	X(1)	X	X needs open K	REJECT	block discarded, B=1, K unused	0	0
+ORDER-182	1	XDIGO	X(1)	X	X needs open K	REJECT	block discarded, B=1, K unused	0	0
+ORDER-183	1	XDOIG	X(1)	X	X needs open K	REJECT	block discarded, B=1, K unused	0	0
+ORDER-184	1	XDOGI	X(1)	X	X needs open K	REJECT	block discarded, B=1, K unused	0	0
+ORDER-185	1	XDGIO	X(1)	X	X needs open K	REJECT	block discarded, B=1, K unused	0	0
+ORDER-186	1	XDGOI	X(1)	X	X needs open K	REJECT	block discarded, B=1, K unused	0	0
+ORDER-187	1	XGIOD	X(1)	X	X needs open K	REJECT	block discarded, B=1, K unused	0	0
+ORDER-188	1	XGIDO	X(1)	X	X needs open K	REJECT	block discarded, B=1, K unused	0	0
+ORDER-189	1	XGOID	X(1)	X	X needs open K	REJECT	block discarded, B=1, K unused	0	0
+ORDER-190	1	XGODI	X(1)	X	X needs open K	REJECT	block discarded, B=1, K unused	0	0
+ORDER-191	1	XGDIO	X(1)	X	X needs open K	REJECT	block discarded, B=1, K unused	0	0
+ORDER-192	1	XGDOI	X(1)	X	X needs open K	REJECT	block discarded, B=1, K unused	0	0
+ORDER-193	1	DIOXG	D(1)→I(0)→O(3)→X(0)→G(3)	-	all prefix conditions hold	ACCEPT	B=3, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-194	1	DIOGX	D(1)→I(0)→O(3)→G(0)	G	G needs B at least 3	REJECT	block discarded, B=1, K unused	0	0
+ORDER-195	1	DIXOG	D(1)→I(0)→X(3)	X	X needs open K	REJECT	block discarded, B=1, K unused	0	0
+ORDER-196	1	DIXGO	D(1)→I(0)→X(3)	X	X needs open K	REJECT	block discarded, B=1, K unused	0	0
+ORDER-197	1	DIGOX	D(1)→I(0)→G(3)→O(3)→X(0)	-	all prefix conditions hold	ACCEPT	B=3, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-198	1	DIGXO	D(1)→I(0)→G(3)→X(3)	X	X needs open K	REJECT	block discarded, B=1, K unused	0	0
+ORDER-199	1	DOIXG	D(1)→O(0)	O	O needs 3 available at B	REJECT	block discarded, B=1, K unused	0	0
+ORDER-200	1	DOIGX	D(1)→O(0)	O	O needs 3 available at B	REJECT	block discarded, B=1, K unused	0	0
+ORDER-201	1	DOXIG	D(1)→O(0)	O	O needs 3 available at B	REJECT	block discarded, B=1, K unused	0	0
+ORDER-202	1	DOXGI	D(1)→O(0)	O	O needs 3 available at B	REJECT	block discarded, B=1, K unused	0	0
+ORDER-203	1	DOGIX	D(1)→O(0)	O	O needs 3 available at B	REJECT	block discarded, B=1, K unused	0	0
+ORDER-204	1	DOGXI	D(1)→O(0)	O	O needs 3 available at B	REJECT	block discarded, B=1, K unused	0	0
+ORDER-205	1	DXIOG	D(1)→X(0)	X	X needs open K	REJECT	block discarded, B=1, K unused	0	0
+ORDER-206	1	DXIGO	D(1)→X(0)	X	X needs open K	REJECT	block discarded, B=1, K unused	0	0
+ORDER-207	1	DXOIG	D(1)→X(0)	X	X needs open K	REJECT	block discarded, B=1, K unused	0	0
+ORDER-208	1	DXOGI	D(1)→X(0)	X	X needs open K	REJECT	block discarded, B=1, K unused	0	0
+ORDER-209	1	DXGIO	D(1)→X(0)	X	X needs open K	REJECT	block discarded, B=1, K unused	0	0
+ORDER-210	1	DXGOI	D(1)→X(0)	X	X needs open K	REJECT	block discarded, B=1, K unused	0	0
+ORDER-211	1	DGIOX	D(1)→G(0)	G	G needs B at least 3	REJECT	block discarded, B=1, K unused	0	0
+ORDER-212	1	DGIXO	D(1)→G(0)	G	G needs B at least 3	REJECT	block discarded, B=1, K unused	0	0
+ORDER-213	1	DGOIX	D(1)→G(0)	G	G needs B at least 3	REJECT	block discarded, B=1, K unused	0	0
+ORDER-214	1	DGOXI	D(1)→G(0)	G	G needs B at least 3	REJECT	block discarded, B=1, K unused	0	0
+ORDER-215	1	DGXIO	D(1)→G(0)	G	G needs B at least 3	REJECT	block discarded, B=1, K unused	0	0
+ORDER-216	1	DGXOI	D(1)→G(0)	G	G needs B at least 3	REJECT	block discarded, B=1, K unused	0	0
+ORDER-217	1	GIOXD	G(1)	G	G needs B at least 3	REJECT	block discarded, B=1, K unused	0	0
+ORDER-218	1	GIODX	G(1)	G	G needs B at least 3	REJECT	block discarded, B=1, K unused	0	0
+ORDER-219	1	GIXOD	G(1)	G	G needs B at least 3	REJECT	block discarded, B=1, K unused	0	0
+ORDER-220	1	GIXDO	G(1)	G	G needs B at least 3	REJECT	block discarded, B=1, K unused	0	0
+ORDER-221	1	GIDOX	G(1)	G	G needs B at least 3	REJECT	block discarded, B=1, K unused	0	0
+ORDER-222	1	GIDXO	G(1)	G	G needs B at least 3	REJECT	block discarded, B=1, K unused	0	0
+ORDER-223	1	GOIXD	G(1)	G	G needs B at least 3	REJECT	block discarded, B=1, K unused	0	0
+ORDER-224	1	GOIDX	G(1)	G	G needs B at least 3	REJECT	block discarded, B=1, K unused	0	0
+ORDER-225	1	GOXID	G(1)	G	G needs B at least 3	REJECT	block discarded, B=1, K unused	0	0
+ORDER-226	1	GOXDI	G(1)	G	G needs B at least 3	REJECT	block discarded, B=1, K unused	0	0
+ORDER-227	1	GODIX	G(1)	G	G needs B at least 3	REJECT	block discarded, B=1, K unused	0	0
+ORDER-228	1	GODXI	G(1)	G	G needs B at least 3	REJECT	block discarded, B=1, K unused	0	0
+ORDER-229	1	GXIOD	G(1)	G	G needs B at least 3	REJECT	block discarded, B=1, K unused	0	0
+ORDER-230	1	GXIDO	G(1)	G	G needs B at least 3	REJECT	block discarded, B=1, K unused	0	0
+ORDER-231	1	GXOID	G(1)	G	G needs B at least 3	REJECT	block discarded, B=1, K unused	0	0
+ORDER-232	1	GXODI	G(1)	G	G needs B at least 3	REJECT	block discarded, B=1, K unused	0	0
+ORDER-233	1	GXDIO	G(1)	G	G needs B at least 3	REJECT	block discarded, B=1, K unused	0	0
+ORDER-234	1	GXDOI	G(1)	G	G needs B at least 3	REJECT	block discarded, B=1, K unused	0	0
+ORDER-235	1	GDIOX	G(1)	G	G needs B at least 3	REJECT	block discarded, B=1, K unused	0	0
+ORDER-236	1	GDIXO	G(1)	G	G needs B at least 3	REJECT	block discarded, B=1, K unused	0	0
+ORDER-237	1	GDOIX	G(1)	G	G needs B at least 3	REJECT	block discarded, B=1, K unused	0	0
+ORDER-238	1	GDOXI	G(1)	G	G needs B at least 3	REJECT	block discarded, B=1, K unused	0	0
+ORDER-239	1	GDXIO	G(1)	G	G needs B at least 3	REJECT	block discarded, B=1, K unused	0	0
+ORDER-240	1	GDXOI	G(1)	G	G needs B at least 3	REJECT	block discarded, B=1, K unused	0	0
+ORDER-241	3	IOXDG	I(3)→O(6)→X(3)→D(6)→G(5)	-	all prefix conditions hold	ACCEPT	B=5, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-242	3	IOXGD	I(3)→O(6)→X(3)→G(6)→D(6)	-	all prefix conditions hold	ACCEPT	B=5, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-243	3	IODXG	I(3)→O(6)→D(3)→X(2)→G(5)	-	all prefix conditions hold	ACCEPT	B=5, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-244	3	IODGX	I(3)→O(6)→D(3)→G(2)	G	G needs B at least 3	REJECT	block discarded, B=3, K unused	0	0
+ORDER-245	3	IOGXD	I(3)→O(6)→G(3)→X(3)→D(6)	-	all prefix conditions hold	ACCEPT	B=5, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-246	3	IOGDX	I(3)→O(6)→G(3)→D(3)→X(2)	-	all prefix conditions hold	ACCEPT	B=5, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-247	3	IXODG	I(3)→X(6)	X	X needs open K	REJECT	block discarded, B=3, K unused	0	0
+ORDER-248	3	IXOGD	I(3)→X(6)	X	X needs open K	REJECT	block discarded, B=3, K unused	0	0
+ORDER-249	3	IXDOG	I(3)→X(6)	X	X needs open K	REJECT	block discarded, B=3, K unused	0	0
+ORDER-250	3	IXDGO	I(3)→X(6)	X	X needs open K	REJECT	block discarded, B=3, K unused	0	0
+ORDER-251	3	IXGOD	I(3)→X(6)	X	X needs open K	REJECT	block discarded, B=3, K unused	0	0
+ORDER-252	3	IXGDO	I(3)→X(6)	X	X needs open K	REJECT	block discarded, B=3, K unused	0	0
+ORDER-253	3	IDOXG	I(3)→D(6)→O(5)→X(2)→G(5)	-	all prefix conditions hold	ACCEPT	B=5, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-254	3	IDOGX	I(3)→D(6)→O(5)→G(2)	G	G needs B at least 3	REJECT	block discarded, B=3, K unused	0	0
+ORDER-255	3	IDXOG	I(3)→D(6)→X(5)	X	X needs open K	REJECT	block discarded, B=3, K unused	0	0
+ORDER-256	3	IDXGO	I(3)→D(6)→X(5)	X	X needs open K	REJECT	block discarded, B=3, K unused	0	0
+ORDER-257	3	IDGOX	I(3)→D(6)→G(5)→O(5)→X(2)	-	all prefix conditions hold	ACCEPT	B=5, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-258	3	IDGXO	I(3)→D(6)→G(5)→X(5)	X	X needs open K	REJECT	block discarded, B=3, K unused	0	0
+ORDER-259	3	IGOXD	I(3)→G(6)→O(6)→X(3)→D(6)	-	all prefix conditions hold	ACCEPT	B=5, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-260	3	IGODX	I(3)→G(6)→O(6)→D(3)→X(2)	-	all prefix conditions hold	ACCEPT	B=5, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-261	3	IGXOD	I(3)→G(6)→X(6)	X	X needs open K	REJECT	block discarded, B=3, K unused	0	0
+ORDER-262	3	IGXDO	I(3)→G(6)→X(6)	X	X needs open K	REJECT	block discarded, B=3, K unused	0	0
+ORDER-263	3	IGDOX	I(3)→G(6)→D(6)→O(5)→X(2)	-	all prefix conditions hold	ACCEPT	B=5, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-264	3	IGDXO	I(3)→G(6)→D(6)→X(5)	X	X needs open K	REJECT	block discarded, B=3, K unused	0	0
+ORDER-265	3	OIXDG	O(3)→I(0)→X(3)→D(6)→G(5)	-	all prefix conditions hold	ACCEPT	B=5, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-266	3	OIXGD	O(3)→I(0)→X(3)→G(6)→D(6)	-	all prefix conditions hold	ACCEPT	B=5, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-267	3	OIDXG	O(3)→I(0)→D(3)→X(2)→G(5)	-	all prefix conditions hold	ACCEPT	B=5, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-268	3	OIDGX	O(3)→I(0)→D(3)→G(2)	G	G needs B at least 3	REJECT	block discarded, B=3, K unused	0	0
+ORDER-269	3	OIGXD	O(3)→I(0)→G(3)→X(3)→D(6)	-	all prefix conditions hold	ACCEPT	B=5, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-270	3	OIGDX	O(3)→I(0)→G(3)→D(3)→X(2)	-	all prefix conditions hold	ACCEPT	B=5, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-271	3	OXIDG	O(3)→X(0)→I(3)→D(6)→G(5)	-	all prefix conditions hold	ACCEPT	B=5, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-272	3	OXIGD	O(3)→X(0)→I(3)→G(6)→D(6)	-	all prefix conditions hold	ACCEPT	B=5, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-273	3	OXDIG	O(3)→X(0)→D(3)→I(2)→G(5)	-	all prefix conditions hold	ACCEPT	B=5, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-274	3	OXDGI	O(3)→X(0)→D(3)→G(2)	G	G needs B at least 3	REJECT	block discarded, B=3, K unused	0	0
+ORDER-275	3	OXGID	O(3)→X(0)→G(3)→I(3)→D(6)	-	all prefix conditions hold	ACCEPT	B=5, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-276	3	OXGDI	O(3)→X(0)→G(3)→D(3)→I(2)	-	all prefix conditions hold	ACCEPT	B=5, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-277	3	ODIXG	O(3)→D(0)	D	D needs 1 available at B	REJECT	block discarded, B=3, K unused	0	0
+ORDER-278	3	ODIGX	O(3)→D(0)	D	D needs 1 available at B	REJECT	block discarded, B=3, K unused	0	0
+ORDER-279	3	ODXIG	O(3)→D(0)	D	D needs 1 available at B	REJECT	block discarded, B=3, K unused	0	0
+ORDER-280	3	ODXGI	O(3)→D(0)	D	D needs 1 available at B	REJECT	block discarded, B=3, K unused	0	0
+ORDER-281	3	ODGIX	O(3)→D(0)	D	D needs 1 available at B	REJECT	block discarded, B=3, K unused	0	0
+ORDER-282	3	ODGXI	O(3)→D(0)	D	D needs 1 available at B	REJECT	block discarded, B=3, K unused	0	0
+ORDER-283	3	OGIXD	O(3)→G(0)	G	G needs B at least 3	REJECT	block discarded, B=3, K unused	0	0
+ORDER-284	3	OGIDX	O(3)→G(0)	G	G needs B at least 3	REJECT	block discarded, B=3, K unused	0	0
+ORDER-285	3	OGXID	O(3)→G(0)	G	G needs B at least 3	REJECT	block discarded, B=3, K unused	0	0
+ORDER-286	3	OGXDI	O(3)→G(0)	G	G needs B at least 3	REJECT	block discarded, B=3, K unused	0	0
+ORDER-287	3	OGDIX	O(3)→G(0)	G	G needs B at least 3	REJECT	block discarded, B=3, K unused	0	0
+ORDER-288	3	OGDXI	O(3)→G(0)	G	G needs B at least 3	REJECT	block discarded, B=3, K unused	0	0
+ORDER-289	3	XIODG	X(3)	X	X needs open K	REJECT	block discarded, B=3, K unused	0	0
+ORDER-290	3	XIOGD	X(3)	X	X needs open K	REJECT	block discarded, B=3, K unused	0	0
+ORDER-291	3	XIDOG	X(3)	X	X needs open K	REJECT	block discarded, B=3, K unused	0	0
+ORDER-292	3	XIDGO	X(3)	X	X needs open K	REJECT	block discarded, B=3, K unused	0	0
+ORDER-293	3	XIGOD	X(3)	X	X needs open K	REJECT	block discarded, B=3, K unused	0	0
+ORDER-294	3	XIGDO	X(3)	X	X needs open K	REJECT	block discarded, B=3, K unused	0	0
+ORDER-295	3	XOIDG	X(3)	X	X needs open K	REJECT	block discarded, B=3, K unused	0	0
+ORDER-296	3	XOIGD	X(3)	X	X needs open K	REJECT	block discarded, B=3, K unused	0	0
+ORDER-297	3	XODIG	X(3)	X	X needs open K	REJECT	block discarded, B=3, K unused	0	0
+ORDER-298	3	XODGI	X(3)	X	X needs open K	REJECT	block discarded, B=3, K unused	0	0
+ORDER-299	3	XOGID	X(3)	X	X needs open K	REJECT	block discarded, B=3, K unused	0	0
+ORDER-300	3	XOGDI	X(3)	X	X needs open K	REJECT	block discarded, B=3, K unused	0	0
+ORDER-301	3	XDIOG	X(3)	X	X needs open K	REJECT	block discarded, B=3, K unused	0	0
+ORDER-302	3	XDIGO	X(3)	X	X needs open K	REJECT	block discarded, B=3, K unused	0	0
+ORDER-303	3	XDOIG	X(3)	X	X needs open K	REJECT	block discarded, B=3, K unused	0	0
+ORDER-304	3	XDOGI	X(3)	X	X needs open K	REJECT	block discarded, B=3, K unused	0	0
+ORDER-305	3	XDGIO	X(3)	X	X needs open K	REJECT	block discarded, B=3, K unused	0	0
+ORDER-306	3	XDGOI	X(3)	X	X needs open K	REJECT	block discarded, B=3, K unused	0	0
+ORDER-307	3	XGIOD	X(3)	X	X needs open K	REJECT	block discarded, B=3, K unused	0	0
+ORDER-308	3	XGIDO	X(3)	X	X needs open K	REJECT	block discarded, B=3, K unused	0	0
+ORDER-309	3	XGOID	X(3)	X	X needs open K	REJECT	block discarded, B=3, K unused	0	0
+ORDER-310	3	XGODI	X(3)	X	X needs open K	REJECT	block discarded, B=3, K unused	0	0
+ORDER-311	3	XGDIO	X(3)	X	X needs open K	REJECT	block discarded, B=3, K unused	0	0
+ORDER-312	3	XGDOI	X(3)	X	X needs open K	REJECT	block discarded, B=3, K unused	0	0
+ORDER-313	3	DIOXG	D(3)→I(2)→O(5)→X(2)→G(5)	-	all prefix conditions hold	ACCEPT	B=5, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-314	3	DIOGX	D(3)→I(2)→O(5)→G(2)	G	G needs B at least 3	REJECT	block discarded, B=3, K unused	0	0
+ORDER-315	3	DIXOG	D(3)→I(2)→X(5)	X	X needs open K	REJECT	block discarded, B=3, K unused	0	0
+ORDER-316	3	DIXGO	D(3)→I(2)→X(5)	X	X needs open K	REJECT	block discarded, B=3, K unused	0	0
+ORDER-317	3	DIGOX	D(3)→I(2)→G(5)→O(5)→X(2)	-	all prefix conditions hold	ACCEPT	B=5, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-318	3	DIGXO	D(3)→I(2)→G(5)→X(5)	X	X needs open K	REJECT	block discarded, B=3, K unused	0	0
+ORDER-319	3	DOIXG	D(3)→O(2)	O	O needs 3 available at B	REJECT	block discarded, B=3, K unused	0	0
+ORDER-320	3	DOIGX	D(3)→O(2)	O	O needs 3 available at B	REJECT	block discarded, B=3, K unused	0	0
+ORDER-321	3	DOXIG	D(3)→O(2)	O	O needs 3 available at B	REJECT	block discarded, B=3, K unused	0	0
+ORDER-322	3	DOXGI	D(3)→O(2)	O	O needs 3 available at B	REJECT	block discarded, B=3, K unused	0	0
+ORDER-323	3	DOGIX	D(3)→O(2)	O	O needs 3 available at B	REJECT	block discarded, B=3, K unused	0	0
+ORDER-324	3	DOGXI	D(3)→O(2)	O	O needs 3 available at B	REJECT	block discarded, B=3, K unused	0	0
+ORDER-325	3	DXIOG	D(3)→X(2)	X	X needs open K	REJECT	block discarded, B=3, K unused	0	0
+ORDER-326	3	DXIGO	D(3)→X(2)	X	X needs open K	REJECT	block discarded, B=3, K unused	0	0
+ORDER-327	3	DXOIG	D(3)→X(2)	X	X needs open K	REJECT	block discarded, B=3, K unused	0	0
+ORDER-328	3	DXOGI	D(3)→X(2)	X	X needs open K	REJECT	block discarded, B=3, K unused	0	0
+ORDER-329	3	DXGIO	D(3)→X(2)	X	X needs open K	REJECT	block discarded, B=3, K unused	0	0
+ORDER-330	3	DXGOI	D(3)→X(2)	X	X needs open K	REJECT	block discarded, B=3, K unused	0	0
+ORDER-331	3	DGIOX	D(3)→G(2)	G	G needs B at least 3	REJECT	block discarded, B=3, K unused	0	0
+ORDER-332	3	DGIXO	D(3)→G(2)	G	G needs B at least 3	REJECT	block discarded, B=3, K unused	0	0
+ORDER-333	3	DGOIX	D(3)→G(2)	G	G needs B at least 3	REJECT	block discarded, B=3, K unused	0	0
+ORDER-334	3	DGOXI	D(3)→G(2)	G	G needs B at least 3	REJECT	block discarded, B=3, K unused	0	0
+ORDER-335	3	DGXIO	D(3)→G(2)	G	G needs B at least 3	REJECT	block discarded, B=3, K unused	0	0
+ORDER-336	3	DGXOI	D(3)→G(2)	G	G needs B at least 3	REJECT	block discarded, B=3, K unused	0	0
+ORDER-337	3	GIOXD	G(3)→I(3)→O(6)→X(3)→D(6)	-	all prefix conditions hold	ACCEPT	B=5, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-338	3	GIODX	G(3)→I(3)→O(6)→D(3)→X(2)	-	all prefix conditions hold	ACCEPT	B=5, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-339	3	GIXOD	G(3)→I(3)→X(6)	X	X needs open K	REJECT	block discarded, B=3, K unused	0	0
+ORDER-340	3	GIXDO	G(3)→I(3)→X(6)	X	X needs open K	REJECT	block discarded, B=3, K unused	0	0
+ORDER-341	3	GIDOX	G(3)→I(3)→D(6)→O(5)→X(2)	-	all prefix conditions hold	ACCEPT	B=5, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-342	3	GIDXO	G(3)→I(3)→D(6)→X(5)	X	X needs open K	REJECT	block discarded, B=3, K unused	0	0
+ORDER-343	3	GOIXD	G(3)→O(3)→I(0)→X(3)→D(6)	-	all prefix conditions hold	ACCEPT	B=5, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-344	3	GOIDX	G(3)→O(3)→I(0)→D(3)→X(2)	-	all prefix conditions hold	ACCEPT	B=5, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-345	3	GOXID	G(3)→O(3)→X(0)→I(3)→D(6)	-	all prefix conditions hold	ACCEPT	B=5, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-346	3	GOXDI	G(3)→O(3)→X(0)→D(3)→I(2)	-	all prefix conditions hold	ACCEPT	B=5, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-347	3	GODIX	G(3)→O(3)→D(0)	D	D needs 1 available at B	REJECT	block discarded, B=3, K unused	0	0
+ORDER-348	3	GODXI	G(3)→O(3)→D(0)	D	D needs 1 available at B	REJECT	block discarded, B=3, K unused	0	0
+ORDER-349	3	GXIOD	G(3)→X(3)	X	X needs open K	REJECT	block discarded, B=3, K unused	0	0
+ORDER-350	3	GXIDO	G(3)→X(3)	X	X needs open K	REJECT	block discarded, B=3, K unused	0	0
+ORDER-351	3	GXOID	G(3)→X(3)	X	X needs open K	REJECT	block discarded, B=3, K unused	0	0
+ORDER-352	3	GXODI	G(3)→X(3)	X	X needs open K	REJECT	block discarded, B=3, K unused	0	0
+ORDER-353	3	GXDIO	G(3)→X(3)	X	X needs open K	REJECT	block discarded, B=3, K unused	0	0
+ORDER-354	3	GXDOI	G(3)→X(3)	X	X needs open K	REJECT	block discarded, B=3, K unused	0	0
+ORDER-355	3	GDIOX	G(3)→D(3)→I(2)→O(5)→X(2)	-	all prefix conditions hold	ACCEPT	B=5, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-356	3	GDIXO	G(3)→D(3)→I(2)→X(5)	X	X needs open K	REJECT	block discarded, B=3, K unused	0	0
+ORDER-357	3	GDOIX	G(3)→D(3)→O(2)	O	O needs 3 available at B	REJECT	block discarded, B=3, K unused	0	0
+ORDER-358	3	GDOXI	G(3)→D(3)→O(2)	O	O needs 3 available at B	REJECT	block discarded, B=3, K unused	0	0
+ORDER-359	3	GDXIO	G(3)→D(3)→X(2)	X	X needs open K	REJECT	block discarded, B=3, K unused	0	0
+ORDER-360	3	GDXOI	G(3)→D(3)→X(2)	X	X needs open K	REJECT	block discarded, B=3, K unused	0	0
+ORDER-361	4	IOXDG	I(4)→O(7)→X(4)→D(7)→G(6)	-	all prefix conditions hold	ACCEPT	B=6, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-362	4	IOXGD	I(4)→O(7)→X(4)→G(7)→D(7)	-	all prefix conditions hold	ACCEPT	B=6, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-363	4	IODXG	I(4)→O(7)→D(4)→X(3)→G(6)	-	all prefix conditions hold	ACCEPT	B=6, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-364	4	IODGX	I(4)→O(7)→D(4)→G(3)→X(3)	-	all prefix conditions hold	ACCEPT	B=6, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-365	4	IOGXD	I(4)→O(7)→G(4)→X(4)→D(7)	-	all prefix conditions hold	ACCEPT	B=6, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-366	4	IOGDX	I(4)→O(7)→G(4)→D(4)→X(3)	-	all prefix conditions hold	ACCEPT	B=6, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-367	4	IXODG	I(4)→X(7)	X	X needs open K	REJECT	block discarded, B=4, K unused	0	0
+ORDER-368	4	IXOGD	I(4)→X(7)	X	X needs open K	REJECT	block discarded, B=4, K unused	0	0
+ORDER-369	4	IXDOG	I(4)→X(7)	X	X needs open K	REJECT	block discarded, B=4, K unused	0	0
+ORDER-370	4	IXDGO	I(4)→X(7)	X	X needs open K	REJECT	block discarded, B=4, K unused	0	0
+ORDER-371	4	IXGOD	I(4)→X(7)	X	X needs open K	REJECT	block discarded, B=4, K unused	0	0
+ORDER-372	4	IXGDO	I(4)→X(7)	X	X needs open K	REJECT	block discarded, B=4, K unused	0	0
+ORDER-373	4	IDOXG	I(4)→D(7)→O(6)→X(3)→G(6)	-	all prefix conditions hold	ACCEPT	B=6, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-374	4	IDOGX	I(4)→D(7)→O(6)→G(3)→X(3)	-	all prefix conditions hold	ACCEPT	B=6, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-375	4	IDXOG	I(4)→D(7)→X(6)	X	X needs open K	REJECT	block discarded, B=4, K unused	0	0
+ORDER-376	4	IDXGO	I(4)→D(7)→X(6)	X	X needs open K	REJECT	block discarded, B=4, K unused	0	0
+ORDER-377	4	IDGOX	I(4)→D(7)→G(6)→O(6)→X(3)	-	all prefix conditions hold	ACCEPT	B=6, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-378	4	IDGXO	I(4)→D(7)→G(6)→X(6)	X	X needs open K	REJECT	block discarded, B=4, K unused	0	0
+ORDER-379	4	IGOXD	I(4)→G(7)→O(7)→X(4)→D(7)	-	all prefix conditions hold	ACCEPT	B=6, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-380	4	IGODX	I(4)→G(7)→O(7)→D(4)→X(3)	-	all prefix conditions hold	ACCEPT	B=6, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-381	4	IGXOD	I(4)→G(7)→X(7)	X	X needs open K	REJECT	block discarded, B=4, K unused	0	0
+ORDER-382	4	IGXDO	I(4)→G(7)→X(7)	X	X needs open K	REJECT	block discarded, B=4, K unused	0	0
+ORDER-383	4	IGDOX	I(4)→G(7)→D(7)→O(6)→X(3)	-	all prefix conditions hold	ACCEPT	B=6, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-384	4	IGDXO	I(4)→G(7)→D(7)→X(6)	X	X needs open K	REJECT	block discarded, B=4, K unused	0	0
+ORDER-385	4	OIXDG	O(4)→I(1)→X(4)→D(7)→G(6)	-	all prefix conditions hold	ACCEPT	B=6, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-386	4	OIXGD	O(4)→I(1)→X(4)→G(7)→D(7)	-	all prefix conditions hold	ACCEPT	B=6, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-387	4	OIDXG	O(4)→I(1)→D(4)→X(3)→G(6)	-	all prefix conditions hold	ACCEPT	B=6, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-388	4	OIDGX	O(4)→I(1)→D(4)→G(3)→X(3)	-	all prefix conditions hold	ACCEPT	B=6, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-389	4	OIGXD	O(4)→I(1)→G(4)→X(4)→D(7)	-	all prefix conditions hold	ACCEPT	B=6, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-390	4	OIGDX	O(4)→I(1)→G(4)→D(4)→X(3)	-	all prefix conditions hold	ACCEPT	B=6, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-391	4	OXIDG	O(4)→X(1)→I(4)→D(7)→G(6)	-	all prefix conditions hold	ACCEPT	B=6, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-392	4	OXIGD	O(4)→X(1)→I(4)→G(7)→D(7)	-	all prefix conditions hold	ACCEPT	B=6, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-393	4	OXDIG	O(4)→X(1)→D(4)→I(3)→G(6)	-	all prefix conditions hold	ACCEPT	B=6, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-394	4	OXDGI	O(4)→X(1)→D(4)→G(3)→I(3)	-	all prefix conditions hold	ACCEPT	B=6, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-395	4	OXGID	O(4)→X(1)→G(4)→I(4)→D(7)	-	all prefix conditions hold	ACCEPT	B=6, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-396	4	OXGDI	O(4)→X(1)→G(4)→D(4)→I(3)	-	all prefix conditions hold	ACCEPT	B=6, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-397	4	ODIXG	O(4)→D(1)→I(0)→X(3)→G(6)	-	all prefix conditions hold	ACCEPT	B=6, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-398	4	ODIGX	O(4)→D(1)→I(0)→G(3)→X(3)	-	all prefix conditions hold	ACCEPT	B=6, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-399	4	ODXIG	O(4)→D(1)→X(0)→I(3)→G(6)	-	all prefix conditions hold	ACCEPT	B=6, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-400	4	ODXGI	O(4)→D(1)→X(0)→G(3)→I(3)	-	all prefix conditions hold	ACCEPT	B=6, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-401	4	ODGIX	O(4)→D(1)→G(0)	G	G needs B at least 3	REJECT	block discarded, B=4, K unused	0	0
+ORDER-402	4	ODGXI	O(4)→D(1)→G(0)	G	G needs B at least 3	REJECT	block discarded, B=4, K unused	0	0
+ORDER-403	4	OGIXD	O(4)→G(1)	G	G needs B at least 3	REJECT	block discarded, B=4, K unused	0	0
+ORDER-404	4	OGIDX	O(4)→G(1)	G	G needs B at least 3	REJECT	block discarded, B=4, K unused	0	0
+ORDER-405	4	OGXID	O(4)→G(1)	G	G needs B at least 3	REJECT	block discarded, B=4, K unused	0	0
+ORDER-406	4	OGXDI	O(4)→G(1)	G	G needs B at least 3	REJECT	block discarded, B=4, K unused	0	0
+ORDER-407	4	OGDIX	O(4)→G(1)	G	G needs B at least 3	REJECT	block discarded, B=4, K unused	0	0
+ORDER-408	4	OGDXI	O(4)→G(1)	G	G needs B at least 3	REJECT	block discarded, B=4, K unused	0	0
+ORDER-409	4	XIODG	X(4)	X	X needs open K	REJECT	block discarded, B=4, K unused	0	0
+ORDER-410	4	XIOGD	X(4)	X	X needs open K	REJECT	block discarded, B=4, K unused	0	0
+ORDER-411	4	XIDOG	X(4)	X	X needs open K	REJECT	block discarded, B=4, K unused	0	0
+ORDER-412	4	XIDGO	X(4)	X	X needs open K	REJECT	block discarded, B=4, K unused	0	0
+ORDER-413	4	XIGOD	X(4)	X	X needs open K	REJECT	block discarded, B=4, K unused	0	0
+ORDER-414	4	XIGDO	X(4)	X	X needs open K	REJECT	block discarded, B=4, K unused	0	0
+ORDER-415	4	XOIDG	X(4)	X	X needs open K	REJECT	block discarded, B=4, K unused	0	0
+ORDER-416	4	XOIGD	X(4)	X	X needs open K	REJECT	block discarded, B=4, K unused	0	0
+ORDER-417	4	XODIG	X(4)	X	X needs open K	REJECT	block discarded, B=4, K unused	0	0
+ORDER-418	4	XODGI	X(4)	X	X needs open K	REJECT	block discarded, B=4, K unused	0	0
+ORDER-419	4	XOGID	X(4)	X	X needs open K	REJECT	block discarded, B=4, K unused	0	0
+ORDER-420	4	XOGDI	X(4)	X	X needs open K	REJECT	block discarded, B=4, K unused	0	0
+ORDER-421	4	XDIOG	X(4)	X	X needs open K	REJECT	block discarded, B=4, K unused	0	0
+ORDER-422	4	XDIGO	X(4)	X	X needs open K	REJECT	block discarded, B=4, K unused	0	0
+ORDER-423	4	XDOIG	X(4)	X	X needs open K	REJECT	block discarded, B=4, K unused	0	0
+ORDER-424	4	XDOGI	X(4)	X	X needs open K	REJECT	block discarded, B=4, K unused	0	0
+ORDER-425	4	XDGIO	X(4)	X	X needs open K	REJECT	block discarded, B=4, K unused	0	0
+ORDER-426	4	XDGOI	X(4)	X	X needs open K	REJECT	block discarded, B=4, K unused	0	0
+ORDER-427	4	XGIOD	X(4)	X	X needs open K	REJECT	block discarded, B=4, K unused	0	0
+ORDER-428	4	XGIDO	X(4)	X	X needs open K	REJECT	block discarded, B=4, K unused	0	0
+ORDER-429	4	XGOID	X(4)	X	X needs open K	REJECT	block discarded, B=4, K unused	0	0
+ORDER-430	4	XGODI	X(4)	X	X needs open K	REJECT	block discarded, B=4, K unused	0	0
+ORDER-431	4	XGDIO	X(4)	X	X needs open K	REJECT	block discarded, B=4, K unused	0	0
+ORDER-432	4	XGDOI	X(4)	X	X needs open K	REJECT	block discarded, B=4, K unused	0	0
+ORDER-433	4	DIOXG	D(4)→I(3)→O(6)→X(3)→G(6)	-	all prefix conditions hold	ACCEPT	B=6, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-434	4	DIOGX	D(4)→I(3)→O(6)→G(3)→X(3)	-	all prefix conditions hold	ACCEPT	B=6, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-435	4	DIXOG	D(4)→I(3)→X(6)	X	X needs open K	REJECT	block discarded, B=4, K unused	0	0
+ORDER-436	4	DIXGO	D(4)→I(3)→X(6)	X	X needs open K	REJECT	block discarded, B=4, K unused	0	0
+ORDER-437	4	DIGOX	D(4)→I(3)→G(6)→O(6)→X(3)	-	all prefix conditions hold	ACCEPT	B=6, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-438	4	DIGXO	D(4)→I(3)→G(6)→X(6)	X	X needs open K	REJECT	block discarded, B=4, K unused	0	0
+ORDER-439	4	DOIXG	D(4)→O(3)→I(0)→X(3)→G(6)	-	all prefix conditions hold	ACCEPT	B=6, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-440	4	DOIGX	D(4)→O(3)→I(0)→G(3)→X(3)	-	all prefix conditions hold	ACCEPT	B=6, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-441	4	DOXIG	D(4)→O(3)→X(0)→I(3)→G(6)	-	all prefix conditions hold	ACCEPT	B=6, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-442	4	DOXGI	D(4)→O(3)→X(0)→G(3)→I(3)	-	all prefix conditions hold	ACCEPT	B=6, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-443	4	DOGIX	D(4)→O(3)→G(0)	G	G needs B at least 3	REJECT	block discarded, B=4, K unused	0	0
+ORDER-444	4	DOGXI	D(4)→O(3)→G(0)	G	G needs B at least 3	REJECT	block discarded, B=4, K unused	0	0
+ORDER-445	4	DXIOG	D(4)→X(3)	X	X needs open K	REJECT	block discarded, B=4, K unused	0	0
+ORDER-446	4	DXIGO	D(4)→X(3)	X	X needs open K	REJECT	block discarded, B=4, K unused	0	0
+ORDER-447	4	DXOIG	D(4)→X(3)	X	X needs open K	REJECT	block discarded, B=4, K unused	0	0
+ORDER-448	4	DXOGI	D(4)→X(3)	X	X needs open K	REJECT	block discarded, B=4, K unused	0	0
+ORDER-449	4	DXGIO	D(4)→X(3)	X	X needs open K	REJECT	block discarded, B=4, K unused	0	0
+ORDER-450	4	DXGOI	D(4)→X(3)	X	X needs open K	REJECT	block discarded, B=4, K unused	0	0
+ORDER-451	4	DGIOX	D(4)→G(3)→I(3)→O(6)→X(3)	-	all prefix conditions hold	ACCEPT	B=6, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-452	4	DGIXO	D(4)→G(3)→I(3)→X(6)	X	X needs open K	REJECT	block discarded, B=4, K unused	0	0
+ORDER-453	4	DGOIX	D(4)→G(3)→O(3)→I(0)→X(3)	-	all prefix conditions hold	ACCEPT	B=6, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-454	4	DGOXI	D(4)→G(3)→O(3)→X(0)→I(3)	-	all prefix conditions hold	ACCEPT	B=6, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-455	4	DGXIO	D(4)→G(3)→X(3)	X	X needs open K	REJECT	block discarded, B=4, K unused	0	0
+ORDER-456	4	DGXOI	D(4)→G(3)→X(3)	X	X needs open K	REJECT	block discarded, B=4, K unused	0	0
+ORDER-457	4	GIOXD	G(4)→I(4)→O(7)→X(4)→D(7)	-	all prefix conditions hold	ACCEPT	B=6, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-458	4	GIODX	G(4)→I(4)→O(7)→D(4)→X(3)	-	all prefix conditions hold	ACCEPT	B=6, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-459	4	GIXOD	G(4)→I(4)→X(7)	X	X needs open K	REJECT	block discarded, B=4, K unused	0	0
+ORDER-460	4	GIXDO	G(4)→I(4)→X(7)	X	X needs open K	REJECT	block discarded, B=4, K unused	0	0
+ORDER-461	4	GIDOX	G(4)→I(4)→D(7)→O(6)→X(3)	-	all prefix conditions hold	ACCEPT	B=6, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-462	4	GIDXO	G(4)→I(4)→D(7)→X(6)	X	X needs open K	REJECT	block discarded, B=4, K unused	0	0
+ORDER-463	4	GOIXD	G(4)→O(4)→I(1)→X(4)→D(7)	-	all prefix conditions hold	ACCEPT	B=6, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-464	4	GOIDX	G(4)→O(4)→I(1)→D(4)→X(3)	-	all prefix conditions hold	ACCEPT	B=6, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-465	4	GOXID	G(4)→O(4)→X(1)→I(4)→D(7)	-	all prefix conditions hold	ACCEPT	B=6, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-466	4	GOXDI	G(4)→O(4)→X(1)→D(4)→I(3)	-	all prefix conditions hold	ACCEPT	B=6, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-467	4	GODIX	G(4)→O(4)→D(1)→I(0)→X(3)	-	all prefix conditions hold	ACCEPT	B=6, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-468	4	GODXI	G(4)→O(4)→D(1)→X(0)→I(3)	-	all prefix conditions hold	ACCEPT	B=6, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-469	4	GXIOD	G(4)→X(4)	X	X needs open K	REJECT	block discarded, B=4, K unused	0	0
+ORDER-470	4	GXIDO	G(4)→X(4)	X	X needs open K	REJECT	block discarded, B=4, K unused	0	0
+ORDER-471	4	GXOID	G(4)→X(4)	X	X needs open K	REJECT	block discarded, B=4, K unused	0	0
+ORDER-472	4	GXODI	G(4)→X(4)	X	X needs open K	REJECT	block discarded, B=4, K unused	0	0
+ORDER-473	4	GXDIO	G(4)→X(4)	X	X needs open K	REJECT	block discarded, B=4, K unused	0	0
+ORDER-474	4	GXDOI	G(4)→X(4)	X	X needs open K	REJECT	block discarded, B=4, K unused	0	0
+ORDER-475	4	GDIOX	G(4)→D(4)→I(3)→O(6)→X(3)	-	all prefix conditions hold	ACCEPT	B=6, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-476	4	GDIXO	G(4)→D(4)→I(3)→X(6)	X	X needs open K	REJECT	block discarded, B=4, K unused	0	0
+ORDER-477	4	GDOIX	G(4)→D(4)→O(3)→I(0)→X(3)	-	all prefix conditions hold	ACCEPT	B=6, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-478	4	GDOXI	G(4)→D(4)→O(3)→X(0)→I(3)	-	all prefix conditions hold	ACCEPT	B=6, C=1, E=1, M=18.05, P=16.94999999, F receives 1 zhu, K closed v1	5	5000000
+ORDER-479	4	GDXIO	G(4)→D(4)→X(3)	X	X needs open K	REJECT	block discarded, B=4, K unused	0	0
+ORDER-480	4	GDXOI	G(4)→D(4)→X(3)	X	X needs open K	REJECT	block discarded, B=4, K unused	0	0

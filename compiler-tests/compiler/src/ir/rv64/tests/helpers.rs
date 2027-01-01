@@ -635,9 +635,6 @@ pub(crate) const N: f64 = 56.0;
 /// Find the first while-loop body in the IR and price its HVM bytecode.
 pub(crate) fn hvm_per_iter_gas(ir: &IRNodeArray) -> Option<i64> {
     fn find_while(node: &FitIR) -> Option<i64> {
-        if let Some(w) = node.as_wrap_one() {
-            return find_while(&*w.node);
-        }
         if let Some(arr) = node.as_array() {
             for c in &arr.subs {
                 if let Some(r) = find_while(&**c) {
@@ -647,7 +644,8 @@ pub(crate) fn hvm_per_iter_gas(ir: &IRNodeArray) -> Option<i64> {
         }
         if let Some(d) = node.as_double() {
             if d.inst == Bytecode::IRWHILE {
-                if let Ok(bts) = d.suby.codegen() {
+                if let Ok(bts) = crate::ir::lower(&d.suby).and_then(|vm| hvm_codegen::codegen(&vm))
+                {
                     return hvm_bytecode_stats(&bts).ok().map(|(_, g)| g);
                 }
             }

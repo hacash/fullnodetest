@@ -213,7 +213,7 @@ pub fn register(registry: &mut TestRegistry) {
             TestStep::Verify {
                 description: "Non-exact division rejected".to_string(),
                 assertion: Assertion::TxFailure {
-                    error_contains: None,
+                    error_contains: Some("Arithmetic(521): arithmetic div_exact_op check failed with U64(7) and U64(3)".into()),
                 },
             },
         ],

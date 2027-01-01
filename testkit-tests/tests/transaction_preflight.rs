@@ -251,7 +251,7 @@ fn signature_failure_and_execution_revert_leave_parent_state_unchanged() {
     ));
     assert!(matches!(
         trial.try_tx(&reverted).unwrap(),
-        TrialOutcome::Rejected(error) if error.is_revert()
+        TrialOutcome::Rejected(error) if error.is_fault() && error.msg == "preflight probe reverted after write"
     ));
     drop(trial);
 

@@ -24,8 +24,8 @@ fn open_locks_and_close_returns() {
     let mut ctx = ctx_with(10);
     let left = addr(1);
     let right = addr(2);
-    crate::mainnet::state::balance_hac_set(&mut ctx.state, &left, &Amount::mei(2_000));
-    crate::mainnet::state::balance_hac_set(&mut ctx.state, &right, &Amount::mei(50));
+    crate::mainnet::state::balance_hac_set(&mut ctx.state, &left, &Amount::mei(2_000)).unwrap();
+    crate::mainnet::state::balance_hac_set(&mut ctx.state, &right, &Amount::mei(50)).unwrap();
     let id = ChannelId::from([9u8; 16]);
     let act = ChannelOpen::new(
         id,
@@ -151,7 +151,7 @@ fn close_after_full_window_accrues_interest() {
     let mut ctx = ctx_with(10_000);
     let left = addr(3);
     let right = addr(4);
-    crate::mainnet::state::balance_hac_set(&mut ctx.state, &left, &Amount::mei(2));
+    crate::mainnet::state::balance_hac_set(&mut ctx.state, &left, &Amount::mei(2)).unwrap();
     let id = ChannelId::from([12u8; 16]);
     ChannelOpen::new(
         id,
@@ -255,20 +255,22 @@ fn open_rejects_bad_ids_same_addrs_and_empty_locks() {
     );
     let e = too_wide.execute(&mut ctx).unwrap_err();
     assert!(e.msg.contains("amount bytes too long"), "got {:?}", e);
-    // insufficient balance (a REVERT, old hac_sub class)
-    let poor = ChannelOpen::new(
-        ChannelId::from([5u8; 16]),
-        AddrHac {
-            address: a,
-            amount: Amount::mei(9_999),
-        },
-        AddrHac {
-            address: addr(2),
-            amount: Amount::zero(),
-        },
-    );
-    let e = poor.execute(&mut ctx).unwrap_err();
-    assert!(e.is_revert(), "got {:?}", e);
+    // Insufficient channel funding is a fault.
+    for (left, right) in [(9_999, 0), (0, 9_999)] {
+        let poor = ChannelOpen::new(
+            ChannelId::from([5u8; 16]),
+            AddrHac {
+                address: a,
+                amount: Amount::mei(left),
+            },
+            AddrHac {
+                address: addr(2),
+                amount: Amount::mei(right),
+            },
+        );
+        let e = poor.execute(&mut ctx).unwrap_err();
+        assert!(e.is_fault() && e.msg.contains("insufficient"), "{e:?}");
+    }
 
     // Close of an unknown id.
     let e = ChannelClose::new(ChannelId::from([6u8; 16]))
@@ -285,7 +287,7 @@ fn close_keeps_fine_interest_and_returns_principal_in_full() {
     let right = addr(2);
     let p = Amount::coin(19999, 237);
     for a in [left, right] {
-        crate::mainnet::state::balance_hac_set(&mut ctx.state, &a, &p);
+        crate::mainnet::state::balance_hac_set(&mut ctx.state, &a, &p).unwrap();
     }
     ChannelOpen::new(
         id,

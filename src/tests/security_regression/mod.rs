@@ -9,8 +9,11 @@ fn sec_probe(name: &str) -> String {
         name,
         r#"
 abstract PayableHAC(from_addr: address, amount: bytes) {
-    var flag = storage_load("payable_seen")
-    if flag is nil { storage_new("payable_seen", "1", 100) } else { storage_edit("payable_seen", "1") }
+    self.indirect_transfer(from_addr)
+    return 0
+}
+function indirect_transfer(recipient: address) -> u64 {
+    transfer_hac_to(recipient, zhu_to_hac(1 as u64))
     return 0
 }
 abstract PermitHAC(to_addr: address, amount: bytes) { return 0 }
@@ -249,6 +252,7 @@ fn call_failure(
     name: &str,
     desc: &str,
     priority: TestPriority,
+    expected: &str,
     body: &str,
 ) -> SimpleTestCase {
     let cname = format!("{}Contract", id.replace('.', ""));
@@ -268,7 +272,7 @@ fn call_failure(
     steps.push(TestStep::Verify {
         description: format!("{name}: tx must be rejected"),
         assertion: Assertion::TxFailure {
-            error_contains: None,
+            error_contains: Some(expected.into()),
         },
     });
     SimpleTestCase {
@@ -315,7 +319,7 @@ pub fn register(registry: &mut TestRegistry) {
                 description: "Verify rejection: nested transfer in callback refused".to_string(),
                 assertion: Assertion::TxFailure {
                     error_contains: Some(
-                        "ActDisabled(363): action not supported in current call context"
+                        "ActDisabled(223): action not supported in current call context"
                             .to_string(),
                     ),
                 },
@@ -328,34 +332,38 @@ pub fn register(registry: &mut TestRegistry) {
         "Indirect callback reentry fails",
         "Nested external action through callback must fail",
         TestPriority::P0,
-        "S:write_then_fail(\"reent2\")\nreturn 0",
+        "ActDisabled(223): action not supported in current call context",
+        "transfer_hac_to(address_ptr(1), zhu_to_hac(2 as u64))\nreturn 0",
     )));
     registry.register(Box::new(call_failure(
         "SEC.REENT.3",
         "Double withdraw path fails",
         "Second call in one maincall cannot pass one-shot nonce guard",
         TestPriority::P0,
+        "ThrowAbort(652): VM return failed: 201u8",
         "S.use_nonce(\"withdraw_once\")\nS.use_nonce(\"withdraw_once\")\nreturn 0",
     )));
 
-    registry.register(Box::new(call_failure("SEC.AUTH.1", "Non-owner admin fails", "Owner-only call with wrong address must fail", TestPriority::P0, "S.init_owner(18dekVcACnj6Tbd69SsexVMQ5KLBZZfn5K)\nS.owner_only(1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9)\nreturn 0")));
+    registry.register(Box::new(call_failure("SEC.AUTH.1", "Non-owner admin fails", "Owner-only call with wrong address must fail", TestPriority::P0, "ThrowAbort(652): VM return failed: 103u8", "S.init_owner(18dekVcACnj6Tbd69SsexVMQ5KLBZZfn5K)\nS.owner_only(1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9)\nreturn 0")));
     registry.register(Box::new(call_failure(
         "SEC.AUTH.2",
         "Uninitialized owner fails",
         "Owner-only call before init must fail",
         TestPriority::P0,
+        "ThrowAbort(652): VM return failed: 102u8",
         "S.owner_only(18dekVcACnj6Tbd69SsexVMQ5KLBZZfn5K)\nreturn 0",
     )));
-    registry.register(Box::new(call_failure("SEC.AUTH.3", "Owner reinit fails", "Owner cannot be initialized twice", TestPriority::P0, "S.init_owner(18dekVcACnj6Tbd69SsexVMQ5KLBZZfn5K)\nS.init_owner(1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9)\nreturn 0")));
+    registry.register(Box::new(call_failure("SEC.AUTH.3", "Owner reinit fails", "Owner cannot be initialized twice", TestPriority::P0, "ThrowAbort(652): VM return failed: 101u8", "S.init_owner(18dekVcACnj6Tbd69SsexVMQ5KLBZZfn5K)\nS.init_owner(1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9)\nreturn 0")));
 
     registry.register(Box::new(call_failure(
         "SEC.REPLAY.1",
         "Permit nonce replay fails",
         "One-shot nonce cannot be reused in same transaction",
         TestPriority::P0,
+        "ThrowAbort(652): VM return failed: 201u8",
         "S.use_nonce(\"permit_nonce\")\nS.use_nonce(\"permit_nonce\")\nreturn 0",
     )));
-    registry.register(Box::new(call_failure("SEC.REPLAY.2", "Duplicate signature fails", "Same signer cannot be counted twice", TestPriority::P0, "S.duplicate_sig(18dekVcACnj6Tbd69SsexVMQ5KLBZZfn5K, 18dekVcACnj6Tbd69SsexVMQ5KLBZZfn5K)\nreturn 0")));
+    registry.register(Box::new(call_failure("SEC.REPLAY.2", "Duplicate signature fails", "Same signer cannot be counted twice", TestPriority::P0, "ThrowAbort(652): VM return failed: 202u8", "S.duplicate_sig(18dekVcACnj6Tbd69SsexVMQ5KLBZZfn5K, 18dekVcACnj6Tbd69SsexVMQ5KLBZZfn5K)\nreturn 0")));
 
     registry.register(Box::new(SimpleTestCase {
         metadata: TestMetadata::new("SEC.UPD.1", "Same-block update call admission fails", "CallContractFitsh is rejected at txpool admission before pending UpdateContract state is visible", TestCategory::Permission, ExpectedOutcome::Failure, TestPriority::P0).with_tags(TestTags::new().security().edge()),
@@ -363,8 +371,8 @@ pub fn register(registry: &mut TestRegistry) {
         steps: {
             let mut s = deploy_steps("SecUpd1V1");
             s.push(TestStep::UpdateContract { description: "Update to V2".to_string(), contract_key: "SecUpd1V1".to_string(), new_contract_name: "SecUpd1V2".to_string(), gas_max: Some(128) });
-            s.push(TestStep::CallContractFitsh { description: "Call version in same block as update".to_string(), password: "123457".to_string(), fee: "1:248".to_string(), gas_max: 96, lib_bindings: vec![("U".to_string(), "SecUpd1V1".to_string())], fit_body: "assert U:version() == 2\nreturn 0".to_string() });
-            s.push(TestStep::Verify { description: "Same-block call rejected at admission".to_string(), assertion: Assertion::TxFailure { error_contains: None } });
+            s.push(TestStep::CallContractFitsh { description: "Call version in same block as update".to_string(), password: "123457".to_string(), fee: "1:248".to_string(), gas_max: 96, lib_bindings: vec![("U".to_string(), "SecUpd1V1".to_string())], fit_body: "if U:version() == 1 { throw 902 }\nreturn 0".to_string() });
+            s.push(TestStep::Verify { description: "Same-block call rejected at admission".to_string(), assertion: Assertion::TxFailure { error_contains: Some("ThrowAbort(652): VM return failed: 902u16".into()) } });
             s.push(TestStep::MintBlock { description: "Mint update+call".to_string() });
             s.push(TestStep::MintBlockDrain { description: "Drain update+call".to_string() });
             s
@@ -421,6 +429,7 @@ pub fn register(registry: &mut TestRegistry) {
         "Failing tx rolls state back",
         "Storage write followed by throw must reject whole tx",
         TestPriority::P0,
+        "ThrowAbort(652): VM return failed: 301u16",
         "S.write_then_fail(\"acc1\")\nreturn 0",
     )));
     registry.register(Box::new(call_failure(
@@ -428,6 +437,7 @@ pub fn register(registry: &mut TestRegistry) {
         "Settlement mismatch fails",
         "Mismatched accounting pair must fail",
         TestPriority::P0,
+        "ThrowAbort(652): VM return failed: 302u16",
         "S.settle_pair(10, 9)\nreturn 0",
     )));
     registry.register(Box::new(SimpleTestCase {
@@ -497,6 +507,7 @@ pub fn register(registry: &mut TestRegistry) {
         "Depth limit fails",
         "Recursive call beyond depth limit must fail",
         TestPriority::P0,
+        "OutOfCallDepth(407)",
         "S.recurse(40)\nreturn 0",
     )));
 
@@ -505,6 +516,7 @@ pub fn register(registry: &mut TestRegistry) {
         "Extreme oracle price fails",
         "Absurd price is rejected",
         TestPriority::P1,
+        "ThrowAbort(652): VM return failed: 401u16",
         "S.clamp_price(1000000000001)\nreturn 0",
     )));
     registry.register(Box::new(call_failure(
@@ -512,14 +524,16 @@ pub fn register(registry: &mut TestRegistry) {
         "Zero stale price fails",
         "Zero or stale-like price is rejected",
         TestPriority::P1,
+        "ThrowAbort(652): VM return failed: 402u16",
         "S.nonzero_price(0)\nreturn 0",
     )));
-    registry.register(Box::new(call_failure("SEC.ORACLE.3", "Removed source submit fails", "Removed source modelled by owner mismatch fails", TestPriority::P1, "S.init_owner(18dekVcACnj6Tbd69SsexVMQ5KLBZZfn5K)\nS.owner_only(1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9)\nreturn 0")));
+    registry.register(Box::new(call_failure("SEC.ORACLE.3", "Removed source submit fails", "Removed source modelled by owner mismatch fails", TestPriority::P1, "ThrowAbort(652): VM return failed: 103u8", "S.init_owner(18dekVcACnj6Tbd69SsexVMQ5KLBZZfn5K)\nS.owner_only(1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9)\nreturn 0")));
     registry.register(Box::new(call_failure(
         "SEC.AMM.1",
         "Swap min_out fails",
         "Output below min_out must fail",
         TestPriority::P1,
+        "ThrowAbort(652): VM return failed: 501u16",
         "S.min_out(9, 10)\nreturn 0",
     )));
     registry.register(Box::new(call_success(
@@ -534,6 +548,7 @@ pub fn register(registry: &mut TestRegistry) {
         "Zero collateral price fails",
         "Borrow path with zero price must fail",
         TestPriority::P1,
+        "ThrowAbort(652): VM return failed: 402u16",
         "S.nonzero_price(0)\nreturn 0",
     )));
     registry.register(Box::new(call_success(
@@ -557,8 +572,8 @@ pub fn register(registry: &mut TestRegistry) {
         TestPriority::P1,
         "assert S:share_round(5, 10) == 500\nreturn 0",
     )));
-    registry.register(Box::new(call_failure("SEC.MULTI.1", "Duplicate owner fails", "Duplicate owner cannot satisfy multisig owner set", TestPriority::P1, "S.duplicate_sig(18dekVcACnj6Tbd69SsexVMQ5KLBZZfn5K, 18dekVcACnj6Tbd69SsexVMQ5KLBZZfn5K)\nreturn 0")));
-    registry.register(Box::new(call_failure("SEC.MULTI.2", "Repeated signer fails", "Repeated signature cannot count twice", TestPriority::P1, "S.duplicate_sig(1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9, 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9)\nreturn 0")));
+    registry.register(Box::new(call_failure("SEC.MULTI.1", "Duplicate owner fails", "Duplicate owner cannot satisfy multisig owner set", TestPriority::P1, "ThrowAbort(652): VM return failed: 202u8", "S.duplicate_sig(18dekVcACnj6Tbd69SsexVMQ5KLBZZfn5K, 18dekVcACnj6Tbd69SsexVMQ5KLBZZfn5K)\nreturn 0")));
+    registry.register(Box::new(call_failure("SEC.MULTI.2", "Repeated signer fails", "Repeated signature cannot count twice", TestPriority::P1, "ThrowAbort(652): VM return failed: 202u8", "S.duplicate_sig(1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9, 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9)\nreturn 0")));
 
     registry.register(Box::new(call_success(
         "SEC.NIL.1",
@@ -567,12 +582,13 @@ pub fn register(registry: &mut TestRegistry) {
         TestPriority::P2,
         "var t = S:nil_tuple(\"missing\")\nassert item_get(t, 0) as u64 == 0\nreturn 0",
     )));
-    registry.register(Box::new(SimpleTestCase { metadata: TestMetadata::new("SEC.TYPE.1", "Bad item_get fails", "Invalid item_get return path fails without panic", TestCategory::Permission, ExpectedOutcome::Failure, TestPriority::P2).with_tags(TestTags::new().security().edge()), contracts: vec![make_contract_source("SecType1", &sc("SecType1", "function external ircode bad_index() -> u64 { var li = [1 as u64]; return item_get(li, 9) as u64 }"))], steps: { let mut s = deploy_steps("SecType1"); s.push(TestStep::CallContractFitsh { description: "Bad index should fail".to_string(), password: "123457".to_string(), fee: "1:248".to_string(), gas_max: 96, lib_bindings: vec![("S".to_string(), "SecType1".to_string())], fit_body: "S.bad_index()\nreturn 0".to_string() }); s.push(TestStep::Verify { description: "tx must be rejected".to_string(), assertion: Assertion::TxFailure { error_contains: None } }); s }, }));
+    registry.register(Box::new(SimpleTestCase { metadata: TestMetadata::new("SEC.TYPE.1", "Bad item_get fails", "Invalid item_get return path fails without panic", TestCategory::Permission, ExpectedOutcome::Failure, TestPriority::P2).with_tags(TestTags::new().security().edge()), contracts: vec![make_contract_source("SecType1", &sc("SecType1", "function external ircode bad_index() -> u64 { var li = [1 as u64]; return item_get(li, 9) as u64 }"))], steps: { let mut s = deploy_steps("SecType1"); s.push(TestStep::CallContractFitsh { description: "Bad index should fail".to_string(), password: "123457".to_string(), fee: "1:248".to_string(), gas_max: 96, lib_bindings: vec![("S".to_string(), "SecType1".to_string())], fit_body: "S.bad_index()\nreturn 0".to_string() }); s.push(TestStep::Verify { description: "tx must be rejected".to_string(), assertion: Assertion::TxFailure { error_contains: Some("CompoNoFindItem(516)".into()) } }); s }, }));
     registry.register(Box::new(call_failure(
         "SEC.LOG.1",
         "Failed log tx fails",
         "Log before throw must not turn failure into success",
         TestPriority::P2,
+        "ThrowAbort(652): VM return failed: 701u16",
         "S.log_then_fail()\nreturn 0",
     )));
     registry.register(Box::new(call_failure(
@@ -580,6 +596,7 @@ pub fn register(registry: &mut TestRegistry) {
         "Failed memory tx fails",
         "Memory write before throw must fail atomically",
         TestPriority::P2,
+        "ThrowAbort(652): VM return failed: 702u16",
         "S.memory_dirty_then_fail()\nreturn 0",
     )));
     registry.register(Box::new(call_failure(
@@ -587,6 +604,7 @@ pub fn register(registry: &mut TestRegistry) {
         "Low gas loop fails",
         "Resource exhaustion path must fail without panic",
         TestPriority::P2,
+        "OutOfGas(401): resource gas limit exceeded",
         "S.gas_loop(1000)\nreturn 0",
     )));
     registry.register(Box::new(call_success(

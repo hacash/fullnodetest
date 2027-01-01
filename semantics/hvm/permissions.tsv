@@ -1,0 +1,859 @@
+id	site	family	kind	action	permission	basis_for_permission	on_permit_stack	atomicity_if_blocked
+HOST-001	M0	ACTION	1	TransferHacTo	DISPATCH	outer Main Edit	pop operand, no stack result	-
+HOST-002	M0	ACTION	13	TransferHacFrom	DISPATCH	outer Main Edit	pop operand, no stack result	-
+HOST-003	M0	ACTION	14	TransferHacFromTo	DISPATCH	outer Main Edit	pop operand, no stack result	-
+HOST-004	M0	ACTION	10	TransferSatTo	DISPATCH	outer Main Edit	pop operand, no stack result	-
+HOST-005	M0	ACTION	11	TransferSatFrom	DISPATCH	outer Main Edit	pop operand, no stack result	-
+HOST-006	M0	ACTION	12	TransferSatFromTo	DISPATCH	outer Main Edit	pop operand, no stack result	-
+HOST-007	M0	ACTION	17	TransferAssetTo	DISPATCH	outer Main Edit	pop operand, no stack result	-
+HOST-008	M0	ACTION	18	TransferAssetFrom	DISPATCH	outer Main Edit	pop operand, no stack result	-
+HOST-009	M0	ACTION	19	TransferAssetFromTo	DISPATCH	outer Main Edit	pop operand, no stack result	-
+HOST-010	M0	ACTION	5	TransferHacdSingleTo	DISPATCH	outer Main Edit	pop operand, no stack result	-
+HOST-011	M0	ACTION	6	TransferHacdFromTo	DISPATCH	outer Main Edit	pop operand, no stack result	-
+HOST-012	M0	ACTION	7	TransferHacdTo	DISPATCH	outer Main Edit	pop operand, no stack result	-
+HOST-013	M0	ACTION	8	TransferHacdFrom	DISPATCH	outer Main Edit	pop operand, no stack result	-
+HOST-014	M0	ACTION	34	hacd_insc_edit	DISPATCH	outer Main Edit	pop operand, no stack result	-
+HOST-015	M0	ACTENV	1793	EnvHeight	DISPATCH	non-Pure	push additional U64	-
+HOST-016	M0	ACTENV	1794	TxMainAddr	DISPATCH	non-Pure	push additional Address	-
+HOST-017	M0	ACTENV	1795	BlockAuthorAddr	DISPATCH	non-Pure	push additional Address	-
+HOST-018	M0	ACTENV	1796	TxMessageNum	DISPATCH	non-Pure	push additional U8	-
+HOST-019	M0	ACTENV	1797	TxBlobNum	DISPATCH	non-Pure	push additional U8	-
+HOST-020	M0	ACTVIEW	1537	BalanceCoin	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-021	M0	ACTVIEW	1538	BalanceAsset	DISPATCH	non-Pure	replace operand with U64	-
+HOST-022	M0	ACTVIEW	1539	BalanceFungible	DISPATCH	non-Pure	replace operand with U64	-
+HOST-023	M0	ACTVIEW	1540	AssetMeta	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-024	M0	ACTVIEW	1541	BalanceTableCheck	DISPATCH	non-Pure	replace operand with Bool	-
+HOST-025	M0	ACTVIEW	1542	BalanceFungibleBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-026	M0	ACTVIEW	1545	CheckSignature	DISPATCH	non-Pure	replace operand with Bool	-
+HOST-027	M0	ACTVIEW	1546	SigsetCount	DISPATCH	non-Pure	replace operand with U8	-
+HOST-028	M0	ACTVIEW	1547	SigsetAtLeast	DISPATCH	non-Pure	replace operand with Bool	-
+HOST-029	M0	ACTVIEW	1553	HacdInscNum	DISPATCH	non-Pure	replace operand with U8	-
+HOST-030	M0	ACTVIEW	1554	HacdInscGet	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-032	M0	ACTVIEW	1556	HacdOwnerAddrs	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-033	M0	ACTVIEW	1557	HacdSmelt	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-034	M0	ACTVIEW	1558	HacdNumberBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-035	M0	ACTVIEW	1559	HacdVisualGeneBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-036	M0	ACTVIEW	1560	HacdLifeGeneBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-037	M0	ACTVIEW	1569	TxMessage	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-038	M0	ACTVIEW	1570	TxMessageSingle	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-039	M0	ACTVIEW	1571	TxBlob	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-040	M0	ACTVIEW	1572	TxBlobSize	DISPATCH	non-Pure	replace operand with U16	-
+HOST-041	M1	ACTION	1	TransferHacTo	DENY	depth above zero	-	ActDisabled, action never runs, no block commit
+HOST-042	M1	ACTION	13	TransferHacFrom	DENY	depth above zero	-	ActDisabled, action never runs, no block commit
+HOST-043	M1	ACTION	14	TransferHacFromTo	DENY	depth above zero	-	ActDisabled, action never runs, no block commit
+HOST-044	M1	ACTION	10	TransferSatTo	DENY	depth above zero	-	ActDisabled, action never runs, no block commit
+HOST-045	M1	ACTION	11	TransferSatFrom	DENY	depth above zero	-	ActDisabled, action never runs, no block commit
+HOST-046	M1	ACTION	12	TransferSatFromTo	DENY	depth above zero	-	ActDisabled, action never runs, no block commit
+HOST-047	M1	ACTION	17	TransferAssetTo	DENY	depth above zero	-	ActDisabled, action never runs, no block commit
+HOST-048	M1	ACTION	18	TransferAssetFrom	DENY	depth above zero	-	ActDisabled, action never runs, no block commit
+HOST-049	M1	ACTION	19	TransferAssetFromTo	DENY	depth above zero	-	ActDisabled, action never runs, no block commit
+HOST-050	M1	ACTION	5	TransferHacdSingleTo	DENY	depth above zero	-	ActDisabled, action never runs, no block commit
+HOST-051	M1	ACTION	6	TransferHacdFromTo	DENY	depth above zero	-	ActDisabled, action never runs, no block commit
+HOST-052	M1	ACTION	7	TransferHacdTo	DENY	depth above zero	-	ActDisabled, action never runs, no block commit
+HOST-053	M1	ACTION	8	TransferHacdFrom	DENY	depth above zero	-	ActDisabled, action never runs, no block commit
+HOST-054	M1	ACTION	34	hacd_insc_edit	DENY	depth above zero	-	ActDisabled, action never runs, no block commit
+HOST-055	M1	ACTENV	1793	EnvHeight	DISPATCH	non-Pure	push additional U64	-
+HOST-056	M1	ACTENV	1794	TxMainAddr	DISPATCH	non-Pure	push additional Address	-
+HOST-057	M1	ACTENV	1795	BlockAuthorAddr	DISPATCH	non-Pure	push additional Address	-
+HOST-058	M1	ACTENV	1796	TxMessageNum	DISPATCH	non-Pure	push additional U8	-
+HOST-059	M1	ACTENV	1797	TxBlobNum	DISPATCH	non-Pure	push additional U8	-
+HOST-060	M1	ACTVIEW	1537	BalanceCoin	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-061	M1	ACTVIEW	1538	BalanceAsset	DISPATCH	non-Pure	replace operand with U64	-
+HOST-062	M1	ACTVIEW	1539	BalanceFungible	DISPATCH	non-Pure	replace operand with U64	-
+HOST-063	M1	ACTVIEW	1540	AssetMeta	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-064	M1	ACTVIEW	1541	BalanceTableCheck	DISPATCH	non-Pure	replace operand with Bool	-
+HOST-065	M1	ACTVIEW	1542	BalanceFungibleBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-066	M1	ACTVIEW	1545	CheckSignature	DISPATCH	non-Pure	replace operand with Bool	-
+HOST-067	M1	ACTVIEW	1546	SigsetCount	DISPATCH	non-Pure	replace operand with U8	-
+HOST-068	M1	ACTVIEW	1547	SigsetAtLeast	DISPATCH	non-Pure	replace operand with Bool	-
+HOST-069	M1	ACTVIEW	1553	HacdInscNum	DISPATCH	non-Pure	replace operand with U8	-
+HOST-070	M1	ACTVIEW	1554	HacdInscGet	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-072	M1	ACTVIEW	1556	HacdOwnerAddrs	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-073	M1	ACTVIEW	1557	HacdSmelt	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-074	M1	ACTVIEW	1558	HacdNumberBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-075	M1	ACTVIEW	1559	HacdVisualGeneBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-076	M1	ACTVIEW	1560	HacdLifeGeneBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-077	M1	ACTVIEW	1569	TxMessage	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-078	M1	ACTVIEW	1570	TxMessageSingle	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-079	M1	ACTVIEW	1571	TxBlob	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-080	M1	ACTVIEW	1572	TxBlobSize	DISPATCH	non-Pure	replace operand with U16	-
+HOST-081	M2	ACTION	1	TransferHacTo	DENY	depth above zero	-	ActDisabled, action never runs, no block commit
+HOST-082	M2	ACTION	13	TransferHacFrom	DENY	depth above zero	-	ActDisabled, action never runs, no block commit
+HOST-083	M2	ACTION	14	TransferHacFromTo	DENY	depth above zero	-	ActDisabled, action never runs, no block commit
+HOST-084	M2	ACTION	10	TransferSatTo	DENY	depth above zero	-	ActDisabled, action never runs, no block commit
+HOST-085	M2	ACTION	11	TransferSatFrom	DENY	depth above zero	-	ActDisabled, action never runs, no block commit
+HOST-086	M2	ACTION	12	TransferSatFromTo	DENY	depth above zero	-	ActDisabled, action never runs, no block commit
+HOST-087	M2	ACTION	17	TransferAssetTo	DENY	depth above zero	-	ActDisabled, action never runs, no block commit
+HOST-088	M2	ACTION	18	TransferAssetFrom	DENY	depth above zero	-	ActDisabled, action never runs, no block commit
+HOST-089	M2	ACTION	19	TransferAssetFromTo	DENY	depth above zero	-	ActDisabled, action never runs, no block commit
+HOST-090	M2	ACTION	5	TransferHacdSingleTo	DENY	depth above zero	-	ActDisabled, action never runs, no block commit
+HOST-091	M2	ACTION	6	TransferHacdFromTo	DENY	depth above zero	-	ActDisabled, action never runs, no block commit
+HOST-092	M2	ACTION	7	TransferHacdTo	DENY	depth above zero	-	ActDisabled, action never runs, no block commit
+HOST-093	M2	ACTION	8	TransferHacdFrom	DENY	depth above zero	-	ActDisabled, action never runs, no block commit
+HOST-094	M2	ACTION	34	hacd_insc_edit	DENY	depth above zero	-	ActDisabled, action never runs, no block commit
+HOST-095	M2	ACTENV	1793	EnvHeight	DISPATCH	non-Pure	push additional U64	-
+HOST-096	M2	ACTENV	1794	TxMainAddr	DISPATCH	non-Pure	push additional Address	-
+HOST-097	M2	ACTENV	1795	BlockAuthorAddr	DISPATCH	non-Pure	push additional Address	-
+HOST-098	M2	ACTENV	1796	TxMessageNum	DISPATCH	non-Pure	push additional U8	-
+HOST-099	M2	ACTENV	1797	TxBlobNum	DISPATCH	non-Pure	push additional U8	-
+HOST-100	M2	ACTVIEW	1537	BalanceCoin	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-101	M2	ACTVIEW	1538	BalanceAsset	DISPATCH	non-Pure	replace operand with U64	-
+HOST-102	M2	ACTVIEW	1539	BalanceFungible	DISPATCH	non-Pure	replace operand with U64	-
+HOST-103	M2	ACTVIEW	1540	AssetMeta	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-104	M2	ACTVIEW	1541	BalanceTableCheck	DISPATCH	non-Pure	replace operand with Bool	-
+HOST-105	M2	ACTVIEW	1542	BalanceFungibleBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-106	M2	ACTVIEW	1545	CheckSignature	DISPATCH	non-Pure	replace operand with Bool	-
+HOST-107	M2	ACTVIEW	1546	SigsetCount	DISPATCH	non-Pure	replace operand with U8	-
+HOST-108	M2	ACTVIEW	1547	SigsetAtLeast	DISPATCH	non-Pure	replace operand with Bool	-
+HOST-109	M2	ACTVIEW	1553	HacdInscNum	DISPATCH	non-Pure	replace operand with U8	-
+HOST-110	M2	ACTVIEW	1554	HacdInscGet	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-112	M2	ACTVIEW	1556	HacdOwnerAddrs	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-113	M2	ACTVIEW	1557	HacdSmelt	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-114	M2	ACTVIEW	1558	HacdNumberBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-115	M2	ACTVIEW	1559	HacdVisualGeneBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-116	M2	ACTVIEW	1560	HacdLifeGeneBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-117	M2	ACTVIEW	1569	TxMessage	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-118	M2	ACTVIEW	1570	TxMessageSingle	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-119	M2	ACTVIEW	1571	TxBlob	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-120	M2	ACTVIEW	1572	TxBlobSize	DISPATCH	non-Pure	replace operand with U16	-
+HOST-121	M3	ACTION	1	TransferHacTo	DENY	depth above zero	-	ActDisabled, action never runs, no block commit
+HOST-122	M3	ACTION	13	TransferHacFrom	DENY	depth above zero	-	ActDisabled, action never runs, no block commit
+HOST-123	M3	ACTION	14	TransferHacFromTo	DENY	depth above zero	-	ActDisabled, action never runs, no block commit
+HOST-124	M3	ACTION	10	TransferSatTo	DENY	depth above zero	-	ActDisabled, action never runs, no block commit
+HOST-125	M3	ACTION	11	TransferSatFrom	DENY	depth above zero	-	ActDisabled, action never runs, no block commit
+HOST-126	M3	ACTION	12	TransferSatFromTo	DENY	depth above zero	-	ActDisabled, action never runs, no block commit
+HOST-127	M3	ACTION	17	TransferAssetTo	DENY	depth above zero	-	ActDisabled, action never runs, no block commit
+HOST-128	M3	ACTION	18	TransferAssetFrom	DENY	depth above zero	-	ActDisabled, action never runs, no block commit
+HOST-129	M3	ACTION	19	TransferAssetFromTo	DENY	depth above zero	-	ActDisabled, action never runs, no block commit
+HOST-130	M3	ACTION	5	TransferHacdSingleTo	DENY	depth above zero	-	ActDisabled, action never runs, no block commit
+HOST-131	M3	ACTION	6	TransferHacdFromTo	DENY	depth above zero	-	ActDisabled, action never runs, no block commit
+HOST-132	M3	ACTION	7	TransferHacdTo	DENY	depth above zero	-	ActDisabled, action never runs, no block commit
+HOST-133	M3	ACTION	8	TransferHacdFrom	DENY	depth above zero	-	ActDisabled, action never runs, no block commit
+HOST-134	M3	ACTION	34	hacd_insc_edit	DENY	depth above zero	-	ActDisabled, action never runs, no block commit
+HOST-135	M3	ACTENV	1793	EnvHeight	DISPATCH	non-Pure	push additional U64	-
+HOST-136	M3	ACTENV	1794	TxMainAddr	DISPATCH	non-Pure	push additional Address	-
+HOST-137	M3	ACTENV	1795	BlockAuthorAddr	DISPATCH	non-Pure	push additional Address	-
+HOST-138	M3	ACTENV	1796	TxMessageNum	DISPATCH	non-Pure	push additional U8	-
+HOST-139	M3	ACTENV	1797	TxBlobNum	DISPATCH	non-Pure	push additional U8	-
+HOST-140	M3	ACTVIEW	1537	BalanceCoin	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-141	M3	ACTVIEW	1538	BalanceAsset	DISPATCH	non-Pure	replace operand with U64	-
+HOST-142	M3	ACTVIEW	1539	BalanceFungible	DISPATCH	non-Pure	replace operand with U64	-
+HOST-143	M3	ACTVIEW	1540	AssetMeta	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-144	M3	ACTVIEW	1541	BalanceTableCheck	DISPATCH	non-Pure	replace operand with Bool	-
+HOST-145	M3	ACTVIEW	1542	BalanceFungibleBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-146	M3	ACTVIEW	1545	CheckSignature	DISPATCH	non-Pure	replace operand with Bool	-
+HOST-147	M3	ACTVIEW	1546	SigsetCount	DISPATCH	non-Pure	replace operand with U8	-
+HOST-148	M3	ACTVIEW	1547	SigsetAtLeast	DISPATCH	non-Pure	replace operand with Bool	-
+HOST-149	M3	ACTVIEW	1553	HacdInscNum	DISPATCH	non-Pure	replace operand with U8	-
+HOST-150	M3	ACTVIEW	1554	HacdInscGet	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-152	M3	ACTVIEW	1556	HacdOwnerAddrs	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-153	M3	ACTVIEW	1557	HacdSmelt	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-154	M3	ACTVIEW	1558	HacdNumberBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-155	M3	ACTVIEW	1559	HacdVisualGeneBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-156	M3	ACTVIEW	1560	HacdLifeGeneBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-157	M3	ACTVIEW	1569	TxMessage	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-158	M3	ACTVIEW	1570	TxMessageSingle	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-159	M3	ACTVIEW	1571	TxBlob	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-160	M3	ACTVIEW	1572	TxBlobSize	DISPATCH	non-Pure	replace operand with U16	-
+HOST-161	M4	ACTION	1	TransferHacTo	DENY	effect other than Edit	-	ActDisabled, action never runs, no block commit
+HOST-162	M4	ACTION	13	TransferHacFrom	DENY	effect other than Edit	-	ActDisabled, action never runs, no block commit
+HOST-163	M4	ACTION	14	TransferHacFromTo	DENY	effect other than Edit	-	ActDisabled, action never runs, no block commit
+HOST-164	M4	ACTION	10	TransferSatTo	DENY	effect other than Edit	-	ActDisabled, action never runs, no block commit
+HOST-165	M4	ACTION	11	TransferSatFrom	DENY	effect other than Edit	-	ActDisabled, action never runs, no block commit
+HOST-166	M4	ACTION	12	TransferSatFromTo	DENY	effect other than Edit	-	ActDisabled, action never runs, no block commit
+HOST-167	M4	ACTION	17	TransferAssetTo	DENY	effect other than Edit	-	ActDisabled, action never runs, no block commit
+HOST-168	M4	ACTION	18	TransferAssetFrom	DENY	effect other than Edit	-	ActDisabled, action never runs, no block commit
+HOST-169	M4	ACTION	19	TransferAssetFromTo	DENY	effect other than Edit	-	ActDisabled, action never runs, no block commit
+HOST-170	M4	ACTION	5	TransferHacdSingleTo	DENY	effect other than Edit	-	ActDisabled, action never runs, no block commit
+HOST-171	M4	ACTION	6	TransferHacdFromTo	DENY	effect other than Edit	-	ActDisabled, action never runs, no block commit
+HOST-172	M4	ACTION	7	TransferHacdTo	DENY	effect other than Edit	-	ActDisabled, action never runs, no block commit
+HOST-173	M4	ACTION	8	TransferHacdFrom	DENY	effect other than Edit	-	ActDisabled, action never runs, no block commit
+HOST-174	M4	ACTION	34	hacd_insc_edit	DENY	effect other than Edit	-	ActDisabled, action never runs, no block commit
+HOST-175	M4	ACTENV	1793	EnvHeight	DISPATCH	non-Pure	push additional U64	-
+HOST-176	M4	ACTENV	1794	TxMainAddr	DISPATCH	non-Pure	push additional Address	-
+HOST-177	M4	ACTENV	1795	BlockAuthorAddr	DISPATCH	non-Pure	push additional Address	-
+HOST-178	M4	ACTENV	1796	TxMessageNum	DISPATCH	non-Pure	push additional U8	-
+HOST-179	M4	ACTENV	1797	TxBlobNum	DISPATCH	non-Pure	push additional U8	-
+HOST-180	M4	ACTVIEW	1537	BalanceCoin	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-181	M4	ACTVIEW	1538	BalanceAsset	DISPATCH	non-Pure	replace operand with U64	-
+HOST-182	M4	ACTVIEW	1539	BalanceFungible	DISPATCH	non-Pure	replace operand with U64	-
+HOST-183	M4	ACTVIEW	1540	AssetMeta	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-184	M4	ACTVIEW	1541	BalanceTableCheck	DISPATCH	non-Pure	replace operand with Bool	-
+HOST-185	M4	ACTVIEW	1542	BalanceFungibleBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-186	M4	ACTVIEW	1545	CheckSignature	DISPATCH	non-Pure	replace operand with Bool	-
+HOST-187	M4	ACTVIEW	1546	SigsetCount	DISPATCH	non-Pure	replace operand with U8	-
+HOST-188	M4	ACTVIEW	1547	SigsetAtLeast	DISPATCH	non-Pure	replace operand with Bool	-
+HOST-189	M4	ACTVIEW	1553	HacdInscNum	DISPATCH	non-Pure	replace operand with U8	-
+HOST-190	M4	ACTVIEW	1554	HacdInscGet	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-192	M4	ACTVIEW	1556	HacdOwnerAddrs	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-193	M4	ACTVIEW	1557	HacdSmelt	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-194	M4	ACTVIEW	1558	HacdNumberBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-195	M4	ACTVIEW	1559	HacdVisualGeneBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-196	M4	ACTVIEW	1560	HacdLifeGeneBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-197	M4	ACTVIEW	1569	TxMessage	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-198	M4	ACTVIEW	1570	TxMessageSingle	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-199	M4	ACTVIEW	1571	TxBlob	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-200	M4	ACTVIEW	1572	TxBlobSize	DISPATCH	non-Pure	replace operand with U16	-
+HOST-201	M5	ACTION	1	TransferHacTo	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-202	M5	ACTION	13	TransferHacFrom	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-203	M5	ACTION	14	TransferHacFromTo	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-204	M5	ACTION	10	TransferSatTo	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-205	M5	ACTION	11	TransferSatFrom	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-206	M5	ACTION	12	TransferSatFromTo	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-207	M5	ACTION	17	TransferAssetTo	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-208	M5	ACTION	18	TransferAssetFrom	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-209	M5	ACTION	19	TransferAssetFromTo	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-210	M5	ACTION	5	TransferHacdSingleTo	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-211	M5	ACTION	6	TransferHacdFromTo	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-212	M5	ACTION	7	TransferHacdTo	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-213	M5	ACTION	8	TransferHacdFrom	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-214	M5	ACTION	34	hacd_insc_edit	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-215	M5	ACTENV	1793	EnvHeight	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-216	M5	ACTENV	1794	TxMainAddr	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-217	M5	ACTENV	1795	BlockAuthorAddr	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-218	M5	ACTENV	1796	TxMessageNum	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-219	M5	ACTENV	1797	TxBlobNum	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-220	M5	ACTVIEW	1537	BalanceCoin	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-221	M5	ACTVIEW	1538	BalanceAsset	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-222	M5	ACTVIEW	1539	BalanceFungible	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-223	M5	ACTVIEW	1540	AssetMeta	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-224	M5	ACTVIEW	1541	BalanceTableCheck	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-225	M5	ACTVIEW	1542	BalanceFungibleBatch	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-226	M5	ACTVIEW	1545	CheckSignature	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-227	M5	ACTVIEW	1546	SigsetCount	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-228	M5	ACTVIEW	1547	SigsetAtLeast	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-229	M5	ACTVIEW	1553	HacdInscNum	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-230	M5	ACTVIEW	1554	HacdInscGet	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-232	M5	ACTVIEW	1556	HacdOwnerAddrs	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-233	M5	ACTVIEW	1557	HacdSmelt	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-234	M5	ACTVIEW	1558	HacdNumberBatch	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-235	M5	ACTVIEW	1559	HacdVisualGeneBatch	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-236	M5	ACTVIEW	1560	HacdLifeGeneBatch	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-237	M5	ACTVIEW	1569	TxMessage	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-238	M5	ACTVIEW	1570	TxMessageSingle	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-239	M5	ACTVIEW	1571	TxBlob	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-240	M5	ACTVIEW	1572	TxBlobSize	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-241	M6	ACTION	1	TransferHacTo	DENY	depth above zero	-	ActDisabled, action never runs, no block commit
+HOST-242	M6	ACTION	13	TransferHacFrom	DENY	depth above zero	-	ActDisabled, action never runs, no block commit
+HOST-243	M6	ACTION	14	TransferHacFromTo	DENY	depth above zero	-	ActDisabled, action never runs, no block commit
+HOST-244	M6	ACTION	10	TransferSatTo	DENY	depth above zero	-	ActDisabled, action never runs, no block commit
+HOST-245	M6	ACTION	11	TransferSatFrom	DENY	depth above zero	-	ActDisabled, action never runs, no block commit
+HOST-246	M6	ACTION	12	TransferSatFromTo	DENY	depth above zero	-	ActDisabled, action never runs, no block commit
+HOST-247	M6	ACTION	17	TransferAssetTo	DENY	depth above zero	-	ActDisabled, action never runs, no block commit
+HOST-248	M6	ACTION	18	TransferAssetFrom	DENY	depth above zero	-	ActDisabled, action never runs, no block commit
+HOST-249	M6	ACTION	19	TransferAssetFromTo	DENY	depth above zero	-	ActDisabled, action never runs, no block commit
+HOST-250	M6	ACTION	5	TransferHacdSingleTo	DENY	depth above zero	-	ActDisabled, action never runs, no block commit
+HOST-251	M6	ACTION	6	TransferHacdFromTo	DENY	depth above zero	-	ActDisabled, action never runs, no block commit
+HOST-252	M6	ACTION	7	TransferHacdTo	DENY	depth above zero	-	ActDisabled, action never runs, no block commit
+HOST-253	M6	ACTION	8	TransferHacdFrom	DENY	depth above zero	-	ActDisabled, action never runs, no block commit
+HOST-254	M6	ACTION	34	hacd_insc_edit	DENY	depth above zero	-	ActDisabled, action never runs, no block commit
+HOST-255	M6	ACTENV	1793	EnvHeight	DISPATCH	non-Pure	push additional U64	-
+HOST-256	M6	ACTENV	1794	TxMainAddr	DISPATCH	non-Pure	push additional Address	-
+HOST-257	M6	ACTENV	1795	BlockAuthorAddr	DISPATCH	non-Pure	push additional Address	-
+HOST-258	M6	ACTENV	1796	TxMessageNum	DISPATCH	non-Pure	push additional U8	-
+HOST-259	M6	ACTENV	1797	TxBlobNum	DISPATCH	non-Pure	push additional U8	-
+HOST-260	M6	ACTVIEW	1537	BalanceCoin	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-261	M6	ACTVIEW	1538	BalanceAsset	DISPATCH	non-Pure	replace operand with U64	-
+HOST-262	M6	ACTVIEW	1539	BalanceFungible	DISPATCH	non-Pure	replace operand with U64	-
+HOST-263	M6	ACTVIEW	1540	AssetMeta	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-264	M6	ACTVIEW	1541	BalanceTableCheck	DISPATCH	non-Pure	replace operand with Bool	-
+HOST-265	M6	ACTVIEW	1542	BalanceFungibleBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-266	M6	ACTVIEW	1545	CheckSignature	DISPATCH	non-Pure	replace operand with Bool	-
+HOST-267	M6	ACTVIEW	1546	SigsetCount	DISPATCH	non-Pure	replace operand with U8	-
+HOST-268	M6	ACTVIEW	1547	SigsetAtLeast	DISPATCH	non-Pure	replace operand with Bool	-
+HOST-269	M6	ACTVIEW	1553	HacdInscNum	DISPATCH	non-Pure	replace operand with U8	-
+HOST-270	M6	ACTVIEW	1554	HacdInscGet	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-272	M6	ACTVIEW	1556	HacdOwnerAddrs	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-273	M6	ACTVIEW	1557	HacdSmelt	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-274	M6	ACTVIEW	1558	HacdNumberBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-275	M6	ACTVIEW	1559	HacdVisualGeneBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-276	M6	ACTVIEW	1560	HacdLifeGeneBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-277	M6	ACTVIEW	1569	TxMessage	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-278	M6	ACTVIEW	1570	TxMessageSingle	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-279	M6	ACTVIEW	1571	TxBlob	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-280	M6	ACTVIEW	1572	TxBlobSize	DISPATCH	non-Pure	replace operand with U16	-
+HOST-281	M7	ACTION	1	TransferHacTo	DENY	effect other than Edit	-	ActDisabled, action never runs, no block commit
+HOST-282	M7	ACTION	13	TransferHacFrom	DENY	effect other than Edit	-	ActDisabled, action never runs, no block commit
+HOST-283	M7	ACTION	14	TransferHacFromTo	DENY	effect other than Edit	-	ActDisabled, action never runs, no block commit
+HOST-284	M7	ACTION	10	TransferSatTo	DENY	effect other than Edit	-	ActDisabled, action never runs, no block commit
+HOST-285	M7	ACTION	11	TransferSatFrom	DENY	effect other than Edit	-	ActDisabled, action never runs, no block commit
+HOST-286	M7	ACTION	12	TransferSatFromTo	DENY	effect other than Edit	-	ActDisabled, action never runs, no block commit
+HOST-287	M7	ACTION	17	TransferAssetTo	DENY	effect other than Edit	-	ActDisabled, action never runs, no block commit
+HOST-288	M7	ACTION	18	TransferAssetFrom	DENY	effect other than Edit	-	ActDisabled, action never runs, no block commit
+HOST-289	M7	ACTION	19	TransferAssetFromTo	DENY	effect other than Edit	-	ActDisabled, action never runs, no block commit
+HOST-290	M7	ACTION	5	TransferHacdSingleTo	DENY	effect other than Edit	-	ActDisabled, action never runs, no block commit
+HOST-291	M7	ACTION	6	TransferHacdFromTo	DENY	effect other than Edit	-	ActDisabled, action never runs, no block commit
+HOST-292	M7	ACTION	7	TransferHacdTo	DENY	effect other than Edit	-	ActDisabled, action never runs, no block commit
+HOST-293	M7	ACTION	8	TransferHacdFrom	DENY	effect other than Edit	-	ActDisabled, action never runs, no block commit
+HOST-294	M7	ACTION	34	hacd_insc_edit	DENY	effect other than Edit	-	ActDisabled, action never runs, no block commit
+HOST-295	M7	ACTENV	1793	EnvHeight	DISPATCH	non-Pure	push additional U64	-
+HOST-296	M7	ACTENV	1794	TxMainAddr	DISPATCH	non-Pure	push additional Address	-
+HOST-297	M7	ACTENV	1795	BlockAuthorAddr	DISPATCH	non-Pure	push additional Address	-
+HOST-298	M7	ACTENV	1796	TxMessageNum	DISPATCH	non-Pure	push additional U8	-
+HOST-299	M7	ACTENV	1797	TxBlobNum	DISPATCH	non-Pure	push additional U8	-
+HOST-300	M7	ACTVIEW	1537	BalanceCoin	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-301	M7	ACTVIEW	1538	BalanceAsset	DISPATCH	non-Pure	replace operand with U64	-
+HOST-302	M7	ACTVIEW	1539	BalanceFungible	DISPATCH	non-Pure	replace operand with U64	-
+HOST-303	M7	ACTVIEW	1540	AssetMeta	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-304	M7	ACTVIEW	1541	BalanceTableCheck	DISPATCH	non-Pure	replace operand with Bool	-
+HOST-305	M7	ACTVIEW	1542	BalanceFungibleBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-306	M7	ACTVIEW	1545	CheckSignature	DISPATCH	non-Pure	replace operand with Bool	-
+HOST-307	M7	ACTVIEW	1546	SigsetCount	DISPATCH	non-Pure	replace operand with U8	-
+HOST-308	M7	ACTVIEW	1547	SigsetAtLeast	DISPATCH	non-Pure	replace operand with Bool	-
+HOST-309	M7	ACTVIEW	1553	HacdInscNum	DISPATCH	non-Pure	replace operand with U8	-
+HOST-310	M7	ACTVIEW	1554	HacdInscGet	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-312	M7	ACTVIEW	1556	HacdOwnerAddrs	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-313	M7	ACTVIEW	1557	HacdSmelt	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-314	M7	ACTVIEW	1558	HacdNumberBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-315	M7	ACTVIEW	1559	HacdVisualGeneBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-316	M7	ACTVIEW	1560	HacdLifeGeneBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-317	M7	ACTVIEW	1569	TxMessage	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-318	M7	ACTVIEW	1570	TxMessageSingle	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-319	M7	ACTVIEW	1571	TxBlob	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-320	M7	ACTVIEW	1572	TxBlobSize	DISPATCH	non-Pure	replace operand with U16	-
+HOST-321	M8	ACTION	1	TransferHacTo	DENY	depth above zero	-	ActDisabled, action never runs, no block commit
+HOST-322	M8	ACTION	13	TransferHacFrom	DENY	depth above zero	-	ActDisabled, action never runs, no block commit
+HOST-323	M8	ACTION	14	TransferHacFromTo	DENY	depth above zero	-	ActDisabled, action never runs, no block commit
+HOST-324	M8	ACTION	10	TransferSatTo	DENY	depth above zero	-	ActDisabled, action never runs, no block commit
+HOST-325	M8	ACTION	11	TransferSatFrom	DENY	depth above zero	-	ActDisabled, action never runs, no block commit
+HOST-326	M8	ACTION	12	TransferSatFromTo	DENY	depth above zero	-	ActDisabled, action never runs, no block commit
+HOST-327	M8	ACTION	17	TransferAssetTo	DENY	depth above zero	-	ActDisabled, action never runs, no block commit
+HOST-328	M8	ACTION	18	TransferAssetFrom	DENY	depth above zero	-	ActDisabled, action never runs, no block commit
+HOST-329	M8	ACTION	19	TransferAssetFromTo	DENY	depth above zero	-	ActDisabled, action never runs, no block commit
+HOST-330	M8	ACTION	5	TransferHacdSingleTo	DENY	depth above zero	-	ActDisabled, action never runs, no block commit
+HOST-331	M8	ACTION	6	TransferHacdFromTo	DENY	depth above zero	-	ActDisabled, action never runs, no block commit
+HOST-332	M8	ACTION	7	TransferHacdTo	DENY	depth above zero	-	ActDisabled, action never runs, no block commit
+HOST-333	M8	ACTION	8	TransferHacdFrom	DENY	depth above zero	-	ActDisabled, action never runs, no block commit
+HOST-334	M8	ACTION	34	hacd_insc_edit	DENY	depth above zero	-	ActDisabled, action never runs, no block commit
+HOST-335	M8	ACTENV	1793	EnvHeight	DISPATCH	non-Pure	push additional U64	-
+HOST-336	M8	ACTENV	1794	TxMainAddr	DISPATCH	non-Pure	push additional Address	-
+HOST-337	M8	ACTENV	1795	BlockAuthorAddr	DISPATCH	non-Pure	push additional Address	-
+HOST-338	M8	ACTENV	1796	TxMessageNum	DISPATCH	non-Pure	push additional U8	-
+HOST-339	M8	ACTENV	1797	TxBlobNum	DISPATCH	non-Pure	push additional U8	-
+HOST-340	M8	ACTVIEW	1537	BalanceCoin	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-341	M8	ACTVIEW	1538	BalanceAsset	DISPATCH	non-Pure	replace operand with U64	-
+HOST-342	M8	ACTVIEW	1539	BalanceFungible	DISPATCH	non-Pure	replace operand with U64	-
+HOST-343	M8	ACTVIEW	1540	AssetMeta	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-344	M8	ACTVIEW	1541	BalanceTableCheck	DISPATCH	non-Pure	replace operand with Bool	-
+HOST-345	M8	ACTVIEW	1542	BalanceFungibleBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-346	M8	ACTVIEW	1545	CheckSignature	DISPATCH	non-Pure	replace operand with Bool	-
+HOST-347	M8	ACTVIEW	1546	SigsetCount	DISPATCH	non-Pure	replace operand with U8	-
+HOST-348	M8	ACTVIEW	1547	SigsetAtLeast	DISPATCH	non-Pure	replace operand with Bool	-
+HOST-349	M8	ACTVIEW	1553	HacdInscNum	DISPATCH	non-Pure	replace operand with U8	-
+HOST-350	M8	ACTVIEW	1554	HacdInscGet	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-352	M8	ACTVIEW	1556	HacdOwnerAddrs	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-353	M8	ACTVIEW	1557	HacdSmelt	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-354	M8	ACTVIEW	1558	HacdNumberBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-355	M8	ACTVIEW	1559	HacdVisualGeneBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-356	M8	ACTVIEW	1560	HacdLifeGeneBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-357	M8	ACTVIEW	1569	TxMessage	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-358	M8	ACTVIEW	1570	TxMessageSingle	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-359	M8	ACTVIEW	1571	TxBlob	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-360	M8	ACTVIEW	1572	TxBlobSize	DISPATCH	non-Pure	replace operand with U16	-
+HOST-361	S0	ACTION	1	TransferHacTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-362	S0	ACTION	13	TransferHacFrom	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-363	S0	ACTION	14	TransferHacFromTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-364	S0	ACTION	10	TransferSatTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-365	S0	ACTION	11	TransferSatFrom	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-366	S0	ACTION	12	TransferSatFromTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-367	S0	ACTION	17	TransferAssetTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-368	S0	ACTION	18	TransferAssetFrom	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-369	S0	ACTION	19	TransferAssetFromTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-370	S0	ACTION	5	TransferHacdSingleTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-371	S0	ACTION	6	TransferHacdFromTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-372	S0	ACTION	7	TransferHacdTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-373	S0	ACTION	8	TransferHacdFrom	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-374	S0	ACTION	34	hacd_insc_edit	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-375	S0	ACTENV	1793	EnvHeight	DISPATCH	non-Pure	push additional U64	-
+HOST-376	S0	ACTENV	1794	TxMainAddr	DISPATCH	non-Pure	push additional Address	-
+HOST-377	S0	ACTENV	1795	BlockAuthorAddr	DISPATCH	non-Pure	push additional Address	-
+HOST-378	S0	ACTENV	1796	TxMessageNum	DISPATCH	non-Pure	push additional U8	-
+HOST-379	S0	ACTENV	1797	TxBlobNum	DISPATCH	non-Pure	push additional U8	-
+HOST-380	S0	ACTVIEW	1537	BalanceCoin	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-381	S0	ACTVIEW	1538	BalanceAsset	DISPATCH	non-Pure	replace operand with U64	-
+HOST-382	S0	ACTVIEW	1539	BalanceFungible	DISPATCH	non-Pure	replace operand with U64	-
+HOST-383	S0	ACTVIEW	1540	AssetMeta	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-384	S0	ACTVIEW	1541	BalanceTableCheck	DISPATCH	non-Pure	replace operand with Bool	-
+HOST-385	S0	ACTVIEW	1542	BalanceFungibleBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-386	S0	ACTVIEW	1545	CheckSignature	DISPATCH	non-Pure	replace operand with Bool	-
+HOST-387	S0	ACTVIEW	1546	SigsetCount	DISPATCH	non-Pure	replace operand with U8	-
+HOST-388	S0	ACTVIEW	1547	SigsetAtLeast	DISPATCH	non-Pure	replace operand with Bool	-
+HOST-389	S0	ACTVIEW	1553	HacdInscNum	DISPATCH	non-Pure	replace operand with U8	-
+HOST-390	S0	ACTVIEW	1554	HacdInscGet	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-392	S0	ACTVIEW	1556	HacdOwnerAddrs	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-393	S0	ACTVIEW	1557	HacdSmelt	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-394	S0	ACTVIEW	1558	HacdNumberBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-395	S0	ACTVIEW	1559	HacdVisualGeneBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-396	S0	ACTVIEW	1560	HacdLifeGeneBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-397	S0	ACTVIEW	1569	TxMessage	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-398	S0	ACTVIEW	1570	TxMessageSingle	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-399	S0	ACTVIEW	1571	TxBlob	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-400	S0	ACTVIEW	1572	TxBlobSize	DISPATCH	non-Pure	replace operand with U16	-
+HOST-401	S1	ACTION	1	TransferHacTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-402	S1	ACTION	13	TransferHacFrom	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-403	S1	ACTION	14	TransferHacFromTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-404	S1	ACTION	10	TransferSatTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-405	S1	ACTION	11	TransferSatFrom	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-406	S1	ACTION	12	TransferSatFromTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-407	S1	ACTION	17	TransferAssetTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-408	S1	ACTION	18	TransferAssetFrom	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-409	S1	ACTION	19	TransferAssetFromTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-410	S1	ACTION	5	TransferHacdSingleTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-411	S1	ACTION	6	TransferHacdFromTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-412	S1	ACTION	7	TransferHacdTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-413	S1	ACTION	8	TransferHacdFrom	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-414	S1	ACTION	34	hacd_insc_edit	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-415	S1	ACTENV	1793	EnvHeight	DISPATCH	non-Pure	push additional U64	-
+HOST-416	S1	ACTENV	1794	TxMainAddr	DISPATCH	non-Pure	push additional Address	-
+HOST-417	S1	ACTENV	1795	BlockAuthorAddr	DISPATCH	non-Pure	push additional Address	-
+HOST-418	S1	ACTENV	1796	TxMessageNum	DISPATCH	non-Pure	push additional U8	-
+HOST-419	S1	ACTENV	1797	TxBlobNum	DISPATCH	non-Pure	push additional U8	-
+HOST-420	S1	ACTVIEW	1537	BalanceCoin	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-421	S1	ACTVIEW	1538	BalanceAsset	DISPATCH	non-Pure	replace operand with U64	-
+HOST-422	S1	ACTVIEW	1539	BalanceFungible	DISPATCH	non-Pure	replace operand with U64	-
+HOST-423	S1	ACTVIEW	1540	AssetMeta	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-424	S1	ACTVIEW	1541	BalanceTableCheck	DISPATCH	non-Pure	replace operand with Bool	-
+HOST-425	S1	ACTVIEW	1542	BalanceFungibleBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-426	S1	ACTVIEW	1545	CheckSignature	DISPATCH	non-Pure	replace operand with Bool	-
+HOST-427	S1	ACTVIEW	1546	SigsetCount	DISPATCH	non-Pure	replace operand with U8	-
+HOST-428	S1	ACTVIEW	1547	SigsetAtLeast	DISPATCH	non-Pure	replace operand with Bool	-
+HOST-429	S1	ACTVIEW	1553	HacdInscNum	DISPATCH	non-Pure	replace operand with U8	-
+HOST-430	S1	ACTVIEW	1554	HacdInscGet	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-432	S1	ACTVIEW	1556	HacdOwnerAddrs	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-433	S1	ACTVIEW	1557	HacdSmelt	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-434	S1	ACTVIEW	1558	HacdNumberBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-435	S1	ACTVIEW	1559	HacdVisualGeneBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-436	S1	ACTVIEW	1560	HacdLifeGeneBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-437	S1	ACTVIEW	1569	TxMessage	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-438	S1	ACTVIEW	1570	TxMessageSingle	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-439	S1	ACTVIEW	1571	TxBlob	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-440	S1	ACTVIEW	1572	TxBlobSize	DISPATCH	non-Pure	replace operand with U16	-
+HOST-441	S2	ACTION	1	TransferHacTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-442	S2	ACTION	13	TransferHacFrom	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-443	S2	ACTION	14	TransferHacFromTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-444	S2	ACTION	10	TransferSatTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-445	S2	ACTION	11	TransferSatFrom	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-446	S2	ACTION	12	TransferSatFromTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-447	S2	ACTION	17	TransferAssetTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-448	S2	ACTION	18	TransferAssetFrom	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-449	S2	ACTION	19	TransferAssetFromTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-450	S2	ACTION	5	TransferHacdSingleTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-451	S2	ACTION	6	TransferHacdFromTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-452	S2	ACTION	7	TransferHacdTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-453	S2	ACTION	8	TransferHacdFrom	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-454	S2	ACTION	34	hacd_insc_edit	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-455	S2	ACTENV	1793	EnvHeight	DISPATCH	non-Pure	push additional U64	-
+HOST-456	S2	ACTENV	1794	TxMainAddr	DISPATCH	non-Pure	push additional Address	-
+HOST-457	S2	ACTENV	1795	BlockAuthorAddr	DISPATCH	non-Pure	push additional Address	-
+HOST-458	S2	ACTENV	1796	TxMessageNum	DISPATCH	non-Pure	push additional U8	-
+HOST-459	S2	ACTENV	1797	TxBlobNum	DISPATCH	non-Pure	push additional U8	-
+HOST-460	S2	ACTVIEW	1537	BalanceCoin	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-461	S2	ACTVIEW	1538	BalanceAsset	DISPATCH	non-Pure	replace operand with U64	-
+HOST-462	S2	ACTVIEW	1539	BalanceFungible	DISPATCH	non-Pure	replace operand with U64	-
+HOST-463	S2	ACTVIEW	1540	AssetMeta	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-464	S2	ACTVIEW	1541	BalanceTableCheck	DISPATCH	non-Pure	replace operand with Bool	-
+HOST-465	S2	ACTVIEW	1542	BalanceFungibleBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-466	S2	ACTVIEW	1545	CheckSignature	DISPATCH	non-Pure	replace operand with Bool	-
+HOST-467	S2	ACTVIEW	1546	SigsetCount	DISPATCH	non-Pure	replace operand with U8	-
+HOST-468	S2	ACTVIEW	1547	SigsetAtLeast	DISPATCH	non-Pure	replace operand with Bool	-
+HOST-469	S2	ACTVIEW	1553	HacdInscNum	DISPATCH	non-Pure	replace operand with U8	-
+HOST-470	S2	ACTVIEW	1554	HacdInscGet	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-472	S2	ACTVIEW	1556	HacdOwnerAddrs	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-473	S2	ACTVIEW	1557	HacdSmelt	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-474	S2	ACTVIEW	1558	HacdNumberBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-475	S2	ACTVIEW	1559	HacdVisualGeneBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-476	S2	ACTVIEW	1560	HacdLifeGeneBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-477	S2	ACTVIEW	1569	TxMessage	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-478	S2	ACTVIEW	1570	TxMessageSingle	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-479	S2	ACTVIEW	1571	TxBlob	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-480	S2	ACTVIEW	1572	TxBlobSize	DISPATCH	non-Pure	replace operand with U16	-
+HOST-481	S3	ACTION	1	TransferHacTo	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-482	S3	ACTION	13	TransferHacFrom	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-483	S3	ACTION	14	TransferHacFromTo	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-484	S3	ACTION	10	TransferSatTo	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-485	S3	ACTION	11	TransferSatFrom	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-486	S3	ACTION	12	TransferSatFromTo	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-487	S3	ACTION	17	TransferAssetTo	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-488	S3	ACTION	18	TransferAssetFrom	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-489	S3	ACTION	19	TransferAssetFromTo	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-490	S3	ACTION	5	TransferHacdSingleTo	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-491	S3	ACTION	6	TransferHacdFromTo	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-492	S3	ACTION	7	TransferHacdTo	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-493	S3	ACTION	8	TransferHacdFrom	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-494	S3	ACTION	34	hacd_insc_edit	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-495	S3	ACTENV	1793	EnvHeight	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-496	S3	ACTENV	1794	TxMainAddr	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-497	S3	ACTENV	1795	BlockAuthorAddr	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-498	S3	ACTENV	1796	TxMessageNum	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-499	S3	ACTENV	1797	TxBlobNum	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-500	S3	ACTVIEW	1537	BalanceCoin	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-501	S3	ACTVIEW	1538	BalanceAsset	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-502	S3	ACTVIEW	1539	BalanceFungible	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-503	S3	ACTVIEW	1540	AssetMeta	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-504	S3	ACTVIEW	1541	BalanceTableCheck	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-505	S3	ACTVIEW	1542	BalanceFungibleBatch	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-506	S3	ACTVIEW	1545	CheckSignature	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-507	S3	ACTVIEW	1546	SigsetCount	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-508	S3	ACTVIEW	1547	SigsetAtLeast	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-509	S3	ACTVIEW	1553	HacdInscNum	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-510	S3	ACTVIEW	1554	HacdInscGet	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-512	S3	ACTVIEW	1556	HacdOwnerAddrs	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-513	S3	ACTVIEW	1557	HacdSmelt	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-514	S3	ACTVIEW	1558	HacdNumberBatch	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-515	S3	ACTVIEW	1559	HacdVisualGeneBatch	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-516	S3	ACTVIEW	1560	HacdLifeGeneBatch	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-517	S3	ACTVIEW	1569	TxMessage	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-518	S3	ACTVIEW	1570	TxMessageSingle	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-519	S3	ACTVIEW	1571	TxBlob	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-520	S3	ACTVIEW	1572	TxBlobSize	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-521	S4	ACTION	1	TransferHacTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-522	S4	ACTION	13	TransferHacFrom	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-523	S4	ACTION	14	TransferHacFromTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-524	S4	ACTION	10	TransferSatTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-525	S4	ACTION	11	TransferSatFrom	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-526	S4	ACTION	12	TransferSatFromTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-527	S4	ACTION	17	TransferAssetTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-528	S4	ACTION	18	TransferAssetFrom	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-529	S4	ACTION	19	TransferAssetFromTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-530	S4	ACTION	5	TransferHacdSingleTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-531	S4	ACTION	6	TransferHacdFromTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-532	S4	ACTION	7	TransferHacdTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-533	S4	ACTION	8	TransferHacdFrom	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-534	S4	ACTION	34	hacd_insc_edit	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-535	S4	ACTENV	1793	EnvHeight	DISPATCH	non-Pure	push additional U64	-
+HOST-536	S4	ACTENV	1794	TxMainAddr	DISPATCH	non-Pure	push additional Address	-
+HOST-537	S4	ACTENV	1795	BlockAuthorAddr	DISPATCH	non-Pure	push additional Address	-
+HOST-538	S4	ACTENV	1796	TxMessageNum	DISPATCH	non-Pure	push additional U8	-
+HOST-539	S4	ACTENV	1797	TxBlobNum	DISPATCH	non-Pure	push additional U8	-
+HOST-540	S4	ACTVIEW	1537	BalanceCoin	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-541	S4	ACTVIEW	1538	BalanceAsset	DISPATCH	non-Pure	replace operand with U64	-
+HOST-542	S4	ACTVIEW	1539	BalanceFungible	DISPATCH	non-Pure	replace operand with U64	-
+HOST-543	S4	ACTVIEW	1540	AssetMeta	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-544	S4	ACTVIEW	1541	BalanceTableCheck	DISPATCH	non-Pure	replace operand with Bool	-
+HOST-545	S4	ACTVIEW	1542	BalanceFungibleBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-546	S4	ACTVIEW	1545	CheckSignature	DISPATCH	non-Pure	replace operand with Bool	-
+HOST-547	S4	ACTVIEW	1546	SigsetCount	DISPATCH	non-Pure	replace operand with U8	-
+HOST-548	S4	ACTVIEW	1547	SigsetAtLeast	DISPATCH	non-Pure	replace operand with Bool	-
+HOST-549	S4	ACTVIEW	1553	HacdInscNum	DISPATCH	non-Pure	replace operand with U8	-
+HOST-550	S4	ACTVIEW	1554	HacdInscGet	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-552	S4	ACTVIEW	1556	HacdOwnerAddrs	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-553	S4	ACTVIEW	1557	HacdSmelt	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-554	S4	ACTVIEW	1558	HacdNumberBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-555	S4	ACTVIEW	1559	HacdVisualGeneBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-556	S4	ACTVIEW	1560	HacdLifeGeneBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-557	S4	ACTVIEW	1569	TxMessage	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-558	S4	ACTVIEW	1570	TxMessageSingle	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-559	S4	ACTVIEW	1571	TxBlob	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-560	S4	ACTVIEW	1572	TxBlobSize	DISPATCH	non-Pure	replace operand with U16	-
+HOST-561	A0	ACTION	1	TransferHacTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-562	A0	ACTION	13	TransferHacFrom	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-563	A0	ACTION	14	TransferHacFromTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-564	A0	ACTION	10	TransferSatTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-565	A0	ACTION	11	TransferSatFrom	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-566	A0	ACTION	12	TransferSatFromTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-567	A0	ACTION	17	TransferAssetTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-568	A0	ACTION	18	TransferAssetFrom	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-569	A0	ACTION	19	TransferAssetFromTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-570	A0	ACTION	5	TransferHacdSingleTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-571	A0	ACTION	6	TransferHacdFromTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-572	A0	ACTION	7	TransferHacdTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-573	A0	ACTION	8	TransferHacdFrom	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-574	A0	ACTION	34	hacd_insc_edit	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-575	A0	ACTENV	1793	EnvHeight	DISPATCH	non-Pure	push additional U64	-
+HOST-576	A0	ACTENV	1794	TxMainAddr	DISPATCH	non-Pure	push additional Address	-
+HOST-577	A0	ACTENV	1795	BlockAuthorAddr	DISPATCH	non-Pure	push additional Address	-
+HOST-578	A0	ACTENV	1796	TxMessageNum	DISPATCH	non-Pure	push additional U8	-
+HOST-579	A0	ACTENV	1797	TxBlobNum	DISPATCH	non-Pure	push additional U8	-
+HOST-580	A0	ACTVIEW	1537	BalanceCoin	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-581	A0	ACTVIEW	1538	BalanceAsset	DISPATCH	non-Pure	replace operand with U64	-
+HOST-582	A0	ACTVIEW	1539	BalanceFungible	DISPATCH	non-Pure	replace operand with U64	-
+HOST-583	A0	ACTVIEW	1540	AssetMeta	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-584	A0	ACTVIEW	1541	BalanceTableCheck	DISPATCH	non-Pure	replace operand with Bool	-
+HOST-585	A0	ACTVIEW	1542	BalanceFungibleBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-586	A0	ACTVIEW	1545	CheckSignature	DISPATCH	non-Pure	replace operand with Bool	-
+HOST-587	A0	ACTVIEW	1546	SigsetCount	DISPATCH	non-Pure	replace operand with U8	-
+HOST-588	A0	ACTVIEW	1547	SigsetAtLeast	DISPATCH	non-Pure	replace operand with Bool	-
+HOST-589	A0	ACTVIEW	1553	HacdInscNum	DISPATCH	non-Pure	replace operand with U8	-
+HOST-590	A0	ACTVIEW	1554	HacdInscGet	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-592	A0	ACTVIEW	1556	HacdOwnerAddrs	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-593	A0	ACTVIEW	1557	HacdSmelt	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-594	A0	ACTVIEW	1558	HacdNumberBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-595	A0	ACTVIEW	1559	HacdVisualGeneBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-596	A0	ACTVIEW	1560	HacdLifeGeneBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-597	A0	ACTVIEW	1569	TxMessage	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-598	A0	ACTVIEW	1570	TxMessageSingle	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-599	A0	ACTVIEW	1571	TxBlob	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-600	A0	ACTVIEW	1572	TxBlobSize	DISPATCH	non-Pure	replace operand with U16	-
+HOST-601	A1	ACTION	1	TransferHacTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-602	A1	ACTION	13	TransferHacFrom	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-603	A1	ACTION	14	TransferHacFromTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-604	A1	ACTION	10	TransferSatTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-605	A1	ACTION	11	TransferSatFrom	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-606	A1	ACTION	12	TransferSatFromTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-607	A1	ACTION	17	TransferAssetTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-608	A1	ACTION	18	TransferAssetFrom	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-609	A1	ACTION	19	TransferAssetFromTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-610	A1	ACTION	5	TransferHacdSingleTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-611	A1	ACTION	6	TransferHacdFromTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-612	A1	ACTION	7	TransferHacdTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-613	A1	ACTION	8	TransferHacdFrom	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-614	A1	ACTION	34	hacd_insc_edit	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-615	A1	ACTENV	1793	EnvHeight	DISPATCH	non-Pure	push additional U64	-
+HOST-616	A1	ACTENV	1794	TxMainAddr	DISPATCH	non-Pure	push additional Address	-
+HOST-617	A1	ACTENV	1795	BlockAuthorAddr	DISPATCH	non-Pure	push additional Address	-
+HOST-618	A1	ACTENV	1796	TxMessageNum	DISPATCH	non-Pure	push additional U8	-
+HOST-619	A1	ACTENV	1797	TxBlobNum	DISPATCH	non-Pure	push additional U8	-
+HOST-620	A1	ACTVIEW	1537	BalanceCoin	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-621	A1	ACTVIEW	1538	BalanceAsset	DISPATCH	non-Pure	replace operand with U64	-
+HOST-622	A1	ACTVIEW	1539	BalanceFungible	DISPATCH	non-Pure	replace operand with U64	-
+HOST-623	A1	ACTVIEW	1540	AssetMeta	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-624	A1	ACTVIEW	1541	BalanceTableCheck	DISPATCH	non-Pure	replace operand with Bool	-
+HOST-625	A1	ACTVIEW	1542	BalanceFungibleBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-626	A1	ACTVIEW	1545	CheckSignature	DISPATCH	non-Pure	replace operand with Bool	-
+HOST-627	A1	ACTVIEW	1546	SigsetCount	DISPATCH	non-Pure	replace operand with U8	-
+HOST-628	A1	ACTVIEW	1547	SigsetAtLeast	DISPATCH	non-Pure	replace operand with Bool	-
+HOST-629	A1	ACTVIEW	1553	HacdInscNum	DISPATCH	non-Pure	replace operand with U8	-
+HOST-630	A1	ACTVIEW	1554	HacdInscGet	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-632	A1	ACTVIEW	1556	HacdOwnerAddrs	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-633	A1	ACTVIEW	1557	HacdSmelt	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-634	A1	ACTVIEW	1558	HacdNumberBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-635	A1	ACTVIEW	1559	HacdVisualGeneBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-636	A1	ACTVIEW	1560	HacdLifeGeneBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-637	A1	ACTVIEW	1569	TxMessage	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-638	A1	ACTVIEW	1570	TxMessageSingle	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-639	A1	ACTVIEW	1571	TxBlob	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-640	A1	ACTVIEW	1572	TxBlobSize	DISPATCH	non-Pure	replace operand with U16	-
+HOST-641	A2	ACTION	1	TransferHacTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-642	A2	ACTION	13	TransferHacFrom	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-643	A2	ACTION	14	TransferHacFromTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-644	A2	ACTION	10	TransferSatTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-645	A2	ACTION	11	TransferSatFrom	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-646	A2	ACTION	12	TransferSatFromTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-647	A2	ACTION	17	TransferAssetTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-648	A2	ACTION	18	TransferAssetFrom	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-649	A2	ACTION	19	TransferAssetFromTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-650	A2	ACTION	5	TransferHacdSingleTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-651	A2	ACTION	6	TransferHacdFromTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-652	A2	ACTION	7	TransferHacdTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-653	A2	ACTION	8	TransferHacdFrom	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-654	A2	ACTION	34	hacd_insc_edit	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-655	A2	ACTENV	1793	EnvHeight	DISPATCH	non-Pure	push additional U64	-
+HOST-656	A2	ACTENV	1794	TxMainAddr	DISPATCH	non-Pure	push additional Address	-
+HOST-657	A2	ACTENV	1795	BlockAuthorAddr	DISPATCH	non-Pure	push additional Address	-
+HOST-658	A2	ACTENV	1796	TxMessageNum	DISPATCH	non-Pure	push additional U8	-
+HOST-659	A2	ACTENV	1797	TxBlobNum	DISPATCH	non-Pure	push additional U8	-
+HOST-660	A2	ACTVIEW	1537	BalanceCoin	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-661	A2	ACTVIEW	1538	BalanceAsset	DISPATCH	non-Pure	replace operand with U64	-
+HOST-662	A2	ACTVIEW	1539	BalanceFungible	DISPATCH	non-Pure	replace operand with U64	-
+HOST-663	A2	ACTVIEW	1540	AssetMeta	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-664	A2	ACTVIEW	1541	BalanceTableCheck	DISPATCH	non-Pure	replace operand with Bool	-
+HOST-665	A2	ACTVIEW	1542	BalanceFungibleBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-666	A2	ACTVIEW	1545	CheckSignature	DISPATCH	non-Pure	replace operand with Bool	-
+HOST-667	A2	ACTVIEW	1546	SigsetCount	DISPATCH	non-Pure	replace operand with U8	-
+HOST-668	A2	ACTVIEW	1547	SigsetAtLeast	DISPATCH	non-Pure	replace operand with Bool	-
+HOST-669	A2	ACTVIEW	1553	HacdInscNum	DISPATCH	non-Pure	replace operand with U8	-
+HOST-670	A2	ACTVIEW	1554	HacdInscGet	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-672	A2	ACTVIEW	1556	HacdOwnerAddrs	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-673	A2	ACTVIEW	1557	HacdSmelt	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-674	A2	ACTVIEW	1558	HacdNumberBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-675	A2	ACTVIEW	1559	HacdVisualGeneBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-676	A2	ACTVIEW	1560	HacdLifeGeneBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-677	A2	ACTVIEW	1569	TxMessage	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-678	A2	ACTVIEW	1570	TxMessageSingle	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-679	A2	ACTVIEW	1571	TxBlob	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-680	A2	ACTVIEW	1572	TxBlobSize	DISPATCH	non-Pure	replace operand with U16	-
+HOST-681	A3	ACTION	1	TransferHacTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-682	A3	ACTION	13	TransferHacFrom	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-683	A3	ACTION	14	TransferHacFromTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-684	A3	ACTION	10	TransferSatTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-685	A3	ACTION	11	TransferSatFrom	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-686	A3	ACTION	12	TransferSatFromTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-687	A3	ACTION	17	TransferAssetTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-688	A3	ACTION	18	TransferAssetFrom	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-689	A3	ACTION	19	TransferAssetFromTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-690	A3	ACTION	5	TransferHacdSingleTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-691	A3	ACTION	6	TransferHacdFromTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-692	A3	ACTION	7	TransferHacdTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-693	A3	ACTION	8	TransferHacdFrom	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-694	A3	ACTION	34	hacd_insc_edit	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-695	A3	ACTENV	1793	EnvHeight	DISPATCH	non-Pure	push additional U64	-
+HOST-696	A3	ACTENV	1794	TxMainAddr	DISPATCH	non-Pure	push additional Address	-
+HOST-697	A3	ACTENV	1795	BlockAuthorAddr	DISPATCH	non-Pure	push additional Address	-
+HOST-698	A3	ACTENV	1796	TxMessageNum	DISPATCH	non-Pure	push additional U8	-
+HOST-699	A3	ACTENV	1797	TxBlobNum	DISPATCH	non-Pure	push additional U8	-
+HOST-700	A3	ACTVIEW	1537	BalanceCoin	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-701	A3	ACTVIEW	1538	BalanceAsset	DISPATCH	non-Pure	replace operand with U64	-
+HOST-702	A3	ACTVIEW	1539	BalanceFungible	DISPATCH	non-Pure	replace operand with U64	-
+HOST-703	A3	ACTVIEW	1540	AssetMeta	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-704	A3	ACTVIEW	1541	BalanceTableCheck	DISPATCH	non-Pure	replace operand with Bool	-
+HOST-705	A3	ACTVIEW	1542	BalanceFungibleBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-706	A3	ACTVIEW	1545	CheckSignature	DISPATCH	non-Pure	replace operand with Bool	-
+HOST-707	A3	ACTVIEW	1546	SigsetCount	DISPATCH	non-Pure	replace operand with U8	-
+HOST-708	A3	ACTVIEW	1547	SigsetAtLeast	DISPATCH	non-Pure	replace operand with Bool	-
+HOST-709	A3	ACTVIEW	1553	HacdInscNum	DISPATCH	non-Pure	replace operand with U8	-
+HOST-710	A3	ACTVIEW	1554	HacdInscGet	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-712	A3	ACTVIEW	1556	HacdOwnerAddrs	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-713	A3	ACTVIEW	1557	HacdSmelt	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-714	A3	ACTVIEW	1558	HacdNumberBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-715	A3	ACTVIEW	1559	HacdVisualGeneBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-716	A3	ACTVIEW	1560	HacdLifeGeneBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-717	A3	ACTVIEW	1569	TxMessage	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-718	A3	ACTVIEW	1570	TxMessageSingle	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-719	A3	ACTVIEW	1571	TxBlob	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-720	A3	ACTVIEW	1572	TxBlobSize	DISPATCH	non-Pure	replace operand with U16	-
+HOST-721	A4	ACTION	1	TransferHacTo	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-722	A4	ACTION	13	TransferHacFrom	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-723	A4	ACTION	14	TransferHacFromTo	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-724	A4	ACTION	10	TransferSatTo	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-725	A4	ACTION	11	TransferSatFrom	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-726	A4	ACTION	12	TransferSatFromTo	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-727	A4	ACTION	17	TransferAssetTo	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-728	A4	ACTION	18	TransferAssetFrom	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-729	A4	ACTION	19	TransferAssetFromTo	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-730	A4	ACTION	5	TransferHacdSingleTo	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-731	A4	ACTION	6	TransferHacdFromTo	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-732	A4	ACTION	7	TransferHacdTo	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-733	A4	ACTION	8	TransferHacdFrom	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-734	A4	ACTION	34	hacd_insc_edit	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-735	A4	ACTENV	1793	EnvHeight	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-736	A4	ACTENV	1794	TxMainAddr	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-737	A4	ACTENV	1795	BlockAuthorAddr	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-738	A4	ACTENV	1796	TxMessageNum	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-739	A4	ACTENV	1797	TxBlobNum	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-740	A4	ACTVIEW	1537	BalanceCoin	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-741	A4	ACTVIEW	1538	BalanceAsset	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-742	A4	ACTVIEW	1539	BalanceFungible	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-743	A4	ACTVIEW	1540	AssetMeta	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-744	A4	ACTVIEW	1541	BalanceTableCheck	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-745	A4	ACTVIEW	1542	BalanceFungibleBatch	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-746	A4	ACTVIEW	1545	CheckSignature	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-747	A4	ACTVIEW	1546	SigsetCount	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-748	A4	ACTVIEW	1547	SigsetAtLeast	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-749	A4	ACTVIEW	1553	HacdInscNum	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-750	A4	ACTVIEW	1554	HacdInscGet	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-752	A4	ACTVIEW	1556	HacdOwnerAddrs	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-753	A4	ACTVIEW	1557	HacdSmelt	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-754	A4	ACTVIEW	1558	HacdNumberBatch	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-755	A4	ACTVIEW	1559	HacdVisualGeneBatch	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-756	A4	ACTVIEW	1560	HacdLifeGeneBatch	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-757	A4	ACTVIEW	1569	TxMessage	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-758	A4	ACTVIEW	1570	TxMessageSingle	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-759	A4	ACTVIEW	1571	TxBlob	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-760	A4	ACTVIEW	1572	TxBlobSize	DENY	Pure excludes every Ext-A operation	-	ActDisabled, action never runs, no block commit
+HOST-761	A5	ACTION	1	TransferHacTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-762	A5	ACTION	13	TransferHacFrom	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-763	A5	ACTION	14	TransferHacFromTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-764	A5	ACTION	10	TransferSatTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-765	A5	ACTION	11	TransferSatFrom	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-766	A5	ACTION	12	TransferSatFromTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-767	A5	ACTION	17	TransferAssetTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-768	A5	ACTION	18	TransferAssetFrom	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-769	A5	ACTION	19	TransferAssetFromTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-770	A5	ACTION	5	TransferHacdSingleTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-771	A5	ACTION	6	TransferHacdFromTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-772	A5	ACTION	7	TransferHacdTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-773	A5	ACTION	8	TransferHacdFrom	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-774	A5	ACTION	34	hacd_insc_edit	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-775	A5	ACTENV	1793	EnvHeight	DISPATCH	non-Pure	push additional U64	-
+HOST-776	A5	ACTENV	1794	TxMainAddr	DISPATCH	non-Pure	push additional Address	-
+HOST-777	A5	ACTENV	1795	BlockAuthorAddr	DISPATCH	non-Pure	push additional Address	-
+HOST-778	A5	ACTENV	1796	TxMessageNum	DISPATCH	non-Pure	push additional U8	-
+HOST-779	A5	ACTENV	1797	TxBlobNum	DISPATCH	non-Pure	push additional U8	-
+HOST-780	A5	ACTVIEW	1537	BalanceCoin	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-781	A5	ACTVIEW	1538	BalanceAsset	DISPATCH	non-Pure	replace operand with U64	-
+HOST-782	A5	ACTVIEW	1539	BalanceFungible	DISPATCH	non-Pure	replace operand with U64	-
+HOST-783	A5	ACTVIEW	1540	AssetMeta	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-784	A5	ACTVIEW	1541	BalanceTableCheck	DISPATCH	non-Pure	replace operand with Bool	-
+HOST-785	A5	ACTVIEW	1542	BalanceFungibleBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-786	A5	ACTVIEW	1545	CheckSignature	DISPATCH	non-Pure	replace operand with Bool	-
+HOST-787	A5	ACTVIEW	1546	SigsetCount	DISPATCH	non-Pure	replace operand with U8	-
+HOST-788	A5	ACTVIEW	1547	SigsetAtLeast	DISPATCH	non-Pure	replace operand with Bool	-
+HOST-789	A5	ACTVIEW	1553	HacdInscNum	DISPATCH	non-Pure	replace operand with U8	-
+HOST-790	A5	ACTVIEW	1554	HacdInscGet	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-792	A5	ACTVIEW	1556	HacdOwnerAddrs	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-793	A5	ACTVIEW	1557	HacdSmelt	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-794	A5	ACTVIEW	1558	HacdNumberBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-795	A5	ACTVIEW	1559	HacdVisualGeneBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-796	A5	ACTVIEW	1560	HacdLifeGeneBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-797	A5	ACTVIEW	1569	TxMessage	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-798	A5	ACTVIEW	1570	TxMessageSingle	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-799	A5	ACTVIEW	1571	TxBlob	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-800	A5	ACTVIEW	1572	TxBlobSize	DISPATCH	non-Pure	replace operand with U16	-
+HOST-801	A6	ACTION	1	TransferHacTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-802	A6	ACTION	13	TransferHacFrom	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-803	A6	ACTION	14	TransferHacFromTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-804	A6	ACTION	10	TransferSatTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-805	A6	ACTION	11	TransferSatFrom	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-806	A6	ACTION	12	TransferSatFromTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-807	A6	ACTION	17	TransferAssetTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-808	A6	ACTION	18	TransferAssetFrom	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-809	A6	ACTION	19	TransferAssetFromTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-810	A6	ACTION	5	TransferHacdSingleTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-811	A6	ACTION	6	TransferHacdFromTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-812	A6	ACTION	7	TransferHacdTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-813	A6	ACTION	8	TransferHacdFrom	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-814	A6	ACTION	34	hacd_insc_edit	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-815	A6	ACTENV	1793	EnvHeight	DISPATCH	non-Pure	push additional U64	-
+HOST-816	A6	ACTENV	1794	TxMainAddr	DISPATCH	non-Pure	push additional Address	-
+HOST-817	A6	ACTENV	1795	BlockAuthorAddr	DISPATCH	non-Pure	push additional Address	-
+HOST-818	A6	ACTENV	1796	TxMessageNum	DISPATCH	non-Pure	push additional U8	-
+HOST-819	A6	ACTENV	1797	TxBlobNum	DISPATCH	non-Pure	push additional U8	-
+HOST-820	A6	ACTVIEW	1537	BalanceCoin	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-821	A6	ACTVIEW	1538	BalanceAsset	DISPATCH	non-Pure	replace operand with U64	-
+HOST-822	A6	ACTVIEW	1539	BalanceFungible	DISPATCH	non-Pure	replace operand with U64	-
+HOST-823	A6	ACTVIEW	1540	AssetMeta	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-824	A6	ACTVIEW	1541	BalanceTableCheck	DISPATCH	non-Pure	replace operand with Bool	-
+HOST-825	A6	ACTVIEW	1542	BalanceFungibleBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-826	A6	ACTVIEW	1545	CheckSignature	DISPATCH	non-Pure	replace operand with Bool	-
+HOST-827	A6	ACTVIEW	1546	SigsetCount	DISPATCH	non-Pure	replace operand with U8	-
+HOST-828	A6	ACTVIEW	1547	SigsetAtLeast	DISPATCH	non-Pure	replace operand with Bool	-
+HOST-829	A6	ACTVIEW	1553	HacdInscNum	DISPATCH	non-Pure	replace operand with U8	-
+HOST-830	A6	ACTVIEW	1554	HacdInscGet	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-832	A6	ACTVIEW	1556	HacdOwnerAddrs	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-833	A6	ACTVIEW	1557	HacdSmelt	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-834	A6	ACTVIEW	1558	HacdNumberBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-835	A6	ACTVIEW	1559	HacdVisualGeneBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-836	A6	ACTVIEW	1560	HacdLifeGeneBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-837	A6	ACTVIEW	1569	TxMessage	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-838	A6	ACTVIEW	1570	TxMessageSingle	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-839	A6	ACTVIEW	1571	TxBlob	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-840	A6	ACTVIEW	1572	TxBlobSize	DISPATCH	non-Pure	replace operand with U16	-
+HOST-841	A7	ACTION	1	TransferHacTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-842	A7	ACTION	13	TransferHacFrom	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-843	A7	ACTION	14	TransferHacFromTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-844	A7	ACTION	10	TransferSatTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-845	A7	ACTION	11	TransferSatFrom	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-846	A7	ACTION	12	TransferSatFromTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-847	A7	ACTION	17	TransferAssetTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-848	A7	ACTION	18	TransferAssetFrom	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-849	A7	ACTION	19	TransferAssetFromTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-850	A7	ACTION	5	TransferHacdSingleTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-851	A7	ACTION	6	TransferHacdFromTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-852	A7	ACTION	7	TransferHacdTo	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-853	A7	ACTION	8	TransferHacdFrom	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-854	A7	ACTION	34	hacd_insc_edit	DENY	entry other than Main	-	ActDisabled, action never runs, no block commit
+HOST-855	A7	ACTENV	1793	EnvHeight	DISPATCH	non-Pure	push additional U64	-
+HOST-856	A7	ACTENV	1794	TxMainAddr	DISPATCH	non-Pure	push additional Address	-
+HOST-857	A7	ACTENV	1795	BlockAuthorAddr	DISPATCH	non-Pure	push additional Address	-
+HOST-858	A7	ACTENV	1796	TxMessageNum	DISPATCH	non-Pure	push additional U8	-
+HOST-859	A7	ACTENV	1797	TxBlobNum	DISPATCH	non-Pure	push additional U8	-
+HOST-860	A7	ACTVIEW	1537	BalanceCoin	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-861	A7	ACTVIEW	1538	BalanceAsset	DISPATCH	non-Pure	replace operand with U64	-
+HOST-862	A7	ACTVIEW	1539	BalanceFungible	DISPATCH	non-Pure	replace operand with U64	-
+HOST-863	A7	ACTVIEW	1540	AssetMeta	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-864	A7	ACTVIEW	1541	BalanceTableCheck	DISPATCH	non-Pure	replace operand with Bool	-
+HOST-865	A7	ACTVIEW	1542	BalanceFungibleBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-866	A7	ACTVIEW	1545	CheckSignature	DISPATCH	non-Pure	replace operand with Bool	-
+HOST-867	A7	ACTVIEW	1546	SigsetCount	DISPATCH	non-Pure	replace operand with U8	-
+HOST-868	A7	ACTVIEW	1547	SigsetAtLeast	DISPATCH	non-Pure	replace operand with Bool	-
+HOST-869	A7	ACTVIEW	1553	HacdInscNum	DISPATCH	non-Pure	replace operand with U8	-
+HOST-870	A7	ACTVIEW	1554	HacdInscGet	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-872	A7	ACTVIEW	1556	HacdOwnerAddrs	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-873	A7	ACTVIEW	1557	HacdSmelt	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-874	A7	ACTVIEW	1558	HacdNumberBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-875	A7	ACTVIEW	1559	HacdVisualGeneBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-876	A7	ACTVIEW	1560	HacdLifeGeneBatch	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-877	A7	ACTVIEW	1569	TxMessage	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-878	A7	ACTVIEW	1570	TxMessageSingle	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-879	A7	ACTVIEW	1571	TxBlob	DISPATCH	non-Pure	replace operand with Bytes	-
+HOST-880	A7	ACTVIEW	1572	TxBlobSize	DISPATCH	non-Pure	replace operand with U16	-

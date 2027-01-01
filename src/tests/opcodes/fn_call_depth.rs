@@ -224,14 +224,6 @@ fn v_eq(e: &str) -> TestStep {
         assertion: Assertion::ReturnEquals { expected: e.into() },
     }
 }
-fn v_contains(s: &str) -> TestStep {
-    TestStep::Verify {
-        description: "contains".into(),
-        assertion: Assertion::ReturnContains {
-            substring: s.into(),
-        },
-    }
-}
 fn mint_vfy() -> Vec<TestStep> {
     vec![
         TestStep::MintBlock {
@@ -389,19 +381,22 @@ fn register_h3(r: &mut TestRegistry) {
                 "H3Caller",
                 "var adr=address_ptr(1)\ntransfer_hac_to(adr,zhu_to_hac(10))",
             ));
-            // P3b reorg: the rejected abst call is labeled directly; the old
-            // mint_vfy tail (MintBlock + Verify{TxSuccess}) is dropped
-            // because after an observed failure the runner skips mints (the
-            // rejected tx never entered the pool) and a TxSuccess verify
-            // would see the stale failure error. "The chain continues" is
-            // still proven by the post-failure sandbox read below.
             s.push(expect_reject(
                 "abst CALL blocked by CallInAbst",
-                "CallInAbst(455)",
+                "CallInAbst(325)",
             ));
 
             s.push(sb("H3Caller", "read_marker", ""));
-            s.push(v_contains("written"));
+            s.push(cc_fee("H3Caller", r#"assert C.read_marker() == """#));
+            s.extend(mint_vfy());
+            s.push(TestStep::Verify {
+                description: "Rejected hook received no HAC".into(),
+                assertion: Assertion::BalanceEquals {
+                    address: "{{H3Caller}}".into(),
+                    asset: "hac".into(),
+                    expected: "0:0".into(),
+                },
+            });
             s
         },
     }));

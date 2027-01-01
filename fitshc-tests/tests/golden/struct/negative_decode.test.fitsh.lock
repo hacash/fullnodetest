@@ -35,7 +35,7 @@ result = ok
 
 [StructGuardTests::dn03_u128_disguise_decode]
 gas = compute 84 resource 57 storage 0
-failure = {"cause":462,"code":462,"exit":"fault","kind":"other","origin":5,"stage":"vm","vm":462}
+failure = {"cause":332,"code":332,"exit":"fault","kind":"other","origin":5,"stage":"vm","vm":332}
 result = ok
 
 [StructGuardTests::dn04_truncated_frame]

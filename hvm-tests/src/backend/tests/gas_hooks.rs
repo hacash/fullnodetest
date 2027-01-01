@@ -68,12 +68,12 @@ fn hook_reentry_uses_abst_base_and_merges_settle_fault() {
     );
     assert_eq!(ctx.runtime.warm.gas.storage, 0);
 
-    // Reverting hook (returns code 1) + main entry base dying on the
+    // Reverting hook (returns true) + main entry base dying on the
     // meter: settle fault primary, revert secondary (old merge_upgrade).
     let ctx2 = &mut fresh_ctx(180);
     ctx2.runtime.diag = Some(Box::default());
     {
-        let sto = permit_sto(&[0x25u8, 0x30, 0xee]); // P1 CU8 RET -> 1
+        let sto = permit_sto(&[0x24u8, 0xa8, 0xee]); // P0 NOT RET -> true
         let mut vs = VMState::wrap(ctx2.layer());
         vs.contract_set_sync_edition(&from_addr, &sto);
     }
@@ -93,9 +93,9 @@ fn hook_reentry_uses_abst_base_and_merges_settle_fault() {
     assert!(e.1.contains("ActCallRevert"), "{}", e.1);
     assert!(e.1.contains("PermitHAC return error code 1"), "{}", e.1);
     assert!(e.1.contains("secondary:"), "{}", e.1);
-    assert_eq!(ctx2.runtime.warm.gas.compute, 132);
+    assert_eq!(ctx2.runtime.warm.gas.compute, 133);
     assert_eq!(ctx2.runtime.warm.gas.resource, 34);
-    assert_eq!(ctx2.gas.used(), 166);
+    assert_eq!(ctx2.gas.used(), 167);
     let obs = ctx2.runtime.diag.as_mut().unwrap().exit.take().unwrap();
     assert_eq!(obs.code, ItrErrCode::OutOfGas.sys_code());
     assert_eq!(obs.chain.len(), 1);

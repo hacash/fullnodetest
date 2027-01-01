@@ -16,9 +16,9 @@ contract PrivacyNullifierRegistry {
     }
 
     function external consume(nullifier: bytes, context: bytes) -> u32 {
-        assert tx_main_addr() == self.status_address("admin")
+        if !(tx_main_addr() == self.status_address("admin")) { throw 603 }
         assert size(nullifier) > 0
-        assert self.load_u64(nullifier ++ "_spent") == 0
+        if !(self.load_u64(nullifier ++ "_spent") == 0) { throw 602 }
 
         self.save_u64(nullifier ++ "_spent", 1)
         self.save_address(nullifier ++ "_spender", tx_main_addr())

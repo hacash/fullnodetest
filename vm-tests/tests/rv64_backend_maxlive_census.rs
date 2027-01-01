@@ -35,7 +35,7 @@ use fitsh_compiler::ir::rv64::{
     SLOT_TY_INT, WEB_EV_READ, WEB_EV_WRITE_C, WEB_EV_WRITE_U, WebEvDbg, dbg_int_literal,
     lower_body_mode_arena, lower_body_mode_arena_dbg,
 };
-use fitsh_compiler::ir::{FitAccess, FitIR, IRNodeArray};
+use fitsh_compiler::ir::{FitIR, IRNodeArray};
 use fitsh_compiler::lang::Tokenizer;
 use rv64::{CalcFnObj, CalcHostConfig, CalcRunLimits};
 use std::collections::{BTreeMap, BTreeSet};
@@ -151,9 +151,6 @@ fn score_wire(n: usize, seed: u64) -> Vec<u8> {
 /// Bytes payload of a bytes literal node (mirrors the crate's `bytes_literal`
 /// plus the CBYTES cast wrapper): PBUF/PBUFL/PNBUF leaves, `"..."` sources.
 fn bytes_literal(node: &FitIR) -> Option<Vec<u8>> {
-    if let Some(w) = node.as_wrap_one() {
-        return bytes_literal(&*w.node);
-    }
     if let Some(leaf) = node.as_leaf() {
         if leaf.inst == Bc::PNBUF {
             return Some(Vec::new());
@@ -218,9 +215,6 @@ struct IfRange {
 /// mirror's if ranges together with the timeline's event lists.
 fn ir_mirror(ir: &IRNodeArray) -> (Vec<StmtFacts>, Vec<(usize, usize)>, Vec<IfRange>) {
     fn record_expr(i: usize, node: &FitIR, facts: &mut Vec<StmtFacts>) {
-        if let Some(w) = node.as_wrap_one() {
-            return record_expr(i, &*w.node, facts);
-        }
         if let Some(v) = dbg_int_literal(node, &test_address_policy()) {
             facts[i].lits.insert(v);
         }
@@ -238,18 +232,7 @@ fn ir_mirror(ir: &IRNodeArray) -> (Vec<StmtFacts>, Vec<(usize, usize)>, Vec<IfRa
         spans: &mut Vec<(usize, usize)>,
         ifrs: &mut Vec<IfRange>,
     ) {
-        if let Some(w) = node.as_wrap_one() {
-            return walk_stmt(&*w.node, facts, spans, ifrs);
-        }
-        // mirrors WebWalk::walk_stmt: Empty count one idx; nodes whose
-        // bytecode is not convertible consume NO idx at all (early return)
-        if node.as_empty().is_some() || node.as_top_stack_value().is_some() {
-            facts.push(StmtFacts {
-                kind: "empty",
-                ..Default::default()
-            });
-            return;
-        }
+        // Match WebWalk::walk_stmt: an unknown opcode consumes no index.
         let op = match Bc::try_from_u8(node.bytecode()) {
             Ok(o) => o,
             Err(_) => return,
@@ -257,7 +240,7 @@ fn ir_mirror(ir: &IRNodeArray) -> (Vec<StmtFacts>, Vec<(usize, usize)>, Vec<IfRa
         facts.push(StmtFacts::default());
         let i = facts.len() - 1;
         match op {
-            Bc::IRLIST | Bc::IRBLOCK | Bc::IRBLOCKR => {
+            Bc::IRLIST | Bc::IRLISTR | Bc::IRBLOCK | Bc::IRBLOCKR => {
                 facts[i].kind = "block";
                 if let Some(arr) = node.as_array() {
                     for sub in &arr.subs {

@@ -4,11 +4,10 @@ use super::*;
 #[test]
 fn p2sh_prove_leg_registers_unlock_record() {
     let mut ctx = sync_ctx();
-    let libs = ContractAddrListW1::from(vec![vmwire::rt::ContractAddress::from_addr(
-        caddr_bytes(4),
-        &crate::test_address_policy(),
-    )
-    .unwrap()])
+    let libs = ContractAddrListW1::from(vec![
+        vmwire::rt::ContractAddress::from_addr(caddr_bytes(4), &crate::test_address_policy())
+            .unwrap(),
+    ])
     .unwrap();
     let merkels = MerkelStuffs::from(vec![PosiHash {
         posi: Uint1::from(1u8),
@@ -69,6 +68,36 @@ fn p2sh_prove_leg_registers_unlock_record() {
     .unwrap();
     assert!(out > vm.config.gst.p2sh_call_base as u64);
     assert_eq!(ctx.exec_from(), ExecFrom::Ast);
+
+    for op in [Bytecode::PTRUE, Bytecode::P1] {
+        let code = vec![op as u8, Bytecode::RET as u8];
+        let owner = vmwire::rt::calc_scriptmh_from_lockbox(
+            &libs,
+            CodeConf::parse(0).unwrap(),
+            &code,
+            &merkels,
+            &crate::test_address_policy(),
+        )
+        .unwrap()
+        .address;
+        let mut script = req.clone();
+        script.lockbox = BytesW2::from(code).unwrap();
+        vm.p2sh_script_prove(&script).unwrap();
+        let err = hook_vm(
+            &mut vm,
+            &mut ctx,
+            base::action::ResolvedTransfer {
+                from: owner,
+                to: main_addr(),
+                asset: base::action::TransferAsset::Hac(Amount::zhu(1)),
+                action_kind: 1,
+            },
+            HookSide::Authorize,
+        )
+        .unwrap_err();
+        assert_eq!(err.is_revert(), op == Bytecode::PTRUE, "{err:?}");
+        assert!(err.msg.contains("return error code 1"), "{err:?}");
+    }
 
     // A non-TOP origin rejects (old ExecFrom guard).
     ctx.set_exec_from(ExecFrom::Call);
@@ -139,13 +168,14 @@ fn deferred_permit_hook_runs_after_phase_with_intent_scope() {
         tx.end_scope(Err(sys::ErrorKind::Revert)).unwrap();
         assert!(tx.machine().runtime.warm.contracts.contains_key(&caddr));
         assert_eq!(tx.machine().gas_buckets(), cost);
-        assert!(tx
-            .machine()
-            .runtime
-            .volatile
-            .deferred_registry
-            .drain_lifo()
-            .is_empty());
+        assert!(
+            tx.machine()
+                .runtime
+                .volatile
+                .deferred_registry
+                .drain_lifo()
+                .is_empty()
+        );
     }
     let (ledger, gas) = ctx.split();
     tx.on_account_op(ledger, gas, &op).unwrap();
@@ -170,13 +200,14 @@ fn deferred_permit_hook_runs_after_phase_with_intent_scope() {
         before.checked_add(&deferred).unwrap(),
         tx.machine().gas_buckets()
     );
-    assert!(tx
-        .machine()
-        .runtime
-        .volatile
-        .deferred_registry
-        .drain_lifo()
-        .is_empty());
+    assert!(
+        tx.machine()
+            .runtime
+            .volatile
+            .deferred_registry
+            .drain_lifo()
+            .is_empty()
+    );
     let vs = VMState::wrap(ctx.layer());
     assert_eq!(
         vs.sget(&cap, &caddr.to_addr(), &Value::Bytes(b"b".to_vec()))

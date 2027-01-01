@@ -299,7 +299,7 @@ fn in_machine_permit_hook_runs_and_gates() {
     assert_eq!(observation.chain[1].code, observation.code);
 
     // The zero-return rejection face: a hook that RETURNS a non-zero
-    // value reverts with the old `{label} return error {detail}` text.
+    // integer faults with the old `{label} return error {detail}` text.
     let permit_nonzero: Arc<Vec<u8>> = arc(&[0x25u8, 0x30, 0xee]); // P1 CU8 RET = 1
     verify::verify_bytecodes(&permit_nonzero).unwrap();
     let ctx2 = &mut TestContext::new(crate::test_address_policy());
@@ -329,7 +329,7 @@ fn in_machine_permit_hook_runs_and_gates() {
     let e = entry2
         .run_raw(act_body.clone(), None, EffectMode::Edit)
         .unwrap_err();
-    assert_eq!(e.0, ItrErrCode::ActCallRevert, "hook rejection: {}", e.1);
+    assert_eq!(e.0, ItrErrCode::ActCallError, "hook rejection: {}", e.1);
     assert!(
         e.1.contains("PermitHAC return error code 1"),
         "old label shape: {}",
@@ -394,4 +394,30 @@ fn irleave_crosses_loop_and_preserves_the_callers_operand() {
         .run_typed(CodeType::IRNode, ir, None, vmwire::rt::EffectMode::Edit)
         .unwrap();
     assert_eq!(result, Value::U8(43));
+}
+
+#[test]
+fn irleave_can_bypass_the_last_end_of_an_if_arm() {
+    // param { a b } if a { if b { ir_leave(1) } end } else { end } return 1
+    let body = arc(&[
+        0x7f, 2, 0x69, 0x44, 0x24, 0xf4, 0x80, 0xf2, 0, 2, 0xf4, 0x81, 0xf2, 0, 1, 0xf9, 1, 0xfe,
+        0xef, 0xf2, 0, 1, 0xef, 0xee, 0x25,
+    ]);
+    for a in [false, true] {
+        for b in [false, true] {
+            let mut host = mk_host(StdArc::new(FakeBridge::new(vec![])));
+            let pair = vmwire::rt::TupleItem::new(vec![Value::Bool(a), Value::Bool(b)]).unwrap();
+            let result = host
+                .entry()
+                .run_typed(
+                    CodeType::IRNode,
+                    body.clone(),
+                    Some(Value::Tuple(pair)),
+                    EffectMode::Edit,
+                )
+                .unwrap();
+            let expected = if a && b { Value::U8(1) } else { Value::Nil };
+            assert_eq!(result, expected, "a={a}, b={b}");
+        }
+    }
 }

@@ -27,6 +27,28 @@ mod call_body_tests {
         )
     }
 
+    #[test]
+    fn revert_is_an_argument_free_boolean_return() {
+        for (short, expanded) in [
+            ("revert", "return true"),
+            (
+                "if true { revert } return 0",
+                "if true { return true } return 0",
+            ),
+        ] {
+            assert_eq!(
+                compile(short, &[]).unwrap(),
+                compile(expanded, &[]).unwrap()
+            );
+        }
+        assert_ne!(
+            compile("revert", &[]).unwrap(),
+            compile("return 1", &[]).unwrap()
+        );
+        assert!(compile("revert 1", &[]).is_err());
+        assert!(compile("revert return 0", &[]).is_err());
+    }
+
     fn disasm_contains(codes: &[u8], inst: Bytecode) -> bool {
         codes.windows(1).any(|w| w == [inst as u8])
     }

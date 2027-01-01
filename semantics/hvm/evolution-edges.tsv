@@ -1,0 +1,625 @@
+id	source	op	target	decision	attempted	skipped	path	first_stop	cold_loads	priced_edits	local_writes	entry_c	status_s	local_entry_c	local_status_s	retained_status_s	retained_txs
+EVOLVE-0001	EN-001	D	EN-002	ACCEPT	D	-	D L0.Change Nil	-	L0	D	L1	80	0	80	0	0	1
+EVOLVE-0002	EN-001	U	EN-003	ACCEPT	U	-	U A0.Change L=7 Nil	-	A0.L0	U	a=7+A1	80	72	80	72	72	1
+EVOLVE-0003	EN-001	F	EN-001	REJECT	F	-	F wants r2 after r0	F revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0004	EN-001	M	EN-004	ACCEPT	M	-	M empty L=7	-	A0.L0	-	m=7	48	72	48	72	72	1
+EVOLVE-0005	EN-001	V	EN-001	ACCEPT	V	-	V L=7 Nil	-	A0.L0	-	-	48	8	48	8	8	1
+EVOLVE-0006	EN-001	DU	EN-005	ACCEPT	DU	-	D L0.Change Nil / U A0.Change R=7 Nil	-	L0/A0.L1.R0	D/U	L1/a=7+A1	80/80	0/72	160	72	72	2
+EVOLVE-0007	EN-001	DMU	EN-006	ACCEPT	DMU	-	D L0.Change Nil / M empty R=7 / U A0.Change R=7 Nil	-	L0/A0.L1.R0/A0.L1.R0	D/-/U	L1/m=7/a=7+A1	80/48/80	0/72/72	208	144	144	3
+EVOLVE-0008	EN-001	DV	EN-002	ACCEPT	DV	-	D L0.Change Nil / V R=7 Nil	-	L0/A0.L1.R0	D/-	L1/-	80/48	0/8	128	8	8	2
+EVOLVE-0009	EN-002	D	EN-002	REJECT	D	-	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0010	EN-002	U	EN-005	ACCEPT	U	-	U A0.Change R=7 Nil	-	A0.L1.R0	U	a=7+A1	80	72	80	72	72	1
+EVOLVE-0011	EN-002	F	EN-007	ACCEPT	F	-	F L1.Change Nil	-	L1	F	L2	80	0	80	0	0	1
+EVOLVE-0012	EN-002	M	EN-008	ACCEPT	M	-	M empty R=7	-	A0.L1.R0	-	m=7	48	72	48	72	72	1
+EVOLVE-0013	EN-002	V	EN-002	ACCEPT	V	-	V R=7 Nil	-	A0.L1.R0	-	-	48	8	48	8	8	1
+EVOLVE-0014	EN-002	DU	EN-002	REJECT	D	U	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0015	EN-002	DMU	EN-002	REJECT	D	MU	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0016	EN-002	DV	EN-002	REJECT	D	V	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0017	EN-003	D	EN-005	ACCEPT	D	-	D L0.Change Nil	-	L0	D	L1	80	0	80	0	0	1
+EVOLVE-0018	EN-003	U	EN-003	REJECT	U	-	U wants r1 after r1	U revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0019	EN-003	F	EN-003	REJECT	F	-	F wants r2 after r0	F revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0020	EN-003	M	EN-009	ACCEPT	M	-	M empty L=7	-	A1.L0	-	m=7	48	72	48	72	72	1
+EVOLVE-0021	EN-003	V	EN-003	ACCEPT	V	-	V L=7 Nil	-	A1.L0	-	-	48	8	48	8	8	1
+EVOLVE-0022	EN-003	DU	EN-003	REJECT	DU	-	D L0.Change Nil / U wants r1 after r1	U revision	L0/-	D/-	L1/-	80/0	0/0	80	0	0	0
+EVOLVE-0023	EN-003	DMU	EN-003	REJECT	DMU	-	D L0.Change Nil / M empty A=7 / U wants r1 after r1	U revision	L0/A1.L1/-	D/-/-	L1/m=7/-	80/48/0	0/72/0	128	72	0	0
+EVOLVE-0024	EN-003	DV	EN-005	ACCEPT	DV	-	D L0.Change Nil / V A=7 Nil	-	L0/A1.L1	D/-	L1/-	80/48	0/8	128	8	8	2
+EVOLVE-0025	EN-004	D	EN-008	ACCEPT	D	-	D L0.Change Nil	-	L0	D	L1	80	0	80	0	0	1
+EVOLVE-0026	EN-004	U	EN-009	ACCEPT	U	-	U A0.Change L=7 Nil	-	A0.L0	U	a=7+A1	80	72	80	72	72	1
+EVOLVE-0027	EN-004	F	EN-004	REJECT	F	-	F wants r2 after r0	F revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0028	EN-004	M	EN-004	ACCEPT	M	-	M keep 7	-	A0	-	-	48	8	48	8	8	1
+EVOLVE-0029	EN-004	V	EN-004	ACCEPT	V	-	V L=7 Nil	-	A0.L0	-	-	48	8	48	8	8	1
+EVOLVE-0030	EN-004	DU	EN-006	ACCEPT	DU	-	D L0.Change Nil / U A0.Change R=7 Nil	-	L0/A0.L1.R0	D/U	L1/a=7+A1	80/80	0/72	160	72	72	2
+EVOLVE-0031	EN-004	DMU	EN-006	ACCEPT	DMU	-	D L0.Change Nil / M keep 7 / U A0.Change R=7 Nil	-	L0/A0/A0.L1.R0	D/-/U	L1/-/a=7+A1	80/48/80	0/8/72	208	80	80	3
+EVOLVE-0032	EN-004	DV	EN-008	ACCEPT	DV	-	D L0.Change Nil / V R=7 Nil	-	L0/A0.L1.R0	D/-	L1/-	80/48	0/8	128	8	8	2
+EVOLVE-0033	EN-005	D	EN-005	REJECT	D	-	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0034	EN-005	U	EN-005	REJECT	U	-	U wants r1 after r1	U revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0035	EN-005	F	EN-010	ACCEPT	F	-	F L1.Change Nil	-	L1	F	L2	80	0	80	0	0	1
+EVOLVE-0036	EN-005	M	EN-006	ACCEPT	M	-	M empty A=7	-	A1.L1	-	m=7	48	72	48	72	72	1
+EVOLVE-0037	EN-005	V	EN-005	ACCEPT	V	-	V A=7 Nil	-	A1.L1	-	-	48	8	48	8	8	1
+EVOLVE-0038	EN-005	DU	EN-005	REJECT	D	U	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0039	EN-005	DMU	EN-005	REJECT	D	MU	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0040	EN-005	DV	EN-005	REJECT	D	V	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0041	EN-006	D	EN-006	REJECT	D	-	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0042	EN-006	U	EN-006	REJECT	U	-	U wants r1 after r1	U revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0043	EN-006	F	EN-011	ACCEPT	F	-	F L1.Change Nil	-	L1	F	L2	80	0	80	0	0	1
+EVOLVE-0044	EN-006	M	EN-006	ACCEPT	M	-	M keep 7	-	A1	-	-	48	8	48	8	8	1
+EVOLVE-0045	EN-006	V	EN-006	ACCEPT	V	-	V A=7 Nil	-	A1.L1	-	-	48	8	48	8	8	1
+EVOLVE-0046	EN-006	DU	EN-006	REJECT	D	U	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0047	EN-006	DMU	EN-006	REJECT	D	MU	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0048	EN-006	DV	EN-006	REJECT	D	V	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0049	EN-007	D	EN-007	REJECT	D	-	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0050	EN-007	U	EN-010	ACCEPT	U	-	U A0.Change L=7 Nil	-	A0.L2	U	a=7+A1	80	72	80	72	72	1
+EVOLVE-0051	EN-007	F	EN-007	REJECT	F	-	F wants r2 after r2	F revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0052	EN-007	M	EN-012	ACCEPT	M	-	M empty L=7	-	A0.L2	-	m=7	48	72	48	72	72	1
+EVOLVE-0053	EN-007	V	EN-007	ACCEPT	V	-	V L=7 Nil	-	A0.L2	-	-	48	8	48	8	8	1
+EVOLVE-0054	EN-007	DU	EN-007	REJECT	D	U	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0055	EN-007	DMU	EN-007	REJECT	D	MU	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0056	EN-007	DV	EN-007	REJECT	D	V	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0057	EN-008	D	EN-008	REJECT	D	-	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0058	EN-008	U	EN-006	ACCEPT	U	-	U A0.Change R=7 Nil	-	A0.L1.R0	U	a=7+A1	80	72	80	72	72	1
+EVOLVE-0059	EN-008	F	EN-012	ACCEPT	F	-	F L1.Change Nil	-	L1	F	L2	80	0	80	0	0	1
+EVOLVE-0060	EN-008	M	EN-008	ACCEPT	M	-	M keep 7	-	A0	-	-	48	8	48	8	8	1
+EVOLVE-0061	EN-008	V	EN-008	ACCEPT	V	-	V R=7 Nil	-	A0.L1.R0	-	-	48	8	48	8	8	1
+EVOLVE-0062	EN-008	DU	EN-008	REJECT	D	U	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0063	EN-008	DMU	EN-008	REJECT	D	MU	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0064	EN-008	DV	EN-008	REJECT	D	V	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0065	EN-009	D	EN-006	ACCEPT	D	-	D L0.Change Nil	-	L0	D	L1	80	0	80	0	0	1
+EVOLVE-0066	EN-009	U	EN-009	REJECT	U	-	U wants r1 after r1	U revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0067	EN-009	F	EN-009	REJECT	F	-	F wants r2 after r0	F revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0068	EN-009	M	EN-009	ACCEPT	M	-	M keep 7	-	A1	-	-	48	8	48	8	8	1
+EVOLVE-0069	EN-009	V	EN-009	ACCEPT	V	-	V L=7 Nil	-	A1.L0	-	-	48	8	48	8	8	1
+EVOLVE-0070	EN-009	DU	EN-009	REJECT	DU	-	D L0.Change Nil / U wants r1 after r1	U revision	L0/-	D/-	L1/-	80/0	0/0	80	0	0	0
+EVOLVE-0071	EN-009	DMU	EN-009	REJECT	DMU	-	D L0.Change Nil / M keep 7 / U wants r1 after r1	U revision	L0/A1/-	D/-/-	L1/-/-	80/48/0	0/8/0	128	8	0	0
+EVOLVE-0072	EN-009	DV	EN-006	ACCEPT	DV	-	D L0.Change Nil / V A=7 Nil	-	L0/A1.L1	D/-	L1/-	80/48	0/8	128	8	8	2
+EVOLVE-0073	EN-010	D	EN-010	REJECT	D	-	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0074	EN-010	U	EN-010	REJECT	U	-	U wants r1 after r1	U revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0075	EN-010	F	EN-010	REJECT	F	-	F wants r2 after r2	F revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0076	EN-010	M	EN-011	ACCEPT	M	-	M empty L=7	-	A1.L2	-	m=7	48	72	48	72	72	1
+EVOLVE-0077	EN-010	V	EN-010	ACCEPT	V	-	V L=7 Nil	-	A1.L2	-	-	48	8	48	8	8	1
+EVOLVE-0078	EN-010	DU	EN-010	REJECT	D	U	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0079	EN-010	DMU	EN-010	REJECT	D	MU	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0080	EN-010	DV	EN-010	REJECT	D	V	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0081	EN-011	D	EN-011	REJECT	D	-	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0082	EN-011	U	EN-011	REJECT	U	-	U wants r1 after r1	U revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0083	EN-011	F	EN-011	REJECT	F	-	F wants r2 after r2	F revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0084	EN-011	M	EN-011	ACCEPT	M	-	M keep 7	-	A1	-	-	48	8	48	8	8	1
+EVOLVE-0085	EN-011	V	EN-011	ACCEPT	V	-	V L=7 Nil	-	A1.L2	-	-	48	8	48	8	8	1
+EVOLVE-0086	EN-011	DU	EN-011	REJECT	D	U	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0087	EN-011	DMU	EN-011	REJECT	D	MU	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0088	EN-011	DV	EN-011	REJECT	D	V	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0089	EN-012	D	EN-012	REJECT	D	-	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0090	EN-012	U	EN-011	ACCEPT	U	-	U A0.Change L=7 Nil	-	A0.L2	U	a=7+A1	80	72	80	72	72	1
+EVOLVE-0091	EN-012	F	EN-012	REJECT	F	-	F wants r2 after r2	F revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0092	EN-012	M	EN-012	ACCEPT	M	-	M keep 7	-	A0	-	-	48	8	48	8	8	1
+EVOLVE-0093	EN-012	V	EN-012	ACCEPT	V	-	V L=7 Nil	-	A0.L2	-	-	48	8	48	8	8	1
+EVOLVE-0094	EN-012	DU	EN-012	REJECT	D	U	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0095	EN-012	DMU	EN-012	REJECT	D	MU	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0096	EN-012	DV	EN-012	REJECT	D	V	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0097	EN-013	D	EN-014	ACCEPT	D	-	D L0.Change Nil	-	L0	D	L1	80	0	80	0	0	1
+EVOLVE-0098	EN-013	U	EN-015	ACCEPT	U	-	U A0.Change L=7 Nil	-	A0.L0	U	a=7+A1	80	72	80	72	72	1
+EVOLVE-0099	EN-013	F	EN-013	REJECT	F	-	F wants r2 after r0	F revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0100	EN-013	M	EN-016	ACCEPT	M	-	M empty L=7	-	A0.L0	-	m=7	48	72	48	72	72	1
+EVOLVE-0101	EN-013	V	EN-013	ACCEPT	V	-	V L=7 Nil	-	A0.L0	-	-	48	8	48	8	8	1
+EVOLVE-0102	EN-013	DU	EN-017	ACCEPT	DU	-	D L0.Change Nil / U A0.Change Q=9 Nil	-	L0/A0.L1.Q0	D/U	L1/a=9+A1	80/80	0/72	160	72	72	2
+EVOLVE-0103	EN-013	DMU	EN-018	ACCEPT	DMU	-	D L0.Change Nil / M empty Q=9 / U A0.Change Q=9 Nil	-	L0/A0.L1.Q0/A0.L1.Q0	D/-/U	L1/m=9/a=9+A1	80/48/80	0/72/72	208	144	144	3
+EVOLVE-0104	EN-013	DV	EN-013	REJECT	DV	-	D L0.Change Nil / V Q=9 true	V mismatch	L0/A0.L1.Q0	D/-	L1/-	80/48	0/8	128	8	0	0
+EVOLVE-0105	EN-014	D	EN-014	REJECT	D	-	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0106	EN-014	U	EN-019	ACCEPT	U	-	U A0.Change Q=9 Nil	-	A0.L1.Q0	U	a=9+A1	80	72	80	72	72	1
+EVOLVE-0107	EN-014	F	EN-020	ACCEPT	F	-	F L1.Change Nil	-	L1	F	L2	80	0	80	0	0	1
+EVOLVE-0108	EN-014	M	EN-021	ACCEPT	M	-	M empty Q=9	-	A0.L1.Q0	-	m=9	48	72	48	72	72	1
+EVOLVE-0109	EN-014	V	EN-014	REJECT	V	-	V Q=9 true	V mismatch	A0.L1.Q0	-	-	48	8	48	8	0	0
+EVOLVE-0110	EN-014	DU	EN-014	REJECT	D	U	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0111	EN-014	DMU	EN-014	REJECT	D	MU	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0112	EN-014	DV	EN-014	REJECT	D	V	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0113	EN-015	D	EN-022	ACCEPT	D	-	D L0.Change Nil	-	L0	D	L1	80	0	80	0	0	1
+EVOLVE-0114	EN-015	U	EN-015	REJECT	U	-	U wants r1 after r1	U revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0115	EN-015	F	EN-015	REJECT	F	-	F wants r2 after r0	F revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0116	EN-015	M	EN-023	ACCEPT	M	-	M empty L=7	-	A1.L0	-	m=7	48	72	48	72	72	1
+EVOLVE-0117	EN-015	V	EN-015	ACCEPT	V	-	V L=7 Nil	-	A1.L0	-	-	48	8	48	8	8	1
+EVOLVE-0118	EN-015	DU	EN-015	REJECT	DU	-	D L0.Change Nil / U wants r1 after r1	U revision	L0/-	D/-	L1/-	80/0	0/0	80	0	0	0
+EVOLVE-0119	EN-015	DMU	EN-015	REJECT	DMU	-	D L0.Change Nil / M empty A=7 / U wants r1 after r1	U revision	L0/A1.L1/-	D/-/-	L1/m=7/-	80/48/0	0/72/0	128	72	0	0
+EVOLVE-0120	EN-015	DV	EN-022	ACCEPT	DV	-	D L0.Change Nil / V A=7 Nil	-	L0/A1.L1	D/-	L1/-	80/48	0/8	128	8	8	2
+EVOLVE-0121	EN-016	D	EN-024	ACCEPT	D	-	D L0.Change Nil	-	L0	D	L1	80	0	80	0	0	1
+EVOLVE-0122	EN-016	U	EN-023	ACCEPT	U	-	U A0.Change L=7 Nil	-	A0.L0	U	a=7+A1	80	72	80	72	72	1
+EVOLVE-0123	EN-016	F	EN-016	REJECT	F	-	F wants r2 after r0	F revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0124	EN-016	M	EN-016	ACCEPT	M	-	M keep 7	-	A0	-	-	48	8	48	8	8	1
+EVOLVE-0125	EN-016	V	EN-016	ACCEPT	V	-	V L=7 Nil	-	A0.L0	-	-	48	8	48	8	8	1
+EVOLVE-0126	EN-016	DU	EN-025	ACCEPT	DU	-	D L0.Change Nil / U A0.Change Q=9 Nil	-	L0/A0.L1.Q0	D/U	L1/a=9+A1	80/80	0/72	160	72	72	2
+EVOLVE-0127	EN-016	DMU	EN-025	ACCEPT	DMU	-	D L0.Change Nil / M keep 7 / U A0.Change Q=9 Nil	-	L0/A0/A0.L1.Q0	D/-/U	L1/-/a=9+A1	80/48/80	0/8/72	208	80	80	3
+EVOLVE-0128	EN-016	DV	EN-016	REJECT	DV	-	D L0.Change Nil / V Q=9 true	V mismatch	L0/A0.L1.Q0	D/-	L1/-	80/48	0/8	128	8	0	0
+EVOLVE-0129	EN-017	D	EN-017	REJECT	D	-	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0130	EN-017	U	EN-017	REJECT	U	-	U wants r1 after r1	U revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0131	EN-017	F	EN-026	ACCEPT	F	-	F L1.Change Nil	-	L1	F	L2	80	0	80	0	0	1
+EVOLVE-0132	EN-017	M	EN-025	ACCEPT	M	-	M empty A=7	-	A1.L1	-	m=7	48	72	48	72	72	1
+EVOLVE-0133	EN-017	V	EN-017	ACCEPT	V	-	V A=7 Nil	-	A1.L1	-	-	48	8	48	8	8	1
+EVOLVE-0134	EN-017	DU	EN-017	REJECT	D	U	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0135	EN-017	DMU	EN-017	REJECT	D	MU	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0136	EN-017	DV	EN-017	REJECT	D	V	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0137	EN-018	D	EN-018	REJECT	D	-	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0138	EN-018	U	EN-018	REJECT	U	-	U wants r1 after r1	U revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0139	EN-018	F	EN-027	ACCEPT	F	-	F L1.Change Nil	-	L1	F	L2	80	0	80	0	0	1
+EVOLVE-0140	EN-018	M	EN-018	ACCEPT	M	-	M keep 9	-	A1	-	-	48	8	48	8	8	1
+EVOLVE-0141	EN-018	V	EN-018	ACCEPT	V	-	V A=7 Nil	-	A1.L1	-	-	48	8	48	8	8	1
+EVOLVE-0142	EN-018	DU	EN-018	REJECT	D	U	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0143	EN-018	DMU	EN-018	REJECT	D	MU	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0144	EN-018	DV	EN-018	REJECT	D	V	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0145	EN-019	D	EN-019	REJECT	D	-	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0146	EN-019	U	EN-019	REJECT	U	-	U wants r1 after r1	U revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0147	EN-019	F	EN-028	ACCEPT	F	-	F L1.Change Nil	-	L1	F	L2	80	0	80	0	0	1
+EVOLVE-0148	EN-019	M	EN-029	ACCEPT	M	-	M empty A=7	-	A1.L1	-	m=7	48	72	48	72	72	1
+EVOLVE-0149	EN-019	V	EN-019	ACCEPT	V	-	V A=7 Nil	-	A1.L1	-	-	48	8	48	8	8	1
+EVOLVE-0150	EN-019	DU	EN-019	REJECT	D	U	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0151	EN-019	DMU	EN-019	REJECT	D	MU	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0152	EN-019	DV	EN-019	REJECT	D	V	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0153	EN-020	D	EN-020	REJECT	D	-	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0154	EN-020	U	EN-030	ACCEPT	U	-	U A0.Change L=7 Nil	-	A0.L2	U	a=7+A1	80	72	80	72	72	1
+EVOLVE-0155	EN-020	F	EN-020	REJECT	F	-	F wants r2 after r2	F revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0156	EN-020	M	EN-031	ACCEPT	M	-	M empty L=7	-	A0.L2	-	m=7	48	72	48	72	72	1
+EVOLVE-0157	EN-020	V	EN-020	ACCEPT	V	-	V L=7 Nil	-	A0.L2	-	-	48	8	48	8	8	1
+EVOLVE-0158	EN-020	DU	EN-020	REJECT	D	U	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0159	EN-020	DMU	EN-020	REJECT	D	MU	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0160	EN-020	DV	EN-020	REJECT	D	V	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0161	EN-021	D	EN-021	REJECT	D	-	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0162	EN-021	U	EN-018	ACCEPT	U	-	U A0.Change Q=9 Nil	-	A0.L1.Q0	U	a=9+A1	80	72	80	72	72	1
+EVOLVE-0163	EN-021	F	EN-032	ACCEPT	F	-	F L1.Change Nil	-	L1	F	L2	80	0	80	0	0	1
+EVOLVE-0164	EN-021	M	EN-021	ACCEPT	M	-	M keep 9	-	A0	-	-	48	8	48	8	8	1
+EVOLVE-0165	EN-021	V	EN-021	REJECT	V	-	V Q=9 true	V mismatch	A0.L1.Q0	-	-	48	8	48	8	0	0
+EVOLVE-0166	EN-021	DU	EN-021	REJECT	D	U	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0167	EN-021	DMU	EN-021	REJECT	D	MU	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0168	EN-021	DV	EN-021	REJECT	D	V	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0169	EN-022	D	EN-022	REJECT	D	-	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0170	EN-022	U	EN-022	REJECT	U	-	U wants r1 after r1	U revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0171	EN-022	F	EN-033	ACCEPT	F	-	F L1.Change Nil	-	L1	F	L2	80	0	80	0	0	1
+EVOLVE-0172	EN-022	M	EN-034	ACCEPT	M	-	M empty A=7	-	A1.L1	-	m=7	48	72	48	72	72	1
+EVOLVE-0173	EN-022	V	EN-022	ACCEPT	V	-	V A=7 Nil	-	A1.L1	-	-	48	8	48	8	8	1
+EVOLVE-0174	EN-022	DU	EN-022	REJECT	D	U	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0175	EN-022	DMU	EN-022	REJECT	D	MU	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0176	EN-022	DV	EN-022	REJECT	D	V	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0177	EN-023	D	EN-034	ACCEPT	D	-	D L0.Change Nil	-	L0	D	L1	80	0	80	0	0	1
+EVOLVE-0178	EN-023	U	EN-023	REJECT	U	-	U wants r1 after r1	U revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0179	EN-023	F	EN-023	REJECT	F	-	F wants r2 after r0	F revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0180	EN-023	M	EN-023	ACCEPT	M	-	M keep 7	-	A1	-	-	48	8	48	8	8	1
+EVOLVE-0181	EN-023	V	EN-023	ACCEPT	V	-	V L=7 Nil	-	A1.L0	-	-	48	8	48	8	8	1
+EVOLVE-0182	EN-023	DU	EN-023	REJECT	DU	-	D L0.Change Nil / U wants r1 after r1	U revision	L0/-	D/-	L1/-	80/0	0/0	80	0	0	0
+EVOLVE-0183	EN-023	DMU	EN-023	REJECT	DMU	-	D L0.Change Nil / M keep 7 / U wants r1 after r1	U revision	L0/A1/-	D/-/-	L1/-/-	80/48/0	0/8/0	128	8	0	0
+EVOLVE-0184	EN-023	DV	EN-034	ACCEPT	DV	-	D L0.Change Nil / V A=7 Nil	-	L0/A1.L1	D/-	L1/-	80/48	0/8	128	8	8	2
+EVOLVE-0185	EN-024	D	EN-024	REJECT	D	-	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0186	EN-024	U	EN-029	ACCEPT	U	-	U A0.Change Q=9 Nil	-	A0.L1.Q0	U	a=9+A1	80	72	80	72	72	1
+EVOLVE-0187	EN-024	F	EN-031	ACCEPT	F	-	F L1.Change Nil	-	L1	F	L2	80	0	80	0	0	1
+EVOLVE-0188	EN-024	M	EN-024	ACCEPT	M	-	M keep 7	-	A0	-	-	48	8	48	8	8	1
+EVOLVE-0189	EN-024	V	EN-024	REJECT	V	-	V Q=9 true	V mismatch	A0.L1.Q0	-	-	48	8	48	8	0	0
+EVOLVE-0190	EN-024	DU	EN-024	REJECT	D	U	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0191	EN-024	DMU	EN-024	REJECT	D	MU	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0192	EN-024	DV	EN-024	REJECT	D	V	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0193	EN-025	D	EN-025	REJECT	D	-	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0194	EN-025	U	EN-025	REJECT	U	-	U wants r1 after r1	U revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0195	EN-025	F	EN-035	ACCEPT	F	-	F L1.Change Nil	-	L1	F	L2	80	0	80	0	0	1
+EVOLVE-0196	EN-025	M	EN-025	ACCEPT	M	-	M keep 7	-	A1	-	-	48	8	48	8	8	1
+EVOLVE-0197	EN-025	V	EN-025	ACCEPT	V	-	V A=7 Nil	-	A1.L1	-	-	48	8	48	8	8	1
+EVOLVE-0198	EN-025	DU	EN-025	REJECT	D	U	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0199	EN-025	DMU	EN-025	REJECT	D	MU	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0200	EN-025	DV	EN-025	REJECT	D	V	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0201	EN-026	D	EN-026	REJECT	D	-	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0202	EN-026	U	EN-026	REJECT	U	-	U wants r1 after r1	U revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0203	EN-026	F	EN-026	REJECT	F	-	F wants r2 after r2	F revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0204	EN-026	M	EN-035	ACCEPT	M	-	M empty L=7	-	A1.L2	-	m=7	48	72	48	72	72	1
+EVOLVE-0205	EN-026	V	EN-026	ACCEPT	V	-	V L=7 Nil	-	A1.L2	-	-	48	8	48	8	8	1
+EVOLVE-0206	EN-026	DU	EN-026	REJECT	D	U	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0207	EN-026	DMU	EN-026	REJECT	D	MU	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0208	EN-026	DV	EN-026	REJECT	D	V	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0209	EN-027	D	EN-027	REJECT	D	-	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0210	EN-027	U	EN-027	REJECT	U	-	U wants r1 after r1	U revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0211	EN-027	F	EN-027	REJECT	F	-	F wants r2 after r2	F revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0212	EN-027	M	EN-027	ACCEPT	M	-	M keep 9	-	A1	-	-	48	8	48	8	8	1
+EVOLVE-0213	EN-027	V	EN-027	ACCEPT	V	-	V L=7 Nil	-	A1.L2	-	-	48	8	48	8	8	1
+EVOLVE-0214	EN-027	DU	EN-027	REJECT	D	U	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0215	EN-027	DMU	EN-027	REJECT	D	MU	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0216	EN-027	DV	EN-027	REJECT	D	V	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0217	EN-028	D	EN-028	REJECT	D	-	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0218	EN-028	U	EN-028	REJECT	U	-	U wants r1 after r1	U revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0219	EN-028	F	EN-028	REJECT	F	-	F wants r2 after r2	F revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0220	EN-028	M	EN-036	ACCEPT	M	-	M empty L=7	-	A1.L2	-	m=7	48	72	48	72	72	1
+EVOLVE-0221	EN-028	V	EN-028	ACCEPT	V	-	V L=7 Nil	-	A1.L2	-	-	48	8	48	8	8	1
+EVOLVE-0222	EN-028	DU	EN-028	REJECT	D	U	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0223	EN-028	DMU	EN-028	REJECT	D	MU	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0224	EN-028	DV	EN-028	REJECT	D	V	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0225	EN-029	D	EN-029	REJECT	D	-	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0226	EN-029	U	EN-029	REJECT	U	-	U wants r1 after r1	U revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0227	EN-029	F	EN-036	ACCEPT	F	-	F L1.Change Nil	-	L1	F	L2	80	0	80	0	0	1
+EVOLVE-0228	EN-029	M	EN-029	ACCEPT	M	-	M keep 7	-	A1	-	-	48	8	48	8	8	1
+EVOLVE-0229	EN-029	V	EN-029	ACCEPT	V	-	V A=7 Nil	-	A1.L1	-	-	48	8	48	8	8	1
+EVOLVE-0230	EN-029	DU	EN-029	REJECT	D	U	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0231	EN-029	DMU	EN-029	REJECT	D	MU	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0232	EN-029	DV	EN-029	REJECT	D	V	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0233	EN-030	D	EN-030	REJECT	D	-	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0234	EN-030	U	EN-030	REJECT	U	-	U wants r1 after r1	U revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0235	EN-030	F	EN-030	REJECT	F	-	F wants r2 after r2	F revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0236	EN-030	M	EN-037	ACCEPT	M	-	M empty L=7	-	A1.L2	-	m=7	48	72	48	72	72	1
+EVOLVE-0237	EN-030	V	EN-030	ACCEPT	V	-	V L=7 Nil	-	A1.L2	-	-	48	8	48	8	8	1
+EVOLVE-0238	EN-030	DU	EN-030	REJECT	D	U	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0239	EN-030	DMU	EN-030	REJECT	D	MU	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0240	EN-030	DV	EN-030	REJECT	D	V	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0241	EN-031	D	EN-031	REJECT	D	-	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0242	EN-031	U	EN-037	ACCEPT	U	-	U A0.Change L=7 Nil	-	A0.L2	U	a=7+A1	80	72	80	72	72	1
+EVOLVE-0243	EN-031	F	EN-031	REJECT	F	-	F wants r2 after r2	F revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0244	EN-031	M	EN-031	ACCEPT	M	-	M keep 7	-	A0	-	-	48	8	48	8	8	1
+EVOLVE-0245	EN-031	V	EN-031	ACCEPT	V	-	V L=7 Nil	-	A0.L2	-	-	48	8	48	8	8	1
+EVOLVE-0246	EN-031	DU	EN-031	REJECT	D	U	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0247	EN-031	DMU	EN-031	REJECT	D	MU	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0248	EN-031	DV	EN-031	REJECT	D	V	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0249	EN-032	D	EN-032	REJECT	D	-	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0250	EN-032	U	EN-038	ACCEPT	U	-	U A0.Change L=7 Nil	-	A0.L2	U	a=7+A1	80	72	80	72	72	1
+EVOLVE-0251	EN-032	F	EN-032	REJECT	F	-	F wants r2 after r2	F revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0252	EN-032	M	EN-032	ACCEPT	M	-	M keep 9	-	A0	-	-	48	8	48	8	8	1
+EVOLVE-0253	EN-032	V	EN-032	ACCEPT	V	-	V L=7 Nil	-	A0.L2	-	-	48	8	48	8	8	1
+EVOLVE-0254	EN-032	DU	EN-032	REJECT	D	U	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0255	EN-032	DMU	EN-032	REJECT	D	MU	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0256	EN-032	DV	EN-032	REJECT	D	V	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0257	EN-033	D	EN-033	REJECT	D	-	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0258	EN-033	U	EN-033	REJECT	U	-	U wants r1 after r1	U revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0259	EN-033	F	EN-033	REJECT	F	-	F wants r2 after r2	F revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0260	EN-033	M	EN-039	ACCEPT	M	-	M empty L=7	-	A1.L2	-	m=7	48	72	48	72	72	1
+EVOLVE-0261	EN-033	V	EN-033	ACCEPT	V	-	V L=7 Nil	-	A1.L2	-	-	48	8	48	8	8	1
+EVOLVE-0262	EN-033	DU	EN-033	REJECT	D	U	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0263	EN-033	DMU	EN-033	REJECT	D	MU	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0264	EN-033	DV	EN-033	REJECT	D	V	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0265	EN-034	D	EN-034	REJECT	D	-	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0266	EN-034	U	EN-034	REJECT	U	-	U wants r1 after r1	U revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0267	EN-034	F	EN-039	ACCEPT	F	-	F L1.Change Nil	-	L1	F	L2	80	0	80	0	0	1
+EVOLVE-0268	EN-034	M	EN-034	ACCEPT	M	-	M keep 7	-	A1	-	-	48	8	48	8	8	1
+EVOLVE-0269	EN-034	V	EN-034	ACCEPT	V	-	V A=7 Nil	-	A1.L1	-	-	48	8	48	8	8	1
+EVOLVE-0270	EN-034	DU	EN-034	REJECT	D	U	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0271	EN-034	DMU	EN-034	REJECT	D	MU	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0272	EN-034	DV	EN-034	REJECT	D	V	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0273	EN-035	D	EN-035	REJECT	D	-	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0274	EN-035	U	EN-035	REJECT	U	-	U wants r1 after r1	U revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0275	EN-035	F	EN-035	REJECT	F	-	F wants r2 after r2	F revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0276	EN-035	M	EN-035	ACCEPT	M	-	M keep 7	-	A1	-	-	48	8	48	8	8	1
+EVOLVE-0277	EN-035	V	EN-035	ACCEPT	V	-	V L=7 Nil	-	A1.L2	-	-	48	8	48	8	8	1
+EVOLVE-0278	EN-035	DU	EN-035	REJECT	D	U	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0279	EN-035	DMU	EN-035	REJECT	D	MU	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0280	EN-035	DV	EN-035	REJECT	D	V	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0281	EN-036	D	EN-036	REJECT	D	-	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0282	EN-036	U	EN-036	REJECT	U	-	U wants r1 after r1	U revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0283	EN-036	F	EN-036	REJECT	F	-	F wants r2 after r2	F revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0284	EN-036	M	EN-036	ACCEPT	M	-	M keep 7	-	A1	-	-	48	8	48	8	8	1
+EVOLVE-0285	EN-036	V	EN-036	ACCEPT	V	-	V L=7 Nil	-	A1.L2	-	-	48	8	48	8	8	1
+EVOLVE-0286	EN-036	DU	EN-036	REJECT	D	U	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0287	EN-036	DMU	EN-036	REJECT	D	MU	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0288	EN-036	DV	EN-036	REJECT	D	V	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0289	EN-037	D	EN-037	REJECT	D	-	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0290	EN-037	U	EN-037	REJECT	U	-	U wants r1 after r1	U revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0291	EN-037	F	EN-037	REJECT	F	-	F wants r2 after r2	F revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0292	EN-037	M	EN-037	ACCEPT	M	-	M keep 7	-	A1	-	-	48	8	48	8	8	1
+EVOLVE-0293	EN-037	V	EN-037	ACCEPT	V	-	V L=7 Nil	-	A1.L2	-	-	48	8	48	8	8	1
+EVOLVE-0294	EN-037	DU	EN-037	REJECT	D	U	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0295	EN-037	DMU	EN-037	REJECT	D	MU	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0296	EN-037	DV	EN-037	REJECT	D	V	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0297	EN-038	D	EN-038	REJECT	D	-	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0298	EN-038	U	EN-038	REJECT	U	-	U wants r1 after r1	U revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0299	EN-038	F	EN-038	REJECT	F	-	F wants r2 after r2	F revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0300	EN-038	M	EN-038	ACCEPT	M	-	M keep 9	-	A1	-	-	48	8	48	8	8	1
+EVOLVE-0301	EN-038	V	EN-038	ACCEPT	V	-	V L=7 Nil	-	A1.L2	-	-	48	8	48	8	8	1
+EVOLVE-0302	EN-038	DU	EN-038	REJECT	D	U	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0303	EN-038	DMU	EN-038	REJECT	D	MU	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0304	EN-038	DV	EN-038	REJECT	D	V	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0305	EN-039	D	EN-039	REJECT	D	-	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0306	EN-039	U	EN-039	REJECT	U	-	U wants r1 after r1	U revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0307	EN-039	F	EN-039	REJECT	F	-	F wants r2 after r2	F revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0308	EN-039	M	EN-039	ACCEPT	M	-	M keep 7	-	A1	-	-	48	8	48	8	8	1
+EVOLVE-0309	EN-039	V	EN-039	ACCEPT	V	-	V L=7 Nil	-	A1.L2	-	-	48	8	48	8	8	1
+EVOLVE-0310	EN-039	DU	EN-039	REJECT	D	U	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0311	EN-039	DMU	EN-039	REJECT	D	MU	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0312	EN-039	DV	EN-039	REJECT	D	V	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0313	EN-040	D	EN-041	ACCEPT	D	-	D L0.Change Nil	-	L0	D	L1	80	0	80	0	0	1
+EVOLVE-0314	EN-040	U	EN-042	ACCEPT	U	-	U A0.Change L=7 Nil	-	A0.L0	U	a=7+A1	80	72	80	72	72	1
+EVOLVE-0315	EN-040	F	EN-040	REJECT	F	-	F wants r2 after r0	F revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0316	EN-040	M	EN-043	ACCEPT	M	-	M empty L=7	-	A0.L0	-	m=7	48	72	48	72	72	1
+EVOLVE-0317	EN-040	V	EN-040	ACCEPT	V	-	V L=7 Nil	-	A0.L0	-	-	48	8	48	8	8	1
+EVOLVE-0318	EN-040	DU	EN-040	REJECT	DU	-	D L0.Change Nil / U A0.Change Q=9 true	U veto	L0/A0.L1.Q0	D/U	L1/a=9	80/80	0/72	160	72	0	0
+EVOLVE-0319	EN-040	DMU	EN-040	REJECT	DMU	-	D L0.Change Nil / M empty Q=9 / U A0.Change Q=9 true	U veto	L0/A0.L1.Q0/A0.L1.Q0	D/-/U	L1/m=9/a=9	80/48/80	0/72/72	208	144	0	0
+EVOLVE-0320	EN-040	DV	EN-040	REJECT	DV	-	D L0.Change Nil / V Q=9 true	V mismatch	L0/A0.L1.Q0	D/-	L1/-	80/48	0/8	128	8	0	0
+EVOLVE-0321	EN-041	D	EN-041	REJECT	D	-	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0322	EN-041	U	EN-041	REJECT	U	-	U A0.Change Q=9 true	U veto	A0.L1.Q0	U	a=9	80	72	80	72	0	0
+EVOLVE-0323	EN-041	F	EN-044	ACCEPT	F	-	F L1.Change Nil	-	L1	F	L2	80	0	80	0	0	1
+EVOLVE-0324	EN-041	M	EN-045	ACCEPT	M	-	M empty Q=9	-	A0.L1.Q0	-	m=9	48	72	48	72	72	1
+EVOLVE-0325	EN-041	V	EN-041	REJECT	V	-	V Q=9 true	V mismatch	A0.L1.Q0	-	-	48	8	48	8	0	0
+EVOLVE-0326	EN-041	DU	EN-041	REJECT	D	U	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0327	EN-041	DMU	EN-041	REJECT	D	MU	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0328	EN-041	DV	EN-041	REJECT	D	V	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0329	EN-042	D	EN-046	ACCEPT	D	-	D L0.Change Nil	-	L0	D	L1	80	0	80	0	0	1
+EVOLVE-0330	EN-042	U	EN-042	REJECT	U	-	U wants r1 after r1	U revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0331	EN-042	F	EN-042	REJECT	F	-	F wants r2 after r0	F revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0332	EN-042	M	EN-047	ACCEPT	M	-	M empty L=7	-	A1.L0	-	m=7	48	72	48	72	72	1
+EVOLVE-0333	EN-042	V	EN-042	ACCEPT	V	-	V L=7 Nil	-	A1.L0	-	-	48	8	48	8	8	1
+EVOLVE-0334	EN-042	DU	EN-042	REJECT	DU	-	D L0.Change Nil / U wants r1 after r1	U revision	L0/-	D/-	L1/-	80/0	0/0	80	0	0	0
+EVOLVE-0335	EN-042	DMU	EN-042	REJECT	DMU	-	D L0.Change Nil / M empty A=7 / U wants r1 after r1	U revision	L0/A1.L1/-	D/-/-	L1/m=7/-	80/48/0	0/72/0	128	72	0	0
+EVOLVE-0336	EN-042	DV	EN-046	ACCEPT	DV	-	D L0.Change Nil / V A=7 Nil	-	L0/A1.L1	D/-	L1/-	80/48	0/8	128	8	8	2
+EVOLVE-0337	EN-043	D	EN-048	ACCEPT	D	-	D L0.Change Nil	-	L0	D	L1	80	0	80	0	0	1
+EVOLVE-0338	EN-043	U	EN-047	ACCEPT	U	-	U A0.Change L=7 Nil	-	A0.L0	U	a=7+A1	80	72	80	72	72	1
+EVOLVE-0339	EN-043	F	EN-043	REJECT	F	-	F wants r2 after r0	F revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0340	EN-043	M	EN-043	ACCEPT	M	-	M keep 7	-	A0	-	-	48	8	48	8	8	1
+EVOLVE-0341	EN-043	V	EN-043	ACCEPT	V	-	V L=7 Nil	-	A0.L0	-	-	48	8	48	8	8	1
+EVOLVE-0342	EN-043	DU	EN-043	REJECT	DU	-	D L0.Change Nil / U A0.Change Q=9 true	U veto	L0/A0.L1.Q0	D/U	L1/a=9	80/80	0/72	160	72	0	0
+EVOLVE-0343	EN-043	DMU	EN-043	REJECT	DMU	-	D L0.Change Nil / M keep 7 / U A0.Change Q=9 true	U veto	L0/A0/A0.L1.Q0	D/-/U	L1/-/a=9	80/48/80	0/8/72	208	80	0	0
+EVOLVE-0344	EN-043	DV	EN-043	REJECT	DV	-	D L0.Change Nil / V Q=9 true	V mismatch	L0/A0.L1.Q0	D/-	L1/-	80/48	0/8	128	8	0	0
+EVOLVE-0345	EN-044	D	EN-044	REJECT	D	-	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0346	EN-044	U	EN-049	ACCEPT	U	-	U A0.Change L=7 Nil	-	A0.L2	U	a=7+A1	80	72	80	72	72	1
+EVOLVE-0347	EN-044	F	EN-044	REJECT	F	-	F wants r2 after r2	F revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0348	EN-044	M	EN-050	ACCEPT	M	-	M empty L=7	-	A0.L2	-	m=7	48	72	48	72	72	1
+EVOLVE-0349	EN-044	V	EN-044	ACCEPT	V	-	V L=7 Nil	-	A0.L2	-	-	48	8	48	8	8	1
+EVOLVE-0350	EN-044	DU	EN-044	REJECT	D	U	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0351	EN-044	DMU	EN-044	REJECT	D	MU	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0352	EN-044	DV	EN-044	REJECT	D	V	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0353	EN-045	D	EN-045	REJECT	D	-	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0354	EN-045	U	EN-045	REJECT	U	-	U A0.Change Q=9 true	U veto	A0.L1.Q0	U	a=9	80	72	80	72	0	0
+EVOLVE-0355	EN-045	F	EN-051	ACCEPT	F	-	F L1.Change Nil	-	L1	F	L2	80	0	80	0	0	1
+EVOLVE-0356	EN-045	M	EN-045	ACCEPT	M	-	M keep 9	-	A0	-	-	48	8	48	8	8	1
+EVOLVE-0357	EN-045	V	EN-045	REJECT	V	-	V Q=9 true	V mismatch	A0.L1.Q0	-	-	48	8	48	8	0	0
+EVOLVE-0358	EN-045	DU	EN-045	REJECT	D	U	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0359	EN-045	DMU	EN-045	REJECT	D	MU	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0360	EN-045	DV	EN-045	REJECT	D	V	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0361	EN-046	D	EN-046	REJECT	D	-	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0362	EN-046	U	EN-046	REJECT	U	-	U wants r1 after r1	U revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0363	EN-046	F	EN-052	ACCEPT	F	-	F L1.Change Nil	-	L1	F	L2	80	0	80	0	0	1
+EVOLVE-0364	EN-046	M	EN-053	ACCEPT	M	-	M empty A=7	-	A1.L1	-	m=7	48	72	48	72	72	1
+EVOLVE-0365	EN-046	V	EN-046	ACCEPT	V	-	V A=7 Nil	-	A1.L1	-	-	48	8	48	8	8	1
+EVOLVE-0366	EN-046	DU	EN-046	REJECT	D	U	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0367	EN-046	DMU	EN-046	REJECT	D	MU	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0368	EN-046	DV	EN-046	REJECT	D	V	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0369	EN-047	D	EN-053	ACCEPT	D	-	D L0.Change Nil	-	L0	D	L1	80	0	80	0	0	1
+EVOLVE-0370	EN-047	U	EN-047	REJECT	U	-	U wants r1 after r1	U revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0371	EN-047	F	EN-047	REJECT	F	-	F wants r2 after r0	F revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0372	EN-047	M	EN-047	ACCEPT	M	-	M keep 7	-	A1	-	-	48	8	48	8	8	1
+EVOLVE-0373	EN-047	V	EN-047	ACCEPT	V	-	V L=7 Nil	-	A1.L0	-	-	48	8	48	8	8	1
+EVOLVE-0374	EN-047	DU	EN-047	REJECT	DU	-	D L0.Change Nil / U wants r1 after r1	U revision	L0/-	D/-	L1/-	80/0	0/0	80	0	0	0
+EVOLVE-0375	EN-047	DMU	EN-047	REJECT	DMU	-	D L0.Change Nil / M keep 7 / U wants r1 after r1	U revision	L0/A1/-	D/-/-	L1/-/-	80/48/0	0/8/0	128	8	0	0
+EVOLVE-0376	EN-047	DV	EN-053	ACCEPT	DV	-	D L0.Change Nil / V A=7 Nil	-	L0/A1.L1	D/-	L1/-	80/48	0/8	128	8	8	2
+EVOLVE-0377	EN-048	D	EN-048	REJECT	D	-	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0378	EN-048	U	EN-048	REJECT	U	-	U A0.Change Q=9 true	U veto	A0.L1.Q0	U	a=9	80	72	80	72	0	0
+EVOLVE-0379	EN-048	F	EN-050	ACCEPT	F	-	F L1.Change Nil	-	L1	F	L2	80	0	80	0	0	1
+EVOLVE-0380	EN-048	M	EN-048	ACCEPT	M	-	M keep 7	-	A0	-	-	48	8	48	8	8	1
+EVOLVE-0381	EN-048	V	EN-048	REJECT	V	-	V Q=9 true	V mismatch	A0.L1.Q0	-	-	48	8	48	8	0	0
+EVOLVE-0382	EN-048	DU	EN-048	REJECT	D	U	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0383	EN-048	DMU	EN-048	REJECT	D	MU	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0384	EN-048	DV	EN-048	REJECT	D	V	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0385	EN-049	D	EN-049	REJECT	D	-	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0386	EN-049	U	EN-049	REJECT	U	-	U wants r1 after r1	U revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0387	EN-049	F	EN-049	REJECT	F	-	F wants r2 after r2	F revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0388	EN-049	M	EN-054	ACCEPT	M	-	M empty L=7	-	A1.L2	-	m=7	48	72	48	72	72	1
+EVOLVE-0389	EN-049	V	EN-049	ACCEPT	V	-	V L=7 Nil	-	A1.L2	-	-	48	8	48	8	8	1
+EVOLVE-0390	EN-049	DU	EN-049	REJECT	D	U	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0391	EN-049	DMU	EN-049	REJECT	D	MU	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0392	EN-049	DV	EN-049	REJECT	D	V	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0393	EN-050	D	EN-050	REJECT	D	-	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0394	EN-050	U	EN-054	ACCEPT	U	-	U A0.Change L=7 Nil	-	A0.L2	U	a=7+A1	80	72	80	72	72	1
+EVOLVE-0395	EN-050	F	EN-050	REJECT	F	-	F wants r2 after r2	F revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0396	EN-050	M	EN-050	ACCEPT	M	-	M keep 7	-	A0	-	-	48	8	48	8	8	1
+EVOLVE-0397	EN-050	V	EN-050	ACCEPT	V	-	V L=7 Nil	-	A0.L2	-	-	48	8	48	8	8	1
+EVOLVE-0398	EN-050	DU	EN-050	REJECT	D	U	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0399	EN-050	DMU	EN-050	REJECT	D	MU	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0400	EN-050	DV	EN-050	REJECT	D	V	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0401	EN-051	D	EN-051	REJECT	D	-	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0402	EN-051	U	EN-055	ACCEPT	U	-	U A0.Change L=7 Nil	-	A0.L2	U	a=7+A1	80	72	80	72	72	1
+EVOLVE-0403	EN-051	F	EN-051	REJECT	F	-	F wants r2 after r2	F revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0404	EN-051	M	EN-051	ACCEPT	M	-	M keep 9	-	A0	-	-	48	8	48	8	8	1
+EVOLVE-0405	EN-051	V	EN-051	ACCEPT	V	-	V L=7 Nil	-	A0.L2	-	-	48	8	48	8	8	1
+EVOLVE-0406	EN-051	DU	EN-051	REJECT	D	U	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0407	EN-051	DMU	EN-051	REJECT	D	MU	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0408	EN-051	DV	EN-051	REJECT	D	V	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0409	EN-052	D	EN-052	REJECT	D	-	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0410	EN-052	U	EN-052	REJECT	U	-	U wants r1 after r1	U revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0411	EN-052	F	EN-052	REJECT	F	-	F wants r2 after r2	F revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0412	EN-052	M	EN-056	ACCEPT	M	-	M empty L=7	-	A1.L2	-	m=7	48	72	48	72	72	1
+EVOLVE-0413	EN-052	V	EN-052	ACCEPT	V	-	V L=7 Nil	-	A1.L2	-	-	48	8	48	8	8	1
+EVOLVE-0414	EN-052	DU	EN-052	REJECT	D	U	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0415	EN-052	DMU	EN-052	REJECT	D	MU	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0416	EN-052	DV	EN-052	REJECT	D	V	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0417	EN-053	D	EN-053	REJECT	D	-	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0418	EN-053	U	EN-053	REJECT	U	-	U wants r1 after r1	U revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0419	EN-053	F	EN-056	ACCEPT	F	-	F L1.Change Nil	-	L1	F	L2	80	0	80	0	0	1
+EVOLVE-0420	EN-053	M	EN-053	ACCEPT	M	-	M keep 7	-	A1	-	-	48	8	48	8	8	1
+EVOLVE-0421	EN-053	V	EN-053	ACCEPT	V	-	V A=7 Nil	-	A1.L1	-	-	48	8	48	8	8	1
+EVOLVE-0422	EN-053	DU	EN-053	REJECT	D	U	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0423	EN-053	DMU	EN-053	REJECT	D	MU	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0424	EN-053	DV	EN-053	REJECT	D	V	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0425	EN-054	D	EN-054	REJECT	D	-	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0426	EN-054	U	EN-054	REJECT	U	-	U wants r1 after r1	U revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0427	EN-054	F	EN-054	REJECT	F	-	F wants r2 after r2	F revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0428	EN-054	M	EN-054	ACCEPT	M	-	M keep 7	-	A1	-	-	48	8	48	8	8	1
+EVOLVE-0429	EN-054	V	EN-054	ACCEPT	V	-	V L=7 Nil	-	A1.L2	-	-	48	8	48	8	8	1
+EVOLVE-0430	EN-054	DU	EN-054	REJECT	D	U	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0431	EN-054	DMU	EN-054	REJECT	D	MU	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0432	EN-054	DV	EN-054	REJECT	D	V	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0433	EN-055	D	EN-055	REJECT	D	-	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0434	EN-055	U	EN-055	REJECT	U	-	U wants r1 after r1	U revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0435	EN-055	F	EN-055	REJECT	F	-	F wants r2 after r2	F revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0436	EN-055	M	EN-055	ACCEPT	M	-	M keep 9	-	A1	-	-	48	8	48	8	8	1
+EVOLVE-0437	EN-055	V	EN-055	ACCEPT	V	-	V L=7 Nil	-	A1.L2	-	-	48	8	48	8	8	1
+EVOLVE-0438	EN-055	DU	EN-055	REJECT	D	U	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0439	EN-055	DMU	EN-055	REJECT	D	MU	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0440	EN-055	DV	EN-055	REJECT	D	V	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0441	EN-056	D	EN-056	REJECT	D	-	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0442	EN-056	U	EN-056	REJECT	U	-	U wants r1 after r1	U revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0443	EN-056	F	EN-056	REJECT	F	-	F wants r2 after r2	F revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0444	EN-056	M	EN-056	ACCEPT	M	-	M keep 7	-	A1	-	-	48	8	48	8	8	1
+EVOLVE-0445	EN-056	V	EN-056	ACCEPT	V	-	V L=7 Nil	-	A1.L2	-	-	48	8	48	8	8	1
+EVOLVE-0446	EN-056	DU	EN-056	REJECT	D	U	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0447	EN-056	DMU	EN-056	REJECT	D	MU	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0448	EN-056	DV	EN-056	REJECT	D	V	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0449	EN-057	D	EN-058	ACCEPT	D	-	D L0.Change Nil	-	L0	D	L1	80	0	80	0	0	1
+EVOLVE-0450	EN-057	U	EN-059	ACCEPT	U	-	U A0.Append L=7 Nil	-	A0.L0	U	a=7+A1	80	72	80	72	72	1
+EVOLVE-0451	EN-057	F	EN-057	REJECT	F	-	F wants r2 after r0	F revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0452	EN-057	M	EN-060	ACCEPT	M	-	M empty L=7	-	A0.L0	-	m=7	48	72	48	72	72	1
+EVOLVE-0453	EN-057	V	EN-057	ACCEPT	V	-	V L=7 Nil	-	A0.L0	-	-	48	8	48	8	8	1
+EVOLVE-0454	EN-057	DU	EN-057	REJECT	DU	-	D L0.Change Nil / U A0.Append miss	U miss	L0/A0.L1.R0.Q0	D/U	L1/-	80/80	0/0	160	0	0	0
+EVOLVE-0455	EN-057	DMU	EN-057	REJECT	DM	U	D L0.Change Nil / M empty miss	M miss	L0/A0.L1.R0.Q0	D/-	L1/-	80/48	0/0	128	0	0	0
+EVOLVE-0456	EN-057	DV	EN-057	REJECT	DV	-	D L0.Change Nil / V miss	V miss	L0/A0.L1.R0.Q0	D/-	L1/-	80/48	0/0	128	0	0	0
+EVOLVE-0457	EN-058	D	EN-058	REJECT	D	-	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0458	EN-058	U	EN-058	REJECT	U	-	U A0.Append miss	U miss	A0.L1.R0.Q0	U	-	80	0	80	0	0	0
+EVOLVE-0459	EN-058	F	EN-061	ACCEPT	F	-	F L1.Change Nil	-	L1	F	L2	80	0	80	0	0	1
+EVOLVE-0460	EN-058	M	EN-058	REJECT	M	-	M empty miss	M miss	A0.L1.R0.Q0	-	-	48	0	48	0	0	0
+EVOLVE-0461	EN-058	V	EN-058	REJECT	V	-	V miss	V miss	A0.L1.R0.Q0	-	-	48	0	48	0	0	0
+EVOLVE-0462	EN-058	DU	EN-058	REJECT	D	U	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0463	EN-058	DMU	EN-058	REJECT	D	MU	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0464	EN-058	DV	EN-058	REJECT	D	V	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0465	EN-059	D	EN-062	ACCEPT	D	-	D L0.Change Nil	-	L0	D	L1	80	0	80	0	0	1
+EVOLVE-0466	EN-059	U	EN-059	REJECT	U	-	U wants r1 after r1	U revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0467	EN-059	F	EN-059	REJECT	F	-	F wants r2 after r0	F revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0468	EN-059	M	EN-063	ACCEPT	M	-	M empty L=7	-	A1.L0	-	m=7	48	72	48	72	72	1
+EVOLVE-0469	EN-059	V	EN-059	ACCEPT	V	-	V L=7 Nil	-	A1.L0	-	-	48	8	48	8	8	1
+EVOLVE-0470	EN-059	DU	EN-059	REJECT	DU	-	D L0.Change Nil / U wants r1 after r1	U revision	L0/-	D/-	L1/-	80/0	0/0	80	0	0	0
+EVOLVE-0471	EN-059	DMU	EN-059	REJECT	DMU	-	D L0.Change Nil / M empty A=7 / U wants r1 after r1	U revision	L0/A1.L1/-	D/-/-	L1/m=7/-	80/48/0	0/72/0	128	72	0	0
+EVOLVE-0472	EN-059	DV	EN-062	ACCEPT	DV	-	D L0.Change Nil / V A=7 Nil	-	L0/A1.L1	D/-	L1/-	80/48	0/8	128	8	8	2
+EVOLVE-0473	EN-060	D	EN-064	ACCEPT	D	-	D L0.Change Nil	-	L0	D	L1	80	0	80	0	0	1
+EVOLVE-0474	EN-060	U	EN-063	ACCEPT	U	-	U A0.Append L=7 Nil	-	A0.L0	U	a=7+A1	80	72	80	72	72	1
+EVOLVE-0475	EN-060	F	EN-060	REJECT	F	-	F wants r2 after r0	F revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0476	EN-060	M	EN-060	ACCEPT	M	-	M keep 7	-	A0	-	-	48	8	48	8	8	1
+EVOLVE-0477	EN-060	V	EN-060	ACCEPT	V	-	V L=7 Nil	-	A0.L0	-	-	48	8	48	8	8	1
+EVOLVE-0478	EN-060	DU	EN-060	REJECT	DU	-	D L0.Change Nil / U A0.Append miss	U miss	L0/A0.L1.R0.Q0	D/U	L1/-	80/80	0/0	160	0	0	0
+EVOLVE-0479	EN-060	DMU	EN-060	REJECT	DMU	-	D L0.Change Nil / M keep 7 / U A0.Append miss	U miss	L0/A0/A0.L1.R0.Q0	D/-/U	L1/-/-	80/48/80	0/8/0	208	8	0	0
+EVOLVE-0480	EN-060	DV	EN-060	REJECT	DV	-	D L0.Change Nil / V miss	V miss	L0/A0.L1.R0.Q0	D/-	L1/-	80/48	0/0	128	0	0	0
+EVOLVE-0481	EN-061	D	EN-061	REJECT	D	-	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0482	EN-061	U	EN-065	ACCEPT	U	-	U A0.Append L=7 Nil	-	A0.L2	U	a=7+A1	80	72	80	72	72	1
+EVOLVE-0483	EN-061	F	EN-061	REJECT	F	-	F wants r2 after r2	F revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0484	EN-061	M	EN-066	ACCEPT	M	-	M empty L=7	-	A0.L2	-	m=7	48	72	48	72	72	1
+EVOLVE-0485	EN-061	V	EN-061	ACCEPT	V	-	V L=7 Nil	-	A0.L2	-	-	48	8	48	8	8	1
+EVOLVE-0486	EN-061	DU	EN-061	REJECT	D	U	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0487	EN-061	DMU	EN-061	REJECT	D	MU	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0488	EN-061	DV	EN-061	REJECT	D	V	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0489	EN-062	D	EN-062	REJECT	D	-	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0490	EN-062	U	EN-062	REJECT	U	-	U wants r1 after r1	U revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0491	EN-062	F	EN-067	ACCEPT	F	-	F L1.Change Nil	-	L1	F	L2	80	0	80	0	0	1
+EVOLVE-0492	EN-062	M	EN-068	ACCEPT	M	-	M empty A=7	-	A1.L1	-	m=7	48	72	48	72	72	1
+EVOLVE-0493	EN-062	V	EN-062	ACCEPT	V	-	V A=7 Nil	-	A1.L1	-	-	48	8	48	8	8	1
+EVOLVE-0494	EN-062	DU	EN-062	REJECT	D	U	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0495	EN-062	DMU	EN-062	REJECT	D	MU	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0496	EN-062	DV	EN-062	REJECT	D	V	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0497	EN-063	D	EN-068	ACCEPT	D	-	D L0.Change Nil	-	L0	D	L1	80	0	80	0	0	1
+EVOLVE-0498	EN-063	U	EN-063	REJECT	U	-	U wants r1 after r1	U revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0499	EN-063	F	EN-063	REJECT	F	-	F wants r2 after r0	F revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0500	EN-063	M	EN-063	ACCEPT	M	-	M keep 7	-	A1	-	-	48	8	48	8	8	1
+EVOLVE-0501	EN-063	V	EN-063	ACCEPT	V	-	V L=7 Nil	-	A1.L0	-	-	48	8	48	8	8	1
+EVOLVE-0502	EN-063	DU	EN-063	REJECT	DU	-	D L0.Change Nil / U wants r1 after r1	U revision	L0/-	D/-	L1/-	80/0	0/0	80	0	0	0
+EVOLVE-0503	EN-063	DMU	EN-063	REJECT	DMU	-	D L0.Change Nil / M keep 7 / U wants r1 after r1	U revision	L0/A1/-	D/-/-	L1/-/-	80/48/0	0/8/0	128	8	0	0
+EVOLVE-0504	EN-063	DV	EN-068	ACCEPT	DV	-	D L0.Change Nil / V A=7 Nil	-	L0/A1.L1	D/-	L1/-	80/48	0/8	128	8	8	2
+EVOLVE-0505	EN-064	D	EN-064	REJECT	D	-	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0506	EN-064	U	EN-064	REJECT	U	-	U A0.Append miss	U miss	A0.L1.R0.Q0	U	-	80	0	80	0	0	0
+EVOLVE-0507	EN-064	F	EN-066	ACCEPT	F	-	F L1.Change Nil	-	L1	F	L2	80	0	80	0	0	1
+EVOLVE-0508	EN-064	M	EN-064	ACCEPT	M	-	M keep 7	-	A0	-	-	48	8	48	8	8	1
+EVOLVE-0509	EN-064	V	EN-064	REJECT	V	-	V miss	V miss	A0.L1.R0.Q0	-	-	48	0	48	0	0	0
+EVOLVE-0510	EN-064	DU	EN-064	REJECT	D	U	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0511	EN-064	DMU	EN-064	REJECT	D	MU	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0512	EN-064	DV	EN-064	REJECT	D	V	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0513	EN-065	D	EN-065	REJECT	D	-	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0514	EN-065	U	EN-065	REJECT	U	-	U wants r1 after r1	U revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0515	EN-065	F	EN-065	REJECT	F	-	F wants r2 after r2	F revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0516	EN-065	M	EN-069	ACCEPT	M	-	M empty L=7	-	A1.L2	-	m=7	48	72	48	72	72	1
+EVOLVE-0517	EN-065	V	EN-065	ACCEPT	V	-	V L=7 Nil	-	A1.L2	-	-	48	8	48	8	8	1
+EVOLVE-0518	EN-065	DU	EN-065	REJECT	D	U	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0519	EN-065	DMU	EN-065	REJECT	D	MU	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0520	EN-065	DV	EN-065	REJECT	D	V	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0521	EN-066	D	EN-066	REJECT	D	-	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0522	EN-066	U	EN-069	ACCEPT	U	-	U A0.Append L=7 Nil	-	A0.L2	U	a=7+A1	80	72	80	72	72	1
+EVOLVE-0523	EN-066	F	EN-066	REJECT	F	-	F wants r2 after r2	F revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0524	EN-066	M	EN-066	ACCEPT	M	-	M keep 7	-	A0	-	-	48	8	48	8	8	1
+EVOLVE-0525	EN-066	V	EN-066	ACCEPT	V	-	V L=7 Nil	-	A0.L2	-	-	48	8	48	8	8	1
+EVOLVE-0526	EN-066	DU	EN-066	REJECT	D	U	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0527	EN-066	DMU	EN-066	REJECT	D	MU	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0528	EN-066	DV	EN-066	REJECT	D	V	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0529	EN-067	D	EN-067	REJECT	D	-	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0530	EN-067	U	EN-067	REJECT	U	-	U wants r1 after r1	U revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0531	EN-067	F	EN-067	REJECT	F	-	F wants r2 after r2	F revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0532	EN-067	M	EN-070	ACCEPT	M	-	M empty L=7	-	A1.L2	-	m=7	48	72	48	72	72	1
+EVOLVE-0533	EN-067	V	EN-067	ACCEPT	V	-	V L=7 Nil	-	A1.L2	-	-	48	8	48	8	8	1
+EVOLVE-0534	EN-067	DU	EN-067	REJECT	D	U	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0535	EN-067	DMU	EN-067	REJECT	D	MU	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0536	EN-067	DV	EN-067	REJECT	D	V	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0537	EN-068	D	EN-068	REJECT	D	-	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0538	EN-068	U	EN-068	REJECT	U	-	U wants r1 after r1	U revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0539	EN-068	F	EN-070	ACCEPT	F	-	F L1.Change Nil	-	L1	F	L2	80	0	80	0	0	1
+EVOLVE-0540	EN-068	M	EN-068	ACCEPT	M	-	M keep 7	-	A1	-	-	48	8	48	8	8	1
+EVOLVE-0541	EN-068	V	EN-068	ACCEPT	V	-	V A=7 Nil	-	A1.L1	-	-	48	8	48	8	8	1
+EVOLVE-0542	EN-068	DU	EN-068	REJECT	D	U	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0543	EN-068	DMU	EN-068	REJECT	D	MU	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0544	EN-068	DV	EN-068	REJECT	D	V	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0545	EN-069	D	EN-069	REJECT	D	-	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0546	EN-069	U	EN-069	REJECT	U	-	U wants r1 after r1	U revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0547	EN-069	F	EN-069	REJECT	F	-	F wants r2 after r2	F revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0548	EN-069	M	EN-069	ACCEPT	M	-	M keep 7	-	A1	-	-	48	8	48	8	8	1
+EVOLVE-0549	EN-069	V	EN-069	ACCEPT	V	-	V L=7 Nil	-	A1.L2	-	-	48	8	48	8	8	1
+EVOLVE-0550	EN-069	DU	EN-069	REJECT	D	U	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0551	EN-069	DMU	EN-069	REJECT	D	MU	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0552	EN-069	DV	EN-069	REJECT	D	V	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0553	EN-070	D	EN-070	REJECT	D	-	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0554	EN-070	U	EN-070	REJECT	U	-	U wants r1 after r1	U revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0555	EN-070	F	EN-070	REJECT	F	-	F wants r2 after r2	F revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0556	EN-070	M	EN-070	ACCEPT	M	-	M keep 7	-	A1	-	-	48	8	48	8	8	1
+EVOLVE-0557	EN-070	V	EN-070	ACCEPT	V	-	V L=7 Nil	-	A1.L2	-	-	48	8	48	8	8	1
+EVOLVE-0558	EN-070	DU	EN-070	REJECT	D	U	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0559	EN-070	DMU	EN-070	REJECT	D	MU	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0560	EN-070	DV	EN-070	REJECT	D	V	D wants r1 after r2	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0561	EN-071	D	EN-072	ACCEPT	D	-	D L0.Change Nil	-	L0	D	L1	80	0	80	0	0	1
+EVOLVE-0562	EN-071	U	EN-073	ACCEPT	U	-	U A0.Append L=7 Nil	-	A0.L0	U	a=7+A1	80	72	80	72	72	1
+EVOLVE-0563	EN-071	F	EN-071	REJECT	F	-	F wants r2 after r0	F revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0564	EN-071	M	EN-074	ACCEPT	M	-	M empty L=7	-	A0.L0	-	m=7	48	72	48	72	72	1
+EVOLVE-0565	EN-071	V	EN-071	ACCEPT	V	-	V L=7 Nil	-	A0.L0	-	-	48	8	48	8	8	1
+EVOLVE-0566	EN-071	DU	EN-071	REJECT	DU	-	D L0.Change Nil / U A0.Append miss	U miss	L0/A0.L1.R0.Q0	D/U	L1/-	80/80	0/0	160	0	0	0
+EVOLVE-0567	EN-071	DMU	EN-071	REJECT	DM	U	D L0.Change Nil / M empty miss	M miss	L0/A0.L1.R0.Q0	D/-	L1/-	80/48	0/0	128	0	0	0
+EVOLVE-0568	EN-071	DV	EN-071	REJECT	DV	-	D L0.Change Nil / V miss	V miss	L0/A0.L1.R0.Q0	D/-	L1/-	80/48	0/0	128	0	0	0
+EVOLVE-0569	EN-072	D	EN-072	REJECT	D	-	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0570	EN-072	U	EN-072	REJECT	U	-	U A0.Append miss	U miss	A0.L1.R0.Q0	U	-	80	0	80	0	0	0
+EVOLVE-0571	EN-072	F	EN-072	REJECT	F	-	F L1.Change true	F veto	L1	F	-	80	0	80	0	0	0
+EVOLVE-0572	EN-072	M	EN-072	REJECT	M	-	M empty miss	M miss	A0.L1.R0.Q0	-	-	48	0	48	0	0	0
+EVOLVE-0573	EN-072	V	EN-072	REJECT	V	-	V miss	V miss	A0.L1.R0.Q0	-	-	48	0	48	0	0	0
+EVOLVE-0574	EN-072	DU	EN-072	REJECT	D	U	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0575	EN-072	DMU	EN-072	REJECT	D	MU	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0576	EN-072	DV	EN-072	REJECT	D	V	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0577	EN-073	D	EN-075	ACCEPT	D	-	D L0.Change Nil	-	L0	D	L1	80	0	80	0	0	1
+EVOLVE-0578	EN-073	U	EN-073	REJECT	U	-	U wants r1 after r1	U revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0579	EN-073	F	EN-073	REJECT	F	-	F wants r2 after r0	F revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0580	EN-073	M	EN-076	ACCEPT	M	-	M empty L=7	-	A1.L0	-	m=7	48	72	48	72	72	1
+EVOLVE-0581	EN-073	V	EN-073	ACCEPT	V	-	V L=7 Nil	-	A1.L0	-	-	48	8	48	8	8	1
+EVOLVE-0582	EN-073	DU	EN-073	REJECT	DU	-	D L0.Change Nil / U wants r1 after r1	U revision	L0/-	D/-	L1/-	80/0	0/0	80	0	0	0
+EVOLVE-0583	EN-073	DMU	EN-073	REJECT	DMU	-	D L0.Change Nil / M empty A=7 / U wants r1 after r1	U revision	L0/A1.L1/-	D/-/-	L1/m=7/-	80/48/0	0/72/0	128	72	0	0
+EVOLVE-0584	EN-073	DV	EN-075	ACCEPT	DV	-	D L0.Change Nil / V A=7 Nil	-	L0/A1.L1	D/-	L1/-	80/48	0/8	128	8	8	2
+EVOLVE-0585	EN-074	D	EN-077	ACCEPT	D	-	D L0.Change Nil	-	L0	D	L1	80	0	80	0	0	1
+EVOLVE-0586	EN-074	U	EN-076	ACCEPT	U	-	U A0.Append L=7 Nil	-	A0.L0	U	a=7+A1	80	72	80	72	72	1
+EVOLVE-0587	EN-074	F	EN-074	REJECT	F	-	F wants r2 after r0	F revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0588	EN-074	M	EN-074	ACCEPT	M	-	M keep 7	-	A0	-	-	48	8	48	8	8	1
+EVOLVE-0589	EN-074	V	EN-074	ACCEPT	V	-	V L=7 Nil	-	A0.L0	-	-	48	8	48	8	8	1
+EVOLVE-0590	EN-074	DU	EN-074	REJECT	DU	-	D L0.Change Nil / U A0.Append miss	U miss	L0/A0.L1.R0.Q0	D/U	L1/-	80/80	0/0	160	0	0	0
+EVOLVE-0591	EN-074	DMU	EN-074	REJECT	DMU	-	D L0.Change Nil / M keep 7 / U A0.Append miss	U miss	L0/A0/A0.L1.R0.Q0	D/-/U	L1/-/-	80/48/80	0/8/0	208	8	0	0
+EVOLVE-0592	EN-074	DV	EN-074	REJECT	DV	-	D L0.Change Nil / V miss	V miss	L0/A0.L1.R0.Q0	D/-	L1/-	80/48	0/0	128	0	0	0
+EVOLVE-0593	EN-075	D	EN-075	REJECT	D	-	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0594	EN-075	U	EN-075	REJECT	U	-	U wants r1 after r1	U revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0595	EN-075	F	EN-075	REJECT	F	-	F L1.Change true	F veto	L1	F	-	80	0	80	0	0	0
+EVOLVE-0596	EN-075	M	EN-078	ACCEPT	M	-	M empty A=7	-	A1.L1	-	m=7	48	72	48	72	72	1
+EVOLVE-0597	EN-075	V	EN-075	ACCEPT	V	-	V A=7 Nil	-	A1.L1	-	-	48	8	48	8	8	1
+EVOLVE-0598	EN-075	DU	EN-075	REJECT	D	U	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0599	EN-075	DMU	EN-075	REJECT	D	MU	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0600	EN-075	DV	EN-075	REJECT	D	V	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0601	EN-076	D	EN-078	ACCEPT	D	-	D L0.Change Nil	-	L0	D	L1	80	0	80	0	0	1
+EVOLVE-0602	EN-076	U	EN-076	REJECT	U	-	U wants r1 after r1	U revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0603	EN-076	F	EN-076	REJECT	F	-	F wants r2 after r0	F revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0604	EN-076	M	EN-076	ACCEPT	M	-	M keep 7	-	A1	-	-	48	8	48	8	8	1
+EVOLVE-0605	EN-076	V	EN-076	ACCEPT	V	-	V L=7 Nil	-	A1.L0	-	-	48	8	48	8	8	1
+EVOLVE-0606	EN-076	DU	EN-076	REJECT	DU	-	D L0.Change Nil / U wants r1 after r1	U revision	L0/-	D/-	L1/-	80/0	0/0	80	0	0	0
+EVOLVE-0607	EN-076	DMU	EN-076	REJECT	DMU	-	D L0.Change Nil / M keep 7 / U wants r1 after r1	U revision	L0/A1/-	D/-/-	L1/-/-	80/48/0	0/8/0	128	8	0	0
+EVOLVE-0608	EN-076	DV	EN-078	ACCEPT	DV	-	D L0.Change Nil / V A=7 Nil	-	L0/A1.L1	D/-	L1/-	80/48	0/8	128	8	8	2
+EVOLVE-0609	EN-077	D	EN-077	REJECT	D	-	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0610	EN-077	U	EN-077	REJECT	U	-	U A0.Append miss	U miss	A0.L1.R0.Q0	U	-	80	0	80	0	0	0
+EVOLVE-0611	EN-077	F	EN-077	REJECT	F	-	F L1.Change true	F veto	L1	F	-	80	0	80	0	0	0
+EVOLVE-0612	EN-077	M	EN-077	ACCEPT	M	-	M keep 7	-	A0	-	-	48	8	48	8	8	1
+EVOLVE-0613	EN-077	V	EN-077	REJECT	V	-	V miss	V miss	A0.L1.R0.Q0	-	-	48	0	48	0	0	0
+EVOLVE-0614	EN-077	DU	EN-077	REJECT	D	U	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0615	EN-077	DMU	EN-077	REJECT	D	MU	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0616	EN-077	DV	EN-077	REJECT	D	V	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0617	EN-078	D	EN-078	REJECT	D	-	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0618	EN-078	U	EN-078	REJECT	U	-	U wants r1 after r1	U revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0619	EN-078	F	EN-078	REJECT	F	-	F L1.Change true	F veto	L1	F	-	80	0	80	0	0	0
+EVOLVE-0620	EN-078	M	EN-078	ACCEPT	M	-	M keep 7	-	A1	-	-	48	8	48	8	8	1
+EVOLVE-0621	EN-078	V	EN-078	ACCEPT	V	-	V A=7 Nil	-	A1.L1	-	-	48	8	48	8	8	1
+EVOLVE-0622	EN-078	DU	EN-078	REJECT	D	U	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0623	EN-078	DMU	EN-078	REJECT	D	MU	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0
+EVOLVE-0624	EN-078	DV	EN-078	REJECT	D	V	D wants r1 after r1	D revision	-	-	-	0	0	0	0	0	0

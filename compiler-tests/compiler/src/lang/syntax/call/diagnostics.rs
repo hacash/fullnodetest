@@ -101,27 +101,17 @@ fn ir_call_rejects_unrepresentable_instruction_shapes() {
     for (pms, args) in [(0, 6), (1, 2), (2, 2), (3, 0)] {
         let argv = (0..pms + args).map(|_| push_num(1)).collect();
         reject(
-            build_ir_func(Bytecode::P1, pms, args, 1, argv, &mut Default::default()),
+            build_ir_func(Bytecode::P1, pms, args, argv),
             &format!("cannot match ir call type: params({pms}), args({args})"),
         );
     }
     for arg in [push_inst(Bytecode::PTRUE), push_num(256)] {
         reject(
-            build_ir_func(Bytecode::PU8, 1, 0, 1, vec![arg], &mut Default::default()),
+            build_ir_func(Bytecode::PU8, 1, 0, vec![arg]),
             "must be an immediate u8 literal",
         );
     }
-    assert!(
-        build_ir_func(
-            Bytecode::PU8,
-            1,
-            0,
-            1,
-            vec![push_num(255)],
-            &mut Default::default()
-        )
-        .is_ok()
-    );
+    assert!(build_ir_func(Bytecode::PU8, 1, 0, vec![push_num(255)]).is_ok());
 }
 #[test]
 fn reject_ir_allocation_overflow() {

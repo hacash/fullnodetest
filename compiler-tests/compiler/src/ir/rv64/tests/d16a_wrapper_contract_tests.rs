@@ -1,6 +1,6 @@
 //! Compare the RV64 visitor with an independent, exhaustive inventory of
-//! typed IR operands. Struct reads carry a second copy of the base for
-//! write-back. Evaluating it twice would duplicate its slot events.
+//! source operands. The RV64 visitor follows the expansion of a field
+//! operation exactly once, without visiting its source base again.
 //! The same corpus also runs through both code generators and engines.
 
 #![cfg(test)]
@@ -110,45 +110,36 @@ fn compile_plain(body: &str) -> IRNodeArray {
 
 /// Keep this exhaustive. A new source operation must state what it evaluates.
 fn direct_ir_fields(node: &FitIR) -> Vec<&FitIR> {
-    use crate::ir::{CompoundKind, FitExt};
-    match node {
-        FitIR::Single(n) => vec![&n.subx],
-        FitIR::Double(n) => vec![&n.subx, &n.suby],
-        FitIR::Triple(n) => vec![&n.subx, &n.suby, &n.subz],
-        FitIR::Quad(n) => vec![&n.subx, &n.suby, &n.subz, &n.subw],
-        FitIR::Quint(n) => vec![&n.suba, &n.subb, &n.subc, &n.subd, &n.sube],
-        FitIR::Param1Single(n) => vec![&n.subx],
-        FitIR::Param1Double(n) => vec![&n.subx, &n.suby],
-        FitIR::Param1Triple(n) => vec![&n.subx, &n.suby, &n.subz],
-        FitIR::Param1Quad(n) => vec![&n.subx, &n.suby, &n.subz, &n.subw],
-        FitIR::Param2Single(n) => vec![&n.subx],
-        FitIR::ParamsSingle(n) => vec![&n.subx],
-        FitIR::Array(n) => n.iter().map(Box::as_ref).collect(),
-        FitIR::Leave { value, .. } => value.as_deref().into_iter().collect(),
-        FitIR::Ext(x) => match x {
-            FitExt::Compound(c) => match &c.kind {
-                CompoundKind::Item {
-                    value,
-                    receiver,
-                    index,
-                } => vec![value, receiver, index],
-                CompoundKind::Local { value, .. } => vec![value],
-            },
-            FitExt::WrapOne(n) => vec![&n.node],
-            FitExt::Typed(n) => vec![&n.node],
-            FitExt::ConstRef(n) => vec![&n.node],
-            FitExt::FieldRead(n) => vec![&n.read, &n.base],
-            FitExt::SpliceRet(n) => vec![&n.node],
-            FitExt::SpliceBody(n) => n.subs.iter().map(Box::as_ref).collect(),
-            FitExt::LocatedAssert(n) => vec![&n.node],
+    use crate::ir::FitExt;
+    use vmwire::rt::ir::IRView;
+    match node.view() {
+        IRView::Single(n) => vec![&n.subx],
+        IRView::Double(n) => vec![&n.subx, &n.suby],
+        IRView::Triple(n) => vec![&n.subx, &n.suby, &n.subz],
+        IRView::Quad(n) => vec![&n.subx, &n.suby, &n.subz, &n.subw],
+        IRView::Quint(n) => vec![&n.suba, &n.subb, &n.subc, &n.subd, &n.sube],
+        IRView::Param1Single(n) => vec![&n.subx],
+        IRView::Param1Double(n) => vec![&n.subx, &n.suby],
+        IRView::Param1Triple(n) => vec![&n.subx, &n.suby, &n.subz],
+        IRView::Param1Quad(n) => vec![&n.subx, &n.suby, &n.subz, &n.subw],
+        IRView::Param2Single(n) => vec![&n.subx],
+        IRView::ParamsSingle(n) => vec![&n.subx],
+        IRView::Array(n) => n.iter().map(Box::as_ref).collect(),
+        IRView::Leave { value, .. } => value.as_deref().into_iter().collect(),
+        IRView::Ext(x) => match x {
+            FitExt::LocalUpdate(u) => vec![&u.value],
+            FitExt::ItemUpdate(u) => vec![&u.value, &u.receiver, &u.index],
+            FitExt::Construct(c) => c.fields.iter().map(Box::as_ref).collect(),
+            FitExt::Convert(c) => vec![&c.value],
+            FitExt::FieldRead(r) => vec![&r.field.base],
+            FitExt::FieldWrite(w) => vec![&w.field.base, &w.value],
+            FitExt::FieldUpdate(u) => vec![&u.value, &u.field.base],
         },
-        FitIR::Empty(_)
-        | FitIR::TopStackValue(_)
-        | FitIR::Bytecodes(_)
-        | FitIR::Leaf(_)
-        | FitIR::Param1(_)
-        | FitIR::Param2(_)
-        | FitIR::Params(_) => Vec::new(),
+        IRView::Bytecodes(_)
+        | IRView::Leaf(_)
+        | IRView::Param1(_)
+        | IRView::Param2(_)
+        | IRView::Params(_) => Vec::new(),
     }
 }
 
@@ -160,18 +151,18 @@ fn d16a_children_cover_ir_operands_on_both_corpora() {
         compile_plain("var a = [1u64]\na[0] += 2u64\nreturn a[0] as bytes"),
     ];
     let mut visited = 0usize;
-    let mut typed_seen = false;
+    let mut construct_seen = false;
     let mut field_read_seen = false;
     for ir in trees {
         fn go(
             node: &FitIR,
             visited: &mut usize,
-            typed_seen: &mut bool,
+            construct_seen: &mut bool,
             field_read_seen: &mut bool,
         ) {
             *visited += 1;
-            if node.as_typed().is_some() {
-                *typed_seen = true;
+            if node.as_construct().is_some() {
+                *construct_seen = true;
             }
             if node.as_field_read().is_some() {
                 *field_read_seen = true;
@@ -186,7 +177,20 @@ fn d16a_children_cover_ir_operands_on_both_corpora() {
                 }
             }
             collect(node, &mut closure);
-            for f in direct_ir_fields(node) {
+            let fields = direct_ir_fields(node);
+            if let FitIR::Ext(ext) = node {
+                let operands = ext.children();
+                assert_eq!(operands.len(), fields.len());
+                for (source, actual) in fields.iter().zip(operands) {
+                    assert!(std::ptr::eq(*source, actual), "wrong source operand order");
+                }
+                if let Some(expanded) = ext.expanded() {
+                    let visited = children(node);
+                    assert_eq!(visited.len(), 1);
+                    assert!(std::ptr::eq(visited[0], expanded));
+                }
+            }
+            for f in fields {
                 let text = f.print();
                 assert!(
                     closure.contains(&text),
@@ -199,27 +203,44 @@ fn d16a_children_cover_ir_operands_on_both_corpora() {
                 );
             }
             for c in children(node) {
-                go(c, visited, typed_seen, field_read_seen);
+                go(c, visited, construct_seen, field_read_seen);
             }
         }
         go(
-            &FitIR::Array(ir),
+            &FitIR::from(ir),
             &mut visited,
-            &mut typed_seen,
+            &mut construct_seen,
             &mut field_read_seen,
         );
     }
-    // the corpus must actually exercise the wrapper set (else the walk
-    // proves nothing about the shapes this contract exists for)
-    assert!(typed_seen, "corpus contains no IRNodeTyped wrapper");
-    assert!(
-        field_read_seen,
-        "corpus contains no IRNodeFieldRead wrapper"
-    );
+    // Exercise real typed operations as well as ordinary instructions.
+    assert!(construct_seen, "corpus contains no Construct");
+    assert!(field_read_seen, "corpus contains no FieldRead");
     assert!(visited > 50, "corpus walk visited only {visited} nodes");
 }
 
 /* ---------------- both backend contexts ---------------- */
+
+#[test]
+fn named_and_grouped_literals_share_the_canonical_rv64_encoding() {
+    let policy = crate::test_address_policy();
+    let bare = compile_plain("var k = 3 return (k + 1) as bytes");
+    let grouped = compile_plain("var k = (3) return (k + 1) as bytes");
+    let named = compile_plain("const X = 3 var k = X return (k + 1) as bytes");
+    let lifted = crate::ir::lower_body(&bare)
+        .unwrap()
+        .lift()
+        .into_array()
+        .unwrap();
+    for mode in [Rv64Mode::Im, Rv64Mode::Imc, Rv64Mode::ImcRemap] {
+        let expected = lower_body_mode(&bare, false, mode, &policy).unwrap();
+        for tree in [&grouped, &named, &lifted] {
+            let actual = lower_body_mode(tree, false, mode, &policy).unwrap();
+            assert_eq!(actual.code, expected.code, "{mode:?}");
+            assert_eq!(actual.pool, expected.pool, "{mode:?}");
+        }
+    }
+}
 
 /// The expected S2 result: x = 1+7 = 8, y = x*2 = 16, frozen as the list's
 /// element bytes (each u64 big-endian — `extract_bytes`), then `++ (d as
@@ -269,8 +290,7 @@ fn run_vm_env(body: &str, env: crate::lang::syntax::StructEnv) -> Vec<u8> {
         .parse(&crate::test_address_policy())
         .unwrap()
         .0;
-    let mut buf = Vec::new();
-    ir.codegen_into(&mut buf).unwrap();
+    let buf = hvm_codegen::codegen(&crate::ir::lower_body(&ir).unwrap()).unwrap();
     let err = crate::test_vm::main(buf)
         .expect_err("nonzero bytes return must revert (zero-return policy)")
         .to_string();
@@ -474,3 +494,5 @@ fn d16a_s4_container_semantics_agree_on_both_backends() {
         assert_eq!(rv, vm, "backend parity");
     }
 }
+
+mod semantic_regressions;

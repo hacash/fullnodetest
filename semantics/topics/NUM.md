@@ -1,0 +1,41 @@
+# NUM · Integer quotes, fixed-point settlement and payment decisions
+
+[32 cases](NUM.tsv) specify values, type tags, failure points and payment outcomes together. They use the current workspace's mainnet HVM raw-bytecode declarations. FIN formulas, error classes and settlement ordering without a separate business specification are working assumptions. DERIVED denotes arithmetic or composition under these premises. ASSUMED denotes a judgment particularly dependent on the chosen rule. No cases were executed.
+
+## Independent scenario S
+
+Each row starts at H=900000. A and B are distinct ordinary addresses. A has 100 HAC plus ample separate fee funds. B and contract C each have zero HAC. Another address previously deployed C legally with empty status and HAC receipt enabled. A's single Type 3 transaction contains a top-level AstSelect(1,1) with TransferHacTo(C,7 HAC) then TransferHacTo(B,3 HAC). Fee purity, signatures, actions, code sizes and budgets satisfy all other requirements. Use a separate miner. The first payment's Amount bytes are D=0xf80107. CU8 of its last byte gives t=7 only for this fixed encoding.
+
+C's PayableHAC receives A and D. First SPUT flag P=1u8. Evaluate each listed expression through CALLSELFPURE to an Ordinary function in C. Each returns one scalar. SPUT results to K1,K2,… in order. Key P is one byte 0x70. Ki is one byte i. Use PBUF and CU for wide constants, with matching parameter tags. Default output is unconstrained. An arrow such as →u8 declares output type. Evaluate expressions on copies of the same inputs, expanding policies in brackets in order. Default hook return is Bool(false). Direct return forwards the last result unchanged. All hook writes use Edit.
+
+**NUM-R01** Ordinary nonzero numbers and true are data. Payment hook zero, false or Nil retains payment and status with selection bitmap 01. True causes Revert, undoing C's payment, P, all K and related events, then trying B with success bitmap 02. Any nonzero integer status including 1 is a Fault. Arithmetic 521, CastFail 501 and CallArgvTypeFail 332 also stop selection and reject the block. A bitmap is one hex byte in an optional receipt. Compare the original parent after rejection. On success use SGET and TIS at H+1 to verify values and tags. Unlisted business state stays unchanged.
+
+BASE includes actual execution once. G is the subset for arithmetic, comparisons, shifts, bitwise operations and FIN base compute plus power surcharges. Explicit conversions, loading, calls, storage and other surrounding instructions remain within BASE. Each AST attempt costs 40. FIN2 costs 6, FIN3/FINP3/FINP4 each 10, FIN4 costs 18. FINPOW3 costs 32 plus 1+8×significant exponent bits for a positive exponent. Each SPUT costs 128 base plus storage 32×(1+value bytes), Bool one byte. Revert retains spent gas and removes that child's rebate. Rejection costs zero on chain.
+
+## Arithmetic conventions
+
+Hex strings denote Bytes. Unsuffixed decimal integers are u8. Suffixes set explicit widths. M=2^128−1, L=2^127 and B64=2^64 are u128. T and F denote Bool. K vectors follow write order. A shared suffix applies to the entire group. First compute over mathematical integers, then check the required width. Supply constant expressions precomputed to avoid extra arithmetic steps.
+
+| Rule | Decision |
+| --- | --- |
+| NUM-R02 | Unsigned widths are 8,16,32,64,128. Ordinary binary arithmetic, bitwise AND/OR/XOR and general numeric FIN use the widest input tag. Range errors, zero divisors and inexact exact division raise Arithmetic. Signatures separately require lossless integer conversion. Failure raises CallArgvTypeFail. |
+| NUM-R03 | Shifts retain left width. The full count must be smaller than that width. Left shift discards high bits. Ordinary POW requires a u32-representable exponent. ADDMOD and MULMOD reduce the mathematical sum or product. MULSUB checks width after subtraction. |
+| NUM-R04 | Explicit CU interprets Bytes as unsigned big-endian. Discarded excess must be all zero. Bool converts to 0 or 1 and Nil to 0. Implicit integer arithmetic rejects these tags. EQ compares integer values across widths. Bool mixed with integer raises Arithmetic. |
+| NUM-R05 | For N=qd+r, 0≤r<d, E exact requires r=0, D floor gives q, U ceiling q+[r>0], H half-up q+[2r≥d], V half-even q+[2r>d or equality with odd q]. FIN2 div follows these rules. sqrt_mul brackets between squares. quantize divides by step, rounds and multiplies back. sat_add/sub clamp to target range. |
+| NUM-R06 | FIN3 mul_div and scaled_div round xy/z. dev_scaled uses abs(x−y)z/y for positive y,z. scaled_add/sub add or subtract the rounded xy/z from x. mul_shr evaluates xy/2^z, preserving remainder presence even when z≥256. den_add/sub use xy/(z±y), with positive denominator and 129-bit sums allowed. u64_mad computes x+yz and checks original x width separately. |
+| NUM-R07 | FIN4 rounds only the final rational value of (xy±z)/w, xyz/w, (xy+zw)/(y+w) or (x(w−z)+yz)/w. Denominators must be positive, subtraction numerator nonnegative and interpolation z≤w. A triple numerator ≥2^256 gives quotient above M even at maximum divisor. Weighted mean permits 129-bit total weight. For an equal-weight tie, half-even uses parity of the final mean's floor. |
+| NUM-R08 | FINP3 compares abs(x−y)≤z. FINP4 within_bps requires y,w>0 and z≤w, comparing abs(x−y)w≤yz. cross_lte/gte/eq compare xy with zw in argument order without division. All return Bool. |
+| NUM-R09 | FINPOW3 rpow_half_up requires scale s>0 and uses H(ab/s) for each multiplication. Form binary powers by repeated squaring from x. Combine selected powers from low to high exponent bit, starting at s. Power zero returns s. Products use wide integers. Every rounded intermediate must fit u128, then check final common width. |
+
+## Local references and scope
+
+- Types and boundaries use width_rule and evaluate in `hvm/wire/src/rt/uint.rs`, cast_width, arithmetic_args3 and value_content_eq in `hvm/wire/src/rt/value/{cast,promotion,mod}.rs` and check_output in `hvm/src/frame/boundary.rs`.
+- Operations use FIN_SPECS in `hvm/wire/src/rt/fin.rs`, dispatch in `hvm/exec/src/builtin/arithmetic.rs` and checked definitions in `hvm/exec/src/finance/{mod,scalar,compound,rounding}.rs`. Use only the listed combinations. FIN3 subcode 22 is u64_mad and FIN4 subcode 24 is lerp_half_even. Undefined subcodes cannot represent admitted arithmetic errors. Confirm the scaled_sub rounding target, mad base width and rpow composition order independently.
+- Entry rules use transfer_call in `hvm/src/machine/hooks/mod.rs`, enter and status_reverts in `hvm/src/machine/entry/{invoke,returns}.rs` and select in `protocol/base/src/action_runtime.rs`. Payment Revert semantics do not extend to Construct. Hooks cannot freely call arbitrary external contracts.
+- Fees use AST_SNAPSHOT_TRY_GAS in `mainnet/params/src/lib.rs`, `hvm/wire/src/rt/gas.rs`, rpow_extra in `hvm/exec/src/prices.rs`, status_write in `hvm/src/gas/schedule.rs` and run_ast in `protocol/base/src/execution/exec_session/session.rs`. These scenarios assume sufficient resources and exclude fee-settlement failure.
+
+## Design review
+
+- **Rounding direction applies to the deduction.** For scaled_sub(11,3,10), NUM-R06 rounds 3.3 before subtraction. Floor leaves 8 and ceiling leaves 7. Rounding the final 7.7 would reverse those results (NUM-018). Specify which party receives the rounding difference and state both equations beside the operation names. A client quoting the net amount needs the opposite direction from a client quoting the deduction.
+- **The u64_mad name obscures the result width.** Under NUM-R06 the same index 3u64 and stride 2u32 overflow base 250u8 yet yield 256u16 for base 250u16. Base B64 even permits a u128 result (NUM-022–023). Document the base tag as the result type and mark the exception to ordinary promotion in the opcode catalog. Preserve the numeric subcode for existing callers.
+- **Predicate truth and payment acceptance diverge.** With abs_diff_lte(7,9,2), storing true and ending the hook with false pays C 7 HAC. Forwarding true pays B 3 HAC after Revert. Returning CU8(true) rejects the block (NUM-027–029, NUM-R01). Document an explicit predicate-to-status conversion for payment hooks. Preserve the distinct ordinary data, Boolean status and numeric status cases during implementation review.

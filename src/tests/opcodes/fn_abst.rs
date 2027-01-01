@@ -410,7 +410,7 @@ fn register_abst1(r: &mut TestRegistry) {
             s.push(call_tx("AbstCallerIntent", "var adr = address_ptr(1)\ntransfer_hac_to(adr, zhu_to_hac(10))", GAS_STD));
             s.push(expect_reject(
                 "CALL out of PayableHAC abst context",
-                "ActCallError(604): CallInAbst(455)",
+                "ActCallError(604): CallInAbst(325)",
             ));
             s
         },
@@ -506,7 +506,7 @@ fn register_abst4(r: &mut TestRegistry) {
             s.push(call_tx("A4", "var adr = address_ptr(1)\ntransfer_hac_to(adr, zhu_to_hac(10))", GAS_STD));
             s.push(expect_reject(
                 "EXTACTION in PayableHAC abst context",
-                "ActDisabled(363): action not supported in current call context",
+                "ActDisabled(223): action not supported in current call context",
             ));
             s
         },
@@ -617,7 +617,7 @@ fn register_abst8(r: &mut TestRegistry) {
             s.push(call_tx("AbstCallerIntent", "var adr = address_ptr(1)\ntransfer_hac_to(adr, zhu_to_hac(10))", GAS_STD));
             s.push(expect_reject(
                 "library CALL out of PayableHAC abst context",
-                "ActCallError(604): CallInAbst(455)",
+                "ActCallError(604): CallInAbst(325)",
             ));
             s
         },
@@ -663,7 +663,7 @@ fn register_abst10(r: &mut TestRegistry) {
             s.push(call_tx("A10", "var adr = address_ptr(1)\ntransfer_hac_to(adr, zhu_to_hac(10))", GAS_MID));
             s.push(expect_reject(
                 "EXTACTION in deferred context refused",
-                "ActDisabled(363): action not supported in current call context",
+                "ActDisabled(223): action not supported in current call context",
             ));
             s
         },

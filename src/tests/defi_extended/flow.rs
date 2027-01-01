@@ -1,12 +1,10 @@
 use crate::testing::*;
-use serde_json::json;
+use crate::tests::advance_height;
 
 const GENESIS_ADDR_PARAM: &str = "18dekVcACnj6Tbd69SsexVMQ5KLBZZfn5K:address";
 
 const MAIN_PASSWORD: &str = "123457";
 const CALL_FEE: &str = "1:248";
-const ADVANCE_FEE: &str = "2:244";
-const ADVANCE_TO: &str = "1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9";
 const DEFI_GAS_MAX: u8 = 128;
 
 fn dep_drain(name: &str) -> Vec<TestStep> {
@@ -33,30 +31,6 @@ fn mc_call(contract: &str, password: &str, body: &str, desc: &str) -> TestStep {
         gas_max: DEFI_GAS_MAX,
         lib_bindings: vec![(contract.to_string(), contract.to_string())],
         fit_body: body.to_string(),
-    }
-}
-
-fn advance_blocks(steps: &mut Vec<TestStep>, salt: u64, from_round: u64, count: u32) {
-    for i in 0..count {
-        let zhu = salt * 100 + from_round + i as u64;
-        steps.push(TestStep::SubmitTransaction {
-            description: format!(
-                "Advance-height filler tx {} ({} zhu)",
-                from_round + i as u64,
-                zhu
-            ),
-            password: MAIN_PASSWORD.to_string(),
-            fee: ADVANCE_FEE.to_string(),
-            gas_max: 0,
-            actions: vec![ActionData::new(
-                1,
-                "HacToTrs",
-                json!({ "to": ADVANCE_TO, "zhu": zhu }),
-            )],
-        });
-        steps.push(TestStep::MintBlock {
-            description: format!("Mint advance block {}", from_round + i as u64),
-        });
     }
 }
 
@@ -575,10 +549,10 @@ return 0"#, "register_lock(8000, dur 3) on-chain"));
             steps.push(mc_mint("Mint register_lock"));
             steps.push(mc_read("TokenLockup", "releasable", GENESIS_ADDR_PARAM, "releasable right after lock"));
             steps.push(mc_eq("2666", "releasable == floor(8000*1/3) = 2666 (elapsed 1)"));
-            advance_blocks(&mut steps, 1, 1, 1);
+            steps.push(advance_height(1));
             steps.push(mc_read("TokenLockup", "releasable", GENESIS_ADDR_PARAM, "releasable after one more block"));
             steps.push(mc_eq("5333", "releasable == floor(8000*2/3) = 5333 (elapsed 2)"));
-            advance_blocks(&mut steps, 1, 2, 3);
+            steps.push(advance_height(3));
             steps.push(mc_read("TokenLockup", "releasable", GENESIS_ADDR_PARAM, "releasable after duration"));
             steps.push(mc_eq("8000", "releasable == 8000 (elapsed >= duration)"));
             steps
@@ -705,7 +679,7 @@ return 0"#, "configure(900, 300, 6) on-chain"));
             steps.push(mc_mint("Mint configure"));
             steps.push(mc_read("DutchAuction", "current_price", "", "price right after configure"));
             steps.push(mc_eq("800", "price == 900 - 600*1/6 = 800 (elapsed 1)"));
-            advance_blocks(&mut steps, 2, 1, 7);
+            steps.push(advance_height(7));
             steps.push(mc_read("DutchAuction", "current_price", "", "price after duration elapsed"));
             steps.push(mc_eq("300", "price == 300 (elapsed >= duration)"));
             steps
@@ -942,7 +916,7 @@ return 0"#, "update(150) on-chain (dt = 1)"));
             steps.push(mc_eq("150", "last == 150"));
             steps.push(mc_read("TwapPriceFeed", "get_cumulative", "", "committed cumulative"));
             steps.push(mc_eq("100", "cumulative == 100*1 = 100"));
-            advance_blocks(&mut steps, 4, 1, 2);
+            steps.push(advance_height(2));
             steps.push(mc_call("TwapPriceFeed", MAIN_PASSWORD, r#"
 TwapPriceFeed.update(200 as u64)
 return 0"#, "update(200) on-chain (dt = 3)"));
@@ -1041,7 +1015,7 @@ return 0"#, "verify_split(100,3,25) == 0 in a real tx"));
 VestingSchedule.configure(6000 as u64, 2 as u64, 4 as u64)
 return 0"#, "configure(6000, cliff 2, dur 4) on-chain"));
             steps.push(mc_mint("Mint configure"));
-            advance_blocks(&mut steps, 5, 1, 8);
+            steps.push(advance_height(8));
             steps.push(mc_read("VestingSchedule", "vested", GENESIS_ADDR_PARAM, "vested after full schedule"));
             steps.push(mc_eq("6000", "vested == 6000"));
             steps

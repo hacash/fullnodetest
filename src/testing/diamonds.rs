@@ -41,7 +41,7 @@ fn allocatable_names() -> &'static [&'static str] {
                     1..=100 => None,            // genesis fixtures
                     201..=230 => None, // opcode transfers, HACD protocol, TEX and fractions
                     1206 | 1557 | 1558 => None, // transfer edges
-                    3001..=3011 => None, // governance and staking
+                    3001..=3014 => None, // governance, staking, lending and DeFi
                     3500 => None,      // deterministic number guard
                     _ => Some(name),
                 }

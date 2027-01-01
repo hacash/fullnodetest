@@ -20,7 +20,8 @@ ADDRESS = "1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9"
 
 
 @contextlib.contextmanager
-def node(enabled):
+def node(enabled, stats=True):
+    options = "[chain]\nrecent_blocks=true\naverage_fee_purity=true\ndiamond_form=true" if stats else ""
     with tempfile.TemporaryDirectory() as tmp:
         with socket.socket() as s:
             s.bind(("127.0.0.1", 0))
@@ -28,22 +29,27 @@ def node(enabled):
         config = Path(tmp) / "test.ini"
         config.write_text(f"""
 [p2p]
-enable=false
+offline=true
+{options}
 [display]
-enable=false
-average_fee_purity=true
+quiet=true
 [server]
 enable=true
 listen_ip=127.0.0.1
 listen_port={port}
 debug_routes={str(enabled).lower()}
-[receipt]
-enable={str(enabled).lower()}
 [receipt.collect]
-fee=true
-gas_fee=true
-reward=true
-burn=true
+gas={str(enabled).lower()}
+fee={str(enabled).lower()}
+gas_fee={str(enabled).lower()}
+reward={str(enabled).lower()}
+burn={str(enabled).lower()}
+ast={str(enabled).lower()}
+transfer={str(enabled).lower()}
+tex={str(enabled).lower()}
+[receipt.collect.hvm]
+log={str(enabled).lower()}
+maincall_return={str(enabled).lower()}
 [miner]
 enable={str(enabled).lower()}
 reward={ADDRESS}
@@ -290,6 +296,11 @@ def test():
     expected = {(e["method"], e["target"].split("?")[0]) for e in EXAMPLES}
     assert len(expected) == 50
     assert len(BLOCKS) >= 10, "expected at least the first ten blocks"
+    with node(False, stats=False) as get:
+        balance = get("/balance?address=" + ADDRESS)
+        assert isinstance(balance["list"][0]["diamond_count"], int)
+        names = get("/balance?include=diamonds&address=" + ADDRESS)
+        assert names["ret"] == 1 and "diamond_form" in str(names), names
     with node(False) as get:
         caps = get("/capabilities")
         assert not caps["block_miner"] and not caps["receipt"]
@@ -421,6 +432,11 @@ def test():
 
 
 def test_without_mining():
+    with node(False, stats=False) as get:
+        balance = get("/balance?address=" + ADDRESS)
+        assert isinstance(balance["list"][0]["diamond_count"], int)
+        names = get("/balance?include=diamonds&address=" + ADDRESS)
+        assert names["ret"] == 1 and "diamond_form" in str(names), names
     with node(False) as get:
         caps = get("/capabilities")
         paths = {entry["path"] for entry in caps["routes"]}

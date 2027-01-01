@@ -1,0 +1,18 @@
+column	type	meaning
+id	text	Topic and three-digit serial. Qualify references with the edition.
+family	text	Contrasting cases sharing a decision tree or business operation
+rule	text	Rule identifier in the matching topic document
+basis	enum	SPEC, DERIVED, ASSUMED or OPEN
+reach	enum	MAIN, HIST, MODEL or LOCAL
+features	text[]	Interacting conditions separated by vertical bars
+pre	predicate	Parent state, input bindings, prerequisites, budgets and applicable rule window
+sequence	ordered	Ordered actions and calls in the notation defined by the topic
+decision	enum	ACCEPT, REJECT, ABORT or OPEN
+path	ordered	Branches, skips, failure location and first decisive error
+commit	effect	Surviving business deltas, exact final values or formula. Include remaining BASE once on success.
+discard	frame	Forbidden changes, rollbacks and intermediate effects excluded from publication
+cost	expression	Fees, resource usage and attempts. Separate effort from amounts actually committed.
+next	observation	Follow-up operation or second observation discriminating between possible outcomes
+why	text	Reasoning from the stated inputs to the outcome
+observe	text	Required evidence for the claim
+question	text	Mutually exclusive alternatives for OPEN, otherwise -

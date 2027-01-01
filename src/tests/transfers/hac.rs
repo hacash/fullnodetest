@@ -168,7 +168,7 @@ return 0"#
             },
             TestStep::Verify {
                 description: "Verify transfer without Permit failed".to_string(),
-                assertion: Assertion::TxFailure { error_contains: Some("CallNotExist(451): abst call PermitHAC not found".to_string()) },
+                assertion: Assertion::TxFailure { error_contains: Some("CallNotExist(321): abst call PermitHAC not found".to_string()) },
             },
         ],
     }));

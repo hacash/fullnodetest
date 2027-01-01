@@ -223,6 +223,48 @@ fn value_ref_conversion_directed_errors() {
 }
 
 #[test]
+fn ircode_struct_construction_packs_both_fields_in_order() {
+    use field::{Address, Decode};
+    use fitshc::simexec::SimExec;
+    use vmwire::rt::{Bytecode, CodeType, ContractSto, Value};
+
+    let p = Proj::new("struct-ircode");
+    p.write(
+        "point.fitsh",
+        "contract C { struct P { x: u64, y: u64 } function ircode f() -> P { return P { x: 1, y: 2 } } }",
+    );
+    p.ok(&["point.fitsh"]);
+    let policy = hacash_params::address_policy();
+    let artifact = p.artifact("C");
+    let (contract, used) = ContractSto::decode(&artifact, policy.context()).unwrap();
+    assert_eq!(used, artifact.len());
+    let function = contract
+        .userfuncs
+        .iter()
+        .find(|f| f.sign.0 == vm::calc_func_sign("f"))
+        .unwrap();
+    let code = &function.code_stuff;
+    assert_eq!(code.parse_conf().unwrap().code_type(), CodeType::IRNode);
+    let runtime = vm::ir::convert_ir_to_runtime_bytecode(&code.data).unwrap();
+    // The known field count permits packing in a checked expression. A
+    // standalone PACKLIST in a VmIR tree is still illegal.
+    let pack = [Bytecode::P2, Bytecode::PACKLIST, Bytecode::ITEMCAT].map(|op| op as u8);
+    assert!(runtime.windows(pack.len()).any(|w| w == pack));
+    // A framed no-argument function receives Nil. A raw probe starts empty.
+    let mut invocation = vec![Bytecode::PNIL as u8];
+    invocation.extend(runtime);
+    let exec = SimExec::from_state_json(None, &Default::default(), &policy).unwrap();
+    let value = exec
+        .chain
+        .probe(invocation.into(), Address::default(), 1_000_000)
+        .unwrap();
+    assert_eq!(
+        value,
+        Value::Bytes([1u64.to_be_bytes(), 2u64.to_be_bytes()].concat())
+    );
+}
+
+#[test]
 fn eager_address_envelope_and_entry_abi_directed_errors() {
     let p = Proj::new("neg3");
     let cases: &[(&str, &str, &str)] = &[
@@ -238,13 +280,6 @@ fn eager_address_envelope_and_entry_abi_directed_errors() {
             "contract C { struct S1 { v: u64 } struct S2 { a: S1, b: S1 } struct S3 { a: S2, b: S2 } struct S4 { a: S3, b: S3 } struct S5 { a: S4, b: S4 } struct S6 { a: S5, b: S5 } function f() -> u64 { return 0 } }",
             "over the 255-byte value-form envelope",
             "fixed-width structs must fit the 255-byte envelope (256B doubling is rejected at decl)",
-        ),
-        // ircode bodies cannot lower struct construction (PACKLIST has no
-        // standalone IRNode); field reads pass (pinned legal in fixture).
-        (
-            "contract C { struct P { x: u64, y: u64 } function ircode f() -> P { return P { x: 1, y: 2 } } }",
-            "not representable as a standalone IRNode",
-            "ircode face: struct construction is not representable",
         ),
         // rv64im kernels likewise ride the deploy/call edge, not framed calls.
         (

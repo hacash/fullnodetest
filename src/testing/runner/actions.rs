@@ -26,6 +26,51 @@ impl TestRunner {
             .collect::<String>()
             .to_ascii_lowercase();
 
+        if action.kind == 26 {
+            let branch = |key: &str| -> Result<paction::AstSelect, String> {
+                let node: ActionData = serde_json::from_value(params[key].clone())
+                    .map_err(|e| format!("AstIf.{key}: {e}"))?;
+                match self.build_action_from_data(&node, fee)? {
+                    Action::AstSelect(branch) => Ok(branch),
+                    _ => Err(format!("AstIf.{key} requires AstSelect")),
+                }
+            };
+            return Ok(typed(paction::AstIf::new(
+                branch("condition")?,
+                branch("yes")?,
+                branch("no")?,
+            )));
+        }
+        if action.kind == 25 {
+            let bound = |key| {
+                u8::try_from(Self::json_required_u64(params, key)?)
+                    .map_err(|_| format!("AstSelect.{key} exceeds u8"))
+            };
+            let children: Vec<ActionData> = serde_json::from_value(params["actions"].clone())
+                .map_err(|e| format!("AstSelect.actions: {e}"))?;
+            let actions = children
+                .iter()
+                .map(|child| self.build_action_from_data(child, fee))
+                .collect::<Result<Vec<_>, _>>()?;
+            return paction::AstSelect::new(bound("min")?, bound("max")?, actions)
+                .map(typed)
+                .map_err(|e| format!("AstSelect: {e}"));
+        }
+
+        // Test cases with typed constructors retain their exact field encodings.
+        if matches!(action.kind, 2 | 3 | 33 | 35 | 36) {
+            use base::action::ActionConf;
+            let bytes = hex::decode(Self::json_required_str(params, "wire_hex")?)
+                .map_err(|e| format!("Invalid action hex: {e}"))?;
+            let (decoded, used) =
+                Action::decode(&bytes, mainnet::params::address_policy().context())
+                    .map_err(|e| format!("Invalid encoded action: {e}"))?;
+            if decoded.kind() != action.kind || used != bytes.len() {
+                return Err("Action kind mismatch or trailing bytes".to_string());
+            }
+            return Ok(decoded);
+        }
+
         if action.kind == 1 || name_key == "hactotrs" {
             let to = Self::json_required_str(params, "to")?;
             let to_addr = Address::from_readable(&to, mainnet::params::address_policy().context())

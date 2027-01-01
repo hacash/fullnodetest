@@ -892,7 +892,8 @@ fn register_bridge_rejections(registry: &mut TestRegistry) {
             ] },
             TestStep::Verify { description: "Wrong check4 aborts".into(), assertion: Assertion::TxFailure { error_contains: Some("VM return failed: nil".into()) } },
             TestStep::CallContractFitsh { description: "Verify failed release left nonce and counters unchanged".into(), password: MAIN.into(), fee: FEE.into(), gas_max: GAS, lib_bindings: vec![("Bridge".into(), "BridgeCheck".into())], fit_body: "var b = Bridge.view_blob()\nassert buf_u32(b, 37) == (0 as u32)\nassert buf_u32(b, 45) == (1 as u32)\nreturn 0".into() },
-            TestStep::Verify { description: "Failed check4 left all 100 HAC in escrow".into(), assertion: Assertion::BalanceEquals { address: "{{BridgeCheck}}".into(), asset: "hacash".into(), expected: "100:248".into() } },
+            TestStep::MintBlock { description: "Confirm nonce and counter check".into() },
+            TestStep::Verify { description: "Failed check4 left all 100 HAC in escrow".into(), assertion: Assertion::BalanceEquals { address: "{{BridgeCheck}}".into(), asset: "hacash".into(), expected: "1:250".into() } },
         ],
     }));
 }

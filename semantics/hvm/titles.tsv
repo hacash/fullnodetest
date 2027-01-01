@@ -1,0 +1,961 @@
+id	offer	buyers	booking	move	policy	cut	signal	owner_after_TEX	seen_at_booking	seen_at_cleanup	owner_at_J	release_attempt	first_stop	decision	retained	blocks	D_list	C_list	V_list	D_zhu	C_zhu	V_zhu	S_HAC	A_HAC	F_zhu	A_k	A_d	A_r	C_due_HAC	C_excess_HAC	result	local_edges	local_entry_c	local_status_s	charged_status_s
+TITLE-001	ab	CV	early	stay	COUNT	0	ok	C	0	-	C	-	-	ACCEPT	TJ	1	∅	a	b	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-002	ab	CV	early	stay	COUNT	0	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	192	64	0
+TITLE-003	ab	CV	early	stay	COUNT	0	soft	C	0	-	C	-	-	ACCEPT	TJ	1	∅	a	b	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-004	ab	CV	early	stay	COUNT	0	hard	C	0	-	C	-	-	ACCEPT	TJ	1	∅	a	b	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-005	ab	CV	early	stay	COUNT	1	ok	C	0	-	C	-	-	ACCEPT	TJ	2	∅	a	b	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-006	ab	CV	early	stay	COUNT	1	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	192	64	0
+TITLE-007	ab	CV	early	stay	COUNT	1	soft	C	0	-	C	-	-	ACCEPT	TJ	2	∅	a	b	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-008	ab	CV	early	stay	COUNT	1	hard	C	0	-	C	-	-	ACCEPT	TJ	2	∅	a	b	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-009	ab	CV	early	stay	NAME	0	ok	C	0	-	C	-	-	ACCEPT	TJ	1	∅	a	b	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-010	ab	CV	early	stay	NAME	0	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	192	64	0
+TITLE-011	ab	CV	early	stay	NAME	0	soft	C	0	-	C	-	-	ACCEPT	TJ	1	∅	a	b	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-012	ab	CV	early	stay	NAME	0	hard	C	0	-	C	-	-	ACCEPT	TJ	1	∅	a	b	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-013	ab	CV	early	stay	NAME	1	ok	C	0	-	C	-	-	ACCEPT	TJ	2	∅	a	b	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-014	ab	CV	early	stay	NAME	1	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	192	64	0
+TITLE-015	ab	CV	early	stay	NAME	1	soft	C	0	-	C	-	-	ACCEPT	TJ	2	∅	a	b	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-016	ab	CV	early	stay	NAME	1	hard	C	0	-	C	-	-	ACCEPT	TJ	2	∅	a	b	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-017	ab	CV	early	stay	CLOSE	0	ok	C	0	C	C	C	-	ACCEPT	TJ	1	∅	a	b	7	200000006	5	7	0	0	0	1	1	0	0	matched	2	400	208	208
+TITLE-018	ab	CV	early	stay	CLOSE	0	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-019	ab	CV	early	stay	CLOSE	0	soft	C	0	C	C	C	-	ACCEPT	TJ	1	∅	a	b	7	6	5	7	2	2	0	1	∅	2	0	reserve open	3	400	208	208
+TITLE-020	ab	CV	early	stay	CLOSE	0	hard	C	0	C	C	C	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-021	ab	CV	early	stay	CLOSE	1	ok	C	0	C	C	C	-	ACCEPT	TJ	2	∅	a	b	7	200000006	5	7	0	0	0	1	1	0	0	matched	2	400	208	208
+TITLE-022	ab	CV	early	stay	CLOSE	1	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-023	ab	CV	early	stay	CLOSE	1	soft	C	0	C	C	C	-	ACCEPT	TJ	2	∅	a	b	7	6	5	7	2	2	0	1	∅	2	0	reserve open	3	400	208	208
+TITLE-024	ab	CV	early	stay	CLOSE	1	hard	C	0	C	C	C	J Permit	REJECT	T	1	∅	a	b	7	6	5	7	2	0	0	1	∅	2	0	reserve open	2	400	208	128
+TITLE-025	ab	CV	early	stay	VETO	0	ok	C	0	C	C	C	-	ACCEPT	TJ	1	∅	a	b	7	200000006	5	7	0	0	0	1	1	0	0	matched	2	400	208	208
+TITLE-026	ab	CV	early	stay	VETO	0	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-027	ab	CV	early	stay	VETO	0	soft	C	0	C	C	C	-	ACCEPT	TJ	1	∅	a	b	7	6	5	7	2	2	0	1	∅	2	0	reserve open	3	400	208	208
+TITLE-028	ab	CV	early	stay	VETO	0	hard	C	0	C	C	C	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-029	ab	CV	early	stay	VETO	1	ok	C	0	C	C	C	-	ACCEPT	TJ	2	∅	a	b	7	200000006	5	7	0	0	0	1	1	0	0	matched	2	400	208	208
+TITLE-030	ab	CV	early	stay	VETO	1	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-031	ab	CV	early	stay	VETO	1	soft	C	0	C	C	C	-	ACCEPT	TJ	2	∅	a	b	7	6	5	7	2	2	0	1	∅	2	0	reserve open	3	400	208	208
+TITLE-032	ab	CV	early	stay	VETO	1	hard	C	0	C	C	C	J Permit	REJECT	T	1	∅	a	b	7	6	5	7	2	0	0	1	∅	2	0	reserve open	2	400	208	128
+TITLE-033	ab	CV	early	stay	LIVE	0	ok	C	0	C	C	C	-	ACCEPT	TJ	1	∅	a	b	7	200000006	5	7	0	0	0	1	1	0	0	matched	2	400	208	208
+TITLE-034	ab	CV	early	stay	LIVE	0	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-035	ab	CV	early	stay	LIVE	0	soft	C	0	C	C	C	-	ACCEPT	TJ	1	∅	a	b	7	6	5	7	2	2	0	1	∅	2	0	reserve open	3	400	208	208
+TITLE-036	ab	CV	early	stay	LIVE	0	hard	C	0	C	C	C	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-037	ab	CV	early	stay	LIVE	1	ok	C	0	C	C	C	-	ACCEPT	TJ	2	∅	a	b	7	200000006	5	7	0	0	0	1	1	0	0	matched	2	400	208	208
+TITLE-038	ab	CV	early	stay	LIVE	1	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-039	ab	CV	early	stay	LIVE	1	soft	C	0	C	C	C	-	ACCEPT	TJ	2	∅	a	b	7	6	5	7	2	2	0	1	∅	2	0	reserve open	3	400	208	208
+TITLE-040	ab	CV	early	stay	LIVE	1	hard	C	0	C	C	C	J Permit	REJECT	T	1	∅	a	b	7	6	5	7	2	0	0	1	∅	2	0	reserve open	2	400	208	128
+TITLE-041	ab	CV	early	inT	COUNT	0	ok	C	0	-	V	-	-	ACCEPT	TJ	1	∅	∅	ba	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-042	ab	CV	early	inT	COUNT	0	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	192	64	0
+TITLE-043	ab	CV	early	inT	COUNT	0	soft	C	0	-	V	-	-	ACCEPT	TJ	1	∅	∅	ba	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-044	ab	CV	early	inT	COUNT	0	hard	C	0	-	V	-	-	ACCEPT	TJ	1	∅	∅	ba	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-045	ab	CV	early	inT	COUNT	1	ok	C	0	-	V	-	-	ACCEPT	TJ	2	∅	∅	ba	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-046	ab	CV	early	inT	COUNT	1	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	192	64	0
+TITLE-047	ab	CV	early	inT	COUNT	1	soft	C	0	-	V	-	-	ACCEPT	TJ	2	∅	∅	ba	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-048	ab	CV	early	inT	COUNT	1	hard	C	0	-	V	-	-	ACCEPT	TJ	2	∅	∅	ba	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-049	ab	CV	early	inT	NAME	0	ok	C	0	-	V	-	-	ACCEPT	TJ	1	∅	∅	ba	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-050	ab	CV	early	inT	NAME	0	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	192	64	0
+TITLE-051	ab	CV	early	inT	NAME	0	soft	C	0	-	V	-	-	ACCEPT	TJ	1	∅	∅	ba	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-052	ab	CV	early	inT	NAME	0	hard	C	0	-	V	-	-	ACCEPT	TJ	1	∅	∅	ba	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-053	ab	CV	early	inT	NAME	1	ok	C	0	-	V	-	-	ACCEPT	TJ	2	∅	∅	ba	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-054	ab	CV	early	inT	NAME	1	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	192	64	0
+TITLE-055	ab	CV	early	inT	NAME	1	soft	C	0	-	V	-	-	ACCEPT	TJ	2	∅	∅	ba	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-056	ab	CV	early	inT	NAME	1	hard	C	0	-	V	-	-	ACCEPT	TJ	2	∅	∅	ba	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-057	ab	CV	early	inT	CLOSE	0	ok	C	0	V	V	S	-	ACCEPT	TJ	1	∅	∅	ba	7	6	5	9	0	0	0	0	2	0	0	matched	2	400	208	208
+TITLE-058	ab	CV	early	inT	CLOSE	0	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-059	ab	CV	early	inT	CLOSE	0	soft	C	0	V	V	S	-	ACCEPT	TJ	1	∅	∅	ba	7	6	5	7	2	2	0	0	∅	0	0	reserve open	3	400	208	208
+TITLE-060	ab	CV	early	inT	CLOSE	0	hard	C	0	V	V	S	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-061	ab	CV	early	inT	CLOSE	1	ok	C	0	V	V	S	-	ACCEPT	TJ	2	∅	∅	ba	7	6	5	9	0	0	0	0	2	0	0	matched	2	400	208	208
+TITLE-062	ab	CV	early	inT	CLOSE	1	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-063	ab	CV	early	inT	CLOSE	1	soft	C	0	V	V	S	-	ACCEPT	TJ	2	∅	∅	ba	7	6	5	7	2	2	0	0	∅	0	0	reserve open	3	400	208	208
+TITLE-064	ab	CV	early	inT	CLOSE	1	hard	C	0	V	V	S	J Permit	REJECT	T	1	∅	∅	ba	7	6	5	7	2	0	0	0	∅	0	0	reserve open	2	400	208	128
+TITLE-065	ab	CV	early	inT	VETO	0	ok	C	0	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-066	ab	CV	early	inT	VETO	0	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-067	ab	CV	early	inT	VETO	0	soft	C	0	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-068	ab	CV	early	inT	VETO	0	hard	C	0	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-069	ab	CV	early	inT	VETO	1	ok	C	0	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-070	ab	CV	early	inT	VETO	1	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-071	ab	CV	early	inT	VETO	1	soft	C	0	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-072	ab	CV	early	inT	VETO	1	hard	C	0	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-073	ab	CV	early	inT	LIVE	0	ok	C	0	V	V	S	-	ACCEPT	TJ	1	∅	∅	ba	7	6	5	9	0	0	0	0	2	0	0	matched	2	400	208	208
+TITLE-074	ab	CV	early	inT	LIVE	0	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-075	ab	CV	early	inT	LIVE	0	soft	C	0	V	V	S	-	ACCEPT	TJ	1	∅	∅	ba	7	6	5	7	2	2	0	0	∅	0	0	reserve open	3	400	208	208
+TITLE-076	ab	CV	early	inT	LIVE	0	hard	C	0	V	V	S	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-077	ab	CV	early	inT	LIVE	1	ok	C	0	V	V	S	-	ACCEPT	TJ	2	∅	∅	ba	7	6	5	9	0	0	0	0	2	0	0	matched	2	400	208	208
+TITLE-078	ab	CV	early	inT	LIVE	1	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-079	ab	CV	early	inT	LIVE	1	soft	C	0	V	V	S	-	ACCEPT	TJ	2	∅	∅	ba	7	6	5	7	2	2	0	0	∅	0	0	reserve open	3	400	208	208
+TITLE-080	ab	CV	early	inT	LIVE	1	hard	C	0	V	V	S	J Permit	REJECT	T	1	∅	∅	ba	7	6	5	7	2	0	0	0	∅	0	0	reserve open	2	400	208	128
+TITLE-081	ab	CV	early	inJ	COUNT	0	ok	C	0	-	V	-	-	ACCEPT	TJ	1	∅	∅	ba	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-082	ab	CV	early	inJ	COUNT	0	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	192	64	0
+TITLE-083	ab	CV	early	inJ	COUNT	0	soft	C	0	-	V	-	-	ACCEPT	TJ	1	∅	∅	ba	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-084	ab	CV	early	inJ	COUNT	0	hard	C	0	-	V	-	-	ACCEPT	TJ	1	∅	∅	ba	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-085	ab	CV	early	inJ	COUNT	1	ok	C	0	-	V	-	-	ACCEPT	TJ	2	∅	∅	ba	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-086	ab	CV	early	inJ	COUNT	1	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	192	64	0
+TITLE-087	ab	CV	early	inJ	COUNT	1	soft	C	0	-	V	-	-	ACCEPT	TJ	2	∅	∅	ba	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-088	ab	CV	early	inJ	COUNT	1	hard	C	0	-	V	-	-	ACCEPT	TJ	2	∅	∅	ba	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-089	ab	CV	early	inJ	NAME	0	ok	C	0	-	V	-	-	ACCEPT	TJ	1	∅	∅	ba	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-090	ab	CV	early	inJ	NAME	0	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	192	64	0
+TITLE-091	ab	CV	early	inJ	NAME	0	soft	C	0	-	V	-	-	ACCEPT	TJ	1	∅	∅	ba	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-092	ab	CV	early	inJ	NAME	0	hard	C	0	-	V	-	-	ACCEPT	TJ	1	∅	∅	ba	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-093	ab	CV	early	inJ	NAME	1	ok	C	0	-	V	-	-	ACCEPT	TJ	2	∅	∅	ba	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-094	ab	CV	early	inJ	NAME	1	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	192	64	0
+TITLE-095	ab	CV	early	inJ	NAME	1	soft	C	0	-	V	-	-	ACCEPT	TJ	2	∅	∅	ba	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-096	ab	CV	early	inJ	NAME	1	hard	C	0	-	V	-	-	ACCEPT	TJ	2	∅	∅	ba	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-097	ab	CV	early	inJ	CLOSE	0	ok	C	0	C	V	C	-	ACCEPT	TJ	1	∅	∅	ba	7	200000006	5	7	0	0	0	1	1	0	0	matched	2	400	208	208
+TITLE-098	ab	CV	early	inJ	CLOSE	0	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-099	ab	CV	early	inJ	CLOSE	0	soft	C	0	C	V	C	-	ACCEPT	TJ	1	∅	∅	ba	7	6	5	7	2	2	0	1	∅	2	0	reserve open	3	400	208	208
+TITLE-100	ab	CV	early	inJ	CLOSE	0	hard	C	0	C	V	C	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-101	ab	CV	early	inJ	CLOSE	1	ok	C	0	C	V	C	-	ACCEPT	TJ	2	∅	∅	ba	7	200000006	5	7	0	0	0	1	1	0	0	matched	2	400	208	208
+TITLE-102	ab	CV	early	inJ	CLOSE	1	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-103	ab	CV	early	inJ	CLOSE	1	soft	C	0	C	V	C	-	ACCEPT	TJ	2	∅	∅	ba	7	6	5	7	2	2	0	1	∅	2	0	reserve open	3	400	208	208
+TITLE-104	ab	CV	early	inJ	CLOSE	1	hard	C	0	C	V	C	J Permit	REJECT	T	1	∅	a	b	7	6	5	7	2	0	0	1	∅	2	0	reserve open	2	400	208	128
+TITLE-105	ab	CV	early	inJ	VETO	0	ok	C	0	C	V	C	-	ACCEPT	TJ	1	∅	∅	ba	7	200000006	5	7	0	0	0	1	1	0	0	matched	2	400	208	208
+TITLE-106	ab	CV	early	inJ	VETO	0	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-107	ab	CV	early	inJ	VETO	0	soft	C	0	C	V	C	-	ACCEPT	TJ	1	∅	∅	ba	7	6	5	7	2	2	0	1	∅	2	0	reserve open	3	400	208	208
+TITLE-108	ab	CV	early	inJ	VETO	0	hard	C	0	C	V	C	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-109	ab	CV	early	inJ	VETO	1	ok	C	0	C	V	C	-	ACCEPT	TJ	2	∅	∅	ba	7	200000006	5	7	0	0	0	1	1	0	0	matched	2	400	208	208
+TITLE-110	ab	CV	early	inJ	VETO	1	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-111	ab	CV	early	inJ	VETO	1	soft	C	0	C	V	C	-	ACCEPT	TJ	2	∅	∅	ba	7	6	5	7	2	2	0	1	∅	2	0	reserve open	3	400	208	208
+TITLE-112	ab	CV	early	inJ	VETO	1	hard	C	0	C	V	C	J Permit	REJECT	T	1	∅	a	b	7	6	5	7	2	0	0	1	∅	2	0	reserve open	2	400	208	128
+TITLE-113	ab	CV	early	inJ	LIVE	0	ok	C	0	C	V	S	-	ACCEPT	TJ	1	∅	∅	ba	7	6	5	9	0	0	0	1	2	2	0	unpaid	2	400	208	208
+TITLE-114	ab	CV	early	inJ	LIVE	0	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-115	ab	CV	early	inJ	LIVE	0	soft	C	0	C	V	S	-	ACCEPT	TJ	1	∅	∅	ba	7	6	5	7	2	2	0	1	∅	2	0	reserve open	3	400	208	208
+TITLE-116	ab	CV	early	inJ	LIVE	0	hard	C	0	C	V	S	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-117	ab	CV	early	inJ	LIVE	1	ok	C	0	C	V	S	-	ACCEPT	TJ	2	∅	∅	ba	7	6	5	9	0	0	0	1	2	2	0	unpaid	2	400	208	208
+TITLE-118	ab	CV	early	inJ	LIVE	1	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-119	ab	CV	early	inJ	LIVE	1	soft	C	0	C	V	S	-	ACCEPT	TJ	2	∅	∅	ba	7	6	5	7	2	2	0	1	∅	2	0	reserve open	3	400	208	208
+TITLE-120	ab	CV	early	inJ	LIVE	1	hard	C	0	C	V	S	J Permit	REJECT	T	1	∅	a	b	7	6	5	7	2	0	0	1	∅	2	0	reserve open	2	400	208	128
+TITLE-121	ab	CV	late	stay	COUNT	0	ok	C	3	C	C	C	-	ACCEPT	TJ	1	∅	a	b	7	200000006	5	7	0	0	3	1	1	0	0	matched	2	400	208	208
+TITLE-122	ab	CV	late	stay	COUNT	0	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-123	ab	CV	late	stay	COUNT	0	soft	C	3	C	C	C	-	ACCEPT	TJ	1	∅	a	b	7	6	5	7	2	2	3	1	∅	2	0	reserve open	3	400	208	208
+TITLE-124	ab	CV	late	stay	COUNT	0	hard	C	3	C	C	C	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-125	ab	CV	late	stay	COUNT	1	ok	C	3	C	C	C	-	ACCEPT	TJ	2	∅	a	b	7	200000006	5	7	0	0	3	1	1	0	0	matched	2	400	208	208
+TITLE-126	ab	CV	late	stay	COUNT	1	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-127	ab	CV	late	stay	COUNT	1	soft	C	3	C	C	C	-	ACCEPT	TJ	2	∅	a	b	7	6	5	7	2	2	3	1	∅	2	0	reserve open	3	400	208	208
+TITLE-128	ab	CV	late	stay	COUNT	1	hard	C	3	C	C	C	J Permit	REJECT	T	1	∅	a	b	7	6	5	7	2	0	3	1	∅	2	0	reserve open	2	400	208	128
+TITLE-129	ab	CV	late	stay	NAME	0	ok	C	3	C	C	C	-	ACCEPT	TJ	1	∅	a	b	7	200000006	5	7	0	0	3	1	1	0	0	matched	2	400	208	208
+TITLE-130	ab	CV	late	stay	NAME	0	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-131	ab	CV	late	stay	NAME	0	soft	C	3	C	C	C	-	ACCEPT	TJ	1	∅	a	b	7	6	5	7	2	2	3	1	∅	2	0	reserve open	3	400	208	208
+TITLE-132	ab	CV	late	stay	NAME	0	hard	C	3	C	C	C	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-133	ab	CV	late	stay	NAME	1	ok	C	3	C	C	C	-	ACCEPT	TJ	2	∅	a	b	7	200000006	5	7	0	0	3	1	1	0	0	matched	2	400	208	208
+TITLE-134	ab	CV	late	stay	NAME	1	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-135	ab	CV	late	stay	NAME	1	soft	C	3	C	C	C	-	ACCEPT	TJ	2	∅	a	b	7	6	5	7	2	2	3	1	∅	2	0	reserve open	3	400	208	208
+TITLE-136	ab	CV	late	stay	NAME	1	hard	C	3	C	C	C	J Permit	REJECT	T	1	∅	a	b	7	6	5	7	2	0	3	1	∅	2	0	reserve open	2	400	208	128
+TITLE-137	ab	CV	late	stay	CLOSE	0	ok	C	3	C	C	C	-	ACCEPT	TJ	1	∅	a	b	7	200000006	5	7	0	0	3	1	1	0	0	matched	2	400	208	208
+TITLE-138	ab	CV	late	stay	CLOSE	0	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-139	ab	CV	late	stay	CLOSE	0	soft	C	3	C	C	C	-	ACCEPT	TJ	1	∅	a	b	7	6	5	7	2	2	3	1	∅	2	0	reserve open	3	400	208	208
+TITLE-140	ab	CV	late	stay	CLOSE	0	hard	C	3	C	C	C	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-141	ab	CV	late	stay	CLOSE	1	ok	C	3	C	C	C	-	ACCEPT	TJ	2	∅	a	b	7	200000006	5	7	0	0	3	1	1	0	0	matched	2	400	208	208
+TITLE-142	ab	CV	late	stay	CLOSE	1	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-143	ab	CV	late	stay	CLOSE	1	soft	C	3	C	C	C	-	ACCEPT	TJ	2	∅	a	b	7	6	5	7	2	2	3	1	∅	2	0	reserve open	3	400	208	208
+TITLE-144	ab	CV	late	stay	CLOSE	1	hard	C	3	C	C	C	J Permit	REJECT	T	1	∅	a	b	7	6	5	7	2	0	3	1	∅	2	0	reserve open	2	400	208	128
+TITLE-145	ab	CV	late	stay	VETO	0	ok	C	3	C	C	C	-	ACCEPT	TJ	1	∅	a	b	7	200000006	5	7	0	0	3	1	1	0	0	matched	2	400	208	208
+TITLE-146	ab	CV	late	stay	VETO	0	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-147	ab	CV	late	stay	VETO	0	soft	C	3	C	C	C	-	ACCEPT	TJ	1	∅	a	b	7	6	5	7	2	2	3	1	∅	2	0	reserve open	3	400	208	208
+TITLE-148	ab	CV	late	stay	VETO	0	hard	C	3	C	C	C	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-149	ab	CV	late	stay	VETO	1	ok	C	3	C	C	C	-	ACCEPT	TJ	2	∅	a	b	7	200000006	5	7	0	0	3	1	1	0	0	matched	2	400	208	208
+TITLE-150	ab	CV	late	stay	VETO	1	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-151	ab	CV	late	stay	VETO	1	soft	C	3	C	C	C	-	ACCEPT	TJ	2	∅	a	b	7	6	5	7	2	2	3	1	∅	2	0	reserve open	3	400	208	208
+TITLE-152	ab	CV	late	stay	VETO	1	hard	C	3	C	C	C	J Permit	REJECT	T	1	∅	a	b	7	6	5	7	2	0	3	1	∅	2	0	reserve open	2	400	208	128
+TITLE-153	ab	CV	late	stay	LIVE	0	ok	C	3	C	C	C	-	ACCEPT	TJ	1	∅	a	b	7	200000006	5	7	0	0	3	1	1	0	0	matched	2	400	208	208
+TITLE-154	ab	CV	late	stay	LIVE	0	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-155	ab	CV	late	stay	LIVE	0	soft	C	3	C	C	C	-	ACCEPT	TJ	1	∅	a	b	7	6	5	7	2	2	3	1	∅	2	0	reserve open	3	400	208	208
+TITLE-156	ab	CV	late	stay	LIVE	0	hard	C	3	C	C	C	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-157	ab	CV	late	stay	LIVE	1	ok	C	3	C	C	C	-	ACCEPT	TJ	2	∅	a	b	7	200000006	5	7	0	0	3	1	1	0	0	matched	2	400	208	208
+TITLE-158	ab	CV	late	stay	LIVE	1	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-159	ab	CV	late	stay	LIVE	1	soft	C	3	C	C	C	-	ACCEPT	TJ	2	∅	a	b	7	6	5	7	2	2	3	1	∅	2	0	reserve open	3	400	208	208
+TITLE-160	ab	CV	late	stay	LIVE	1	hard	C	3	C	C	C	J Permit	REJECT	T	1	∅	a	b	7	6	5	7	2	0	3	1	∅	2	0	reserve open	2	400	208	128
+TITLE-161	ab	CV	late	inT	COUNT	0	ok	C	3	V	V	C	-	ACCEPT	TJ	1	∅	∅	ba	7	200000006	5	7	0	0	3	0	1	0	2	excess	2	400	208	208
+TITLE-162	ab	CV	late	inT	COUNT	0	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-163	ab	CV	late	inT	COUNT	0	soft	C	3	V	V	C	-	ACCEPT	TJ	1	∅	∅	ba	7	6	5	7	2	2	3	0	∅	0	0	reserve open	3	400	208	208
+TITLE-164	ab	CV	late	inT	COUNT	0	hard	C	3	V	V	C	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-165	ab	CV	late	inT	COUNT	1	ok	C	3	V	V	C	-	ACCEPT	TJ	2	∅	∅	ba	7	200000006	5	7	0	0	3	0	1	0	2	excess	2	400	208	208
+TITLE-166	ab	CV	late	inT	COUNT	1	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-167	ab	CV	late	inT	COUNT	1	soft	C	3	V	V	C	-	ACCEPT	TJ	2	∅	∅	ba	7	6	5	7	2	2	3	0	∅	0	0	reserve open	3	400	208	208
+TITLE-168	ab	CV	late	inT	COUNT	1	hard	C	3	V	V	C	J Permit	REJECT	T	1	∅	∅	ba	7	6	5	7	2	0	3	0	∅	0	0	reserve open	2	400	208	128
+TITLE-169	ab	CV	late	inT	NAME	0	ok	C	3	V	V	C	-	ACCEPT	TJ	1	∅	∅	ba	7	200000006	5	7	0	0	3	0	1	0	2	excess	2	400	208	208
+TITLE-170	ab	CV	late	inT	NAME	0	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-171	ab	CV	late	inT	NAME	0	soft	C	3	V	V	C	-	ACCEPT	TJ	1	∅	∅	ba	7	6	5	7	2	2	3	0	∅	0	0	reserve open	3	400	208	208
+TITLE-172	ab	CV	late	inT	NAME	0	hard	C	3	V	V	C	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-173	ab	CV	late	inT	NAME	1	ok	C	3	V	V	C	-	ACCEPT	TJ	2	∅	∅	ba	7	200000006	5	7	0	0	3	0	1	0	2	excess	2	400	208	208
+TITLE-174	ab	CV	late	inT	NAME	1	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-175	ab	CV	late	inT	NAME	1	soft	C	3	V	V	C	-	ACCEPT	TJ	2	∅	∅	ba	7	6	5	7	2	2	3	0	∅	0	0	reserve open	3	400	208	208
+TITLE-176	ab	CV	late	inT	NAME	1	hard	C	3	V	V	C	J Permit	REJECT	T	1	∅	∅	ba	7	6	5	7	2	0	3	0	∅	0	0	reserve open	2	400	208	128
+TITLE-177	ab	CV	late	inT	CLOSE	0	ok	C	3	V	V	S	-	ACCEPT	TJ	1	∅	∅	ba	7	6	5	9	0	0	3	0	2	0	0	matched	2	400	208	208
+TITLE-178	ab	CV	late	inT	CLOSE	0	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-179	ab	CV	late	inT	CLOSE	0	soft	C	3	V	V	S	-	ACCEPT	TJ	1	∅	∅	ba	7	6	5	7	2	2	3	0	∅	0	0	reserve open	3	400	208	208
+TITLE-180	ab	CV	late	inT	CLOSE	0	hard	C	3	V	V	S	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-181	ab	CV	late	inT	CLOSE	1	ok	C	3	V	V	S	-	ACCEPT	TJ	2	∅	∅	ba	7	6	5	9	0	0	3	0	2	0	0	matched	2	400	208	208
+TITLE-182	ab	CV	late	inT	CLOSE	1	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-183	ab	CV	late	inT	CLOSE	1	soft	C	3	V	V	S	-	ACCEPT	TJ	2	∅	∅	ba	7	6	5	7	2	2	3	0	∅	0	0	reserve open	3	400	208	208
+TITLE-184	ab	CV	late	inT	CLOSE	1	hard	C	3	V	V	S	J Permit	REJECT	T	1	∅	∅	ba	7	6	5	7	2	0	3	0	∅	0	0	reserve open	2	400	208	128
+TITLE-185	ab	CV	late	inT	VETO	0	ok	C	3	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-186	ab	CV	late	inT	VETO	0	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-187	ab	CV	late	inT	VETO	0	soft	C	3	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-188	ab	CV	late	inT	VETO	0	hard	C	3	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-189	ab	CV	late	inT	VETO	1	ok	C	3	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-190	ab	CV	late	inT	VETO	1	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-191	ab	CV	late	inT	VETO	1	soft	C	3	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-192	ab	CV	late	inT	VETO	1	hard	C	3	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-193	ab	CV	late	inT	LIVE	0	ok	C	3	V	V	S	-	ACCEPT	TJ	1	∅	∅	ba	7	6	5	9	0	0	3	0	2	0	0	matched	2	400	208	208
+TITLE-194	ab	CV	late	inT	LIVE	0	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-195	ab	CV	late	inT	LIVE	0	soft	C	3	V	V	S	-	ACCEPT	TJ	1	∅	∅	ba	7	6	5	7	2	2	3	0	∅	0	0	reserve open	3	400	208	208
+TITLE-196	ab	CV	late	inT	LIVE	0	hard	C	3	V	V	S	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-197	ab	CV	late	inT	LIVE	1	ok	C	3	V	V	S	-	ACCEPT	TJ	2	∅	∅	ba	7	6	5	9	0	0	3	0	2	0	0	matched	2	400	208	208
+TITLE-198	ab	CV	late	inT	LIVE	1	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-199	ab	CV	late	inT	LIVE	1	soft	C	3	V	V	S	-	ACCEPT	TJ	2	∅	∅	ba	7	6	5	7	2	2	3	0	∅	0	0	reserve open	3	400	208	208
+TITLE-200	ab	CV	late	inT	LIVE	1	hard	C	3	V	V	S	J Permit	REJECT	T	1	∅	∅	ba	7	6	5	7	2	0	3	0	∅	0	0	reserve open	2	400	208	128
+TITLE-201	ab	CV	late	inJ	COUNT	0	ok	C	3	C	V	C	-	ACCEPT	TJ	1	∅	∅	ba	7	200000006	5	7	0	0	3	1	1	0	0	matched	2	400	208	208
+TITLE-202	ab	CV	late	inJ	COUNT	0	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-203	ab	CV	late	inJ	COUNT	0	soft	C	3	C	V	C	-	ACCEPT	TJ	1	∅	∅	ba	7	6	5	7	2	2	3	1	∅	2	0	reserve open	3	400	208	208
+TITLE-204	ab	CV	late	inJ	COUNT	0	hard	C	3	C	V	C	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-205	ab	CV	late	inJ	COUNT	1	ok	C	3	C	V	C	-	ACCEPT	TJ	2	∅	∅	ba	7	200000006	5	7	0	0	3	1	1	0	0	matched	2	400	208	208
+TITLE-206	ab	CV	late	inJ	COUNT	1	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-207	ab	CV	late	inJ	COUNT	1	soft	C	3	C	V	C	-	ACCEPT	TJ	2	∅	∅	ba	7	6	5	7	2	2	3	1	∅	2	0	reserve open	3	400	208	208
+TITLE-208	ab	CV	late	inJ	COUNT	1	hard	C	3	C	V	C	J Permit	REJECT	T	1	∅	a	b	7	6	5	7	2	0	3	1	∅	2	0	reserve open	2	400	208	128
+TITLE-209	ab	CV	late	inJ	NAME	0	ok	C	3	C	V	C	-	ACCEPT	TJ	1	∅	∅	ba	7	200000006	5	7	0	0	3	1	1	0	0	matched	2	400	208	208
+TITLE-210	ab	CV	late	inJ	NAME	0	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-211	ab	CV	late	inJ	NAME	0	soft	C	3	C	V	C	-	ACCEPT	TJ	1	∅	∅	ba	7	6	5	7	2	2	3	1	∅	2	0	reserve open	3	400	208	208
+TITLE-212	ab	CV	late	inJ	NAME	0	hard	C	3	C	V	C	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-213	ab	CV	late	inJ	NAME	1	ok	C	3	C	V	C	-	ACCEPT	TJ	2	∅	∅	ba	7	200000006	5	7	0	0	3	1	1	0	0	matched	2	400	208	208
+TITLE-214	ab	CV	late	inJ	NAME	1	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-215	ab	CV	late	inJ	NAME	1	soft	C	3	C	V	C	-	ACCEPT	TJ	2	∅	∅	ba	7	6	5	7	2	2	3	1	∅	2	0	reserve open	3	400	208	208
+TITLE-216	ab	CV	late	inJ	NAME	1	hard	C	3	C	V	C	J Permit	REJECT	T	1	∅	a	b	7	6	5	7	2	0	3	1	∅	2	0	reserve open	2	400	208	128
+TITLE-217	ab	CV	late	inJ	CLOSE	0	ok	C	3	C	V	C	-	ACCEPT	TJ	1	∅	∅	ba	7	200000006	5	7	0	0	3	1	1	0	0	matched	2	400	208	208
+TITLE-218	ab	CV	late	inJ	CLOSE	0	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-219	ab	CV	late	inJ	CLOSE	0	soft	C	3	C	V	C	-	ACCEPT	TJ	1	∅	∅	ba	7	6	5	7	2	2	3	1	∅	2	0	reserve open	3	400	208	208
+TITLE-220	ab	CV	late	inJ	CLOSE	0	hard	C	3	C	V	C	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-221	ab	CV	late	inJ	CLOSE	1	ok	C	3	C	V	C	-	ACCEPT	TJ	2	∅	∅	ba	7	200000006	5	7	0	0	3	1	1	0	0	matched	2	400	208	208
+TITLE-222	ab	CV	late	inJ	CLOSE	1	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-223	ab	CV	late	inJ	CLOSE	1	soft	C	3	C	V	C	-	ACCEPT	TJ	2	∅	∅	ba	7	6	5	7	2	2	3	1	∅	2	0	reserve open	3	400	208	208
+TITLE-224	ab	CV	late	inJ	CLOSE	1	hard	C	3	C	V	C	J Permit	REJECT	T	1	∅	a	b	7	6	5	7	2	0	3	1	∅	2	0	reserve open	2	400	208	128
+TITLE-225	ab	CV	late	inJ	VETO	0	ok	C	3	C	V	C	-	ACCEPT	TJ	1	∅	∅	ba	7	200000006	5	7	0	0	3	1	1	0	0	matched	2	400	208	208
+TITLE-226	ab	CV	late	inJ	VETO	0	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-227	ab	CV	late	inJ	VETO	0	soft	C	3	C	V	C	-	ACCEPT	TJ	1	∅	∅	ba	7	6	5	7	2	2	3	1	∅	2	0	reserve open	3	400	208	208
+TITLE-228	ab	CV	late	inJ	VETO	0	hard	C	3	C	V	C	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-229	ab	CV	late	inJ	VETO	1	ok	C	3	C	V	C	-	ACCEPT	TJ	2	∅	∅	ba	7	200000006	5	7	0	0	3	1	1	0	0	matched	2	400	208	208
+TITLE-230	ab	CV	late	inJ	VETO	1	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-231	ab	CV	late	inJ	VETO	1	soft	C	3	C	V	C	-	ACCEPT	TJ	2	∅	∅	ba	7	6	5	7	2	2	3	1	∅	2	0	reserve open	3	400	208	208
+TITLE-232	ab	CV	late	inJ	VETO	1	hard	C	3	C	V	C	J Permit	REJECT	T	1	∅	a	b	7	6	5	7	2	0	3	1	∅	2	0	reserve open	2	400	208	128
+TITLE-233	ab	CV	late	inJ	LIVE	0	ok	C	3	C	V	S	-	ACCEPT	TJ	1	∅	∅	ba	7	6	5	9	0	0	3	1	2	2	0	unpaid	2	400	208	208
+TITLE-234	ab	CV	late	inJ	LIVE	0	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-235	ab	CV	late	inJ	LIVE	0	soft	C	3	C	V	S	-	ACCEPT	TJ	1	∅	∅	ba	7	6	5	7	2	2	3	1	∅	2	0	reserve open	3	400	208	208
+TITLE-236	ab	CV	late	inJ	LIVE	0	hard	C	3	C	V	S	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-237	ab	CV	late	inJ	LIVE	1	ok	C	3	C	V	S	-	ACCEPT	TJ	2	∅	∅	ba	7	6	5	9	0	0	3	1	2	2	0	unpaid	2	400	208	208
+TITLE-238	ab	CV	late	inJ	LIVE	1	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-239	ab	CV	late	inJ	LIVE	1	soft	C	3	C	V	S	-	ACCEPT	TJ	2	∅	∅	ba	7	6	5	7	2	2	3	1	∅	2	0	reserve open	3	400	208	208
+TITLE-240	ab	CV	late	inJ	LIVE	1	hard	C	3	C	V	S	J Permit	REJECT	T	1	∅	a	b	7	6	5	7	2	0	3	1	∅	2	0	reserve open	2	400	208	128
+TITLE-241	ab	VC	early	stay	COUNT	0	ok	V	0	-	V	-	-	ACCEPT	TJ	1	∅	b	a	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-242	ab	VC	early	stay	COUNT	0	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	192	64	0
+TITLE-243	ab	VC	early	stay	COUNT	0	soft	V	0	-	V	-	-	ACCEPT	TJ	1	∅	b	a	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-244	ab	VC	early	stay	COUNT	0	hard	V	0	-	V	-	-	ACCEPT	TJ	1	∅	b	a	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-245	ab	VC	early	stay	COUNT	1	ok	V	0	-	V	-	-	ACCEPT	TJ	2	∅	b	a	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-246	ab	VC	early	stay	COUNT	1	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	192	64	0
+TITLE-247	ab	VC	early	stay	COUNT	1	soft	V	0	-	V	-	-	ACCEPT	TJ	2	∅	b	a	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-248	ab	VC	early	stay	COUNT	1	hard	V	0	-	V	-	-	ACCEPT	TJ	2	∅	b	a	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-249	ab	VC	early	stay	NAME	0	ok	V	0	-	V	-	-	ACCEPT	TJ	1	∅	b	a	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-250	ab	VC	early	stay	NAME	0	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	192	64	0
+TITLE-251	ab	VC	early	stay	NAME	0	soft	V	0	-	V	-	-	ACCEPT	TJ	1	∅	b	a	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-252	ab	VC	early	stay	NAME	0	hard	V	0	-	V	-	-	ACCEPT	TJ	1	∅	b	a	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-253	ab	VC	early	stay	NAME	1	ok	V	0	-	V	-	-	ACCEPT	TJ	2	∅	b	a	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-254	ab	VC	early	stay	NAME	1	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	192	64	0
+TITLE-255	ab	VC	early	stay	NAME	1	soft	V	0	-	V	-	-	ACCEPT	TJ	2	∅	b	a	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-256	ab	VC	early	stay	NAME	1	hard	V	0	-	V	-	-	ACCEPT	TJ	2	∅	b	a	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-257	ab	VC	early	stay	CLOSE	0	ok	V	0	V	V	S	-	ACCEPT	TJ	1	∅	b	a	7	6	5	9	0	0	0	0	2	0	0	matched	2	400	208	208
+TITLE-258	ab	VC	early	stay	CLOSE	0	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-259	ab	VC	early	stay	CLOSE	0	soft	V	0	V	V	S	-	ACCEPT	TJ	1	∅	b	a	7	6	5	7	2	2	0	0	∅	0	0	reserve open	3	400	208	208
+TITLE-260	ab	VC	early	stay	CLOSE	0	hard	V	0	V	V	S	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-261	ab	VC	early	stay	CLOSE	1	ok	V	0	V	V	S	-	ACCEPT	TJ	2	∅	b	a	7	6	5	9	0	0	0	0	2	0	0	matched	2	400	208	208
+TITLE-262	ab	VC	early	stay	CLOSE	1	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-263	ab	VC	early	stay	CLOSE	1	soft	V	0	V	V	S	-	ACCEPT	TJ	2	∅	b	a	7	6	5	7	2	2	0	0	∅	0	0	reserve open	3	400	208	208
+TITLE-264	ab	VC	early	stay	CLOSE	1	hard	V	0	V	V	S	J Permit	REJECT	T	1	∅	b	a	7	6	5	7	2	0	0	0	∅	0	0	reserve open	2	400	208	128
+TITLE-265	ab	VC	early	stay	VETO	0	ok	V	0	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-266	ab	VC	early	stay	VETO	0	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-267	ab	VC	early	stay	VETO	0	soft	V	0	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-268	ab	VC	early	stay	VETO	0	hard	V	0	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-269	ab	VC	early	stay	VETO	1	ok	V	0	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-270	ab	VC	early	stay	VETO	1	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-271	ab	VC	early	stay	VETO	1	soft	V	0	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-272	ab	VC	early	stay	VETO	1	hard	V	0	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-273	ab	VC	early	stay	LIVE	0	ok	V	0	V	V	S	-	ACCEPT	TJ	1	∅	b	a	7	6	5	9	0	0	0	0	2	0	0	matched	2	400	208	208
+TITLE-274	ab	VC	early	stay	LIVE	0	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-275	ab	VC	early	stay	LIVE	0	soft	V	0	V	V	S	-	ACCEPT	TJ	1	∅	b	a	7	6	5	7	2	2	0	0	∅	0	0	reserve open	3	400	208	208
+TITLE-276	ab	VC	early	stay	LIVE	0	hard	V	0	V	V	S	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-277	ab	VC	early	stay	LIVE	1	ok	V	0	V	V	S	-	ACCEPT	TJ	2	∅	b	a	7	6	5	9	0	0	0	0	2	0	0	matched	2	400	208	208
+TITLE-278	ab	VC	early	stay	LIVE	1	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-279	ab	VC	early	stay	LIVE	1	soft	V	0	V	V	S	-	ACCEPT	TJ	2	∅	b	a	7	6	5	7	2	2	0	0	∅	0	0	reserve open	3	400	208	208
+TITLE-280	ab	VC	early	stay	LIVE	1	hard	V	0	V	V	S	J Permit	REJECT	T	1	∅	b	a	7	6	5	7	2	0	0	0	∅	0	0	reserve open	2	400	208	128
+TITLE-281	ab	VC	early	inT	COUNT	0	ok	V	0	-	C	-	-	ACCEPT	TJ	1	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-282	ab	VC	early	inT	COUNT	0	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	192	64	0
+TITLE-283	ab	VC	early	inT	COUNT	0	soft	V	0	-	C	-	-	ACCEPT	TJ	1	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-284	ab	VC	early	inT	COUNT	0	hard	V	0	-	C	-	-	ACCEPT	TJ	1	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-285	ab	VC	early	inT	COUNT	1	ok	V	0	-	C	-	-	ACCEPT	TJ	2	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-286	ab	VC	early	inT	COUNT	1	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	192	64	0
+TITLE-287	ab	VC	early	inT	COUNT	1	soft	V	0	-	C	-	-	ACCEPT	TJ	2	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-288	ab	VC	early	inT	COUNT	1	hard	V	0	-	C	-	-	ACCEPT	TJ	2	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-289	ab	VC	early	inT	NAME	0	ok	V	0	-	C	-	-	ACCEPT	TJ	1	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-290	ab	VC	early	inT	NAME	0	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	192	64	0
+TITLE-291	ab	VC	early	inT	NAME	0	soft	V	0	-	C	-	-	ACCEPT	TJ	1	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-292	ab	VC	early	inT	NAME	0	hard	V	0	-	C	-	-	ACCEPT	TJ	1	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-293	ab	VC	early	inT	NAME	1	ok	V	0	-	C	-	-	ACCEPT	TJ	2	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-294	ab	VC	early	inT	NAME	1	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	192	64	0
+TITLE-295	ab	VC	early	inT	NAME	1	soft	V	0	-	C	-	-	ACCEPT	TJ	2	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-296	ab	VC	early	inT	NAME	1	hard	V	0	-	C	-	-	ACCEPT	TJ	2	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-297	ab	VC	early	inT	CLOSE	0	ok	V	0	C	C	C	-	ACCEPT	TJ	1	∅	ba	∅	7	200000006	5	7	0	0	0	1	1	0	0	matched	2	400	208	208
+TITLE-298	ab	VC	early	inT	CLOSE	0	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-299	ab	VC	early	inT	CLOSE	0	soft	V	0	C	C	C	-	ACCEPT	TJ	1	∅	ba	∅	7	6	5	7	2	2	0	1	∅	2	0	reserve open	3	400	208	208
+TITLE-300	ab	VC	early	inT	CLOSE	0	hard	V	0	C	C	C	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-301	ab	VC	early	inT	CLOSE	1	ok	V	0	C	C	C	-	ACCEPT	TJ	2	∅	ba	∅	7	200000006	5	7	0	0	0	1	1	0	0	matched	2	400	208	208
+TITLE-302	ab	VC	early	inT	CLOSE	1	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-303	ab	VC	early	inT	CLOSE	1	soft	V	0	C	C	C	-	ACCEPT	TJ	2	∅	ba	∅	7	6	5	7	2	2	0	1	∅	2	0	reserve open	3	400	208	208
+TITLE-304	ab	VC	early	inT	CLOSE	1	hard	V	0	C	C	C	J Permit	REJECT	T	1	∅	ba	∅	7	6	5	7	2	0	0	1	∅	2	0	reserve open	2	400	208	128
+TITLE-305	ab	VC	early	inT	VETO	0	ok	V	0	C	C	C	-	ACCEPT	TJ	1	∅	ba	∅	7	200000006	5	7	0	0	0	1	1	0	0	matched	2	400	208	208
+TITLE-306	ab	VC	early	inT	VETO	0	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-307	ab	VC	early	inT	VETO	0	soft	V	0	C	C	C	-	ACCEPT	TJ	1	∅	ba	∅	7	6	5	7	2	2	0	1	∅	2	0	reserve open	3	400	208	208
+TITLE-308	ab	VC	early	inT	VETO	0	hard	V	0	C	C	C	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-309	ab	VC	early	inT	VETO	1	ok	V	0	C	C	C	-	ACCEPT	TJ	2	∅	ba	∅	7	200000006	5	7	0	0	0	1	1	0	0	matched	2	400	208	208
+TITLE-310	ab	VC	early	inT	VETO	1	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-311	ab	VC	early	inT	VETO	1	soft	V	0	C	C	C	-	ACCEPT	TJ	2	∅	ba	∅	7	6	5	7	2	2	0	1	∅	2	0	reserve open	3	400	208	208
+TITLE-312	ab	VC	early	inT	VETO	1	hard	V	0	C	C	C	J Permit	REJECT	T	1	∅	ba	∅	7	6	5	7	2	0	0	1	∅	2	0	reserve open	2	400	208	128
+TITLE-313	ab	VC	early	inT	LIVE	0	ok	V	0	C	C	C	-	ACCEPT	TJ	1	∅	ba	∅	7	200000006	5	7	0	0	0	1	1	0	0	matched	2	400	208	208
+TITLE-314	ab	VC	early	inT	LIVE	0	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-315	ab	VC	early	inT	LIVE	0	soft	V	0	C	C	C	-	ACCEPT	TJ	1	∅	ba	∅	7	6	5	7	2	2	0	1	∅	2	0	reserve open	3	400	208	208
+TITLE-316	ab	VC	early	inT	LIVE	0	hard	V	0	C	C	C	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-317	ab	VC	early	inT	LIVE	1	ok	V	0	C	C	C	-	ACCEPT	TJ	2	∅	ba	∅	7	200000006	5	7	0	0	0	1	1	0	0	matched	2	400	208	208
+TITLE-318	ab	VC	early	inT	LIVE	1	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-319	ab	VC	early	inT	LIVE	1	soft	V	0	C	C	C	-	ACCEPT	TJ	2	∅	ba	∅	7	6	5	7	2	2	0	1	∅	2	0	reserve open	3	400	208	208
+TITLE-320	ab	VC	early	inT	LIVE	1	hard	V	0	C	C	C	J Permit	REJECT	T	1	∅	ba	∅	7	6	5	7	2	0	0	1	∅	2	0	reserve open	2	400	208	128
+TITLE-321	ab	VC	early	inJ	COUNT	0	ok	V	0	-	C	-	-	ACCEPT	TJ	1	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-322	ab	VC	early	inJ	COUNT	0	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	192	64	0
+TITLE-323	ab	VC	early	inJ	COUNT	0	soft	V	0	-	C	-	-	ACCEPT	TJ	1	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-324	ab	VC	early	inJ	COUNT	0	hard	V	0	-	C	-	-	ACCEPT	TJ	1	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-325	ab	VC	early	inJ	COUNT	1	ok	V	0	-	C	-	-	ACCEPT	TJ	2	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-326	ab	VC	early	inJ	COUNT	1	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	192	64	0
+TITLE-327	ab	VC	early	inJ	COUNT	1	soft	V	0	-	C	-	-	ACCEPT	TJ	2	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-328	ab	VC	early	inJ	COUNT	1	hard	V	0	-	C	-	-	ACCEPT	TJ	2	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-329	ab	VC	early	inJ	NAME	0	ok	V	0	-	C	-	-	ACCEPT	TJ	1	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-330	ab	VC	early	inJ	NAME	0	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	192	64	0
+TITLE-331	ab	VC	early	inJ	NAME	0	soft	V	0	-	C	-	-	ACCEPT	TJ	1	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-332	ab	VC	early	inJ	NAME	0	hard	V	0	-	C	-	-	ACCEPT	TJ	1	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-333	ab	VC	early	inJ	NAME	1	ok	V	0	-	C	-	-	ACCEPT	TJ	2	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-334	ab	VC	early	inJ	NAME	1	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	192	64	0
+TITLE-335	ab	VC	early	inJ	NAME	1	soft	V	0	-	C	-	-	ACCEPT	TJ	2	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-336	ab	VC	early	inJ	NAME	1	hard	V	0	-	C	-	-	ACCEPT	TJ	2	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-337	ab	VC	early	inJ	CLOSE	0	ok	V	0	V	C	S	-	ACCEPT	TJ	1	∅	ba	∅	7	6	5	9	0	0	0	0	2	0	0	matched	2	400	208	208
+TITLE-338	ab	VC	early	inJ	CLOSE	0	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-339	ab	VC	early	inJ	CLOSE	0	soft	V	0	V	C	S	-	ACCEPT	TJ	1	∅	ba	∅	7	6	5	7	2	2	0	0	∅	0	0	reserve open	3	400	208	208
+TITLE-340	ab	VC	early	inJ	CLOSE	0	hard	V	0	V	C	S	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-341	ab	VC	early	inJ	CLOSE	1	ok	V	0	V	C	S	-	ACCEPT	TJ	2	∅	ba	∅	7	6	5	9	0	0	0	0	2	0	0	matched	2	400	208	208
+TITLE-342	ab	VC	early	inJ	CLOSE	1	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-343	ab	VC	early	inJ	CLOSE	1	soft	V	0	V	C	S	-	ACCEPT	TJ	2	∅	ba	∅	7	6	5	7	2	2	0	0	∅	0	0	reserve open	3	400	208	208
+TITLE-344	ab	VC	early	inJ	CLOSE	1	hard	V	0	V	C	S	J Permit	REJECT	T	1	∅	b	a	7	6	5	7	2	0	0	0	∅	0	0	reserve open	2	400	208	128
+TITLE-345	ab	VC	early	inJ	VETO	0	ok	V	0	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-346	ab	VC	early	inJ	VETO	0	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-347	ab	VC	early	inJ	VETO	0	soft	V	0	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-348	ab	VC	early	inJ	VETO	0	hard	V	0	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-349	ab	VC	early	inJ	VETO	1	ok	V	0	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-350	ab	VC	early	inJ	VETO	1	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-351	ab	VC	early	inJ	VETO	1	soft	V	0	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-352	ab	VC	early	inJ	VETO	1	hard	V	0	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-353	ab	VC	early	inJ	LIVE	0	ok	V	0	V	C	C	-	ACCEPT	TJ	1	∅	ba	∅	7	200000006	5	7	0	0	0	0	1	0	2	excess	2	400	208	208
+TITLE-354	ab	VC	early	inJ	LIVE	0	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-355	ab	VC	early	inJ	LIVE	0	soft	V	0	V	C	C	-	ACCEPT	TJ	1	∅	ba	∅	7	6	5	7	2	2	0	0	∅	0	0	reserve open	3	400	208	208
+TITLE-356	ab	VC	early	inJ	LIVE	0	hard	V	0	V	C	C	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-357	ab	VC	early	inJ	LIVE	1	ok	V	0	V	C	C	-	ACCEPT	TJ	2	∅	ba	∅	7	200000006	5	7	0	0	0	0	1	0	2	excess	2	400	208	208
+TITLE-358	ab	VC	early	inJ	LIVE	1	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-359	ab	VC	early	inJ	LIVE	1	soft	V	0	V	C	C	-	ACCEPT	TJ	2	∅	ba	∅	7	6	5	7	2	2	0	0	∅	0	0	reserve open	3	400	208	208
+TITLE-360	ab	VC	early	inJ	LIVE	1	hard	V	0	V	C	C	J Permit	REJECT	T	1	∅	b	a	7	6	5	7	2	0	0	0	∅	0	0	reserve open	2	400	208	128
+TITLE-361	ab	VC	late	stay	COUNT	0	ok	V	1	V	V	C	-	ACCEPT	TJ	1	∅	b	a	7	200000006	5	7	0	0	1	0	1	0	2	excess	2	400	208	208
+TITLE-362	ab	VC	late	stay	COUNT	0	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-363	ab	VC	late	stay	COUNT	0	soft	V	1	V	V	C	-	ACCEPT	TJ	1	∅	b	a	7	6	5	7	2	2	1	0	∅	0	0	reserve open	3	400	208	208
+TITLE-364	ab	VC	late	stay	COUNT	0	hard	V	1	V	V	C	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-365	ab	VC	late	stay	COUNT	1	ok	V	1	V	V	C	-	ACCEPT	TJ	2	∅	b	a	7	200000006	5	7	0	0	1	0	1	0	2	excess	2	400	208	208
+TITLE-366	ab	VC	late	stay	COUNT	1	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-367	ab	VC	late	stay	COUNT	1	soft	V	1	V	V	C	-	ACCEPT	TJ	2	∅	b	a	7	6	5	7	2	2	1	0	∅	0	0	reserve open	3	400	208	208
+TITLE-368	ab	VC	late	stay	COUNT	1	hard	V	1	V	V	C	J Permit	REJECT	T	1	∅	b	a	7	6	5	7	2	0	1	0	∅	0	0	reserve open	2	400	208	128
+TITLE-369	ab	VC	late	stay	NAME	0	ok	V	1	-	V	-	-	ACCEPT	TJ	1	∅	b	a	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-370	ab	VC	late	stay	NAME	0	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-371	ab	VC	late	stay	NAME	0	soft	V	1	-	V	-	-	ACCEPT	TJ	1	∅	b	a	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-372	ab	VC	late	stay	NAME	0	hard	V	1	-	V	-	-	ACCEPT	TJ	1	∅	b	a	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-373	ab	VC	late	stay	NAME	1	ok	V	1	-	V	-	-	ACCEPT	TJ	2	∅	b	a	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-374	ab	VC	late	stay	NAME	1	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-375	ab	VC	late	stay	NAME	1	soft	V	1	-	V	-	-	ACCEPT	TJ	2	∅	b	a	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-376	ab	VC	late	stay	NAME	1	hard	V	1	-	V	-	-	ACCEPT	TJ	2	∅	b	a	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-377	ab	VC	late	stay	CLOSE	0	ok	V	1	V	V	S	-	ACCEPT	TJ	1	∅	b	a	7	6	5	9	0	0	1	0	2	0	0	matched	2	400	208	208
+TITLE-378	ab	VC	late	stay	CLOSE	0	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-379	ab	VC	late	stay	CLOSE	0	soft	V	1	V	V	S	-	ACCEPT	TJ	1	∅	b	a	7	6	5	7	2	2	1	0	∅	0	0	reserve open	3	400	208	208
+TITLE-380	ab	VC	late	stay	CLOSE	0	hard	V	1	V	V	S	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-381	ab	VC	late	stay	CLOSE	1	ok	V	1	V	V	S	-	ACCEPT	TJ	2	∅	b	a	7	6	5	9	0	0	1	0	2	0	0	matched	2	400	208	208
+TITLE-382	ab	VC	late	stay	CLOSE	1	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-383	ab	VC	late	stay	CLOSE	1	soft	V	1	V	V	S	-	ACCEPT	TJ	2	∅	b	a	7	6	5	7	2	2	1	0	∅	0	0	reserve open	3	400	208	208
+TITLE-384	ab	VC	late	stay	CLOSE	1	hard	V	1	V	V	S	J Permit	REJECT	T	1	∅	b	a	7	6	5	7	2	0	1	0	∅	0	0	reserve open	2	400	208	128
+TITLE-385	ab	VC	late	stay	VETO	0	ok	V	1	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-386	ab	VC	late	stay	VETO	0	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-387	ab	VC	late	stay	VETO	0	soft	V	1	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-388	ab	VC	late	stay	VETO	0	hard	V	1	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-389	ab	VC	late	stay	VETO	1	ok	V	1	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-390	ab	VC	late	stay	VETO	1	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-391	ab	VC	late	stay	VETO	1	soft	V	1	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-392	ab	VC	late	stay	VETO	1	hard	V	1	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-393	ab	VC	late	stay	LIVE	0	ok	V	1	V	V	S	-	ACCEPT	TJ	1	∅	b	a	7	6	5	9	0	0	1	0	2	0	0	matched	2	400	208	208
+TITLE-394	ab	VC	late	stay	LIVE	0	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-395	ab	VC	late	stay	LIVE	0	soft	V	1	V	V	S	-	ACCEPT	TJ	1	∅	b	a	7	6	5	7	2	2	1	0	∅	0	0	reserve open	3	400	208	208
+TITLE-396	ab	VC	late	stay	LIVE	0	hard	V	1	V	V	S	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-397	ab	VC	late	stay	LIVE	1	ok	V	1	V	V	S	-	ACCEPT	TJ	2	∅	b	a	7	6	5	9	0	0	1	0	2	0	0	matched	2	400	208	208
+TITLE-398	ab	VC	late	stay	LIVE	1	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-399	ab	VC	late	stay	LIVE	1	soft	V	1	V	V	S	-	ACCEPT	TJ	2	∅	b	a	7	6	5	7	2	2	1	0	∅	0	0	reserve open	3	400	208	208
+TITLE-400	ab	VC	late	stay	LIVE	1	hard	V	1	V	V	S	J Permit	REJECT	T	1	∅	b	a	7	6	5	7	2	0	1	0	∅	0	0	reserve open	2	400	208	128
+TITLE-401	ab	VC	late	inT	COUNT	0	ok	V	1	C	C	C	-	ACCEPT	TJ	1	∅	ba	∅	7	200000006	5	7	0	0	1	1	1	0	0	matched	2	400	208	208
+TITLE-402	ab	VC	late	inT	COUNT	0	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-403	ab	VC	late	inT	COUNT	0	soft	V	1	C	C	C	-	ACCEPT	TJ	1	∅	ba	∅	7	6	5	7	2	2	1	1	∅	2	0	reserve open	3	400	208	208
+TITLE-404	ab	VC	late	inT	COUNT	0	hard	V	1	C	C	C	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-405	ab	VC	late	inT	COUNT	1	ok	V	1	C	C	C	-	ACCEPT	TJ	2	∅	ba	∅	7	200000006	5	7	0	0	1	1	1	0	0	matched	2	400	208	208
+TITLE-406	ab	VC	late	inT	COUNT	1	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-407	ab	VC	late	inT	COUNT	1	soft	V	1	C	C	C	-	ACCEPT	TJ	2	∅	ba	∅	7	6	5	7	2	2	1	1	∅	2	0	reserve open	3	400	208	208
+TITLE-408	ab	VC	late	inT	COUNT	1	hard	V	1	C	C	C	J Permit	REJECT	T	1	∅	ba	∅	7	6	5	7	2	0	1	1	∅	2	0	reserve open	2	400	208	128
+TITLE-409	ab	VC	late	inT	NAME	0	ok	V	1	-	C	-	-	ACCEPT	TJ	1	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-410	ab	VC	late	inT	NAME	0	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-411	ab	VC	late	inT	NAME	0	soft	V	1	-	C	-	-	ACCEPT	TJ	1	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-412	ab	VC	late	inT	NAME	0	hard	V	1	-	C	-	-	ACCEPT	TJ	1	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-413	ab	VC	late	inT	NAME	1	ok	V	1	-	C	-	-	ACCEPT	TJ	2	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-414	ab	VC	late	inT	NAME	1	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-415	ab	VC	late	inT	NAME	1	soft	V	1	-	C	-	-	ACCEPT	TJ	2	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-416	ab	VC	late	inT	NAME	1	hard	V	1	-	C	-	-	ACCEPT	TJ	2	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-417	ab	VC	late	inT	CLOSE	0	ok	V	1	C	C	C	-	ACCEPT	TJ	1	∅	ba	∅	7	200000006	5	7	0	0	1	1	1	0	0	matched	2	400	208	208
+TITLE-418	ab	VC	late	inT	CLOSE	0	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-419	ab	VC	late	inT	CLOSE	0	soft	V	1	C	C	C	-	ACCEPT	TJ	1	∅	ba	∅	7	6	5	7	2	2	1	1	∅	2	0	reserve open	3	400	208	208
+TITLE-420	ab	VC	late	inT	CLOSE	0	hard	V	1	C	C	C	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-421	ab	VC	late	inT	CLOSE	1	ok	V	1	C	C	C	-	ACCEPT	TJ	2	∅	ba	∅	7	200000006	5	7	0	0	1	1	1	0	0	matched	2	400	208	208
+TITLE-422	ab	VC	late	inT	CLOSE	1	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-423	ab	VC	late	inT	CLOSE	1	soft	V	1	C	C	C	-	ACCEPT	TJ	2	∅	ba	∅	7	6	5	7	2	2	1	1	∅	2	0	reserve open	3	400	208	208
+TITLE-424	ab	VC	late	inT	CLOSE	1	hard	V	1	C	C	C	J Permit	REJECT	T	1	∅	ba	∅	7	6	5	7	2	0	1	1	∅	2	0	reserve open	2	400	208	128
+TITLE-425	ab	VC	late	inT	VETO	0	ok	V	1	C	C	C	-	ACCEPT	TJ	1	∅	ba	∅	7	200000006	5	7	0	0	1	1	1	0	0	matched	2	400	208	208
+TITLE-426	ab	VC	late	inT	VETO	0	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-427	ab	VC	late	inT	VETO	0	soft	V	1	C	C	C	-	ACCEPT	TJ	1	∅	ba	∅	7	6	5	7	2	2	1	1	∅	2	0	reserve open	3	400	208	208
+TITLE-428	ab	VC	late	inT	VETO	0	hard	V	1	C	C	C	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-429	ab	VC	late	inT	VETO	1	ok	V	1	C	C	C	-	ACCEPT	TJ	2	∅	ba	∅	7	200000006	5	7	0	0	1	1	1	0	0	matched	2	400	208	208
+TITLE-430	ab	VC	late	inT	VETO	1	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-431	ab	VC	late	inT	VETO	1	soft	V	1	C	C	C	-	ACCEPT	TJ	2	∅	ba	∅	7	6	5	7	2	2	1	1	∅	2	0	reserve open	3	400	208	208
+TITLE-432	ab	VC	late	inT	VETO	1	hard	V	1	C	C	C	J Permit	REJECT	T	1	∅	ba	∅	7	6	5	7	2	0	1	1	∅	2	0	reserve open	2	400	208	128
+TITLE-433	ab	VC	late	inT	LIVE	0	ok	V	1	C	C	C	-	ACCEPT	TJ	1	∅	ba	∅	7	200000006	5	7	0	0	1	1	1	0	0	matched	2	400	208	208
+TITLE-434	ab	VC	late	inT	LIVE	0	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-435	ab	VC	late	inT	LIVE	0	soft	V	1	C	C	C	-	ACCEPT	TJ	1	∅	ba	∅	7	6	5	7	2	2	1	1	∅	2	0	reserve open	3	400	208	208
+TITLE-436	ab	VC	late	inT	LIVE	0	hard	V	1	C	C	C	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-437	ab	VC	late	inT	LIVE	1	ok	V	1	C	C	C	-	ACCEPT	TJ	2	∅	ba	∅	7	200000006	5	7	0	0	1	1	1	0	0	matched	2	400	208	208
+TITLE-438	ab	VC	late	inT	LIVE	1	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-439	ab	VC	late	inT	LIVE	1	soft	V	1	C	C	C	-	ACCEPT	TJ	2	∅	ba	∅	7	6	5	7	2	2	1	1	∅	2	0	reserve open	3	400	208	208
+TITLE-440	ab	VC	late	inT	LIVE	1	hard	V	1	C	C	C	J Permit	REJECT	T	1	∅	ba	∅	7	6	5	7	2	0	1	1	∅	2	0	reserve open	2	400	208	128
+TITLE-441	ab	VC	late	inJ	COUNT	0	ok	V	1	V	C	C	-	ACCEPT	TJ	1	∅	ba	∅	7	200000006	5	7	0	0	1	0	1	0	2	excess	2	400	208	208
+TITLE-442	ab	VC	late	inJ	COUNT	0	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-443	ab	VC	late	inJ	COUNT	0	soft	V	1	V	C	C	-	ACCEPT	TJ	1	∅	ba	∅	7	6	5	7	2	2	1	0	∅	0	0	reserve open	3	400	208	208
+TITLE-444	ab	VC	late	inJ	COUNT	0	hard	V	1	V	C	C	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-445	ab	VC	late	inJ	COUNT	1	ok	V	1	V	C	C	-	ACCEPT	TJ	2	∅	ba	∅	7	200000006	5	7	0	0	1	0	1	0	2	excess	2	400	208	208
+TITLE-446	ab	VC	late	inJ	COUNT	1	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-447	ab	VC	late	inJ	COUNT	1	soft	V	1	V	C	C	-	ACCEPT	TJ	2	∅	ba	∅	7	6	5	7	2	2	1	0	∅	0	0	reserve open	3	400	208	208
+TITLE-448	ab	VC	late	inJ	COUNT	1	hard	V	1	V	C	C	J Permit	REJECT	T	1	∅	b	a	7	6	5	7	2	0	1	0	∅	0	0	reserve open	2	400	208	128
+TITLE-449	ab	VC	late	inJ	NAME	0	ok	V	1	-	C	-	-	ACCEPT	TJ	1	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-450	ab	VC	late	inJ	NAME	0	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-451	ab	VC	late	inJ	NAME	0	soft	V	1	-	C	-	-	ACCEPT	TJ	1	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-452	ab	VC	late	inJ	NAME	0	hard	V	1	-	C	-	-	ACCEPT	TJ	1	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-453	ab	VC	late	inJ	NAME	1	ok	V	1	-	C	-	-	ACCEPT	TJ	2	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-454	ab	VC	late	inJ	NAME	1	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-455	ab	VC	late	inJ	NAME	1	soft	V	1	-	C	-	-	ACCEPT	TJ	2	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-456	ab	VC	late	inJ	NAME	1	hard	V	1	-	C	-	-	ACCEPT	TJ	2	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-457	ab	VC	late	inJ	CLOSE	0	ok	V	1	V	C	S	-	ACCEPT	TJ	1	∅	ba	∅	7	6	5	9	0	0	1	0	2	0	0	matched	2	400	208	208
+TITLE-458	ab	VC	late	inJ	CLOSE	0	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-459	ab	VC	late	inJ	CLOSE	0	soft	V	1	V	C	S	-	ACCEPT	TJ	1	∅	ba	∅	7	6	5	7	2	2	1	0	∅	0	0	reserve open	3	400	208	208
+TITLE-460	ab	VC	late	inJ	CLOSE	0	hard	V	1	V	C	S	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-461	ab	VC	late	inJ	CLOSE	1	ok	V	1	V	C	S	-	ACCEPT	TJ	2	∅	ba	∅	7	6	5	9	0	0	1	0	2	0	0	matched	2	400	208	208
+TITLE-462	ab	VC	late	inJ	CLOSE	1	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-463	ab	VC	late	inJ	CLOSE	1	soft	V	1	V	C	S	-	ACCEPT	TJ	2	∅	ba	∅	7	6	5	7	2	2	1	0	∅	0	0	reserve open	3	400	208	208
+TITLE-464	ab	VC	late	inJ	CLOSE	1	hard	V	1	V	C	S	J Permit	REJECT	T	1	∅	b	a	7	6	5	7	2	0	1	0	∅	0	0	reserve open	2	400	208	128
+TITLE-465	ab	VC	late	inJ	VETO	0	ok	V	1	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-466	ab	VC	late	inJ	VETO	0	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-467	ab	VC	late	inJ	VETO	0	soft	V	1	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-468	ab	VC	late	inJ	VETO	0	hard	V	1	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-469	ab	VC	late	inJ	VETO	1	ok	V	1	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-470	ab	VC	late	inJ	VETO	1	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-471	ab	VC	late	inJ	VETO	1	soft	V	1	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-472	ab	VC	late	inJ	VETO	1	hard	V	1	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-473	ab	VC	late	inJ	LIVE	0	ok	V	1	V	C	C	-	ACCEPT	TJ	1	∅	ba	∅	7	200000006	5	7	0	0	1	0	1	0	2	excess	2	400	208	208
+TITLE-474	ab	VC	late	inJ	LIVE	0	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-475	ab	VC	late	inJ	LIVE	0	soft	V	1	V	C	C	-	ACCEPT	TJ	1	∅	ba	∅	7	6	5	7	2	2	1	0	∅	0	0	reserve open	3	400	208	208
+TITLE-476	ab	VC	late	inJ	LIVE	0	hard	V	1	V	C	C	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-477	ab	VC	late	inJ	LIVE	1	ok	V	1	V	C	C	-	ACCEPT	TJ	2	∅	ba	∅	7	200000006	5	7	0	0	1	0	1	0	2	excess	2	400	208	208
+TITLE-478	ab	VC	late	inJ	LIVE	1	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-479	ab	VC	late	inJ	LIVE	1	soft	V	1	V	C	C	-	ACCEPT	TJ	2	∅	ba	∅	7	6	5	7	2	2	1	0	∅	0	0	reserve open	3	400	208	208
+TITLE-480	ab	VC	late	inJ	LIVE	1	hard	V	1	V	C	C	J Permit	REJECT	T	1	∅	b	a	7	6	5	7	2	0	1	0	∅	0	0	reserve open	2	400	208	128
+TITLE-481	ba	CV	early	stay	COUNT	0	ok	V	0	-	V	-	-	ACCEPT	TJ	1	∅	b	a	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-482	ba	CV	early	stay	COUNT	0	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	192	64	0
+TITLE-483	ba	CV	early	stay	COUNT	0	soft	V	0	-	V	-	-	ACCEPT	TJ	1	∅	b	a	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-484	ba	CV	early	stay	COUNT	0	hard	V	0	-	V	-	-	ACCEPT	TJ	1	∅	b	a	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-485	ba	CV	early	stay	COUNT	1	ok	V	0	-	V	-	-	ACCEPT	TJ	2	∅	b	a	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-486	ba	CV	early	stay	COUNT	1	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	192	64	0
+TITLE-487	ba	CV	early	stay	COUNT	1	soft	V	0	-	V	-	-	ACCEPT	TJ	2	∅	b	a	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-488	ba	CV	early	stay	COUNT	1	hard	V	0	-	V	-	-	ACCEPT	TJ	2	∅	b	a	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-489	ba	CV	early	stay	NAME	0	ok	V	0	-	V	-	-	ACCEPT	TJ	1	∅	b	a	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-490	ba	CV	early	stay	NAME	0	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	192	64	0
+TITLE-491	ba	CV	early	stay	NAME	0	soft	V	0	-	V	-	-	ACCEPT	TJ	1	∅	b	a	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-492	ba	CV	early	stay	NAME	0	hard	V	0	-	V	-	-	ACCEPT	TJ	1	∅	b	a	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-493	ba	CV	early	stay	NAME	1	ok	V	0	-	V	-	-	ACCEPT	TJ	2	∅	b	a	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-494	ba	CV	early	stay	NAME	1	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	192	64	0
+TITLE-495	ba	CV	early	stay	NAME	1	soft	V	0	-	V	-	-	ACCEPT	TJ	2	∅	b	a	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-496	ba	CV	early	stay	NAME	1	hard	V	0	-	V	-	-	ACCEPT	TJ	2	∅	b	a	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-497	ba	CV	early	stay	CLOSE	0	ok	V	0	V	V	S	-	ACCEPT	TJ	1	∅	b	a	7	6	5	9	0	0	0	0	2	0	0	matched	2	400	208	208
+TITLE-498	ba	CV	early	stay	CLOSE	0	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-499	ba	CV	early	stay	CLOSE	0	soft	V	0	V	V	S	-	ACCEPT	TJ	1	∅	b	a	7	6	5	7	2	2	0	0	∅	0	0	reserve open	3	400	208	208
+TITLE-500	ba	CV	early	stay	CLOSE	0	hard	V	0	V	V	S	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-501	ba	CV	early	stay	CLOSE	1	ok	V	0	V	V	S	-	ACCEPT	TJ	2	∅	b	a	7	6	5	9	0	0	0	0	2	0	0	matched	2	400	208	208
+TITLE-502	ba	CV	early	stay	CLOSE	1	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-503	ba	CV	early	stay	CLOSE	1	soft	V	0	V	V	S	-	ACCEPT	TJ	2	∅	b	a	7	6	5	7	2	2	0	0	∅	0	0	reserve open	3	400	208	208
+TITLE-504	ba	CV	early	stay	CLOSE	1	hard	V	0	V	V	S	J Permit	REJECT	T	1	∅	b	a	7	6	5	7	2	0	0	0	∅	0	0	reserve open	2	400	208	128
+TITLE-505	ba	CV	early	stay	VETO	0	ok	V	0	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-506	ba	CV	early	stay	VETO	0	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-507	ba	CV	early	stay	VETO	0	soft	V	0	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-508	ba	CV	early	stay	VETO	0	hard	V	0	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-509	ba	CV	early	stay	VETO	1	ok	V	0	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-510	ba	CV	early	stay	VETO	1	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-511	ba	CV	early	stay	VETO	1	soft	V	0	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-512	ba	CV	early	stay	VETO	1	hard	V	0	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-513	ba	CV	early	stay	LIVE	0	ok	V	0	V	V	S	-	ACCEPT	TJ	1	∅	b	a	7	6	5	9	0	0	0	0	2	0	0	matched	2	400	208	208
+TITLE-514	ba	CV	early	stay	LIVE	0	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-515	ba	CV	early	stay	LIVE	0	soft	V	0	V	V	S	-	ACCEPT	TJ	1	∅	b	a	7	6	5	7	2	2	0	0	∅	0	0	reserve open	3	400	208	208
+TITLE-516	ba	CV	early	stay	LIVE	0	hard	V	0	V	V	S	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-517	ba	CV	early	stay	LIVE	1	ok	V	0	V	V	S	-	ACCEPT	TJ	2	∅	b	a	7	6	5	9	0	0	0	0	2	0	0	matched	2	400	208	208
+TITLE-518	ba	CV	early	stay	LIVE	1	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-519	ba	CV	early	stay	LIVE	1	soft	V	0	V	V	S	-	ACCEPT	TJ	2	∅	b	a	7	6	5	7	2	2	0	0	∅	0	0	reserve open	3	400	208	208
+TITLE-520	ba	CV	early	stay	LIVE	1	hard	V	0	V	V	S	J Permit	REJECT	T	1	∅	b	a	7	6	5	7	2	0	0	0	∅	0	0	reserve open	2	400	208	128
+TITLE-521	ba	CV	early	inT	COUNT	0	ok	V	0	-	C	-	-	ACCEPT	TJ	1	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-522	ba	CV	early	inT	COUNT	0	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	192	64	0
+TITLE-523	ba	CV	early	inT	COUNT	0	soft	V	0	-	C	-	-	ACCEPT	TJ	1	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-524	ba	CV	early	inT	COUNT	0	hard	V	0	-	C	-	-	ACCEPT	TJ	1	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-525	ba	CV	early	inT	COUNT	1	ok	V	0	-	C	-	-	ACCEPT	TJ	2	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-526	ba	CV	early	inT	COUNT	1	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	192	64	0
+TITLE-527	ba	CV	early	inT	COUNT	1	soft	V	0	-	C	-	-	ACCEPT	TJ	2	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-528	ba	CV	early	inT	COUNT	1	hard	V	0	-	C	-	-	ACCEPT	TJ	2	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-529	ba	CV	early	inT	NAME	0	ok	V	0	-	C	-	-	ACCEPT	TJ	1	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-530	ba	CV	early	inT	NAME	0	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	192	64	0
+TITLE-531	ba	CV	early	inT	NAME	0	soft	V	0	-	C	-	-	ACCEPT	TJ	1	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-532	ba	CV	early	inT	NAME	0	hard	V	0	-	C	-	-	ACCEPT	TJ	1	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-533	ba	CV	early	inT	NAME	1	ok	V	0	-	C	-	-	ACCEPT	TJ	2	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-534	ba	CV	early	inT	NAME	1	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	192	64	0
+TITLE-535	ba	CV	early	inT	NAME	1	soft	V	0	-	C	-	-	ACCEPT	TJ	2	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-536	ba	CV	early	inT	NAME	1	hard	V	0	-	C	-	-	ACCEPT	TJ	2	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-537	ba	CV	early	inT	CLOSE	0	ok	V	0	C	C	C	-	ACCEPT	TJ	1	∅	ba	∅	7	200000006	5	7	0	0	0	1	1	0	0	matched	2	400	208	208
+TITLE-538	ba	CV	early	inT	CLOSE	0	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-539	ba	CV	early	inT	CLOSE	0	soft	V	0	C	C	C	-	ACCEPT	TJ	1	∅	ba	∅	7	6	5	7	2	2	0	1	∅	2	0	reserve open	3	400	208	208
+TITLE-540	ba	CV	early	inT	CLOSE	0	hard	V	0	C	C	C	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-541	ba	CV	early	inT	CLOSE	1	ok	V	0	C	C	C	-	ACCEPT	TJ	2	∅	ba	∅	7	200000006	5	7	0	0	0	1	1	0	0	matched	2	400	208	208
+TITLE-542	ba	CV	early	inT	CLOSE	1	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-543	ba	CV	early	inT	CLOSE	1	soft	V	0	C	C	C	-	ACCEPT	TJ	2	∅	ba	∅	7	6	5	7	2	2	0	1	∅	2	0	reserve open	3	400	208	208
+TITLE-544	ba	CV	early	inT	CLOSE	1	hard	V	0	C	C	C	J Permit	REJECT	T	1	∅	ba	∅	7	6	5	7	2	0	0	1	∅	2	0	reserve open	2	400	208	128
+TITLE-545	ba	CV	early	inT	VETO	0	ok	V	0	C	C	C	-	ACCEPT	TJ	1	∅	ba	∅	7	200000006	5	7	0	0	0	1	1	0	0	matched	2	400	208	208
+TITLE-546	ba	CV	early	inT	VETO	0	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-547	ba	CV	early	inT	VETO	0	soft	V	0	C	C	C	-	ACCEPT	TJ	1	∅	ba	∅	7	6	5	7	2	2	0	1	∅	2	0	reserve open	3	400	208	208
+TITLE-548	ba	CV	early	inT	VETO	0	hard	V	0	C	C	C	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-549	ba	CV	early	inT	VETO	1	ok	V	0	C	C	C	-	ACCEPT	TJ	2	∅	ba	∅	7	200000006	5	7	0	0	0	1	1	0	0	matched	2	400	208	208
+TITLE-550	ba	CV	early	inT	VETO	1	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-551	ba	CV	early	inT	VETO	1	soft	V	0	C	C	C	-	ACCEPT	TJ	2	∅	ba	∅	7	6	5	7	2	2	0	1	∅	2	0	reserve open	3	400	208	208
+TITLE-552	ba	CV	early	inT	VETO	1	hard	V	0	C	C	C	J Permit	REJECT	T	1	∅	ba	∅	7	6	5	7	2	0	0	1	∅	2	0	reserve open	2	400	208	128
+TITLE-553	ba	CV	early	inT	LIVE	0	ok	V	0	C	C	C	-	ACCEPT	TJ	1	∅	ba	∅	7	200000006	5	7	0	0	0	1	1	0	0	matched	2	400	208	208
+TITLE-554	ba	CV	early	inT	LIVE	0	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-555	ba	CV	early	inT	LIVE	0	soft	V	0	C	C	C	-	ACCEPT	TJ	1	∅	ba	∅	7	6	5	7	2	2	0	1	∅	2	0	reserve open	3	400	208	208
+TITLE-556	ba	CV	early	inT	LIVE	0	hard	V	0	C	C	C	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-557	ba	CV	early	inT	LIVE	1	ok	V	0	C	C	C	-	ACCEPT	TJ	2	∅	ba	∅	7	200000006	5	7	0	0	0	1	1	0	0	matched	2	400	208	208
+TITLE-558	ba	CV	early	inT	LIVE	1	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-559	ba	CV	early	inT	LIVE	1	soft	V	0	C	C	C	-	ACCEPT	TJ	2	∅	ba	∅	7	6	5	7	2	2	0	1	∅	2	0	reserve open	3	400	208	208
+TITLE-560	ba	CV	early	inT	LIVE	1	hard	V	0	C	C	C	J Permit	REJECT	T	1	∅	ba	∅	7	6	5	7	2	0	0	1	∅	2	0	reserve open	2	400	208	128
+TITLE-561	ba	CV	early	inJ	COUNT	0	ok	V	0	-	C	-	-	ACCEPT	TJ	1	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-562	ba	CV	early	inJ	COUNT	0	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	192	64	0
+TITLE-563	ba	CV	early	inJ	COUNT	0	soft	V	0	-	C	-	-	ACCEPT	TJ	1	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-564	ba	CV	early	inJ	COUNT	0	hard	V	0	-	C	-	-	ACCEPT	TJ	1	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-565	ba	CV	early	inJ	COUNT	1	ok	V	0	-	C	-	-	ACCEPT	TJ	2	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-566	ba	CV	early	inJ	COUNT	1	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	192	64	0
+TITLE-567	ba	CV	early	inJ	COUNT	1	soft	V	0	-	C	-	-	ACCEPT	TJ	2	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-568	ba	CV	early	inJ	COUNT	1	hard	V	0	-	C	-	-	ACCEPT	TJ	2	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-569	ba	CV	early	inJ	NAME	0	ok	V	0	-	C	-	-	ACCEPT	TJ	1	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-570	ba	CV	early	inJ	NAME	0	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	192	64	0
+TITLE-571	ba	CV	early	inJ	NAME	0	soft	V	0	-	C	-	-	ACCEPT	TJ	1	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-572	ba	CV	early	inJ	NAME	0	hard	V	0	-	C	-	-	ACCEPT	TJ	1	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-573	ba	CV	early	inJ	NAME	1	ok	V	0	-	C	-	-	ACCEPT	TJ	2	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-574	ba	CV	early	inJ	NAME	1	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	192	64	0
+TITLE-575	ba	CV	early	inJ	NAME	1	soft	V	0	-	C	-	-	ACCEPT	TJ	2	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-576	ba	CV	early	inJ	NAME	1	hard	V	0	-	C	-	-	ACCEPT	TJ	2	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-577	ba	CV	early	inJ	CLOSE	0	ok	V	0	V	C	S	-	ACCEPT	TJ	1	∅	ba	∅	7	6	5	9	0	0	0	0	2	0	0	matched	2	400	208	208
+TITLE-578	ba	CV	early	inJ	CLOSE	0	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-579	ba	CV	early	inJ	CLOSE	0	soft	V	0	V	C	S	-	ACCEPT	TJ	1	∅	ba	∅	7	6	5	7	2	2	0	0	∅	0	0	reserve open	3	400	208	208
+TITLE-580	ba	CV	early	inJ	CLOSE	0	hard	V	0	V	C	S	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-581	ba	CV	early	inJ	CLOSE	1	ok	V	0	V	C	S	-	ACCEPT	TJ	2	∅	ba	∅	7	6	5	9	0	0	0	0	2	0	0	matched	2	400	208	208
+TITLE-582	ba	CV	early	inJ	CLOSE	1	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-583	ba	CV	early	inJ	CLOSE	1	soft	V	0	V	C	S	-	ACCEPT	TJ	2	∅	ba	∅	7	6	5	7	2	2	0	0	∅	0	0	reserve open	3	400	208	208
+TITLE-584	ba	CV	early	inJ	CLOSE	1	hard	V	0	V	C	S	J Permit	REJECT	T	1	∅	b	a	7	6	5	7	2	0	0	0	∅	0	0	reserve open	2	400	208	128
+TITLE-585	ba	CV	early	inJ	VETO	0	ok	V	0	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-586	ba	CV	early	inJ	VETO	0	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-587	ba	CV	early	inJ	VETO	0	soft	V	0	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-588	ba	CV	early	inJ	VETO	0	hard	V	0	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-589	ba	CV	early	inJ	VETO	1	ok	V	0	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-590	ba	CV	early	inJ	VETO	1	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-591	ba	CV	early	inJ	VETO	1	soft	V	0	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-592	ba	CV	early	inJ	VETO	1	hard	V	0	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-593	ba	CV	early	inJ	LIVE	0	ok	V	0	V	C	C	-	ACCEPT	TJ	1	∅	ba	∅	7	200000006	5	7	0	0	0	0	1	0	2	excess	2	400	208	208
+TITLE-594	ba	CV	early	inJ	LIVE	0	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-595	ba	CV	early	inJ	LIVE	0	soft	V	0	V	C	C	-	ACCEPT	TJ	1	∅	ba	∅	7	6	5	7	2	2	0	0	∅	0	0	reserve open	3	400	208	208
+TITLE-596	ba	CV	early	inJ	LIVE	0	hard	V	0	V	C	C	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-597	ba	CV	early	inJ	LIVE	1	ok	V	0	V	C	C	-	ACCEPT	TJ	2	∅	ba	∅	7	200000006	5	7	0	0	0	0	1	0	2	excess	2	400	208	208
+TITLE-598	ba	CV	early	inJ	LIVE	1	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-599	ba	CV	early	inJ	LIVE	1	soft	V	0	V	C	C	-	ACCEPT	TJ	2	∅	ba	∅	7	6	5	7	2	2	0	0	∅	0	0	reserve open	3	400	208	208
+TITLE-600	ba	CV	early	inJ	LIVE	1	hard	V	0	V	C	C	J Permit	REJECT	T	1	∅	b	a	7	6	5	7	2	0	0	0	∅	0	0	reserve open	2	400	208	128
+TITLE-601	ba	CV	late	stay	COUNT	0	ok	V	1	V	V	C	-	ACCEPT	TJ	1	∅	b	a	7	200000006	5	7	0	0	1	0	1	0	2	excess	2	400	208	208
+TITLE-602	ba	CV	late	stay	COUNT	0	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-603	ba	CV	late	stay	COUNT	0	soft	V	1	V	V	C	-	ACCEPT	TJ	1	∅	b	a	7	6	5	7	2	2	1	0	∅	0	0	reserve open	3	400	208	208
+TITLE-604	ba	CV	late	stay	COUNT	0	hard	V	1	V	V	C	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-605	ba	CV	late	stay	COUNT	1	ok	V	1	V	V	C	-	ACCEPT	TJ	2	∅	b	a	7	200000006	5	7	0	0	1	0	1	0	2	excess	2	400	208	208
+TITLE-606	ba	CV	late	stay	COUNT	1	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-607	ba	CV	late	stay	COUNT	1	soft	V	1	V	V	C	-	ACCEPT	TJ	2	∅	b	a	7	6	5	7	2	2	1	0	∅	0	0	reserve open	3	400	208	208
+TITLE-608	ba	CV	late	stay	COUNT	1	hard	V	1	V	V	C	J Permit	REJECT	T	1	∅	b	a	7	6	5	7	2	0	1	0	∅	0	0	reserve open	2	400	208	128
+TITLE-609	ba	CV	late	stay	NAME	0	ok	V	1	-	V	-	-	ACCEPT	TJ	1	∅	b	a	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-610	ba	CV	late	stay	NAME	0	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-611	ba	CV	late	stay	NAME	0	soft	V	1	-	V	-	-	ACCEPT	TJ	1	∅	b	a	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-612	ba	CV	late	stay	NAME	0	hard	V	1	-	V	-	-	ACCEPT	TJ	1	∅	b	a	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-613	ba	CV	late	stay	NAME	1	ok	V	1	-	V	-	-	ACCEPT	TJ	2	∅	b	a	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-614	ba	CV	late	stay	NAME	1	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-615	ba	CV	late	stay	NAME	1	soft	V	1	-	V	-	-	ACCEPT	TJ	2	∅	b	a	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-616	ba	CV	late	stay	NAME	1	hard	V	1	-	V	-	-	ACCEPT	TJ	2	∅	b	a	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-617	ba	CV	late	stay	CLOSE	0	ok	V	1	V	V	S	-	ACCEPT	TJ	1	∅	b	a	7	6	5	9	0	0	1	0	2	0	0	matched	2	400	208	208
+TITLE-618	ba	CV	late	stay	CLOSE	0	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-619	ba	CV	late	stay	CLOSE	0	soft	V	1	V	V	S	-	ACCEPT	TJ	1	∅	b	a	7	6	5	7	2	2	1	0	∅	0	0	reserve open	3	400	208	208
+TITLE-620	ba	CV	late	stay	CLOSE	0	hard	V	1	V	V	S	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-621	ba	CV	late	stay	CLOSE	1	ok	V	1	V	V	S	-	ACCEPT	TJ	2	∅	b	a	7	6	5	9	0	0	1	0	2	0	0	matched	2	400	208	208
+TITLE-622	ba	CV	late	stay	CLOSE	1	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-623	ba	CV	late	stay	CLOSE	1	soft	V	1	V	V	S	-	ACCEPT	TJ	2	∅	b	a	7	6	5	7	2	2	1	0	∅	0	0	reserve open	3	400	208	208
+TITLE-624	ba	CV	late	stay	CLOSE	1	hard	V	1	V	V	S	J Permit	REJECT	T	1	∅	b	a	7	6	5	7	2	0	1	0	∅	0	0	reserve open	2	400	208	128
+TITLE-625	ba	CV	late	stay	VETO	0	ok	V	1	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-626	ba	CV	late	stay	VETO	0	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-627	ba	CV	late	stay	VETO	0	soft	V	1	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-628	ba	CV	late	stay	VETO	0	hard	V	1	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-629	ba	CV	late	stay	VETO	1	ok	V	1	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-630	ba	CV	late	stay	VETO	1	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-631	ba	CV	late	stay	VETO	1	soft	V	1	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-632	ba	CV	late	stay	VETO	1	hard	V	1	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-633	ba	CV	late	stay	LIVE	0	ok	V	1	V	V	S	-	ACCEPT	TJ	1	∅	b	a	7	6	5	9	0	0	1	0	2	0	0	matched	2	400	208	208
+TITLE-634	ba	CV	late	stay	LIVE	0	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-635	ba	CV	late	stay	LIVE	0	soft	V	1	V	V	S	-	ACCEPT	TJ	1	∅	b	a	7	6	5	7	2	2	1	0	∅	0	0	reserve open	3	400	208	208
+TITLE-636	ba	CV	late	stay	LIVE	0	hard	V	1	V	V	S	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-637	ba	CV	late	stay	LIVE	1	ok	V	1	V	V	S	-	ACCEPT	TJ	2	∅	b	a	7	6	5	9	0	0	1	0	2	0	0	matched	2	400	208	208
+TITLE-638	ba	CV	late	stay	LIVE	1	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-639	ba	CV	late	stay	LIVE	1	soft	V	1	V	V	S	-	ACCEPT	TJ	2	∅	b	a	7	6	5	7	2	2	1	0	∅	0	0	reserve open	3	400	208	208
+TITLE-640	ba	CV	late	stay	LIVE	1	hard	V	1	V	V	S	J Permit	REJECT	T	1	∅	b	a	7	6	5	7	2	0	1	0	∅	0	0	reserve open	2	400	208	128
+TITLE-641	ba	CV	late	inT	COUNT	0	ok	V	1	C	C	C	-	ACCEPT	TJ	1	∅	ba	∅	7	200000006	5	7	0	0	1	1	1	0	0	matched	2	400	208	208
+TITLE-642	ba	CV	late	inT	COUNT	0	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-643	ba	CV	late	inT	COUNT	0	soft	V	1	C	C	C	-	ACCEPT	TJ	1	∅	ba	∅	7	6	5	7	2	2	1	1	∅	2	0	reserve open	3	400	208	208
+TITLE-644	ba	CV	late	inT	COUNT	0	hard	V	1	C	C	C	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-645	ba	CV	late	inT	COUNT	1	ok	V	1	C	C	C	-	ACCEPT	TJ	2	∅	ba	∅	7	200000006	5	7	0	0	1	1	1	0	0	matched	2	400	208	208
+TITLE-646	ba	CV	late	inT	COUNT	1	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-647	ba	CV	late	inT	COUNT	1	soft	V	1	C	C	C	-	ACCEPT	TJ	2	∅	ba	∅	7	6	5	7	2	2	1	1	∅	2	0	reserve open	3	400	208	208
+TITLE-648	ba	CV	late	inT	COUNT	1	hard	V	1	C	C	C	J Permit	REJECT	T	1	∅	ba	∅	7	6	5	7	2	0	1	1	∅	2	0	reserve open	2	400	208	128
+TITLE-649	ba	CV	late	inT	NAME	0	ok	V	1	-	C	-	-	ACCEPT	TJ	1	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-650	ba	CV	late	inT	NAME	0	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-651	ba	CV	late	inT	NAME	0	soft	V	1	-	C	-	-	ACCEPT	TJ	1	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-652	ba	CV	late	inT	NAME	0	hard	V	1	-	C	-	-	ACCEPT	TJ	1	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-653	ba	CV	late	inT	NAME	1	ok	V	1	-	C	-	-	ACCEPT	TJ	2	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-654	ba	CV	late	inT	NAME	1	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-655	ba	CV	late	inT	NAME	1	soft	V	1	-	C	-	-	ACCEPT	TJ	2	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-656	ba	CV	late	inT	NAME	1	hard	V	1	-	C	-	-	ACCEPT	TJ	2	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-657	ba	CV	late	inT	CLOSE	0	ok	V	1	C	C	C	-	ACCEPT	TJ	1	∅	ba	∅	7	200000006	5	7	0	0	1	1	1	0	0	matched	2	400	208	208
+TITLE-658	ba	CV	late	inT	CLOSE	0	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-659	ba	CV	late	inT	CLOSE	0	soft	V	1	C	C	C	-	ACCEPT	TJ	1	∅	ba	∅	7	6	5	7	2	2	1	1	∅	2	0	reserve open	3	400	208	208
+TITLE-660	ba	CV	late	inT	CLOSE	0	hard	V	1	C	C	C	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-661	ba	CV	late	inT	CLOSE	1	ok	V	1	C	C	C	-	ACCEPT	TJ	2	∅	ba	∅	7	200000006	5	7	0	0	1	1	1	0	0	matched	2	400	208	208
+TITLE-662	ba	CV	late	inT	CLOSE	1	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-663	ba	CV	late	inT	CLOSE	1	soft	V	1	C	C	C	-	ACCEPT	TJ	2	∅	ba	∅	7	6	5	7	2	2	1	1	∅	2	0	reserve open	3	400	208	208
+TITLE-664	ba	CV	late	inT	CLOSE	1	hard	V	1	C	C	C	J Permit	REJECT	T	1	∅	ba	∅	7	6	5	7	2	0	1	1	∅	2	0	reserve open	2	400	208	128
+TITLE-665	ba	CV	late	inT	VETO	0	ok	V	1	C	C	C	-	ACCEPT	TJ	1	∅	ba	∅	7	200000006	5	7	0	0	1	1	1	0	0	matched	2	400	208	208
+TITLE-666	ba	CV	late	inT	VETO	0	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-667	ba	CV	late	inT	VETO	0	soft	V	1	C	C	C	-	ACCEPT	TJ	1	∅	ba	∅	7	6	5	7	2	2	1	1	∅	2	0	reserve open	3	400	208	208
+TITLE-668	ba	CV	late	inT	VETO	0	hard	V	1	C	C	C	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-669	ba	CV	late	inT	VETO	1	ok	V	1	C	C	C	-	ACCEPT	TJ	2	∅	ba	∅	7	200000006	5	7	0	0	1	1	1	0	0	matched	2	400	208	208
+TITLE-670	ba	CV	late	inT	VETO	1	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-671	ba	CV	late	inT	VETO	1	soft	V	1	C	C	C	-	ACCEPT	TJ	2	∅	ba	∅	7	6	5	7	2	2	1	1	∅	2	0	reserve open	3	400	208	208
+TITLE-672	ba	CV	late	inT	VETO	1	hard	V	1	C	C	C	J Permit	REJECT	T	1	∅	ba	∅	7	6	5	7	2	0	1	1	∅	2	0	reserve open	2	400	208	128
+TITLE-673	ba	CV	late	inT	LIVE	0	ok	V	1	C	C	C	-	ACCEPT	TJ	1	∅	ba	∅	7	200000006	5	7	0	0	1	1	1	0	0	matched	2	400	208	208
+TITLE-674	ba	CV	late	inT	LIVE	0	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-675	ba	CV	late	inT	LIVE	0	soft	V	1	C	C	C	-	ACCEPT	TJ	1	∅	ba	∅	7	6	5	7	2	2	1	1	∅	2	0	reserve open	3	400	208	208
+TITLE-676	ba	CV	late	inT	LIVE	0	hard	V	1	C	C	C	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-677	ba	CV	late	inT	LIVE	1	ok	V	1	C	C	C	-	ACCEPT	TJ	2	∅	ba	∅	7	200000006	5	7	0	0	1	1	1	0	0	matched	2	400	208	208
+TITLE-678	ba	CV	late	inT	LIVE	1	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-679	ba	CV	late	inT	LIVE	1	soft	V	1	C	C	C	-	ACCEPT	TJ	2	∅	ba	∅	7	6	5	7	2	2	1	1	∅	2	0	reserve open	3	400	208	208
+TITLE-680	ba	CV	late	inT	LIVE	1	hard	V	1	C	C	C	J Permit	REJECT	T	1	∅	ba	∅	7	6	5	7	2	0	1	1	∅	2	0	reserve open	2	400	208	128
+TITLE-681	ba	CV	late	inJ	COUNT	0	ok	V	1	V	C	C	-	ACCEPT	TJ	1	∅	ba	∅	7	200000006	5	7	0	0	1	0	1	0	2	excess	2	400	208	208
+TITLE-682	ba	CV	late	inJ	COUNT	0	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-683	ba	CV	late	inJ	COUNT	0	soft	V	1	V	C	C	-	ACCEPT	TJ	1	∅	ba	∅	7	6	5	7	2	2	1	0	∅	0	0	reserve open	3	400	208	208
+TITLE-684	ba	CV	late	inJ	COUNT	0	hard	V	1	V	C	C	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-685	ba	CV	late	inJ	COUNT	1	ok	V	1	V	C	C	-	ACCEPT	TJ	2	∅	ba	∅	7	200000006	5	7	0	0	1	0	1	0	2	excess	2	400	208	208
+TITLE-686	ba	CV	late	inJ	COUNT	1	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-687	ba	CV	late	inJ	COUNT	1	soft	V	1	V	C	C	-	ACCEPT	TJ	2	∅	ba	∅	7	6	5	7	2	2	1	0	∅	0	0	reserve open	3	400	208	208
+TITLE-688	ba	CV	late	inJ	COUNT	1	hard	V	1	V	C	C	J Permit	REJECT	T	1	∅	b	a	7	6	5	7	2	0	1	0	∅	0	0	reserve open	2	400	208	128
+TITLE-689	ba	CV	late	inJ	NAME	0	ok	V	1	-	C	-	-	ACCEPT	TJ	1	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-690	ba	CV	late	inJ	NAME	0	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-691	ba	CV	late	inJ	NAME	0	soft	V	1	-	C	-	-	ACCEPT	TJ	1	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-692	ba	CV	late	inJ	NAME	0	hard	V	1	-	C	-	-	ACCEPT	TJ	1	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-693	ba	CV	late	inJ	NAME	1	ok	V	1	-	C	-	-	ACCEPT	TJ	2	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-694	ba	CV	late	inJ	NAME	1	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-695	ba	CV	late	inJ	NAME	1	soft	V	1	-	C	-	-	ACCEPT	TJ	2	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-696	ba	CV	late	inJ	NAME	1	hard	V	1	-	C	-	-	ACCEPT	TJ	2	∅	ba	∅	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-697	ba	CV	late	inJ	CLOSE	0	ok	V	1	V	C	S	-	ACCEPT	TJ	1	∅	ba	∅	7	6	5	9	0	0	1	0	2	0	0	matched	2	400	208	208
+TITLE-698	ba	CV	late	inJ	CLOSE	0	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-699	ba	CV	late	inJ	CLOSE	0	soft	V	1	V	C	S	-	ACCEPT	TJ	1	∅	ba	∅	7	6	5	7	2	2	1	0	∅	0	0	reserve open	3	400	208	208
+TITLE-700	ba	CV	late	inJ	CLOSE	0	hard	V	1	V	C	S	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-701	ba	CV	late	inJ	CLOSE	1	ok	V	1	V	C	S	-	ACCEPT	TJ	2	∅	ba	∅	7	6	5	9	0	0	1	0	2	0	0	matched	2	400	208	208
+TITLE-702	ba	CV	late	inJ	CLOSE	1	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-703	ba	CV	late	inJ	CLOSE	1	soft	V	1	V	C	S	-	ACCEPT	TJ	2	∅	ba	∅	7	6	5	7	2	2	1	0	∅	0	0	reserve open	3	400	208	208
+TITLE-704	ba	CV	late	inJ	CLOSE	1	hard	V	1	V	C	S	J Permit	REJECT	T	1	∅	b	a	7	6	5	7	2	0	1	0	∅	0	0	reserve open	2	400	208	128
+TITLE-705	ba	CV	late	inJ	VETO	0	ok	V	1	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-706	ba	CV	late	inJ	VETO	0	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-707	ba	CV	late	inJ	VETO	0	soft	V	1	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-708	ba	CV	late	inJ	VETO	0	hard	V	1	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-709	ba	CV	late	inJ	VETO	1	ok	V	1	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-710	ba	CV	late	inJ	VETO	1	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-711	ba	CV	late	inJ	VETO	1	soft	V	1	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-712	ba	CV	late	inJ	VETO	1	hard	V	1	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-713	ba	CV	late	inJ	LIVE	0	ok	V	1	V	C	C	-	ACCEPT	TJ	1	∅	ba	∅	7	200000006	5	7	0	0	1	0	1	0	2	excess	2	400	208	208
+TITLE-714	ba	CV	late	inJ	LIVE	0	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-715	ba	CV	late	inJ	LIVE	0	soft	V	1	V	C	C	-	ACCEPT	TJ	1	∅	ba	∅	7	6	5	7	2	2	1	0	∅	0	0	reserve open	3	400	208	208
+TITLE-716	ba	CV	late	inJ	LIVE	0	hard	V	1	V	C	C	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-717	ba	CV	late	inJ	LIVE	1	ok	V	1	V	C	C	-	ACCEPT	TJ	2	∅	ba	∅	7	200000006	5	7	0	0	1	0	1	0	2	excess	2	400	208	208
+TITLE-718	ba	CV	late	inJ	LIVE	1	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-719	ba	CV	late	inJ	LIVE	1	soft	V	1	V	C	C	-	ACCEPT	TJ	2	∅	ba	∅	7	6	5	7	2	2	1	0	∅	0	0	reserve open	3	400	208	208
+TITLE-720	ba	CV	late	inJ	LIVE	1	hard	V	1	V	C	C	J Permit	REJECT	T	1	∅	b	a	7	6	5	7	2	0	1	0	∅	0	0	reserve open	2	400	208	128
+TITLE-721	ba	VC	early	stay	COUNT	0	ok	C	0	-	C	-	-	ACCEPT	TJ	1	∅	a	b	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-722	ba	VC	early	stay	COUNT	0	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	192	64	0
+TITLE-723	ba	VC	early	stay	COUNT	0	soft	C	0	-	C	-	-	ACCEPT	TJ	1	∅	a	b	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-724	ba	VC	early	stay	COUNT	0	hard	C	0	-	C	-	-	ACCEPT	TJ	1	∅	a	b	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-725	ba	VC	early	stay	COUNT	1	ok	C	0	-	C	-	-	ACCEPT	TJ	2	∅	a	b	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-726	ba	VC	early	stay	COUNT	1	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	192	64	0
+TITLE-727	ba	VC	early	stay	COUNT	1	soft	C	0	-	C	-	-	ACCEPT	TJ	2	∅	a	b	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-728	ba	VC	early	stay	COUNT	1	hard	C	0	-	C	-	-	ACCEPT	TJ	2	∅	a	b	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-729	ba	VC	early	stay	NAME	0	ok	C	0	-	C	-	-	ACCEPT	TJ	1	∅	a	b	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-730	ba	VC	early	stay	NAME	0	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	192	64	0
+TITLE-731	ba	VC	early	stay	NAME	0	soft	C	0	-	C	-	-	ACCEPT	TJ	1	∅	a	b	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-732	ba	VC	early	stay	NAME	0	hard	C	0	-	C	-	-	ACCEPT	TJ	1	∅	a	b	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-733	ba	VC	early	stay	NAME	1	ok	C	0	-	C	-	-	ACCEPT	TJ	2	∅	a	b	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-734	ba	VC	early	stay	NAME	1	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	192	64	0
+TITLE-735	ba	VC	early	stay	NAME	1	soft	C	0	-	C	-	-	ACCEPT	TJ	2	∅	a	b	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-736	ba	VC	early	stay	NAME	1	hard	C	0	-	C	-	-	ACCEPT	TJ	2	∅	a	b	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-737	ba	VC	early	stay	CLOSE	0	ok	C	0	C	C	C	-	ACCEPT	TJ	1	∅	a	b	7	200000006	5	7	0	0	0	1	1	0	0	matched	2	400	208	208
+TITLE-738	ba	VC	early	stay	CLOSE	0	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-739	ba	VC	early	stay	CLOSE	0	soft	C	0	C	C	C	-	ACCEPT	TJ	1	∅	a	b	7	6	5	7	2	2	0	1	∅	2	0	reserve open	3	400	208	208
+TITLE-740	ba	VC	early	stay	CLOSE	0	hard	C	0	C	C	C	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-741	ba	VC	early	stay	CLOSE	1	ok	C	0	C	C	C	-	ACCEPT	TJ	2	∅	a	b	7	200000006	5	7	0	0	0	1	1	0	0	matched	2	400	208	208
+TITLE-742	ba	VC	early	stay	CLOSE	1	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-743	ba	VC	early	stay	CLOSE	1	soft	C	0	C	C	C	-	ACCEPT	TJ	2	∅	a	b	7	6	5	7	2	2	0	1	∅	2	0	reserve open	3	400	208	208
+TITLE-744	ba	VC	early	stay	CLOSE	1	hard	C	0	C	C	C	J Permit	REJECT	T	1	∅	a	b	7	6	5	7	2	0	0	1	∅	2	0	reserve open	2	400	208	128
+TITLE-745	ba	VC	early	stay	VETO	0	ok	C	0	C	C	C	-	ACCEPT	TJ	1	∅	a	b	7	200000006	5	7	0	0	0	1	1	0	0	matched	2	400	208	208
+TITLE-746	ba	VC	early	stay	VETO	0	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-747	ba	VC	early	stay	VETO	0	soft	C	0	C	C	C	-	ACCEPT	TJ	1	∅	a	b	7	6	5	7	2	2	0	1	∅	2	0	reserve open	3	400	208	208
+TITLE-748	ba	VC	early	stay	VETO	0	hard	C	0	C	C	C	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-749	ba	VC	early	stay	VETO	1	ok	C	0	C	C	C	-	ACCEPT	TJ	2	∅	a	b	7	200000006	5	7	0	0	0	1	1	0	0	matched	2	400	208	208
+TITLE-750	ba	VC	early	stay	VETO	1	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-751	ba	VC	early	stay	VETO	1	soft	C	0	C	C	C	-	ACCEPT	TJ	2	∅	a	b	7	6	5	7	2	2	0	1	∅	2	0	reserve open	3	400	208	208
+TITLE-752	ba	VC	early	stay	VETO	1	hard	C	0	C	C	C	J Permit	REJECT	T	1	∅	a	b	7	6	5	7	2	0	0	1	∅	2	0	reserve open	2	400	208	128
+TITLE-753	ba	VC	early	stay	LIVE	0	ok	C	0	C	C	C	-	ACCEPT	TJ	1	∅	a	b	7	200000006	5	7	0	0	0	1	1	0	0	matched	2	400	208	208
+TITLE-754	ba	VC	early	stay	LIVE	0	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-755	ba	VC	early	stay	LIVE	0	soft	C	0	C	C	C	-	ACCEPT	TJ	1	∅	a	b	7	6	5	7	2	2	0	1	∅	2	0	reserve open	3	400	208	208
+TITLE-756	ba	VC	early	stay	LIVE	0	hard	C	0	C	C	C	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-757	ba	VC	early	stay	LIVE	1	ok	C	0	C	C	C	-	ACCEPT	TJ	2	∅	a	b	7	200000006	5	7	0	0	0	1	1	0	0	matched	2	400	208	208
+TITLE-758	ba	VC	early	stay	LIVE	1	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-759	ba	VC	early	stay	LIVE	1	soft	C	0	C	C	C	-	ACCEPT	TJ	2	∅	a	b	7	6	5	7	2	2	0	1	∅	2	0	reserve open	3	400	208	208
+TITLE-760	ba	VC	early	stay	LIVE	1	hard	C	0	C	C	C	J Permit	REJECT	T	1	∅	a	b	7	6	5	7	2	0	0	1	∅	2	0	reserve open	2	400	208	128
+TITLE-761	ba	VC	early	inT	COUNT	0	ok	C	0	-	V	-	-	ACCEPT	TJ	1	∅	∅	ba	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-762	ba	VC	early	inT	COUNT	0	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	192	64	0
+TITLE-763	ba	VC	early	inT	COUNT	0	soft	C	0	-	V	-	-	ACCEPT	TJ	1	∅	∅	ba	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-764	ba	VC	early	inT	COUNT	0	hard	C	0	-	V	-	-	ACCEPT	TJ	1	∅	∅	ba	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-765	ba	VC	early	inT	COUNT	1	ok	C	0	-	V	-	-	ACCEPT	TJ	2	∅	∅	ba	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-766	ba	VC	early	inT	COUNT	1	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	192	64	0
+TITLE-767	ba	VC	early	inT	COUNT	1	soft	C	0	-	V	-	-	ACCEPT	TJ	2	∅	∅	ba	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-768	ba	VC	early	inT	COUNT	1	hard	C	0	-	V	-	-	ACCEPT	TJ	2	∅	∅	ba	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-769	ba	VC	early	inT	NAME	0	ok	C	0	-	V	-	-	ACCEPT	TJ	1	∅	∅	ba	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-770	ba	VC	early	inT	NAME	0	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	192	64	0
+TITLE-771	ba	VC	early	inT	NAME	0	soft	C	0	-	V	-	-	ACCEPT	TJ	1	∅	∅	ba	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-772	ba	VC	early	inT	NAME	0	hard	C	0	-	V	-	-	ACCEPT	TJ	1	∅	∅	ba	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-773	ba	VC	early	inT	NAME	1	ok	C	0	-	V	-	-	ACCEPT	TJ	2	∅	∅	ba	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-774	ba	VC	early	inT	NAME	1	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	192	64	0
+TITLE-775	ba	VC	early	inT	NAME	1	soft	C	0	-	V	-	-	ACCEPT	TJ	2	∅	∅	ba	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-776	ba	VC	early	inT	NAME	1	hard	C	0	-	V	-	-	ACCEPT	TJ	2	∅	∅	ba	7	6	5	9	0	3	∅	∅	∅	0	0	matched	4	240	64	64
+TITLE-777	ba	VC	early	inT	CLOSE	0	ok	C	0	V	V	S	-	ACCEPT	TJ	1	∅	∅	ba	7	6	5	9	0	0	0	0	2	0	0	matched	2	400	208	208
+TITLE-778	ba	VC	early	inT	CLOSE	0	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-779	ba	VC	early	inT	CLOSE	0	soft	C	0	V	V	S	-	ACCEPT	TJ	1	∅	∅	ba	7	6	5	7	2	2	0	0	∅	0	0	reserve open	3	400	208	208
+TITLE-780	ba	VC	early	inT	CLOSE	0	hard	C	0	V	V	S	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-781	ba	VC	early	inT	CLOSE	1	ok	C	0	V	V	S	-	ACCEPT	TJ	2	∅	∅	ba	7	6	5	9	0	0	0	0	2	0	0	matched	2	400	208	208
+TITLE-782	ba	VC	early	inT	CLOSE	1	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-783	ba	VC	early	inT	CLOSE	1	soft	C	0	V	V	S	-	ACCEPT	TJ	2	∅	∅	ba	7	6	5	7	2	2	0	0	∅	0	0	reserve open	3	400	208	208
+TITLE-784	ba	VC	early	inT	CLOSE	1	hard	C	0	V	V	S	J Permit	REJECT	T	1	∅	∅	ba	7	6	5	7	2	0	0	0	∅	0	0	reserve open	2	400	208	128
+TITLE-785	ba	VC	early	inT	VETO	0	ok	C	0	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-786	ba	VC	early	inT	VETO	0	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-787	ba	VC	early	inT	VETO	0	soft	C	0	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-788	ba	VC	early	inT	VETO	0	hard	C	0	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-789	ba	VC	early	inT	VETO	1	ok	C	0	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-790	ba	VC	early	inT	VETO	1	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-791	ba	VC	early	inT	VETO	1	soft	C	0	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-792	ba	VC	early	inT	VETO	1	hard	C	0	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-793	ba	VC	early	inT	LIVE	0	ok	C	0	V	V	S	-	ACCEPT	TJ	1	∅	∅	ba	7	6	5	9	0	0	0	0	2	0	0	matched	2	400	208	208
+TITLE-794	ba	VC	early	inT	LIVE	0	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-795	ba	VC	early	inT	LIVE	0	soft	C	0	V	V	S	-	ACCEPT	TJ	1	∅	∅	ba	7	6	5	7	2	2	0	0	∅	0	0	reserve open	3	400	208	208
+TITLE-796	ba	VC	early	inT	LIVE	0	hard	C	0	V	V	S	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-797	ba	VC	early	inT	LIVE	1	ok	C	0	V	V	S	-	ACCEPT	TJ	2	∅	∅	ba	7	6	5	9	0	0	0	0	2	0	0	matched	2	400	208	208
+TITLE-798	ba	VC	early	inT	LIVE	1	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-799	ba	VC	early	inT	LIVE	1	soft	C	0	V	V	S	-	ACCEPT	TJ	2	∅	∅	ba	7	6	5	7	2	2	0	0	∅	0	0	reserve open	3	400	208	208
+TITLE-800	ba	VC	early	inT	LIVE	1	hard	C	0	V	V	S	J Permit	REJECT	T	1	∅	∅	ba	7	6	5	7	2	0	0	0	∅	0	0	reserve open	2	400	208	128
+TITLE-801	ba	VC	early	inJ	COUNT	0	ok	C	0	-	V	-	-	ACCEPT	TJ	1	∅	∅	ba	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-802	ba	VC	early	inJ	COUNT	0	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	192	64	0
+TITLE-803	ba	VC	early	inJ	COUNT	0	soft	C	0	-	V	-	-	ACCEPT	TJ	1	∅	∅	ba	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-804	ba	VC	early	inJ	COUNT	0	hard	C	0	-	V	-	-	ACCEPT	TJ	1	∅	∅	ba	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-805	ba	VC	early	inJ	COUNT	1	ok	C	0	-	V	-	-	ACCEPT	TJ	2	∅	∅	ba	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-806	ba	VC	early	inJ	COUNT	1	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	192	64	0
+TITLE-807	ba	VC	early	inJ	COUNT	1	soft	C	0	-	V	-	-	ACCEPT	TJ	2	∅	∅	ba	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-808	ba	VC	early	inJ	COUNT	1	hard	C	0	-	V	-	-	ACCEPT	TJ	2	∅	∅	ba	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-809	ba	VC	early	inJ	NAME	0	ok	C	0	-	V	-	-	ACCEPT	TJ	1	∅	∅	ba	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-810	ba	VC	early	inJ	NAME	0	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	192	64	0
+TITLE-811	ba	VC	early	inJ	NAME	0	soft	C	0	-	V	-	-	ACCEPT	TJ	1	∅	∅	ba	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-812	ba	VC	early	inJ	NAME	0	hard	C	0	-	V	-	-	ACCEPT	TJ	1	∅	∅	ba	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-813	ba	VC	early	inJ	NAME	1	ok	C	0	-	V	-	-	ACCEPT	TJ	2	∅	∅	ba	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-814	ba	VC	early	inJ	NAME	1	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	192	64	0
+TITLE-815	ba	VC	early	inJ	NAME	1	soft	C	0	-	V	-	-	ACCEPT	TJ	2	∅	∅	ba	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-816	ba	VC	early	inJ	NAME	1	hard	C	0	-	V	-	-	ACCEPT	TJ	2	∅	∅	ba	7	6	5	9	0	3	∅	∅	∅	2	0	unpaid	4	240	64	64
+TITLE-817	ba	VC	early	inJ	CLOSE	0	ok	C	0	C	V	C	-	ACCEPT	TJ	1	∅	∅	ba	7	200000006	5	7	0	0	0	1	1	0	0	matched	2	400	208	208
+TITLE-818	ba	VC	early	inJ	CLOSE	0	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-819	ba	VC	early	inJ	CLOSE	0	soft	C	0	C	V	C	-	ACCEPT	TJ	1	∅	∅	ba	7	6	5	7	2	2	0	1	∅	2	0	reserve open	3	400	208	208
+TITLE-820	ba	VC	early	inJ	CLOSE	0	hard	C	0	C	V	C	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-821	ba	VC	early	inJ	CLOSE	1	ok	C	0	C	V	C	-	ACCEPT	TJ	2	∅	∅	ba	7	200000006	5	7	0	0	0	1	1	0	0	matched	2	400	208	208
+TITLE-822	ba	VC	early	inJ	CLOSE	1	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-823	ba	VC	early	inJ	CLOSE	1	soft	C	0	C	V	C	-	ACCEPT	TJ	2	∅	∅	ba	7	6	5	7	2	2	0	1	∅	2	0	reserve open	3	400	208	208
+TITLE-824	ba	VC	early	inJ	CLOSE	1	hard	C	0	C	V	C	J Permit	REJECT	T	1	∅	a	b	7	6	5	7	2	0	0	1	∅	2	0	reserve open	2	400	208	128
+TITLE-825	ba	VC	early	inJ	VETO	0	ok	C	0	C	V	C	-	ACCEPT	TJ	1	∅	∅	ba	7	200000006	5	7	0	0	0	1	1	0	0	matched	2	400	208	208
+TITLE-826	ba	VC	early	inJ	VETO	0	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-827	ba	VC	early	inJ	VETO	0	soft	C	0	C	V	C	-	ACCEPT	TJ	1	∅	∅	ba	7	6	5	7	2	2	0	1	∅	2	0	reserve open	3	400	208	208
+TITLE-828	ba	VC	early	inJ	VETO	0	hard	C	0	C	V	C	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-829	ba	VC	early	inJ	VETO	1	ok	C	0	C	V	C	-	ACCEPT	TJ	2	∅	∅	ba	7	200000006	5	7	0	0	0	1	1	0	0	matched	2	400	208	208
+TITLE-830	ba	VC	early	inJ	VETO	1	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-831	ba	VC	early	inJ	VETO	1	soft	C	0	C	V	C	-	ACCEPT	TJ	2	∅	∅	ba	7	6	5	7	2	2	0	1	∅	2	0	reserve open	3	400	208	208
+TITLE-832	ba	VC	early	inJ	VETO	1	hard	C	0	C	V	C	J Permit	REJECT	T	1	∅	a	b	7	6	5	7	2	0	0	1	∅	2	0	reserve open	2	400	208	128
+TITLE-833	ba	VC	early	inJ	LIVE	0	ok	C	0	C	V	S	-	ACCEPT	TJ	1	∅	∅	ba	7	6	5	9	0	0	0	1	2	2	0	unpaid	2	400	208	208
+TITLE-834	ba	VC	early	inJ	LIVE	0	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-835	ba	VC	early	inJ	LIVE	0	soft	C	0	C	V	S	-	ACCEPT	TJ	1	∅	∅	ba	7	6	5	7	2	2	0	1	∅	2	0	reserve open	3	400	208	208
+TITLE-836	ba	VC	early	inJ	LIVE	0	hard	C	0	C	V	S	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-837	ba	VC	early	inJ	LIVE	1	ok	C	0	C	V	S	-	ACCEPT	TJ	2	∅	∅	ba	7	6	5	9	0	0	0	1	2	2	0	unpaid	2	400	208	208
+TITLE-838	ba	VC	early	inJ	LIVE	1	gap	-	0	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	192	64	0
+TITLE-839	ba	VC	early	inJ	LIVE	1	soft	C	0	C	V	S	-	ACCEPT	TJ	2	∅	∅	ba	7	6	5	7	2	2	0	1	∅	2	0	reserve open	3	400	208	208
+TITLE-840	ba	VC	early	inJ	LIVE	1	hard	C	0	C	V	S	J Permit	REJECT	T	1	∅	a	b	7	6	5	7	2	0	0	1	∅	2	0	reserve open	2	400	208	128
+TITLE-841	ba	VC	late	stay	COUNT	0	ok	C	3	C	C	C	-	ACCEPT	TJ	1	∅	a	b	7	200000006	5	7	0	0	3	1	1	0	0	matched	2	400	208	208
+TITLE-842	ba	VC	late	stay	COUNT	0	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-843	ba	VC	late	stay	COUNT	0	soft	C	3	C	C	C	-	ACCEPT	TJ	1	∅	a	b	7	6	5	7	2	2	3	1	∅	2	0	reserve open	3	400	208	208
+TITLE-844	ba	VC	late	stay	COUNT	0	hard	C	3	C	C	C	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-845	ba	VC	late	stay	COUNT	1	ok	C	3	C	C	C	-	ACCEPT	TJ	2	∅	a	b	7	200000006	5	7	0	0	3	1	1	0	0	matched	2	400	208	208
+TITLE-846	ba	VC	late	stay	COUNT	1	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-847	ba	VC	late	stay	COUNT	1	soft	C	3	C	C	C	-	ACCEPT	TJ	2	∅	a	b	7	6	5	7	2	2	3	1	∅	2	0	reserve open	3	400	208	208
+TITLE-848	ba	VC	late	stay	COUNT	1	hard	C	3	C	C	C	J Permit	REJECT	T	1	∅	a	b	7	6	5	7	2	0	3	1	∅	2	0	reserve open	2	400	208	128
+TITLE-849	ba	VC	late	stay	NAME	0	ok	C	3	C	C	C	-	ACCEPT	TJ	1	∅	a	b	7	200000006	5	7	0	0	3	1	1	0	0	matched	2	400	208	208
+TITLE-850	ba	VC	late	stay	NAME	0	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-851	ba	VC	late	stay	NAME	0	soft	C	3	C	C	C	-	ACCEPT	TJ	1	∅	a	b	7	6	5	7	2	2	3	1	∅	2	0	reserve open	3	400	208	208
+TITLE-852	ba	VC	late	stay	NAME	0	hard	C	3	C	C	C	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-853	ba	VC	late	stay	NAME	1	ok	C	3	C	C	C	-	ACCEPT	TJ	2	∅	a	b	7	200000006	5	7	0	0	3	1	1	0	0	matched	2	400	208	208
+TITLE-854	ba	VC	late	stay	NAME	1	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-855	ba	VC	late	stay	NAME	1	soft	C	3	C	C	C	-	ACCEPT	TJ	2	∅	a	b	7	6	5	7	2	2	3	1	∅	2	0	reserve open	3	400	208	208
+TITLE-856	ba	VC	late	stay	NAME	1	hard	C	3	C	C	C	J Permit	REJECT	T	1	∅	a	b	7	6	5	7	2	0	3	1	∅	2	0	reserve open	2	400	208	128
+TITLE-857	ba	VC	late	stay	CLOSE	0	ok	C	3	C	C	C	-	ACCEPT	TJ	1	∅	a	b	7	200000006	5	7	0	0	3	1	1	0	0	matched	2	400	208	208
+TITLE-858	ba	VC	late	stay	CLOSE	0	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-859	ba	VC	late	stay	CLOSE	0	soft	C	3	C	C	C	-	ACCEPT	TJ	1	∅	a	b	7	6	5	7	2	2	3	1	∅	2	0	reserve open	3	400	208	208
+TITLE-860	ba	VC	late	stay	CLOSE	0	hard	C	3	C	C	C	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-861	ba	VC	late	stay	CLOSE	1	ok	C	3	C	C	C	-	ACCEPT	TJ	2	∅	a	b	7	200000006	5	7	0	0	3	1	1	0	0	matched	2	400	208	208
+TITLE-862	ba	VC	late	stay	CLOSE	1	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-863	ba	VC	late	stay	CLOSE	1	soft	C	3	C	C	C	-	ACCEPT	TJ	2	∅	a	b	7	6	5	7	2	2	3	1	∅	2	0	reserve open	3	400	208	208
+TITLE-864	ba	VC	late	stay	CLOSE	1	hard	C	3	C	C	C	J Permit	REJECT	T	1	∅	a	b	7	6	5	7	2	0	3	1	∅	2	0	reserve open	2	400	208	128
+TITLE-865	ba	VC	late	stay	VETO	0	ok	C	3	C	C	C	-	ACCEPT	TJ	1	∅	a	b	7	200000006	5	7	0	0	3	1	1	0	0	matched	2	400	208	208
+TITLE-866	ba	VC	late	stay	VETO	0	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-867	ba	VC	late	stay	VETO	0	soft	C	3	C	C	C	-	ACCEPT	TJ	1	∅	a	b	7	6	5	7	2	2	3	1	∅	2	0	reserve open	3	400	208	208
+TITLE-868	ba	VC	late	stay	VETO	0	hard	C	3	C	C	C	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-869	ba	VC	late	stay	VETO	1	ok	C	3	C	C	C	-	ACCEPT	TJ	2	∅	a	b	7	200000006	5	7	0	0	3	1	1	0	0	matched	2	400	208	208
+TITLE-870	ba	VC	late	stay	VETO	1	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-871	ba	VC	late	stay	VETO	1	soft	C	3	C	C	C	-	ACCEPT	TJ	2	∅	a	b	7	6	5	7	2	2	3	1	∅	2	0	reserve open	3	400	208	208
+TITLE-872	ba	VC	late	stay	VETO	1	hard	C	3	C	C	C	J Permit	REJECT	T	1	∅	a	b	7	6	5	7	2	0	3	1	∅	2	0	reserve open	2	400	208	128
+TITLE-873	ba	VC	late	stay	LIVE	0	ok	C	3	C	C	C	-	ACCEPT	TJ	1	∅	a	b	7	200000006	5	7	0	0	3	1	1	0	0	matched	2	400	208	208
+TITLE-874	ba	VC	late	stay	LIVE	0	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-875	ba	VC	late	stay	LIVE	0	soft	C	3	C	C	C	-	ACCEPT	TJ	1	∅	a	b	7	6	5	7	2	2	3	1	∅	2	0	reserve open	3	400	208	208
+TITLE-876	ba	VC	late	stay	LIVE	0	hard	C	3	C	C	C	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-877	ba	VC	late	stay	LIVE	1	ok	C	3	C	C	C	-	ACCEPT	TJ	2	∅	a	b	7	200000006	5	7	0	0	3	1	1	0	0	matched	2	400	208	208
+TITLE-878	ba	VC	late	stay	LIVE	1	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-879	ba	VC	late	stay	LIVE	1	soft	C	3	C	C	C	-	ACCEPT	TJ	2	∅	a	b	7	6	5	7	2	2	3	1	∅	2	0	reserve open	3	400	208	208
+TITLE-880	ba	VC	late	stay	LIVE	1	hard	C	3	C	C	C	J Permit	REJECT	T	1	∅	a	b	7	6	5	7	2	0	3	1	∅	2	0	reserve open	2	400	208	128
+TITLE-881	ba	VC	late	inT	COUNT	0	ok	C	3	V	V	C	-	ACCEPT	TJ	1	∅	∅	ba	7	200000006	5	7	0	0	3	0	1	0	2	excess	2	400	208	208
+TITLE-882	ba	VC	late	inT	COUNT	0	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-883	ba	VC	late	inT	COUNT	0	soft	C	3	V	V	C	-	ACCEPT	TJ	1	∅	∅	ba	7	6	5	7	2	2	3	0	∅	0	0	reserve open	3	400	208	208
+TITLE-884	ba	VC	late	inT	COUNT	0	hard	C	3	V	V	C	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-885	ba	VC	late	inT	COUNT	1	ok	C	3	V	V	C	-	ACCEPT	TJ	2	∅	∅	ba	7	200000006	5	7	0	0	3	0	1	0	2	excess	2	400	208	208
+TITLE-886	ba	VC	late	inT	COUNT	1	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-887	ba	VC	late	inT	COUNT	1	soft	C	3	V	V	C	-	ACCEPT	TJ	2	∅	∅	ba	7	6	5	7	2	2	3	0	∅	0	0	reserve open	3	400	208	208
+TITLE-888	ba	VC	late	inT	COUNT	1	hard	C	3	V	V	C	J Permit	REJECT	T	1	∅	∅	ba	7	6	5	7	2	0	3	0	∅	0	0	reserve open	2	400	208	128
+TITLE-889	ba	VC	late	inT	NAME	0	ok	C	3	V	V	C	-	ACCEPT	TJ	1	∅	∅	ba	7	200000006	5	7	0	0	3	0	1	0	2	excess	2	400	208	208
+TITLE-890	ba	VC	late	inT	NAME	0	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-891	ba	VC	late	inT	NAME	0	soft	C	3	V	V	C	-	ACCEPT	TJ	1	∅	∅	ba	7	6	5	7	2	2	3	0	∅	0	0	reserve open	3	400	208	208
+TITLE-892	ba	VC	late	inT	NAME	0	hard	C	3	V	V	C	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-893	ba	VC	late	inT	NAME	1	ok	C	3	V	V	C	-	ACCEPT	TJ	2	∅	∅	ba	7	200000006	5	7	0	0	3	0	1	0	2	excess	2	400	208	208
+TITLE-894	ba	VC	late	inT	NAME	1	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-895	ba	VC	late	inT	NAME	1	soft	C	3	V	V	C	-	ACCEPT	TJ	2	∅	∅	ba	7	6	5	7	2	2	3	0	∅	0	0	reserve open	3	400	208	208
+TITLE-896	ba	VC	late	inT	NAME	1	hard	C	3	V	V	C	J Permit	REJECT	T	1	∅	∅	ba	7	6	5	7	2	0	3	0	∅	0	0	reserve open	2	400	208	128
+TITLE-897	ba	VC	late	inT	CLOSE	0	ok	C	3	V	V	S	-	ACCEPT	TJ	1	∅	∅	ba	7	6	5	9	0	0	3	0	2	0	0	matched	2	400	208	208
+TITLE-898	ba	VC	late	inT	CLOSE	0	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-899	ba	VC	late	inT	CLOSE	0	soft	C	3	V	V	S	-	ACCEPT	TJ	1	∅	∅	ba	7	6	5	7	2	2	3	0	∅	0	0	reserve open	3	400	208	208
+TITLE-900	ba	VC	late	inT	CLOSE	0	hard	C	3	V	V	S	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-901	ba	VC	late	inT	CLOSE	1	ok	C	3	V	V	S	-	ACCEPT	TJ	2	∅	∅	ba	7	6	5	9	0	0	3	0	2	0	0	matched	2	400	208	208
+TITLE-902	ba	VC	late	inT	CLOSE	1	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-903	ba	VC	late	inT	CLOSE	1	soft	C	3	V	V	S	-	ACCEPT	TJ	2	∅	∅	ba	7	6	5	7	2	2	3	0	∅	0	0	reserve open	3	400	208	208
+TITLE-904	ba	VC	late	inT	CLOSE	1	hard	C	3	V	V	S	J Permit	REJECT	T	1	∅	∅	ba	7	6	5	7	2	0	3	0	∅	0	0	reserve open	2	400	208	128
+TITLE-905	ba	VC	late	inT	VETO	0	ok	C	3	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-906	ba	VC	late	inT	VETO	0	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-907	ba	VC	late	inT	VETO	0	soft	C	3	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-908	ba	VC	late	inT	VETO	0	hard	C	3	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-909	ba	VC	late	inT	VETO	1	ok	C	3	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-910	ba	VC	late	inT	VETO	1	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-911	ba	VC	late	inT	VETO	1	soft	C	3	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-912	ba	VC	late	inT	VETO	1	hard	C	3	V	-	-	T Deferred	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	1	272	128	0
+TITLE-913	ba	VC	late	inT	LIVE	0	ok	C	3	V	V	S	-	ACCEPT	TJ	1	∅	∅	ba	7	6	5	9	0	0	3	0	2	0	0	matched	2	400	208	208
+TITLE-914	ba	VC	late	inT	LIVE	0	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-915	ba	VC	late	inT	LIVE	0	soft	C	3	V	V	S	-	ACCEPT	TJ	1	∅	∅	ba	7	6	5	7	2	2	3	0	∅	0	0	reserve open	3	400	208	208
+TITLE-916	ba	VC	late	inT	LIVE	0	hard	C	3	V	V	S	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-917	ba	VC	late	inT	LIVE	1	ok	C	3	V	V	S	-	ACCEPT	TJ	2	∅	∅	ba	7	6	5	9	0	0	3	0	2	0	0	matched	2	400	208	208
+TITLE-918	ba	VC	late	inT	LIVE	1	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-919	ba	VC	late	inT	LIVE	1	soft	C	3	V	V	S	-	ACCEPT	TJ	2	∅	∅	ba	7	6	5	7	2	2	3	0	∅	0	0	reserve open	3	400	208	208
+TITLE-920	ba	VC	late	inT	LIVE	1	hard	C	3	V	V	S	J Permit	REJECT	T	1	∅	∅	ba	7	6	5	7	2	0	3	0	∅	0	0	reserve open	2	400	208	128
+TITLE-921	ba	VC	late	inJ	COUNT	0	ok	C	3	C	V	C	-	ACCEPT	TJ	1	∅	∅	ba	7	200000006	5	7	0	0	3	1	1	0	0	matched	2	400	208	208
+TITLE-922	ba	VC	late	inJ	COUNT	0	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-923	ba	VC	late	inJ	COUNT	0	soft	C	3	C	V	C	-	ACCEPT	TJ	1	∅	∅	ba	7	6	5	7	2	2	3	1	∅	2	0	reserve open	3	400	208	208
+TITLE-924	ba	VC	late	inJ	COUNT	0	hard	C	3	C	V	C	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-925	ba	VC	late	inJ	COUNT	1	ok	C	3	C	V	C	-	ACCEPT	TJ	2	∅	∅	ba	7	200000006	5	7	0	0	3	1	1	0	0	matched	2	400	208	208
+TITLE-926	ba	VC	late	inJ	COUNT	1	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-927	ba	VC	late	inJ	COUNT	1	soft	C	3	C	V	C	-	ACCEPT	TJ	2	∅	∅	ba	7	6	5	7	2	2	3	1	∅	2	0	reserve open	3	400	208	208
+TITLE-928	ba	VC	late	inJ	COUNT	1	hard	C	3	C	V	C	J Permit	REJECT	T	1	∅	a	b	7	6	5	7	2	0	3	1	∅	2	0	reserve open	2	400	208	128
+TITLE-929	ba	VC	late	inJ	NAME	0	ok	C	3	C	V	C	-	ACCEPT	TJ	1	∅	∅	ba	7	200000006	5	7	0	0	3	1	1	0	0	matched	2	400	208	208
+TITLE-930	ba	VC	late	inJ	NAME	0	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-931	ba	VC	late	inJ	NAME	0	soft	C	3	C	V	C	-	ACCEPT	TJ	1	∅	∅	ba	7	6	5	7	2	2	3	1	∅	2	0	reserve open	3	400	208	208
+TITLE-932	ba	VC	late	inJ	NAME	0	hard	C	3	C	V	C	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-933	ba	VC	late	inJ	NAME	1	ok	C	3	C	V	C	-	ACCEPT	TJ	2	∅	∅	ba	7	200000006	5	7	0	0	3	1	1	0	0	matched	2	400	208	208
+TITLE-934	ba	VC	late	inJ	NAME	1	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-935	ba	VC	late	inJ	NAME	1	soft	C	3	C	V	C	-	ACCEPT	TJ	2	∅	∅	ba	7	6	5	7	2	2	3	1	∅	2	0	reserve open	3	400	208	208
+TITLE-936	ba	VC	late	inJ	NAME	1	hard	C	3	C	V	C	J Permit	REJECT	T	1	∅	a	b	7	6	5	7	2	0	3	1	∅	2	0	reserve open	2	400	208	128
+TITLE-937	ba	VC	late	inJ	CLOSE	0	ok	C	3	C	V	C	-	ACCEPT	TJ	1	∅	∅	ba	7	200000006	5	7	0	0	3	1	1	0	0	matched	2	400	208	208
+TITLE-938	ba	VC	late	inJ	CLOSE	0	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-939	ba	VC	late	inJ	CLOSE	0	soft	C	3	C	V	C	-	ACCEPT	TJ	1	∅	∅	ba	7	6	5	7	2	2	3	1	∅	2	0	reserve open	3	400	208	208
+TITLE-940	ba	VC	late	inJ	CLOSE	0	hard	C	3	C	V	C	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-941	ba	VC	late	inJ	CLOSE	1	ok	C	3	C	V	C	-	ACCEPT	TJ	2	∅	∅	ba	7	200000006	5	7	0	0	3	1	1	0	0	matched	2	400	208	208
+TITLE-942	ba	VC	late	inJ	CLOSE	1	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-943	ba	VC	late	inJ	CLOSE	1	soft	C	3	C	V	C	-	ACCEPT	TJ	2	∅	∅	ba	7	6	5	7	2	2	3	1	∅	2	0	reserve open	3	400	208	208
+TITLE-944	ba	VC	late	inJ	CLOSE	1	hard	C	3	C	V	C	J Permit	REJECT	T	1	∅	a	b	7	6	5	7	2	0	3	1	∅	2	0	reserve open	2	400	208	128
+TITLE-945	ba	VC	late	inJ	VETO	0	ok	C	3	C	V	C	-	ACCEPT	TJ	1	∅	∅	ba	7	200000006	5	7	0	0	3	1	1	0	0	matched	2	400	208	208
+TITLE-946	ba	VC	late	inJ	VETO	0	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-947	ba	VC	late	inJ	VETO	0	soft	C	3	C	V	C	-	ACCEPT	TJ	1	∅	∅	ba	7	6	5	7	2	2	3	1	∅	2	0	reserve open	3	400	208	208
+TITLE-948	ba	VC	late	inJ	VETO	0	hard	C	3	C	V	C	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-949	ba	VC	late	inJ	VETO	1	ok	C	3	C	V	C	-	ACCEPT	TJ	2	∅	∅	ba	7	200000006	5	7	0	0	3	1	1	0	0	matched	2	400	208	208
+TITLE-950	ba	VC	late	inJ	VETO	1	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-951	ba	VC	late	inJ	VETO	1	soft	C	3	C	V	C	-	ACCEPT	TJ	2	∅	∅	ba	7	6	5	7	2	2	3	1	∅	2	0	reserve open	3	400	208	208
+TITLE-952	ba	VC	late	inJ	VETO	1	hard	C	3	C	V	C	J Permit	REJECT	T	1	∅	a	b	7	6	5	7	2	0	3	1	∅	2	0	reserve open	2	400	208	128
+TITLE-953	ba	VC	late	inJ	LIVE	0	ok	C	3	C	V	S	-	ACCEPT	TJ	1	∅	∅	ba	7	6	5	9	0	0	3	1	2	2	0	unpaid	2	400	208	208
+TITLE-954	ba	VC	late	inJ	LIVE	0	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-955	ba	VC	late	inJ	LIVE	0	soft	C	3	C	V	S	-	ACCEPT	TJ	1	∅	∅	ba	7	6	5	7	2	2	3	1	∅	2	0	reserve open	3	400	208	208
+TITLE-956	ba	VC	late	inJ	LIVE	0	hard	C	3	C	V	S	J Permit	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	2	400	208	0
+TITLE-957	ba	VC	late	inJ	LIVE	1	ok	C	3	C	V	S	-	ACCEPT	TJ	2	∅	∅	ba	7	6	5	9	0	0	3	1	2	2	0	unpaid	2	400	208	208
+TITLE-958	ba	VC	late	inJ	LIVE	1	gap	-	-	-	-	-	TEX residual	REJECT	∅	0	ab	∅	∅	0	9	9	9	0	0	∅	∅	∅	0	0	no sale	0	0	0	0
+TITLE-959	ba	VC	late	inJ	LIVE	1	soft	C	3	C	V	S	-	ACCEPT	TJ	2	∅	∅	ba	7	6	5	7	2	2	3	1	∅	2	0	reserve open	3	400	208	208
+TITLE-960	ba	VC	late	inJ	LIVE	1	hard	C	3	C	V	S	J Permit	REJECT	T	1	∅	a	b	7	6	5	7	2	0	3	1	∅	2	0	reserve open	2	400	208	128

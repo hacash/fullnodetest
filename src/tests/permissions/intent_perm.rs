@@ -405,7 +405,7 @@ pub fn register(registry: &mut TestRegistry) {
         "ITP.24",
         "Pure context_address refused",
         "Gate::pure_ctx_address()\nreturn 0",
-        "InstDisabled(362)",
+        "InstDisabled(222)",
     );
 
     register_edit_reject(

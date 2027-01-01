@@ -87,7 +87,7 @@ fn ir_facts(body: &str) -> Result<IrFacts, String> {
             walk(c, f);
         }
     }
-    walk(&FitIR::Array(ir), &mut f);
+    walk(&FitIR::from(ir), &mut f);
     Ok(f)
 }
 

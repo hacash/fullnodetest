@@ -1,0 +1,153 @@
+pragma fitsh 1.0.0
+
+contract VmNativeVectors {
+    function external parts() -> u64 {
+        var zero = hac_from_parts(0 as u64, 0 as u64)
+        assert zero == 0x0000
+        assert hac_to_zhu(zero) == 0
+        var one = hac_from_parts(1 as u64, 1 as u64)
+        assert one == 0xf00405f5e101
+        assert hac_to_zhu(one) == 100000001
+        var edge = hac_from_parts(2 as u64, 99999999 as u64)
+        assert edge == 0xf00411e1a2ff
+        assert hac_to_zhu(edge) == 299999999
+        var large = hac_from_parts(18446744073709551615 as u64, 99999999 as u64)
+        assert large == 0xf00c05f5e0ffffffffffffffffff
+        assert hac_to_zhu(large) == 1844674407370955161599999999
+        return 1
+    }
+
+    function external parts_overflow() -> u64 {
+        return size(hac_from_parts(2 as u64, 100000000 as u64))
+    }
+
+    function external precision() -> u64 {
+        var mixed = 0xef010d
+        assert hac_to_unit(240, mixed) == 1
+        assert hac_to_unit_checked(239, mixed) == 13
+        assert hac_is_exact_mei(mixed) == false
+        assert hac_is_exact_unit(240, mixed) == false
+        assert hac_is_exact_unit(239, mixed)
+        assert unit_to_hac(239, 13) == mixed
+        assert hac_zhu_tail(mixed) == 0xef0103
+        assert hac_zhu_tail(0xf80101) == 0x0000
+        assert pack_fungible_amount(1, 100000001) == 0xf00405f5e101
+        assert pack_fungible_amount(2, 12345) == 0x0000000000003039
+        assert pack_fungible_amount(3, 2) == 0x0000000000000002
+        assert pack_fungible_amount(1001, 5) == 0x23e905
+        return 1
+    }
+
+    function external reject_dust() -> u64 {
+        return hac_to_unit_checked(240, 0xef010d) as u64
+    }
+
+    // The initial three bits store the number of subsequent bytes.
+    function external fold_edges() -> u64 {
+        assert fold64_to_u64(0x00) == 0
+        assert fold64_to_u64(0x1f) == 31
+        assert fold64_to_u64(0x2020) == 32
+        assert fold64_to_u64(0x3fff) == 8191
+        assert fold64_to_u64(0x402000) == 8192
+        assert fold64_to_u64(0x5fffff) == 2097151
+        assert fold64_to_u64(0x60200000) == 2097152
+        assert fold64_to_u64(0x7fffffff) == 536870911
+        assert fold64_to_u64(0x8020000000) == 536870912
+        assert fold64_to_u64(0x9fffffffff) == 137438953471
+        assert fold64_to_u64(0xa02000000000) == 137438953472
+        assert fold64_to_u64(0xbfffffffffff) == 35184372088831
+        assert fold64_to_u64(0xc0200000000000) == 35184372088832
+        assert fold64_to_u64(0xdfffffffffffff) == 9007199254740991
+        assert fold64_to_u64(0xe020000000000000) == 9007199254740992
+        assert fold64_to_u64(0xffffffffffffffff) == 2305843009213693951
+        return 1
+    }
+
+    function external intent_edits() -> u64 {
+        var h = intent_new("edits")
+        intent_use(h)
+        intent_put("n", 9 as u64)
+        intent_put("buf", "AB")
+        intent_put("keep", 7 as u64)
+        assert intent_add("n", 2 as u64) == 11
+        assert intent_sub("n", 11 as u64) == 0
+        assert intent_get("n") == 0
+        assert intent_append("buf", "CD") == 4
+        assert intent_get("buf") == "ABCD"
+        assert intent_del_if("keep", 6 as u64) == false
+        assert intent_del_many(["n", "buf"]) == 2
+        assert intent_len() == 1
+        assert intent_get("keep") == 7
+        assert intent_del_if("keep", 7 as u64)
+        assert intent_len() == 0
+        assert intent_destroy_if_empty()
+        assert intent_is_own_handle(h) == false
+        return 1
+    }
+
+    function digest_vector(actual: bytes, expected: bytes) -> u64 {
+        assert type_id(actual) == 8
+        assert size(actual) == 32
+        assert actual == expected
+        return 1
+    }
+
+    function external digests() -> u64 {
+        self.digest_vector(keccak256(""), 0xc5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470)
+        self.digest_vector(keccak256("abc"), 0x4e03657aea45a94fc7d47ba826c8d667c0d1e6e33a64a036ec44f58fa12d6c45)
+        self.digest_vector(blake2s256(""), 0x69217a3079908094e11121d042354a7c1f55b6482ca1a51e1b250dfd1ed0eef9)
+        self.digest_vector(blake2s256("abc"), 0x508c5e8c327c14e2e1a72ba34eeb452f37458b209ed63a294d999b4c86675982)
+        self.digest_vector(blake2b256(""), 0x0e5751c026e543b2e8ab2eb06099daa1d1e5df47778f7787faab45cdf12fe3a8)
+        self.digest_vector(blake2b256("abc"), 0xbddd813c634239723171ef3fee98579b94964e3bb1cb3e427262c8c068d52319)
+        return 1
+    }
+
+    function external prefix_fields() -> u64 {
+        var prefix = sha2_prefix_u160("abc")
+        assert type_id(prefix) == 8
+        assert size(prefix) == 20
+        assert prefix == 0xba7816bf8f01cfea414140de5dae2223b00361a3
+        assert sha2_prefix_u160("") == 0xe3b0c44298fc1c149afbf4c8996fb92427ae41e4
+        assert type_id(sha2_prefix_u64("abc")) == 5
+        assert sha2_prefix_u64("abc") == 13436514500253700074
+        assert sha2_prefix_u64("") == 16406829232824261652
+        assert type_id(buf_u64(prefix, 0)) == 5
+        assert buf_u64(prefix, 0) == 13436514500253700074
+        assert buf_u64(0x01ffffffffffffffff, 1) == 18446744073709551615
+        return 1
+    }
+
+    function external script_address() -> u64 {
+        var script = 0x050102030405060708090a0b0c0d0e0f1011121314
+        assert type_id(is_scriptmh(script)) == 1
+        assert is_scriptmh(script)
+        assert is_scriptmh(script as address)
+        assert is_scriptmh(tx_main_addr()) == false
+        assert is_scriptmh(context_address()) == false
+        return 1
+    }
+
+    function external short_address() -> u64 {
+        return is_scriptmh(0x050102030405060708090a0b0c0d0e0f10111213) as u64
+    }
+
+    function external base58_ascii() -> u64 {
+        var valid = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
+        var echo = ascii_base58_validate_or_echo(valid)
+        assert type_id(item_get(echo, 0)) == 3
+        assert item_get(echo, 0) == 0
+        assert type_id(item_get(echo, 1)) == 8
+        assert size(item_get(echo, 1)) == 58
+        assert item_get(echo, 1) == valid
+        var empty = ascii_base58_validate_or_echo("")
+        assert item_get(empty, 0) == 0
+        assert item_get(empty, 1) == ""
+        var bad = ascii_base58_validate_or_echo(valid ++ "0")
+        assert item_get(bad, 0) == 2
+        assert item_get(bad, 1) == ""
+        var nonascii = ascii_base58_validate_or_echo(0xff)
+        assert item_get(nonascii, 0) == 2
+        assert item_get(nonascii, 1) == ""
+        return 1
+    }
+}

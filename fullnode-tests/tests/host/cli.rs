@@ -2,10 +2,44 @@ use engine::receipts;
 use fullnode::test_support::{parse_receipt, parse_settings};
 use sys::ini::Ini;
 #[test]
-fn receipt_collection_resolves_groups_and_specific_overrides() {
+fn strict_ini_rejects_ambiguous_values_and_duplicate_declarations() {
+    for text in [
+        "[chain]\n[chain]",
+        "[chain]\nfast_sync=true\nfast_sync=false",
+        "[p2p]\nnode_name=\"unterminated",
+        "[]",
+    ] {
+        assert!(Ini::parse(text).is_err(), "{text}");
+    }
+    for text in [
+        "[chain]\nfast_sync=1",
+        "[chain]\nfast_sync=0",
+        "[chain]\nfast_sync=",
+        "[chain]\nunknown=",
+        "[server]\nlisten_port=0",
+        "[p2p]\nlisten_port=0",
+        "[miner]\nrefresh_after_secs=oops",
+        "[diamond_miner]\nbid_step=invalid",
+    ] {
+        assert!(
+            parse_settings(&mut Ini::parse(text).unwrap(), &mut vec![]).is_err(),
+            "{text}"
+        );
+    }
+    let mut warnings = vec![];
+    parse_settings(
+        &mut Ini::parse("[receipt]\nkeep_blocks=10").unwrap(),
+        &mut warnings,
+    )
+    .unwrap();
+    assert!(warnings.iter().any(|warning| warning.contains("[receipt]")));
+}
+
+#[test]
+fn receipt_collection_only_selects_explicit_categories() {
     let mut ini = Ini::parse(concat!(
-        "[receipt]\nenable=true\nopen_height=7\nkeep_blocks=30\n",
-        "[receipt.collect]\ncore=true\ngas=false\nlog=true\n",
+        "[receipt]\nopen_height=7\nkeep_blocks=30\n",
+        "[receipt.collect]\nfee=true\ngas=false\nlog=true\n",
         "[receipt.collect.hvm]\nlog=false\nmaincall_return=true\n",
         "[receipt.collect.hacd]\nmint=true\n",
     ))
@@ -73,23 +107,70 @@ fn disabled_services_accept_known_options_and_reject_unknown_keys() {
 }
 
 #[test]
-fn old_ancestor_setting_is_ignored_with_a_warning() {
-    let mut ini = Ini::parse("[p2p]\nmax_ancestor_num=80\n").unwrap();
-    let mut warnings = Vec::new();
-    parse_settings(&mut ini, &mut warnings).unwrap();
-    assert!(warnings.iter().any(|w| w.contains("max_ancestor_num")));
+fn obsolete_options_are_errors() {
+    for input in [
+        "[p2p]\nmax_ancestor_num=80",
+        "[p2p]\nenable=true",
+        "[p2p]\nfind_nodes=false",
+        "[p2p]\naccept_nodes=false",
+        "[p2p]\nuse_stable_nodes=false",
+        "[receipt]\nenable=true",
+        "[receipt.collect]\ncore=true",
+        "[display]\nenable=true",
+        "[display]\nrecent_blocks=true",
+        "[chain]\ndisable_recent_blocks=true",
+        "[chain]\ndisable_average_fee_purity=true",
+        "[mint]\ndiamond_form=true",
+    ] {
+        assert!(
+            {
+                let mut ini = Ini::parse(input).unwrap();
+                parse_settings(&mut ini, &mut vec![]).is_err() || ini.finish().is_err()
+            },
+            "{input}"
+        );
+    }
+}
+
+#[test]
+fn empty_configuration_has_no_receipts_and_standard_node_behavior() {
+    let mut ini = Ini::parse("").unwrap();
+    let (enabled, receipt) = parse_receipt(&mut ini).unwrap();
+    assert!(!enabled && receipt.features.selectors().is_empty());
+    let s = parse_settings(&mut ini, &mut vec![]).unwrap();
+    assert!(s.p2p.enable && s.p2p.accept_nodes && s.p2p.find_nodes && s.p2p.use_stable_nodes);
+    assert!(
+        s.display.enable
+            && !s.chain.options.recent_blocks
+            && !s.chain.options.average_fee_purity
+            && !s.chain.diamond_form
+    );
+    #[cfg(feature = "http-api")]
+    assert!(!s.server.enable && s.server.listen_port == 8081);
+}
+
+#[cfg(feature = "mining")]
+#[test]
+fn mining_does_not_enable_auto_bid() {
+    let mut ini = Ini::parse("[diamond_miner]\nenable=true\nreward=1AVRuFXNFi3rdMrPH4hdqSgFrEBnWisWaS\nbid_password=test").unwrap();
+    let bid = parse_settings(&mut ini, &mut vec![])
+        .unwrap()
+        .mining
+        .bid
+        .unwrap();
+    assert!(bid.diamond && !bid.auto_bid);
 }
 
 #[test]
 fn chain_and_display_are_the_only_sources_for_their_settings() {
-    let mut ini = Ini::parse("[engine]\nunstable_block=99\nfast_sync=true\nrecent_blocks=false\n[chain]\nunstable_block=7\nfast_sync=false\n[display]\nrecent_blocks=true\n").unwrap();
+    let mut ini = Ini::parse("[engine]\nunstable_block=99\nfast_sync=true\nrecent_blocks=false\n[chain]\nunstable_block=7\nfast_sync=false\nrecent_blocks=true\naverage_fee_purity=true\ndiamond_form=true\n[display]\nquiet=true\n").unwrap();
     let mut warnings = Vec::new();
     let settings = parse_settings(&mut ini, &mut warnings).unwrap();
     assert_eq!(settings.chain.unstable_block, 7);
     assert!(!settings.p2p.fast_sync);
-    assert!(settings.chain.options.recent_blocks);
-    ini.warn_unused(&mut warnings);
-    assert!(warnings.iter().any(|w| w.contains("[engine]")));
+    assert!(settings.chain.options.recent_blocks && !settings.display.enable);
+    assert!(settings.chain.options.average_fee_purity && settings.chain.diamond_form);
+    assert!(ini.finish().unwrap_err().msg.contains("[engine]"));
 }
 
 #[cfg(feature = "mining")]
@@ -136,7 +217,7 @@ fn startup_supply_audit_is_opt_in_and_independent_of_display() {
     for (input, enabled) in [
         ("", false),
         ("[chain]\nsupply_audit=false", false),
-        ("[chain]\nsupply_audit=true\n[display]\nenable=false", true),
+        ("[chain]\nsupply_audit=true\n[display]\nquiet=true", true),
     ] {
         let mut ini = Ini::parse(input).unwrap();
         let settings = parse_settings(&mut ini, &mut vec![]).unwrap();

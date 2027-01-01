@@ -858,28 +858,26 @@ pub fn register(registry: &mut TestRegistry) {
             TestStep::MintBlockDrain {
                 description: "Drain".to_string(),
             },
-            TestStep::SandboxCall {
-                description: "2-level nested: tuple(tuple(1,2),3), get(0,1)=2".to_string(),
-                contract_key: "Clp10Contract".to_string(),
-                function: "nested_tuple_2".to_string(),
-                params: "".to_string(),
-            },
-            TestStep::Verify {
-                description: "2-level nested tuple = 2".to_string(),
-                assertion: Assertion::TxFailure {
-                    error_contains: None,
-                },
+            TestStep::ExpectStepFailure {
+                description: "Reject nested_tuple_2 before accessing its result".into(),
+                error_contains: Some("CastBeValueFail(506)".into()),
+                step: Box::new(TestStep::SandboxCall {
+                    description: "Call nested_tuple_2".into(),
+                    contract_key: "Clp10Contract".into(),
+                    function: "nested_tuple_2".into(),
+                    params: String::new(),
+                }),
             },
             TestStep::SandboxCall {
-                description: "3-level nested: final = 10".to_string(),
+                description: "Reject nested_tuple_3 before accessing its result".to_string(),
                 contract_key: "Clp10Contract".to_string(),
                 function: "nested_tuple_3".to_string(),
                 params: "".to_string(),
             },
             TestStep::Verify {
-                description: "3-level nested tuple = 10".to_string(),
+                description: "Reject nested_tuple_3 before accessing its result".to_string(),
                 assertion: Assertion::TxFailure {
-                    error_contains: None,
+                    error_contains: Some("CastBeValueFail(506)".into()),
                 },
             },
         ],
@@ -977,7 +975,7 @@ pub fn register(registry: &mut TestRegistry) {
             TestStep::Verify {
                 description: "Panic propagates as error".to_string(),
                 assertion: Assertion::TxFailure {
-                    error_contains: None,
+                    error_contains: Some("ThrowAbort(652): VM return failed: 123u8".into()),
                 },
             },
             TestStep::SandboxCall {

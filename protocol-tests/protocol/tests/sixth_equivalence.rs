@@ -79,7 +79,7 @@ fn reference(db: &mut Store, a: Address, amt: &Amount, add: bool) -> Ret<Vec<u8>
     let mut s = CoreState::wrap(db);
     let mut b = s.balance(&a)?.unwrap_or_default();
     if !add && b.hacash < *amt {
-        return Err(sys::revertf!(
+        return Err(sys::errf!(
             "address {} balance {} is insufficient, at least {}",
             a.to_json(),
             b.hacash.to_fin_string(),
@@ -92,7 +92,7 @@ fn reference(db: &mut Store, a: Address, amt: &Amount, add: bool) -> Ret<Vec<u8>
         b.hacash.sub_mode_u128(amt)?
     };
     b.hacash.check_store_long()?;
-    s.balance_set(&a, &b);
+    s.balance_set(&a, &b)?;
     if add && blackhole_engulf(&mut s, &a)? {
         let mut flows = HacReconciliation::read(db)?;
         flows.blackhole_burn = flows.blackhole_burn.add_exact(amt)?;

@@ -14,7 +14,79 @@
 use super::protocol;
 use super::*;
 
+pub(super) enum HeightGoal {
+    Minimum(u64),
+    Additional(u64),
+}
+
 impl TestRunner {
+    /// Override FULLNODETEST_LEGACY_HEIGHT=1 for this runner. The default
+    /// advances by consecutive reward-only blocks without test transfers.
+    pub fn set_legacy_height_transfers(&mut self, enabled: bool) {
+        self.legacy_height_transfers = enabled;
+    }
+
+    pub(super) fn ensure_height(
+        &self,
+        context: &mut TestContext,
+        goal: HeightGoal,
+        password: &str,
+        fee: &str,
+        to: &str,
+    ) -> Result<(u64, u64), String> {
+        use crate::mining;
+        let start = self.query_latest_height()?;
+        context.current_block = start;
+        let target = match goal {
+            HeightGoal::Minimum(minimum) => minimum.max(start),
+            HeightGoal::Additional(count) => start
+                .checked_add(count)
+                .ok_or_else(|| format!("height overflow: {start} + {count}"))?,
+        };
+        if target > BlockHeight::MAX {
+            return Err(format!("height overflow: {target}"));
+        }
+        while context.current_block < target {
+            let height = context.current_block;
+            let next = if self.legacy_height_transfers {
+                if mining::pool_pending_count(&self.api_base)? != 0 {
+                    return Err("height advance requires an empty txpool".into());
+                }
+                let actions = [ActionData::new(
+                    1,
+                    "HacToTrs",
+                    serde_json::json!({ "to": to, "zhu": height + 1 }),
+                )];
+                let tx = self.submit_transaction(password, fee, 0, &actions)?;
+                mining::mine_height_transfer(&self.api_base, height, &tx.tx_id)
+            } else {
+                let count = (target - height).min(mining::MAX_ADVANCE_BLOCKS);
+                mining::advance_height(&self.api_base, height, count)
+            };
+            match next {
+                Ok(committed) => {
+                    context.current_block = committed;
+                    self.set_cached_height(committed);
+                }
+                Err(e) => {
+                    // Refresh after partial progress without retrying an uncertain write.
+                    self.set_cached_height(0);
+                    let observed = match self.query_latest_height() {
+                        Ok(h) => {
+                            context.current_block = h;
+                            h.to_string()
+                        }
+                        Err(query) => format!("unknown ({query})"),
+                    };
+                    return Err(format!(
+                        "advancing {start}..{target}, observed height {observed}: {e}"
+                    ));
+                }
+            }
+        }
+        Ok((start, target))
+    }
+
     pub(super) fn transfer_hacd(
         &self,
         password: &str,
@@ -181,19 +253,16 @@ impl TestRunner {
             .map_err(|e| format!("HTTP request failed: {}", e))?
             .text()
             .map_err(|e| format!("Failed to read response: {}", e))?;
-        if let Some(start) = response.find("\"height\":") {
-            let after = &response[start + 9..];
-            let end = after
-                .find(|c: char| !c.is_ascii_digit())
-                .unwrap_or(after.len());
-            let num_str = after[..end].trim();
-            if !num_str.is_empty() {
-                let height: u64 = num_str.parse().map_err(|_| "Invalid height".to_string())?;
-                self.set_cached_height(height);
-                return Ok(height);
-            }
+        let value: serde_json::Value =
+            serde_json::from_str(&response).map_err(|e| format!("Invalid latest response: {e}"))?;
+        if value["ret"] != 0 {
+            return Err(format!("Latest height query failed: {response}"));
         }
-        Err("No height in response".to_string())
+        let height = value["height"]
+            .as_u64()
+            .ok_or_else(|| format!("Invalid latest height: {response}"))?;
+        self.set_cached_height(height);
+        Ok(height)
     }
 
     pub(super) fn ensure_chain_initialized(&self) -> Result<(), String> {

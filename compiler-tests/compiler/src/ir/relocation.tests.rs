@@ -2,8 +2,8 @@
 mod tests {
     use super::*;
     use crate::ir::{
-        FitIR, IRNodeArray, IRNodeTriple, LocatedAssert, boxed, emit_with_map, push_const_ref,
-        push_double_box, push_inst,
+        FitAccess, FitIR, IRNodeArray, IRNodeTriple, SourceOrigin, boxed, emit_with_map,
+        push_double_box, push_inst, push_num,
     };
     use crate::rt::{
         Bytecode::{IRIF, IRWHILE, P0, P1, REQ},
@@ -11,7 +11,6 @@ mod tests {
     };
     fn branch(then: Box<FitIR>, otherwise: Box<FitIR>) -> Box<FitIR> {
         boxed(IRNodeTriple {
-            hrtv: false,
             inst: IRIF,
             subx: push_inst(P1),
             suby: then,
@@ -23,28 +22,47 @@ mod tests {
         let mut refs = C9BodyRecord::default();
         let mut check = |line| {
             *refs.ref_counts.entry("flag".into()).or_default() += 1;
-            let flag = push_const_ref(push_inst(P1), "flag".into());
-            let node = push_double_box(REQ, flag, push_inst(P0));
-            if located {
-                boxed(LocatedAssert {
-                    node,
-                    span: TokenSpan {
-                        file: 3,
-                        line,
-                        col: 8,
-                        ..TokenSpan::NONE
-                    },
-                })
-            } else {
-                node
-            }
+            push_double_box(REQ, push_num(line), push_inst(P1))
         };
         let mut inner = IRNodeArray::new_block();
         inner.extend([check(2), branch(check(3), check(4)), check(5)]);
         let loop_node = push_double_box(IRWHILE, push_inst(P1), boxed(inner));
         let mut outer = IRNodeArray::new_block();
         outer.extend([check(1), branch(loop_node, check(6)), check(7)]);
-        let (code, map) = emit_with_map(&outer).unwrap();
+        let mut origins = vec![];
+        let mut stack: Vec<&FitIR> = outer.subs.iter().rev().map(Box::as_ref).collect();
+        let mut count = 1;
+        let mut line = 1;
+        while let Some(node) = stack.pop() {
+            if node.opcode() == Some(REQ) {
+                let span = TokenSpan {
+                    file: 3,
+                    line,
+                    col: 8,
+                    ..TokenSpan::NONE
+                };
+                if located {
+                    origins.push(SourceOrigin {
+                        node: count,
+                        source: Origin::Assertion(span),
+                        span: Some(span),
+                        expected: Box::default(),
+                    });
+                }
+                origins.push(SourceOrigin {
+                    node: count + 2,
+                    source: Origin::Constant("flag".into()),
+                    span: None,
+                    expected: Box::new([P1 as u8]),
+                });
+                line += 1;
+            }
+            count += 1;
+            stack.extend(node.inputs().into_iter().rev());
+        }
+        let mut source = crate::rt::SourceMap::default();
+        source.set_origins(count, origins);
+        let (code, map) = emit_with_map(&outer, &source).unwrap();
         let (record, sites) = refs.finish(&code, map).unwrap();
         (code, record, sites)
     }
@@ -61,7 +79,7 @@ mod tests {
 
         // Each branch emits its else arm first. Both the loop and the inner
         // branch begin at a nonzero offset in their respective buffers.
-        let expected = [(2, 1), (9, 6), (19, 2), (26, 4), (32, 3), (35, 5), (41, 7)];
+        let expected = [(2, 1), (10, 6), (20, 2), (28, 4), (34, 3), (38, 5), (45, 7)];
         assert_eq!(sites.len(), expected.len());
         assert_eq!(record.regions.len(), expected.len());
         assert_eq!(constants.regions.len(), expected.len());
@@ -81,7 +99,7 @@ mod tests {
             assert_eq!(bytes[pc], REQ as u8);
             for region in [&record.regions[idx], &constants.regions[idx]] {
                 assert_eq!(region.name.as_ref(), "flag");
-                assert_eq!((region.start, region.end), (pc - 2, pc - 1));
+                assert_eq!((region.start, region.end), (pc - 1, pc));
                 assert_eq!(bytes[region.start], P1 as u8);
             }
         }
@@ -118,9 +136,44 @@ mod tests {
         first.ref_counts.insert("a".into(), 1);
         let mut second = C9BodyRecord::default();
         second.ref_counts.insert("b".into(), 3);
-        let (b, _) = second.finish(&[], vec![]).unwrap();
-        let (a, _) = first.finish(&[], vec![]).unwrap();
+        let region = |name: &str, index: usize| Mapping {
+            source: Origin::Constant(name.into()),
+            node: index,
+            expanded_from: None,
+            span: None,
+            bytes: index..index + 1,
+        };
+        // Even an entirely missing region table is an error on bytecode paths.
+        assert!(first.clone().finish(&[P1 as u8], vec![]).is_err());
+        let (b, _) = second
+            .finish(&[P1 as u8; 3], (0..3).map(|i| region("b", i)).collect())
+            .unwrap();
+        let (a, _) = first.finish(&[P1 as u8], vec![region("a", 0)]).unwrap();
         assert_eq!(a.ref_counts, [("a".into(), 1)].into());
         assert_eq!(b.ref_counts, [("b".into(), 3)].into());
     }
+}
+
+#[cfg(test)]
+#[test]
+fn zero_length_expansion_is_valid_only_for_inline_metadata() {
+    use crate::ir::{Mapping, Origin};
+    let at = |source| Mapping {
+        source,
+        node: 1,
+        expanded_from: None,
+        bytes: 0..0,
+        span: None,
+    };
+    assert!(
+        C9BodyRecord::default()
+            .finish(&[], vec![at(Origin::Inline("noop".into()))])
+            .is_ok()
+    );
+    let mut refs = C9BodyRecord::default();
+    refs.ref_counts.insert("X".into(), 1);
+    assert!(
+        refs.finish(&[], vec![at(Origin::Constant("X".into()))])
+            .is_err()
+    );
 }

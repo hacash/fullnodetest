@@ -211,7 +211,7 @@ pub fn register(registry: &mut TestRegistry) {
             ],
         ));
         steps.push(verify_failure(
-            "ActDisabled(363): action not supported in current call context",
+            "ActDisabled(223): action not supported in current call context",
         ));
         steps.push(sandbox("hits_b"));
         steps.push(equals("0"));
@@ -221,7 +221,7 @@ pub fn register(registry: &mut TestRegistry) {
             metadata: TestMetadata::new(
                 "DEF.4",
                 "ACTION inside the deferred frame refused (TopOnly gate)",
-                "Drain frames run outside the action window: ActDisabled(363), tx aborts clean",
+                "Drain frames run outside the action window: ActDisabled(223), tx aborts clean",
                 TestCategory::Permission,
                 ExpectedOutcome::Failure,
                 TestPriority::P1,

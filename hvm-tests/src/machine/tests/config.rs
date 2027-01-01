@@ -153,12 +153,12 @@ fn interleaved_transactions_and_volatile_rollback() {
     run(&mut first, &mut first_ctx, &put(42)).unwrap();
     run(&mut second, &mut second_ctx, read).unwrap();
     let err = run(&mut first, &mut first_ctx, read).unwrap_err();
-    assert!(err.is_revert() && err.msg.contains("code 42"), "{err:?}");
+    assert!(err.is_fault() && err.msg.contains("code 42"), "{err:?}");
     first.begin_scope().unwrap(); // warm
     run(&mut first, &mut first_ctx, &put(21)).unwrap();
     first.end_scope(Err(sys::ErrorKind::Revert)).unwrap();
     let err = run(&mut first, &mut first_ctx, read).unwrap_err();
-    assert!(err.is_revert() && err.msg.contains("code 42"), "{err:?}");
+    assert!(err.is_fault() && err.msg.contains("code 42"), "{err:?}");
     first.end_scope(Ok(())).unwrap();
     let gas_before_rollback = first_ctx.gas().used();
     first.end_scope(Err(sys::ErrorKind::Revert)).unwrap();
@@ -238,7 +238,7 @@ fn mainnet_test_external_preserves_packed_arguments_and_falls_back() {
     let disabled = run(&mut machine(), &mut ctx, non_tail.clone(), None).unwrap_err();
     let on_chain_cost = ctx.gas().used() - before;
     assert!(
-        disabled.is_revert() && disabled.msg.contains("code 11"),
+        disabled.is_fault() && disabled.msg.contains("code 11"),
         "{disabled:?}"
     );
     let mut external = External {

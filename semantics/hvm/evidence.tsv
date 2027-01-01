@@ -1,0 +1,11 @@
+relation	local_key	input_bindings	required_expectation	discriminator
+entry	eid	parent_eid,tx_no,action_path,entry_kind,abst_id,source,recipient,owner,argv_typed,scope	entry_depth_before,start_fn_depth,context,first_event,last_event,settle,status_type,status_value,fault_class	Ordered sibling entry and restoration of the suspended caller
+frame	eid,fid,activation	parent_fid,caller_pc,opcode,target,selector,called_effect,current_effect	callee_effect,depth,this,context,code_owner,library_owner,scope_owner,return_to,output_contract	New frame or replacement, workspace and depth
+resolution	eid,fid,activation,visit	anchor,revision,slot,effective_selector,candidates	visited,hit,owner,visibility,expected_abi,editions,invalidation,admitted	Local override, first matching parent and edition invalidation
+ext	eid,fid,activation,seq	family,kind,entry_kind,effect,depth,input_stack,body,role	allowed,dispatched,handler,hook_order,scope,return_type,output_stack,fee_reason	Permission gate, business handler or result conversion
+witness	tx_no,registration	script_ref,library_refs,proof_ref,witness_ref	owner,registered_at,uses,retained_at_restore,cleared_at_end	Separate registrations and authorization attempts
+intent	tx_no,epoch,seq	owner,binding_stack,operation,typed_key	allocated_id,bound_id,scope,old_value,new_value,closed,restored_to	No scope, explicit unbound scope or bound identity
+deferred	tx_no,epoch,seq	current_auth,caller,instance_addr,scope	unique_key,seen_before,queue_before,transition,queue_after,seen_after,callback_eid	Track registration, restore, drain and invocation separately
+restore	tx_no,epoch	layer,parent_epoch,mark,stage	before,after,restored,retained,discarded,restore_failure	Previously cold, newly initialized or already warm
+status_read	eid,fid,activation,seq	state_owner,key_hex,operation	was_present,before_type,before_value,after_type,after_value,expires,visibility,parent_rollback	State owner may differ from code owner
+gas	tx_no,seq	eid,activation,stage,charge_source,price_ref	bucket,used_before,debit,credit,used_after,spent,rebatable,reverted,settled	Reserved, spent, credited and committed amounts counted once

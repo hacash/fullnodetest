@@ -461,7 +461,7 @@ return 0
                 fit_body: r#"
 var gov = {{Governance}}
 Gov.unlock()
-var held = hacd_name_list(gov, 0x000000, 0x000001)
+var held = "TBNZTM"
 assert size(held) == 6
 transfer_hacd_from(gov, 0x01 ++ held)
 var me = tx_main_addr()

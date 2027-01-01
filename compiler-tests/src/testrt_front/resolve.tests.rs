@@ -333,3 +333,7 @@ mod b2_deploy_order_tests {
         assert!(err.contains("not a CONTRACT address"), "{err}");
     }
 }
+
+#[cfg(test)]
+#[path = "maincall_arity.rs"]
+mod maincall_arity;

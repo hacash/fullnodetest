@@ -54,14 +54,6 @@ fn ok() -> TestStep {
         assertion: Assertion::TxSuccess,
     }
 }
-fn fail() -> TestStep {
-    TestStep::Verify {
-        description: "must fail".into(),
-        assertion: Assertion::TxFailure {
-            error_contains: None,
-        },
-    }
-}
 fn expect_reject(what: &str, error_contains: &str) -> TestStep {
     TestStep::Verify {
         description: format!("Verify rejection: {what}"),
@@ -153,23 +145,23 @@ pub fn register(r: &mut TestRegistry) {
                 fee: "1:248".into(),
                 gas_max: 64,
                 actions: vec![ActionData::new(
-                    7,
-                    "DiaToTrs",
+                    10,
+                    "SatToTrs",
                     serde_json::json!({
                         "to": "1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9",
-                        "diamonds": "AAAAAA"
+                        "amount": 5_000_000_000_001u64
                     }),
                 )],
             },
             m(),
-            fail(),
+            expect_reject("SAT overdraft", "is insufficient, at least 5000000000001"),
         ],
     }));
 
     r.register(Box::new(SimpleTestCase {
         metadata: TestMetadata::new(
             "FN.SEC.DEPL.1",
-            "Invalid bytecode deploy",
+            "Missing function on a deployed empty contract",
             "",
             TestCategory::Contract,
             ExpectedOutcome::Failure,
@@ -189,7 +181,7 @@ pub fn register(r: &mut TestRegistry) {
                 fit_body: "E.nonexistent()\nreturn 0".to_string(),
             },
             m(),
-            fail(),
+            expect_reject("missing selector", "CallNotExist(321)"),
         ],
     }));
 }

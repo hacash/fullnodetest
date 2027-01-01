@@ -857,7 +857,7 @@ result = ok
 
 [bridge::halt_post_release_revert#2]
 gas = compute 116 resource 14 storage 0
-failure = {"cause":605,"code":605,"exit":"revert","host":{"action":13,"class":null,"code":0,"origin":0,"revert":true},"kind":"other","origin":5,"stage":"host","vm":605}
+failure = {"cause":1,"code":1,"exit":"fault","host":{"action":13,"class":null,"code":0,"origin":0,"revert":true},"kind":"other","origin":5,"stage":"host","vm":1}
 result = ok
 
 [bridge::halt_post_setpaused_revert#1]
@@ -1481,7 +1481,7 @@ result = ok
 
 [bridge::release_revert_nonce_skip#3]
 gas = compute 116 resource 14 storage 0
-failure = {"cause":605,"code":605,"exit":"revert","host":{"action":13,"class":null,"code":0,"origin":0,"revert":true},"kind":"other","origin":5,"stage":"host","vm":605}
+failure = {"cause":1,"code":1,"exit":"fault","host":{"action":13,"class":null,"code":0,"origin":0,"revert":true},"kind":"other","origin":5,"stage":"host","vm":1}
 result = ok
 
 [bridge::release_revert_nonce_skip#4]

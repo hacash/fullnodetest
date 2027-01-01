@@ -114,7 +114,7 @@ fn insufficient_fee_fails_whole_tx_with_zero_state_change() {
     let lock = lock_text(&dir);
     let entry = block(&lock, "wp9b::root_fee_insufficient");
     // Zero-state: the set balance is the only ledger line (no fee movement
-    // and no gas burn survive the discard), and the receipt is a revert.
+    // and no gas burn survive the discard), and the receipt is a fault.
     assert!(entry.contains("hac alice = 5:240"), "{entry}");
     assert!(
         !entry.contains(" -> "),
@@ -135,7 +135,7 @@ fn insufficient_fee_fails_whole_tx_with_zero_state_change() {
         .collect();
     assert_eq!(
         failures,
-        [serde_json::json!({"code": 0, "exit": "revert", "origin": 0, "stage": "transaction"})],
+        [serde_json::json!({"code": 0, "exit": "fault", "origin": 0, "stage": "transaction"})],
         "{entry}"
     );
     let streams = format!("{}\n{}", o.stdout, o.stderr);

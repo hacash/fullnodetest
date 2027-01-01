@@ -557,6 +557,11 @@ fn data10_contract() -> String {
         return v as u64
     }
 
+    function external ircode unconverted_nil() -> u64 {
+        var v = nil
+        return v
+    }
+
     function external ircode unsafe_nil_direct_cast() -> u64 {
         var v = nil
         return v as u64
@@ -586,6 +591,19 @@ fn data10_contract() -> String {
     }
 "#,
     )
+}
+
+fn reject_sandbox(contract: &str, function: &str, error: &str) -> TestStep {
+    TestStep::ExpectStepFailure {
+        description: format!("Reject {contract}.{function}"),
+        error_contains: Some(error.into()),
+        step: Box::new(TestStep::SandboxCall {
+            description: format!("Call {function}"),
+            contract_key: contract.into(),
+            function: function.into(),
+            params: String::new(),
+        }),
+    }
 }
 
 fn nested_compo_contract(contract_name: &str, function_body: &str) -> String {
@@ -628,7 +646,7 @@ fn nested_compo_verify(function: &str, expected: &str, expect_fail: bool) -> Tes
         TestStep::Verify {
             description: format!("{} must be rejected", function),
             assertion: Assertion::TxFailure {
-                error_contains: None,
+                error_contains: Some("CastBeValueFail(506)".into()),
             },
         }
     } else {
@@ -1313,64 +1331,20 @@ pub fn register(registry: &mut TestRegistry) {
             TestStep::MintBlockDrain {
                 description: "Drain pool".to_string(),
             },
+            reject_sandbox("Data7Contract", "deep_nest_tuple_3", "CastBeValueFail(506)"),
+            reject_sandbox("Data7Contract", "deep_nest_tuple_4", "CastBeValueFail(506)"),
+            reject_sandbox("Data7Contract", "deep_nest_tuple_5", "CastBeValueFail(506)"),
+            reject_sandbox("Data7Contract", "deep_nest_tuple_reverse", "CastBeValueFail(506)"),
             TestStep::SandboxCall {
-                description: "3-level deep tuple: item_get chain returns 2".to_string(),
-                contract_key: "Data7Contract".to_string(),
-                function: "deep_nest_tuple_3".to_string(),
-                params: "".to_string(),
-            },
-            TestStep::Verify {
-                description: "3-level tuple nesting returns 2".to_string(),
-                assertion: Assertion::TxFailure {
-                    error_contains: None,
-                },
-            },
-            TestStep::SandboxCall {
-                description: "4-level deep tuple: item_get chain returns 20".to_string(),
-                contract_key: "Data7Contract".to_string(),
-                function: "deep_nest_tuple_4".to_string(),
-                params: "".to_string(),
-            },
-            TestStep::Verify {
-                description: "4-level tuple nesting returns 20".to_string(),
-                assertion: Assertion::TxFailure {
-                    error_contains: None,
-                },
-            },
-            TestStep::SandboxCall {
-                description: "5-level deep tuple: returns 2".to_string(),
-                contract_key: "Data7Contract".to_string(),
-                function: "deep_nest_tuple_5".to_string(),
-                params: "".to_string(),
-            },
-            TestStep::Verify {
-                description: "5-level tuple nesting returns 2".to_string(),
-                assertion: Assertion::TxFailure {
-                    error_contains: None,
-                },
-            },
-            TestStep::SandboxCall {
-                description: "3-level reverse: returns 10".to_string(),
-                contract_key: "Data7Contract".to_string(),
-                function: "deep_nest_tuple_reverse".to_string(),
-                params: "".to_string(),
-            },
-            TestStep::Verify {
-                description: "Reverse tuple nesting returns 10".to_string(),
-                assertion: Assertion::TxFailure {
-                    error_contains: None,
-                },
-            },
-            TestStep::SandboxCall {
-                description: "Symmetric nested tuples: returns 2".to_string(),
+                description: "Reject deep_nest_tuple_symmetric before accessing its result".to_string(),
                 contract_key: "Data7Contract".to_string(),
                 function: "deep_nest_tuple_symmetric".to_string(),
                 params: "".to_string(),
             },
             TestStep::Verify {
-                description: "Symmetric tuple nesting returns 2".to_string(),
+                description: "Reject deep_nest_tuple_symmetric before accessing its result".to_string(),
                 assertion: Assertion::TxFailure {
-                    error_contains: None,
+                    error_contains: Some("CastBeValueFail(506)".into()),
                 },
             },
         ],
@@ -1608,15 +1582,15 @@ pub fn register(registry: &mut TestRegistry) {
                 },
             },
             TestStep::SandboxCall {
-                description: "clone tuple: item_get(c, 0) = 1".to_string(),
+                description: "Attempt to clone a tuple".to_string(),
                 contract_key: "Data9Contract".to_string(),
                 function: "test_clone_tuple".to_string(),
                 params: "".to_string(),
             },
             TestStep::Verify {
-                description: "Clone tuple returns correct element".to_string(),
+                description: "Tuple clone requires a list or map".to_string(),
                 assertion: Assertion::TxFailure {
-                    error_contains: None,
+                    error_contains: Some("CompoOpNotMatch(514)".into()),
                 },
             },
             TestStep::SandboxCall {
@@ -1637,8 +1611,8 @@ pub fn register(registry: &mut TestRegistry) {
     registry.register(Box::new(SimpleTestCase {
         metadata: TestMetadata::new(
             "DATA.10",
-            "Invalid type casts: nil as u64, empty collection as u64",
-            "Verify VM rejects unsafe casts: nil as u64 without check, OOB list/tuple item_get as u64",
+            "Explicit nil conversion and missing container elements",
+            "Explicit nil conversion yields zero. Invalid item_get fails before a nil guard or cast can run.",
             TestCategory::Opcode,
             ExpectedOutcome::Failure,
             TestPriority::P1,
@@ -1683,101 +1657,36 @@ pub fn register(registry: &mut TestRegistry) {
                     expected: "99".to_string(),
                 },
             },
-            TestStep::SandboxCall {
-                description: "Safe OOB list: returns 0 for index 5 on [1,2,3]".to_string(),
-                contract_key: "Data10Contract".to_string(),
-                function: "safe_oob_list".to_string(),
-                params: "".to_string(),
-            },
-            TestStep::Verify {
-                description: "Safe OOB list access returns 0".to_string(),
-                assertion: Assertion::TxFailure {
-                    error_contains: None,
-                },
-            },
-            TestStep::SandboxCall {
-                description: "Safe missing map key: returns 0 for key 'z' on {'a':1}".to_string(),
-                contract_key: "Data10Contract".to_string(),
-                function: "safe_missing_map_key".to_string(),
-                params: "".to_string(),
-            },
-            TestStep::Verify {
-                description: "Safe missing map key returns 0".to_string(),
-                assertion: Assertion::TxFailure {
-                    error_contains: None,
-                },
-            },
-            TestStep::SandboxCall {
-                description: "Safe empty list: returns 0".to_string(),
-                contract_key: "Data10Contract".to_string(),
-                function: "safe_empty_list_get".to_string(),
-                params: "".to_string(),
-            },
-            TestStep::Verify {
-                description: "Safe empty list returns 0".to_string(),
-                assertion: Assertion::TxFailure {
-                    error_contains: None,
-                },
-            },
-            TestStep::SandboxCall {
-                description: "Safe OOB tuple: returns 0 for nil guard on index 1".to_string(),
-                contract_key: "Data10Contract".to_string(),
-                function: "safe_empty_tuple_get".to_string(),
-                params: "".to_string(),
-            },
-            TestStep::Verify {
-                description: "Safe OOB tuple returns 0".to_string(),
-                assertion: Assertion::TxFailure {
-                    error_contains: None,
-                },
-            },
+            reject_sandbox("Data10Contract", "safe_oob_list", "CompoNoFindItem(516)"),
+            reject_sandbox("Data10Contract", "safe_missing_map_key", "CompoNoFindItem(516)"),
+            reject_sandbox("Data10Contract", "safe_empty_list_get", "CompoNoFindItem(516)"),
+            reject_sandbox("Data10Contract", "safe_empty_tuple_get", "CompoNoFindItem(516)"),
 
             TestStep::SandboxCall {
-                description: "Unsafe: nil as u64 without is-nil check (must fail)".to_string(),
+                description: "Cast nil directly to u64".to_string(),
                 contract_key: "Data10Contract".to_string(),
                 function: "unsafe_nil_direct_cast".to_string(),
                 params: "".to_string(),
             },
             TestStep::Verify {
-                description: "nil as u64 without check => VM rejection".to_string(),
-                assertion: Assertion::TxFailure {
-                    error_contains: None,
+                description: "Explicit conversion of nil to u64 returns zero".to_string(),
+                assertion: Assertion::ReturnEquals {
+                    expected: "0".into(),
                 },
             },
+            reject_sandbox("Data10Contract", "unconverted_nil", "check output failed"),
+            reject_sandbox("Data10Contract", "unsafe_empty_list_return", "CompoNoFindItem(516)"),
+            reject_sandbox("Data10Contract", "unsafe_empty_tuple_return", "CompoNoFindItem(516)"),
             TestStep::SandboxCall {
-                description: "Unsafe: empty list item_get(0) as u64 without nil guard (must fail)".to_string(),
-                contract_key: "Data10Contract".to_string(),
-                function: "unsafe_empty_list_return".to_string(),
-                params: "".to_string(),
-            },
-            TestStep::Verify {
-                description: "Empty list nil-to-u64 => VM rejection".to_string(),
-                assertion: Assertion::TxFailure {
-                    error_contains: None,
-                },
-            },
-            TestStep::SandboxCall {
-                description: "Unsafe: OOB tuple item_get(1) as u64 without nil guard (must fail)".to_string(),
-                contract_key: "Data10Contract".to_string(),
-                function: "unsafe_empty_tuple_return".to_string(),
-                params: "".to_string(),
-            },
-            TestStep::Verify {
-                description: "OOB tuple nil-to-u64 => VM rejection".to_string(),
-                assertion: Assertion::TxFailure {
-                    error_contains: None,
-                },
-            },
-            TestStep::SandboxCall {
-                description: "Unsafe: OOB list item_get(100) as u64 without nil guard (must fail)".to_string(),
+                description: "Reject unsafe_oob_list_direct before accessing its result".to_string(),
                 contract_key: "Data10Contract".to_string(),
                 function: "unsafe_oob_list_direct".to_string(),
                 params: "".to_string(),
             },
             TestStep::Verify {
-                description: "OOB nil-to-u64 => VM rejection".to_string(),
+                description: "Reject unsafe_oob_list_direct before accessing its result".to_string(),
                 assertion: Assertion::TxFailure {
-                    error_contains: None,
+                    error_contains: Some("CompoNoFindItem(516)".into()),
                 },
             },
         ],
@@ -2370,11 +2279,28 @@ pub fn register(registry: &mut TestRegistry) {
             ExpectedOutcome::Failure,
             TestPriority::P1,
         ),
-        contracts: vec![make_contract_source(
-            "Data30TypedTupleParam",
-            &nested_compo_contract(
+        contracts: vec![
+            make_contract_source(
+                "Data30Scalars",
+                &nested_compo_contract(
+                    "Data30Scalars",
+                    r#"
+    function take_pair(a: u64, b: u64) -> u64 {
+        return a * 10 + b
+    }
+
+    function external ircode unpack_pair() -> u64 {
+        var t = tuple { 1 as u64, 2 as u64 }
+        return self::take_pair(item_get(t, 0) as u64, item_get(t, 1) as u64)
+    }
+"#,
+                ),
+            ),
+            make_contract_source(
                 "Data30TypedTupleParam",
-                r#"
+                &nested_compo_contract(
+                    "Data30TypedTupleParam",
+                    r#"
     function take_tuple(t: tuple) -> u64 {
         return item_get(t, 0) as u64
     }
@@ -2384,39 +2310,44 @@ pub fn register(registry: &mut TestRegistry) {
         return self::take_tuple(t)
     }
 "#,
+                ),
             ),
-        )],
-        steps: {
-            // Unrolled nested_compo_probe_steps: the deploy itself is the
-            // expected failure (tuple-typed func argv is a compile error),
-            // so the TxFailure label sits directly after the deploy.
-            let steps = vec![
-                TestStep::DeployContract {
-                    contract_name: "Data30TypedTupleParam".to_string(),
-                    description: "Deploy nested tuple/compo probe contract".to_string(),
-                    gas_max: None,
+        ],
+        steps: vec![
+            TestStep::DeployContract {
+                contract_name: "Data30Scalars".into(),
+                description: "Deploy the unpacked scalar control".into(),
+                gas_max: None,
+            },
+            TestStep::MintBlock {
+                description: "Mint the scalar control".into(),
+            },
+            TestStep::CallContractFitsh {
+                description: "Pass both tuple fields as scalar arguments".into(),
+                password: "123457".into(),
+                fee: "1:248".into(),
+                gas_max: 64,
+                lib_bindings: vec![("C".into(), "Data30Scalars".into())],
+                fit_body: "assert C.unpack_pair() == 12\nreturn 0".into(),
+            },
+            TestStep::MintBlock {
+                description: "Mint the checked call".into(),
+            },
+            TestStep::Verify {
+                description: "Confirm scalar arguments work in a signed transaction".into(),
+                assertion: Assertion::SubmittedTxMined { offset_from_end: 0 },
+            },
+            TestStep::DeployContract {
+                contract_name: "Data30TypedTupleParam".into(),
+                description: "Compile the tuple-typed parameter".into(),
+                gas_max: None,
+            },
+            TestStep::Verify {
+                description: "Reject tuple-typed parameters during compilation".into(),
+                assertion: Assertion::TxFailure {
+                    error_contains: Some("Value Type Tuple cannot be func argv".into()),
                 },
-                TestStep::Verify {
-                    description: "Verify rejection: tuple-typed func argv refused".to_string(),
-                    assertion: Assertion::TxFailure {
-                        error_contains: Some("Value Type Tuple cannot be func argv".to_string()),
-                    },
-                },
-                TestStep::MintBlock {
-                    description: "Mint deployment".to_string(),
-                },
-                TestStep::MintBlockDrain {
-                    description: "Drain pool".to_string(),
-                },
-                TestStep::SandboxCall {
-                    description: "Call typed_tuple_param_rejected".to_string(),
-                    contract_key: "Data30TypedTupleParam".to_string(),
-                    function: "typed_tuple_param_rejected".to_string(),
-                    params: "".to_string(),
-                },
-                nested_compo_verify("typed_tuple_param_rejected", "1", false),
-            ];
-            steps
-        },
+            },
+        ],
     }));
 }

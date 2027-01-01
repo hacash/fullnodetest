@@ -73,7 +73,7 @@ pub fn register(registry: &mut TestRegistry) {
             64,
         ));
         steps.push(verify(Some(
-            "CallNotExist(451): abst call PayableHAC not found",
+            "CallNotExist(321): abst call PayableHAC not found",
         )));
         registry.register(Box::new(SimpleTestCase {
             metadata: TestMetadata::new(
@@ -100,7 +100,7 @@ pub fn register(registry: &mut TestRegistry) {
             64,
         ));
         steps.push(verify(Some(
-            "CallNotExist(451): abst call PayableHAC not found",
+            "CallNotExist(321): abst call PayableHAC not found",
         )));
         registry.register(Box::new(SimpleTestCase {
             metadata: TestMetadata::new(
@@ -134,7 +134,7 @@ pub fn register(registry: &mut TestRegistry) {
             64,
         ));
         steps.push(verify(Some(
-            "CallNotExist(451): abst call PermitHAC not found",
+            "CallNotExist(321): abst call PermitHAC not found",
         )));
         registry.register(Box::new(SimpleTestCase {
             metadata: TestMetadata::new(

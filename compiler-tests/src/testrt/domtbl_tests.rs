@@ -183,9 +183,10 @@ fn unbound_slots_fail_deterministically_never_oob() {
         let err = run_root(&mut host, codes)
             .0
             .expect_err(&format!("lib {lib} has no binding and no table entry"));
+        let code = vmwire::rt::ItrErrCode::CallLibIdxOverflow.sys_code();
         assert!(
-            err.contains("52"),
-            "lib {lib}: the CallLibIdxOverflow(52) face is deterministic: {err}"
+            err.contains(&format!("CallLibIdxOverflow({code})")),
+            "lib {lib}: expected CallLibIdxOverflow({code}), got {err}"
         );
     }
 }

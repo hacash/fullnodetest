@@ -130,3 +130,16 @@ fn role_derivation_nested_validation_and_casts_are_chain_local() {
     assert!(Value::Bytes(vec![0; 21]).cast_addr(&a).is_err());
     assert!(Value::Address(Address::default()).cast_addr(&a).is_err());
 }
+
+#[test]
+fn type_from_address_requires_exact_length() {
+    use vmwire::rt::{ItrErrCode, ValueTy};
+    use vmwire::{ChainPolicy, Signer};
+
+    let policy = ChainPolicy::from_bits(1, Signer::Version(0)).unwrap();
+    let decode = |len| Value::type_from(ValueTy::Address, vec![0; len], &policy);
+    assert!(matches!(decode(Address::SIZE), Ok(Value::Address(_))));
+    for len in [Address::SIZE - 1, Address::SIZE + 1, Address::SIZE * 2] {
+        assert_eq!(decode(len).unwrap_err().0, ItrErrCode::CastParamFail);
+    }
+}

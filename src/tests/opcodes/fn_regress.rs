@@ -375,7 +375,7 @@ fn register_e4(r: &mut TestRegistry) {
             ));
             s.push(expect_reject(
                 "defer without Deferred definition",
-                "CallNotExist(451): abst call Deferred not found in",
+                "CallNotExist(321): abst call Deferred not found in",
             ));
             s
         },

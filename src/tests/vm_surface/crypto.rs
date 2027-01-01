@@ -493,6 +493,10 @@ impl Vectors {
     }
 
     pub fn group_src(&self, group: &str) -> Vec<ContractSource> {
+        vec![self.group_contract(group)]
+    }
+
+    fn group_contract(&self, group: &str) -> ContractSource {
         let names: &[&str] = match group {
             "mr" => &[
                 "mr_identity_and_ordered_depth1",
@@ -594,7 +598,7 @@ impl Vectors {
         }
         let cname = Self::group_name(group);
         let src = format!("use pragma 0.1.0\n\ncontract {cname} {{\n{body}}}\n");
-        vec![make_contract_source(cname, &src)]
+        make_contract_source(cname, &src)
     }
 
     fn probes(&self) -> Vec<String> {
@@ -1079,8 +1083,7 @@ pub fn register(registry: &mut TestRegistry) {
             _ => "mr",
         }
     };
-    let cname = |id: &str| Vectors::group_name(group_of(id));
-    let sources = |id: &str| v.group_src(group_of(id));
+    let source = |id: &str| v.group_contract(group_of(id));
 
     let positives: Vec<(&str, &str, &str, &str)> = vec![
         (
@@ -1181,9 +1184,7 @@ pub fn register(registry: &mut TestRegistry) {
         ),
     ];
     for (id, name, description, function) in positives {
-        let mut steps = deploy_steps(cname(id), &format!("Deploy {}", cname(id)));
-        steps.extend(assert_returns_one(cname(id), function, description));
-        register_success(registry, id, name, description, sources(id), steps);
+        chain::success(registry, id, name, description, source(id), function);
     }
 
     let mut secp_cases: Vec<(String, String, String, String)> = Vec::new();
@@ -1209,58 +1210,39 @@ pub fn register(registry: &mut TestRegistry) {
     }
     for (id, name, description, probe) in &secp_cases {
         let is_positive = !name.contains("rejected");
-        let mut steps = deploy_steps(cname(id), &format!("Deploy {}", cname(id)));
         if is_positive {
-            steps.extend(assert_returns_one(cname(id), probe, description));
-            register_success(registry, id, name, description, sources(id), steps);
+            chain::success(registry, id, name, description, source(id), probe);
         } else {
-            steps.push(sandbox_step(cname(id), probe, description));
-            register_revert(
+            chain::rejection(
                 registry,
                 id,
                 name,
                 description,
-                sources(id),
-                steps,
+                source(id),
+                probe,
                 "NativeFuncError(601): secp256k1_recover invalid signature or recovery id",
             );
         }
     }
 
     match &v.secp_other_outcome {
-        RecoverOutcome::Key(_) => {
-            let mut steps = deploy_steps(cname("VMS.14.5"), "Deploy VmSecp");
-            steps.extend(assert_returns_one(
-                cname("VMS.14.5"),
-                "secp_other_signature",
-                "a signature made for a different digest recovers a different, pinned key",
-            ));
-            register_success(
-                registry,
-                "VMS.14.5",
-                "secp256k1_recover cross-digest recovers other key",
-                "a signature made for another digest never yields the true key and its own recovery is pinned",
-                sources("VMS.14.5"),
-                steps,
-            );
-        }
-        RecoverOutcome::Fault(_) => {
-            let mut steps = deploy_steps(cname("VMS.14.5"), "Deploy VmSecp");
-            steps.push(sandbox_step(
-                cname("VMS.14.5"),
-                "secp_other_signature",
-                "a signature made for a different digest does not recover at all",
-            ));
-            register_revert(
-                registry,
-                "VMS.14.5",
-                "secp256k1_recover cross-digest rejected",
-                "a signature made for another digest never yields any public key over this digest",
-                sources("VMS.14.5"),
-                steps,
-                "NativeFuncError(601): secp256k1_recover invalid signature or recovery id",
-            );
-        }
+        RecoverOutcome::Key(_) => chain::success(
+            registry,
+            "VMS.14.5",
+            "secp256k1_recover cross-digest recovers other key",
+            "a signature made for another digest never yields the true key and its own recovery is pinned",
+            source("VMS.14.5"),
+            "secp_other_signature",
+        ),
+        RecoverOutcome::Fault(_) => chain::rejection(
+            registry,
+            "VMS.14.5",
+            "secp256k1_recover cross-digest rejected",
+            "a signature made for another digest never yields any public key over this digest",
+            source("VMS.14.5"),
+            "secp_other_signature",
+            "NativeFuncError(601): secp256k1_recover invalid signature or recovery id",
+        ),
     }
 
     let reverts: Vec<(&str, &str, &str, &str)> = vec![
@@ -1530,9 +1512,7 @@ pub fn register(registry: &mut TestRegistry) {
         ),
     ];
     for (id, name, function, expected) in reverts {
-        let mut steps = deploy_steps(cname(id), &format!("Deploy {}", cname(id)));
-        steps.push(sandbox_step(cname(id), function, name));
-        register_revert(registry, id, name, name, sources(id), steps, expected);
+        chain::rejection(registry, id, name, name, source(id), function, expected);
     }
 
     let vs_positives: Vec<(&str, &str, &str, &str)> = vec![
@@ -1562,9 +1542,7 @@ pub fn register(registry: &mut TestRegistry) {
         ),
     ];
     for (id, name, description, function) in vs_positives {
-        let mut steps = deploy_steps(cname(id), &format!("Deploy {}", cname(id)));
-        steps.extend(assert_returns_one(cname(id), function, description));
-        register_success(registry, id, name, description, sources(id), steps);
+        chain::success(registry, id, name, description, source(id), function);
     }
 
     let vs_reverts: Vec<(&str, &str, &str, &str)> = vec![
@@ -1594,9 +1572,7 @@ pub fn register(registry: &mut TestRegistry) {
         ),
     ];
     for (id, name, function, expected) in vs_reverts {
-        let mut steps = deploy_steps(cname(id), &format!("Deploy {}", cname(id)));
-        steps.push(sandbox_step(cname(id), function, name));
-        register_revert(registry, id, name, name, sources(id), steps, expected);
+        chain::rejection(registry, id, name, name, source(id), function, expected);
     }
 
     let hash_positives: Vec<(&str, &str, &str, &str)> = vec![
@@ -1614,9 +1590,7 @@ pub fn register(registry: &mut TestRegistry) {
         ),
     ];
     for (id, name, description, function) in hash_positives {
-        let mut steps = deploy_steps(cname(id), &format!("Deploy {}", cname(id)));
-        steps.extend(assert_returns_one(cname(id), function, description));
-        register_success(registry, id, name, description, sources(id), steps);
+        chain::success(registry, id, name, description, source(id), function);
     }
 
     register_maincall(registry, &v);

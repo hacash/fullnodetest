@@ -3,8 +3,8 @@
 //! syntax and the `{...}` JSON object form — both whitelisted and
 //! fail-closed for anything else.
 //!
-//! Read-only by design: assertions never mutate the chain or the context;
-//! they compare context state (last_return / last_error / last_vm_gas_used
+//! Assertions never mutate the chain. Protocol snapshots save a case-local baseline.
+//! They compare context state (last_return / last_error / last_vm_gas_used
 //! / submitted_tx_ids / variables) against expectations, going through
 //! `query.rs` for balances, storage values and receipts. Block-order
 //! assertions infer the block height from the receipts unless one is given
@@ -28,7 +28,7 @@ impl TestRunner {
     pub(super) fn verify_assertion(
         &self,
         assertion: &Assertion,
-        context: &TestContext,
+        context: &mut TestContext,
     ) -> Result<String, String> {
         match assertion {
             Assertion::ReturnEquals { expected } => {
@@ -236,17 +236,31 @@ impl TestRunner {
             }
             Assertion::SubmittedTxNotMined { offset_from_end } => {
                 let tx_id = self.submitted_id_from_end(context, *offset_from_end)?;
-                match self.query_debug_transaction_receipt_optional(tx_id)? {
-                    None => Ok(format!("Submitted tx {} has no mined receipt", tx_id)),
-                    Some(receipt) if receipt.pending || receipt.status != "mined" => Ok(format!(
-                        "Submitted tx {} is not mined: status={}, pending={}",
-                        tx_id, receipt.status, receipt.pending
-                    )),
-                    Some(receipt) => Err(format!(
-                        "Submitted tx {} unexpectedly mined at height {:?} index {:?}",
-                        tx_id, receipt.block_height, receipt.index
-                    )),
+                // A missing receipt may trigger a scan of already pruned history.
+                // Prove exclusion from the actual blocks produced since this
+                // case started. Every block must be present and readable.
+                let start = context
+                    .exclusion_start
+                    .ok_or("Missing exclusion start height")?;
+                let tip = self.query_latest_height()?;
+                if tip <= start {
+                    return Err("No block produced for exclusion check".into());
                 }
+                for height in start + 1..=tip {
+                    if self
+                        .query_debug_block_tx_ids(height)?
+                        .iter()
+                        .any(|id| id == tx_id)
+                    {
+                        return Err(format!(
+                            "Submitted tx {tx_id} unexpectedly mined at height {height}"
+                        ));
+                    }
+                }
+                Ok(format!(
+                    "Submitted tx {tx_id} absent from blocks {}..={tip}",
+                    start + 1
+                ))
             }
             Assertion::RecentTxsMined { count, same_block } => {
                 let ids = self.recent_submitted_ids(context, *count)?;
@@ -359,7 +373,7 @@ impl TestRunner {
     pub(super) fn verify_custom_assertion(
         &self,
         code: &str,
-        context: &TestContext,
+        context: &mut TestContext,
     ) -> Result<String, String> {
         if code.trim_start().starts_with('{') {
             return self.verify_custom_assertion_json(code, context);
@@ -497,7 +511,7 @@ impl TestRunner {
     pub(super) fn verify_custom_assertion_json(
         &self,
         code: &str,
-        context: &TestContext,
+        context: &mut TestContext,
     ) -> Result<String, String> {
         let value = serde_json::from_str::<serde_json::Value>(code)
             .map_err(|e| format!("invalid custom assertion JSON: {}", e))?;
@@ -532,6 +546,30 @@ impl TestRunner {
         };
 
         let assertion = match kind {
+            "mined_body_count" => {
+                let id = self.submitted_id_from_end(context, 0)?;
+                let bytes = hex::decode(str_field("hex")?).map_err(|e| e.to_string())?;
+                if bytes.is_empty() {
+                    return Err("Expected nonempty wire pattern".into());
+                }
+                let count = usize_field("count")?;
+                let url = format!("{}transaction?id={id}&include=body", self.api_base);
+                let body = self.client.get(url).send().and_then(|v| v.text())
+                    .map_err(|e| e.to_string())?;
+                let tx: serde_json::Value = serde_json::from_str(&body)
+                    .map_err(|e| e.to_string())?;
+                if tx["ret"] != 0 || !tx["block"].is_object() {
+                    return Err(format!("Transaction {id} not committed"));
+                }
+                let raw = hex::decode(tx["body"].as_str().ok_or("Missing transaction body")?)
+                    .map_err(|e| e.to_string())?;
+                let n = raw.windows(bytes.len()).filter(|w| *w == bytes).count();
+                if n != count {
+                    return Err(format!("Expected {count} wire patterns, got {n}"));
+                }
+                return Ok(format!("Verified {n} wire patterns in {id}"));
+            }
+            "protocol_state" => return self.verify_protocol_state(&value, context),
             "return_equals" => Assertion::ReturnEquals {
                 expected: str_field("expected")?,
             },
@@ -591,5 +629,90 @@ impl TestRunner {
 
         self.verify_assertion(&assertion, context)
             .map(|msg| format!("Custom assertion {} passed: {}", kind, msg))
+    }
+}
+
+// Test-only node reads for fields with no VM accessor. Deltas are relative to
+// this case's baseline, so running a subset or a full campaign is equivalent.
+impl TestRunner {
+    fn verify_protocol_state(
+        &self,
+        spec: &serde_json::Value,
+        context: &mut TestContext,
+    ) -> Result<String, String> {
+        use serde_json::Value;
+        const KEY: &str = "protocol.mint_totals";
+        let mut req = self.client.get(format!("{}test/protocol", self.api_base));
+        for name in ["channel", "diamonds"] {
+            if let Some(arg) = spec[name].as_str() {
+                req = req.query(&[(name, arg)]);
+            }
+        }
+        let view: Value = serde_json::from_str(
+            &req.send()
+                .and_then(|r| r.text())
+                .map_err(|e| e.to_string())?,
+        )
+        .map_err(|e| e.to_string())?;
+        if view["ret"] != 0 || !view["totals"].is_object() {
+            return Err(format!("Invalid protocol view {view}"));
+        }
+        if spec["snapshot"] == true {
+            context
+                .variables
+                .insert(KEY.into(), view["totals"].to_string());
+            return Ok(format!("Saved protocol baseline {view}"));
+        }
+        let before: Value = serde_json::from_str(
+            context
+                .variables
+                .get(KEY)
+                .ok_or("Protocol baseline missing")?,
+        )
+        .map_err(|e| e.to_string())?;
+        let delta = spec["delta"]
+            .as_object()
+            .filter(|d| !d.is_empty())
+            .ok_or("Expected non-empty protocol delta")?;
+        for (key, change) in delta {
+            let old = before[key]
+                .as_u64()
+                .ok_or_else(|| format!("Missing baseline {key}"))?;
+            let expected = old
+                .checked_add_signed(change.as_i64().ok_or("Expected signed delta")?)
+                .ok_or("Protocol delta overflow")?;
+            if view["totals"][key] != expected {
+                return Err(format!("Protocol {key} expected {expected}, got {view}"));
+            }
+        }
+        let id = self.submitted_id_from_end(context, 0)?;
+        let height = self
+            .query_debug_transaction_receipt(id)?
+            .block_height
+            .ok_or("Missing committed height")?;
+        if view["height"] != height {
+            return Err(format!("Expected tip {height} for {id}, got {view}"));
+        }
+        if let Some(fields) = spec["record"].as_object() {
+            for (key, expected) in fields {
+                if &view["channel"][key] != expected {
+                    return Err(format!("Expected {key}={expected}, got {view}"));
+                }
+            }
+            if view["channel"]["changed"] != height {
+                return Err(format!("Wrong channel height {view}"));
+            }
+        }
+        if let Some(names) = spec["diamonds"].as_str() {
+            let expected = if spec["cleaned"] == true { 0 } else { height };
+            for name in names.split(',') {
+                if view["diamonds"][name] != expected {
+                    return Err(format!(
+                        "Wrong operation height for {name}, expected {expected}, got {view}"
+                    ));
+                }
+            }
+        }
+        Ok(format!("Verified protocol state {view}"))
     }
 }

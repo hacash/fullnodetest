@@ -155,12 +155,10 @@ def main():
 [chain]
 unstable_block=4
 [p2p]
-enable=true
 listen_ip={ADDRESS}
 listen_port={port}
-find_nodes=false
-use_stable_nodes=false
-accept_nodes=true
+disable_discovery=true
+ignore_stable_nodes=true
 sync_max_blocks=20000
 serve_max_blocks=2
 [server]

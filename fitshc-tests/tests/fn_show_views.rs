@@ -241,6 +241,10 @@ fn fn_all_rejects_name_and_view_flags() {
         &["fn", "pool.fitsh", "--all", "--json", "--stats"],
         "`fn --all` reports the size table",
     );
+    p.fails(
+        &["fn", "pool.fitsh", "--all", "--source-body"],
+        "`fn --all` reports the size table",
+    );
     // a single view needs a name
     p.fails(
         &["fn", "pool.fitsh"],
@@ -440,9 +444,170 @@ fn fn_single_json_schema() {
     assert!(doc["asm"].is_string());
 }
 
+/// Compile both versions through the CLI with the same signature and unit
+/// declarations. Compare the IR and runtime assembly as well as the text.
+fn replay_source_body(p: &Project, name: &str, unit: &str, body: &str) -> String {
+    let inspect = |source: &str| -> serde_json::Value {
+        p.write("App.fitsh", &unit.replace("<body>", source));
+        let out = p.ok(&[
+            "fn",
+            "App.fitsh",
+            name,
+            "--header-check",
+            "--ir",
+            "--asm",
+            "--source-body",
+            "--tab",
+            "--json",
+        ]);
+        serde_json::from_str(&out).unwrap()
+    };
+    let first = inspect(body);
+    let text = first["source_body"]
+        .as_str()
+        .expect("IRCode has a source body");
+    let printed = p.ok(&[
+        "fn",
+        "App.fitsh",
+        name,
+        "--header-check",
+        "--source-body",
+        "--tab",
+    ]);
+    assert_eq!(printed, format!("source body:\n{text}\n\n"));
+    let shown = p.ok(&["show", "App.fitsh", name, "--as", "source-body", "--tab"]);
+    assert_eq!(shown, format!("== {name} ==\n{text}\n\n"));
+    let json = p.ok(&[
+        "show",
+        "App.fitsh",
+        name,
+        "--as",
+        "source-body",
+        "--tab",
+        "--json",
+    ]);
+    assert_eq!(
+        serde_json::from_str::<serde_json::Value>(&json).unwrap()["rendered"],
+        shown
+    );
+    let second = inspect(text);
+    for key in ["ir", "asm", "source_body"] {
+        assert!(first[key].is_string(), "{key}: {first}");
+        assert_eq!(
+            first[key], second[key],
+            "{name}: {key} after replay of {text}"
+        );
+    }
+    text.to_owned()
+}
+
+#[test]
+fn source_body_preserves_struct_operations_and_constant_origins() {
+    let p = Project::new("fitir");
+    let unit = r#"pragma fitsh 1.0.0
+contract App {
+    const FIRST = 1
+    const NEXT = 1
+    struct Pair { left: u64, right: u64 }
+    function ircode broken() { return missing_name }
+    function ircode pair(x: u64, y: u64) -> Pair { <body> }
+}"#;
+    let text = replay_source_body(
+        &p,
+        "pair",
+        unit,
+        "var p: Pair = Pair { left: x, right: y }
+         if x > y { p.left += FIRST }
+         p.right = p.left + NEXT
+         return p",
+    );
+    assert!(
+        text.contains("p: Pair = Pair { left: x, right: y }"),
+        "{text}"
+    );
+    assert!(text.contains("\tp.left += FIRST"), "{text}");
+    assert!(text.contains("p.right = p.left + NEXT"), "{text}");
+    assert!(
+        !text.contains("param {") && !text.contains("const "),
+        "{text}"
+    );
+    let no_args = unit.replace("pair(x: u64, y: u64)", "pair()");
+    let text = replay_source_body(&p, "pair", &no_args, "return Pair { left: 1, right: 2 }");
+    assert!(text.starts_with("return Pair {"), "{text}");
+    assert!(!text.contains("bytecode"), "{text}");
+    let field = unit.replace(
+        "ircode pair(x: u64, y: u64) -> Pair",
+        "external ircode pair(p: Pair) -> u64",
+    );
+    let text = replay_source_body(&p, "pair", &field, "return p.left");
+    assert_eq!(text, "return p.left");
+}
+
+#[test]
+fn source_body_resolves_single_arguments_by_call_target() {
+    let p = Project::new("fitir-call");
+    p.write(
+        "Ledger.fitsh",
+        "contract Ledger { function external one(data) -> u8 { return 1 } }",
+    );
+    let unit = format!(
+        "contract App {{
+        library [Ledger: {CADDR}]
+        function one(a, b) {{ return a + b }}
+        function ircode calls() {{ <body> }}
+    }}"
+    );
+    let text = replay_source_body(
+        &p,
+        "calls",
+        &unit,
+        "Ledger:one(tuple { 1u64, 2 }) Ledger:one(nil) return self.one(1u64, 2)",
+    );
+    assert!(text.contains("Ledger:one(tuple { 1u64, 2 })"), "{text}");
+    assert!(text.contains("Ledger:one(nil)"), "{text}");
+    assert!(text.contains("self.one(1u64, 2)"), "{text}");
+    assert!(
+        !text.contains("lib Ledger") && !text.contains("pop()"),
+        "{text}"
+    );
+}
+
+#[test]
+fn source_body_keeps_explicit_preludes_and_raw_code() {
+    let p = Project::new("fitir-raw");
+    let unit = "contract App { function ircode f() { <body> } }";
+    let text = replay_source_body(&p, "f", unit, "param { data } return data");
+    assert!(text.starts_with("param { data }"), "{text}");
+    let text = replay_source_body(&p, "f", unit, "bytecode { PU8 17 SQRT RET }");
+    assert!(text.starts_with("bytecode { PU8 17 SQRT RET }"), "{text}");
+    let untyped = unit.replace("f()", "f(data)");
+    assert_eq!(
+        replay_source_body(&p, "f", &untyped, "return data"),
+        "return data"
+    );
+    p.write(
+        "App.fitsh",
+        "contract App {
+        function bytecode raw() { POP END }
+        function rv64im kern(data: bytes) -> bytes { return data }
+    }",
+    );
+    let raw = p.ok(&["fn", "App.fitsh", "raw", "--source-body", "--json"]);
+    let raw: serde_json::Value = serde_json::from_str(&raw).unwrap();
+    assert_eq!(raw["encoding"], "bytecode");
+    assert_eq!(raw.get("source_body"), Some(&serde_json::Value::Null));
+    p.fails(
+        &["fn", "App.fitsh", "kern", "--source-body"],
+        "rv64im kernel",
+    );
+    let shown = p.ok(&["show", "App.fitsh", "--as", "source-body"]);
+    assert!(shown.contains("only disassembly is available"), "{shown}");
+    assert!(shown.contains("rv64im kernel"), "{shown}");
+}
+
 fn legal_views(kind: &str) -> &'static [&'static str] {
     match kind {
-        "source" => &["tokens", "ir", "asm", "lang"],
+        "source" => &["tokens", "ir", "asm", "lang", "source-body"],
         "blob" => &["hex", "raw", "asm", "map"],
         "container" | "elf" => &["header", "sections", "memory", "image", "hex"],
         "code" => &["sizes", "abi", "sourcemap", "hex", "asm"],
@@ -580,11 +745,12 @@ fn show_legal_view_matrix() {
 fn show_illegal_view_matrix() {
     let p = Project::new("illegal");
     let arts = build_all_artifacts(&p);
-    let all: [&str; 14] = [
+    let all: [&str; 15] = [
         "tokens",
         "ir",
         "asm",
         "lang",
+        "source-body",
         "hex",
         "raw",
         "map",
@@ -717,4 +883,11 @@ fn show_flag_contracts() {
     // fn: --tab renders tab-indented lang for both tools
     let out = p.ok(&["fn", "pool.fitsh", "calc", "--lang", "--tab"]);
     assert!(out.contains("\treturn t - 100"), "{out}");
+    let json = p.ok(&["fn", "pool.fitsh", "calc", "--lang", "--json", "--tab"]);
+    let doc: serde_json::Value = serde_json::from_str(&json).unwrap();
+    assert_eq!(
+        out,
+        format!("decompiled:\n{}\n\n", doc["lang"].as_str().unwrap())
+    );
+    assert!(doc.get("source_body").is_none());
 }

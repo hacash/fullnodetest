@@ -1,0 +1,234 @@
+table	rows	columns	sha256	treatment	verification
+catalog/actions.tsv	62	13	80537a445bd250a49c959ebe8491634b0bfe007c7e941af1e49d1274d16eb64a	DISPATCH	semantic_access + evidence/catalog.py
+catalog/cases.tsv	5212	17	250890f30d0a2eb8e550e7fd2c31360f07cf8c158f49aee400bf7571be5498b2	PRIMARY_VIEW	evidence/inventory.py + evidence/results.py
+catalog/fields.tsv	17	3	25f5e2fed588e5e2d979a13261088a9200a0d88978cc7a17b0e10e360358e67d	SCHEMA	verification/evidence.md
+catalog/finance.tsv	65	16	725e0346d67ef544dc6cbfec63c29ea8d9fd9ce69d17aca2b66f94832c1fba75	CONTRACTS	contracts/check_evidence.py
+catalog/flow.tsv	336	17	80062679a718181b68272158aaa7d599b9cd1ad8417fe970db53c8ab6a7abb66	LEDGER	evidence/catalog.py
+catalog/gates.tsv	729	22	5941488628c168f79bb643c20a2c98fe37ed9314c82444a6ce58264ea75e6a03	ASSETS	semantic_assets + assets/review.py
+catalog/hosts.tsv	40	9	2710124af51edaa83fb4aca85c8c2b6eb9f67152389e44c935f136b2f54c2db5	DISPATCH	semantic_access + evidence/catalog.py
+catalog/leases.tsv	980	22	502526da5bc41ed9273bb59fb82652b877436ccc711fb0940b23475d14b25d00	ASSETS	semantic_assets + assets/review.py
+catalog/opcodes.tsv	190	4	7077af2b7613aa2d7a5fb734aac70ff57c253761e1e2b9bbb18404f0195fed55	DISPATCH	semantic_access + evidence/catalog.py
+catalog/order.tsv	480	10	9213df37ef17445e50c4ee8c420f3f1b511f65ddd08f5c33470edbbda99445ae	LEDGER	evidence/catalog.py
+catalog/records.tsv	10	5	dfb822d2c0dd10bd4b1d9447db341e9a9aed576e1b5a8585788960973a51d36a	SCHEMA	verification/evidence.md
+catalog/round10.tsv	307	17	bdfcc5b0e92093e08892cbadb0346760f7e61ddafc01de1022e7dbfece4e6c09	PRIMARY_VIEW	evidence/inventory.py + evidence/results.py
+catalog/round11.tsv	335	17	870db8159b9474f955052391e24794039190f0724f20c8b0ce7b7527f00b8dac	PRIMARY_VIEW	evidence/inventory.py + evidence/results.py
+catalog/round2.tsv	694	17	a3420ad8ba6310f77d062bcbd124be98e299166a0e6a82198d0934714e7b53c4	PRIMARY_VIEW	evidence/inventory.py + evidence/results.py
+catalog/round3.tsv	416	17	659fa4f4eb1d457e94948461d1aebf179ab363566e9619d4c71691da48b7feb0	PRIMARY_VIEW	evidence/inventory.py + evidence/results.py
+catalog/round4.tsv	330	17	c9d7770165b7d04b13c43f688b0a1164e1df2ad1831ef7e3111d965f50b927aa	PRIMARY_VIEW	evidence/inventory.py + evidence/results.py
+catalog/round5.tsv	452	17	5c638a1927906a93e20d0ca6e6e94150d9356bd1f486dcfec71f6f8a903f893c	PRIMARY_VIEW	evidence/inventory.py + evidence/results.py
+catalog/round6.tsv	539	17	005d9d0c04fd4aa608c7bf807203d1ec8b331b25b7a9715000df9527f694dbb6	PRIMARY_VIEW	evidence/inventory.py + evidence/results.py
+catalog/round7.tsv	330	17	6cbea78d3c1d8ed6382234d7e89edaa2c1be67be355006673a9fec697966c4cc	PRIMARY_VIEW	evidence/inventory.py + evidence/results.py
+catalog/round8.tsv	322	17	26b11b6073d71f9601a7b87144f045ffe617c15490d35bafbac6ef37f8f965e1	PRIMARY_VIEW	evidence/inventory.py + evidence/results.py
+catalog/round9.tsv	331	17	ec92951ae05192bb074f4633e39b85e267719e449957ac27bbc59525f18aeacc	PRIMARY_VIEW	evidence/inventory.py + evidence/results.py
+catalog/shared.tsv	391	17	8d998e625394e8335e5bd04453042b16b27ee7942f9269d61bc68e627ca848da	PRIMARY_VIEW	evidence/inventory.py + evidence/results.py
+catalog/summary.tsv	76	16	64a0d75cd85e9d8c9f4f421fa70a15cf2516ffdf9022aa9b6a889e9a42326a2c	PRIMARY_VIEW	evidence/inventory.py + evidence/results.py
+catalog/tex-cells.tsv	34	4	912b4714a4afbd7d9395c42a8e5271f73eb94819b39129b4c7c855f63add5aa0	LEDGER	evidence/catalog.py
+catalog/top-pairs.tsv	3844	6	ec08f0bbcf813726444725067eab43fddd9865e5211936e640c94fd25f8c9496	DISPATCH	semantic_access + evidence/catalog.py
+hvm/abst.tsv	176	13	a85bc29d513ab65dff7f3cab119f283e2a60affc398c7346c9547594eadcdb42	RECEIVERS	receivers/audit.py
+hvm/aliases.tsv	240	20	8bbe060ff066eef685418b608bf071f8637cb0e739cba14c137bc13b68dc3853	CONTRACTS	contracts/check_evidence.py
+hvm/atomic-edges.tsv	376	24	c4274e470e40775d878bcee25468f27b06aca847b9826b32965aa09f2ee326c0	ASSETS	semantic_assets + assets/review.py
+hvm/atomic-nodes.tsv	47	21	088125cfcdc99d8fa09a9a424a7c5f1c4f0c7f09ccd2dfa72a674177953bdfd8	ASSETS	semantic_assets + assets/review.py
+hvm/bindings.tsv	470	33	bcdd2a7e2b38246084d9273a11750fea7c20aeae4f6b817a95596a82acdb0056	RECEIVERS	receivers/audit.py
+hvm/budget.tsv	384	30	6ef475dc5ed157f0ec86657fb6e95cff2f137960b8421bc4c0681de6546595eb	ASSETS	semantic_assets + assets/review.py
+hvm/calls.tsv	418	15	13e2479ca8668048d059b9f6969edf8c15ef5039ce51d82ee0a1d4cfdc5cdd83	DISPATCH	semantic_access + evidence/catalog.py
+hvm/chains.tsv	132	25	0c9ec61af415eb1c668e4e8bc7c67dbab3cd1f85200ef2288c2f21898fdb0ed8	RECEIVERS	receivers/audit.py
+hvm/checkpoints.tsv	14	12	7864dcf93247b1d37f0e900a894c5996939b1469fbbd71c459108ab7954f2d89	RECEIVERS	receivers/audit.py
+hvm/claims.tsv	3120	28	f914fdc5b55b75118d4a26c8624190c47854f96c1fdd1adbac6a5d1d843a4252	CONTRACTS	contracts/check_evidence.py
+hvm/clearing.tsv	864	48	278402bf03c118dcdd368d1cbfbb7ecbad18a57d369449871cb56b41bba5d30a	ASSETS	semantic_assets + assets/review.py
+hvm/consent.tsv	384	22	6cbc530358bf028b2de1aa418c543ea172e21c46390b1038eb32a0c6339343d0	RECEIVERS	receivers/audit.py
+hvm/custody.tsv	100	29	7e65d7652649ecb3cbe767ab2ee2726f1bf4901ddb67ea6af57b119486c57624	ASSETS	semantic_assets + assets/review.py
+hvm/double-reuse.tsv	106	29	69cb1be7eeae2c156a446ec3cf383ad60fa161c25448bfd21323fde2f5fcb11c	CONTRACTS	contracts/check_evidence.py
+hvm/drain-bounds.tsv	444	16	55f7636d2e7dfb91aa374676b4fa8de09e8dd37d212f95f6d3f9a29644fe6ec5	RECEIVERS + GRIDS	receivers/audit.py | receivers/grid.py
+hvm/drain-meter.tsv	660	22	a009336ba1c9c06ee3c1a60c992c5b1b03d673903eb05c43ecb02ba800ed7fb6	RECEIVERS + GRIDS	receivers/audit.py | receivers/grid.py
+hvm/drain.tsv	432	21	f27d5f4a9e09bce621eead6f8f8ed911bceea2769a080b394571dc9a84531081	RECEIVERS	receivers/audit.py
+hvm/due.tsv	720	54	df3c475d2b49d31e5e8824d4c7e9de301309c0974350f25368abe56652161e68	ASSETS	semantic_assets + assets/review.py
+hvm/edit-sequence.tsv	308	22	e43de0a3d0730991f1e7348c03992a096f0de51f0075068b5070a22e9a71f57f	CONTRACTS	contracts/check_evidence.py
+hvm/entry-stack.tsv	168	24	39a470416f021350c68acfc69c160ab78ac557e10615b4227587041081a9772d	CONTRACTS	contracts/check_evidence.py
+hvm/evidence.tsv	10	5	389cac6e64c4037b8026dbc78735dde9deecbd9007fdb0cb143aee0594d04d4a	SCHEMA	verification/evidence.md
+hvm/evolution-edges.tsv	624	18	33dd5d53372e52bbe61af7233a53d8930a7eebb6f42014fa2ef023fb68a80421	CONTRACTS	contracts/check_evidence.py
+hvm/evolution-nodes.tsv	78	13	df92a5b97d3c949dee084fc385e88b0c0ae85c3af872f035717112bd2096b4ad	CONTRACTS	contracts/check_evidence.py
+hvm/exits.tsv	336	24	865b192f06be4db308a75f66b22151b80f9873c4f48f0c85798942329b6d1aac	CONTRACTS	contracts/check_evidence.py
+hvm/float-sequence.tsv	496	22	dfaab365975d6f8968feb289a5d98310ef098d21061410922e562ddf4a781a78	RECEIVERS + GRIDS	receivers/audit.py | receivers/grid.py
+hvm/fractions.tsv	192	28	a1714891f37a5fdc848f90b9cd43549cd76bc9acd221245311224d4036c530b6	ASSETS	semantic_assets + assets/review.py
+hvm/grant-edges.tsv	90	21	71f38f5576ac5c0a7668980c6585325b7bee592511a0c2ada2b932d2662c0197	RECEIVERS	receivers/audit.py
+hvm/grant-nodes.tsv	18	17	98658d8e4deb28108206b8392e8b8bb03ef621837b3ad81aa915930e4aae388c	VERTICES	receivers/audit.py + evidence/review.py
+hvm/grant-reuse.tsv	154	27	c5caa11b8261d91ef64cd22a8f34f0ebd5dd954f62c7142cebb8ccbd92ebe7cb	RECEIVERS	receivers/audit.py
+hvm/grant-sequence.tsv	404	22	9e4faf929d939e9c322afa2c7b1f6c5782863bb3ef1cef1677f30421319f2e2d	RECEIVERS	receivers/audit.py
+hvm/links.tsv	14	6	6a6da5cfcf2f511aad86e2845caa846bdccc7425b0b69c70709232c8b1b0fdf7	CROSS_TOPIC	evidence/links.py
+hvm/live-reads.tsv	96	23	c1aa1cbeb1ba5ea5a1736d452fe6cda78639471bd8de0f38d18a483f1aed70ac	RECEIVERS	receivers/audit.py
+hvm/lock-meter.tsv	541	27	71ecec20b92aa7b7f9e3bafe5bda8dc8ef659beeaad0b99955fa65c15966dea9	RECEIVERS + GRIDS	receivers/audit.py | receivers/grid.py
+hvm/mandates.tsv	960	54	f9b36a65966afad64cba3707c4bb0cfee9e96a2762d7ec61e0ba39ff2147f4f7	RECEIVERS	receivers/audit.py
+hvm/message-reads.tsv	38	19	d6e978ae9d04e6c3638b8e2b9179b5f099bd5592621ea147ee38e71ed32ba446	RECEIVERS	receivers/audit.py
+hvm/order-edges.tsv	7938	19	37ea1640875487f468212ce1911466cb9081e994a0c3c3e42148537b436b17ed	RECEIVERS	receivers/audit.py
+hvm/order-nodes.tsv	294	16	26d642ba8cd60aceb43cfc761f9c5055706caed89d7d2f69201e6a04840d995e	VERTICES	receivers/audit.py + evidence/review.py
+hvm/owner-reuse.tsv	363	19	b4bbf72e004ac2cd302b8115b22a582755cca52bead5872de015f9fc86a6418c	CONTRACTS	contracts/check_evidence.py
+hvm/pending-edges.tsv	448	28	40ae753b2a531b3a829c18f545a9046de535af20785fc91119c122643a5afc5a	RECEIVERS	receivers/audit.py
+hvm/pending-nodes.tsv	56	24	7c8f77d0a49ae4512efe530b74aa1dd513ac25a875adcf774eadfc8ac5936229	VERTICES	receivers/audit.py + evidence/review.py
+hvm/permissions.tsv	880	9	3132ff7c2084efbf032742a42451a4dbe2a5c583b15305ba8f70dca3ebe1e20f	DISPATCH	semantic_access + evidence/catalog.py
+hvm/provider-switch.tsv	384	27	c99826968c3dd2b72de4a8bc3e4e92141e377dde6a85de0a0d12974adc2d538b	CONTRACTS	contracts/check_evidence.py
+hvm/quota-edges.tsv	1932	33	e484cb8b25086c1e3a6aaf788af89068f7f2610e65f956e044f5e883a2e02946	CONTRACTS	contracts/check_evidence.py
+hvm/quota-nodes.tsv	276	13	e0cf9bba32e8ba5f47d82356a3c722f58f24b7f3cddc8d803014648b408440a7	CONTRACTS	contracts/check_evidence.py
+hvm/rebates.tsv	216	26	6e0f4d440a2aaf1c1a8f75735fded26c007bbcaea44885c4e15920c49bdc5322	ASSETS	semantic_assets + assets/review.py
+hvm/recall-meter.tsv	2430	20	128b82aa30cf1d67fa84fc2d7a75ae5e2fa7c89152a66b02851db4594b68b4fc	CONTRACTS + METER	contracts/check_evidence.py | evidence/recall.py
+hvm/redemption.tsv	136	33	ec67e17817bce26d4377a36d0b596d4e542fe2b82d8a70e96e5f008df32bc497	ASSETS + INTEGERS	semantic_assets + assets/review.py | assets/review_redemption.py
+hvm/reentrance.tsv	420	52	495da2e2d697a854ab1d99ebd22bb057c93ecf8086656071d4eb105a9bc4a4d2	CONTRACTS	contracts/check_evidence.py
+hvm/relay.tsv	110	27	7fa858b2cdf8e86780a5bfdb99e9136e79b8c4102f73f424e7e0831f7f1c79bf	RECEIVERS	receivers/audit.py
+hvm/rent-sequence.tsv	338	22	817d00850f53a9b04ee44343a9fef79559ae255a4019ab55bf5aa2be5ea8022d	ASSETS	semantic_assets + assets/review.py
+hvm/resume-reads.tsv	69	20	442dfdfa2aa2731a9f061134fe3b346108d40857ce2958ec4d76b0d4c1c8033f	CONTRACTS	contracts/check_evidence.py
+hvm/rounding.tsv	1440	23	eb9c24c1f625da205861017bf74ef47ef765b38574b8269ae1359d368489e7c0	ASSETS	semantic_assets + assets/review.py
+hvm/script-reads.tsv	83	26	78164e5d778b8c14347a8a2d277bb0491fabaab9f602edcf96325052f491fb19	RECEIVERS	receivers/audit.py
+hvm/settlement.tsv	384	28	8179f8998d94d90611dd0951dfd37ab1a442456c95d54fbecf9d720bd5fe3314	RECEIVERS	receivers/audit.py
+hvm/sites.tsv	22	9	8aa61366e8d980733069de3c1f32b3348fed32c72840b0c6ea23f65549cf00fd	DISPATCH	semantic_access + evidence/catalog.py
+hvm/stamps.tsv	1152	26	8cb8a80c6d3d7f0ecd80012f71a3454813d88254609729b288ed24e8d8cf286c	RECEIVERS	receivers/audit.py
+hvm/status-space.tsv	528	31	fa2592e17349fd1b4a4f00ca9f4cd133a717801aa9c48cd41ebae1e457369a65	CONTRACTS	contracts/check_evidence.py
+hvm/ticket-reuse.tsv	108	21	d9243438e7b313e5f8ce678bd01acb67e1b8e96e11dcc4369e6a1923960a7cd7	RECEIVERS	receivers/audit.py
+hvm/tickets.tsv	484	38	dcdcf76045ba53e593a9c64f704016a39ec7680d0074723a67c60c6b3bb776f3	RECEIVERS	receivers/audit.py
+hvm/titles.tsv	960	36	b3d7344830e4fc4b7c0c6257a2b2ef7c7d6d2f11b9cfb48386504c4a1f6eaef3	ASSETS	semantic_assets + assets/review.py
+hvm/triple-edges.tsv	1164	24	49209c62adac34dd05968a0e8163a6aabdac4f05a21e11461b8c1621d451a077	RECEIVERS	receivers/audit.py
+hvm/triple-nodes.tsv	194	18	fd506160b6637e1e26dcee8db07b9578408b235106760ce55468ee70ea021c31	VERTICES	receivers/audit.py + evidence/review.py
+hvm/upgrade-edges.tsv	768	28	2a971623ed13d69c98b120c4fa2f930bcb1543a50341e80c7f9654f046294dd1	CONTRACTS	contracts/check_evidence.py
+hvm/upgrade-nodes.tsv	96	12	ddda1f1e88465b8dec5fe1dc70cd1e1c2c819f0581b8d525d726fe6e91bca82c	CONTRACTS	contracts/check_evidence.py
+hvm/vintage.tsv	1536	25	bbc6e37188a0134e652511e0a27906d421bf5d9b5dd1290dadc0d2fddc97bc0a	ASSETS	semantic_assets + assets/review.py
+hvm/weave.tsv	328	32	af86ec02ea61b95d4052e2eb572672e4258720d3a80ab48ea817da7ef7b14cdf	CONTRACTS	contracts/check_evidence.py
+review/admission-final.tsv	13340	12	d8c40211da2081e1d46bf47fa6ee39e4ec6cdcf39741d91cccdd58e45c6ac10b	RECALC + CONTINUATIONS	semantic_derivations | evidence/stability.py + semantic_joined + evidence/joined.py
+review/alternatives.tsv	73	12	76b544fa526ea2a73bee8135f67a0c2ccdcadf5a7ea8d5c4b5879de79471ab7f	RECALC + POLICY	semantic_derivations | evidence/catalog.py
+review/assumption-index.tsv	687	5	f950dfb9c1a47409be387845f6db1ada7a1d54298a02be10155f265774f1dd77	RECALC	semantic_derivations
+review/assumptions.tsv	4394	17	706fc4a9ba172e2d4022c8b871dad0297b1fbcaec796d87bb705bb4728d09cee	RECALC	semantic_derivations
+review/boundaries-09.tsv	3563	23	a63d8c473088cd9842d66a386ad677ecdeec974a179fca39dcf390c3ed4e83e7	RECALC + METER	semantic_derivations | evidence/recall.py
+review/boxes-10.tsv	648	12	3e7f7d4f9a92faada0e751c2b867ebcfbfe47a07ce84744d3115b95c3bf0d39f	RECALC	semantic_derivations
+review/cash-10.tsv	17496	22	3cde25b4ac145cb75e4742d9d94c5269fac67dc16c7b132c9c112009c9f7b8b9	RECALC + CASH	semantic_derivations | assets/review_cash.py + receivers/review.py + contracts/check_histories.py
+review/changes-04.tsv	13	6	d27c2e9728b85c7cd191e35e31c3d30023f461e25305397dd9349df76dda3f8f	HISTORY	evidence/inventory.py
+review/charges-09.tsv	3767	29	cc45226ed837e67892f1b8a62b8eefb1f685eacfc991761c0fa3cbb1a5e09866	RECALC + METER	semantic_derivations | evidence/recall.py
+review/continuity.tsv	288	33	45e494bc1d57c5ff942dea8b97ee9a8b7fdba448421418237bdc56664241e0ec	REFERENCES + CONTRACTS	evidence/review.py | contracts/check_evidence.py
+review/contrasts-09.tsv	381	18	33a06917fb2927b1e26b85fd2e579cd98f6e881dc153f9b6d05f61c5700d327b	RECALC	semantic_derivations
+review/contrasts.tsv	19	5	eed170dbe4b491357f042c2509f08684994207693258773ef245a0182301bbb8	REFERENCES	evidence/review.py
+review/controls.tsv	52	10	49ae91edd6cfe912b8d1bf93b84831221431e6319168a2154f834c318be55efa	PAIRED	evidence/controls.py
+review/cost-reach.tsv	138	8	6453530a1a60d6e193ca6150a6f1c938643e98ff56960ac9913ab54251710130	REFERENCES	evidence/review.py
+review/cuts-08.tsv	1840	16	24e345aec9f50789429bcf351c2ddce9007f93954385babd82a57190a73edda2	RECALC + LAYOUTS	semantic_derivations | evidence/layouts.py
+review/cuts-10.tsv	648	23	ac8a510274ea5d45c497459d695ece313f41421e489095d359c894466847031d	RECALC	semantic_derivations
+review/cuts-12.tsv	179	20	50221ce6f81216f6949ff7dbe49fba24121477e7879f8a978d5048c43dff34c7	RECALC + SHARED_PAYER	semantic_derivations | evidence/funding.py
+review/entry-reach.tsv	142	8	ba1eaa0e0c1b5f192cb996d68cef06540e53bdaa64009e238817234992865126	REFERENCES	evidence/review.py
+review/examples-10.tsv	307	30	0feb14007db917ce199af429f48633cf0ad499cd5460dd7c885acce70b599dbf	RECALC	semantic_derivations
+review/examples-11.tsv	335	19	69eeb89459b716f4d30f74b36dfb8a97a82ac5c299e1c8ed5359435100275302	RECALC	semantic_derivations
+review/examples-12.tsv	327	22	43449bc97967d45f5ad96a004dcc05a3d019e6f53016dc97150dae0ae1c6116e	RECALC	semantic_derivations
+review/facts-06.tsv	76	14	53b4319ea2503850667cbfdb2fb5687564f2d0223932a5529c696cdf8e18050b	RECALC	semantic_derivations
+review/funding-11.tsv	2304	15	7111a0a9537c0152e31b2c390d7b30dd594b1d217a72e1f04fbf137c0ab31226	RECALC + CREDIT	semantic_derivations | receivers/review.py + receivers/pair_ledger.py + contracts/check_histories.py
+review/histories-07.tsv	211	16	3e8dac1ce5f534b2a42aad908695361e29ef8aebef7c5009745a3422a6762e60	RECALC	semantic_derivations
+review/hvm-map.tsv	45	10	830b54bcdc380d5030ccaa1df8807cf36acd41ce00eb0aca74ab446a3cdaa6d6	REFERENCES	evidence/review.py
+review/ledger-challenge.tsv	63	7	43f0e4aa7fc4c126de42c91419b0915e7ea497d4ddd66350a74676b004fa3574	REFERENCES	evidence/review.py
+review/ledger-map.tsv	62	17	fd94ffecfe46679d01c7aa7b05ad4346006c6672b53eeace46a32b4347fcad68	REFERENCES	evidence/review.py
+review/ledger-reach.tsv	136	8	39e26cedb5881f8cdc2ff50ba95bafa2411d8e881bb06e14d594716068692eb4	REFERENCES	evidence/review.py
+review/loss-07.tsv	205	12	b5143e9611c00edab6c2332799b735c3b1c4557777450907b6e99273b6261d9c	RECALC	semantic_derivations
+review/loss-11.tsv	3105	18	14b512414a567aade20e68467a95c7a1af62dcd17f84bc116d058fc63bb6c421	RECALC + CREDIT	semantic_derivations | receivers/review.py + receivers/pair_ledger.py + contracts/check_histories.py
+review/matches-12.tsv	66	21	d89fdcbf8b34f2eb9fb5868b984756e763ae23561878377b02a40887c98a6803	RECALC	semantic_derivations
+review/observations-07.tsv	96	13	fb2317579359cccf11dc1d2020b0b16383188a92f1170ddb2eaa5c94f0692348	RECALC	semantic_derivations
+review/obstructions-final.tsv	228	7	03008ab9fd44b16d2cc8fa6b3f772083dcb16ded1602c5b3ef7329c111bd94bc	REFERENCES + RECALC	evidence/review.py | semantic_derivations
+review/opcodes-original.tsv	189	4	7dfe6e64341eaa9584dd95c28d031d8d09b2a248c750bb47bb455803e4165001	HISTORY	evidence/inventory.py
+review/open.tsv	4	17	ad185b4881920d12e9a28e176b4d656f491fe0d95002241db279018917d0044b	RECALC	semantic_derivations
+review/orders-08.tsv	8482	14	e6c6fbcb2e723c506ed2c68bcb4dae2956a84928a941f3e33f1acee810c35a5a	RECALC + LAYOUTS	semantic_derivations | evidence/layouts.py
+review/pairs-11.tsv	20736	14	eeeaca00070dc0f823fab6ebd45131e1731c377e327be0ec026790f55b005fa8	RECALC + CREDIT	semantic_derivations | receivers/review.py + receivers/pair_ledger.py + contracts/check_histories.py
+review/paths-12.tsv	7214	21	ab3b7b9edf5730779eafdca6515c4d6145daa63a9f3af1f3c0bddb27581d32ca	RECALC + SHARED_PAYER	semantic_derivations | evidence/funding.py
+review/plans-10.tsv	729	17	2571ded9439e5070df14536d31b42d38ad57214a053276997bbfee6fa8c510ed	RECALC	semantic_derivations
+review/plans-12.tsv	6534	14	f28c065d9609256fdfc8beff403265c53ccf79c799d3d66eb148e2b0cb597e07	RECALC + SHARED_PAYER	semantic_derivations | evidence/funding.py
+review/policies.tsv	8	13	f56f7c8288e0138b451a06276c8c4f3e0d66d89b045b41c855f28757ce9d023d	RECALC + POLICY	semantic_derivations | evidence/catalog.py
+review/positions-final.tsv	1059	17	6a173dbb4a40718ca3473c0d3106f0214cc68abe71c8cacba356924932df86dd	RECALC + CONTINUATIONS	semantic_derivations | evidence/stability.py + semantic_joined + evidence/joined.py
+review/profile-04.tsv	16	4	0d21807530ead13cac369413b23f30df2cf83eab79aec23755b8eb27984297b1	PROFILE	evidence/inventory.py
+review/profiles-11.tsv	48	14	5f925f292c512a31d7561a6970aa8418748aab4d531b2051f5485bf6add76df6	RECALC	semantic_derivations
+review/profiles-final.tsv	30	20	aaf803e0ffbc0a605e7b341a6148abeab57c6fec89621922f3d270ef55c8cc00	REFERENCES + RECALC + CONTINUATIONS	evidence/review.py | semantic_derivations | evidence/stability.py + semantic_joined + evidence/joined.py
+review/reach-12.tsv	731	17	03554d4bfc6e85f45415181eb5d4941f832b239bcac5b040186c0fe453349122	RECALC + SHARED_PAYER	semantic_derivations | evidence/funding.py
+review/reserves-11.tsv	1854	15	b5603335dcb7667e5ab2c1f6c7dad2e971ab5d1cd5f5789eec71265ee9de2202	RECALC + CREDIT	semantic_derivations | receivers/review.py + receivers/pair_ledger.py + contracts/check_histories.py
+review/revisions.tsv	13	5	50b096ae4da55398d27d83246fc3fb45630cff2455bf7ddd40f536576283e31b	HISTORY	evidence/inventory.py
+review/routes-07.tsv	666	15	83a02402390ec924084f6636f25e0ddf66c7fa23eebe0d1969466adbdab9fecf	RECALC	semantic_derivations
+review/routes-08.tsv	393	13	d9b57e60f8637372b5dc7418c23ef2c59200b1e91f530ffdfb886ff36bcdc1f8	RECALC	semantic_derivations
+review/routes-12.tsv	703	25	9e5c5b18942eb69ac044c432772668622e36d60c631169aa2d4141e290229bac	RECALC	semantic_derivations
+review/rulebook.tsv	486	16	b7bc2fcc81d812bd08174fcccb8f1477fb84a8c8d636930555a8ef6fe37acb56	RECALC	semantic_derivations
+review/separation-06.tsv	473	12	9cd618236c4661363423b699bbb0a156ce82bdd726fd5e8a09f7bd089659f3a4	RECALC	semantic_derivations
+review/separation.tsv	384	12	5ff5b3d667045f2ebe8d1244e0090c707708085bb5b3bd3de2b70158d2a80cbe	RECALC	semantic_derivations
+review/sets-08.tsv	34744	19	c93bed8bac1561f28d8cf6a2eafd4acc013a0d5850a8181e542fa9b2dbc15fc9	RECALC + LAYOUTS	semantic_derivations | evidence/layouts.py
+review/settlements-11.tsv	63	26	7e298510e06123152304127abfc7f31e0712de8f23cfc2961b5965cedc7f68c8	RECALC + RECEIVERS	semantic_derivations | receivers/audit.py
+review/source-delta.tsv	11	4	e7ac07e7f856ecc5e508fd9ccfe823e8bd4320e272f354ab3020fff89ff41c27	PROFILE	evidence/inventory.py
+review/thresholds-09.tsv	204	24	ae34466981b905da422cf7ddc9a431932c629d8f9b0c45fd3b6094f6b829d6d5	RECALC	semantic_derivations
+review/triples-08.tsv	54	19	0070d261f4d463705a8f7d58a4fb47f73318ef112a4684bc80da3781088ef005	RECALC + LAYOUTS	semantic_derivations | evidence/layouts.py
+review/turns-11.tsv	238	18	6a29e3d41b87cda13bd12620af9a3e888e5265fb1261943320ff23d6f8d3a649	RECALC	semantic_derivations
+review/twins-10.tsv	5	17	a061623e0cf60fb025ed46128fdee1e142ae0240771fb1e990ef280cb20f4bf2	RECALC	semantic_derivations
+review/versions.tsv	6	4	d9d87227d1824b43462f67ce6e930515b610827663be93614000803860e19771	PROFILE	evidence/inventory.py
+review/vintage-closure.tsv	40	18	2687e6543866520f53e2b518aea5863666a2715983d00d1033f4258751e534b9	RECALC	semantic_derivations
+review/vm-challenge.tsv	85	7	375d95607f318fc78a0b8d04d97f0ae6d045437242e64bcd616c1b4b0a53d356	REFERENCES	evidence/review.py
+review/width-08.tsv	2363	11	ab461155ab2c064a5554c073990bc9066c94c588e4d697bb99f9ccafc7df5fac	RECALC + LAYOUTS	semantic_derivations | evidence/layouts.py
+review/worktree.tsv	787	3	a13293aa53fc85d65a9d2f9e300012b93a20d3c7616a06ae552b220acb359c20	PROFILE	evidence/inventory.py
+topics/ALS.tsv	51	17	e7b28e52862eacf2a0cfc9437852ad30a9f2181b916e8d0c2e7c9947b1ffd640	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/ASSET.tsv	32	17	5753978567145bc3b292cdddb5f6296ee8bda96eb88cf66f0eb22c64c7e24c12	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/AST.tsv	44	17	2027359cd2684d3039758126575aec9dc66b02f0e8d71d984af79a8e90263014	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/ATM.tsv	68	17	ca4434004fce4d6c120b892f6d655f8322ae0b897d2cd18acb920fced7de6bf3	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/BLK.tsv	36	17	2c857430f6d6e8c510d958d3ad273308a5db9a203c5f3d6b66b7432fe904d444	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/BND.tsv	72	17	c95037b15ea5f8477618b1d5b72dee830d33717585772db49053cb3573335c43	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/BUD.tsv	58	17	7e0b2a37a4e284905af9edc4c0ae363fa2958aeecdd52de0a1dd7c91efff2dea	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/CALL.tsv	52	17	9495952db97f5f20b5ed5c5ff7f33b7be46db18299e7c5fa30d925aac5a413cb	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/CAP.tsv	55	17	652c1de3b5ded9cbc07d3a67abca3932474eff1b7cb1463127b5e621e4fd5e49	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/CBK.tsv	65	17	fea1826480011b72445fb642a5344a2e44c78b8da0590786123af726c5ce74a8	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/CHN.tsv	32	17	320a26843b52b310cd4b10148d492db6e05797156253545472666df7128bfc31	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/CLM.tsv	84	17	a66be900976a91ed0ca73882b04bd6a2074346d17c69030c057f212f3c92ef46	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/CLR.tsv	80	17	bed56731102d8b7517fd1c3733f7cc7aa00f74f380e4224b856a536699fd03b3	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/CODE.tsv	52	17	f4aa381df6a15c800213c44289da79b0822d74d877def2118d28bda93634a5eb	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/DBL.tsv	82	17	e8996290cbe6e5a64266787c0dee0a7012980e92ca72619d2098a346cfbf99f9	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/DIA.tsv	32	17	997fb759e4a1381eacd94177052a9c957e436d6457565488ea87527e24914bb1	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/DMC.tsv	84	17	5a7c26f1f3650ebc150483eb10717675152b3f7f7e793025453c6325e6735ffb	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/DRN.tsv	108	17	f52f65bbc1d0362686d833370977911e3f5923541c0c050efaf6fbf2404d0e07	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/DUE.tsv	80	17	e4c9c9f867d6a588d7348399af2ef974bfd7cc4ca53b24e18e2f067fa0d1fa66	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/EDT.tsv	72	17	5c5c8a5c27b387d3944107b490c37b4cfef6de63a040db14c72e342086b8a6f6	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/ENT.tsv	66	17	2a1f7619526f30d82237df052f6a9d2fce94642fc4b457221b8fe1de51ee6952	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/ENV.tsv	42	17	4cdd37300286a33deaf105f46c6054f7c9b6e16511aa65c0d6eed3b567a0983c	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/ERA.tsv	54	17	af07807c9f62d9be71f964aea79122d665c895f55c9d67819ad550a1b21e5310	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/EVO.tsv	72	17	ee9a8c59e3b5d68bf95df4001f1b535c22a9f1e59056a809830ef54f5eca1f2a	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/FRC.tsv	72	17	4164ddacd008c51d5a2b78fe40e0cefaaebfeeb89a3692f5120c61b4c63ab6e7	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/FUS.tsv	80	17	f1634a54485364c2b60fe4ad5a5ee7ae068d08963f8317df301fde8d71d40fa2	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/GAS.tsv	32	17	848b04d6b613d7bf29a5d8a06fbf2bc64683c832240217801d1acd663025d50b	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/GAT.tsv	57	17	fdc73994ddb998c1bc13c0025b8faf9948d807a2a4241dfcc26913952586ac34	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/GRT.tsv	90	17	5cde6b17494209fd79ca80647176891d3d159577a8c58a8924341d00d266917f	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/HFL.tsv	89	17	a95116f7896e4abd0a4b4330a0930c05895e4a742498a8cb6138e3b4b9677335	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/HLD.tsv	64	17	23eea3716ae42faa045762340b642f7dc3d27ee1c6f6316fefad8d2412f8911c	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/HND.tsv	80	17	90f8e0bbde12c932f8dc7f213a6a146b47c54dd7edad7c65ad80e12f21e44a69	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/HOOK.tsv	52	17	482a78cad08bd4f4d105bc4b2a69f06235d61fa025be07fbbe8a7ea3cd3f1e30	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/INS.tsv	32	17	e3194bab9d46db450ceed5c8ead8de6e73bf648ff7f58f6bae3b705dbfccd1ee	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/INT.tsv	46	17	d2bfb0e4084ebd1913a7c18f31286704ba05e0fd6db0615ccadc0e77eae7c3f3	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/IR.tsv	36	17	0e523c5d509dca9da4e2de6d58b09d6e3971d168fd5504b13d94854057d4cec4	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/LCK.tsv	112	17	d8c4e63ccb7f196d79d93425c7e6897026f0b27732a410e8d11cabb0966582b0	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/LIF.tsv	60	17	6f44f11e670a2f9641ca51865def537d00915ea74924b1bdddfcc67f963f8374	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/LIV.tsv	100	17	b9bbb2870e5fcde8cf61c3f78621604b0d020c4f4ef8d27067c20dafd6a5020d	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/LMR.tsv	81	17	b32dfb53be153775bdc38d94b5a449c83969c5fae63a08fd627dca6bad35b17f	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/LNK.tsv	64	17	65ec48f02de2b64fe04c99ffd168b4f474e613b23cd1f0888a959b6e4802b11f	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/LSE.tsv	56	17	1ee15c9d667f30723ec9e3e82403dfeefc63dd83e50f14628f7d2ff5165aa17a	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/MAP.tsv	72	17	b9e75819d8ad3a5cb7267bc384162ddce0a023cde0bbe04aef8aa9e721fed4f8	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/MIX.tsv	60	17	3d161d81a4c521723620680794f7bce3e626e6cc91a6fc82f5113b1643e015a6	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/MND.tsv	84	17	023e18c609960342c82941633b8d87e0a13b163afdc90a2b38cca3e14e3b8592	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/NET.tsv	54	17	c5a720aa647b714cd5156d17f11446f35c4dcab924c167b8e21175a85b023095	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/NUM.tsv	32	17	e23450e229f82b7db86e4cb8af7581fe68cc2e059e86e5419708d23f934b59b9	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/OBS.tsv	64	17	02117906f26138a0e459f2376307775f819f42155ffe6cb1ff64672080ad2f18	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/ORD.tsv	94	17	11899ceb838c1ecc930328047b9753b19400cd63c42e3d347d0ee50803037586	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/PAY.tsv	50	17	5e3960aeb9ee805953be7b15f2d82785b2f20c0f73eb72d5929f4b3a2747058c	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/PEN.tsv	80	17	3e55242ebd03576cb0483d46e350d29aee38d606b97ac8f2e130b3c8c08cc39f	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/PIV.tsv	83	17	8469e9c2de53e7dbd7c1fb63ba87f5aaeacf1b943b01014cc5fad46b95d766b7	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/PRV.tsv	100	17	ec85e2b1f3c5c8a12ca49f14575b1940b19065adbb3795f79beb695d9b93f572	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/RBT.tsv	80	17	23af7c092699ee162ab5c4fa662d1fd2d319dbf00804b0a4355de927aeab295e	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/RCL.tsv	84	17	4cc6ff3992b098995d163ad2b50077b9ce6330264d79180577fd0ba0d178424c	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/RDM.tsv	82	17	750d26bb9c5dd3b106e47781eb90e7ad86ccc9baeb36721553360e1982bb3b26	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/RDR.tsv	78	17	bcd62ad7c318dd280b0b4a380fcacb26778a23dc5bfa032e942ee33a8b2e03f4	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/RID.tsv	83	17	1f34492f0e4c8314aa8931f710d69ad5fd723db90d48d78c3c3dfe259389ccba	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/RLY.tsv	82	17	c1aaac6c80667274741f0128c404e3c3c10554998c562b71c9b83b562bc9c46e	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/RNT.tsv	88	17	0acc4bf2bb48f6a7490cf70d3a52c3923ea6056cb642496ea546e285dfab0424	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/RQA.tsv	74	17	bfad03440b5ec7fb2c58db31e775ef10cc5c175faab997919ab4d8303b19caf6	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/RSP.tsv	82	17	294e1a6d2f2b762868fb0d4895ea9c3fc0dbee74c2cd3b3556b5e511ec1233ef	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/RXP.tsv	72	17	e972ba499fe42b86895658a0268203633db8f31e1b45d9d2e7beea9a1648dcff	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/SET.tsv	60	17	a2418d7885f844d70b14d5569f14959ad790b163f118fc5d75bcc8e26a01e3d1	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/SGX.tsv	74	17	d078839fd03c8a7c1433366994f4e68c726db33d6f1daeeb16ca94dbe8ea0983	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/SIG.tsv	52	17	a50b16806fbc16eadd80983c3293c5a2a5470d443bb13c69cad3302cd681255b	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/STORE.tsv	42	17	221772affc3567ef119bc4a2ac17d026ce33a3011e56fe364ffa66bdcee3fb63	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/TAG.tsv	88	17	d763f334f91d3b06de760f476800cc99cba138aa9751572b5de8052a6bfe5e72	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/TEX.tsv	44	17	e99b4f789566dddca0e245f8b6332c7af6eeba87a71abe3434e5b56f66e297d0	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/TIL.tsv	74	17	81efe5b1c54a08c5db8f2069d5f4a84fa6ad384ae3c3e80c4f86010558ca9dca	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/TRI.tsv	101	17	dadcadf886fbbbd4c7bd4a702e26de4552a2b8e23af09521196349774e53c1f8	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/TTL.tsv	115	17	39ae41ea14d0aadae9fd1730a513f07d9f20f6c9ef0be3fe35f7cb04c17dcaf0	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/TX.tsv	77	17	5f7fee02214c9a7d55cc2637f62d2d4519e39f73f7c355468e823059deb33791	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/UPR.tsv	73	17	fc3a40fe292ee89acb3616a359b6a8d9c35e07b5b5b36a898cdada73691d424b	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/VST.tsv	92	17	abd51e68379d7eb7ed12df5a8ba4dc2dbfbba321ba8c9eb9b2727a8aced9c655	PRIMARY	evidence/results.py + evidence/witnesses.py
+topics/XIT.tsv	66	17	53af3b10de44427b8d3253f54f7d84c00a3cc7d8dab6501419d0d31217e5b2f7	PRIMARY	evidence/results.py + evidence/witnesses.py

@@ -13,7 +13,7 @@ result = ok
 
 [exitobs::nonzero_return]
 gas = compute 85 resource 39 storage 0
-failure = {"cause":0,"code":0,"exit":"revert","kind":"return","origin":0,"stage":"vm","value":{"data":7,"type":"u8"},"vm":0}
+failure = {"cause":0,"code":0,"exit":"fault","kind":"return","origin":0,"stage":"vm","value":{"data":7,"type":"u8"},"vm":0}
 height 100000
 result = ok
 
@@ -26,7 +26,7 @@ result = ok
 [exitobs::precheck]
 hac bob = 1:240
 gas = compute 0 resource 0 storage 0
-failure = {"code":0,"exit":"revert","origin":0,"stage":"transaction"}
+failure = {"code":0,"exit":"fault","origin":0,"stage":"transaction"}
 result = ok
 
 [exitobs::top_require]

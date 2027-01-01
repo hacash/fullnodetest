@@ -239,3 +239,137 @@ fn asset_cells_check_serial_and_settle() {
     let e = crate::tex::exec::do_settlement(&mut ctx).unwrap_err();
     assert_eq!(e.msg, "asset <11> settlement check failed");
 }
+
+#[test]
+fn escrow_and_directed_payment_failures_are_faults() {
+    let main = privkey(1);
+    let maker = sys::Account::create_by_secret_key_value([9u8; 32]).unwrap();
+    let one = Fold64::from(1).unwrap();
+    let asset = field::AssetAmt {
+        serial: Fold64::from(11).unwrap(),
+        amount: one,
+    };
+    let diamonds = DiamondNameListMax200::from(vec![hacd_name(1)]).unwrap();
+    let to = AddrOrPtr::Ptr(0);
+    let from = AddrOrPtr::Ptr(0);
+    for cell in [
+        zhu(1),
+        TexCell::DirectedZhuPay {
+            to: to.clone(),
+            haczhu: one,
+        },
+        TexCell::DirectedZhuGet {
+            from: from.clone(),
+            haczhu: one,
+        },
+        TexCell::SatPay { satnum: one },
+        TexCell::DirectedSatPay {
+            to: to.clone(),
+            satnum: one,
+        },
+        TexCell::DirectedSatGet {
+            from: from.clone(),
+            satnum: one,
+        },
+        TexCell::AssetPay {
+            asset: asset.clone(),
+        },
+        TexCell::DirectedAssetPay {
+            to: to.clone(),
+            asset: asset.clone(),
+        },
+        TexCell::DirectedAssetGet {
+            from: from.clone(),
+            asset: asset.clone(),
+        },
+        TexCell::DiaPay {
+            diamonds: diamonds.clone(),
+        },
+        TexCell::DirectedDiaPay {
+            to,
+            diamonds: diamonds.clone(),
+        },
+        TexCell::DirectedDiaGet { from, diamonds },
+    ] {
+        let expected = match &cell {
+            TexCell::DiaPay { .. }
+            | TexCell::DirectedDiaPay { .. }
+            | TexCell::DirectedDiaGet { .. } => "does not belong",
+            _ => "insufficient",
+        };
+        let mut ctx = ctx_with(&main, 0);
+        ctx.env.tx.addrs = vec![main];
+        let mut state = CoreState::wrap(ctx.layer());
+        state.asset_set(
+            &asset.serial,
+            &field::AssetSmelt {
+                serial: asset.serial,
+                supply: Fold64::from(1_000_000).unwrap(),
+                decimal: field::Uint1::from(8),
+                issuer: main,
+                ticket: field::BytesW1::default(),
+                name: field::BytesW1::default(),
+            },
+        );
+        state.diamond_set(
+            &hacd_name(1),
+            &DiamondSto {
+                status: DIAMOND_STATUS_NORMAL,
+                address: privkey(4),
+                prev_engraved_height: BlockHeight::from(0),
+                inscripts: Inscripts::default(),
+            },
+        );
+        let err = run_bundle(&mut ctx, vec![cell.clone()], &maker).unwrap_err();
+        assert!(
+            err.is_fault() && err.msg.contains(expected),
+            "{cell:?}: {err:?}"
+        );
+    }
+}
+
+#[test]
+fn settlement_rechecks_owner_for_delivery_and_self_delivery() {
+    let maker = sys::Account::create_by_secret_key_value([9u8; 32]).unwrap();
+    let taker = sys::Account::create_by_secret_key_value([8u8; 32]).unwrap();
+    let payer = Address::from(*maker.address());
+    let name = hacd_name(1);
+    for recipient in [&maker, &taker] {
+        let mut ctx = ctx_with(&privkey(1), 0);
+        let item = DiamondSto {
+            status: DIAMOND_STATUS_NORMAL,
+            address: payer,
+            prev_engraved_height: BlockHeight::from(0),
+            inscripts: Inscripts::default(),
+        };
+        let mut owned = field::DiamondOwnedForm::default();
+        owned.push_one(&name).unwrap();
+        CoreState::wrap(ctx.layer()).diamond_set(&name, &item);
+        CoreState::wrap(ctx.layer()).diamond_owned_set(&payer, &owned);
+        hacd_add(ctx.layer(), &payer, &field::DiamondNumber::from(1)).unwrap();
+        run_bundle(
+            &mut ctx,
+            vec![TexCell::DiaPay {
+                diamonds: DiamondNameListMax200::from(vec![name]).unwrap(),
+            }],
+            &maker,
+        )
+        .unwrap();
+        run_bundle(&mut ctx, vec![TexCell::DiaGet { dianum: 1 }], recipient).unwrap();
+        // Move the booked diamond before clearing, including its count and index.
+        base::corestate::hacd_transfer(
+            ctx.layer(),
+            &payer,
+            &privkey(4),
+            &DiamondNameListMax200::from(vec![name]).unwrap(),
+            true,
+        )
+        .unwrap();
+        let err = crate::tex::exec::do_settlement(&mut ctx).unwrap_err();
+        assert!(
+            err.is_fault() && err.msg.contains("does not belong"),
+            "{err:?}"
+        );
+        assert!(!ctx.tex_ledger_mut_top().unwrap().settled);
+    }
+}

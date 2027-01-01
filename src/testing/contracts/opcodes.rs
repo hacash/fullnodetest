@@ -2899,10 +2899,11 @@ contract CompoDeepTest {
 
     // ---- raw bytecode section: pack* count faults and type probes ----
 
-    // PACKLIST with count 0 faults (packs cannot be empty); the count is read
-    // from the param because the deploy verifier rejects constant empty packs
-    function external ircode op_packlist_zero(a: u64) -> u64 {
-        bytecode { GET 0 PACKLIST RET }
+    // The three dynamic-count probes exercise the bytecode VM at runtime.
+    // VmIR requires a provable PACK arity, so spell out the original parameter
+    // prelude and the instruction stream in a bytecode function.
+    function external bytecode op_packlist_zero(a: u64) -> u64 {
+        ALLOC 1 ROLL0 PUT 0 GET 0 PACKLIST RET
     }
 
     // PACKMAP with an odd item count faults
@@ -2911,12 +2912,12 @@ contract CompoDeepTest {
     }
 
     // PACKMAP with a duplicate key faults (items a,b,a,c, count d)
-    function external ircode op_packmap_dup_key(a: u64, b: u64, c: u64, d: u64) -> u64 {
-        bytecode { GET 0 GET 1 GET 0 GET 2 GET 3 PACKMAP RET }
+    function external bytecode op_packmap_dup_key(a: u64, b: u64, c: u64, d: u64) -> u64 {
+        ALLOC 4 ROLL0 P0 UNPACK GET 0 GET 1 GET 0 GET 2 GET 3 PACKMAP RET
     }
 
-    function external ircode op_packtuple_zero(a: u64) -> u64 {
-        bytecode { GET 0 PACKTUPLE RET }
+    function external bytecode op_packtuple_zero(a: u64) -> u64 {
+        ALLOC 1 ROLL0 PUT 0 GET 0 PACKTUPLE RET
     }
 
     // SIZE on a container faults (scalars only)

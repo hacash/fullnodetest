@@ -1,0 +1,45 @@
+pragma fitsh 1.0.0
+contract StorageEdit {
+    function check(v: bytes, live: u64) -> u64 {
+        assert storage_load("main") == v
+        var stat = storage_stat("main")
+        assert item_get(stat, 0) == live
+        assert item_get(stat, 1) == 0
+        return 1
+    }
+    function external seed() -> u64 {
+        storage_new("side", "stay", 3)
+        storage_new("main", "abcdef", 1)
+        self.check("abcdef", 100)
+        storage_edit("main", "abcdefghijkl")
+        // 2600 credit units at 20 + 12 per block, rounded up.
+        self.check("abcdefghijkl", 82)
+        storage_edit("main", "abcdef")
+        self.check("abcdef", 100)
+        var d = storage_patch("main", "abcdef", patches([0, 1, "X", 4, 2, "YZ"]))
+        assert d == sha2("XbcdYZ")
+        self.check("XbcdYZ", 100)
+        return 1
+    }
+    function external stale() -> u64 {
+        storage_edit("side", "lost")
+        storage_edit("main", "broken")
+        storage_patch("main", "XbcdYZ", patches([0, 1, "a"]))
+        return 1
+    }
+    function external rebuild() -> u64 {
+        assert storage_load("side") == "stay"
+        self.check("XbcdYZ", 99)
+        storage_del("main")
+        assert storage_stat("main") is nil
+        assert storage_load("main") is nil
+        storage_new("main", "replacement", 2)
+        self.check("replacement", 200)
+        return 1
+    }
+    function external final_state() -> u64 {
+        assert storage_load("side") == "stay"
+        self.check("replacement", 199)
+        return 1
+    }
+}

@@ -548,7 +548,7 @@ pub fn register(registry: &mut TestRegistry) {
             TestStep::Verify {
                 description: "Re-entry transfer must fail".to_string(),
                 assertion: Assertion::TxFailure {
-                    error_contains: None,
+                    error_contains: Some("ActDisabled(223): action not supported in current call context".into()),
                 },
             },
         ],
@@ -601,7 +601,7 @@ pub fn register(registry: &mut TestRegistry) {
                     "Lib".to_string(),
                     "Abs2Contract".to_string(),
                 )],
-                fit_body: "var adr = address_ptr(1)\ntransfer_asset_to(adr, pack_asset(2001 as u64, 5 as u64))\ntransfer_asset_from(adr, pack_asset(2001 as u64, 1 as u64))\nreturn 0"
+                fit_body: "var adr = address_ptr(1)\ntransfer_asset_to(adr, pack_asset(1001 as u64, 5 as u64))\ntransfer_asset_from(adr, pack_asset(1001 as u64, 1 as u64))\nreturn 0"
                     .to_string(),
             },
             TestStep::MintBlock {
@@ -610,7 +610,15 @@ pub fn register(registry: &mut TestRegistry) {
             TestStep::Verify {
                 description: "Nested abstract / PermitAsset rejection must fail tx".to_string(),
                 assertion: Assertion::TxFailure {
-                    error_contains: None,
+                    error_contains: Some(".PermitAsset return error code 1".into()),
+                },
+            },
+            TestStep::Verify {
+                description: "PermitAsset rejection rolls back the incoming asset".into(),
+                assertion: Assertion::BalanceEquals {
+                    address: "{{Abs2Contract}}".into(),
+                    asset: "asset:1001".into(),
+                    expected: "0".into(),
                 },
             },
         ],
@@ -683,7 +691,7 @@ pub fn register(registry: &mut TestRegistry) {
             TestStep::Verify {
                 description: "PermitHAC rejection must fail the transfer-out tx".to_string(),
                 assertion: Assertion::TxFailure {
-                    error_contains: None,
+                    error_contains: Some(".PermitHAC return error code 1".into()),
                 },
             },
             TestStep::SandboxCall {
@@ -1204,7 +1212,7 @@ pub fn register(registry: &mut TestRegistry) {
             TestStep::Verify {
                 description: "Tx must fail due to PermitHAC rejection".to_string(),
                 assertion: Assertion::TxFailure {
-                    error_contains: None,
+                    error_contains: Some(".PermitHAC return error code 1".into()),
                 },
             },
 

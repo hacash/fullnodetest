@@ -49,7 +49,6 @@ query!(BalanceTableCheck, balance_table_check);
 query!(AssetMeta, asset_meta);
 query!(HacdInscNum, hacd_insc_num);
 query!(HacdInscGet, hacd_insc_get);
-query!(HacdNameList, hacd_name_list);
 query!(HacdOwnerAddrs, hacd_owner_addrs);
 query!(HacdSmelt, hacd_smelt);
 query!(HacdNumberBatch, hacd_number_batch);
@@ -70,7 +69,7 @@ fn seeded_ctx(hac_zhu: u64, sat: u64, diamonds: u64, assets: &[(u64, u64)]) -> T
         bal.satoshi = field::SatoshiAuto::from_satoshi(&field::Satoshi::from(sat)).unwrap();
         bal.diamond =
             field::DiamondNumberAuto::from_diamond(&field::DiamondNumber::from(diamonds as u32));
-        state.balance_set(&addr, &bal);
+        state.balance_set(&addr, &bal).unwrap();
     }
     for (serial, amount) in assets {
         asset_add(
@@ -144,13 +143,15 @@ fn balance_fungible_serials() {
     let dusty = privkey(9);
     {
         let mut state = CoreState::wrap(ctx.layer());
-        state.balance_set(
-            &dusty,
-            &field::Balance {
-                hacash: field::Amount::coin_u128(7, 239),
-                ..Default::default()
-            },
-        );
+        state
+            .balance_set(
+                &dusty,
+                &field::Balance {
+                    hacash: field::Amount::coin_u128(7, 239),
+                    ..Default::default()
+                },
+            )
+            .unwrap();
     }
     let e = BalanceFungible {
         addr: dusty,
@@ -302,7 +303,7 @@ fn asset_meta_frozen_layout() {
 }
 
 /// HACD store views: inscriptions, owner addresses (≤ 50 cap), the
-/// owned-name paging, and the smelt batch layout.
+/// smelt batch layout.
 #[test]
 fn hacd_store_views() {
     let owner = privkey(2);
@@ -352,11 +353,6 @@ fn hacd_store_views() {
                 life_gene: field::Hash::from(life),
             },
         );
-        let mut owned = field::DiamondOwnedForm::default();
-        for i in 0..5 {
-            owned.push_one(&hacd_name(i)).unwrap();
-        }
-        state.diamond_owned_set(&owner, &owned);
     }
 
     // Inscription count + content.
@@ -399,37 +395,6 @@ fn hacd_store_views() {
         .execute(&mut ctx)
         .unwrap_err();
     assert!(e.msg.contains("cannot exceed 50"), "{}", e.msg);
-
-    // Name list paging: 5 names, page 1 limit 2 = names 2..4.
-    let ret = ret_of(
-        &HacdNameList {
-            addr: owner,
-            page: field::DiamondNumber::from(1),
-            limit: field::DiamondNumber::from(2),
-        },
-        &mut ctx,
-    );
-    assert_eq!(ret.len(), 2 * DiamondName::SIZE);
-    assert_eq!(&ret[..6], hacd_name(2).as_ref());
-    assert_eq!(&ret[6..], hacd_name(3).as_ref());
-    // Beyond the end: empty.
-    let ret = ret_of(
-        &HacdNameList {
-            addr: owner,
-            page: field::DiamondNumber::from(3),
-            limit: field::DiamondNumber::from(2),
-        },
-        &mut ctx,
-    );
-    assert!(ret.is_empty());
-    let e = HacdNameList {
-        addr: owner,
-        page: field::DiamondNumber::from(0),
-        limit: field::DiamondNumber::from(201),
-    }
-    .execute(&mut ctx)
-    .unwrap_err();
-    assert_eq!(e.msg, "limit 201 cannot exceed 200");
 
     // Smelt batch: number u64 BE || visual 10 || life 32 per entry.
     let list = DiamondNameListMax200::from(vec![hacd_name(1)]).unwrap();

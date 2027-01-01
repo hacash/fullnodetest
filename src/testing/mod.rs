@@ -21,3 +21,8 @@ pub use registry::*;
 pub use result::*;
 pub use runner::*;
 pub use types::*;
+
+/// Retain the original HTTP query assertions for API compatibility checks.
+pub fn keep_sandbox() -> bool {
+    std::env::var("FULLNODETEST_KEEP_SANDBOX").as_deref() == Ok("1")
+}

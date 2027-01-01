@@ -48,6 +48,7 @@ use super::types::*;
 // call sites; child parts mirror them with `use super::*;`.
 mod actions;
 mod assertions;
+mod batch;
 mod chain;
 mod compile;
 mod deploy;
@@ -151,6 +152,8 @@ pub struct TestRunner {
     results: Vec<TestResult>,
 
     stop_on_failure: bool,
+
+    legacy_height_transfers: bool,
 
     nonce_counter: AtomicU32,
 
@@ -273,20 +276,40 @@ mod action_dialect_tests {
             );
         }
 
-        let move_data = ActionData::new(
-            35,
-            "DiaInscMove",
+        let unknown = ActionData::new(
+            0xfffe,
+            "UnknownAction",
             serde_json::json!({ "addr_password": "123457" }),
         );
         let err = runner
-            .build_action_from_data(&move_data, &Amount::from("1:248").unwrap())
+            .build_action_from_data(&unknown, &Amount::from("1:248").unwrap())
             .err()
-            .expect("kind 35 is not implemented yet");
+            .expect("unknown kind should be rejected");
         assert!(
             err.contains("unsupported action"),
-            "kind 35 should fall through, got: {}",
-            err
+            "unexpected error: {err}"
         );
+    }
+
+    #[test]
+    fn encoded_action_must_match_its_declared_kind_and_length() {
+        let runner = TestRunner::new("http://127.0.0.1:1");
+        let mut bytes = Action::ChannelClose(::protocol::mainnet::channel::ChannelClose::new(
+            ChannelId::from([7; 16]),
+        ))
+        .encode();
+        let build = |kind, raw: &[u8]| {
+            let action = ActionData::new(
+                kind,
+                "Probe",
+                serde_json::json!({"wire_hex": hex::encode(raw)}),
+            );
+            runner.build_action_from_data(&action, &Amount::mei(1))
+        };
+        assert!(matches!(build(3, &bytes), Ok(Action::ChannelClose(_))));
+        assert!(build(35, &bytes).is_err());
+        bytes.push(0);
+        assert!(build(3, &bytes).is_err());
     }
 
     #[test]

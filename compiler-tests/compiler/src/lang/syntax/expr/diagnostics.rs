@@ -1,11 +1,10 @@
 use super::super::diagnostics::{reject, syntax};
 use super::*;
 
-fn field(kind: FieldBaseKind, base: Box<FitIR>) -> IRNodeFieldRead {
-    IRNodeFieldRead {
+fn field(kind: FieldBaseKind, base: Box<FitIR>) -> FieldAccess {
+    FieldAccess {
         span: None,
         path: vec![],
-        read: push_num(0),
         base,
         base_kind: kind,
         off: 0,
@@ -30,8 +29,7 @@ fn reject_malformed_field_write_ir() {
         FieldBaseKind::RefNested { ref_idx: 0 },
         FieldBaseKind::ItemGet,
     ] {
-        let base = crate::ir::boxed(IRNodeDouble {
-            hrtv: true,
+        let base = draft::boxed(IRNodeDouble {
             inst: Bytecode::ITEMGET,
             subx: push_local_get(0, String::new()),
             suby: push_num(0),
@@ -64,8 +62,20 @@ fn reject_inconsistent_varlen_ir() {
         nested: vec![],
     };
     reject(
-        p.build_var_field_read(push_num(1), &schema, 0),
+        Syntax::var_field_head(&schema),
         "varlen field read on a fixed schema",
+    );
+    // A fixed layout cannot resolve a variable-length read, even if
+    // the declaration claims that the bytes field exists.
+    let mut inconsistent = schema.clone();
+    inconsistent.fields.push(StructField {
+        name: "data".into(),
+        ty: StructFieldTy::Scalar(ValueTy::Bytes),
+    });
+    assert!(inconsistent.lookup_path(&["data".into()]).is_none());
+    reject(
+        p.struct_field_read(push_num(1), std::rc::Rc::new(inconsistent), "data".into()),
+        "no field 'data' on struct 'S'",
     );
     reject(
         syntax("{", &crate::test_address_policy()).parse_struct_construction(

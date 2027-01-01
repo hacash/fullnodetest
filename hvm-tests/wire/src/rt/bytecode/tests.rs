@@ -48,8 +48,8 @@ fn reserved_slots_are_invalid_and_named_slots_round_trip() {
         }
     }
     assert_eq!(
-        named, 189,
-        "184 existing opcodes + MPATCH + ITEMSET/BUFSET/ITEMCAT + IRLEAVE"
+        named, 190,
+        "184 existing opcodes + MPATCH + ITEMSET/BUFSET/ITEMCAT + IRLEAVE + IRLIST"
     );
     for op in [
         0x01u8, 0x04, 0x05, 0x10, 0x11, 0x77, 0x84, 0x85, 0x86, 0x87, 0x88, 0xbe, 0xc8, 0xd0, 0xdf,

@@ -262,7 +262,7 @@ result = ok
 
 [cpmm::open_not_external]
 gas = compute 88 resource 50 storage 0
-failure = {"cause":461,"code":461,"exit":"fault","kind":"other","origin":5,"stage":"vm","vm":461}
+failure = {"cause":331,"code":331,"exit":"fault","kind":"other","origin":5,"stage":"vm","vm":331}
 result = ok
 
 [cpmm::remove_dust_o0_zero_ok#1]

@@ -13,7 +13,7 @@ fn do_initialize(db: &mut dyn StateLayer) -> Rerr {
     let amt = Amount::small(10, 255);
     let mut bls = Balance::hac(amt);
     bls.satoshi = SatoshiAuto::from_satoshi(&Satoshi::from(5_000_000_000_000))?;
-    state.balance_set(&addr, &bls);
+    state.balance_set(&addr, &bls)?;
     test_add_3870_diamonds(&mut state, &addr)?;
     test_add_assets(&mut state, &addr)?;
     seed_hacds_defi(db, &addr)?;
@@ -58,7 +58,7 @@ fn test_add_assets(state: &mut CoreState, addr: &Address) -> Rerr {
         bls.asset_set(asset_amt)?;
     }
 
-    state.balance_set(addr, &bls);
+    state.balance_set(addr, &bls)?;
     Ok(())
 }
 
@@ -88,7 +88,11 @@ fn test_add_3870_diamonds(state: &mut CoreState, addr: &Address) -> Rerr {
             bid_fee: Amount::zero(),
             nonce: Fixed8::default(),
             average_bid_burn: Uint2::from(1),
-            life_gene: Hash::default(),
+            // Reserved names EMVZHH and TBKUTW have distinct batch-query sentinels.
+            life_gene: match number {
+                99 | 100 => Hash::from([number as u8; 32]),
+                _ => Hash::default(),
+            },
         };
         state.diamond_smelt_set(&one, &diasmelt);
         state.diamond_name_set(&DiamondNumber::from(number), &one);

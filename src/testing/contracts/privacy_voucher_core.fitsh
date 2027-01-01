@@ -113,11 +113,11 @@ contract PrivacyVoucherCore {
 
     function external redeem(voucher_id: bytes, nullifier: bytes, secret: bytes, salt: bytes) -> u32 {
         assert this.load_u64(voucher_id ++ "_issued") == 1
-        assert block_height() <= this.load_u64(voucher_id ++ "_expiry")
-        assert this.load_u64(nullifier ++ "_spent") == 0
-        assert this.load_u64(voucher_id ++ "_redeemed") < this.load_u64(voucher_id ++ "_quota")
+        if !(block_height() <= this.load_u64(voucher_id ++ "_expiry")) { throw 612 }
+        if !(this.load_u64(nullifier ++ "_spent") == 0) { throw 610 }
+        if !(this.load_u64(voucher_id ++ "_redeemed") < this.load_u64(voucher_id ++ "_quota")) { throw 613 }
         var opened_commitment = sha3(secret ++ salt)
-        assert opened_commitment == this.load_bytes(voucher_id ++ "_commitment")
+        if !(opened_commitment == this.load_bytes(voucher_id ++ "_commitment")) { throw 611 }
 
         var kind = this.load_u64(voucher_id ++ "_kind")
         var amount = this.load_u64(voucher_id ++ "_amount")
@@ -211,7 +211,7 @@ contract PrivacyVoucherCore {
     }
 
     function issue_voucher(voucher_id: bytes, commitment: bytes, kind: u64, serial: u64, amount: u64, quota: u64, expiry: u64) -> u32 {
-        assert tx_main_addr() == this.status_address("issuer_admin")
+        if !(tx_main_addr() == this.status_address("issuer_admin")) { throw 614 }
         assert size(voucher_id) > 0
         assert size(commitment) > 0
         assert kind == KIND_HAC || kind == KIND_SAT || kind == KIND_ASSET

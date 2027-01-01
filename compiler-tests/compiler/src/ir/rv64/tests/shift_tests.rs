@@ -1,6 +1,6 @@
 use super::super::*;
 use super::helpers::{compile_with_input, exec_ir_mode};
-use crate::ir::{push_const_ref, push_num, push_single, push_single_noret};
+use crate::ir::{push_num, push_single};
 
 fn check(body: &str, input: &[u8], expected: Result<&[u8], u64>) {
     let (ir, _) = compile_with_input(body);
@@ -47,25 +47,45 @@ fn wide_immediates_keep_narrow_results_and_faults() {
 #[test]
 fn raw_ir_literal_pair_folds_at_the_left_width() {
     use Bytecode::*;
-    let named = |value| push_const_ref(value, "VALUE".into());
     for (subx, suby) in [
         (push_num(129), push_single(CU64, push_num(1))),
-        (named(push_num(129)), push_single(CU64, push_num(1))),
-        (push_num(129), named(push_single(CU128, push_num(1)))),
+        (push_num(129), push_single(CU128, push_num(1))),
     ] {
         let shift = crate::ir::boxed(IRNodeDouble {
-            hrtv: true,
             inst: BSHL,
             subx,
             suby,
         });
         let mut ir = IRNodeArray::new_list();
-        ir.subs.push(push_single_noret(
+        ir.subs.push(push_single(
             RET,
             push_single(CBYTES, push_single(CU64, shift)),
         ));
-        let exec = exec_ir_mode(&ir, None, Rv64Mode::Im);
-        assert_eq!(exec.result.unwrap(), 2u64.to_be_bytes());
+        for mode in [Rv64Mode::Im, Rv64Mode::Imc, Rv64Mode::ImcRemap] {
+            let exec = exec_ir_mode(&ir, None, mode);
+            assert_eq!(exec.result.unwrap(), 2u64.to_be_bytes());
+        }
+    }
+}
+
+#[test]
+fn named_shift_operands_use_the_left_width_after_source_finalization() {
+    for source in [
+        "const VALUE = 129 return ((VALUE << 1u64) as u64) as bytes",
+        "const VALUE = 1u128 return ((129 << VALUE) as u64) as bytes",
+    ] {
+        let (body, _) = super::helpers::compile(source);
+        let lifted = crate::ir::lower_body(&body)
+            .unwrap()
+            .lift()
+            .into_array()
+            .unwrap();
+        for mode in [Rv64Mode::Im, Rv64Mode::Imc, Rv64Mode::ImcRemap] {
+            for tree in [&body, &lifted] {
+                let result = exec_ir_mode(tree, None, mode).result.unwrap();
+                assert_eq!(result, 2u64.to_be_bytes(), "{mode:?}: {source}");
+            }
+        }
     }
 }
 

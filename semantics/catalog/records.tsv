@@ -1,0 +1,11 @@
+table	grain	key	required_fields	comparison
+binding	Case instance	suite_rev,case_id,variant	rule_rev,profile,chain_id,height,parent_ref,block_context,actor_map,preconditions,fee_profile,reach_evidence,bindings	All inputs bound. Same rules and parent.
+candidate	Transaction including coinbase	instance,block_no,tx_no	kind,tx_id,intent,subjects,asset_refs,authorities,order,fee,gas_cap,wire_ref	Zero-based order with coinbase at 0
+decision	Candidate block	instance,block_no	verdict,stage,reason_class,first_deciding_path,head_before,head_after	Check both decision and cause
+step	Event within a scope	instance,block_no,tx_no,seq	path,parent_scope,epoch,operation,entry,principal,value_type,value,disposition,rollback_to	Check type and order. Distinguish skipped from reverted.
+rights	One holding of one principal	instance,block_no,tx_no,seq,account,asset,position	before,increase,decrease,after,authority,source_path	Exact arithmetic for the correct owner
+kv	Raw key at checkpoint	instance,block_no,checkpoint,key_hex	before_presence,before_hex,op,after_presence,after_hex,source_path	Require all mandatory effects and exclude unauthorized changes
+resources	Charge or credit	instance,block_no,tx_no,seq,bucket	unit,before,charge,credit,after,beneficiary,rounding,disposition	Reconcile by stage and order without double counting
+events	Protocol-observable output	instance,block_no,tx_no,seq	enabled,kind,path,typed_payload,disposition	Compare in order where specified
+continuation	Independent follow-up	instance,probe_id	base_parent,action,read_set,relation,expected	Record the starting state and distinguishing outcome
+evidence	Evidence for a single claim	instance,assertion_id	origin,applicability,source,required,available,expected,observed,status	Missing and blocked are explicit statuses. Never substitute an empty value.

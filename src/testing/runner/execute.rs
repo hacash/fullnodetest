@@ -12,8 +12,8 @@
 //! unlabeled failing step fails the test; a `Verify{TxFailure}` without
 //! `error_contains` is a weak label: any error text is accepted but a
 //! warning is emitted so the missing error code can be filled in later;
-//! once the expected failure is observed, later cleanup MintBlock steps
-//! are skipped so the failure remains the last error; `context.last_error`
+//! only cleanup mints between a failure and its label are skipped. Each
+//! label consumes a single failure. Later steps run normally. `context.last_error`
 //! is cleared before every non-verify step so each Verify judges only
 //! fresh state.
 //! Dispatch delegates: deploys/updates to `deploy.rs`, tx build/submit to
@@ -23,6 +23,36 @@
 use super::*;
 
 impl TestRunner {
+    pub(super) fn plan_contracts(
+        &self,
+        contracts: &[ContractSource],
+        context: &mut TestContext,
+    ) -> HashMap<String, ContractSource> {
+        let mut contracts_map: HashMap<String, ContractSource> = HashMap::new();
+
+        let deployer = Account::create_by_password(MAIN_ACCOUNT_PASSWORD)
+            .expect("main test account must be constructible");
+        let deployer_addr = Address::from(*deployer.address());
+        for source in contracts {
+            let mut planned = source.clone();
+            let nonce = if planned.nonce == 0 {
+                self.next_nonce()
+            } else {
+                planned.nonce
+            };
+            planned.nonce = nonce;
+            let planned_addr = vm::ContractAddress::calculate(
+                &deployer_addr,
+                &Uint4::from(nonce),
+                &mainnet::params::address_policy(),
+            )
+            .unwrap();
+            context.set_contract(&planned.name, &planned_addr.to_readable());
+            contracts_map.insert(planned.name.clone(), planned);
+        }
+        contracts_map
+    }
+
     pub fn run_all(&mut self, registry: &TestRegistry) -> Vec<TestResult> {
         let tests = registry.all_tests();
         self.run_tests(tests)
@@ -84,40 +114,42 @@ impl TestRunner {
             return self.setup_failure_result(result, start, "Transaction-pool drain", error);
         }
         let mut context = TestContext::new();
+        if steps.iter().any(|step| {
+            matches!(
+                step,
+                TestStep::Verify {
+                    assertion: Assertion::SubmittedTxNotMined { .. },
+                    ..
+                }
+            )
+        }) {
+            context.exclusion_start = match self.query_latest_height() {
+                Ok(height) => Some(height),
+                Err(error) => {
+                    return self.setup_failure_result(
+                        result,
+                        start,
+                        "Begin competing-spend check",
+                        error,
+                    );
+                }
+            };
+        }
+        // Collect IDs while their block bodies still exist in the rolling history.
+        // Pool acceptance alone is insufficient, including for setup transactions.
+        let mut unconfirmed = HashSet::new();
 
         // Expected-failure state machine: observed_* records that some step
         // failed as intended, verified_* that a later Verify{TxFailure}
         // confirmed it — both are required for a Failure case to pass.
         let mut observed_expected_failure = false;
-        let mut verified_expected_failure = false;
+        let mut verified_expected_failure = None;
         let mut expected_failure_error: Option<String> = None;
 
-        let contracts = test.contracts();
-
-        let mut contracts_map: HashMap<String, ContractSource> = HashMap::new();
-
-        let deployer = Account::create_by_password(MAIN_ACCOUNT_PASSWORD)
-            .expect("main test account must be constructible");
-        let deployer_addr = Address::from(*deployer.address());
-        for source in &contracts {
-            let mut planned = source.clone();
-            let nonce = if planned.nonce == 0 {
-                self.next_nonce()
-            } else {
-                planned.nonce
-            };
-            planned.nonce = nonce;
-            let planned_addr = vm::ContractAddress::calculate(
-                &deployer_addr,
-                &Uint4::from(nonce),
-                &mainnet::params::address_policy(),
-            )
-            .unwrap();
-            context.set_contract(&planned.name, &planned_addr.to_readable());
-            contracts_map.insert(planned.name.clone(), planned);
-        }
+        let contracts_map = self.plan_contracts(&test.contracts(), &mut context);
 
         for (idx, step) in steps.iter().enumerate() {
+            let submitted_before = context.submitted_tx_ids.len();
             if metadata.expected == ExpectedOutcome::Failure
                 && matches!(
                     step,
@@ -126,11 +158,12 @@ impl TestRunner {
                         ..
                     }
                 )
-                && let Some(error) = &expected_failure_error
             {
-                context.last_error = Some(error.clone());
+                // One failing operation can satisfy exactly one TxFailure. A
+                // later successful operation must not inherit a previous error.
+                context.last_error = expected_failure_error.take();
             }
-            let step_result = if observed_expected_failure
+            let step_result = if expected_failure_error.is_some()
                 && matches!(
                     step,
                     TestStep::MintBlock { .. } | TestStep::MintBlockDrain { .. }
@@ -152,6 +185,39 @@ impl TestRunner {
                 result.block_heights.push(height);
             }
 
+            unconfirmed.extend(context.submitted_tx_ids[submitted_before..].iter().cloned());
+            if step_result.success {
+                if let TestStep::Verify {
+                    assertion: Assertion::SubmittedTxNotMined { offset_from_end },
+                    ..
+                } = step
+                {
+                    // A competing spend may be intentionally excluded. Only a
+                    // successful explicit assertion exempts that particular ID.
+                    if let Ok(id) = self.submitted_id_from_end(&context, *offset_from_end) {
+                        unconfirmed.remove(id);
+                    }
+                }
+                if let Some(height) = step_result.block_height
+                    && !unconfirmed.is_empty()
+                {
+                    match self.query_debug_block_tx_ids(height) {
+                        Ok(ids) => {
+                            for id in ids {
+                                unconfirmed.remove(&id);
+                            }
+                        }
+                        Err(error) => {
+                            return self.setup_failure_result(
+                                result,
+                                start,
+                                "Confirm block transaction IDs",
+                                error,
+                            );
+                        }
+                    }
+                }
+            }
             let step_success = step_result.success;
             result.steps.push(step_result);
 
@@ -180,7 +246,7 @@ impl TestRunner {
                         metadata.id, idx, description
                     );
                 }
-                verified_expected_failure = true;
+                verified_expected_failure = context.last_error.clone();
             }
 
             if !step_success {
@@ -191,7 +257,7 @@ impl TestRunner {
                             error_code: None,
                             error_message: context.last_error.clone().unwrap_or_default(),
                         };
-                        result.error_message = context.last_error.clone();
+                        result.error_message = Some(context.last_error.clone().unwrap_or_default());
                         break;
                     }
 
@@ -199,6 +265,7 @@ impl TestRunner {
                         TestStep::MintBlock { .. }
                         | TestStep::MintBlockDrain { .. }
                         | TestStep::EnsureMinHeight { .. }
+                        | TestStep::EnsureHeightAdvance { .. }
                         | TestStep::Wait { .. }
                         | TestStep::Verify { .. } => false,
 
@@ -223,15 +290,14 @@ impl TestRunner {
                         break;
                     }
                     observed_expected_failure = true;
-                    expected_failure_error
-                        .get_or_insert_with(|| context.last_error.clone().unwrap_or_default());
+                    expected_failure_error = Some(context.last_error.clone().unwrap_or_default());
                 } else {
                     result.success = false;
                     result.actual_outcome = ActualOutcome::Failure {
                         error_code: None,
                         error_message: context.last_error.clone().unwrap_or_default(),
                     };
-                    result.error_message = context.last_error.clone();
+                    result.error_message = Some(context.last_error.clone().unwrap_or_default());
                     break;
                 }
             }
@@ -244,14 +310,19 @@ impl TestRunner {
                     return_value: context.last_return.clone(),
                 };
             }
-            ExpectedOutcome::Failure if observed_expected_failure && verified_expected_failure => {
+            ExpectedOutcome::Failure
+                if observed_expected_failure
+                    && verified_expected_failure.is_some()
+                    && expected_failure_error.is_none()
+                    && result.error_message.is_none()
+                    && result.steps.len() == steps.len() =>
+            {
                 result.success = true;
                 result.actual_outcome = ActualOutcome::Failure {
                     error_code: None,
-                    error_message: context.last_error.clone().unwrap_or_default(),
+                    error_message: verified_expected_failure.unwrap_or_default(),
                 };
             }
-            ExpectedOutcome::Failure if result.success => {}
             ExpectedOutcome::Failure => {
                 if result.error_message.is_some() {
                     result.execution_time_ms = start.elapsed().as_millis() as u64;
@@ -278,10 +349,59 @@ impl TestRunner {
             _ => {}
         }
 
-        result.contract_addresses = context.contracts.clone();
+        result.tx_ids = context.submitted_tx_ids;
+        result.contract_addresses = context.contracts;
+        if result.success && !unconfirmed.is_empty() {
+            // Some older cases stop at TxSuccess and previously relied on the
+            // next case's pre-drain. Finish them within their own lifetime.
+            if let Err(error) = self.confirm_remaining(&mut unconfirmed, &mut result) {
+                return self.setup_failure_result(
+                    result,
+                    start,
+                    "Confirm submitted transactions",
+                    error,
+                );
+            }
+        }
         result.execution_time_ms = start.elapsed().as_millis() as u64;
 
         result
+    }
+
+    fn confirm_remaining(
+        &self,
+        unconfirmed: &mut HashSet<String>,
+        result: &mut TestResult,
+    ) -> Result<(), String> {
+        // A drain or a multi-transaction scenario may have minted more than one block.
+        for id in unconfirmed.clone() {
+            if let Some(receipt) = self.query_debug_transaction_receipt_optional(&id)?
+                && !receipt.pending
+                && receipt.status == "mined"
+                && let Some(height) = receipt.block_height
+                && self.query_debug_block_tx_ids(height)?.contains(&id)
+            {
+                unconfirmed.remove(&id);
+            }
+        }
+        for _ in 0..64 {
+            if unconfirmed.is_empty() {
+                return Ok(());
+            }
+            let Some(height) = self.mint_block_once()? else {
+                break;
+            };
+            result.block_heights.push(height);
+            for id in self.query_debug_block_tx_ids(height)? {
+                unconfirmed.remove(&id);
+            }
+        }
+        if unconfirmed.is_empty() {
+            return Ok(());
+        }
+        Err(format!(
+            "Submitted IDs absent from mined blocks: {unconfirmed:?}"
+        ))
     }
 
     pub(super) fn setup_failure_result(
@@ -291,6 +411,7 @@ impl TestRunner {
         operation: &str,
         error: String,
     ) -> TestResult {
+        result.success = false;
         let mut step = StepResult::new(usize::MAX, "Setup", operation);
         step.output = format!("{} failed: {}", operation, error);
         step.execution_time_ms = start.elapsed().as_millis() as u64;
@@ -1170,122 +1291,39 @@ impl TestRunner {
 
             TestStep::EnsureMinHeight {
                 description,
-                min_height,
+                min_height: amount,
                 password,
                 fee,
                 to,
-            } => {
-                let mut result = StepResult::new(idx, "EnsureMinHeight", description);
-
-                let mut latest_height = self.query_latest_height().unwrap_or(context.current_block);
-                if latest_height > context.current_block {
-                    context.current_block = latest_height;
-                }
-                if latest_height >= *min_height {
-                    result.success = true;
-                    result.output = format!(
-                        "Current height {} already meets minimum {}",
-                        latest_height, min_height
-                    );
-                    result.block_height = Some(latest_height);
-                    result.execution_time_ms = start.elapsed().as_millis() as u64;
-                    return result;
-                }
-
-                let mut minted = 0u64;
-                while latest_height < *min_height {
-                    let advance_zhu = latest_height.saturating_add(1);
-                    let actions = vec![ActionData::new(
-                        1,
-                        "HacToTrs",
-                        serde_json::json!({ "to": to, "zhu": advance_zhu }),
-                    )];
-                    if let Err(e) = self.submit_transaction(password, fee, 0, &actions) {
-                        result.success = false;
-                        result.output = format!("EnsureMinHeight submit failed: {}", e);
-                        context.last_error = Some(e);
-                        result.execution_time_ms = start.elapsed().as_millis() as u64;
-                        return result;
-                    }
-                    match self.mint_block() {
-                        Ok(height) => {
-                            latest_height = height;
-                            context.current_block = height;
-                            minted += 1;
-                        }
-                        Err(e) => {
-                            result.success = false;
-                            result.output = format!("EnsureMinHeight mint failed: {}", e);
-                            context.last_error = Some(e);
-                            result.execution_time_ms = start.elapsed().as_millis() as u64;
-                            return result;
-                        }
-                    }
-                }
-
-                result.success = true;
-                result.output = format!(
-                    "Reached minimum height {} by minting {} block(s)",
-                    latest_height, minted
-                );
-                result.block_height = Some(latest_height);
-                result.execution_time_ms = start.elapsed().as_millis() as u64;
-                result
             }
-
-            TestStep::EnsureHeightAdvance {
+            | TestStep::EnsureHeightAdvance {
                 description,
-                blocks,
+                blocks: amount,
                 password,
                 fee,
                 to,
             } => {
-                let mut result = StepResult::new(idx, "EnsureHeightAdvance", description);
-
-                let start_height = self.query_latest_height().unwrap_or(context.current_block);
-                if start_height > context.current_block {
-                    context.current_block = start_height;
-                }
-                let target_height = start_height.saturating_add(*blocks);
-
-                let mut latest_height = start_height;
-                let mut minted = 0u64;
-                while latest_height < target_height {
-                    let advance_zhu = latest_height.saturating_add(1);
-                    let actions = vec![ActionData::new(
-                        1,
-                        "HacToTrs",
-                        serde_json::json!({ "to": to, "zhu": advance_zhu }),
-                    )];
-                    if let Err(e) = self.submit_transaction(password, fee, 0, &actions) {
+                let (kind, goal) = if matches!(step, TestStep::EnsureMinHeight { .. }) {
+                    ("EnsureMinHeight", HeightGoal::Minimum(*amount))
+                } else {
+                    ("EnsureHeightAdvance", HeightGoal::Additional(*amount))
+                };
+                let mut result = StepResult::new(idx, kind, description);
+                match self.ensure_height(context, goal, password, fee, to) {
+                    Ok((from, to)) => {
+                        result.success = true;
+                        result.output = format!(
+                            "Advanced from height {from} to {to} by minting {} block(s)",
+                            to - from
+                        );
+                        result.block_height = Some(to);
+                    }
+                    Err(e) => {
                         result.success = false;
-                        result.output = format!("EnsureHeightAdvance submit failed: {}", e);
+                        result.output = format!("{kind} failed: {e}");
                         context.last_error = Some(e);
-                        result.execution_time_ms = start.elapsed().as_millis() as u64;
-                        return result;
-                    }
-                    match self.mint_block() {
-                        Ok(height) => {
-                            latest_height = height;
-                            context.current_block = height;
-                            minted += 1;
-                        }
-                        Err(e) => {
-                            result.success = false;
-                            result.output = format!("EnsureHeightAdvance mint failed: {}", e);
-                            context.last_error = Some(e);
-                            result.execution_time_ms = start.elapsed().as_millis() as u64;
-                            return result;
-                        }
                     }
                 }
-
-                result.success = true;
-                result.output = format!(
-                    "Advanced from height {} to {} by minting {} block(s)",
-                    start_height, latest_height, minted
-                );
-                result.block_height = Some(latest_height);
                 result.execution_time_ms = start.elapsed().as_millis() as u64;
                 result
             }
@@ -1345,7 +1383,7 @@ impl TestRunner {
                             break;
                         }
                         Err(e) => {
-                            if e.contains("NotFindContract(302)") && retries < 3 {
+                            if e.contains("NotFindContract(102)") && retries < 3 {
                                 retries += 1;
                                 match self.mint_block_once() {
                                     Ok(Some(h)) => {
@@ -1409,7 +1447,7 @@ impl TestRunner {
                             break;
                         }
                         Err(e) => {
-                            if e.contains("NotFindContract(302)") && retries < 3 {
+                            if e.contains("NotFindContract(102)") && retries < 3 {
                                 retries += 1;
                                 match self.mint_block_once() {
                                     Ok(Some(h)) => {

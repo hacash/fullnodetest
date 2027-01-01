@@ -24,9 +24,9 @@ mod tests {
             assert_ne!(raw, expected);
             assert_eq!(errc(class, "row"), expected);
             assert_eq!(fault_origin(origin, "row"), expected);
-            let revert = from_parts(ErrorKind::Revert, 605, origin, "row");
+            let revert = from_parts(ErrorKind::Revert, 1, origin, "row");
             assert_eq!(revert.kind, ErrorKind::Revert);
-            assert_eq!((revert.origin, revert.code), (origin, 605));
+            assert_eq!((revert.origin, revert.code), (origin, 1));
             assert_eq!(revert.class(), Some(class));
             assert!(revert.is(class));
         }
@@ -65,7 +65,7 @@ mod tests {
     #[test]
     fn merge_and_rethrow_keep_the_winning_origin() {
         let gas = from_parts(ErrorKind::Fault, 401, 17, "gas").with_extra_class("detail");
-        let revert = from_parts(ErrorKind::Revert, 605, 18, "revert");
+        let revert = from_parts(ErrorKind::Revert, 1, 18, "revert");
         assert!(revert.is_revert() && revert.is(codes::ENTRY_LIMIT));
         let thrown = revert.merge_upgrade(gas.clone());
         assert!(thrown.is_fault() && thrown.is(codes::OUT_OF_GAS) && thrown.is("detail"));

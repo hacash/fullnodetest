@@ -209,7 +209,7 @@ pub fn register(registry: &mut TestRegistry) {
         description: "Mint forbidden PURE→VIEW".to_string(),
     });
     steps.push(verify_failure(
-        "CallInPure(458)",
+        "CallInPure(328)",
         "Nested PURE→VIEW is rejected",
     ));
     registry.register(Box::new(SimpleTestCase {
@@ -232,7 +232,7 @@ pub fn register(registry: &mut TestRegistry) {
         description: "Mint forbidden VIEW→write".to_string(),
     });
     steps.push(verify_failure(
-        "InstDisabled(362)",
+        "InstDisabled(222)",
         "VIEW context rejects C write",
     ));
     steps.push(read_c());
@@ -257,7 +257,7 @@ pub fn register(registry: &mut TestRegistry) {
         description: "Mint forbidden PURE→write".to_string(),
     });
     steps.push(verify_failure(
-        "InstDisabled(362)",
+        "InstDisabled(222)",
         "PURE context rejects C write",
     ));
     steps.push(read_c());
@@ -318,7 +318,7 @@ pub fn register(registry: &mut TestRegistry) {
         description: "Mint forbidden VIEW callback".to_string(),
     });
     steps.push(verify_failure(
-        "CallLocInView(457)",
+        "CallLocInView(327)",
         "VIEW callback C→A write is rejected",
     ));
     steps.push(read_a());

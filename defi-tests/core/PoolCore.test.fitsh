@@ -312,7 +312,7 @@ debug poolcore {
         assert r["ok"] == false
         assert test.fail_stage(r) == "host"
         assert test.fail_host(r) == 7  // transfer_hacd_to
-        assert test.fail_cause(r) == 451
+        assert test.fail_cause(r) == 321
         assert test.fail_kind(r) == "other"
         assert test.fail_code(r) == 604
         assert test.fail_value(r) is nil
@@ -325,9 +325,9 @@ debug poolcore {
         assert r["ok"] == false
         assert test.fail_stage(r) == "vm"
         assert test.fail_host(r) is nil
-        assert test.fail_cause(r) == 461
+        assert test.fail_cause(r) == 331
         assert test.fail_kind(r) == "other"
-        assert test.fail_code(r) == 461
+        assert test.fail_code(r) == 331
         assert test.fail_value(r) is nil
     }
 

@@ -1,0 +1,101 @@
+id	position	age	B_signed	mode	path	edit_owner	stop	decision	ids	blocks	owner	A_names	B_names	C_names	content	last_height	next_eligible	i	o	z	F_zhu	burn_u238	edits	local_entry_base	local_attempts_gas	local_edit_extra	local_status_s	first_probe_height
+HOLD-001	BEFORE	199	no	ok	E	A	cooldown	REJECT	∅	0	A	axb	y	d	ol	999801	1000001	∅	∅	∅	0	0	0	48	40	0	0	1000001
+HOLD-002	BEFORE	199	no	receive	E	A	cooldown	REJECT	∅	0	A	axb	y	d	ol	999801	1000001	∅	∅	∅	0	0	0	48	40	0	0	1000001
+HOLD-003	BEFORE	199	no	permit	E	A	cooldown	REJECT	∅	0	A	axb	y	d	ol	999801	1000001	∅	∅	∅	0	0	0	48	40	0	0	1000001
+HOLD-004	BEFORE	199	no	resume	E	A	cooldown	REJECT	∅	0	A	axb	y	d	ol	999801	1000001	∅	∅	∅	0	0	0	48	40	0	0	1000001
+HOLD-005	BEFORE	199	no	late	E	A	cooldown	REJECT	∅	0	A	axb	y	d	ol	999801	1000001	∅	∅	∅	0	0	0	48	40	0	0	1000001
+HOLD-006	BEFORE	199	yes	ok	E	A	cooldown	REJECT	∅	0	A	axb	y	d	ol	999801	1000001	∅	∅	∅	0	0	0	48	40	0	0	1000001
+HOLD-007	BEFORE	199	yes	receive	E	A	cooldown	REJECT	∅	0	A	axb	y	d	ol	999801	1000001	∅	∅	∅	0	0	0	48	40	0	0	1000001
+HOLD-008	BEFORE	199	yes	permit	E	A	cooldown	REJECT	∅	0	A	axb	y	d	ol	999801	1000001	∅	∅	∅	0	0	0	48	40	0	0	1000001
+HOLD-009	BEFORE	199	yes	resume	E	A	cooldown	REJECT	∅	0	A	axb	y	d	ol	999801	1000001	∅	∅	∅	0	0	0	48	40	0	0	1000001
+HOLD-010	BEFORE	199	yes	late	E	A	cooldown	REJECT	∅	0	A	axb	y	d	ol	999801	1000001	∅	∅	∅	0	0	0	48	40	0	0	1000001
+HOLD-011	BEFORE	200	no	ok	E→X→Y→Main→Deferred	A	-	ACCEPT	T	1	B	ab	yx	d	ok	1000000	1000200	1	1	1	0	1000000000	1	288	40	144	192	1000200
+HOLD-012	BEFORE	200	no	receive	E→X→restore, F	A	-	ACCEPT	T	1	A	axb	y	d	ol	999800	1000000	∅	∅	∅	1	0	0	128	80	144	64	1000001
+HOLD-013	BEFORE	200	no	permit	E→X→Y→restore, F	A	-	ACCEPT	T	1	A	axb	y	d	ol	999800	1000000	∅	∅	∅	1	0	0	208	80	144	128	1000001
+HOLD-014	BEFORE	200	no	resume	E→X→Y→Main→restore, F	A	-	ACCEPT	T	1	A	axb	y	d	ol	999800	1000000	∅	∅	∅	1	0	0	208	80	144	128	1000001
+HOLD-015	BEFORE	200	no	late	E→X→Y→Main→Deferred	A	late refusal	REJECT	∅	0	A	axb	y	d	ol	999800	1000000	∅	∅	∅	0	0	0	288	40	144	192	1000000
+HOLD-016	BEFORE	200	yes	ok	E→X→Y→Main→Deferred	A	-	ACCEPT	T	1	B	ab	yx	d	ok	1000000	1000200	1	1	1	0	1000000000	1	288	40	144	192	1000200
+HOLD-017	BEFORE	200	yes	receive	E→X→restore, F	A	-	ACCEPT	T	1	A	axb	y	d	ol	999800	1000000	∅	∅	∅	1	0	0	128	80	144	64	1000001
+HOLD-018	BEFORE	200	yes	permit	E→X→Y→restore, F	A	-	ACCEPT	T	1	A	axb	y	d	ol	999800	1000000	∅	∅	∅	1	0	0	208	80	144	128	1000001
+HOLD-019	BEFORE	200	yes	resume	E→X→Y→Main→restore, F	A	-	ACCEPT	T	1	A	axb	y	d	ol	999800	1000000	∅	∅	∅	1	0	0	208	80	144	128	1000001
+HOLD-020	BEFORE	200	yes	late	E→X→Y→Main→Deferred	A	late refusal	REJECT	∅	0	A	axb	y	d	ol	999800	1000000	∅	∅	∅	0	0	0	288	40	144	192	1000000
+HOLD-021	HELD	199	no	ok	X→E	C	contract owner	REJECT	∅	0	A	axb	y	d	ol	999801	1000001	∅	∅	∅	0	0	0	128	40	0	64	1000001
+HOLD-022	HELD	199	no	receive	X→restore, F	-	-	ACCEPT	T	1	A	axb	y	d	ol	999801	1000001	∅	∅	∅	1	0	0	128	80	0	64	1000001
+HOLD-023	HELD	199	no	permit	X→E	C	contract owner	REJECT	∅	0	A	axb	y	d	ol	999801	1000001	∅	∅	∅	0	0	0	128	40	0	64	1000001
+HOLD-024	HELD	199	no	resume	X→E	C	contract owner	REJECT	∅	0	A	axb	y	d	ol	999801	1000001	∅	∅	∅	0	0	0	128	40	0	64	1000001
+HOLD-025	HELD	199	no	late	X→E	C	contract owner	REJECT	∅	0	A	axb	y	d	ol	999801	1000001	∅	∅	∅	0	0	0	128	40	0	64	1000001
+HOLD-026	HELD	199	yes	ok	X→E	C	contract owner	REJECT	∅	0	A	axb	y	d	ol	999801	1000001	∅	∅	∅	0	0	0	128	40	0	64	1000001
+HOLD-027	HELD	199	yes	receive	X→restore, F	-	-	ACCEPT	T	1	A	axb	y	d	ol	999801	1000001	∅	∅	∅	1	0	0	128	80	0	64	1000001
+HOLD-028	HELD	199	yes	permit	X→E	C	contract owner	REJECT	∅	0	A	axb	y	d	ol	999801	1000001	∅	∅	∅	0	0	0	128	40	0	64	1000001
+HOLD-029	HELD	199	yes	resume	X→E	C	contract owner	REJECT	∅	0	A	axb	y	d	ol	999801	1000001	∅	∅	∅	0	0	0	128	40	0	64	1000001
+HOLD-030	HELD	199	yes	late	X→E	C	contract owner	REJECT	∅	0	A	axb	y	d	ol	999801	1000001	∅	∅	∅	0	0	0	128	40	0	64	1000001
+HOLD-031	HELD	200	no	ok	X→E	C	contract owner	REJECT	∅	0	A	axb	y	d	ol	999800	1000000	∅	∅	∅	0	0	0	128	40	0	64	1000000
+HOLD-032	HELD	200	no	receive	X→restore, F	-	-	ACCEPT	T	1	A	axb	y	d	ol	999800	1000000	∅	∅	∅	1	0	0	128	80	0	64	1000001
+HOLD-033	HELD	200	no	permit	X→E	C	contract owner	REJECT	∅	0	A	axb	y	d	ol	999800	1000000	∅	∅	∅	0	0	0	128	40	0	64	1000000
+HOLD-034	HELD	200	no	resume	X→E	C	contract owner	REJECT	∅	0	A	axb	y	d	ol	999800	1000000	∅	∅	∅	0	0	0	128	40	0	64	1000000
+HOLD-035	HELD	200	no	late	X→E	C	contract owner	REJECT	∅	0	A	axb	y	d	ol	999800	1000000	∅	∅	∅	0	0	0	128	40	0	64	1000000
+HOLD-036	HELD	200	yes	ok	X→E	C	contract owner	REJECT	∅	0	A	axb	y	d	ol	999800	1000000	∅	∅	∅	0	0	0	128	40	0	64	1000000
+HOLD-037	HELD	200	yes	receive	X→restore, F	-	-	ACCEPT	T	1	A	axb	y	d	ol	999800	1000000	∅	∅	∅	1	0	0	128	80	0	64	1000001
+HOLD-038	HELD	200	yes	permit	X→E	C	contract owner	REJECT	∅	0	A	axb	y	d	ol	999800	1000000	∅	∅	∅	0	0	0	128	40	0	64	1000000
+HOLD-039	HELD	200	yes	resume	X→E	C	contract owner	REJECT	∅	0	A	axb	y	d	ol	999800	1000000	∅	∅	∅	0	0	0	128	40	0	64	1000000
+HOLD-040	HELD	200	yes	late	X→E	C	contract owner	REJECT	∅	0	A	axb	y	d	ol	999800	1000000	∅	∅	∅	0	0	0	128	40	0	64	1000000
+HOLD-041	AFTER	199	no	ok	X→Y→E	B	cooldown	REJECT	∅	0	A	axb	y	d	ol	999801	1000001	∅	∅	∅	0	0	0	208	40	0	128	1000001
+HOLD-042	AFTER	199	no	receive	X→restore, F	-	-	ACCEPT	T	1	A	axb	y	d	ol	999801	1000001	∅	∅	∅	1	0	0	128	80	0	64	1000001
+HOLD-043	AFTER	199	no	permit	X→Y→restore, F	-	-	ACCEPT	T	1	A	axb	y	d	ol	999801	1000001	∅	∅	∅	1	0	0	208	80	0	128	1000001
+HOLD-044	AFTER	199	no	resume	X→Y→E	B	cooldown	REJECT	∅	0	A	axb	y	d	ol	999801	1000001	∅	∅	∅	0	0	0	208	40	0	128	1000001
+HOLD-045	AFTER	199	no	late	X→Y→E	B	cooldown	REJECT	∅	0	A	axb	y	d	ol	999801	1000001	∅	∅	∅	0	0	0	208	40	0	128	1000001
+HOLD-046	AFTER	199	yes	ok	X→Y→E	B	cooldown	REJECT	∅	0	A	axb	y	d	ol	999801	1000001	∅	∅	∅	0	0	0	208	40	0	128	1000001
+HOLD-047	AFTER	199	yes	receive	X→restore, F	-	-	ACCEPT	T	1	A	axb	y	d	ol	999801	1000001	∅	∅	∅	1	0	0	128	80	0	64	1000001
+HOLD-048	AFTER	199	yes	permit	X→Y→restore, F	-	-	ACCEPT	T	1	A	axb	y	d	ol	999801	1000001	∅	∅	∅	1	0	0	208	80	0	128	1000001
+HOLD-049	AFTER	199	yes	resume	X→Y→E	B	cooldown	REJECT	∅	0	A	axb	y	d	ol	999801	1000001	∅	∅	∅	0	0	0	208	40	0	128	1000001
+HOLD-050	AFTER	199	yes	late	X→Y→E	B	cooldown	REJECT	∅	0	A	axb	y	d	ol	999801	1000001	∅	∅	∅	0	0	0	208	40	0	128	1000001
+HOLD-051	AFTER	200	no	ok	X→Y→E	B	missing B	REJECT	∅	0	A	axb	y	d	ol	999800	1000000	∅	∅	∅	0	0	0	208	40	0	128	1000000
+HOLD-052	AFTER	200	no	receive	X→restore, F	-	-	ACCEPT	T	1	A	axb	y	d	ol	999800	1000000	∅	∅	∅	1	0	0	128	80	0	64	1000001
+HOLD-053	AFTER	200	no	permit	X→Y→restore, F	-	-	ACCEPT	T	1	A	axb	y	d	ol	999800	1000000	∅	∅	∅	1	0	0	208	80	0	128	1000001
+HOLD-054	AFTER	200	no	resume	X→Y→E	B	missing B	REJECT	∅	0	A	axb	y	d	ol	999800	1000000	∅	∅	∅	0	0	0	208	40	0	128	1000000
+HOLD-055	AFTER	200	no	late	X→Y→E	B	missing B	REJECT	∅	0	A	axb	y	d	ol	999800	1000000	∅	∅	∅	0	0	0	208	40	0	128	1000000
+HOLD-056	AFTER	200	yes	ok	X→Y→E→Main→Deferred	B	-	ACCEPT	T	1	B	ab	yx	d	ok	1000000	1000200	0	0	1	0	1000000000	1	288	40	144	192	1000200
+HOLD-057	AFTER	200	yes	receive	X→restore, F	-	-	ACCEPT	T	1	A	axb	y	d	ol	999800	1000000	∅	∅	∅	1	0	0	128	80	0	64	1000001
+HOLD-058	AFTER	200	yes	permit	X→Y→restore, F	-	-	ACCEPT	T	1	A	axb	y	d	ol	999800	1000000	∅	∅	∅	1	0	0	208	80	0	128	1000001
+HOLD-059	AFTER	200	yes	resume	X→Y→E→Main→restore, F	B	-	ACCEPT	T	1	A	axb	y	d	ol	999800	1000000	∅	∅	∅	1	0	0	208	80	144	128	1000001
+HOLD-060	AFTER	200	yes	late	X→Y→E→Main→Deferred	B	late refusal	REJECT	∅	0	A	axb	y	d	ol	999800	1000000	∅	∅	∅	0	0	0	288	40	144	192	1000000
+HOLD-061	SAME	199	no	ok	X→Y→Main→Deferred→E	B	cooldown	REJECT	∅	0	A	axb	y	d	ol	999801	1000001	∅	∅	∅	0	0	0	288	40	0	192	1000001
+HOLD-062	SAME	199	no	receive	X→restore, F→E	A	cooldown	REJECT	∅	0	A	axb	y	d	ol	999801	1000001	∅	∅	∅	0	0	0	128	80	0	64	1000001
+HOLD-063	SAME	199	no	permit	X→Y→restore, F→E	A	cooldown	REJECT	∅	0	A	axb	y	d	ol	999801	1000001	∅	∅	∅	0	0	0	208	80	0	128	1000001
+HOLD-064	SAME	199	no	resume	X→Y→Main→restore, F→E	A	cooldown	REJECT	∅	0	A	axb	y	d	ol	999801	1000001	∅	∅	∅	0	0	0	208	80	0	128	1000001
+HOLD-065	SAME	199	no	late	X→Y→Main→Deferred	-	late refusal	REJECT	∅	0	A	axb	y	d	ol	999801	1000001	∅	∅	∅	0	0	0	288	40	0	192	1000001
+HOLD-066	SAME	199	yes	ok	X→Y→Main→Deferred→E	B	cooldown	REJECT	∅	0	A	axb	y	d	ol	999801	1000001	∅	∅	∅	0	0	0	288	40	0	192	1000001
+HOLD-067	SAME	199	yes	receive	X→restore, F→E	A	cooldown	REJECT	∅	0	A	axb	y	d	ol	999801	1000001	∅	∅	∅	0	0	0	128	80	0	64	1000001
+HOLD-068	SAME	199	yes	permit	X→Y→restore, F→E	A	cooldown	REJECT	∅	0	A	axb	y	d	ol	999801	1000001	∅	∅	∅	0	0	0	208	80	0	128	1000001
+HOLD-069	SAME	199	yes	resume	X→Y→Main→restore, F→E	A	cooldown	REJECT	∅	0	A	axb	y	d	ol	999801	1000001	∅	∅	∅	0	0	0	208	80	0	128	1000001
+HOLD-070	SAME	199	yes	late	X→Y→Main→Deferred	-	late refusal	REJECT	∅	0	A	axb	y	d	ol	999801	1000001	∅	∅	∅	0	0	0	288	40	0	192	1000001
+HOLD-071	SAME	200	no	ok	X→Y→Main→Deferred→E	B	missing B	REJECT	∅	0	A	axb	y	d	ol	999800	1000000	∅	∅	∅	0	0	0	288	40	0	192	1000000
+HOLD-072	SAME	200	no	receive	X→restore, F→E	A	-	ACCEPT	TJ	1	A	axb	y	d	ok	1000000	1000200	∅	∅	∅	1	1000000000	1	128	80	144	64	1000200
+HOLD-073	SAME	200	no	permit	X→Y→restore, F→E	A	-	ACCEPT	TJ	1	A	axb	y	d	ok	1000000	1000200	∅	∅	∅	1	1000000000	1	208	80	144	128	1000200
+HOLD-074	SAME	200	no	resume	X→Y→Main→restore, F→E	A	-	ACCEPT	TJ	1	A	axb	y	d	ok	1000000	1000200	∅	∅	∅	1	1000000000	1	208	80	144	128	1000200
+HOLD-075	SAME	200	no	late	X→Y→Main→Deferred	-	late refusal	REJECT	∅	0	A	axb	y	d	ol	999800	1000000	∅	∅	∅	0	0	0	288	40	0	192	1000000
+HOLD-076	SAME	200	yes	ok	X→Y→Main→Deferred→E	B	-	ACCEPT	TJ	1	B	ab	yx	d	ok	1000000	1000200	0	0	0	0	1000000000	1	288	40	144	192	1000200
+HOLD-077	SAME	200	yes	receive	X→restore, F→E	A	-	ACCEPT	TJ	1	A	axb	y	d	ok	1000000	1000200	∅	∅	∅	1	1000000000	1	128	80	144	64	1000200
+HOLD-078	SAME	200	yes	permit	X→Y→restore, F→E	A	-	ACCEPT	TJ	1	A	axb	y	d	ok	1000000	1000200	∅	∅	∅	1	1000000000	1	208	80	144	128	1000200
+HOLD-079	SAME	200	yes	resume	X→Y→Main→restore, F→E	A	-	ACCEPT	TJ	1	A	axb	y	d	ok	1000000	1000200	∅	∅	∅	1	1000000000	1	208	80	144	128	1000200
+HOLD-080	SAME	200	yes	late	X→Y→Main→Deferred	-	late refusal	REJECT	∅	0	A	axb	y	d	ol	999800	1000000	∅	∅	∅	0	0	0	288	40	0	192	1000000
+HOLD-081	NEXT	199	no	ok	X→Y→Main→Deferred→E	B	missing B	REJECT	T	1	B	ab	yx	d	ol	999801	1000001	0	0	0	0	0	0	288	40	0	192	1000001
+HOLD-082	NEXT	199	no	receive	X→restore, F→E	A	-	ACCEPT	TJ	2	A	axb	y	d	ok	1000001	1000201	∅	∅	∅	1	1000000000	1	128	80	144	64	1000201
+HOLD-083	NEXT	199	no	permit	X→Y→restore, F→E	A	-	ACCEPT	TJ	2	A	axb	y	d	ok	1000001	1000201	∅	∅	∅	1	1000000000	1	208	80	144	128	1000201
+HOLD-084	NEXT	199	no	resume	X→Y→Main→restore, F→E	A	-	ACCEPT	TJ	2	A	axb	y	d	ok	1000001	1000201	∅	∅	∅	1	1000000000	1	208	80	144	128	1000201
+HOLD-085	NEXT	199	no	late	X→Y→Main→Deferred	-	late refusal	REJECT	∅	0	A	axb	y	d	ol	999801	1000001	∅	∅	∅	0	0	0	288	40	0	192	1000001
+HOLD-086	NEXT	199	yes	ok	X→Y→Main→Deferred→E	B	-	ACCEPT	TJ	2	B	ab	yx	d	ok	1000001	1000201	0	0	0	0	1000000000	1	288	40	144	192	1000201
+HOLD-087	NEXT	199	yes	receive	X→restore, F→E	A	-	ACCEPT	TJ	2	A	axb	y	d	ok	1000001	1000201	∅	∅	∅	1	1000000000	1	128	80	144	64	1000201
+HOLD-088	NEXT	199	yes	permit	X→Y→restore, F→E	A	-	ACCEPT	TJ	2	A	axb	y	d	ok	1000001	1000201	∅	∅	∅	1	1000000000	1	208	80	144	128	1000201
+HOLD-089	NEXT	199	yes	resume	X→Y→Main→restore, F→E	A	-	ACCEPT	TJ	2	A	axb	y	d	ok	1000001	1000201	∅	∅	∅	1	1000000000	1	208	80	144	128	1000201
+HOLD-090	NEXT	199	yes	late	X→Y→Main→Deferred	-	late refusal	REJECT	∅	0	A	axb	y	d	ol	999801	1000001	∅	∅	∅	0	0	0	288	40	0	192	1000001
+HOLD-091	NEXT	200	no	ok	X→Y→Main→Deferred→E	B	missing B	REJECT	T	1	B	ab	yx	d	ol	999800	1000000	0	0	0	0	0	0	288	40	0	192	1000001
+HOLD-092	NEXT	200	no	receive	X→restore, F→E	A	-	ACCEPT	TJ	2	A	axb	y	d	ok	1000001	1000201	∅	∅	∅	1	1000000000	1	128	80	144	64	1000201
+HOLD-093	NEXT	200	no	permit	X→Y→restore, F→E	A	-	ACCEPT	TJ	2	A	axb	y	d	ok	1000001	1000201	∅	∅	∅	1	1000000000	1	208	80	144	128	1000201
+HOLD-094	NEXT	200	no	resume	X→Y→Main→restore, F→E	A	-	ACCEPT	TJ	2	A	axb	y	d	ok	1000001	1000201	∅	∅	∅	1	1000000000	1	208	80	144	128	1000201
+HOLD-095	NEXT	200	no	late	X→Y→Main→Deferred	-	late refusal	REJECT	∅	0	A	axb	y	d	ol	999800	1000000	∅	∅	∅	0	0	0	288	40	0	192	1000000
+HOLD-096	NEXT	200	yes	ok	X→Y→Main→Deferred→E	B	-	ACCEPT	TJ	2	B	ab	yx	d	ok	1000001	1000201	0	0	0	0	1000000000	1	288	40	144	192	1000201
+HOLD-097	NEXT	200	yes	receive	X→restore, F→E	A	-	ACCEPT	TJ	2	A	axb	y	d	ok	1000001	1000201	∅	∅	∅	1	1000000000	1	128	80	144	64	1000201
+HOLD-098	NEXT	200	yes	permit	X→Y→restore, F→E	A	-	ACCEPT	TJ	2	A	axb	y	d	ok	1000001	1000201	∅	∅	∅	1	1000000000	1	208	80	144	128	1000201
+HOLD-099	NEXT	200	yes	resume	X→Y→Main→restore, F→E	A	-	ACCEPT	TJ	2	A	axb	y	d	ok	1000001	1000201	∅	∅	∅	1	1000000000	1	208	80	144	128	1000201
+HOLD-100	NEXT	200	yes	late	X→Y→Main→Deferred	-	late refusal	REJECT	∅	0	A	axb	y	d	ol	999800	1000000	∅	∅	∅	0	0	0	288	40	0	192	1000000

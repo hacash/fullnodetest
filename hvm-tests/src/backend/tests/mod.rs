@@ -1,5 +1,5 @@
 use crate::contract::FnObj;
-use crate::machine::{entry_error, merge_entry_errors, EntryRequest, Runtime, VmEntry};
+use crate::machine::{merge_entry_errors, EntryRequest, Runtime, VmEntry};
 use crate::math::*;
 use std::collections::BTreeMap;
 use std::sync::Arc;

@@ -14,8 +14,8 @@ fn hacd_view_contract() -> String {
     simple_contract(
         "HacdView",
         r#"
-function external ircode list_names(addr: address) -> bytes {
-    return hacd_name_list(addr, 0 as u64, 100 as u64)
+function external ircode owners(names: bytes) -> bytes {
+    return hacd_owner_addrs(names)
 }
 "#,
     )

@@ -215,6 +215,8 @@ impl TestRunner {
                 .unwrap_or_else(|_| HttpClient::new()),
             results: Vec::new(),
             stop_on_failure: false,
+            legacy_height_transfers: std::env::var("FULLNODETEST_LEGACY_HEIGHT").as_deref()
+                == Ok("1"),
 
             nonce_counter: AtomicU32::new(1),
             chain_init_checked: AtomicBool::new(false),

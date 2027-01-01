@@ -6,6 +6,15 @@ Run the commands below from this checkout unless stated otherwise.
 Cargo resolves the sibling repositories by path. The original Rust fullnode
 checkout is not required.
 
+## Consensus semantics
+
+Use the [English case catalog](semantics/README.md) to review expected block
+effects before implementing a check. See [the integrated review and its coverage limits](semantics/review/REFERENCE.md),
+the [HVM comparisons](semantics/hvm/README.md),
+[open policy questions](semantics/review/DECISIONS.md) and
+[acceptance criteria](semantics/ACCEPTANCE.md). These documents describe
+predictions. They contain no execution results.
+
 ## Rust tests
 
 ```sh
@@ -111,11 +120,91 @@ to `target/test_reports/test_report.html`. The Web UI is at
 The binary checks `FULLNODETEST_CONFIG`, its own directory and the current
 directory for configuration in that order.
 
+### Chain execution checks
+
+Run the simulation above and the isolated Rust cases together when changing
+block execution. These commands use local nodes and fixed mint proofs. They
+require no mining, peer connections or historical database.
+
+```sh
+cargo test --locked -p fullnodetest --test chain_runner --test height_advance
+cargo test --locked -p fullnode-tests --test historical_rules
+cargo test --locked -p testkit-tests --test block_execution --test sim_ir_leave --test sim_ast_status \
+  --test sim_shift_width --test sim_diamond_mint_height --test sim_asset_issuance --test sim_gas_settlement
+```
+
+| Registered examples | What they check |
+|---|---|
+| `SELF.HAC.1`, `SELF.AST.1`, `SELF.IR.1` | Deliberately wrong expectations, followed by signed checks of the committed result |
+| `CHACT.TR.FLOOR`, `CHACT.CH`, `CHACT.IN`, `CHACT.DM` | Exact balance changes, channel state, inscription lifecycle and ordered diamond data |
+| `CHOP.FIN`, `CHOP.CALL`, `CHOP.BURN` | Fixed arithmetic results, failure diagnostics, rollback and gas limits |
+| `CHVM.RENT`, `CHVM.EDIT`, `CHVM.P2SH.TRUE` | Storage lifecycle, edits, authorization and revert behavior |
+
+The `sim_ast_status` test submits signed blocks directly. An optional AST branch
+catches a boolean `true` return. The integer `1` rejects the whole block. The
+test checks that a valid sibling commits without retaining the rejected ID.
+The `sim_shift_width` test uses u16 counts on u8 operands. It verifies truncation
+on a left shift and rejection at the first out-of-range right shift.
+
+A sandbox query checks an API response. To check execution in a block, submit
+a signed call with a fixed expected result. When persistence matters, read the
+state in a second transaction after mining the first. Check fields unavailable
+to the VM through a canonical state reader or a receipt. Use a fresh node for
+initial-state tests. The regular simulation preloads diamonds and assets,
+including distinct life genes on diamonds 99 and 100 for ordering checks.
+
+The runner confirms tracked transaction IDs against block contents before a
+case passes. A competing transaction can be excluded explicitly with
+`SubmittedTxNotMined`. For these cases the runner records the starting tip
+and checks every block through the assertion height. The check fails if
+there is no new block, a block is unavailable, or the transaction appears.
+Keep the competition within the configured history window.
+Each `TxFailure` consumes one failure and must identify
+the expected diagnostic. Rejected submissions, rejected blocks and reverted
+branches in accepted blocks are separate outcomes. The historical height
+fixtures exercise selected rules in memory and do not reconstruct the chain.
+
+### Signed assertions, shared blocks and height
+
+The default registry converts fixed query results into signed Fitsh checks
+and verifies inclusion. Expected refusals check the submission diagnostic.
+The three intentional sandbox writes in `FN.ISO.2`, `EFF.18` and `SYS.9`
+exercise isolation. A signed read checks that the write did not persist.
+`SYS.9` also commits a write and reads it in a later transaction.
+
+The CLI groups adjacent, independent opcode cases in rounds. Deployments
+precede calls. Each case keeps its own transaction IDs, errors and receipts.
+Stateful workflows run in registry order. Some height-sensitive workflows
+check the previous state at the beginning of the next transaction. Others
+use a signed check in place of a padding block. A transaction consumes fees
+and can advance height, so a new height-sensitive fixture should specify the
+height of each observation explicitly. See [the query adapter](src/tests/chain_queries.rs)
+and [its regression tests](src/testing/runner/batch.rs).
+
+| Environment setting | Effect |
+|---|---|
+| `FULLNODETEST_BATCH_SIZE=1` | Disable CLI grouping. The default limit is 16 cases per group. |
+| `FULLNODETEST_KEEP_SANDBOX=1` | Keep original HTTP queries for API, return-format and gas checks. Existing signed probes still run. |
+| `FULLNODETEST_LEGACY_HEIGHT=1` | Use a transfer per padding block to exercise the legacy runner. |
+
+`EnsureHeightAdvance` and `EnsureMinHeight` use the loopback-only
+`POST /test/advance?start=H&count=N` route. One request produces up to 128
+consecutive reward-only blocks. A stale start or nonempty pool fails the
+request. Each block commits separately through normal block production,
+including rewards and block hooks. A mid-batch failure retains the committed
+prefix. The runner refreshes the tip and reports the error.
+
+For isolated tests of long intervals, [historical_rules.rs](fullnode-tests/tests/historical_rules.rs)
+can prepare a detached parent snapshot. Intermediate rewards, hooks and
+receipts are absent. These fixtures cannot serve as replay input. When
+comparing two executions, use identical blocks on both sides. Changing any
+of the settings above can change the block sequence and final state.
+
 ### Single-chain memory check on Linux
 
 ```sh
 cargo build --locked --release -p fullnodetest --bin fullnodetest
-python3 scripts/monitor-sim.py --expect 1964 --interval 0.5
+python3 scripts/monitor-sim.py --expect 2012 --interval 0.5
 ```
 
 The monitor starts one node with `fullnodetest.sim.ini` and preserves the
@@ -153,7 +242,7 @@ The monitor checks the process exit code, unique case count and completion.
 The Linux launcher sets `MALLOC_ARENA_MAX=1` by default to let glibc reuse
 allocations across workers in the serial campaign. An existing value wins.
 For a control run with glibc's automatic arena limit, use
-`MALLOC_ARENA_MAX=0 python3 scripts/monitor-sim.py --expect 1964 --out target/test_reports/control`.
+`MALLOC_ARENA_MAX=0 python3 scripts/monitor-sim.py --expect 2012 --out target/test_reports/control`.
 This setting applies only to processes launched by the simulation scripts.
 On a busy machine, compare `anon_kib + swap_kib` as well as RSS. Swapped
 pages lower RSS even when the process still owns the memory.

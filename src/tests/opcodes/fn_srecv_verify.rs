@@ -101,12 +101,6 @@ fn sb(c: &str, f: &str, p: &str) -> TestStep {
     }
 }
 
-fn v_ok() -> TestStep {
-    TestStep::Verify {
-        description: "ok".into(),
-        assertion: Assertion::TxSuccess,
-    }
-}
 fn v_eq(e: &str) -> TestStep {
     TestStep::Verify {
         description: "eq".into(),
@@ -223,7 +217,7 @@ fn register_test3(r: &mut TestRegistry) {
             s.push(adv(350));
 
             s.push(sb("SR", "stat", "0x726b:bytes"));
-            s.push(v_ok());
+            s.push(v_eq("1"));
             s
         },
     }));
@@ -306,11 +300,11 @@ fn register_test5(r: &mut TestRegistry) {
             s.extend(mint_vfy());
 
             s.push(sb("SR", "stat", "0x7335:bytes"));
-            s.push(v_ok());
+            s.push(v_eq("1"));
 
             s.push(adv(350));
             s.push(sb("SR", "stat", "0x7335:bytes"));
-            s.push(v_ok());
+            s.push(v_eq("1"));
 
             s.push(adv(1000));
             s.push(sb("SR", "stat", "0x7335:bytes"));

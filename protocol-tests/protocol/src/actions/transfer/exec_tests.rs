@@ -122,6 +122,10 @@ fn asset_transfer_leg_moves_atoms() {
         serial: Fold64::from(11).unwrap(),
         amount: Fold64::from(9).unwrap(),
     };
+    let e = TransferAssetTo::new(AddrOrPtr::Addr(to), asset.clone())
+        .execute(&mut ctx)
+        .unwrap_err();
+    assert!(e.is_fault() && e.msg.contains("does not exist"), "{e:?}");
     seed_asset(&mut ctx, &main, &asset);
 
     TransferAssetTo::new(AddrOrPtr::Addr(to), asset.clone())
@@ -149,7 +153,7 @@ fn asset_transfer_leg_moves_atoms() {
     let e = TransferAssetTo::new(AddrOrPtr::Addr(to), asset)
         .execute(&mut ctx)
         .unwrap_err();
-    assert!(e.msg.contains("insufficient"), "{}", e.msg);
+    assert!(e.is_revert() && e.msg.contains("insufficient"), "{e:?}");
 }
 
 /// Diamond leg: records + owned list + count move together under the
@@ -201,6 +205,11 @@ fn diamond_transfer_leg_moves_records_counts_and_owned_list() {
         "two names (6 bytes each) joined the owned record"
     );
     drop(read);
+
+    let e = TransferHacdFromTo::new(AddrOrPtr::Addr(from), AddrOrPtr::Addr(to), list.clone())
+        .execute(&mut ctx)
+        .unwrap_err();
+    assert!(e.is_revert() && e.msg.contains("does not belong"), "{e:?}");
 
     // System-address recipients (settlement addr, blackhole) are refused.
     for system in [crate::params::SETTLEMENT_ADDR, Address::from([0u8; 21])] {

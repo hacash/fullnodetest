@@ -54,18 +54,18 @@ impl EngineConfig for Testnet {
         }
     }
     fn flags_at(&self, height: u64) -> UpgradeFlags {
-        Mainnet.flags_at(height)
+        Mainnet { diamond_form: true }.flags_at(height)
     }
     fn genesis(&self) -> Ret<BlockRef> {
         Mainnet.genesis()
     }
     fn genesis_state_rows(&self) -> Ret<Vec<(Vec<u8>, Vec<u8>)>> {
         let mut rows = engine::genesis::GenesisRows::new(self.address_policy().context());
-        for (key, val) in Mainnet.genesis_state_rows()? {
+        for (key, val) in (Mainnet { diamond_form: true }).genesis_state_rows()? {
             rows.set(&key, val);
         }
         if let Some(address) = self.unseeded_author {
-            CoreState::wrap(&mut rows).balance_set(&address, &Balance::hac(Amount::mei(100)));
+            CoreState::wrap(&mut rows).balance_set(&address, &Balance::hac(Amount::mei(100)))?;
         } else {
             do_initialize(&mut rows)?;
         }
@@ -179,9 +179,39 @@ pub fn mine(
     txs: &NodeTransactions<TestChain>,
     author: Address,
 ) -> Ret<Output> {
+    produce_block(node, txs, author, Selection::Pool).map(block_output)
+}
+
+fn block_output(block: crate::mining::MintedBlock) -> Output {
+    Output::Json(json!({"height":block.height,"packed_txs":block.packed_txs}))
+}
+
+enum Selection<'a> {
+    Pool,
+    RewardOnly { start: u64 },
+    Transfer { start: u64, id: &'a str },
+}
+
+fn produce_block(
+    node: &Node<TestNode>,
+    txs: &NodeTransactions<TestChain>,
+    author: Address,
+    selection: Selection<'_>,
+) -> Ret<crate::mining::MintedBlock> {
     let now = api::operations::now()?;
     let parent = node.reader().head()?;
-    let height = parent.height + 1;
+    if let Selection::RewardOnly { start } | Selection::Transfer { start, .. } = selection
+        && parent.height != start
+    {
+        return Err(sys::errf!(
+            "height changed: expected {start}, found {}",
+            parent.height
+        ));
+    }
+    let height = parent
+        .height
+        .checked_add(1)
+        .ok_or_else(|| sys::err("height overflow"))?;
     let coinbase = TxRef::from_transaction(
         Transaction::Prelude(CoinbaseTx {
             address: author,
@@ -191,13 +221,23 @@ pub fn mine(
         node.codec().address_policy().context(),
     )?;
     let limit = mainnet::params::MAX_BLOCK_TXS;
+    let groups = [PackingGroup {
+        id: GROUP,
+        max_candidates: limit,
+        max_included: limit,
+    }];
+    // Never select pending transactions for padding, even if the pool changes.
+    let groups = if matches!(selection, Selection::RewardOnly { .. }) {
+        if !txs.pool().is_empty()? {
+            return Err(sys::err("height advance requires an empty txpool"));
+        }
+        &[][..]
+    } else {
+        &groups[..]
+    };
     let (_, packed) = txs.pack_with_prelude(
         PackOptions {
-            groups: &[PackingGroup {
-                id: GROUP,
-                max_candidates: limit,
-                max_included: limit,
-            }],
+            groups,
             max_transactions: limit,
             max_bytes: mainnet::params::MAX_BLOCK_SIZE,
             reserved_transactions: 1,
@@ -212,6 +252,18 @@ pub fn mine(
         return Err(sys::err("head changed during packing"));
     }
     let count = packed.transactions.len();
+    match selection {
+        Selection::RewardOnly { .. } if count != 0 => {
+            return Err(sys::err("unexpected transaction in reward-only block"));
+        }
+        Selection::Transfer { id, .. }
+            if txs.pool().count(GROUP)? != 1
+                || !matches!(packed.transactions.as_slice(), [tx] if tx.id().as_ref().to_hex() == id) =>
+        {
+            return Err(sys::err("expected only the height transfer in the txpool"));
+        }
+        _ => {}
+    }
     let mut block = BlockBuilder::new(BlockHeader {
         height,
         timestamp: Timestamp::from(now),
@@ -231,7 +283,32 @@ pub fn mine(
     ) {
         return Err(sys::errf!("test block not canonical: {result:?}"));
     }
-    Ok(Output::Json(json!({"height":height,"packed_txs":count})))
+    Ok(crate::mining::MintedBlock {
+        height,
+        packed_txs: count,
+    })
+}
+
+// Every block commits independently. A stale start cannot replay a partial batch.
+fn advance(
+    node: &Node<TestNode>,
+    txs: &NodeTransactions<TestChain>,
+    author: Address,
+    start: u64,
+    count: u64,
+) -> Ret<Output> {
+    let target = crate::mining::advance_target(start, count).map_err(sys::err)?;
+    for parent in start..target {
+        produce_block(node, txs, author, Selection::RewardOnly { start: parent })
+            .map_err(|e| sys::errf!("advancing {start}..{target} from height {parent}: {e}"))?;
+    }
+    let height = node.reader().head()?.height;
+    if height != target {
+        return Err(sys::errf!("expected height {target}, found {height}"));
+    }
+    Ok(Output::Json(
+        json!({"start":start,"height":height,"packed_txs":0}),
+    ))
 }
 
 pub use mainnet;
@@ -315,6 +392,51 @@ fn test_routes(author: Address, max: usize, (node, txs): LocalTestNode) -> Ret<R
             "diamond_number":base::CoreStateRead::wrap(state).latest_diamond()?.map_or(0,|d|d.number.uint())
         }))
     });
+    let ledger = reader.clone();
+    routes.register("/test/protocol", false, move |params, _| {
+        use protocol::mainnet::state::MintStateRead;
+        ledger.read_canonical(|head, state| {
+            let mint = MintStateRead::wrap(state);
+            let t = mint.get_mint_total()?;
+            let mut view = json!({
+                "height":head.tip().height,
+                "totals":{
+                    "opening": t.opening_channel.uint(),
+                    "deposit": t.channel_deposit_238.uint(),
+                    "opens": t.channel_open_total.uint(),
+                    "closes": t.channel_close_total.uint(),
+                    "interest": t.channel_interest_238.uint(),
+                    "volume": t.channel_closed_hac_volume_238.uint(),
+                    "burn": t.diamond_insc_burn_238.uint(),
+                    "push": t.dia_insc_push.uint(),
+                    "edit": t.dia_insc_edit.uint(),
+                    "move": t.dia_insc_move.uint(),
+                    "drop": t.dia_insc_drop.uint(),
+                    "clean": t.dia_insc_clean.uint(),
+                    "live": t.dia_insc_live_diamond.uint(),
+                }
+            });
+            if let Some(id) = params.get("channel") {
+                let id = ChannelId::from(sys::fixed_from_hex(id.as_bytes())?);
+                let c = mint.channel(&id)?.ok_or_else(||sys::err("missing channel"))?;
+                view["channel"] = json!({
+                    "status": c.status.uint(),
+                    "version": c.reuse_version.uint(),
+                    "left": c.left_bill.address.to_readable(),
+                    "right": c.right_bill.address.to_readable(),
+                    "changed": if c.status == CHANNEL_STATUS_OPENING { c.open_height.uint() } else { c.close_height.uint() },
+                });
+            }
+            if let Some(names) = params.get("diamonds") {
+                let names = DiamondNameListMax200::from_readable(names)?;
+                for name in names.as_list() {
+                    let d = mint.diamond(name)?.ok_or_else(||sys::err("missing diamond"))?;
+                    view["diamonds"][name.to_readable()] = json!(d.prev_engraved_height.uint());
+                }
+            }
+            Ok(Output::Json(view))
+        })
+    });
     api::accounts::register(&mut routes, reader.clone());
     api::pool(&mut routes, txs.clone(), max);
     api::blocks::register(&mut routes, reader.clone(), max);
@@ -385,7 +507,14 @@ fn test_routes(author: Address, max: usize, (node, txs): LocalTestNode) -> Ret<R
     });
     let codec = node.codec();
     let submit = txs.clone();
+    // Serialize a batch with loopback submissions and ordinary mining. Do not
+    // allow a concurrent submission to be rechecked by a padding block.
+    let writes = Arc::new(std::sync::Mutex::new(()));
+    let submit_guard = writes.clone();
     routes.submit("/submit/transaction", true, move |p, body| {
+        let _guard = submit_guard
+            .lock()
+            .map_err(|_| sys::err("test node lock poisoned"))?;
         let raw = match p.get("encoding").map(String::as_str).unwrap_or("raw") {
             "raw" => body.to_vec(),
             "hex" => sys::bytes_from_hex(&body, body.len() / 2)?,
@@ -405,7 +534,31 @@ fn test_routes(author: Address, max: usize, (node, txs): LocalTestNode) -> Ret<R
             false,
         )
     });
-    routes.submit("/test/mine", true, move |_, _| mine(&node, &txs, author));
+    let batch_guard = writes.clone();
+    let (batch_node, batch_pool) = (node.clone(), txs.clone());
+    routes.submit("/test/advance", true, move |p, _| {
+        let q = api::Query(p);
+        let start = q.parse("start")?.ok_or_else(|| sys::err("missing start"))?;
+        let count = q.parse("count")?.ok_or_else(|| sys::err("missing count"))?;
+        let _guard = batch_guard
+            .lock()
+            .map_err(|_| sys::err("test node lock poisoned"))?;
+        advance(&batch_node, &batch_pool, author, start, count)
+    });
+    routes.submit("/test/mine", true, move |p, _| {
+        let q = api::Query(p);
+        let _guard = writes
+            .lock()
+            .map_err(|_| sys::err("test node lock poisoned"))?;
+        match (q.parse("start")?, q.get("only_tx")) {
+            (None, None) => mine(&node, &txs, author),
+            (Some(start), Some(id)) => {
+                produce_block(&node, &txs, author, Selection::Transfer { start, id })
+                    .map(block_output)
+            }
+            _ => Err(sys::err("expected start and only_tx together")),
+        }
+    });
     Ok(routes)
 }
 

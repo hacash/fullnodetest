@@ -5,7 +5,11 @@ mod tests {
     #[test]
     fn preserves_full_width_codes_origins_and_error_classes() {
         assert_eq!(std::mem::size_of::<ItrErrCode>(), 2);
-        assert_eq!(ItrErrCode::NeverError.sys_code(), u16::MAX);
+        assert_eq!(ItrErrCode::default().sys_code(), 999);
+        assert_eq!(ItrErrCode::ContractError.sys_code(), 101);
+        assert_eq!(ItrErrCode::CodeError.sys_code(), 201);
+        assert_eq!(ItrErrCode::InstInvalid.sys_code(), 221);
+        assert_eq!(ItrErrCode::CallNotExist.sys_code(), 321);
         for (code, origin, revert, fatal) in [
             (ItrErrCode::IntentDuplicateKey, VM_OTHER, false, false),
             (ItrErrCode::CalcEngineMismatch, VM_OTHER, false, false),
@@ -42,9 +46,11 @@ mod tests {
     }
 
     #[test]
-    fn host_errors_map_to_the_historical_interpreter_classes() {
+    fn host_errors_map_to_the_interpreter_classes() {
+        assert_eq!(ItrErrCode::ActCallRevert.sys_code(), 1);
         for (code, origin, expected) in [
-            (605, VM_OTHER, ItrErrCode::ActCallRevert),
+            (1, VM_OTHER, ItrErrCode::ActCallRevert),
+            (605, VM_OTHER, ItrErrCode::ActCallError),
             (604, VM_OTHER, ItrErrCode::ActCallError),
             (u16::MAX, VM_OTHER, ItrErrCode::ActCallError),
             (581, sys::origin::STORAGE_READ, ItrErrCode::StateReadFailed),

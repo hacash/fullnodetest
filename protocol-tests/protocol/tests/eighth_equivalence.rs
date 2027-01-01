@@ -96,9 +96,17 @@ fn original_balance(bytes: &[u8]) -> Ret<(Balance, usize)> {
 
 fn check_balance(buf: &[u8]) {
     let wire = |(v, used): (Balance, usize)| (v.encode(), used);
+    // The one deliberate change to the original reader: a signed negative
+    // amount fails before any suffix is consumed, even on a truncated row.
+    let expected = match Amount::decode(buf, ()) {
+        Ok((amount, _)) if amount.is_negative() => {
+            Err(Error::fault("balance hacash cannot be negative"))
+        }
+        _ => original_balance(buf),
+    };
     assert_eq!(
         Balance::decode(buf, ()).map(wire),
-        original_balance(buf).map(wire),
+        expected.map(wire),
         "{buf:?}"
     );
 }

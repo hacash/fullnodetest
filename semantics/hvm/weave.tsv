@@ -1,0 +1,329 @@
+id	order	cut	frame	debit	registration	signal	audit	quote	inner_k	outer_k	first_queue	selection	drain	observed_ab	stop	decision	retained	blocks	L_rev	S_HAC	A_HAC	A_k	A_t	A_a	A_b	agreement	tries	local_edges	local_entry_c	local_status_s	surviving_status_s
+WEAVE-001	UT	0	USE	FRESH	XE	go	record	2	7	6	XE	01	EX	63	-	ACCEPT	UT	1	1	7	2	6	2	6	3	balanced	1	1	432	368	368
+WEAVE-002	UT	0	USE	FRESH	XE	go	check	2	7	6	XE	01	EX	63	-	ACCEPT	UT	1	1	7	2	6	2	6	3	balanced	1	1	432	368	368
+WEAVE-003	UT	0	USE	FRESH	XE	receiver	record	2	7	6	XE	02	EX	81	-	ACCEPT	UT	1	1	8	1	8	0	8	1	balanced	2	2	624	504	504
+WEAVE-004	UT	0	USE	FRESH	XE	receiver	check	2	7	6	XE	02	EX	81	-	ACCEPT	UT	1	1	8	1	8	0	8	1	balanced	2	2	624	504	504
+WEAVE-005	UT	0	USE	FRESH	XE	main	record	2	7	6	XE	02	EX	81	-	ACCEPT	UT	1	1	8	1	8	0	8	1	balanced	2	2	624	504	504
+WEAVE-006	UT	0	USE	FRESH	XE	main	check	2	7	6	XE	02	EX	81	-	ACCEPT	UT	1	1	8	1	8	0	8	1	balanced	2	2	624	504	504
+WEAVE-007	UT	0	USE	FRESH	XE	group	record	2	7	6	XE	02	EX	81	-	ACCEPT	UT	1	1	8	1	8	0	8	1	balanced	2	4	672	504	504
+WEAVE-008	UT	0	USE	FRESH	XE	group	check	2	7	6	XE	02	EX	81	-	ACCEPT	UT	1	1	8	1	8	0	8	1	balanced	2	4	672	504	504
+WEAVE-009	UT	0	USE	FRESH	XE	number	record	2	7	6	XE	-	-	-	status type	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	272	216	0
+WEAVE-010	UT	0	USE	FRESH	XE	number	check	2	7	6	XE	-	-	-	status type	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	272	216	0
+WEAVE-011	UT	0	USE	FRESH	EX	go	record	2	7	6	EX	01	X	-	a absent	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	352	216	0
+WEAVE-012	UT	0	USE	FRESH	EX	go	check	2	7	6	EX	01	X	-	a absent	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	352	216	0
+WEAVE-013	UT	0	USE	FRESH	EX	receiver	record	2	7	6	EX	02	EX	81	-	ACCEPT	UT	1	1	8	1	8	0	8	1	balanced	2	2	624	504	504
+WEAVE-014	UT	0	USE	FRESH	EX	receiver	check	2	7	6	EX	02	EX	81	-	ACCEPT	UT	1	1	8	1	8	0	8	1	balanced	2	2	624	504	504
+WEAVE-015	UT	0	USE	FRESH	EX	main	record	2	7	6	EX	02	EX	81	-	ACCEPT	UT	1	1	8	1	8	0	8	1	balanced	2	2	624	504	504
+WEAVE-016	UT	0	USE	FRESH	EX	main	check	2	7	6	EX	02	EX	81	-	ACCEPT	UT	1	1	8	1	8	0	8	1	balanced	2	2	624	504	504
+WEAVE-017	UT	0	USE	FRESH	EX	group	record	2	7	6	EX	02	EX	81	-	ACCEPT	UT	1	1	8	1	8	0	8	1	balanced	2	4	672	504	504
+WEAVE-018	UT	0	USE	FRESH	EX	group	check	2	7	6	EX	02	EX	81	-	ACCEPT	UT	1	1	8	1	8	0	8	1	balanced	2	4	672	504	504
+WEAVE-019	UT	0	USE	FRESH	EX	number	record	2	7	6	EX	-	-	-	status type	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	272	216	0
+WEAVE-020	UT	0	USE	FRESH	EX	number	check	2	7	6	EX	-	-	-	status type	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	272	216	0
+WEAVE-021	UT	0	USE	SAVED	XE	go	record	2	7	8	XE	01	EX	81	-	ACCEPT	UT	1	1	7	2	8	2	8	1	short debit	1	1	432	360	360
+WEAVE-022	UT	0	USE	SAVED	XE	go	check	2	7	8	XE	01	EX	81	audit	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	432	360	0
+WEAVE-023	UT	0	USE	SAVED	XE	receiver	record	2	7	8	XE	02	EX	81	-	ACCEPT	UT	1	1	8	1	8	0	8	1	balanced	2	2	624	496	496
+WEAVE-024	UT	0	USE	SAVED	XE	receiver	check	2	7	8	XE	02	EX	81	-	ACCEPT	UT	1	1	8	1	8	0	8	1	balanced	2	2	624	496	496
+WEAVE-025	UT	0	USE	SAVED	XE	main	record	2	7	8	XE	02	EX	81	-	ACCEPT	UT	1	1	8	1	8	0	8	1	balanced	2	2	624	496	496
+WEAVE-026	UT	0	USE	SAVED	XE	main	check	2	7	8	XE	02	EX	81	-	ACCEPT	UT	1	1	8	1	8	0	8	1	balanced	2	2	624	496	496
+WEAVE-027	UT	0	USE	SAVED	XE	group	record	2	7	8	XE	02	EX	81	-	ACCEPT	UT	1	1	8	1	8	0	8	1	balanced	2	4	672	496	496
+WEAVE-028	UT	0	USE	SAVED	XE	group	check	2	7	8	XE	02	EX	81	-	ACCEPT	UT	1	1	8	1	8	0	8	1	balanced	2	4	672	496	496
+WEAVE-029	UT	0	USE	SAVED	XE	number	record	2	7	8	XE	-	-	-	status type	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	272	208	0
+WEAVE-030	UT	0	USE	SAVED	XE	number	check	2	7	8	XE	-	-	-	status type	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	272	208	0
+WEAVE-031	UT	0	USE	SAVED	EX	go	record	2	7	8	EX	01	X	-	a absent	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	352	208	0
+WEAVE-032	UT	0	USE	SAVED	EX	go	check	2	7	8	EX	01	X	-	a absent	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	352	208	0
+WEAVE-033	UT	0	USE	SAVED	EX	receiver	record	2	7	8	EX	02	EX	81	-	ACCEPT	UT	1	1	8	1	8	0	8	1	balanced	2	2	624	496	496
+WEAVE-034	UT	0	USE	SAVED	EX	receiver	check	2	7	8	EX	02	EX	81	-	ACCEPT	UT	1	1	8	1	8	0	8	1	balanced	2	2	624	496	496
+WEAVE-035	UT	0	USE	SAVED	EX	main	record	2	7	8	EX	02	EX	81	-	ACCEPT	UT	1	1	8	1	8	0	8	1	balanced	2	2	624	496	496
+WEAVE-036	UT	0	USE	SAVED	EX	main	check	2	7	8	EX	02	EX	81	-	ACCEPT	UT	1	1	8	1	8	0	8	1	balanced	2	2	624	496	496
+WEAVE-037	UT	0	USE	SAVED	EX	group	record	2	7	8	EX	02	EX	81	-	ACCEPT	UT	1	1	8	1	8	0	8	1	balanced	2	4	672	496	496
+WEAVE-038	UT	0	USE	SAVED	EX	group	check	2	7	8	EX	02	EX	81	-	ACCEPT	UT	1	1	8	1	8	0	8	1	balanced	2	4	672	496	496
+WEAVE-039	UT	0	USE	SAVED	EX	number	record	2	7	8	EX	-	-	-	status type	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	272	208	0
+WEAVE-040	UT	0	USE	SAVED	EX	number	check	2	7	8	EX	-	-	-	status type	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	272	208	0
+WEAVE-041	UT	0	CODE	FRESH	XE	go	record	2	7	6	XE	01	EX	63	-	ACCEPT	UT	1	1	7	2	6	2	6	3	balanced	1	1	432	368	368
+WEAVE-042	UT	0	CODE	FRESH	XE	go	check	2	7	6	XE	01	EX	63	-	ACCEPT	UT	1	1	7	2	6	2	6	3	balanced	1	1	432	368	368
+WEAVE-043	UT	0	CODE	FRESH	XE	receiver	record	2	7	6	XE	02	EX	81	-	ACCEPT	UT	1	1	8	1	8	0	8	1	balanced	2	2	624	504	504
+WEAVE-044	UT	0	CODE	FRESH	XE	receiver	check	2	7	6	XE	02	EX	81	-	ACCEPT	UT	1	1	8	1	8	0	8	1	balanced	2	2	624	504	504
+WEAVE-045	UT	0	CODE	FRESH	XE	main	record	2	7	6	XE	02	EX	81	-	ACCEPT	UT	1	1	8	1	8	0	8	1	balanced	2	2	624	504	504
+WEAVE-046	UT	0	CODE	FRESH	XE	main	check	2	7	6	XE	02	EX	81	-	ACCEPT	UT	1	1	8	1	8	0	8	1	balanced	2	2	624	504	504
+WEAVE-047	UT	0	CODE	FRESH	XE	group	record	2	7	6	XE	02	EX	81	-	ACCEPT	UT	1	1	8	1	8	0	8	1	balanced	2	4	672	504	504
+WEAVE-048	UT	0	CODE	FRESH	XE	group	check	2	7	6	XE	02	EX	81	-	ACCEPT	UT	1	1	8	1	8	0	8	1	balanced	2	4	672	504	504
+WEAVE-049	UT	0	CODE	FRESH	XE	number	record	2	7	6	XE	-	-	-	status type	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	272	216	0
+WEAVE-050	UT	0	CODE	FRESH	XE	number	check	2	7	6	XE	-	-	-	status type	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	272	216	0
+WEAVE-051	UT	0	CODE	FRESH	EX	go	record	2	7	6	EX	01	X	-	a absent	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	352	216	0
+WEAVE-052	UT	0	CODE	FRESH	EX	go	check	2	7	6	EX	01	X	-	a absent	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	352	216	0
+WEAVE-053	UT	0	CODE	FRESH	EX	receiver	record	2	7	6	EX	02	EX	81	-	ACCEPT	UT	1	1	8	1	8	0	8	1	balanced	2	2	624	504	504
+WEAVE-054	UT	0	CODE	FRESH	EX	receiver	check	2	7	6	EX	02	EX	81	-	ACCEPT	UT	1	1	8	1	8	0	8	1	balanced	2	2	624	504	504
+WEAVE-055	UT	0	CODE	FRESH	EX	main	record	2	7	6	EX	02	EX	81	-	ACCEPT	UT	1	1	8	1	8	0	8	1	balanced	2	2	624	504	504
+WEAVE-056	UT	0	CODE	FRESH	EX	main	check	2	7	6	EX	02	EX	81	-	ACCEPT	UT	1	1	8	1	8	0	8	1	balanced	2	2	624	504	504
+WEAVE-057	UT	0	CODE	FRESH	EX	group	record	2	7	6	EX	02	EX	81	-	ACCEPT	UT	1	1	8	1	8	0	8	1	balanced	2	4	672	504	504
+WEAVE-058	UT	0	CODE	FRESH	EX	group	check	2	7	6	EX	02	EX	81	-	ACCEPT	UT	1	1	8	1	8	0	8	1	balanced	2	4	672	504	504
+WEAVE-059	UT	0	CODE	FRESH	EX	number	record	2	7	6	EX	-	-	-	status type	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	272	216	0
+WEAVE-060	UT	0	CODE	FRESH	EX	number	check	2	7	6	EX	-	-	-	status type	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	272	216	0
+WEAVE-061	UT	0	CODE	SAVED	XE	go	record	2	7	8	XE	01	EX	81	-	ACCEPT	UT	1	1	7	2	8	2	8	1	short debit	1	1	432	360	360
+WEAVE-062	UT	0	CODE	SAVED	XE	go	check	2	7	8	XE	01	EX	81	audit	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	432	360	0
+WEAVE-063	UT	0	CODE	SAVED	XE	receiver	record	2	7	8	XE	02	EX	81	-	ACCEPT	UT	1	1	8	1	8	0	8	1	balanced	2	2	624	496	496
+WEAVE-064	UT	0	CODE	SAVED	XE	receiver	check	2	7	8	XE	02	EX	81	-	ACCEPT	UT	1	1	8	1	8	0	8	1	balanced	2	2	624	496	496
+WEAVE-065	UT	0	CODE	SAVED	XE	main	record	2	7	8	XE	02	EX	81	-	ACCEPT	UT	1	1	8	1	8	0	8	1	balanced	2	2	624	496	496
+WEAVE-066	UT	0	CODE	SAVED	XE	main	check	2	7	8	XE	02	EX	81	-	ACCEPT	UT	1	1	8	1	8	0	8	1	balanced	2	2	624	496	496
+WEAVE-067	UT	0	CODE	SAVED	XE	group	record	2	7	8	XE	02	EX	81	-	ACCEPT	UT	1	1	8	1	8	0	8	1	balanced	2	4	672	496	496
+WEAVE-068	UT	0	CODE	SAVED	XE	group	check	2	7	8	XE	02	EX	81	-	ACCEPT	UT	1	1	8	1	8	0	8	1	balanced	2	4	672	496	496
+WEAVE-069	UT	0	CODE	SAVED	XE	number	record	2	7	8	XE	-	-	-	status type	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	272	208	0
+WEAVE-070	UT	0	CODE	SAVED	XE	number	check	2	7	8	XE	-	-	-	status type	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	272	208	0
+WEAVE-071	UT	0	CODE	SAVED	EX	go	record	2	7	8	EX	01	X	-	a absent	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	352	208	0
+WEAVE-072	UT	0	CODE	SAVED	EX	go	check	2	7	8	EX	01	X	-	a absent	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	352	208	0
+WEAVE-073	UT	0	CODE	SAVED	EX	receiver	record	2	7	8	EX	02	EX	81	-	ACCEPT	UT	1	1	8	1	8	0	8	1	balanced	2	2	624	496	496
+WEAVE-074	UT	0	CODE	SAVED	EX	receiver	check	2	7	8	EX	02	EX	81	-	ACCEPT	UT	1	1	8	1	8	0	8	1	balanced	2	2	624	496	496
+WEAVE-075	UT	0	CODE	SAVED	EX	main	record	2	7	8	EX	02	EX	81	-	ACCEPT	UT	1	1	8	1	8	0	8	1	balanced	2	2	624	496	496
+WEAVE-076	UT	0	CODE	SAVED	EX	main	check	2	7	8	EX	02	EX	81	-	ACCEPT	UT	1	1	8	1	8	0	8	1	balanced	2	2	624	496	496
+WEAVE-077	UT	0	CODE	SAVED	EX	group	record	2	7	8	EX	02	EX	81	-	ACCEPT	UT	1	1	8	1	8	0	8	1	balanced	2	4	672	496	496
+WEAVE-078	UT	0	CODE	SAVED	EX	group	check	2	7	8	EX	02	EX	81	-	ACCEPT	UT	1	1	8	1	8	0	8	1	balanced	2	4	672	496	496
+WEAVE-079	UT	0	CODE	SAVED	EX	number	record	2	7	8	EX	-	-	-	status type	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	272	208	0
+WEAVE-080	UT	0	CODE	SAVED	EX	number	check	2	7	8	EX	-	-	-	status type	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	272	208	0
+WEAVE-081	UT	0	ISO	FRESH	XE	go	check	2	-	-	-	-	-	-	pop	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	272	8	0
+WEAVE-082	UT	0	EMPTY	FRESH	XE	go	check	2	7	-	-	-	-	-	unbound	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	272	144	0
+WEAVE-083	UT	1	USE	FRESH	XE	go	record	2	7	6	XE	01	EX	63	-	ACCEPT	UT	2	1	7	2	6	2	6	3	balanced	1	1	432	368	368
+WEAVE-084	UT	1	USE	FRESH	XE	go	check	2	7	6	XE	01	EX	63	-	ACCEPT	UT	2	1	7	2	6	2	6	3	balanced	1	1	432	368	368
+WEAVE-085	UT	1	USE	FRESH	XE	receiver	record	2	7	6	XE	02	EX	81	-	ACCEPT	UT	2	1	8	1	8	0	8	1	balanced	2	2	624	504	504
+WEAVE-086	UT	1	USE	FRESH	XE	receiver	check	2	7	6	XE	02	EX	81	-	ACCEPT	UT	2	1	8	1	8	0	8	1	balanced	2	2	624	504	504
+WEAVE-087	UT	1	USE	FRESH	XE	main	record	2	7	6	XE	02	EX	81	-	ACCEPT	UT	2	1	8	1	8	0	8	1	balanced	2	2	624	504	504
+WEAVE-088	UT	1	USE	FRESH	XE	main	check	2	7	6	XE	02	EX	81	-	ACCEPT	UT	2	1	8	1	8	0	8	1	balanced	2	2	624	504	504
+WEAVE-089	UT	1	USE	FRESH	XE	group	record	2	7	6	XE	02	EX	81	-	ACCEPT	UT	2	1	8	1	8	0	8	1	balanced	2	4	672	504	504
+WEAVE-090	UT	1	USE	FRESH	XE	group	check	2	7	6	XE	02	EX	81	-	ACCEPT	UT	2	1	8	1	8	0	8	1	balanced	2	4	672	504	504
+WEAVE-091	UT	1	USE	FRESH	XE	number	record	2	7	6	XE	-	-	-	status type	REJECT	U	1	1	9	0	9	∅	∅	∅	unpublished	1	1	272	216	0
+WEAVE-092	UT	1	USE	FRESH	XE	number	check	2	7	6	XE	-	-	-	status type	REJECT	U	1	1	9	0	9	∅	∅	∅	unpublished	1	1	272	216	0
+WEAVE-093	UT	1	USE	FRESH	EX	go	record	2	7	6	EX	01	X	-	a absent	REJECT	U	1	1	9	0	9	∅	∅	∅	unpublished	1	1	352	216	0
+WEAVE-094	UT	1	USE	FRESH	EX	go	check	2	7	6	EX	01	X	-	a absent	REJECT	U	1	1	9	0	9	∅	∅	∅	unpublished	1	1	352	216	0
+WEAVE-095	UT	1	USE	FRESH	EX	receiver	record	2	7	6	EX	02	EX	81	-	ACCEPT	UT	2	1	8	1	8	0	8	1	balanced	2	2	624	504	504
+WEAVE-096	UT	1	USE	FRESH	EX	receiver	check	2	7	6	EX	02	EX	81	-	ACCEPT	UT	2	1	8	1	8	0	8	1	balanced	2	2	624	504	504
+WEAVE-097	UT	1	USE	FRESH	EX	main	record	2	7	6	EX	02	EX	81	-	ACCEPT	UT	2	1	8	1	8	0	8	1	balanced	2	2	624	504	504
+WEAVE-098	UT	1	USE	FRESH	EX	main	check	2	7	6	EX	02	EX	81	-	ACCEPT	UT	2	1	8	1	8	0	8	1	balanced	2	2	624	504	504
+WEAVE-099	UT	1	USE	FRESH	EX	group	record	2	7	6	EX	02	EX	81	-	ACCEPT	UT	2	1	8	1	8	0	8	1	balanced	2	4	672	504	504
+WEAVE-100	UT	1	USE	FRESH	EX	group	check	2	7	6	EX	02	EX	81	-	ACCEPT	UT	2	1	8	1	8	0	8	1	balanced	2	4	672	504	504
+WEAVE-101	UT	1	USE	FRESH	EX	number	record	2	7	6	EX	-	-	-	status type	REJECT	U	1	1	9	0	9	∅	∅	∅	unpublished	1	1	272	216	0
+WEAVE-102	UT	1	USE	FRESH	EX	number	check	2	7	6	EX	-	-	-	status type	REJECT	U	1	1	9	0	9	∅	∅	∅	unpublished	1	1	272	216	0
+WEAVE-103	UT	1	USE	SAVED	XE	go	record	2	7	8	XE	01	EX	81	-	ACCEPT	UT	2	1	7	2	8	2	8	1	short debit	1	1	432	360	360
+WEAVE-104	UT	1	USE	SAVED	XE	go	check	2	7	8	XE	01	EX	81	audit	REJECT	U	1	1	9	0	9	∅	∅	∅	unpublished	1	1	432	360	0
+WEAVE-105	UT	1	USE	SAVED	XE	receiver	record	2	7	8	XE	02	EX	81	-	ACCEPT	UT	2	1	8	1	8	0	8	1	balanced	2	2	624	496	496
+WEAVE-106	UT	1	USE	SAVED	XE	receiver	check	2	7	8	XE	02	EX	81	-	ACCEPT	UT	2	1	8	1	8	0	8	1	balanced	2	2	624	496	496
+WEAVE-107	UT	1	USE	SAVED	XE	main	record	2	7	8	XE	02	EX	81	-	ACCEPT	UT	2	1	8	1	8	0	8	1	balanced	2	2	624	496	496
+WEAVE-108	UT	1	USE	SAVED	XE	main	check	2	7	8	XE	02	EX	81	-	ACCEPT	UT	2	1	8	1	8	0	8	1	balanced	2	2	624	496	496
+WEAVE-109	UT	1	USE	SAVED	XE	group	record	2	7	8	XE	02	EX	81	-	ACCEPT	UT	2	1	8	1	8	0	8	1	balanced	2	4	672	496	496
+WEAVE-110	UT	1	USE	SAVED	XE	group	check	2	7	8	XE	02	EX	81	-	ACCEPT	UT	2	1	8	1	8	0	8	1	balanced	2	4	672	496	496
+WEAVE-111	UT	1	USE	SAVED	XE	number	record	2	7	8	XE	-	-	-	status type	REJECT	U	1	1	9	0	9	∅	∅	∅	unpublished	1	1	272	208	0
+WEAVE-112	UT	1	USE	SAVED	XE	number	check	2	7	8	XE	-	-	-	status type	REJECT	U	1	1	9	0	9	∅	∅	∅	unpublished	1	1	272	208	0
+WEAVE-113	UT	1	USE	SAVED	EX	go	record	2	7	8	EX	01	X	-	a absent	REJECT	U	1	1	9	0	9	∅	∅	∅	unpublished	1	1	352	208	0
+WEAVE-114	UT	1	USE	SAVED	EX	go	check	2	7	8	EX	01	X	-	a absent	REJECT	U	1	1	9	0	9	∅	∅	∅	unpublished	1	1	352	208	0
+WEAVE-115	UT	1	USE	SAVED	EX	receiver	record	2	7	8	EX	02	EX	81	-	ACCEPT	UT	2	1	8	1	8	0	8	1	balanced	2	2	624	496	496
+WEAVE-116	UT	1	USE	SAVED	EX	receiver	check	2	7	8	EX	02	EX	81	-	ACCEPT	UT	2	1	8	1	8	0	8	1	balanced	2	2	624	496	496
+WEAVE-117	UT	1	USE	SAVED	EX	main	record	2	7	8	EX	02	EX	81	-	ACCEPT	UT	2	1	8	1	8	0	8	1	balanced	2	2	624	496	496
+WEAVE-118	UT	1	USE	SAVED	EX	main	check	2	7	8	EX	02	EX	81	-	ACCEPT	UT	2	1	8	1	8	0	8	1	balanced	2	2	624	496	496
+WEAVE-119	UT	1	USE	SAVED	EX	group	record	2	7	8	EX	02	EX	81	-	ACCEPT	UT	2	1	8	1	8	0	8	1	balanced	2	4	672	496	496
+WEAVE-120	UT	1	USE	SAVED	EX	group	check	2	7	8	EX	02	EX	81	-	ACCEPT	UT	2	1	8	1	8	0	8	1	balanced	2	4	672	496	496
+WEAVE-121	UT	1	USE	SAVED	EX	number	record	2	7	8	EX	-	-	-	status type	REJECT	U	1	1	9	0	9	∅	∅	∅	unpublished	1	1	272	208	0
+WEAVE-122	UT	1	USE	SAVED	EX	number	check	2	7	8	EX	-	-	-	status type	REJECT	U	1	1	9	0	9	∅	∅	∅	unpublished	1	1	272	208	0
+WEAVE-123	UT	1	CODE	FRESH	XE	go	record	2	7	6	XE	01	EX	63	-	ACCEPT	UT	2	1	7	2	6	2	6	3	balanced	1	1	432	368	368
+WEAVE-124	UT	1	CODE	FRESH	XE	go	check	2	7	6	XE	01	EX	63	-	ACCEPT	UT	2	1	7	2	6	2	6	3	balanced	1	1	432	368	368
+WEAVE-125	UT	1	CODE	FRESH	XE	receiver	record	2	7	6	XE	02	EX	81	-	ACCEPT	UT	2	1	8	1	8	0	8	1	balanced	2	2	624	504	504
+WEAVE-126	UT	1	CODE	FRESH	XE	receiver	check	2	7	6	XE	02	EX	81	-	ACCEPT	UT	2	1	8	1	8	0	8	1	balanced	2	2	624	504	504
+WEAVE-127	UT	1	CODE	FRESH	XE	main	record	2	7	6	XE	02	EX	81	-	ACCEPT	UT	2	1	8	1	8	0	8	1	balanced	2	2	624	504	504
+WEAVE-128	UT	1	CODE	FRESH	XE	main	check	2	7	6	XE	02	EX	81	-	ACCEPT	UT	2	1	8	1	8	0	8	1	balanced	2	2	624	504	504
+WEAVE-129	UT	1	CODE	FRESH	XE	group	record	2	7	6	XE	02	EX	81	-	ACCEPT	UT	2	1	8	1	8	0	8	1	balanced	2	4	672	504	504
+WEAVE-130	UT	1	CODE	FRESH	XE	group	check	2	7	6	XE	02	EX	81	-	ACCEPT	UT	2	1	8	1	8	0	8	1	balanced	2	4	672	504	504
+WEAVE-131	UT	1	CODE	FRESH	XE	number	record	2	7	6	XE	-	-	-	status type	REJECT	U	1	1	9	0	9	∅	∅	∅	unpublished	1	1	272	216	0
+WEAVE-132	UT	1	CODE	FRESH	XE	number	check	2	7	6	XE	-	-	-	status type	REJECT	U	1	1	9	0	9	∅	∅	∅	unpublished	1	1	272	216	0
+WEAVE-133	UT	1	CODE	FRESH	EX	go	record	2	7	6	EX	01	X	-	a absent	REJECT	U	1	1	9	0	9	∅	∅	∅	unpublished	1	1	352	216	0
+WEAVE-134	UT	1	CODE	FRESH	EX	go	check	2	7	6	EX	01	X	-	a absent	REJECT	U	1	1	9	0	9	∅	∅	∅	unpublished	1	1	352	216	0
+WEAVE-135	UT	1	CODE	FRESH	EX	receiver	record	2	7	6	EX	02	EX	81	-	ACCEPT	UT	2	1	8	1	8	0	8	1	balanced	2	2	624	504	504
+WEAVE-136	UT	1	CODE	FRESH	EX	receiver	check	2	7	6	EX	02	EX	81	-	ACCEPT	UT	2	1	8	1	8	0	8	1	balanced	2	2	624	504	504
+WEAVE-137	UT	1	CODE	FRESH	EX	main	record	2	7	6	EX	02	EX	81	-	ACCEPT	UT	2	1	8	1	8	0	8	1	balanced	2	2	624	504	504
+WEAVE-138	UT	1	CODE	FRESH	EX	main	check	2	7	6	EX	02	EX	81	-	ACCEPT	UT	2	1	8	1	8	0	8	1	balanced	2	2	624	504	504
+WEAVE-139	UT	1	CODE	FRESH	EX	group	record	2	7	6	EX	02	EX	81	-	ACCEPT	UT	2	1	8	1	8	0	8	1	balanced	2	4	672	504	504
+WEAVE-140	UT	1	CODE	FRESH	EX	group	check	2	7	6	EX	02	EX	81	-	ACCEPT	UT	2	1	8	1	8	0	8	1	balanced	2	4	672	504	504
+WEAVE-141	UT	1	CODE	FRESH	EX	number	record	2	7	6	EX	-	-	-	status type	REJECT	U	1	1	9	0	9	∅	∅	∅	unpublished	1	1	272	216	0
+WEAVE-142	UT	1	CODE	FRESH	EX	number	check	2	7	6	EX	-	-	-	status type	REJECT	U	1	1	9	0	9	∅	∅	∅	unpublished	1	1	272	216	0
+WEAVE-143	UT	1	CODE	SAVED	XE	go	record	2	7	8	XE	01	EX	81	-	ACCEPT	UT	2	1	7	2	8	2	8	1	short debit	1	1	432	360	360
+WEAVE-144	UT	1	CODE	SAVED	XE	go	check	2	7	8	XE	01	EX	81	audit	REJECT	U	1	1	9	0	9	∅	∅	∅	unpublished	1	1	432	360	0
+WEAVE-145	UT	1	CODE	SAVED	XE	receiver	record	2	7	8	XE	02	EX	81	-	ACCEPT	UT	2	1	8	1	8	0	8	1	balanced	2	2	624	496	496
+WEAVE-146	UT	1	CODE	SAVED	XE	receiver	check	2	7	8	XE	02	EX	81	-	ACCEPT	UT	2	1	8	1	8	0	8	1	balanced	2	2	624	496	496
+WEAVE-147	UT	1	CODE	SAVED	XE	main	record	2	7	8	XE	02	EX	81	-	ACCEPT	UT	2	1	8	1	8	0	8	1	balanced	2	2	624	496	496
+WEAVE-148	UT	1	CODE	SAVED	XE	main	check	2	7	8	XE	02	EX	81	-	ACCEPT	UT	2	1	8	1	8	0	8	1	balanced	2	2	624	496	496
+WEAVE-149	UT	1	CODE	SAVED	XE	group	record	2	7	8	XE	02	EX	81	-	ACCEPT	UT	2	1	8	1	8	0	8	1	balanced	2	4	672	496	496
+WEAVE-150	UT	1	CODE	SAVED	XE	group	check	2	7	8	XE	02	EX	81	-	ACCEPT	UT	2	1	8	1	8	0	8	1	balanced	2	4	672	496	496
+WEAVE-151	UT	1	CODE	SAVED	XE	number	record	2	7	8	XE	-	-	-	status type	REJECT	U	1	1	9	0	9	∅	∅	∅	unpublished	1	1	272	208	0
+WEAVE-152	UT	1	CODE	SAVED	XE	number	check	2	7	8	XE	-	-	-	status type	REJECT	U	1	1	9	0	9	∅	∅	∅	unpublished	1	1	272	208	0
+WEAVE-153	UT	1	CODE	SAVED	EX	go	record	2	7	8	EX	01	X	-	a absent	REJECT	U	1	1	9	0	9	∅	∅	∅	unpublished	1	1	352	208	0
+WEAVE-154	UT	1	CODE	SAVED	EX	go	check	2	7	8	EX	01	X	-	a absent	REJECT	U	1	1	9	0	9	∅	∅	∅	unpublished	1	1	352	208	0
+WEAVE-155	UT	1	CODE	SAVED	EX	receiver	record	2	7	8	EX	02	EX	81	-	ACCEPT	UT	2	1	8	1	8	0	8	1	balanced	2	2	624	496	496
+WEAVE-156	UT	1	CODE	SAVED	EX	receiver	check	2	7	8	EX	02	EX	81	-	ACCEPT	UT	2	1	8	1	8	0	8	1	balanced	2	2	624	496	496
+WEAVE-157	UT	1	CODE	SAVED	EX	main	record	2	7	8	EX	02	EX	81	-	ACCEPT	UT	2	1	8	1	8	0	8	1	balanced	2	2	624	496	496
+WEAVE-158	UT	1	CODE	SAVED	EX	main	check	2	7	8	EX	02	EX	81	-	ACCEPT	UT	2	1	8	1	8	0	8	1	balanced	2	2	624	496	496
+WEAVE-159	UT	1	CODE	SAVED	EX	group	record	2	7	8	EX	02	EX	81	-	ACCEPT	UT	2	1	8	1	8	0	8	1	balanced	2	4	672	496	496
+WEAVE-160	UT	1	CODE	SAVED	EX	group	check	2	7	8	EX	02	EX	81	-	ACCEPT	UT	2	1	8	1	8	0	8	1	balanced	2	4	672	496	496
+WEAVE-161	UT	1	CODE	SAVED	EX	number	record	2	7	8	EX	-	-	-	status type	REJECT	U	1	1	9	0	9	∅	∅	∅	unpublished	1	1	272	208	0
+WEAVE-162	UT	1	CODE	SAVED	EX	number	check	2	7	8	EX	-	-	-	status type	REJECT	U	1	1	9	0	9	∅	∅	∅	unpublished	1	1	272	208	0
+WEAVE-163	UT	1	ISO	FRESH	XE	go	check	2	-	-	-	-	-	-	pop	REJECT	U	1	1	9	0	9	∅	∅	∅	unpublished	1	1	272	8	0
+WEAVE-164	UT	1	EMPTY	FRESH	XE	go	check	2	7	-	-	-	-	-	unbound	REJECT	U	1	1	9	0	9	∅	∅	∅	unpublished	1	1	272	144	0
+WEAVE-165	TU	0	USE	FRESH	XE	go	record	1	8	7	XE	01	EX	72	-	ACCEPT	TU	1	1	7	2	7	1	7	2	balanced	1	1	432	368	368
+WEAVE-166	TU	0	USE	FRESH	XE	go	check	1	8	7	XE	01	EX	72	-	ACCEPT	TU	1	1	7	2	7	1	7	2	balanced	1	1	432	368	368
+WEAVE-167	TU	0	USE	FRESH	XE	receiver	record	1	8	7	XE	02	EX	81	-	ACCEPT	TU	1	1	8	1	8	0	8	1	balanced	2	2	624	504	504
+WEAVE-168	TU	0	USE	FRESH	XE	receiver	check	1	8	7	XE	02	EX	81	-	ACCEPT	TU	1	1	8	1	8	0	8	1	balanced	2	2	624	504	504
+WEAVE-169	TU	0	USE	FRESH	XE	main	record	1	8	7	XE	02	EX	81	-	ACCEPT	TU	1	1	8	1	8	0	8	1	balanced	2	2	624	504	504
+WEAVE-170	TU	0	USE	FRESH	XE	main	check	1	8	7	XE	02	EX	81	-	ACCEPT	TU	1	1	8	1	8	0	8	1	balanced	2	2	624	504	504
+WEAVE-171	TU	0	USE	FRESH	XE	group	record	1	8	7	XE	02	EX	81	-	ACCEPT	TU	1	1	8	1	8	0	8	1	balanced	2	4	672	504	504
+WEAVE-172	TU	0	USE	FRESH	XE	group	check	1	8	7	XE	02	EX	81	-	ACCEPT	TU	1	1	8	1	8	0	8	1	balanced	2	4	672	504	504
+WEAVE-173	TU	0	USE	FRESH	XE	number	record	1	8	7	XE	-	-	-	status type	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	192	216	0
+WEAVE-174	TU	0	USE	FRESH	XE	number	check	1	8	7	XE	-	-	-	status type	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	192	216	0
+WEAVE-175	TU	0	USE	FRESH	EX	go	record	1	8	7	EX	01	X	-	a absent	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	272	216	0
+WEAVE-176	TU	0	USE	FRESH	EX	go	check	1	8	7	EX	01	X	-	a absent	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	272	216	0
+WEAVE-177	TU	0	USE	FRESH	EX	receiver	record	1	8	7	EX	02	EX	81	-	ACCEPT	TU	1	1	8	1	8	0	8	1	balanced	2	2	624	504	504
+WEAVE-178	TU	0	USE	FRESH	EX	receiver	check	1	8	7	EX	02	EX	81	-	ACCEPT	TU	1	1	8	1	8	0	8	1	balanced	2	2	624	504	504
+WEAVE-179	TU	0	USE	FRESH	EX	main	record	1	8	7	EX	02	EX	81	-	ACCEPT	TU	1	1	8	1	8	0	8	1	balanced	2	2	624	504	504
+WEAVE-180	TU	0	USE	FRESH	EX	main	check	1	8	7	EX	02	EX	81	-	ACCEPT	TU	1	1	8	1	8	0	8	1	balanced	2	2	624	504	504
+WEAVE-181	TU	0	USE	FRESH	EX	group	record	1	8	7	EX	02	EX	81	-	ACCEPT	TU	1	1	8	1	8	0	8	1	balanced	2	4	672	504	504
+WEAVE-182	TU	0	USE	FRESH	EX	group	check	1	8	7	EX	02	EX	81	-	ACCEPT	TU	1	1	8	1	8	0	8	1	balanced	2	4	672	504	504
+WEAVE-183	TU	0	USE	FRESH	EX	number	record	1	8	7	EX	-	-	-	status type	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	192	216	0
+WEAVE-184	TU	0	USE	FRESH	EX	number	check	1	8	7	EX	-	-	-	status type	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	192	216	0
+WEAVE-185	TU	0	USE	SAVED	XE	go	record	1	8	8	XE	01	EX	81	-	ACCEPT	TU	1	1	7	2	8	1	8	1	short debit	1	1	432	360	360
+WEAVE-186	TU	0	USE	SAVED	XE	go	check	1	8	8	XE	01	EX	81	audit	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	352	360	0
+WEAVE-187	TU	0	USE	SAVED	XE	receiver	record	1	8	8	XE	02	EX	81	-	ACCEPT	TU	1	1	8	1	8	0	8	1	balanced	2	2	624	496	496
+WEAVE-188	TU	0	USE	SAVED	XE	receiver	check	1	8	8	XE	02	EX	81	-	ACCEPT	TU	1	1	8	1	8	0	8	1	balanced	2	2	624	496	496
+WEAVE-189	TU	0	USE	SAVED	XE	main	record	1	8	8	XE	02	EX	81	-	ACCEPT	TU	1	1	8	1	8	0	8	1	balanced	2	2	624	496	496
+WEAVE-190	TU	0	USE	SAVED	XE	main	check	1	8	8	XE	02	EX	81	-	ACCEPT	TU	1	1	8	1	8	0	8	1	balanced	2	2	624	496	496
+WEAVE-191	TU	0	USE	SAVED	XE	group	record	1	8	8	XE	02	EX	81	-	ACCEPT	TU	1	1	8	1	8	0	8	1	balanced	2	4	672	496	496
+WEAVE-192	TU	0	USE	SAVED	XE	group	check	1	8	8	XE	02	EX	81	-	ACCEPT	TU	1	1	8	1	8	0	8	1	balanced	2	4	672	496	496
+WEAVE-193	TU	0	USE	SAVED	XE	number	record	1	8	8	XE	-	-	-	status type	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	192	208	0
+WEAVE-194	TU	0	USE	SAVED	XE	number	check	1	8	8	XE	-	-	-	status type	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	192	208	0
+WEAVE-195	TU	0	USE	SAVED	EX	go	record	1	8	8	EX	01	X	-	a absent	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	272	208	0
+WEAVE-196	TU	0	USE	SAVED	EX	go	check	1	8	8	EX	01	X	-	a absent	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	272	208	0
+WEAVE-197	TU	0	USE	SAVED	EX	receiver	record	1	8	8	EX	02	EX	81	-	ACCEPT	TU	1	1	8	1	8	0	8	1	balanced	2	2	624	496	496
+WEAVE-198	TU	0	USE	SAVED	EX	receiver	check	1	8	8	EX	02	EX	81	-	ACCEPT	TU	1	1	8	1	8	0	8	1	balanced	2	2	624	496	496
+WEAVE-199	TU	0	USE	SAVED	EX	main	record	1	8	8	EX	02	EX	81	-	ACCEPT	TU	1	1	8	1	8	0	8	1	balanced	2	2	624	496	496
+WEAVE-200	TU	0	USE	SAVED	EX	main	check	1	8	8	EX	02	EX	81	-	ACCEPT	TU	1	1	8	1	8	0	8	1	balanced	2	2	624	496	496
+WEAVE-201	TU	0	USE	SAVED	EX	group	record	1	8	8	EX	02	EX	81	-	ACCEPT	TU	1	1	8	1	8	0	8	1	balanced	2	4	672	496	496
+WEAVE-202	TU	0	USE	SAVED	EX	group	check	1	8	8	EX	02	EX	81	-	ACCEPT	TU	1	1	8	1	8	0	8	1	balanced	2	4	672	496	496
+WEAVE-203	TU	0	USE	SAVED	EX	number	record	1	8	8	EX	-	-	-	status type	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	192	208	0
+WEAVE-204	TU	0	USE	SAVED	EX	number	check	1	8	8	EX	-	-	-	status type	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	192	208	0
+WEAVE-205	TU	0	CODE	FRESH	XE	go	record	1	8	7	XE	01	EX	72	-	ACCEPT	TU	1	1	7	2	7	1	7	2	balanced	1	1	432	368	368
+WEAVE-206	TU	0	CODE	FRESH	XE	go	check	1	8	7	XE	01	EX	72	-	ACCEPT	TU	1	1	7	2	7	1	7	2	balanced	1	1	432	368	368
+WEAVE-207	TU	0	CODE	FRESH	XE	receiver	record	1	8	7	XE	02	EX	81	-	ACCEPT	TU	1	1	8	1	8	0	8	1	balanced	2	2	624	504	504
+WEAVE-208	TU	0	CODE	FRESH	XE	receiver	check	1	8	7	XE	02	EX	81	-	ACCEPT	TU	1	1	8	1	8	0	8	1	balanced	2	2	624	504	504
+WEAVE-209	TU	0	CODE	FRESH	XE	main	record	1	8	7	XE	02	EX	81	-	ACCEPT	TU	1	1	8	1	8	0	8	1	balanced	2	2	624	504	504
+WEAVE-210	TU	0	CODE	FRESH	XE	main	check	1	8	7	XE	02	EX	81	-	ACCEPT	TU	1	1	8	1	8	0	8	1	balanced	2	2	624	504	504
+WEAVE-211	TU	0	CODE	FRESH	XE	group	record	1	8	7	XE	02	EX	81	-	ACCEPT	TU	1	1	8	1	8	0	8	1	balanced	2	4	672	504	504
+WEAVE-212	TU	0	CODE	FRESH	XE	group	check	1	8	7	XE	02	EX	81	-	ACCEPT	TU	1	1	8	1	8	0	8	1	balanced	2	4	672	504	504
+WEAVE-213	TU	0	CODE	FRESH	XE	number	record	1	8	7	XE	-	-	-	status type	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	192	216	0
+WEAVE-214	TU	0	CODE	FRESH	XE	number	check	1	8	7	XE	-	-	-	status type	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	192	216	0
+WEAVE-215	TU	0	CODE	FRESH	EX	go	record	1	8	7	EX	01	X	-	a absent	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	272	216	0
+WEAVE-216	TU	0	CODE	FRESH	EX	go	check	1	8	7	EX	01	X	-	a absent	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	272	216	0
+WEAVE-217	TU	0	CODE	FRESH	EX	receiver	record	1	8	7	EX	02	EX	81	-	ACCEPT	TU	1	1	8	1	8	0	8	1	balanced	2	2	624	504	504
+WEAVE-218	TU	0	CODE	FRESH	EX	receiver	check	1	8	7	EX	02	EX	81	-	ACCEPT	TU	1	1	8	1	8	0	8	1	balanced	2	2	624	504	504
+WEAVE-219	TU	0	CODE	FRESH	EX	main	record	1	8	7	EX	02	EX	81	-	ACCEPT	TU	1	1	8	1	8	0	8	1	balanced	2	2	624	504	504
+WEAVE-220	TU	0	CODE	FRESH	EX	main	check	1	8	7	EX	02	EX	81	-	ACCEPT	TU	1	1	8	1	8	0	8	1	balanced	2	2	624	504	504
+WEAVE-221	TU	0	CODE	FRESH	EX	group	record	1	8	7	EX	02	EX	81	-	ACCEPT	TU	1	1	8	1	8	0	8	1	balanced	2	4	672	504	504
+WEAVE-222	TU	0	CODE	FRESH	EX	group	check	1	8	7	EX	02	EX	81	-	ACCEPT	TU	1	1	8	1	8	0	8	1	balanced	2	4	672	504	504
+WEAVE-223	TU	0	CODE	FRESH	EX	number	record	1	8	7	EX	-	-	-	status type	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	192	216	0
+WEAVE-224	TU	0	CODE	FRESH	EX	number	check	1	8	7	EX	-	-	-	status type	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	192	216	0
+WEAVE-225	TU	0	CODE	SAVED	XE	go	record	1	8	8	XE	01	EX	81	-	ACCEPT	TU	1	1	7	2	8	1	8	1	short debit	1	1	432	360	360
+WEAVE-226	TU	0	CODE	SAVED	XE	go	check	1	8	8	XE	01	EX	81	audit	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	352	360	0
+WEAVE-227	TU	0	CODE	SAVED	XE	receiver	record	1	8	8	XE	02	EX	81	-	ACCEPT	TU	1	1	8	1	8	0	8	1	balanced	2	2	624	496	496
+WEAVE-228	TU	0	CODE	SAVED	XE	receiver	check	1	8	8	XE	02	EX	81	-	ACCEPT	TU	1	1	8	1	8	0	8	1	balanced	2	2	624	496	496
+WEAVE-229	TU	0	CODE	SAVED	XE	main	record	1	8	8	XE	02	EX	81	-	ACCEPT	TU	1	1	8	1	8	0	8	1	balanced	2	2	624	496	496
+WEAVE-230	TU	0	CODE	SAVED	XE	main	check	1	8	8	XE	02	EX	81	-	ACCEPT	TU	1	1	8	1	8	0	8	1	balanced	2	2	624	496	496
+WEAVE-231	TU	0	CODE	SAVED	XE	group	record	1	8	8	XE	02	EX	81	-	ACCEPT	TU	1	1	8	1	8	0	8	1	balanced	2	4	672	496	496
+WEAVE-232	TU	0	CODE	SAVED	XE	group	check	1	8	8	XE	02	EX	81	-	ACCEPT	TU	1	1	8	1	8	0	8	1	balanced	2	4	672	496	496
+WEAVE-233	TU	0	CODE	SAVED	XE	number	record	1	8	8	XE	-	-	-	status type	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	192	208	0
+WEAVE-234	TU	0	CODE	SAVED	XE	number	check	1	8	8	XE	-	-	-	status type	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	192	208	0
+WEAVE-235	TU	0	CODE	SAVED	EX	go	record	1	8	8	EX	01	X	-	a absent	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	272	208	0
+WEAVE-236	TU	0	CODE	SAVED	EX	go	check	1	8	8	EX	01	X	-	a absent	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	272	208	0
+WEAVE-237	TU	0	CODE	SAVED	EX	receiver	record	1	8	8	EX	02	EX	81	-	ACCEPT	TU	1	1	8	1	8	0	8	1	balanced	2	2	624	496	496
+WEAVE-238	TU	0	CODE	SAVED	EX	receiver	check	1	8	8	EX	02	EX	81	-	ACCEPT	TU	1	1	8	1	8	0	8	1	balanced	2	2	624	496	496
+WEAVE-239	TU	0	CODE	SAVED	EX	main	record	1	8	8	EX	02	EX	81	-	ACCEPT	TU	1	1	8	1	8	0	8	1	balanced	2	2	624	496	496
+WEAVE-240	TU	0	CODE	SAVED	EX	main	check	1	8	8	EX	02	EX	81	-	ACCEPT	TU	1	1	8	1	8	0	8	1	balanced	2	2	624	496	496
+WEAVE-241	TU	0	CODE	SAVED	EX	group	record	1	8	8	EX	02	EX	81	-	ACCEPT	TU	1	1	8	1	8	0	8	1	balanced	2	4	672	496	496
+WEAVE-242	TU	0	CODE	SAVED	EX	group	check	1	8	8	EX	02	EX	81	-	ACCEPT	TU	1	1	8	1	8	0	8	1	balanced	2	4	672	496	496
+WEAVE-243	TU	0	CODE	SAVED	EX	number	record	1	8	8	EX	-	-	-	status type	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	192	208	0
+WEAVE-244	TU	0	CODE	SAVED	EX	number	check	1	8	8	EX	-	-	-	status type	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	192	208	0
+WEAVE-245	TU	0	ISO	FRESH	XE	go	check	1	-	-	-	-	-	-	pop	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	192	8	0
+WEAVE-246	TU	0	EMPTY	FRESH	XE	go	check	1	8	-	-	-	-	-	unbound	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	192	144	0
+WEAVE-247	TU	1	USE	FRESH	XE	go	record	1	8	7	XE	01	EX	72	-	ACCEPT	TU	2	1	7	2	7	1	7	2	balanced	1	1	432	368	368
+WEAVE-248	TU	1	USE	FRESH	XE	go	check	1	8	7	XE	01	EX	72	-	ACCEPT	TU	2	1	7	2	7	1	7	2	balanced	1	1	432	368	368
+WEAVE-249	TU	1	USE	FRESH	XE	receiver	record	1	8	7	XE	02	EX	81	-	ACCEPT	TU	2	1	8	1	8	0	8	1	balanced	2	2	624	504	504
+WEAVE-250	TU	1	USE	FRESH	XE	receiver	check	1	8	7	XE	02	EX	81	-	ACCEPT	TU	2	1	8	1	8	0	8	1	balanced	2	2	624	504	504
+WEAVE-251	TU	1	USE	FRESH	XE	main	record	1	8	7	XE	02	EX	81	-	ACCEPT	TU	2	1	8	1	8	0	8	1	balanced	2	2	624	504	504
+WEAVE-252	TU	1	USE	FRESH	XE	main	check	1	8	7	XE	02	EX	81	-	ACCEPT	TU	2	1	8	1	8	0	8	1	balanced	2	2	624	504	504
+WEAVE-253	TU	1	USE	FRESH	XE	group	record	1	8	7	XE	02	EX	81	-	ACCEPT	TU	2	1	8	1	8	0	8	1	balanced	2	4	672	504	504
+WEAVE-254	TU	1	USE	FRESH	XE	group	check	1	8	7	XE	02	EX	81	-	ACCEPT	TU	2	1	8	1	8	0	8	1	balanced	2	4	672	504	504
+WEAVE-255	TU	1	USE	FRESH	XE	number	record	1	8	7	XE	-	-	-	status type	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	192	216	0
+WEAVE-256	TU	1	USE	FRESH	XE	number	check	1	8	7	XE	-	-	-	status type	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	192	216	0
+WEAVE-257	TU	1	USE	FRESH	EX	go	record	1	8	7	EX	01	X	-	a absent	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	272	216	0
+WEAVE-258	TU	1	USE	FRESH	EX	go	check	1	8	7	EX	01	X	-	a absent	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	272	216	0
+WEAVE-259	TU	1	USE	FRESH	EX	receiver	record	1	8	7	EX	02	EX	81	-	ACCEPT	TU	2	1	8	1	8	0	8	1	balanced	2	2	624	504	504
+WEAVE-260	TU	1	USE	FRESH	EX	receiver	check	1	8	7	EX	02	EX	81	-	ACCEPT	TU	2	1	8	1	8	0	8	1	balanced	2	2	624	504	504
+WEAVE-261	TU	1	USE	FRESH	EX	main	record	1	8	7	EX	02	EX	81	-	ACCEPT	TU	2	1	8	1	8	0	8	1	balanced	2	2	624	504	504
+WEAVE-262	TU	1	USE	FRESH	EX	main	check	1	8	7	EX	02	EX	81	-	ACCEPT	TU	2	1	8	1	8	0	8	1	balanced	2	2	624	504	504
+WEAVE-263	TU	1	USE	FRESH	EX	group	record	1	8	7	EX	02	EX	81	-	ACCEPT	TU	2	1	8	1	8	0	8	1	balanced	2	4	672	504	504
+WEAVE-264	TU	1	USE	FRESH	EX	group	check	1	8	7	EX	02	EX	81	-	ACCEPT	TU	2	1	8	1	8	0	8	1	balanced	2	4	672	504	504
+WEAVE-265	TU	1	USE	FRESH	EX	number	record	1	8	7	EX	-	-	-	status type	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	192	216	0
+WEAVE-266	TU	1	USE	FRESH	EX	number	check	1	8	7	EX	-	-	-	status type	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	192	216	0
+WEAVE-267	TU	1	USE	SAVED	XE	go	record	1	8	8	XE	01	EX	81	-	ACCEPT	TU	2	1	7	2	8	1	8	1	short debit	1	1	432	360	360
+WEAVE-268	TU	1	USE	SAVED	XE	go	check	1	8	8	XE	01	EX	81	audit	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	352	360	0
+WEAVE-269	TU	1	USE	SAVED	XE	receiver	record	1	8	8	XE	02	EX	81	-	ACCEPT	TU	2	1	8	1	8	0	8	1	balanced	2	2	624	496	496
+WEAVE-270	TU	1	USE	SAVED	XE	receiver	check	1	8	8	XE	02	EX	81	-	ACCEPT	TU	2	1	8	1	8	0	8	1	balanced	2	2	624	496	496
+WEAVE-271	TU	1	USE	SAVED	XE	main	record	1	8	8	XE	02	EX	81	-	ACCEPT	TU	2	1	8	1	8	0	8	1	balanced	2	2	624	496	496
+WEAVE-272	TU	1	USE	SAVED	XE	main	check	1	8	8	XE	02	EX	81	-	ACCEPT	TU	2	1	8	1	8	0	8	1	balanced	2	2	624	496	496
+WEAVE-273	TU	1	USE	SAVED	XE	group	record	1	8	8	XE	02	EX	81	-	ACCEPT	TU	2	1	8	1	8	0	8	1	balanced	2	4	672	496	496
+WEAVE-274	TU	1	USE	SAVED	XE	group	check	1	8	8	XE	02	EX	81	-	ACCEPT	TU	2	1	8	1	8	0	8	1	balanced	2	4	672	496	496
+WEAVE-275	TU	1	USE	SAVED	XE	number	record	1	8	8	XE	-	-	-	status type	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	192	208	0
+WEAVE-276	TU	1	USE	SAVED	XE	number	check	1	8	8	XE	-	-	-	status type	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	192	208	0
+WEAVE-277	TU	1	USE	SAVED	EX	go	record	1	8	8	EX	01	X	-	a absent	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	272	208	0
+WEAVE-278	TU	1	USE	SAVED	EX	go	check	1	8	8	EX	01	X	-	a absent	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	272	208	0
+WEAVE-279	TU	1	USE	SAVED	EX	receiver	record	1	8	8	EX	02	EX	81	-	ACCEPT	TU	2	1	8	1	8	0	8	1	balanced	2	2	624	496	496
+WEAVE-280	TU	1	USE	SAVED	EX	receiver	check	1	8	8	EX	02	EX	81	-	ACCEPT	TU	2	1	8	1	8	0	8	1	balanced	2	2	624	496	496
+WEAVE-281	TU	1	USE	SAVED	EX	main	record	1	8	8	EX	02	EX	81	-	ACCEPT	TU	2	1	8	1	8	0	8	1	balanced	2	2	624	496	496
+WEAVE-282	TU	1	USE	SAVED	EX	main	check	1	8	8	EX	02	EX	81	-	ACCEPT	TU	2	1	8	1	8	0	8	1	balanced	2	2	624	496	496
+WEAVE-283	TU	1	USE	SAVED	EX	group	record	1	8	8	EX	02	EX	81	-	ACCEPT	TU	2	1	8	1	8	0	8	1	balanced	2	4	672	496	496
+WEAVE-284	TU	1	USE	SAVED	EX	group	check	1	8	8	EX	02	EX	81	-	ACCEPT	TU	2	1	8	1	8	0	8	1	balanced	2	4	672	496	496
+WEAVE-285	TU	1	USE	SAVED	EX	number	record	1	8	8	EX	-	-	-	status type	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	192	208	0
+WEAVE-286	TU	1	USE	SAVED	EX	number	check	1	8	8	EX	-	-	-	status type	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	192	208	0
+WEAVE-287	TU	1	CODE	FRESH	XE	go	record	1	8	7	XE	01	EX	72	-	ACCEPT	TU	2	1	7	2	7	1	7	2	balanced	1	1	432	368	368
+WEAVE-288	TU	1	CODE	FRESH	XE	go	check	1	8	7	XE	01	EX	72	-	ACCEPT	TU	2	1	7	2	7	1	7	2	balanced	1	1	432	368	368
+WEAVE-289	TU	1	CODE	FRESH	XE	receiver	record	1	8	7	XE	02	EX	81	-	ACCEPT	TU	2	1	8	1	8	0	8	1	balanced	2	2	624	504	504
+WEAVE-290	TU	1	CODE	FRESH	XE	receiver	check	1	8	7	XE	02	EX	81	-	ACCEPT	TU	2	1	8	1	8	0	8	1	balanced	2	2	624	504	504
+WEAVE-291	TU	1	CODE	FRESH	XE	main	record	1	8	7	XE	02	EX	81	-	ACCEPT	TU	2	1	8	1	8	0	8	1	balanced	2	2	624	504	504
+WEAVE-292	TU	1	CODE	FRESH	XE	main	check	1	8	7	XE	02	EX	81	-	ACCEPT	TU	2	1	8	1	8	0	8	1	balanced	2	2	624	504	504
+WEAVE-293	TU	1	CODE	FRESH	XE	group	record	1	8	7	XE	02	EX	81	-	ACCEPT	TU	2	1	8	1	8	0	8	1	balanced	2	4	672	504	504
+WEAVE-294	TU	1	CODE	FRESH	XE	group	check	1	8	7	XE	02	EX	81	-	ACCEPT	TU	2	1	8	1	8	0	8	1	balanced	2	4	672	504	504
+WEAVE-295	TU	1	CODE	FRESH	XE	number	record	1	8	7	XE	-	-	-	status type	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	192	216	0
+WEAVE-296	TU	1	CODE	FRESH	XE	number	check	1	8	7	XE	-	-	-	status type	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	192	216	0
+WEAVE-297	TU	1	CODE	FRESH	EX	go	record	1	8	7	EX	01	X	-	a absent	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	272	216	0
+WEAVE-298	TU	1	CODE	FRESH	EX	go	check	1	8	7	EX	01	X	-	a absent	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	272	216	0
+WEAVE-299	TU	1	CODE	FRESH	EX	receiver	record	1	8	7	EX	02	EX	81	-	ACCEPT	TU	2	1	8	1	8	0	8	1	balanced	2	2	624	504	504
+WEAVE-300	TU	1	CODE	FRESH	EX	receiver	check	1	8	7	EX	02	EX	81	-	ACCEPT	TU	2	1	8	1	8	0	8	1	balanced	2	2	624	504	504
+WEAVE-301	TU	1	CODE	FRESH	EX	main	record	1	8	7	EX	02	EX	81	-	ACCEPT	TU	2	1	8	1	8	0	8	1	balanced	2	2	624	504	504
+WEAVE-302	TU	1	CODE	FRESH	EX	main	check	1	8	7	EX	02	EX	81	-	ACCEPT	TU	2	1	8	1	8	0	8	1	balanced	2	2	624	504	504
+WEAVE-303	TU	1	CODE	FRESH	EX	group	record	1	8	7	EX	02	EX	81	-	ACCEPT	TU	2	1	8	1	8	0	8	1	balanced	2	4	672	504	504
+WEAVE-304	TU	1	CODE	FRESH	EX	group	check	1	8	7	EX	02	EX	81	-	ACCEPT	TU	2	1	8	1	8	0	8	1	balanced	2	4	672	504	504
+WEAVE-305	TU	1	CODE	FRESH	EX	number	record	1	8	7	EX	-	-	-	status type	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	192	216	0
+WEAVE-306	TU	1	CODE	FRESH	EX	number	check	1	8	7	EX	-	-	-	status type	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	192	216	0
+WEAVE-307	TU	1	CODE	SAVED	XE	go	record	1	8	8	XE	01	EX	81	-	ACCEPT	TU	2	1	7	2	8	1	8	1	short debit	1	1	432	360	360
+WEAVE-308	TU	1	CODE	SAVED	XE	go	check	1	8	8	XE	01	EX	81	audit	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	352	360	0
+WEAVE-309	TU	1	CODE	SAVED	XE	receiver	record	1	8	8	XE	02	EX	81	-	ACCEPT	TU	2	1	8	1	8	0	8	1	balanced	2	2	624	496	496
+WEAVE-310	TU	1	CODE	SAVED	XE	receiver	check	1	8	8	XE	02	EX	81	-	ACCEPT	TU	2	1	8	1	8	0	8	1	balanced	2	2	624	496	496
+WEAVE-311	TU	1	CODE	SAVED	XE	main	record	1	8	8	XE	02	EX	81	-	ACCEPT	TU	2	1	8	1	8	0	8	1	balanced	2	2	624	496	496
+WEAVE-312	TU	1	CODE	SAVED	XE	main	check	1	8	8	XE	02	EX	81	-	ACCEPT	TU	2	1	8	1	8	0	8	1	balanced	2	2	624	496	496
+WEAVE-313	TU	1	CODE	SAVED	XE	group	record	1	8	8	XE	02	EX	81	-	ACCEPT	TU	2	1	8	1	8	0	8	1	balanced	2	4	672	496	496
+WEAVE-314	TU	1	CODE	SAVED	XE	group	check	1	8	8	XE	02	EX	81	-	ACCEPT	TU	2	1	8	1	8	0	8	1	balanced	2	4	672	496	496
+WEAVE-315	TU	1	CODE	SAVED	XE	number	record	1	8	8	XE	-	-	-	status type	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	192	208	0
+WEAVE-316	TU	1	CODE	SAVED	XE	number	check	1	8	8	XE	-	-	-	status type	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	192	208	0
+WEAVE-317	TU	1	CODE	SAVED	EX	go	record	1	8	8	EX	01	X	-	a absent	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	272	208	0
+WEAVE-318	TU	1	CODE	SAVED	EX	go	check	1	8	8	EX	01	X	-	a absent	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	272	208	0
+WEAVE-319	TU	1	CODE	SAVED	EX	receiver	record	1	8	8	EX	02	EX	81	-	ACCEPT	TU	2	1	8	1	8	0	8	1	balanced	2	2	624	496	496
+WEAVE-320	TU	1	CODE	SAVED	EX	receiver	check	1	8	8	EX	02	EX	81	-	ACCEPT	TU	2	1	8	1	8	0	8	1	balanced	2	2	624	496	496
+WEAVE-321	TU	1	CODE	SAVED	EX	main	record	1	8	8	EX	02	EX	81	-	ACCEPT	TU	2	1	8	1	8	0	8	1	balanced	2	2	624	496	496
+WEAVE-322	TU	1	CODE	SAVED	EX	main	check	1	8	8	EX	02	EX	81	-	ACCEPT	TU	2	1	8	1	8	0	8	1	balanced	2	2	624	496	496
+WEAVE-323	TU	1	CODE	SAVED	EX	group	record	1	8	8	EX	02	EX	81	-	ACCEPT	TU	2	1	8	1	8	0	8	1	balanced	2	4	672	496	496
+WEAVE-324	TU	1	CODE	SAVED	EX	group	check	1	8	8	EX	02	EX	81	-	ACCEPT	TU	2	1	8	1	8	0	8	1	balanced	2	4	672	496	496
+WEAVE-325	TU	1	CODE	SAVED	EX	number	record	1	8	8	EX	-	-	-	status type	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	192	208	0
+WEAVE-326	TU	1	CODE	SAVED	EX	number	check	1	8	8	EX	-	-	-	status type	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	192	208	0
+WEAVE-327	TU	1	ISO	FRESH	XE	go	check	1	-	-	-	-	-	-	pop	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	192	8	0
+WEAVE-328	TU	1	EMPTY	FRESH	XE	go	check	1	8	-	-	-	-	-	unbound	REJECT	∅	0	0	9	0	9	∅	∅	∅	unpublished	1	1	192	144	0

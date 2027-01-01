@@ -6,33 +6,16 @@ const SHORT_LOCKUP: u64 = 100;
 
 const LONG_LOCKUP: u64 = 2000;
 
-fn push_filler_block(steps: &mut Vec<TestStep>, zhu: u64) {
-    steps.push(TestStep::SubmitTransaction {
-        description: format!("Submit advance-height filler tx ({} zhu)", zhu),
-        password: "123457".to_string(),
-        fee: "2:244".to_string(),
-        gas_max: 0,
-        actions: vec![ActionData::new(
-            1,
-            "HacToTrs",
-            serde_json::json!({ "to": "18dekVcACnj6Tbd69SsexVMQ5KLBZZfn5K", "zhu": zhu }),
-        )],
-    });
-    steps.push(TestStep::MintBlock {
-        description: "Mint advance-height block".to_string(),
-    });
+fn stake_hacd_fit_body(lockup: u64) -> String {
+    stake_hacd_fit_body_with_prelude(lockup, "")
 }
 
-fn stake_first_owned_hacd_fit_body(lockup: u64) -> String {
-    stake_first_owned_hacd_fit_body_with_prelude(lockup, "")
-}
-
-fn stake_first_owned_hacd_fit_body_with_prelude(lockup: u64, prelude: &str) -> String {
+fn stake_hacd_fit_body_with_prelude(lockup: u64, prelude: &str) -> String {
     format!(
         r#"
 var staking = {{{{Staking}}}}
 {prelude}Stk.prepare_stake({lockup} as u64)
-var names = hacd_name_list(tx_main_addr(), 0x000000, 0x000001)
+var names = "IBTMHU"
 assert size(names) == 6
 transfer_hacd_to(staking, 0x01 ++ names)
 var me = tx_main_addr()
@@ -47,7 +30,7 @@ return 0
 fn unstake_and_return_hacd_fit_body() -> String {
     r#"
 var staking = {{Staking}}
-var held = hacd_name_list(staking, 0x000000, 0x000001)
+var held = "IBTMHU"
 assert size(held) == 6
 Stk.unstake()
 transfer_hacd_from(staking, 0x01 ++ held)
@@ -140,7 +123,7 @@ pub fn register(registry: &mut TestRegistry) {
                 fee: "1:248".to_string(),
                 gas_max: STK_GAS_MAX,
                 lib_bindings: vec![("Stk".to_string(), "Staking".to_string())],
-                fit_body: stake_first_owned_hacd_fit_body(LONG_LOCKUP),
+                fit_body: stake_hacd_fit_body(LONG_LOCKUP),
             },
             TestStep::MintBlock {
                 description: "Mint stake transaction".to_string(),
@@ -513,12 +496,12 @@ return 0
                 description: "Drain after pool funding".to_string(),
             },
             TestStep::CallContractFitsh {
-                description: "Stake the caller's first HACD under a 2000-block lockup".to_string(),
+                description: "Stake IBTMHU under a 2000-block lockup".to_string(),
                 password: "123457".to_string(),
                 fee: "1:248".to_string(),
                 gas_max: STK_GAS_MAX,
                 lib_bindings: vec![("Stk".to_string(), "Staking".to_string())],
-                fit_body: stake_first_owned_hacd_fit_body(LONG_LOCKUP),
+                fit_body: stake_hacd_fit_body(LONG_LOCKUP),
             },
             TestStep::MintBlock {
                 description: "Mint stake transaction".to_string(),
@@ -548,7 +531,7 @@ return 0
                 fee: "1:248".to_string(),
                 gas_max: STK_GAS_MAX,
                 lib_bindings: vec![("Stk".to_string(), "Staking".to_string())],
-                fit_body: stake_first_owned_hacd_fit_body_with_prelude(
+                fit_body: stake_hacd_fit_body_with_prelude(
                     LONG_LOCKUP,
                     "assert Stk.get_stake(tx_main_addr()) == (0 as u64)\n",
                 ),
@@ -685,7 +668,7 @@ return 0
                 },
             ];
 
-            push_filler_block(&mut steps, 7_001);
+            steps.push(crate::tests::advance_height(1));
 
             steps.push(TestStep::CallContractFitsh {
                 description: "Unstake early and take back the 9 remaining diamonds".to_string(),
@@ -697,12 +680,12 @@ return 0
 var staking = {{Staking}}
 var me = tx_main_addr()
 Stk.unstake()
-var returned = hacd_name_list(staking, 0x000000, 0x000009)
+var returned = "AZIBVXBWKYNTKYVIHBVKVYEWXAYIZSWYNEIXINUMVWYWHXWSNENYVV"
 assert size(returned) == 54
 transfer_hacd_from(staking, 0x09 ++ returned)
 assert Stk.get_stake(me) == (0 as u64)
 assert Stk.get_total_staked() == (0 as u64)
-var penalized = hacd_name_list(staking, 0x000000, 0x000001)
+var penalized = "KBYBYK"
 assert size(penalized) == 6
 assert hacd_owner_addrs(0x01 ++ penalized) == staking
 return 0

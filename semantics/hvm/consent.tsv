@@ -1,0 +1,385 @@
+id	U_mode	V_mode	H	E	supplied_voters	t	site	eligible_count	observed_count	first_decision	route	decision	selection	U_HAC	S_HAC	B_HAC	F_zhu	B_k	entry_base	ast_gas	attempted_write
+VOTE-001	N	N	∅	∅	∅	1	MAIN	0	0	Main refuses	fallback	ACCEPT	02	9	9	0	1	∅	48	80	0
+VOTE-002	N	N	∅	∅	∅	1	PAY	0	-	payer missing	dynamic	REJECT	-	9	9	0	0	∅	48	40	0
+VOTE-003	N	N	∅	∅	∅	1	LOCK	0	0	lock refuses	fallback	ACCEPT	02	9	9	0	1	∅	112	80	0
+VOTE-004	N	N	∅	∅	∅	2	MAIN	0	0	Main refuses	fallback	ACCEPT	02	9	9	0	1	∅	48	80	0
+VOTE-005	N	N	∅	∅	∅	2	PAY	0	-	payer missing	dynamic	REJECT	-	9	9	0	0	∅	48	40	0
+VOTE-006	N	N	∅	∅	∅	2	LOCK	0	0	lock refuses	fallback	ACCEPT	02	9	9	0	1	∅	112	80	0
+VOTE-007	N	N	∅	∅	U	1	MAIN	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-008	N	N	∅	∅	U	1	PAY	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-009	N	N	∅	∅	U	1	LOCK	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-010	N	N	∅	∅	U	2	MAIN	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-011	N	N	∅	∅	U	2	PAY	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-012	N	N	∅	∅	U	2	LOCK	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-013	N	N	∅	∅	V	1	MAIN	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-014	N	N	∅	∅	V	1	PAY	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-015	N	N	∅	∅	V	1	LOCK	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-016	N	N	∅	∅	V	2	MAIN	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-017	N	N	∅	∅	V	2	PAY	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-018	N	N	∅	∅	V	2	LOCK	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-019	N	N	∅	∅	UV	1	MAIN	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-020	N	N	∅	∅	UV	1	PAY	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-021	N	N	∅	∅	UV	1	LOCK	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-022	N	N	∅	∅	UV	2	MAIN	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-023	N	N	∅	∅	UV	2	PAY	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-024	N	N	∅	∅	UV	2	LOCK	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-025	N	I	V	∅	∅	1	MAIN	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-026	N	I	V	∅	∅	1	PAY	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-027	N	I	V	∅	∅	1	LOCK	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-028	N	I	V	∅	∅	2	MAIN	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-029	N	I	V	∅	∅	2	PAY	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-030	N	I	V	∅	∅	2	LOCK	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-031	N	I	V	∅	U	1	MAIN	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-032	N	I	V	∅	U	1	PAY	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-033	N	I	V	∅	U	1	LOCK	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-034	N	I	V	∅	U	2	MAIN	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-035	N	I	V	∅	U	2	PAY	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-036	N	I	V	∅	U	2	LOCK	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-037	N	I	V	∅	V	1	MAIN	1	1	payer missing	dynamic	REJECT	-	9	9	0	0	∅	48	40	0
+VOTE-038	N	I	V	∅	V	1	PAY	1	-	payer missing	dynamic	REJECT	-	9	9	0	0	∅	48	40	0
+VOTE-039	N	I	V	∅	V	1	LOCK	1	1	receiver accepts	deliver	ACCEPT	01	9	6	3	0	1	192	40	1
+VOTE-040	N	I	V	∅	V	2	MAIN	1	1	Main refuses	fallback	ACCEPT	02	9	9	0	1	∅	48	80	0
+VOTE-041	N	I	V	∅	V	2	PAY	1	-	payer missing	dynamic	REJECT	-	9	9	0	0	∅	48	40	0
+VOTE-042	N	I	V	∅	V	2	LOCK	1	1	lock refuses	fallback	ACCEPT	02	9	9	0	1	∅	112	80	0
+VOTE-043	N	I	V	∅	UV	1	MAIN	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-044	N	I	V	∅	UV	1	PAY	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-045	N	I	V	∅	UV	1	LOCK	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-046	N	I	V	∅	UV	2	MAIN	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-047	N	I	V	∅	UV	2	PAY	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-048	N	I	V	∅	UV	2	LOCK	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-049	N	E	∅	V	∅	1	MAIN	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-050	N	E	∅	V	∅	1	PAY	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-051	N	E	∅	V	∅	1	LOCK	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-052	N	E	∅	V	∅	2	MAIN	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-053	N	E	∅	V	∅	2	PAY	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-054	N	E	∅	V	∅	2	LOCK	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-055	N	E	∅	V	U	1	MAIN	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-056	N	E	∅	V	U	1	PAY	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-057	N	E	∅	V	U	1	LOCK	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-058	N	E	∅	V	U	2	MAIN	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-059	N	E	∅	V	U	2	PAY	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-060	N	E	∅	V	U	2	LOCK	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-061	N	E	∅	V	V	1	MAIN	1	1	payer missing	dynamic	REJECT	-	9	9	0	0	∅	48	40	0
+VOTE-062	N	E	∅	V	V	1	PAY	1	-	payer missing	dynamic	REJECT	-	9	9	0	0	∅	48	40	0
+VOTE-063	N	E	∅	V	V	1	LOCK	1	1	receiver accepts	deliver	ACCEPT	01	9	6	3	0	1	192	40	1
+VOTE-064	N	E	∅	V	V	2	MAIN	1	1	Main refuses	fallback	ACCEPT	02	9	9	0	1	∅	48	80	0
+VOTE-065	N	E	∅	V	V	2	PAY	1	-	payer missing	dynamic	REJECT	-	9	9	0	0	∅	48	40	0
+VOTE-066	N	E	∅	V	V	2	LOCK	1	1	lock refuses	fallback	ACCEPT	02	9	9	0	1	∅	112	80	0
+VOTE-067	N	E	∅	V	UV	1	MAIN	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-068	N	E	∅	V	UV	1	PAY	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-069	N	E	∅	V	UV	1	LOCK	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-070	N	E	∅	V	UV	2	MAIN	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-071	N	E	∅	V	UV	2	PAY	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-072	N	E	∅	V	UV	2	LOCK	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-073	N	X	V	V	∅	1	MAIN	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-074	N	X	V	V	∅	1	PAY	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-075	N	X	V	V	∅	1	LOCK	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-076	N	X	V	V	∅	2	MAIN	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-077	N	X	V	V	∅	2	PAY	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-078	N	X	V	V	∅	2	LOCK	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-079	N	X	V	V	U	1	MAIN	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-080	N	X	V	V	U	1	PAY	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-081	N	X	V	V	U	1	LOCK	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-082	N	X	V	V	U	2	MAIN	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-083	N	X	V	V	U	2	PAY	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-084	N	X	V	V	U	2	LOCK	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-085	N	X	V	V	V	1	MAIN	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-086	N	X	V	V	V	1	PAY	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-087	N	X	V	V	V	1	LOCK	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-088	N	X	V	V	V	2	MAIN	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-089	N	X	V	V	V	2	PAY	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-090	N	X	V	V	V	2	LOCK	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-091	N	X	V	V	UV	1	MAIN	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-092	N	X	V	V	UV	1	PAY	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-093	N	X	V	V	UV	1	LOCK	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-094	N	X	V	V	UV	2	MAIN	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-095	N	X	V	V	UV	2	PAY	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-096	N	X	V	V	UV	2	LOCK	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-097	I	N	U	∅	∅	1	MAIN	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-098	I	N	U	∅	∅	1	PAY	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-099	I	N	U	∅	∅	1	LOCK	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-100	I	N	U	∅	∅	2	MAIN	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-101	I	N	U	∅	∅	2	PAY	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-102	I	N	U	∅	∅	2	LOCK	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-103	I	N	U	∅	U	1	MAIN	1	1	receiver accepts	deliver	ACCEPT	01	6	9	3	0	1	128	40	1
+VOTE-104	I	N	U	∅	U	1	PAY	1	1	receiver accepts	deliver	ACCEPT	01	6	9	3	0	1	128	40	1
+VOTE-105	I	N	U	∅	U	1	LOCK	1	1	receiver accepts	deliver	ACCEPT	01	9	6	3	0	1	192	40	1
+VOTE-106	I	N	U	∅	U	2	MAIN	1	1	Main refuses	fallback	ACCEPT	02	9	9	0	1	∅	48	80	0
+VOTE-107	I	N	U	∅	U	2	PAY	1	1	receiver refuses	fallback	ACCEPT	02	9	9	0	1	∅	128	80	1
+VOTE-108	I	N	U	∅	U	2	LOCK	1	1	lock refuses	fallback	ACCEPT	02	9	9	0	1	∅	112	80	0
+VOTE-109	I	N	U	∅	V	1	MAIN	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-110	I	N	U	∅	V	1	PAY	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-111	I	N	U	∅	V	1	LOCK	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-112	I	N	U	∅	V	2	MAIN	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-113	I	N	U	∅	V	2	PAY	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-114	I	N	U	∅	V	2	LOCK	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-115	I	N	U	∅	UV	1	MAIN	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-116	I	N	U	∅	UV	1	PAY	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-117	I	N	U	∅	UV	1	LOCK	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-118	I	N	U	∅	UV	2	MAIN	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-119	I	N	U	∅	UV	2	PAY	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-120	I	N	U	∅	UV	2	LOCK	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-121	I	I	UV	∅	∅	1	MAIN	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-122	I	I	UV	∅	∅	1	PAY	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-123	I	I	UV	∅	∅	1	LOCK	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-124	I	I	UV	∅	∅	2	MAIN	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-125	I	I	UV	∅	∅	2	PAY	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-126	I	I	UV	∅	∅	2	LOCK	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-127	I	I	UV	∅	U	1	MAIN	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-128	I	I	UV	∅	U	1	PAY	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-129	I	I	UV	∅	U	1	LOCK	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-130	I	I	UV	∅	U	2	MAIN	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-131	I	I	UV	∅	U	2	PAY	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-132	I	I	UV	∅	U	2	LOCK	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-133	I	I	UV	∅	V	1	MAIN	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-134	I	I	UV	∅	V	1	PAY	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-135	I	I	UV	∅	V	1	LOCK	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-136	I	I	UV	∅	V	2	MAIN	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-137	I	I	UV	∅	V	2	PAY	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-138	I	I	UV	∅	V	2	LOCK	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-139	I	I	UV	∅	UV	1	MAIN	2	2	receiver accepts	deliver	ACCEPT	01	6	9	3	0	2	128	40	1
+VOTE-140	I	I	UV	∅	UV	1	PAY	2	2	receiver accepts	deliver	ACCEPT	01	6	9	3	0	2	128	40	1
+VOTE-141	I	I	UV	∅	UV	1	LOCK	2	2	receiver accepts	deliver	ACCEPT	01	9	6	3	0	2	192	40	1
+VOTE-142	I	I	UV	∅	UV	2	MAIN	2	2	receiver accepts	deliver	ACCEPT	01	6	9	3	0	2	128	40	1
+VOTE-143	I	I	UV	∅	UV	2	PAY	2	2	receiver accepts	deliver	ACCEPT	01	6	9	3	0	2	128	40	1
+VOTE-144	I	I	UV	∅	UV	2	LOCK	2	2	receiver accepts	deliver	ACCEPT	01	9	6	3	0	2	192	40	1
+VOTE-145	I	E	U	V	∅	1	MAIN	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-146	I	E	U	V	∅	1	PAY	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-147	I	E	U	V	∅	1	LOCK	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-148	I	E	U	V	∅	2	MAIN	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-149	I	E	U	V	∅	2	PAY	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-150	I	E	U	V	∅	2	LOCK	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-151	I	E	U	V	U	1	MAIN	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-152	I	E	U	V	U	1	PAY	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-153	I	E	U	V	U	1	LOCK	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-154	I	E	U	V	U	2	MAIN	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-155	I	E	U	V	U	2	PAY	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-156	I	E	U	V	U	2	LOCK	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-157	I	E	U	V	V	1	MAIN	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-158	I	E	U	V	V	1	PAY	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-159	I	E	U	V	V	1	LOCK	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-160	I	E	U	V	V	2	MAIN	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-161	I	E	U	V	V	2	PAY	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-162	I	E	U	V	V	2	LOCK	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-163	I	E	U	V	UV	1	MAIN	2	2	receiver accepts	deliver	ACCEPT	01	6	9	3	0	2	128	40	1
+VOTE-164	I	E	U	V	UV	1	PAY	2	2	receiver accepts	deliver	ACCEPT	01	6	9	3	0	2	128	40	1
+VOTE-165	I	E	U	V	UV	1	LOCK	2	2	receiver accepts	deliver	ACCEPT	01	9	6	3	0	2	192	40	1
+VOTE-166	I	E	U	V	UV	2	MAIN	2	2	receiver accepts	deliver	ACCEPT	01	6	9	3	0	2	128	40	1
+VOTE-167	I	E	U	V	UV	2	PAY	2	2	receiver accepts	deliver	ACCEPT	01	6	9	3	0	2	128	40	1
+VOTE-168	I	E	U	V	UV	2	LOCK	2	2	receiver accepts	deliver	ACCEPT	01	9	6	3	0	2	192	40	1
+VOTE-169	I	X	UV	V	∅	1	MAIN	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-170	I	X	UV	V	∅	1	PAY	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-171	I	X	UV	V	∅	1	LOCK	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-172	I	X	UV	V	∅	2	MAIN	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-173	I	X	UV	V	∅	2	PAY	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-174	I	X	UV	V	∅	2	LOCK	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-175	I	X	UV	V	U	1	MAIN	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-176	I	X	UV	V	U	1	PAY	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-177	I	X	UV	V	U	1	LOCK	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-178	I	X	UV	V	U	2	MAIN	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-179	I	X	UV	V	U	2	PAY	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-180	I	X	UV	V	U	2	LOCK	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-181	I	X	UV	V	V	1	MAIN	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-182	I	X	UV	V	V	1	PAY	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-183	I	X	UV	V	V	1	LOCK	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-184	I	X	UV	V	V	2	MAIN	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-185	I	X	UV	V	V	2	PAY	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-186	I	X	UV	V	V	2	LOCK	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-187	I	X	UV	V	UV	1	MAIN	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-188	I	X	UV	V	UV	1	PAY	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-189	I	X	UV	V	UV	1	LOCK	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-190	I	X	UV	V	UV	2	MAIN	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-191	I	X	UV	V	UV	2	PAY	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-192	I	X	UV	V	UV	2	LOCK	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-193	E	N	∅	U	∅	1	MAIN	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-194	E	N	∅	U	∅	1	PAY	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-195	E	N	∅	U	∅	1	LOCK	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-196	E	N	∅	U	∅	2	MAIN	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-197	E	N	∅	U	∅	2	PAY	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-198	E	N	∅	U	∅	2	LOCK	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-199	E	N	∅	U	U	1	MAIN	1	1	receiver accepts	deliver	ACCEPT	01	6	9	3	0	1	128	40	1
+VOTE-200	E	N	∅	U	U	1	PAY	1	1	receiver accepts	deliver	ACCEPT	01	6	9	3	0	1	128	40	1
+VOTE-201	E	N	∅	U	U	1	LOCK	1	1	receiver accepts	deliver	ACCEPT	01	9	6	3	0	1	192	40	1
+VOTE-202	E	N	∅	U	U	2	MAIN	1	1	Main refuses	fallback	ACCEPT	02	9	9	0	1	∅	48	80	0
+VOTE-203	E	N	∅	U	U	2	PAY	1	1	receiver refuses	fallback	ACCEPT	02	9	9	0	1	∅	128	80	1
+VOTE-204	E	N	∅	U	U	2	LOCK	1	1	lock refuses	fallback	ACCEPT	02	9	9	0	1	∅	112	80	0
+VOTE-205	E	N	∅	U	V	1	MAIN	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-206	E	N	∅	U	V	1	PAY	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-207	E	N	∅	U	V	1	LOCK	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-208	E	N	∅	U	V	2	MAIN	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-209	E	N	∅	U	V	2	PAY	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-210	E	N	∅	U	V	2	LOCK	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-211	E	N	∅	U	UV	1	MAIN	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-212	E	N	∅	U	UV	1	PAY	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-213	E	N	∅	U	UV	1	LOCK	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-214	E	N	∅	U	UV	2	MAIN	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-215	E	N	∅	U	UV	2	PAY	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-216	E	N	∅	U	UV	2	LOCK	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-217	E	I	V	U	∅	1	MAIN	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-218	E	I	V	U	∅	1	PAY	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-219	E	I	V	U	∅	1	LOCK	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-220	E	I	V	U	∅	2	MAIN	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-221	E	I	V	U	∅	2	PAY	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-222	E	I	V	U	∅	2	LOCK	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-223	E	I	V	U	U	1	MAIN	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-224	E	I	V	U	U	1	PAY	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-225	E	I	V	U	U	1	LOCK	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-226	E	I	V	U	U	2	MAIN	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-227	E	I	V	U	U	2	PAY	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-228	E	I	V	U	U	2	LOCK	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-229	E	I	V	U	V	1	MAIN	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-230	E	I	V	U	V	1	PAY	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-231	E	I	V	U	V	1	LOCK	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-232	E	I	V	U	V	2	MAIN	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-233	E	I	V	U	V	2	PAY	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-234	E	I	V	U	V	2	LOCK	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-235	E	I	V	U	UV	1	MAIN	2	2	receiver accepts	deliver	ACCEPT	01	6	9	3	0	2	128	40	1
+VOTE-236	E	I	V	U	UV	1	PAY	2	2	receiver accepts	deliver	ACCEPT	01	6	9	3	0	2	128	40	1
+VOTE-237	E	I	V	U	UV	1	LOCK	2	2	receiver accepts	deliver	ACCEPT	01	9	6	3	0	2	192	40	1
+VOTE-238	E	I	V	U	UV	2	MAIN	2	2	receiver accepts	deliver	ACCEPT	01	6	9	3	0	2	128	40	1
+VOTE-239	E	I	V	U	UV	2	PAY	2	2	receiver accepts	deliver	ACCEPT	01	6	9	3	0	2	128	40	1
+VOTE-240	E	I	V	U	UV	2	LOCK	2	2	receiver accepts	deliver	ACCEPT	01	9	6	3	0	2	192	40	1
+VOTE-241	E	E	∅	UV	∅	1	MAIN	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-242	E	E	∅	UV	∅	1	PAY	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-243	E	E	∅	UV	∅	1	LOCK	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-244	E	E	∅	UV	∅	2	MAIN	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-245	E	E	∅	UV	∅	2	PAY	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-246	E	E	∅	UV	∅	2	LOCK	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-247	E	E	∅	UV	U	1	MAIN	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-248	E	E	∅	UV	U	1	PAY	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-249	E	E	∅	UV	U	1	LOCK	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-250	E	E	∅	UV	U	2	MAIN	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-251	E	E	∅	UV	U	2	PAY	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-252	E	E	∅	UV	U	2	LOCK	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-253	E	E	∅	UV	V	1	MAIN	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-254	E	E	∅	UV	V	1	PAY	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-255	E	E	∅	UV	V	1	LOCK	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-256	E	E	∅	UV	V	2	MAIN	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-257	E	E	∅	UV	V	2	PAY	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-258	E	E	∅	UV	V	2	LOCK	-	-	wrong set	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-259	E	E	∅	UV	UV	1	MAIN	2	2	receiver accepts	deliver	ACCEPT	01	6	9	3	0	2	128	40	1
+VOTE-260	E	E	∅	UV	UV	1	PAY	2	2	receiver accepts	deliver	ACCEPT	01	6	9	3	0	2	128	40	1
+VOTE-261	E	E	∅	UV	UV	1	LOCK	2	2	receiver accepts	deliver	ACCEPT	01	9	6	3	0	2	192	40	1
+VOTE-262	E	E	∅	UV	UV	2	MAIN	2	2	receiver accepts	deliver	ACCEPT	01	6	9	3	0	2	128	40	1
+VOTE-263	E	E	∅	UV	UV	2	PAY	2	2	receiver accepts	deliver	ACCEPT	01	6	9	3	0	2	128	40	1
+VOTE-264	E	E	∅	UV	UV	2	LOCK	2	2	receiver accepts	deliver	ACCEPT	01	9	6	3	0	2	192	40	1
+VOTE-265	E	X	V	UV	∅	1	MAIN	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-266	E	X	V	UV	∅	1	PAY	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-267	E	X	V	UV	∅	1	LOCK	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-268	E	X	V	UV	∅	2	MAIN	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-269	E	X	V	UV	∅	2	PAY	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-270	E	X	V	UV	∅	2	LOCK	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-271	E	X	V	UV	U	1	MAIN	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-272	E	X	V	UV	U	1	PAY	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-273	E	X	V	UV	U	1	LOCK	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-274	E	X	V	UV	U	2	MAIN	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-275	E	X	V	UV	U	2	PAY	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-276	E	X	V	UV	U	2	LOCK	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-277	E	X	V	UV	V	1	MAIN	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-278	E	X	V	UV	V	1	PAY	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-279	E	X	V	UV	V	1	LOCK	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-280	E	X	V	UV	V	2	MAIN	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-281	E	X	V	UV	V	2	PAY	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-282	E	X	V	UV	V	2	LOCK	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-283	E	X	V	UV	UV	1	MAIN	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-284	E	X	V	UV	UV	1	PAY	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-285	E	X	V	UV	UV	1	LOCK	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-286	E	X	V	UV	UV	2	MAIN	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-287	E	X	V	UV	UV	2	PAY	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-288	E	X	V	UV	UV	2	LOCK	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-289	X	N	U	U	∅	1	MAIN	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-290	X	N	U	U	∅	1	PAY	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-291	X	N	U	U	∅	1	LOCK	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-292	X	N	U	U	∅	2	MAIN	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-293	X	N	U	U	∅	2	PAY	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-294	X	N	U	U	∅	2	LOCK	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-295	X	N	U	U	U	1	MAIN	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-296	X	N	U	U	U	1	PAY	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-297	X	N	U	U	U	1	LOCK	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-298	X	N	U	U	U	2	MAIN	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-299	X	N	U	U	U	2	PAY	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-300	X	N	U	U	U	2	LOCK	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-301	X	N	U	U	V	1	MAIN	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-302	X	N	U	U	V	1	PAY	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-303	X	N	U	U	V	1	LOCK	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-304	X	N	U	U	V	2	MAIN	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-305	X	N	U	U	V	2	PAY	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-306	X	N	U	U	V	2	LOCK	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-307	X	N	U	U	UV	1	MAIN	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-308	X	N	U	U	UV	1	PAY	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-309	X	N	U	U	UV	1	LOCK	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-310	X	N	U	U	UV	2	MAIN	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-311	X	N	U	U	UV	2	PAY	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-312	X	N	U	U	UV	2	LOCK	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-313	X	I	UV	U	∅	1	MAIN	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-314	X	I	UV	U	∅	1	PAY	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-315	X	I	UV	U	∅	1	LOCK	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-316	X	I	UV	U	∅	2	MAIN	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-317	X	I	UV	U	∅	2	PAY	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-318	X	I	UV	U	∅	2	LOCK	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-319	X	I	UV	U	U	1	MAIN	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-320	X	I	UV	U	U	1	PAY	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-321	X	I	UV	U	U	1	LOCK	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-322	X	I	UV	U	U	2	MAIN	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-323	X	I	UV	U	U	2	PAY	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-324	X	I	UV	U	U	2	LOCK	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-325	X	I	UV	U	V	1	MAIN	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-326	X	I	UV	U	V	1	PAY	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-327	X	I	UV	U	V	1	LOCK	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-328	X	I	UV	U	V	2	MAIN	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-329	X	I	UV	U	V	2	PAY	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-330	X	I	UV	U	V	2	LOCK	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-331	X	I	UV	U	UV	1	MAIN	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-332	X	I	UV	U	UV	1	PAY	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-333	X	I	UV	U	UV	1	LOCK	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-334	X	I	UV	U	UV	2	MAIN	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-335	X	I	UV	U	UV	2	PAY	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-336	X	I	UV	U	UV	2	LOCK	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-337	X	E	U	UV	∅	1	MAIN	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-338	X	E	U	UV	∅	1	PAY	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-339	X	E	U	UV	∅	1	LOCK	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-340	X	E	U	UV	∅	2	MAIN	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-341	X	E	U	UV	∅	2	PAY	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-342	X	E	U	UV	∅	2	LOCK	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-343	X	E	U	UV	U	1	MAIN	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-344	X	E	U	UV	U	1	PAY	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-345	X	E	U	UV	U	1	LOCK	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-346	X	E	U	UV	U	2	MAIN	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-347	X	E	U	UV	U	2	PAY	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-348	X	E	U	UV	U	2	LOCK	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-349	X	E	U	UV	V	1	MAIN	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-350	X	E	U	UV	V	1	PAY	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-351	X	E	U	UV	V	1	LOCK	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-352	X	E	U	UV	V	2	MAIN	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-353	X	E	U	UV	V	2	PAY	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-354	X	E	U	UV	V	2	LOCK	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-355	X	E	U	UV	UV	1	MAIN	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-356	X	E	U	UV	UV	1	PAY	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-357	X	E	U	UV	UV	1	LOCK	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-358	X	E	U	UV	UV	2	MAIN	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-359	X	E	U	UV	UV	2	PAY	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-360	X	E	U	UV	UV	2	LOCK	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-361	X	X	UV	UV	∅	1	MAIN	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-362	X	X	UV	UV	∅	1	PAY	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-363	X	X	UV	UV	∅	1	LOCK	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-364	X	X	UV	UV	∅	2	MAIN	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-365	X	X	UV	UV	∅	2	PAY	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-366	X	X	UV	UV	∅	2	LOCK	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-367	X	X	UV	UV	U	1	MAIN	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-368	X	X	UV	UV	U	1	PAY	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-369	X	X	UV	UV	U	1	LOCK	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-370	X	X	UV	UV	U	2	MAIN	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-371	X	X	UV	UV	U	2	PAY	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-372	X	X	UV	UV	U	2	LOCK	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-373	X	X	UV	UV	V	1	MAIN	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-374	X	X	UV	UV	V	1	PAY	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-375	X	X	UV	UV	V	1	LOCK	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-376	X	X	UV	UV	V	2	MAIN	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-377	X	X	UV	UV	V	2	PAY	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-378	X	X	UV	UV	V	2	LOCK	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-379	X	X	UV	UV	UV	1	MAIN	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-380	X	X	UV	UV	UV	1	PAY	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-381	X	X	UV	UV	UV	1	LOCK	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-382	X	X	UV	UV	UV	2	MAIN	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-383	X	X	UV	UV	UV	2	PAY	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0
+VOTE-384	X	X	UV	UV	UV	2	LOCK	-	-	overlap	static	REJECT	-	9	9	0	0	∅	0	0	0

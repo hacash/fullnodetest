@@ -4,7 +4,7 @@
 use super::super::*;
 use crate::ir::{
     IRNodeBytecodes, IRNodeParam1, IRNodeParam2, push_bytes, push_inst as leaf, push_local_get,
-    push_num as n, push_single as one, push_single_p1 as mark, push_single_p1_hr,
+    push_num as n, push_single as one, push_single_p1 as mark, push_stack, push_stack_p1,
 };
 use Bytecode::*;
 type Node = Box<FitIR>;
@@ -27,20 +27,14 @@ fn get(s: u8) -> Node {
     push_local_get(s, String::new())
 }
 fn put(s: u8, v: Node) -> Node {
-    push_single_p1_hr(false, PUT, s, v)
+    mark(PUT, s, v)
 }
 fn two(inst: Bytecode, subx: Node, suby: Node) -> Node {
-    crate::ir::boxed(IRNodeDouble {
-        inst,
-        hrtv: true,
-        subx,
-        suby,
-    })
+    crate::ir::boxed(IRNodeDouble { inst, subx, suby })
 }
 fn three(inst: Bytecode, subx: Node, suby: Node, subz: Node) -> Node {
     crate::ir::boxed(IRNodeTriple {
         inst,
-        hrtv: true,
         subx,
         suby,
         subz,
@@ -49,7 +43,10 @@ fn three(inst: Bytecode, subx: Node, suby: Node, subz: Node) -> Node {
 fn pack(op: Bytecode, mut subs: Vec<Node>) -> Node {
     subs.push(n(subs.len() as u128));
     subs.push(leaf(op));
-    crate::ir::boxed(IRNodeArray { inst: IRLIST, subs })
+    crate::ir::boxed(IRNodeArray {
+        inst: IRLISTR,
+        subs,
+    })
 }
 fn list() -> Node {
     leaf(NEWLIST)
@@ -60,7 +57,6 @@ fn map() -> Node {
 fn frame() -> Node {
     crate::ir::boxed(IRNodeParam1 {
         inst: ALLOC,
-        hrtv: false,
         para: 3,
         text: String::new(),
     })
@@ -111,18 +107,23 @@ fn instr(inst: Bytecode, para: u8) -> Node {
     crate::ir::boxed(IRNodeParam1 {
         inst,
         para,
-        hrtv: true,
         text: String::new(),
     })
 }
 fn seq(subs: Vec<Node>) -> Node {
     crate::ir::boxed(IRNodeArray { inst: IRLIST, subs })
 }
+fn expr_seq(subs: Vec<Node>) -> Node {
+    crate::ir::boxed(IRNodeArray {
+        inst: IRLISTR,
+        subs,
+    })
+}
 fn raw(codes: Vec<u8>) -> Node {
     crate::ir::boxed(IRNodeBytecodes { codes })
 }
 fn pop() -> Node {
-    crate::ir::push_inst_noret(POP)
+    crate::ir::push_inst(POP)
 }
 fn item_add(idx: Node, v: Node) -> Node {
     seq(vec![
@@ -148,24 +149,24 @@ fn field_add(idx: Node, v: Node) -> Node {
         v,
         get(0),
         idx,
-        instr(DUPN, 2),
-        leaf(ITEMGET),
-        instr(ROLL, 3),
-        leaf(ADD),
-        leaf(ITEMSET),
+        push_stack_p1(DUPN, 2),
+        push_stack(ITEMGET),
+        push_stack_p1(ROLL, 3),
+        push_stack(ADD),
+        push_stack(ITEMSET),
         pop(),
     ])
 }
 fn field_put(idx: Node, v: Node) -> Node {
-    seq(vec![get(0), idx, v, leaf(ITEMSET), pop()])
+    seq(vec![get(0), idx, v, push_stack(ITEMSET), pop()])
 }
 fn patch(idx: Node, v: Node, s: u8) -> Node {
     seq(vec![
         get(0),
         idx,
         v,
-        leaf(BUFSET),
-        put(s, crate::ir::push_empty()),
+        push_stack(BUFSET),
+        push_stack_p1(PUT, s),
     ])
 }
 fn patch_add(idx: Node, v: Node, s: u8) -> Node {
@@ -173,25 +174,25 @@ fn patch_add(idx: Node, v: Node, s: u8) -> Node {
         v,
         get(0),
         idx,
-        instr(DUPN, 2),
+        push_stack_p1(DUPN, 2),
         instr(PU8, 16),
-        leaf(CUT),
-        instr(ROLL, 3),
-        leaf(ADD),
-        leaf(BUFSET),
-        put(s, crate::ir::push_empty()),
+        push_stack(CUT),
+        push_stack_p1(ROLL, 3),
+        push_stack(ADD),
+        push_stack(BUFSET),
+        push_stack_p1(PUT, s),
     ])
 }
 fn row_patch(idx: Node, off: u128, v: Node) -> Node {
     seq(vec![
         get(0),
         idx,
-        instr(DUPN, 2),
-        leaf(ITEMGET),
+        push_stack_p1(DUPN, 2),
+        push_stack(ITEMGET),
         n(off),
         v,
-        leaf(BUFSET),
-        leaf(ITEMSET),
+        push_stack(BUFSET),
+        push_stack(ITEMSET),
         pop(),
     ])
 }
@@ -200,15 +201,15 @@ fn row_add(idx: Node, off: u128, v: Node) -> Node {
         v,
         get(0),
         idx,
-        instr(DUPN, 2),
-        leaf(ITEMGET),
+        push_stack_p1(DUPN, 2),
+        push_stack(ITEMGET),
         n(off),
-        instr(DUPN, 2),
-        leaf(BYTE),
-        instr(ROLL, 5),
-        leaf(ADD),
-        leaf(BUFSET),
-        leaf(ITEMSET),
+        push_stack_p1(DUPN, 2),
+        push_stack(BYTE),
+        push_stack_p1(ROLL, 5),
+        push_stack(ADD),
+        push_stack(BUFSET),
+        push_stack(ITEMSET),
         pop(),
     ])
 }
@@ -251,7 +252,7 @@ fn pair(rm: Node, ins: Node) -> Ret<()> {
     lw.emit_pair(&*rm, &*ins, &crate::test_address_policy())
 }
 fn conditional(v: Node) -> Node {
-    three(IRIF, n(1), v, crate::ir::push_empty())
+    three(IRIF, n(1), v, IRNodeArray::new_block().boxed())
 }
 fn xlg(op: LxLg, x: Node) -> Ret<()> {
     emitter(&[SlotTy::Int], Some(8)).eval(
@@ -266,7 +267,6 @@ fn bin128(op: Bytecode, x: Node, y: Node) -> Ret<()> {
             inst: op,
             subx: x,
             suby: y,
-            hrtv: true,
         },
         &crate::test_address_policy(),
     )
@@ -290,7 +290,6 @@ fn tri(inst: Bytecode, subx: Node, suby: Node, subz: Node) -> IRNodeTriple {
         subx,
         suby,
         subz,
-        hrtv: true,
     }
 }
 fn row_read(k: u128) -> Ret<()> {
@@ -664,14 +663,17 @@ fn reject_ir_casts() {
         node_res_ty(&*mark(CTO, 255, n(1)), &[], &crate::test_address_policy()),
         "rv64 lower: opcode CTO is outside the translatable kernel subset (target type id 255)",
     );
-    reject(
-        node_res_ty(
-            &FitIR::Array(IRNodeArray::new_block_expr()),
-            &[],
-            &crate::test_address_policy(),
-        ),
-        "rv64 lower: block used as a value has no value child",
-    );
+    for block in [
+        IRNodeArray::new_block(),
+        IRNodeArray::new_list(),
+        IRNodeArray::new_block_expr(),
+        IRNodeArray::new_list_expr(),
+    ] {
+        reject(
+            node_res_ty(&FitIR::from(block), &[], &crate::test_address_policy()),
+            "rv64 lower: block used as a value has no value child",
+        );
+    }
     reject(
         node_res_ty(&*leaf(POP), &[], &crate::test_address_policy()),
         "rv64 lower: opcode POP is outside the translatable kernel subset",
@@ -958,6 +960,17 @@ fn reject_ir_value_fields() {
 
 #[test]
 fn reject_ir_container_rows() {
+    // The same offset fits the row. Only the compound read width is
+    // unsupported. Use the canonical CUT + CU128 wire sequence.
+    let mut update = row_add(n(0), 0, n(1));
+    update
+        .as_array_mut()
+        .unwrap()
+        .splice(7..8, [instr(PU8, 16), push_stack(CUT), push_stack(CU128)]);
+    reject(
+        check(vec![put(0, pack(PACKLIST, vec![wire(16)])), update]),
+        "rv64 lower: opcode BUFSET is outside the translatable kernel subset (compound read of a u128 field)",
+    );
     reject(
         row_op(row_patch(b(), 0, n(1))),
         "rv64 lower: opcode ITEMSET is outside the translatable kernel subset (the list index must be a u64 value)",
@@ -1264,7 +1277,7 @@ fn reject_ir_emission_limits() {
     reject(
         {
             let mut lw = emitter(&[SlotTy::Bytes, SlotTy::Int], None);
-            lw.emit_bufset(0, &*n(0), &*get(1), &crate::test_address_policy())
+            lw.emit_bufset(0, &*n(0), &*get(1), None, &crate::test_address_policy())
         },
         "rv64 lower: buf_set is outside the translatable kernel subset (the written value has no static uint width — pin bool or comparison values with `as u64`)",
     );
@@ -1275,7 +1288,6 @@ fn reject_ir_emission_limits() {
     reject(
         expr(crate::ir::boxed(IRNodeParam2 {
             inst: HREADUL,
-            hrtv: true,
             para: [255, 255],
         })),
         "rv64 lower: opcode HREADUL is outside the translatable kernel subset (uint type 7 not supported)",
@@ -1506,7 +1518,7 @@ fn reject_ir_bindings() {
     reject(
         check(vec![
             put(0, list()),
-            seq(vec![get(0), n(1), leaf(PACKLIST), leaf(ITEMCAT)]),
+            expr_seq(vec![get(0), n(1), leaf(PACKLIST), push_stack(ITEMCAT)]),
         ]),
         "rv64 lower: opcode PACKLIST is outside the translatable kernel subset (assembly element list is a list value — the folded construction build lowers scalar and bytes fields only)",
     );
@@ -1515,7 +1527,7 @@ fn reject_ir_bindings() {
 #[test]
 fn reject_packcat_element_without_static_width() {
     let mut lower = emitter(&[SlotTy::Int], None);
-    let span = [get(0), n(1), leaf(PACKLIST), leaf(ITEMCAT)];
+    let span = [get(0), n(1), leaf(PACKLIST), push_stack(ITEMCAT)];
     let error = lower
         .emit_packcat_fold(&span, 1, None, &crate::test_address_policy())
         .unwrap_err();
@@ -1691,14 +1703,31 @@ fn map_addresses_rejected_before_width_replay() {
 }
 
 #[test]
+fn entry_guard_recognizes_high_slot_get() {
+    let policy = crate::test_address_policy();
+    let mut run = vec![
+        get(4),
+        push_stack(DUP),
+        push_stack(SIZE),
+        instr(PU8, 16),
+        push_stack(EQ),
+        push_stack(AST),
+        pop(),
+    ];
+    assert_eq!(
+        entry_guard_run_parts(&run, 0, &policy),
+        Some((16, vec![], vec![], run.len()))
+    );
+    // A literal sharing the same immediate width must not pass as a slot read.
+    run[0] = instr(PU8, 4);
+    assert_eq!(entry_guard_run_parts(&run, 0, &policy), None);
+}
+
+#[test]
 fn reject_loop_body_with_unconsumed_result() {
-    // Malformed IR declares a value-producing division as a statement.
-    let body = crate::ir::boxed(IRNodeDouble {
-        inst: DIV,
-        hrtv: false,
-        subx: n(1),
-        suby: n(0),
-    });
+    // A bare expression-if leaves an arm result for its enclosing block.
+    // With no block consuming the result the loop backedge is unbalanced.
+    let body = three(IRIFR, n(1), two(DIV, n(1), n(0)), n(2));
     let loop_node = two(IRWHILE, n(1), body);
     reject(
         bare().stmt_one_inner(&*loop_node, false, &crate::test_address_policy()),
@@ -1721,7 +1750,7 @@ fn check_plan_rejection(plan: Ret<FramePlan>, opcode: &str, reason: &str) {
 fn final_map_value_check_rejects_self_binding() {
     // The RHS assigns and reads a scalar during the provisional walk.
     // After the outer PUT, that same read names the destination map.
-    let value = seq(vec![put(0, n(1)), get(0)]);
+    let value = expr_seq(vec![put(0, n(1)), get(0)]);
     check_plan_rejection(
         check(vec![put(0, sorted_map(value))]),
         "PACKMAP",

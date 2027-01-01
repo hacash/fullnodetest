@@ -54,9 +54,9 @@ fn wallet_action(json: &str) -> SdkAction {
 #[test]
 fn sdk_profile_description_and_wire_vectors_match_frozen_fixture() {
     let frozen = read_frozen();
-    assert_eq!(frozen.catalog_total, 62);
+    assert_eq!(frozen.catalog_total, 61);
     assert_eq!(frozen.sdk_profile_total, 36);
-    assert_eq!(frozen.call_only_total, 26);
+    assert_eq!(frozen.call_only_total, 25);
     assert!(frozen.cases.len() >= frozen.catalog_total);
     assert_eq!(sdk::action_bindings().len(), frozen.sdk_profile_total);
 

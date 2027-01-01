@@ -100,9 +100,9 @@ fn escrow_zhu_cells_vanish_and_settle() {
     assert_eq!(table.zhu, 3);
     let _ = table;
 
-    // Overspend: the escrow debit reverts the whole bundle.
+    // Insufficient escrow funding must fault.
     let e = run_bundle(&mut ctx, vec![zhu(100)], &maker).unwrap_err();
-    assert!(e.msg.contains("insufficient"), "{}", e.msg);
+    assert!(e.is_fault() && e.msg.contains("insufficient"), "{e:?}");
 }
 
 /// Sat escrow cells mirror zhu over the satoshi segment.

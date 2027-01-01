@@ -58,11 +58,11 @@ fn mint_verify(description: &str) -> Vec<TestStep> {
     ]
 }
 
-fn expect_failure(description: &str) -> TestStep {
+fn expect_failure(description: &str, code: u16) -> TestStep {
     TestStep::Verify {
         description: format!("Verify {description} was rejected"),
         assertion: Assertion::TxFailure {
-            error_contains: None,
+            error_contains: Some(format!("ThrowAbort(652): VM return failed: {code}u16")),
         },
     }
 }
@@ -545,10 +545,10 @@ return 0
 
             steps.push(call(
                 "PrivacyCommitReveal",
-                "P.demo_reveal()\nreturn 1",
+                "P.demo_reveal()\nreturn 0",
                 "second reveal MUST FAIL",
             ));
-            steps.push(expect_failure("second reveal"));
+            steps.push(expect_failure("second reveal", 601));
             steps
         },
     }));
@@ -630,10 +630,10 @@ return 0
 
             steps.push(call(
                 "PrivacyNullifierRegistry",
-                "P.demo_consume()\nreturn 1",
+                "P.demo_consume()\nreturn 0",
                 "second consume MUST FAIL",
             ));
-            steps.push(expect_failure("second consume"));
+            steps.push(expect_failure("second consume", 602));
             steps
         },
     }));
@@ -663,7 +663,7 @@ return 0
     "#,
                 "non-admin consume MUST FAIL",
             ));
-            steps.push(expect_failure("non-admin consume"));
+            steps.push(expect_failure("non-admin consume", 603));
             steps
         },
     }));
@@ -700,7 +700,7 @@ return 0
     "#,
                 "submit duplicate root MUST FAIL (assert _known == 0)",
             ));
-            steps.push(expect_failure("duplicate root submit"));
+            steps.push(expect_failure("duplicate root submit", 604));
             steps
         },
     }));
@@ -823,7 +823,7 @@ return 0
                 "PrivacyPrivateVoting",
                 r#"
     var h = block_height()
-    P.create_poll(0x706f6c6c2d647570, h, h + 1000)
+    P.create_poll(0x706f6c6c2d647570, h + 1000, h + 2000)
     return P.commit_vote(0x706f6c6c2d647570, 0x766f7465722d647570, sha3(0x66697273742d636f6d6d6974))
     "#,
                 "first commit with voter-tag-dup succeeds (commit window open +1000)",
@@ -838,7 +838,7 @@ return 0
     "#,
                 "second commit with same voter_tag MUST FAIL (double vote)",
             ));
-            steps.push(expect_failure("duplicate voter-tag commit"));
+            steps.push(expect_failure("duplicate voter-tag commit", 605));
             steps
         },
     }));
@@ -874,7 +874,7 @@ return 0
     "#,
                 "second present with same nullifier MUST FAIL",
             ));
-            steps.push(expect_failure("second present with same nullifier"));
+            steps.push(expect_failure("second present with same nullifier", 606));
             steps
         },
     }));
@@ -922,7 +922,7 @@ return 0
     "#,
                 "present expired credential MUST FAIL",
             ));
-            steps.push(expect_failure("present expired credential"));
+            steps.push(expect_failure("present expired credential", 607));
             steps
         },
     }));
@@ -948,7 +948,7 @@ return 0
                 r#"
     var h = block_height()
     P.create_auction(0x6175632d6465706f736974, h, h + 1000, 100)
-    P.commit_bid(0x6175632d6465706f736974, 0x6269646465722d6c6f77, sha3(0x353030 ++ 0x73616c742d6c6f77), 500)
+    P.commit_bid(0x6175632d6465706f736974, 0x6269646465722d6c6f77, sha3(0x333030 ++ 0x73616c742d6c6f77), 500)
     var pool = address_ptr(1)
     transfer_hac_to(pool, zhu_to_hac(500 as u64))
     return 0
@@ -973,7 +973,7 @@ return 0
     "#,
                 "reveal bid below deposit MUST FAIL",
             ));
-            steps.push(expect_failure("reveal below deposit"));
+            steps.push(expect_failure("reveal below deposit", 608));
             steps
         },
     }));
@@ -1025,7 +1025,7 @@ return 0
                 "P.finalize(0x6175632d72657365727665)\nreturn 0",
                 "finalize below reserve MUST FAIL",
             ));
-            steps.push(expect_failure("finalize below reserve"));
+            steps.push(expect_failure("finalize below reserve", 609));
             steps
         },
     }));
@@ -1094,11 +1094,11 @@ return 0
     P.redeem(0x766861632d646f75626c65, 0x6e756c6c2d646f75626c65, 0x766861632d7365637265742d646f75626c65, 0x73616c742d646f75626c65)
     transfer_hac_from(pool, zhu_to_hac(1000000 as u64))
     intent_pop()
-    return 1
+    return 0
     "#,
                 "second redeem with same nullifier MUST FAIL",
             ));
-            steps.push(expect_failure("second redeem with same nullifier"));
+            steps.push(expect_failure("second redeem with same nullifier", 610));
             steps
         },
     }));
@@ -1154,7 +1154,7 @@ return 0
     "#,
                 "redeem with wrong commitment MUST FAIL",
             ));
-            steps.push(expect_failure("redeem with wrong commitment"));
+            steps.push(expect_failure("redeem with wrong commitment", 611));
             steps
         },
     }));
@@ -1218,7 +1218,7 @@ return 0
     "#,
                 "redeem expired voucher MUST FAIL",
             ));
-            steps.push(expect_failure("redeem expired voucher"));
+            steps.push(expect_failure("redeem expired voucher", 612));
             steps
         },
     }));
@@ -1305,7 +1305,7 @@ return 0
     "#,
                 "third redeem beyond quota MUST FAIL",
             ));
-            steps.push(expect_failure("redeem beyond quota"));
+            steps.push(expect_failure("redeem beyond quota", 613));
             steps
         },
     }));
@@ -1347,7 +1347,7 @@ return 0
     "#,
                 "user issues fake voucher MUST FAIL",
             ));
-            steps.push(expect_failure("unauthorized issue"));
+            steps.push(expect_failure("unauthorized issue", 614));
             steps
         },
     }));

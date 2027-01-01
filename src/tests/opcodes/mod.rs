@@ -78,9 +78,24 @@ pub mod storage;
 pub mod types;
 pub mod value_edge;
 
+pub(super) mod chain_checks;
 use crate::testing::*;
 
 pub fn register(registry: &mut TestRegistry) {
+    let mut cases = TestRegistry::new();
+    register_cases(&mut cases);
+    for original in cases.all_tests() {
+        let mut case = SimpleTestCase {
+            metadata: original.metadata(),
+            contracts: original.contracts(),
+            steps: original.steps(),
+        };
+        chain_checks::add_signed_calls(&mut case);
+        registry.register(Box::new(case));
+    }
+}
+
+fn register_cases(registry: &mut TestRegistry) {
     arithmetic::register(registry);
     logic::register(registry);
     bitwise::register(registry);

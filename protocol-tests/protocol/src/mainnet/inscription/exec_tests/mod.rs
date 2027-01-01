@@ -95,7 +95,7 @@ fn ctx_with(main: &Address, balance_mei: u64) -> base::context::TestContext {
     ctx.env.height = HEIGHT;
     ctx.env.tx.main = *main;
     ctx.sign = Some(stub_sign());
-    crate::mainnet::state::balance_hac_set(&mut ctx.state, main, &Amount::mei(balance_mei));
+    crate::mainnet::state::balance_hac_set(&mut ctx.state, main, &Amount::mei(balance_mei)).unwrap();
     ctx
 }
 
@@ -204,8 +204,8 @@ fn push_cost_tier_and_shortfall() {
     );
 }
 
-/// The push guard rails: cooldown, cap, unknown status, wrong owner (a
-/// REVERT), non-privkey owner, and the content rules.
+/// The push guard rails: cooldown, cap, unknown status, wrong owner,
+/// non-privkey owner, and the content rules.
 #[test]
 fn push_guard_rails() {
     let main = addr(1);
@@ -260,13 +260,27 @@ fn push_guard_rails() {
         assert!(e.msg.contains("address version 1 invalid"), "got {e:?}");
     }
 
-    // Wrong (privkey) owner -> REVERT class (AstSelect may skip it).
+    // Push and clean require the main address to own each diamond.
     let other = addr(9);
     seed_diamond(&mut ctx, &name("ZNWTYU"), &other, 10, 0, vec![]);
     let e = push_action(&["ZNWTYU"], 5, 1, b"hi")
         .execute(&mut ctx)
         .unwrap_err();
-    assert!(e.is_revert(), "ownership mismatch is a revert: {e:?}");
+    assert!(e.is_fault() && e.msg.contains("does not belong"), "{e:?}");
+    seed_diamond(
+        &mut ctx,
+        &name("ZNWTYU"),
+        &other,
+        10,
+        0,
+        vec![insc(1, b"x")],
+    );
+    let clean = HacdInscClean {
+        diamonds: push_action(&["ZNWTYU"], 100, 1, b"hi").diamonds,
+        protocol_cost: Amount::mei(100),
+    };
+    let e = clean.execute(&mut ctx).unwrap_err();
+    assert!(e.is_fault() && e.msg.contains("does not belong"), "{e:?}");
 
     // Content rules: empty and over-cap content, non-readable type.
     seed_diamond(&mut ctx, &name("IAHXVM"), &main, 10, 0, vec![]);
@@ -280,22 +294,17 @@ fn push_guard_rails() {
     }
 }
 
-/// Insufficient balance for the protocol fee is a REVERT (old
-/// `hac_sub` revert class) and leaves the diamond untouched.
 #[test]
-fn insufficient_fee_is_revert() {
+fn insufficient_protocol_fee_balance_is_fault() {
     let main = addr(1);
     let mut ctx = ctx_with(&main, 2);
     seed_diamond(&mut ctx, &name("WTYUIA"), &main, 10, 0, vec![]);
     let act = push_action(&["WTYUIA"], 3, 1, b"hello");
     let e = act.execute(&mut ctx).unwrap_err();
-    assert!(e.is_revert(), "got {e:?}");
+    assert!(e.is_fault(), "got {e:?}");
     assert!(e.msg.contains("is insufficient"), "got {e:?}");
-    // The old body order writes the diamond + totals BEFORE the final
-    // hac_sub — a debit failure is the tx-level revert that discards
-    // them (an executor rolls the tx scope back; the bare action-level
-    // context shows the pre-revert state, which is exactly the old
-    // order: state first, debit last).
+    // The bare action writes records before the debit. The executor
+    // discards these writes when the transaction fails.
     assert_eq!(diamond_of(&mut ctx, &name("WTYUIA")).inscripts.length(), 1);
     assert_eq!(totals(&mut ctx).dia_insc_push.uint(), 1);
     assert_eq!(
@@ -308,7 +317,7 @@ fn insufficient_fee_is_revert() {
 }
 
 #[test]
-fn inscription_batch_defers_missing_and_wrong_owner_but_not_corrupt_records() {
+fn inscription_batch_missing_record_faults_even_after_wrong_owner() {
     use base::state::StateLayer;
     let main = addr(1);
     let mut ctx = ctx_with(&main, 1_000);
@@ -336,9 +345,11 @@ fn inscription_batch_defers_missing_and_wrong_owner_but_not_corrupt_records() {
                 push.execute(&mut ctx).unwrap_err(),
                 clean.execute(&mut ctx).unwrap_err(),
             ] {
-                assert_eq!(e.is_fault(), orphan, "{e:?}");
+                assert!(e.is_fault(), "{e:?}");
                 if orphan {
                     assert!(e.msg.contains("no ownership record"), "{e:?}");
+                } else {
+                    assert!(e.msg.contains("diamond status HYXYHY not found"), "{e:?}");
                 }
             }
             assert_eq!(diamond_of(&mut ctx, &a), original);

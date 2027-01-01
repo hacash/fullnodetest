@@ -114,7 +114,7 @@ fn successful_transactions_accumulate_and_failed_writes_do_not_leak() {
     );
     assert_matches!(
         trial.try_tx(&failed).unwrap(),
-        TrialOutcome::Rejected(error) if error.is_revert(),
+        TrialOutcome::Rejected(error) if error.is_fault() && error.msg == "reject after writing state and spending quota",
     );
     let TrialOutcome::Applied(third_out) = trial.try_tx(&third).unwrap() else {
         panic!("failed transaction must leave room for the next candidate");

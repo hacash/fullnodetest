@@ -412,3 +412,25 @@ fn xop_xlg_local_marks_program() {
     .unwrap_err();
     assert_eq!(e.0, ItrErrCode::OutOfStack, "XOP on empty locals: {:?}", e);
 }
+
+#[test]
+fn duplicated_handle_tuple_compares_by_identity() {
+    use Bytecode::*;
+    for (comparison, expected) in [
+        (vec![EQ as u8], true),
+        (vec![NEQ as u8], false),
+        (vec![PUT as u8, 0, XLG as u8, 0x40], true),
+        (vec![PUT as u8, 0, XLG as u8, 0x60], false),
+    ] {
+        // Create an intent handle and duplicate the tuple containing it.
+        let mut code = vec![ALLOC as u8, 1, PBUF as u8, 1, b'a', NTCTL as u8, 0x15];
+        code.extend([P1 as u8, PACKTUPLE as u8, DUP as u8]);
+        code.extend(comparison);
+        code.push(RET as u8);
+        verify::verify_bytecodes(&code).unwrap();
+        let mut host = mk_host(StdArc::new(FakeBridge::new(vec![])));
+        host.addr = contract_addr();
+        let result = run_contract_function(&mut host, Arc::new(code), None).unwrap();
+        assert_eq!(result, Value::Bool(expected));
+    }
+}

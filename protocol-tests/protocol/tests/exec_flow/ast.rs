@@ -1,13 +1,47 @@
 use super::*;
 
 #[test]
+fn negative_persisted_hac_cannot_select_a_fallback() {
+    let (main, other, to) = (addr_of(&acc(1)), addr_of(&acc(2)), addr_of(&acc(3)));
+    let mut ctx = flow_ctx(&main, 1_000);
+    ctx.gas = GasMeter::new(100_000);
+    ctx.sign = Some(field::Sign::default());
+    let corrupt = field::Balance::hac(Amount::from("-1:240").unwrap());
+    ctx.layer()
+        .set(&base::corestate::balance_key(&other), corrupt.encode());
+    let floor = Action::BalanceFloor(protocol::guard::BalanceFloor::new(
+        AddrOrPtr::Addr(other),
+        Amount::zhu(1),
+        field::Satoshi::from(0),
+        field::DiamondNumber::default(),
+    ));
+    let debit =
+        Action::TransferHacFrom(TransferHacFrom::new(AddrOrPtr::Addr(other), Amount::zhu(1)));
+    for candidate in [floor, debit] {
+        let fallback =
+            Action::TransferHacTo(TransferHacTo::new(AddrOrPtr::Addr(to), Amount::zhu(1)));
+        let select = Action::AstSelect(AstSelect {
+            exe_min: 1,
+            exe_max: 1,
+            actions: vec![candidate, fallback],
+        });
+        let err = base::action_runtime::top(&mut ctx.session(), &select, &[]).unwrap_err();
+        assert!(
+            err.is_fatal() && err.is(sys::codes::STATE_DECODE_FAILED),
+            "{err:?}"
+        );
+        assert_eq!(balance(&mut ctx, &to), Amount::zero());
+    }
+}
+
+#[test]
 fn ast_select_enum_min_max_revert_and_propagate() {
     let main = acc(1);
     let to = acc(2);
     let payer = acc(3);
 
     // Children: a funded transfer (succeeds), a reverting floor (skipped),
-    // an unfunded transfer (hard error → propagates).
+    // an invalid pointer (hard error → propagates).
     let ok_child = || {
         Action::TransferHacTo(TransferHacTo::new(
             AddrOrPtr::Addr(addr_of(&to)),
@@ -287,7 +321,7 @@ fn hacd_batch_order_cannot_change_select_or_if_fallback() {
         addr_of(&acc(3)),
         addr_of(&acc(4)),
     );
-    let list = Batch::from_readable("WTYUIA,WTYUIH,HYXYHY,MEKBSZ,VMEKBS").unwrap();
+    let list = Batch::from_readable("WTYUIA,WTYUIH,HYXYHY,MEKBSZ,VMEKBS,WWWWWW").unwrap();
     let names = list.as_list();
     let select = |actions| AstSelect {
         exe_min: 1,
@@ -300,9 +334,10 @@ fn hacd_batch_order_cannot_change_select_or_if_fallback() {
             Amount::zhu(n),
         ))
     };
-    // 0 owned, 1 wrong owner, 2 absent, 3 unknown status, 4 undecodable.
+    // 0 owned, 1 wrong owner, 2 absent, 3 unknown status, 4 undecodable, 5 wrong owner.
     for (items, soft) in [
-        ([0, 1, 2], true),
+        ([0, 1, 5], true),
+        ([0, 1, 2], false),
         ([0, 1, 3], false),
         ([0, 2, 3], false),
         ([0, 1, 4], false),
@@ -330,7 +365,7 @@ fn hacd_batch_order_cannot_change_select_or_if_fallback() {
                 ctx.env.flags.0 = params().diamond_form_flag;
                 ctx.sign = Some(field::Sign::default());
                 ctx.gas = GasMeter::new(100_000);
-                for (i, owner) in [(0, main), (1, other), (3, other)] {
+                for (i, owner) in [(0, main), (1, other), (3, other), (5, other)] {
                     let status = if i == 3 {
                         Uint1::from(2)
                     } else {
@@ -355,7 +390,9 @@ fn hacd_batch_order_cannot_change_select_or_if_fallback() {
                 } else {
                     let e = result.unwrap_err();
                     assert!(e.is_fault(), "{e:?}");
-                    if items[2] == 3 {
+                    if items[2] == 2 {
+                        assert!(e.is(sys::codes::NOT_FOUND), "{e:?}");
+                    } else if items[2] == 3 {
                         assert!(e.msg.contains("unknown status 2"), "{e:?}");
                     } else {
                         assert_eq!(e.code, sys::errc(sys::codes::STATE_DECODE_FAILED, "").code);
@@ -385,7 +422,12 @@ fn empty_chain_allow_and_unissued_asset_cannot_select_a_fallback() {
     let other = Action::ChainAllow(ChainAllow::new(
         ChainIDList::from(vec![123u32.into()]).unwrap(),
     ));
-    assert!(other.chain_id_guard(0).unwrap().unwrap_err().is_revert());
+    assert!(other.chain_id_guard(0).unwrap().unwrap_err().is_fault());
+    assert!(
+        protocol::facts::check_chain_authorization(std::slice::from_ref(&other), 0)
+            .unwrap_err()
+            .is_fault()
+    );
     let asset = AssetAmt {
         serial: Fold64::from(123).unwrap(),
         amount: Fold64::from(1).unwrap(),

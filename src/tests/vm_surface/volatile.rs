@@ -27,6 +27,20 @@ fn write_steps(function: &str, description: &str) -> Vec<TestStep> {
     ]
 }
 
+fn verify_view(steps: &mut Vec<TestStep>, function: &str, description: &str) {
+    if keep_sandbox() {
+        steps.extend(assert_returns_one(CONTRACT, function, description));
+    }
+    chain::mint_call(
+        steps,
+        CONTRACT,
+        description,
+        format!(
+            "var r = Probe:{function}()\nassert type_id(r) == 5\nassert r == (1 as u64)\nreturn 0"
+        ),
+    );
+}
+
 pub fn register(registry: &mut TestRegistry) {
     let cases: Vec<(&str, &str, &str, &str)> = vec![
         (
@@ -115,11 +129,11 @@ pub fn register(registry: &mut TestRegistry) {
     ] {
         steps.extend(write_steps(function, function));
     }
-    steps.extend(assert_returns_one(
-        CONTRACT,
+    verify_view(
+        &mut steps,
         "committed_snapshot",
         "read the committed status and storage values back in view mode",
-    ));
+    );
     register_success(
         registry,
         "VMS.2.11",
@@ -130,11 +144,16 @@ pub fn register(registry: &mut TestRegistry) {
     );
 
     let mut steps = deploy_steps(CONTRACT, "Deploy VmVolatile");
-    steps.extend(assert_returns_one(
-        CONTRACT,
+    steps.extend(write_steps(
+        "init_once",
+        "Set memory in an earlier transaction",
+    ));
+    chain::verify_mined(&mut steps);
+    verify_view(
+        &mut steps,
         "memory_is_call_scoped",
         "memory slots are not visible to a later transaction",
-    ));
+    );
     register_success(
         registry,
         "VMS.2.12",

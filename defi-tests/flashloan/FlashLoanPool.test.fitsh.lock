@@ -58,7 +58,7 @@ result = ok
 
 [pool::dispatch_unknown_fn]
 gas = compute 73 resource 114 storage 0
-failure = {"cause":451,"code":451,"exit":"fault","kind":"other","origin":5,"stage":"vm","vm":451}
+failure = {"cause":321,"code":321,"exit":"fault","kind":"other","origin":5,"stage":"vm","vm":321}
 result = ok
 
 [pool::flow_add_bound]

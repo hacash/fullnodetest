@@ -1,0 +1,62 @@
+kind	name	topic	min_tx	scope	top	ast	host	example	example_reach	example_decision	sequence	declaration
+1	TransferHacTo	PAY	1	CALL	1	1	1	PAY-001	MAIN	ACCEPT	h M[13(#1,3),1(B,2),14(A,#2,4),14(#2,#0,5)]	protocol/protocol/src/actions/transfer/hac.rs#L8
+2	ChannelOpen	CHN	2	TOP	1	0	0	CHN-003	MAIN	REJECT	H P [pay A 1,O(2,3)]	protocol/protocol/src/mainnet/channel/mod.rs#L20
+3	ChannelClose	CHN	2	TOP	1	0	0	CHN-015	MAIN	ACCEPT	H P type 3 signs PAB [O(2,3),C,O(4,0)]	protocol/protocol/src/mainnet/channel/mod.rs#L53
+4	HacdMint	DIA	2	TOP_ONLY	1	0	0	DIA-010	MAIN	ACCEPT	h=900000 M(107001,8), separate tx A pays z to B via 5	protocol/protocol/src/mainnet/hacd/mod.rs#L111
+5	TransferHacdSingleTo	DIA	2	CALL	1	1	1	DIA-010	MAIN	ACCEPT	h=900000 M(107001,8), separate tx A pays z to B via 5	protocol/protocol/src/actions/transfer/diamond.rs#L9
+6	TransferHacdFromTo	DIA	2	CALL	1	1	1	DIA-026	MAIN	ACCEPT	h=900000 P same tx 6 sends [ba] A→B then 8 sends [ac] B→P	protocol/protocol/src/actions/transfer/diamond.rs#L25
+7	TransferHacdTo	DIA	2	CALL	1	1	1	DIA-024	MAIN	ACCEPT	h=900000 A pays [ba] to B via 7	protocol/protocol/src/actions/transfer/diamond.rs#L43
+8	TransferHacdFrom	DIA	2	CALL	1	1	1	DIA-026	MAIN	ACCEPT	h=900000 P same tx 6 sends [ba] A→B then 8 sends [ac] B→P	protocol/protocol/src/actions/transfer/diamond.rs#L58
+10	TransferSatTo	PAY	2	CALL	1	1	1	PAY-026	MODEL	ACCEPT	h M[11(A,4),10(B,3),12(A,B,5),14(A,B,6),F(B,6,9),F(M,2,1)]	protocol/protocol/src/actions/transfer/satoshi.rs#L8
+11	TransferSatFrom	PAY	2	CALL	1	1	1	PAY-026	MODEL	ACCEPT	h M[11(A,4),10(B,3),12(A,B,5),14(A,B,6),F(B,6,9),F(M,2,1)]	protocol/protocol/src/actions/transfer/satoshi.rs#L23
+12	TransferSatFromTo	PAY	2	CALL	1	1	1	PAY-026	MODEL	ACCEPT	h M[11(A,4),10(B,3),12(A,B,5),14(A,B,6),F(B,6,9),F(M,2,1)]	protocol/protocol/src/actions/transfer/satoshi.rs#L39
+13	TransferHacFrom	PAY	1	CALL	1	1	1	PAY-001	MAIN	ACCEPT	h M[13(#1,3),1(B,2),14(A,#2,4),14(#2,#0,5)]	protocol/protocol/src/actions/transfer/hac.rs#L23
+14	TransferHacFromTo	PAY	1	CALL	1	1	1	PAY-001	MAIN	ACCEPT	h M[13(#1,3),1(B,2),14(A,#2,4),14(#2,#0,5)]	protocol/protocol/src/actions/transfer/hac.rs#L39
+16	AssetCreate	ASSET	2	TOP_UNIQUE	1	0	0	ASSET-001	HIST	REJECT	A[I(1025,B)]	protocol/protocol/src/mainnet/asset/mod.rs#L16
+17	TransferAssetTo	ASSET	2	CALL	1	1	1	ASSET-019	MAIN	ACCEPT	A[I(s,A),T(A,B,s,Q−1),F(A,s,1)]	protocol/protocol/src/actions/transfer/asset.rs#L8
+18	TransferAssetFrom	ASSET	2	CALL	1	1	1	ASSET-025	MAIN	ACCEPT	A[I(s,B)]→C[T(B,C,s,100)]→C[T(C,D,s,100)]	protocol/protocol/src/actions/transfer/asset.rs#L24
+19	TransferAssetFromTo	ASSET	2	CALL	1	1	1	ASSET-023	MAIN	ACCEPT	A[I(s,B),T(B,C,s,40),F(B,s,60),F(C,s,40)]	protocol/protocol/src/actions/transfer/asset.rs#L41
+22	TexCellExecute	TEX	3	TOP	1	0	0	TEX-001	MAIN	ACCEPT	M→A Z7 A[−Z7] B[+Z7] B→C Z7	protocol/protocol/src/actions/tex/mod.rs#L49
+23	TexCellRepeat	TEX	3	TOP	1	0	0	TEX-039	MAIN	REJECT	A×2[>@ D{a},<@ D{a}]	protocol/protocol/src/actions/tex/mod.rs#L67
+25	AstSelect	AST	3	AST	1	1	0	AST-002	MAIN	ACCEPT	h S12[F2,P2,Q4]	protocol/action-derive/src/list/mod.rs
+26	AstIf	AST	3	AST	1	1	0	AST-032	MAIN	ACCEPT	h I(M(Bool true),P2,Q3)	protocol/action-derive/src/list/mod.rs
+32	HacdInscPush	INS	2	TOP	1	0	0	INS-001	MAIN	ACCEPT	H 2A P(XYZUVWJK)/340	protocol/protocol/src/mainnet/inscription/mod.rs#L45
+33	HacdInscClean	INS	2	TOP	1	0	0	INS-007	MAIN	ACCEPT	H 2A P(X)/0,C(X)/1000,P(X)/0	protocol/protocol/src/mainnet/inscription/mod.rs#L101
+34	HacdInscEdit	INS	2	CALL	1	1	1	INS-030	MAIN	ACCEPT	H 3F+B V₀[E(X,0)/10]	protocol/protocol/src/mainnet/inscription/mod.rs#L125
+35	HacdInscMove	INS	2	AST	1	1	0	INS-028	MAIN	ACCEPT	H 3A S₁[S₂[M(X,0,Y)/20,R],E(X,0)/10]	protocol/protocol/src/mainnet/inscription/mod.rs#L157
+36	HacdInscDrop	INS	2	TOP	1	0	0	INS-010	MAIN	REJECT	H 2A D(X,0)/20,P(X)/0	protocol/protocol/src/mainnet/inscription/mod.rs#L186
+40	ContractDeploy	CODE	3	TOP	1	0	0	CODE-001	MAIN	ACCEPT	H D(A)→M(A.f)	hvm/wire/src/contract/mod.rs#L12
+41	ContractUpdate	CODE	3	TOP_ONLY_CAN_WITH_GUARD	1	0	0	CODE-042	MAIN	ACCEPT	H HeightScope[H,H]→U(A) add f returning 1 / U(A) target 2 replace f to return 2 / M(A.f)	hvm/wire/src/contract/mod.rs#L36
+44	ContractMainCall	CALL	3	AST	1	1	0	CALL-001	MAIN	ACCEPT	H A.p→This.t	hvm/wire/src/contract/mod.rs#L56
+46	P2SHScriptProve	HOOK	3	TOP	1	0	0	HOOK-010	MAIN	REJECT	h W→kind14 S→B 3H	hvm/wire/src/contract/mod.rs#L75
+1025	Message	ENV	2	GUARD	1	1	0	ENV-005	MAIN	ACCEPT	h M lists Message(41),Blob(00),Sel[Message(43)],Main reads counts and indices,Blob(ffee),Message(42)	protocol/protocol/src/actions/guard/payload.rs#L8
+1026	Blob	ENV	2	GUARD	1	1	0	ENV-005	MAIN	ACCEPT	h M lists Message(41),Blob(00),Sel[Message(43)],Main reads counts and indices,Blob(ffee),Message(42)	protocol/protocol/src/actions/guard/payload.rs#L22
+1041	ChainAllow	TX	2	GUARD	1	1	0	TX-061	MAIN	ACCEPT	h submits T2 L[7,0], P1, G[h,h]	protocol/protocol/src/actions/guard/scope.rs#L8
+1042	HeightScope	TX	2	GUARD	1	1	0	TX-061	MAIN	ACCEPT	h submits T2 L[7,0], P1, G[h,h]	protocol/protocol/src/actions/guard/scope.rs#L58
+1043	BalanceFloor	PAY	2	GUARD	1	1	0	PAY-012	MAIN	ACCEPT	h M[F(M,9),1(A,6),F(M,3),1(B,2)]	protocol/protocol/src/actions/guard/balance.rs#L11
+1044	RequiredSigners	TX	2	TOP_GUARD_UNIQUE	1	0	0	TX-041	MAIN	ACCEPT	h submits T3 E[A₁…A₁₃₇], P1, fully signed	protocol/protocol/src/actions/guard/signers.rs#L11
+1537	BalanceCoin	ENV	3	CALL_ONLY	0	0	1	ENV-015	MAIN	ACCEPT	h Main reads BalanceCoin(M), ACTION pays A 1 HAC, then reads both	hvm/wire/src/envfunc/requests.rs#L34
+1538	BalanceAsset	ENV	3	CALL_ONLY	0	0	1	ENV-016	MAIN	ACCEPT	h Main reads BalanceAsset for A at serials 3 and 10, then batch [3,2,1,X,3]	hvm/wire/src/envfunc/requests.rs#L41
+1539	BalanceFungible	ENV	3	CALL_ONLY	0	0	1	ENV-017	MAIN	REJECT	h Main takes Amount at byte offset 12 in BalanceCoin for hac_is_exact_zhu and hac_to_zhu, then reads unified serial 1	hvm/wire/src/envfunc/requests.rs#L51
+1540	AssetMeta	ENV	3	CALL_ONLY	0	0	1	ENV-018	MAIN	ACCEPT	h A signs payment of 7X to B. Main applies asset_meta_fields to AssetMeta(X) then asset_meta_require with supply 993	hvm/wire/src/envfunc/requests.rs#L61
+1541	BalanceTableCheck	ENV	3	CALL_ONLY	0	0	1	ENV-020	MAIN	ACCEPT	h Main queries empty batch, empty table and table [(X,6),(X,7)]	hvm/wire/src/envfunc/requests.rs#L69
+1542	BalanceFungibleBatch	ENV	3	CALL_ONLY	0	0	1	ENV-022	MAIN	REJECT	h Main requests BalanceFungibleBatch with 32 then 33 X serials	hvm/wire/src/envfunc/requests.rs#L78
+1545	CheckSignature	ENV	3	CALL_ONLY	0	0	1	ENV-011	MAIN	ACCEPT	h Main checks A and B, then count and thresholds 2,3 for [B,M,A]	hvm/wire/src/envfunc/requests.rs#L88
+1546	SigsetCount	ENV	3	CALL_ONLY	0	0	1	ENV-011	MAIN	ACCEPT	h Main checks A and B, then count and thresholds 2,3 for [B,M,A]	hvm/wire/src/envfunc/requests.rs#L95
+1547	SigsetAtLeast	ENV	3	CALL_ONLY	0	0	1	ENV-012	MAIN	REJECT	h Main requests SigsetAtLeast([M,B,B],1)	hvm/wire/src/envfunc/requests.rs#L102
+1553	HacdInscNum	ENV	3	CALL_ONLY	0	0	1	ENV-026	MAIN	ACCEPT	h A signs p to B. Main reads InscNum for p and q, InscGet(p,1) and OwnerAddrs([p])	hvm/wire/src/envfunc/requests.rs#L111
+1554	HacdInscGet	ENV	3	CALL_ONLY	0	0	1	ENV-026	MAIN	ACCEPT	h A signs p to B. Main reads InscNum for p and q, InscGet(p,1) and OwnerAddrs([p])	hvm/wire/src/envfunc/requests.rs#L118
+1556	HacdOwnerAddrs	ENV	3	CALL_ONLY	0	0	1	ENV-023	MAIN	ACCEPT	h A signs q to B. Main reads OwnerAddrs([q,t,p])	hvm/wire/src/envfunc/requests.rs#L138
+1557	HacdSmelt	ENV	3	CALL_ONLY	0	0	1	ENV-027	MAIN	ACCEPT	h Main queries Smelt(Q₂₅), NumberBatch(Q₁₆₀), VisualGeneBatch(Q₁₂₈), LifeGeneBatch(Q₄₀)	hvm/wire/src/envfunc/requests.rs#L146
+1558	HacdNumberBatch	ENV	3	CALL_ONLY	0	0	1	ENV-027	MAIN	ACCEPT	h Main queries Smelt(Q₂₅), NumberBatch(Q₁₆₀), VisualGeneBatch(Q₁₂₈), LifeGeneBatch(Q₄₀)	hvm/wire/src/envfunc/requests.rs#L153
+1559	HacdVisualGeneBatch	ENV	3	CALL_ONLY	0	0	1	ENV-027	MAIN	ACCEPT	h Main queries Smelt(Q₂₅), NumberBatch(Q₁₆₀), VisualGeneBatch(Q₁₂₈), LifeGeneBatch(Q₄₀)	hvm/wire/src/envfunc/requests.rs#L160
+1560	HacdLifeGeneBatch	ENV	3	CALL_ONLY	0	0	1	ENV-027	MAIN	ACCEPT	h Main queries Smelt(Q₂₅), NumberBatch(Q₁₆₀), VisualGeneBatch(Q₁₂₈), LifeGeneBatch(Q₄₀)	hvm/wire/src/envfunc/requests.rs#L167
+1569	TxMessage	ENV	3	CALL_ONLY	0	0	1	ENV-005	MAIN	ACCEPT	h M lists Message(41),Blob(00),Sel[Message(43)],Main reads counts and indices,Blob(ffee),Message(42)	hvm/wire/src/envfunc/requests.rs#L174
+1570	TxMessageSingle	ENV	3	CALL_ONLY	0	0	1	ENV-007	MAIN	ACCEPT	h Main reads message count and Single, then blob 0 size, [1,3) and [3,3)	hvm/wire/src/envfunc/requests.rs#L181
+1571	TxBlob	ENV	3	CALL_ONLY	0	0	1	ENV-007	MAIN	ACCEPT	h Main reads message count and Single, then blob 0 size, [1,3) and [3,3)	hvm/wire/src/envfunc/requests.rs#L185
+1572	TxBlobSize	ENV	3	CALL_ONLY	0	0	1	ENV-009	MAIN	ACCEPT	h Main reads size then [0,1280) and [1280,1281)	hvm/wire/src/envfunc/requests.rs#L196
+1793	EnvHeight	ENV	3	CALL_ONLY	0	0	1	ENV-003	MAIN	ACCEPT	h Main pushes U8(9), gets EnvHeight, pushes Nil and queries TxMessageSingle	hvm/wire/src/envfunc/requests.rs#L11
+1794	TxMainAddr	ENV	3	CALL_ONLY	0	0	1	ENV-032	MAIN	ACCEPT	h Main reads NTENV, Ext.V to C then Use.V to L, back to Main for direct Use.V to L. Read main and author in each frame	hvm/wire/src/envfunc/requests.rs#L15
+1795	BlockAuthorAddr	ENV	3	CALL_ONLY	0	0	1	ENV-032	MAIN	ACCEPT	h Main reads NTENV, Ext.V to C then Use.V to L, back to Main for direct Use.V to L. Read main and author in each frame	hvm/wire/src/envfunc/requests.rs#L19
+1796	TxMessageNum	ENV	3	CALL_ONLY	0	0	1	ENV-005	MAIN	ACCEPT	h M lists Message(41),Blob(00),Sel[Message(43)],Main reads counts and indices,Blob(ffee),Message(42)	hvm/wire/src/envfunc/requests.rs#L23
+1797	TxBlobNum	ENV	3	CALL_ONLY	0	0	1	ENV-005	MAIN	ACCEPT	h M lists Message(41),Blob(00),Sel[Message(43)],Main reads counts and indices,Blob(ffee),Message(42)	hvm/wire/src/envfunc/requests.rs#L27

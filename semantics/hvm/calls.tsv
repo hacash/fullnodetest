@@ -1,0 +1,419 @@
+id	site	target	requested	gate	anchor	search	external_needed	next_depth	next_effect	next_this	next_context	next_code	next_table	continuation
+CALLSITE-001	M0	This	Edit	CallOtherInMain	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-002	M0	This	View	CallInvalid	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-003	M0	This	Pure	CallInvalid	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-004	M0	Self	Edit	CallOtherInMain	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-005	M0	Self	View	CallInvalid	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-006	M0	Self	Pure	CallInvalid	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-007	M0	Upper	Edit	CallOtherInMain	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-008	M0	Upper	View	CallInvalid	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-009	M0	Upper	Pure	CallInvalid	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-010	M0	Super	Edit	CallOtherInMain	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-011	M0	Super	View	CallInvalid	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-012	M0	Super	Pure	CallInvalid	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-013	M0	Ext	Edit	RESOLVE	T[i]	anchor then direct parents in order	yes	1	Edit	T[i]	T[i]	O	O	Push frame and return to caller continuation
+CALLSITE-014	M0	Ext	View	RESOLVE	T[i]	anchor then direct parents in order	no	1	View	T[i]	T[i]	O	O	Push frame and return to caller continuation
+CALLSITE-015	M0	Ext	Pure	RESOLVE	T[i]	anchor then direct parents in order	no	1	Pure	T[i]	T[i]	O	O	Push frame and return to caller continuation
+CALLSITE-016	M0	Use	Edit	CallOtherInMain	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-017	M0	Use	View	RESOLVE	T[i]	anchor only	no	1	View	-	P	O	O	Push frame and return to caller continuation
+CALLSITE-018	M0	Use	Pure	RESOLVE	T[i]	anchor only	no	1	Pure	-	P	O	O	Push frame and return to caller continuation
+CALLSITE-019	M0	CODE_CALL	inherit	RESOLVE	T[i]	anchor only	no	1	Edit	-	P	O	O	Replace frame and preserve caller return contract
+CALLSITE-020	M1	This	Edit	RESOLVE	A	anchor then direct parents in order	no	2	Edit	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-021	M1	This	View	RESOLVE	A	anchor then direct parents in order	no	2	View	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-022	M1	This	Pure	RESOLVE	A	anchor then direct parents in order	no	2	Pure	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-023	M1	Self	Edit	RESOLVE	A	anchor only	no	2	Edit	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-024	M1	Self	View	RESOLVE	A	anchor only	no	2	View	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-025	M1	Self	Pure	RESOLVE	A	anchor only	no	2	Pure	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-026	M1	Upper	Edit	RESOLVE	A	anchor then direct parents in order	no	2	Edit	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-027	M1	Upper	View	RESOLVE	A	anchor then direct parents in order	no	2	View	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-028	M1	Upper	Pure	RESOLVE	A	anchor then direct parents in order	no	2	Pure	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-029	M1	Super	Edit	RESOLVE	A	direct parents in order	no	2	Edit	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-030	M1	Super	View	RESOLVE	A	direct parents in order	no	2	View	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-031	M1	Super	Pure	RESOLVE	A	direct parents in order	no	2	Pure	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-032	M1	Ext	Edit	RESOLVE	A[i]	anchor then direct parents in order	yes	2	Edit	A[i]	A[i]	O	O	Push frame and return to caller continuation
+CALLSITE-033	M1	Ext	View	RESOLVE	A[i]	anchor then direct parents in order	no	2	View	A[i]	A[i]	O	O	Push frame and return to caller continuation
+CALLSITE-034	M1	Ext	Pure	RESOLVE	A[i]	anchor then direct parents in order	no	2	Pure	A[i]	A[i]	O	O	Push frame and return to caller continuation
+CALLSITE-035	M1	Use	Edit	RESOLVE	A[i]	anchor only	no	2	Edit	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-036	M1	Use	View	RESOLVE	A[i]	anchor only	no	2	View	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-037	M1	Use	Pure	RESOLVE	A[i]	anchor only	no	2	Pure	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-038	M1	CODE_CALL	inherit	RESOLVE	A[i]	anchor only	no	2	Edit	A	A	O	O	Replace frame and preserve caller return contract
+CALLSITE-039	M2	This	Edit	RESOLVE	A	anchor then direct parents in order	no	2	Edit	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-040	M2	This	View	RESOLVE	A	anchor then direct parents in order	no	2	View	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-041	M2	This	Pure	RESOLVE	A	anchor then direct parents in order	no	2	Pure	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-042	M2	Self	Edit	RESOLVE	U	anchor only	no	2	Edit	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-043	M2	Self	View	RESOLVE	U	anchor only	no	2	View	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-044	M2	Self	Pure	RESOLVE	U	anchor only	no	2	Pure	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-045	M2	Upper	Edit	RESOLVE	U	anchor then direct parents in order	no	2	Edit	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-046	M2	Upper	View	RESOLVE	U	anchor then direct parents in order	no	2	View	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-047	M2	Upper	Pure	RESOLVE	U	anchor then direct parents in order	no	2	Pure	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-048	M2	Super	Edit	RESOLVE	U	direct parents in order	no	2	Edit	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-049	M2	Super	View	RESOLVE	U	direct parents in order	no	2	View	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-050	M2	Super	Pure	RESOLVE	U	direct parents in order	no	2	Pure	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-051	M2	Ext	Edit	RESOLVE	U[i]	anchor then direct parents in order	yes	2	Edit	U[i]	U[i]	O	O	Push frame and return to caller continuation
+CALLSITE-052	M2	Ext	View	RESOLVE	U[i]	anchor then direct parents in order	no	2	View	U[i]	U[i]	O	O	Push frame and return to caller continuation
+CALLSITE-053	M2	Ext	Pure	RESOLVE	U[i]	anchor then direct parents in order	no	2	Pure	U[i]	U[i]	O	O	Push frame and return to caller continuation
+CALLSITE-054	M2	Use	Edit	RESOLVE	U[i]	anchor only	no	2	Edit	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-055	M2	Use	View	RESOLVE	U[i]	anchor only	no	2	View	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-056	M2	Use	Pure	RESOLVE	U[i]	anchor only	no	2	Pure	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-057	M2	CODE_CALL	inherit	RESOLVE	U[i]	anchor only	no	2	Edit	A	A	O	O	Replace frame and preserve caller return contract
+CALLSITE-058	M3	This	Edit	RESOLVE	A	anchor then direct parents in order	no	3	Edit	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-059	M3	This	View	RESOLVE	A	anchor then direct parents in order	no	3	View	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-060	M3	This	Pure	RESOLVE	A	anchor then direct parents in order	no	3	Pure	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-061	M3	Self	Edit	RESOLVE	L	anchor only	no	3	Edit	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-062	M3	Self	View	RESOLVE	L	anchor only	no	3	View	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-063	M3	Self	Pure	RESOLVE	L	anchor only	no	3	Pure	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-064	M3	Upper	Edit	RESOLVE	L	anchor then direct parents in order	no	3	Edit	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-065	M3	Upper	View	RESOLVE	L	anchor then direct parents in order	no	3	View	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-066	M3	Upper	Pure	RESOLVE	L	anchor then direct parents in order	no	3	Pure	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-067	M3	Super	Edit	RESOLVE	L	direct parents in order	no	3	Edit	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-068	M3	Super	View	RESOLVE	L	direct parents in order	no	3	View	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-069	M3	Super	Pure	RESOLVE	L	direct parents in order	no	3	Pure	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-070	M3	Ext	Edit	RESOLVE	L[i]	anchor then direct parents in order	yes	3	Edit	L[i]	L[i]	O	O	Push frame and return to caller continuation
+CALLSITE-071	M3	Ext	View	RESOLVE	L[i]	anchor then direct parents in order	no	3	View	L[i]	L[i]	O	O	Push frame and return to caller continuation
+CALLSITE-072	M3	Ext	Pure	RESOLVE	L[i]	anchor then direct parents in order	no	3	Pure	L[i]	L[i]	O	O	Push frame and return to caller continuation
+CALLSITE-073	M3	Use	Edit	RESOLVE	L[i]	anchor only	no	3	Edit	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-074	M3	Use	View	RESOLVE	L[i]	anchor only	no	3	View	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-075	M3	Use	Pure	RESOLVE	L[i]	anchor only	no	3	Pure	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-076	M3	CODE_CALL	inherit	RESOLVE	L[i]	anchor only	no	3	Edit	A	A	O	O	Replace frame and preserve caller return contract
+CALLSITE-077	M4	This	Edit	CallLocInView	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-078	M4	This	View	RESOLVE	L	anchor then direct parents in order	no	2	View	L	L	O	O	Push frame and return to caller continuation
+CALLSITE-079	M4	This	Pure	RESOLVE	L	anchor then direct parents in order	no	2	Pure	L	L	O	O	Push frame and return to caller continuation
+CALLSITE-080	M4	Self	Edit	CallLocInView	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-081	M4	Self	View	RESOLVE	L	anchor only	no	2	View	L	L	O	O	Push frame and return to caller continuation
+CALLSITE-082	M4	Self	Pure	RESOLVE	L	anchor only	no	2	Pure	L	L	O	O	Push frame and return to caller continuation
+CALLSITE-083	M4	Upper	Edit	CallLocInView	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-084	M4	Upper	View	RESOLVE	L	anchor then direct parents in order	no	2	View	L	L	O	O	Push frame and return to caller continuation
+CALLSITE-085	M4	Upper	Pure	RESOLVE	L	anchor then direct parents in order	no	2	Pure	L	L	O	O	Push frame and return to caller continuation
+CALLSITE-086	M4	Super	Edit	CallLocInView	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-087	M4	Super	View	RESOLVE	L	direct parents in order	no	2	View	L	L	O	O	Push frame and return to caller continuation
+CALLSITE-088	M4	Super	Pure	RESOLVE	L	direct parents in order	no	2	Pure	L	L	O	O	Push frame and return to caller continuation
+CALLSITE-089	M4	Ext	Edit	CallLocInView	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-090	M4	Ext	View	RESOLVE	L[i]	anchor then direct parents in order	no	2	View	L[i]	L[i]	O	O	Push frame and return to caller continuation
+CALLSITE-091	M4	Ext	Pure	RESOLVE	L[i]	anchor then direct parents in order	no	2	Pure	L[i]	L[i]	O	O	Push frame and return to caller continuation
+CALLSITE-092	M4	Use	Edit	CallLocInView	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-093	M4	Use	View	RESOLVE	L[i]	anchor only	no	2	View	L	L	O	O	Push frame and return to caller continuation
+CALLSITE-094	M4	Use	Pure	RESOLVE	L[i]	anchor only	no	2	Pure	L	L	O	O	Push frame and return to caller continuation
+CALLSITE-095	M4	CODE_CALL	inherit	RESOLVE	L[i]	anchor only	no	2	View	L	L	O	O	Replace frame and preserve caller return contract
+CALLSITE-096	M5	This	Edit	CallInPure	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-097	M5	This	View	CallInPure	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-098	M5	This	Pure	CallInvalid	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-099	M5	Self	Edit	CallInPure	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-100	M5	Self	View	CallInPure	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-101	M5	Self	Pure	RESOLVE	L	anchor only	no	2	Pure	-	P	O	O	Push frame and return to caller continuation
+CALLSITE-102	M5	Upper	Edit	CallInPure	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-103	M5	Upper	View	CallInPure	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-104	M5	Upper	Pure	RESOLVE	L	anchor then direct parents in order	no	2	Pure	-	P	O	O	Push frame and return to caller continuation
+CALLSITE-105	M5	Super	Edit	CallInPure	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-106	M5	Super	View	CallInPure	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-107	M5	Super	Pure	RESOLVE	L	direct parents in order	no	2	Pure	-	P	O	O	Push frame and return to caller continuation
+CALLSITE-108	M5	Ext	Edit	CallInPure	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-109	M5	Ext	View	CallInPure	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-110	M5	Ext	Pure	RESOLVE	L[i]	anchor then direct parents in order	no	2	Pure	L[i]	L[i]	O	O	Push frame and return to caller continuation
+CALLSITE-111	M5	Use	Edit	CallInPure	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-112	M5	Use	View	CallInPure	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-113	M5	Use	Pure	RESOLVE	L[i]	anchor only	no	2	Pure	-	P	O	O	Push frame and return to caller continuation
+CALLSITE-114	M5	CODE_CALL	inherit	RESOLVE	L[i]	anchor only	no	2	Pure	-	P	O	O	Replace frame and preserve caller return contract
+CALLSITE-115	M6	This	Edit	CallInvalid	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-116	M6	This	View	CallInvalid	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-117	M6	This	Pure	CallInvalid	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-118	M6	Self	Edit	RESOLVE	L	anchor only	no	2	Edit	-	P	O	O	Push frame and return to caller continuation
+CALLSITE-119	M6	Self	View	RESOLVE	L	anchor only	no	2	View	-	P	O	O	Push frame and return to caller continuation
+CALLSITE-120	M6	Self	Pure	RESOLVE	L	anchor only	no	2	Pure	-	P	O	O	Push frame and return to caller continuation
+CALLSITE-121	M6	Upper	Edit	RESOLVE	L	anchor then direct parents in order	no	2	Edit	-	P	O	O	Push frame and return to caller continuation
+CALLSITE-122	M6	Upper	View	RESOLVE	L	anchor then direct parents in order	no	2	View	-	P	O	O	Push frame and return to caller continuation
+CALLSITE-123	M6	Upper	Pure	RESOLVE	L	anchor then direct parents in order	no	2	Pure	-	P	O	O	Push frame and return to caller continuation
+CALLSITE-124	M6	Super	Edit	RESOLVE	L	direct parents in order	no	2	Edit	-	P	O	O	Push frame and return to caller continuation
+CALLSITE-125	M6	Super	View	RESOLVE	L	direct parents in order	no	2	View	-	P	O	O	Push frame and return to caller continuation
+CALLSITE-126	M6	Super	Pure	RESOLVE	L	direct parents in order	no	2	Pure	-	P	O	O	Push frame and return to caller continuation
+CALLSITE-127	M6	Ext	Edit	RESOLVE	L[i]	anchor then direct parents in order	yes	2	Edit	L[i]	L[i]	O	O	Push frame and return to caller continuation
+CALLSITE-128	M6	Ext	View	RESOLVE	L[i]	anchor then direct parents in order	no	2	View	L[i]	L[i]	O	O	Push frame and return to caller continuation
+CALLSITE-129	M6	Ext	Pure	RESOLVE	L[i]	anchor then direct parents in order	no	2	Pure	L[i]	L[i]	O	O	Push frame and return to caller continuation
+CALLSITE-130	M6	Use	Edit	RESOLVE	L[i]	anchor only	no	2	Edit	-	P	O	O	Push frame and return to caller continuation
+CALLSITE-131	M6	Use	View	RESOLVE	L[i]	anchor only	no	2	View	-	P	O	O	Push frame and return to caller continuation
+CALLSITE-132	M6	Use	Pure	RESOLVE	L[i]	anchor only	no	2	Pure	-	P	O	O	Push frame and return to caller continuation
+CALLSITE-133	M6	CODE_CALL	inherit	RESOLVE	L[i]	anchor only	no	2	Edit	-	P	O	O	Replace frame and preserve caller return contract
+CALLSITE-134	M7	This	Edit	CallLocInView	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-135	M7	This	View	RESOLVE	A	anchor then direct parents in order	no	3	View	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-136	M7	This	Pure	RESOLVE	A	anchor then direct parents in order	no	3	Pure	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-137	M7	Self	Edit	CallLocInView	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-138	M7	Self	View	RESOLVE	L	anchor only	no	3	View	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-139	M7	Self	Pure	RESOLVE	L	anchor only	no	3	Pure	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-140	M7	Upper	Edit	CallLocInView	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-141	M7	Upper	View	RESOLVE	L	anchor then direct parents in order	no	3	View	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-142	M7	Upper	Pure	RESOLVE	L	anchor then direct parents in order	no	3	Pure	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-143	M7	Super	Edit	CallLocInView	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-144	M7	Super	View	RESOLVE	L	direct parents in order	no	3	View	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-145	M7	Super	Pure	RESOLVE	L	direct parents in order	no	3	Pure	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-146	M7	Ext	Edit	CallLocInView	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-147	M7	Ext	View	RESOLVE	L[i]	anchor then direct parents in order	no	3	View	L[i]	L[i]	O	O	Push frame and return to caller continuation
+CALLSITE-148	M7	Ext	Pure	RESOLVE	L[i]	anchor then direct parents in order	no	3	Pure	L[i]	L[i]	O	O	Push frame and return to caller continuation
+CALLSITE-149	M7	Use	Edit	CallLocInView	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-150	M7	Use	View	RESOLVE	L[i]	anchor only	no	3	View	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-151	M7	Use	Pure	RESOLVE	L[i]	anchor only	no	3	Pure	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-152	M7	CODE_CALL	inherit	RESOLVE	L[i]	anchor only	no	3	View	A	A	O	O	Replace frame and preserve caller return contract
+CALLSITE-153	M8	This	Edit	RESOLVE	L	anchor then direct parents in order	no	3	Edit	L	L	O	O	Push frame and return to caller continuation
+CALLSITE-154	M8	This	View	RESOLVE	L	anchor then direct parents in order	no	3	View	L	L	O	O	Push frame and return to caller continuation
+CALLSITE-155	M8	This	Pure	RESOLVE	L	anchor then direct parents in order	no	3	Pure	L	L	O	O	Push frame and return to caller continuation
+CALLSITE-156	M8	Self	Edit	RESOLVE	L	anchor only	no	3	Edit	L	L	O	O	Push frame and return to caller continuation
+CALLSITE-157	M8	Self	View	RESOLVE	L	anchor only	no	3	View	L	L	O	O	Push frame and return to caller continuation
+CALLSITE-158	M8	Self	Pure	RESOLVE	L	anchor only	no	3	Pure	L	L	O	O	Push frame and return to caller continuation
+CALLSITE-159	M8	Upper	Edit	RESOLVE	L	anchor then direct parents in order	no	3	Edit	L	L	O	O	Push frame and return to caller continuation
+CALLSITE-160	M8	Upper	View	RESOLVE	L	anchor then direct parents in order	no	3	View	L	L	O	O	Push frame and return to caller continuation
+CALLSITE-161	M8	Upper	Pure	RESOLVE	L	anchor then direct parents in order	no	3	Pure	L	L	O	O	Push frame and return to caller continuation
+CALLSITE-162	M8	Super	Edit	RESOLVE	L	direct parents in order	no	3	Edit	L	L	O	O	Push frame and return to caller continuation
+CALLSITE-163	M8	Super	View	RESOLVE	L	direct parents in order	no	3	View	L	L	O	O	Push frame and return to caller continuation
+CALLSITE-164	M8	Super	Pure	RESOLVE	L	direct parents in order	no	3	Pure	L	L	O	O	Push frame and return to caller continuation
+CALLSITE-165	M8	Ext	Edit	RESOLVE	L[i]	anchor then direct parents in order	yes	3	Edit	L[i]	L[i]	O	O	Push frame and return to caller continuation
+CALLSITE-166	M8	Ext	View	RESOLVE	L[i]	anchor then direct parents in order	no	3	View	L[i]	L[i]	O	O	Push frame and return to caller continuation
+CALLSITE-167	M8	Ext	Pure	RESOLVE	L[i]	anchor then direct parents in order	no	3	Pure	L[i]	L[i]	O	O	Push frame and return to caller continuation
+CALLSITE-168	M8	Use	Edit	RESOLVE	L[i]	anchor only	no	3	Edit	L	L	O	O	Push frame and return to caller continuation
+CALLSITE-169	M8	Use	View	RESOLVE	L[i]	anchor only	no	3	View	L	L	O	O	Push frame and return to caller continuation
+CALLSITE-170	M8	Use	Pure	RESOLVE	L[i]	anchor only	no	3	Pure	L	L	O	O	Push frame and return to caller continuation
+CALLSITE-171	M8	CODE_CALL	inherit	RESOLVE	L[i]	anchor only	no	3	Edit	L	L	O	O	Replace frame and preserve caller return contract
+CALLSITE-172	S0	This	Edit	CallOtherInP2sh	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-173	S0	This	View	CallInvalid	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-174	S0	This	Pure	CallInvalid	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-175	S0	Self	Edit	CallOtherInP2sh	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-176	S0	Self	View	CallInvalid	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-177	S0	Self	Pure	CallInvalid	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-178	S0	Upper	Edit	CallOtherInP2sh	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-179	S0	Upper	View	CallInvalid	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-180	S0	Upper	Pure	CallInvalid	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-181	S0	Super	Edit	CallOtherInP2sh	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-182	S0	Super	View	CallInvalid	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-183	S0	Super	Pure	CallInvalid	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-184	S0	Ext	Edit	CallOtherInP2sh	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-185	S0	Ext	View	RESOLVE	W[i]	anchor then direct parents in order	no	1	View	W[i]	W[i]	O	O	Push frame and return to caller continuation
+CALLSITE-186	S0	Ext	Pure	RESOLVE	W[i]	anchor then direct parents in order	no	1	Pure	W[i]	W[i]	O	O	Push frame and return to caller continuation
+CALLSITE-187	S0	Use	Edit	RESOLVE	W[i]	anchor only	no	1	Edit	-	S	O	O	Push frame and return to caller continuation
+CALLSITE-188	S0	Use	View	RESOLVE	W[i]	anchor only	no	1	View	-	S	O	O	Push frame and return to caller continuation
+CALLSITE-189	S0	Use	Pure	RESOLVE	W[i]	anchor only	no	1	Pure	-	S	O	O	Push frame and return to caller continuation
+CALLSITE-190	S0	CODE_CALL	inherit	RESOLVE	W[i]	anchor only	no	1	Edit	-	S	O	O	Replace frame and preserve caller return contract
+CALLSITE-191	S1	This	Edit	CallOtherInP2sh	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-192	S1	This	View	CallInvalid	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-193	S1	This	Pure	CallInvalid	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-194	S1	Self	Edit	CallOtherInP2sh	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-195	S1	Self	View	RESOLVE	L	anchor only	no	2	View	-	S	O	O	Push frame and return to caller continuation
+CALLSITE-196	S1	Self	Pure	RESOLVE	L	anchor only	no	2	Pure	-	S	O	O	Push frame and return to caller continuation
+CALLSITE-197	S1	Upper	Edit	CallOtherInP2sh	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-198	S1	Upper	View	RESOLVE	L	anchor then direct parents in order	no	2	View	-	S	O	O	Push frame and return to caller continuation
+CALLSITE-199	S1	Upper	Pure	RESOLVE	L	anchor then direct parents in order	no	2	Pure	-	S	O	O	Push frame and return to caller continuation
+CALLSITE-200	S1	Super	Edit	CallOtherInP2sh	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-201	S1	Super	View	RESOLVE	L	direct parents in order	no	2	View	-	S	O	O	Push frame and return to caller continuation
+CALLSITE-202	S1	Super	Pure	RESOLVE	L	direct parents in order	no	2	Pure	-	S	O	O	Push frame and return to caller continuation
+CALLSITE-203	S1	Ext	Edit	CallOtherInP2sh	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-204	S1	Ext	View	RESOLVE	L[i]	anchor then direct parents in order	no	2	View	L[i]	L[i]	O	O	Push frame and return to caller continuation
+CALLSITE-205	S1	Ext	Pure	RESOLVE	L[i]	anchor then direct parents in order	no	2	Pure	L[i]	L[i]	O	O	Push frame and return to caller continuation
+CALLSITE-206	S1	Use	Edit	RESOLVE	L[i]	anchor only	no	2	Edit	-	S	O	O	Push frame and return to caller continuation
+CALLSITE-207	S1	Use	View	RESOLVE	L[i]	anchor only	no	2	View	-	S	O	O	Push frame and return to caller continuation
+CALLSITE-208	S1	Use	Pure	RESOLVE	L[i]	anchor only	no	2	Pure	-	S	O	O	Push frame and return to caller continuation
+CALLSITE-209	S1	CODE_CALL	inherit	RESOLVE	L[i]	anchor only	no	2	Edit	-	S	O	O	Replace frame and preserve caller return contract
+CALLSITE-210	S2	This	Edit	CallOtherInP2sh	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-211	S2	This	View	RESOLVE	L	anchor then direct parents in order	no	2	View	L	L	O	O	Push frame and return to caller continuation
+CALLSITE-212	S2	This	Pure	RESOLVE	L	anchor then direct parents in order	no	2	Pure	L	L	O	O	Push frame and return to caller continuation
+CALLSITE-213	S2	Self	Edit	CallOtherInP2sh	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-214	S2	Self	View	RESOLVE	L	anchor only	no	2	View	L	L	O	O	Push frame and return to caller continuation
+CALLSITE-215	S2	Self	Pure	RESOLVE	L	anchor only	no	2	Pure	L	L	O	O	Push frame and return to caller continuation
+CALLSITE-216	S2	Upper	Edit	CallOtherInP2sh	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-217	S2	Upper	View	RESOLVE	L	anchor then direct parents in order	no	2	View	L	L	O	O	Push frame and return to caller continuation
+CALLSITE-218	S2	Upper	Pure	RESOLVE	L	anchor then direct parents in order	no	2	Pure	L	L	O	O	Push frame and return to caller continuation
+CALLSITE-219	S2	Super	Edit	CallOtherInP2sh	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-220	S2	Super	View	RESOLVE	L	direct parents in order	no	2	View	L	L	O	O	Push frame and return to caller continuation
+CALLSITE-221	S2	Super	Pure	RESOLVE	L	direct parents in order	no	2	Pure	L	L	O	O	Push frame and return to caller continuation
+CALLSITE-222	S2	Ext	Edit	CallOtherInP2sh	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-223	S2	Ext	View	RESOLVE	L[i]	anchor then direct parents in order	no	2	View	L[i]	L[i]	O	O	Push frame and return to caller continuation
+CALLSITE-224	S2	Ext	Pure	RESOLVE	L[i]	anchor then direct parents in order	no	2	Pure	L[i]	L[i]	O	O	Push frame and return to caller continuation
+CALLSITE-225	S2	Use	Edit	CallLocInView	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-226	S2	Use	View	RESOLVE	L[i]	anchor only	no	2	View	L	L	O	O	Push frame and return to caller continuation
+CALLSITE-227	S2	Use	Pure	RESOLVE	L[i]	anchor only	no	2	Pure	L	L	O	O	Push frame and return to caller continuation
+CALLSITE-228	S2	CODE_CALL	inherit	RESOLVE	L[i]	anchor only	no	2	View	L	L	O	O	Replace frame and preserve caller return contract
+CALLSITE-229	S3	This	Edit	CallOtherInP2sh	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-230	S3	This	View	CallInPure	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-231	S3	This	Pure	CallInvalid	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-232	S3	Self	Edit	CallOtherInP2sh	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-233	S3	Self	View	CallInPure	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-234	S3	Self	Pure	RESOLVE	L	anchor only	no	2	Pure	-	S	O	O	Push frame and return to caller continuation
+CALLSITE-235	S3	Upper	Edit	CallOtherInP2sh	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-236	S3	Upper	View	CallInPure	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-237	S3	Upper	Pure	RESOLVE	L	anchor then direct parents in order	no	2	Pure	-	S	O	O	Push frame and return to caller continuation
+CALLSITE-238	S3	Super	Edit	CallOtherInP2sh	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-239	S3	Super	View	CallInPure	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-240	S3	Super	Pure	RESOLVE	L	direct parents in order	no	2	Pure	-	S	O	O	Push frame and return to caller continuation
+CALLSITE-241	S3	Ext	Edit	CallOtherInP2sh	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-242	S3	Ext	View	CallInPure	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-243	S3	Ext	Pure	RESOLVE	L[i]	anchor then direct parents in order	no	2	Pure	L[i]	L[i]	O	O	Push frame and return to caller continuation
+CALLSITE-244	S3	Use	Edit	CallInPure	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-245	S3	Use	View	CallInPure	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-246	S3	Use	Pure	RESOLVE	L[i]	anchor only	no	2	Pure	-	S	O	O	Push frame and return to caller continuation
+CALLSITE-247	S3	CODE_CALL	inherit	RESOLVE	L[i]	anchor only	no	2	Pure	-	S	O	O	Replace frame and preserve caller return contract
+CALLSITE-248	S4	This	Edit	CallOtherInP2sh	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-249	S4	This	View	CallInvalid	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-250	S4	This	Pure	CallInvalid	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-251	S4	Self	Edit	CallOtherInP2sh	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-252	S4	Self	View	RESOLVE	L	anchor only	no	2	View	-	S	O	O	Push frame and return to caller continuation
+CALLSITE-253	S4	Self	Pure	RESOLVE	L	anchor only	no	2	Pure	-	S	O	O	Push frame and return to caller continuation
+CALLSITE-254	S4	Upper	Edit	CallOtherInP2sh	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-255	S4	Upper	View	RESOLVE	L	anchor then direct parents in order	no	2	View	-	S	O	O	Push frame and return to caller continuation
+CALLSITE-256	S4	Upper	Pure	RESOLVE	L	anchor then direct parents in order	no	2	Pure	-	S	O	O	Push frame and return to caller continuation
+CALLSITE-257	S4	Super	Edit	CallOtherInP2sh	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-258	S4	Super	View	RESOLVE	L	direct parents in order	no	2	View	-	S	O	O	Push frame and return to caller continuation
+CALLSITE-259	S4	Super	Pure	RESOLVE	L	direct parents in order	no	2	Pure	-	S	O	O	Push frame and return to caller continuation
+CALLSITE-260	S4	Ext	Edit	CallOtherInP2sh	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-261	S4	Ext	View	RESOLVE	L[i]	anchor then direct parents in order	no	2	View	L[i]	L[i]	O	O	Push frame and return to caller continuation
+CALLSITE-262	S4	Ext	Pure	RESOLVE	L[i]	anchor then direct parents in order	no	2	Pure	L[i]	L[i]	O	O	Push frame and return to caller continuation
+CALLSITE-263	S4	Use	Edit	RESOLVE	L[i]	anchor only	no	2	Edit	-	S	O	O	Push frame and return to caller continuation
+CALLSITE-264	S4	Use	View	RESOLVE	L[i]	anchor only	no	2	View	-	S	O	O	Push frame and return to caller continuation
+CALLSITE-265	S4	Use	Pure	RESOLVE	L[i]	anchor only	no	2	Pure	-	S	O	O	Push frame and return to caller continuation
+CALLSITE-266	S4	CODE_CALL	inherit	RESOLVE	L[i]	anchor only	no	2	Edit	-	S	O	O	Replace frame and preserve caller return contract
+CALLSITE-267	A0	This	Edit	RESOLVE	A	anchor then direct parents in order	no	2	Edit	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-268	A0	This	View	RESOLVE	A	anchor then direct parents in order	no	2	View	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-269	A0	This	Pure	RESOLVE	A	anchor then direct parents in order	no	2	Pure	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-270	A0	Self	Edit	RESOLVE	A	anchor only	no	2	Edit	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-271	A0	Self	View	RESOLVE	A	anchor only	no	2	View	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-272	A0	Self	Pure	RESOLVE	A	anchor only	no	2	Pure	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-273	A0	Upper	Edit	RESOLVE	A	anchor then direct parents in order	no	2	Edit	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-274	A0	Upper	View	RESOLVE	A	anchor then direct parents in order	no	2	View	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-275	A0	Upper	Pure	RESOLVE	A	anchor then direct parents in order	no	2	Pure	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-276	A0	Super	Edit	RESOLVE	A	direct parents in order	no	2	Edit	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-277	A0	Super	View	RESOLVE	A	direct parents in order	no	2	View	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-278	A0	Super	Pure	RESOLVE	A	direct parents in order	no	2	Pure	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-279	A0	Ext	Edit	CallInAbst	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-280	A0	Ext	View	CallInAbst	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-281	A0	Ext	Pure	CallInAbst	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-282	A0	Use	Edit	RESOLVE	A[i]	anchor only	no	2	Edit	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-283	A0	Use	View	RESOLVE	A[i]	anchor only	no	2	View	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-284	A0	Use	Pure	RESOLVE	A[i]	anchor only	no	2	Pure	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-285	A0	CODE_CALL	inherit	RESOLVE	A[i]	anchor only	no	2	Edit	A	A	O	O	Replace frame and preserve caller return contract
+CALLSITE-286	A1	This	Edit	RESOLVE	A	anchor then direct parents in order	no	2	Edit	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-287	A1	This	View	RESOLVE	A	anchor then direct parents in order	no	2	View	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-288	A1	This	Pure	RESOLVE	A	anchor then direct parents in order	no	2	Pure	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-289	A1	Self	Edit	RESOLVE	U	anchor only	no	2	Edit	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-290	A1	Self	View	RESOLVE	U	anchor only	no	2	View	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-291	A1	Self	Pure	RESOLVE	U	anchor only	no	2	Pure	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-292	A1	Upper	Edit	RESOLVE	U	anchor then direct parents in order	no	2	Edit	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-293	A1	Upper	View	RESOLVE	U	anchor then direct parents in order	no	2	View	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-294	A1	Upper	Pure	RESOLVE	U	anchor then direct parents in order	no	2	Pure	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-295	A1	Super	Edit	RESOLVE	U	direct parents in order	no	2	Edit	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-296	A1	Super	View	RESOLVE	U	direct parents in order	no	2	View	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-297	A1	Super	Pure	RESOLVE	U	direct parents in order	no	2	Pure	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-298	A1	Ext	Edit	CallInAbst	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-299	A1	Ext	View	CallInAbst	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-300	A1	Ext	Pure	CallInAbst	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-301	A1	Use	Edit	RESOLVE	U[i]	anchor only	no	2	Edit	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-302	A1	Use	View	RESOLVE	U[i]	anchor only	no	2	View	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-303	A1	Use	Pure	RESOLVE	U[i]	anchor only	no	2	Pure	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-304	A1	CODE_CALL	inherit	RESOLVE	U[i]	anchor only	no	2	Edit	A	A	O	O	Replace frame and preserve caller return contract
+CALLSITE-305	A2	This	Edit	RESOLVE	A	anchor then direct parents in order	no	3	Edit	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-306	A2	This	View	RESOLVE	A	anchor then direct parents in order	no	3	View	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-307	A2	This	Pure	RESOLVE	A	anchor then direct parents in order	no	3	Pure	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-308	A2	Self	Edit	RESOLVE	L	anchor only	no	3	Edit	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-309	A2	Self	View	RESOLVE	L	anchor only	no	3	View	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-310	A2	Self	Pure	RESOLVE	L	anchor only	no	3	Pure	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-311	A2	Upper	Edit	RESOLVE	L	anchor then direct parents in order	no	3	Edit	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-312	A2	Upper	View	RESOLVE	L	anchor then direct parents in order	no	3	View	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-313	A2	Upper	Pure	RESOLVE	L	anchor then direct parents in order	no	3	Pure	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-314	A2	Super	Edit	RESOLVE	L	direct parents in order	no	3	Edit	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-315	A2	Super	View	RESOLVE	L	direct parents in order	no	3	View	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-316	A2	Super	Pure	RESOLVE	L	direct parents in order	no	3	Pure	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-317	A2	Ext	Edit	CallInAbst	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-318	A2	Ext	View	CallInAbst	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-319	A2	Ext	Pure	CallInAbst	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-320	A2	Use	Edit	RESOLVE	L[i]	anchor only	no	3	Edit	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-321	A2	Use	View	RESOLVE	L[i]	anchor only	no	3	View	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-322	A2	Use	Pure	RESOLVE	L[i]	anchor only	no	3	Pure	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-323	A2	CODE_CALL	inherit	RESOLVE	L[i]	anchor only	no	3	Edit	A	A	O	O	Replace frame and preserve caller return contract
+CALLSITE-324	A3	This	Edit	CallLocInView	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-325	A3	This	View	RESOLVE	A	anchor then direct parents in order	no	3	View	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-326	A3	This	Pure	RESOLVE	A	anchor then direct parents in order	no	3	Pure	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-327	A3	Self	Edit	CallLocInView	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-328	A3	Self	View	RESOLVE	A	anchor only	no	3	View	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-329	A3	Self	Pure	RESOLVE	A	anchor only	no	3	Pure	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-330	A3	Upper	Edit	CallLocInView	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-331	A3	Upper	View	RESOLVE	A	anchor then direct parents in order	no	3	View	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-332	A3	Upper	Pure	RESOLVE	A	anchor then direct parents in order	no	3	Pure	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-333	A3	Super	Edit	CallLocInView	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-334	A3	Super	View	RESOLVE	A	direct parents in order	no	3	View	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-335	A3	Super	Pure	RESOLVE	A	direct parents in order	no	3	Pure	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-336	A3	Ext	Edit	CallInAbst	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-337	A3	Ext	View	CallInAbst	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-338	A3	Ext	Pure	CallInAbst	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-339	A3	Use	Edit	CallLocInView	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-340	A3	Use	View	RESOLVE	A[i]	anchor only	no	3	View	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-341	A3	Use	Pure	RESOLVE	A[i]	anchor only	no	3	Pure	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-342	A3	CODE_CALL	inherit	RESOLVE	A[i]	anchor only	no	3	View	A	A	O	O	Replace frame and preserve caller return contract
+CALLSITE-343	A4	This	Edit	CallInPure	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-344	A4	This	View	CallInPure	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-345	A4	This	Pure	RESOLVE	A	anchor then direct parents in order	no	3	Pure	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-346	A4	Self	Edit	CallInPure	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-347	A4	Self	View	CallInPure	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-348	A4	Self	Pure	RESOLVE	L	anchor only	no	3	Pure	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-349	A4	Upper	Edit	CallInPure	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-350	A4	Upper	View	CallInPure	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-351	A4	Upper	Pure	RESOLVE	L	anchor then direct parents in order	no	3	Pure	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-352	A4	Super	Edit	CallInPure	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-353	A4	Super	View	CallInPure	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-354	A4	Super	Pure	RESOLVE	L	direct parents in order	no	3	Pure	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-355	A4	Ext	Edit	CallInAbst	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-356	A4	Ext	View	CallInAbst	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-357	A4	Ext	Pure	CallInAbst	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-358	A4	Use	Edit	CallInPure	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-359	A4	Use	View	CallInPure	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-360	A4	Use	Pure	RESOLVE	L[i]	anchor only	no	3	Pure	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-361	A4	CODE_CALL	inherit	RESOLVE	L[i]	anchor only	no	3	Pure	A	A	O	O	Replace frame and preserve caller return contract
+CALLSITE-362	A5	This	Edit	RESOLVE	A	anchor then direct parents in order	no	3	Edit	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-363	A5	This	View	RESOLVE	A	anchor then direct parents in order	no	3	View	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-364	A5	This	Pure	RESOLVE	A	anchor then direct parents in order	no	3	Pure	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-365	A5	Self	Edit	RESOLVE	L	anchor only	no	3	Edit	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-366	A5	Self	View	RESOLVE	L	anchor only	no	3	View	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-367	A5	Self	Pure	RESOLVE	L	anchor only	no	3	Pure	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-368	A5	Upper	Edit	RESOLVE	L	anchor then direct parents in order	no	3	Edit	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-369	A5	Upper	View	RESOLVE	L	anchor then direct parents in order	no	3	View	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-370	A5	Upper	Pure	RESOLVE	L	anchor then direct parents in order	no	3	Pure	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-371	A5	Super	Edit	RESOLVE	L	direct parents in order	no	3	Edit	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-372	A5	Super	View	RESOLVE	L	direct parents in order	no	3	View	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-373	A5	Super	Pure	RESOLVE	L	direct parents in order	no	3	Pure	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-374	A5	Ext	Edit	CallInAbst	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-375	A5	Ext	View	CallInAbst	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-376	A5	Ext	Pure	CallInAbst	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-377	A5	Use	Edit	RESOLVE	L[i]	anchor only	no	3	Edit	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-378	A5	Use	View	RESOLVE	L[i]	anchor only	no	3	View	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-379	A5	Use	Pure	RESOLVE	L[i]	anchor only	no	3	Pure	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-380	A5	CODE_CALL	inherit	RESOLVE	L[i]	anchor only	no	3	Edit	A	A	O	O	Replace frame and preserve caller return contract
+CALLSITE-381	A6	This	Edit	RESOLVE	A	anchor then direct parents in order	no	2	Edit	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-382	A6	This	View	RESOLVE	A	anchor then direct parents in order	no	2	View	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-383	A6	This	Pure	RESOLVE	A	anchor then direct parents in order	no	2	Pure	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-384	A6	Self	Edit	RESOLVE	A	anchor only	no	2	Edit	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-385	A6	Self	View	RESOLVE	A	anchor only	no	2	View	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-386	A6	Self	Pure	RESOLVE	A	anchor only	no	2	Pure	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-387	A6	Upper	Edit	RESOLVE	A	anchor then direct parents in order	no	2	Edit	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-388	A6	Upper	View	RESOLVE	A	anchor then direct parents in order	no	2	View	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-389	A6	Upper	Pure	RESOLVE	A	anchor then direct parents in order	no	2	Pure	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-390	A6	Super	Edit	RESOLVE	A	direct parents in order	no	2	Edit	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-391	A6	Super	View	RESOLVE	A	direct parents in order	no	2	View	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-392	A6	Super	Pure	RESOLVE	A	direct parents in order	no	2	Pure	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-393	A6	Ext	Edit	CallInAbst	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-394	A6	Ext	View	CallInAbst	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-395	A6	Ext	Pure	CallInAbst	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-396	A6	Use	Edit	RESOLVE	A[i]	anchor only	no	2	Edit	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-397	A6	Use	View	RESOLVE	A[i]	anchor only	no	2	View	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-398	A6	Use	Pure	RESOLVE	A[i]	anchor only	no	2	Pure	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-399	A6	CODE_CALL	inherit	RESOLVE	A[i]	anchor only	no	2	Edit	A	A	O	O	Replace frame and preserve caller return contract
+CALLSITE-400	A7	This	Edit	RESOLVE	A	anchor then direct parents in order	no	2	Edit	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-401	A7	This	View	RESOLVE	A	anchor then direct parents in order	no	2	View	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-402	A7	This	Pure	RESOLVE	A	anchor then direct parents in order	no	2	Pure	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-403	A7	Self	Edit	RESOLVE	U	anchor only	no	2	Edit	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-404	A7	Self	View	RESOLVE	U	anchor only	no	2	View	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-405	A7	Self	Pure	RESOLVE	U	anchor only	no	2	Pure	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-406	A7	Upper	Edit	RESOLVE	U	anchor then direct parents in order	no	2	Edit	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-407	A7	Upper	View	RESOLVE	U	anchor then direct parents in order	no	2	View	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-408	A7	Upper	Pure	RESOLVE	U	anchor then direct parents in order	no	2	Pure	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-409	A7	Super	Edit	RESOLVE	U	direct parents in order	no	2	Edit	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-410	A7	Super	View	RESOLVE	U	direct parents in order	no	2	View	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-411	A7	Super	Pure	RESOLVE	U	direct parents in order	no	2	Pure	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-412	A7	Ext	Edit	CallInAbst	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-413	A7	Ext	View	CallInAbst	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-414	A7	Ext	Pure	CallInAbst	-	-	-	-	-	-	-	-	-	No callee action. Propagate Fault
+CALLSITE-415	A7	Use	Edit	RESOLVE	U[i]	anchor only	no	2	Edit	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-416	A7	Use	View	RESOLVE	U[i]	anchor only	no	2	View	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-417	A7	Use	Pure	RESOLVE	U[i]	anchor only	no	2	Pure	A	A	O	O	Push frame and return to caller continuation
+CALLSITE-418	A7	CODE_CALL	inherit	RESOLVE	U[i]	anchor only	no	2	Edit	A	A	O	O	Replace frame and preserve caller return contract

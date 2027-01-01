@@ -52,8 +52,8 @@ contract PrivacySelectiveDisclosure {
     function external register_presentation(cred_id: bytes, nullifier: bytes, claim_digest: bytes) -> u32 {
         assert self.load_u64(cred_id ++ "_issued") == 1
         assert self.load_u64(cred_id ++ "_revoked") == 0
-        assert block_height() <= self.load_u64(cred_id ++ "_expiry")
-        assert self.load_u64(nullifier ++ "_used") == 0
+        if !(block_height() <= self.load_u64(cred_id ++ "_expiry")) { throw 607 }
+        if !(self.load_u64(nullifier ++ "_used") == 0) { throw 606 }
 
         self.save_u64(nullifier ++ "_used", 1)
         self.save_bytes(nullifier ++ "_cred", cred_id)

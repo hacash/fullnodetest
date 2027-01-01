@@ -45,6 +45,6 @@ pub(crate) fn seed_hacds_defi(db: &mut dyn StateLayer, genesis: &Address) -> Rer
     let mut asset_amt = AssetAmt::from_serial(metadata.serial)?;
     asset_amt.amount = metadata.supply;
     bls.asset_set(asset_amt)?;
-    state.balance_set(&contract_addr, &bls);
+    state.balance_set(&contract_addr, &bls)?;
     Ok(())
 }

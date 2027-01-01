@@ -3,8 +3,8 @@ use crate::testing::contracts::vm_hash_buf_contract;
 
 const CONTRACT: &str = "VmHashBuf";
 
-fn contract() -> Vec<ContractSource> {
-    vec![make_contract_source(CONTRACT, &vm_hash_buf_contract())]
+fn contract() -> ContractSource {
+    make_contract_source(CONTRACT, &vm_hash_buf_contract())
 }
 
 pub fn register(registry: &mut TestRegistry) {
@@ -42,9 +42,7 @@ pub fn register(registry: &mut TestRegistry) {
     ];
 
     for (id, name, description, function) in cases {
-        let mut steps = deploy_steps(CONTRACT, "Deploy VmHashBuf");
-        steps.extend(assert_returns_one(CONTRACT, function, description));
-        register_success(registry, id, name, description, contract(), steps);
+        chain::success(registry, id, name, description, contract(), function);
     }
 
     let revert_cases: Vec<(&str, &str, &str, &str)> = vec![
@@ -99,8 +97,6 @@ pub fn register(registry: &mut TestRegistry) {
     ];
 
     for (id, name, function, expected) in revert_cases {
-        let mut steps = deploy_steps(CONTRACT, "Deploy VmHashBuf");
-        steps.push(sandbox_step(CONTRACT, function, name));
-        register_revert(registry, id, name, name, contract(), steps, expected);
+        chain::rejection(registry, id, name, name, contract(), function, expected);
     }
 }

@@ -246,14 +246,17 @@ fn rv64im_abstcall_is_rejected() {
 #[test]
 fn verification_only_allocates_executable_code_for_ir() {
     use std::borrow::Cow;
+    use vmwire::rt::verify::VerifyEntryStack::Empty;
     let cap = SpaceCap::new(0);
     let mut check = |_, _| Ok(());
     let raw = [0x24, 0xee];
-    let bytes = admission::convert_and_verify(&cap, CodeType::Bytecode, &raw, &mut check).unwrap();
+    let bytes =
+        admission::convert_and_verify(&cap, CodeType::Bytecode, &raw, Empty, &mut check).unwrap();
     assert!(matches!(bytes, Cow::Borrowed(_)));
     assert_eq!(bytes.as_ptr(), raw.as_ptr());
     let ir = [0x30, 0x24, 0xef];
-    let bytes = admission::convert_and_verify(&cap, CodeType::IRNode, &ir, &mut check).unwrap();
+    let bytes =
+        admission::convert_and_verify(&cap, CodeType::IRNode, &ir, Empty, &mut check).unwrap();
     assert!(matches!(bytes, Cow::Owned(_)));
     assert_eq!(bytes.as_ref(), &[0x24, 0x30, 0x42, 0xef]);
 }

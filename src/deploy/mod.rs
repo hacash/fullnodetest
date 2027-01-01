@@ -29,6 +29,11 @@ fn local_http_client() -> HttpClient {
 }
 
 pub fn run(api_addr: &str) {
+    drop(start_deploy(api_addr));
+}
+
+/// Autotests must not race the startup transaction for the first block.
+pub fn start_deploy(api_addr: &str) -> JoinHandle<()> {
     eprintln!("[Deploy] run() called");
     deploy_base_transfer();
     eprintln!(
@@ -37,7 +42,7 @@ pub fn run(api_addr: &str) {
     );
 
     let api_addr = api_addr.to_string();
-    spawn(move || start(&api_addr));
+    spawn(move || start(&api_addr))
 }
 
 fn deploy_tx(tx: Transaction) {

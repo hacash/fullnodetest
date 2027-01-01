@@ -3,6 +3,72 @@ mod sourcemap_tests {
     use super::*;
 
     #[test]
+    fn a_reused_slot_has_no_function_wide_display_label() {
+        let mut map = SourceMap::default();
+        for name in ["x", "y", "x"] {
+            map.register_slot(3, name.to_owned()).unwrap();
+            map.mark_slot_mutated(3);
+        }
+        assert_eq!(map.slot(3), None);
+        assert!(!map.slot_is_let(3));
+        assert!(!map.slot_is_var(3));
+        assert_eq!(map.to_json().unwrap(), "{}");
+    }
+
+    #[test]
+    fn a_checked_single_argument_is_scoped_to_its_call_target() {
+        use crate::lang::{BodyDeclarations, format_ir_body, format_ir_body_in};
+        let policy = crate::test_address_policy();
+        let selector = calc_func_sign("foo");
+        let call = CallSpec::invoke(CallTarget::Self_, EffectMode::Edit, selector);
+        let mut map = SourceMap::default();
+        map.register_single_arg(call);
+        assert!(map.has_single_arg(call));
+        assert!(map.has_single_arg(CallSpec::invoke(
+            CallTarget::Self_,
+            EffectMode::View,
+            selector
+        )));
+        assert!(!map.has_single_arg(CallSpec::invoke(
+            CallTarget::This,
+            EffectMode::Edit,
+            selector
+        )));
+        assert_eq!(map.to_json().unwrap(), "{}");
+        for (argv, flat, single) in [
+            ("28", "()", "(nil)"),
+            ("f100042526266a", "(1, 2)", "(tuple { 1, 2 })"),
+        ] {
+            let input = hex::decode(format!("ee19{}{argv}", hex::encode(selector))).unwrap();
+            let body = vmwire::rt::ir::parse_ir_body(&input).unwrap();
+            let plain = format_ir_body(&body, None, "  ", &policy);
+            let named = format_ir_body(&body, Some(&map), "  ", &policy);
+            let print = |map: Option<&SourceMap>, arity| {
+                let lookup = |spec| {
+                    assert_eq!(spec, call);
+                    Some(arity)
+                };
+                format_ir_body_in(
+                    &body,
+                    map,
+                    "  ",
+                    &policy,
+                    Default::default(),
+                    BodyDeclarations {
+                        call_arity: Some(&lookup),
+                        ..Default::default()
+                    },
+                )
+                .unwrap()
+            };
+            assert!(plain.ends_with(flat), "{plain}");
+            assert!(named.ends_with(single), "{named}");
+            assert_eq!(print(None, 1), named);
+            assert_eq!(print(Some(&map), 2), plain);
+        }
+    }
+
+    #[test]
     fn register_slot_defaults_to_let_until_mutated() {
         let mut map = SourceMap::default();
         map.register_slot(7, "x".to_string()).unwrap();

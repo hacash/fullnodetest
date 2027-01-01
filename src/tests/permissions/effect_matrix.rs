@@ -87,7 +87,7 @@ pub fn register(registry: &mut TestRegistry) {
         "EFF.1",
         "Edit depth-1 ACTION refused",
         "M.edit_transfer_hac()\nreturn 0",
-        Some("ActDisabled(363): action not supported in current call context"),
+        Some("ActDisabled(223): action not supported in current call context"),
     );
 
     for (id, name, body) in [
@@ -117,7 +117,7 @@ pub fn register(registry: &mut TestRegistry) {
             id,
             name,
             body,
-            Some("ActDisabled(363): action not supported in current call context"),
+            Some("ActDisabled(223): action not supported in current call context"),
         );
     }
 
@@ -148,7 +148,7 @@ pub fn register(registry: &mut TestRegistry) {
             id,
             name,
             body,
-            Some("ActDisabled(363): ACTION not supported in pure call"),
+            Some("ActDisabled(223): ACTION not supported in pure call"),
         );
     }
 
@@ -178,14 +178,14 @@ pub fn register(registry: &mut TestRegistry) {
         "EFF.13",
         "Pure ACTVIEW refused",
         "M::pure_balance({{PermEffectMatrix}})\nreturn 0",
-        Some("ActDisabled(363): ACTVIEW not supported in pure call"),
+        Some("ActDisabled(223): ACTVIEW not supported in pure call"),
     );
     register_effect_case(
         registry,
         "EFF.14",
         "Pure ACTENV refused",
         "M::pure_env()\nreturn 0",
-        Some("ActDisabled(363): ACTENV not supported in pure call"),
+        Some("ActDisabled(223): ACTENV not supported in pure call"),
     );
 
     let mut steps = deploy_matrix();

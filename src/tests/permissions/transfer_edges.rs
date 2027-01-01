@@ -369,17 +369,22 @@ pub fn register(registry: &mut TestRegistry) {
     steps.push(verify(Some("value is not positive")));
     steps.push(raw_call(
         "var me = tx_main_addr()\ntransfer_hac_to(me, zhu_to_hac(0 as u64))\nreturn 0",
-        "Zero-zhu self transfer on a privkey address (fast path)",
+        "Attempt a zero-zhu self transfer through the VM",
+    ));
+    steps.push(verify(Some("value is not positive")));
+    steps.push(raw_call(
+        "var me = tx_main_addr()\nvar before = balance_coin(me)\ntransfer_hac_to(me, zhu_to_hac(1 as u64))\nassert balance_coin(me) == before\nreturn 0",
+        "One-zhu self transfer leaves the in-call balance unchanged",
     ));
     steps.push(TestStep::MintBlock {
-        description: "Mint the zero self transfer".to_string(),
+        description: "Mint the positive self transfer".to_string(),
     });
     steps.push(verify(None));
     registry.register(Box::new(SimpleTestCase {
         metadata: TestMetadata::new(
             "TRA.10",
-            "zero-amount HAC transfer refused (third party) but self fast-path no-ops",
-            "The ledger refuses a non-positive amount to a third party; the pre-200k privkey self path bypasses the check (recorded quirk)",
+            "Zero HAC rejected for both destinations",
+            "Check zero amounts through the VM, then verify a positive self transfer preserves the balance",
             TestCategory::Transfer,
             ExpectedOutcome::Failure,
             TestPriority::P1,

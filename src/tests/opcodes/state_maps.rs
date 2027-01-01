@@ -75,6 +75,7 @@ fn register_failure_sandbox(
     description: &str,
     function: &str,
     call_description: &str,
+    expected: &str,
 ) {
     let mut steps = deploy_and_drain();
     steps.push(TestStep::SandboxCall {
@@ -88,7 +89,7 @@ fn register_failure_sandbox(
     steps.push(TestStep::Verify {
         description: format!("{} must fail", call_description),
         assertion: Assertion::TxFailure {
-            error_contains: None,
+            error_contains: Some(expected.into()),
         },
     });
     registry.register(Box::new(SimpleTestCase {
@@ -345,6 +346,7 @@ pub fn register(registry: &mut TestRegistry) {
         "memory_put with empty bytes key must fail",
         "err_empty_key_memory",
         "memory_put empty key",
+        "MemoryError(425)",
     );
 
     register_failure_sandbox(
@@ -354,6 +356,7 @@ pub fn register(registry: &mut TestRegistry) {
         "global_put with empty bytes key must fail",
         "err_empty_key_global",
         "global_put empty key",
+        "GlobalError(426)",
     );
 
     register_failure_sandbox(
@@ -363,6 +366,7 @@ pub fn register(registry: &mut TestRegistry) {
         "status_put with empty bytes key must fail",
         "err_empty_key_status",
         "status_put empty key",
+        "StorageKeyInvalid(552)",
     );
 
     register_failure_sandbox(
@@ -372,5 +376,6 @@ pub fn register(registry: &mut TestRegistry) {
         "memory_put with composite list value must fail at runtime",
         "err_list_value_memory",
         "memory_put list value",
+        "MemoryError(425)",
     );
 }

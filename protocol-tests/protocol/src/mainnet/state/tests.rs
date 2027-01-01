@@ -219,7 +219,7 @@ fn tables_roundtrip_through_the_layer() {
 
 /// The balance legs move the composite record through the shared
 /// base::corestate implementations: hac add/sub, sat, hacd and asset
-/// all land on `0x0B ‖ address`, insufficient hac/sat reverts, and a
+/// all land on `0x0B ‖ address`, insufficient HAC faults, and a
 /// blackhole credit engulfs the record into the burn totals.
 #[test]
 fn balance_legs_ride_the_shared_composite_store() {
@@ -250,9 +250,9 @@ fn balance_legs_ride_the_shared_composite_store() {
         9
     );
 
-    // Insufficient hac is a REVERT (same class as the protocol legs).
+    // Default HAC debits are mandatory.
     let e = base::corestate::hac_sub(&mut *mint.0, &a, &field::Amount::zhu(61)).unwrap_err();
-    assert!(e.is_revert(), "got {:?}", e);
+    assert!(e.is_fault(), "got {:?}", e);
     assert!(e.msg.contains("is insufficient"), "{}", e.msg);
 
     // A blackhole credit engulfs the record and books the burn total.

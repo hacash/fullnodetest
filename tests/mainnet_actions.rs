@@ -101,7 +101,7 @@ fn node_and_sdk_preserve_the_historical_action_bytes_and_scope() {
         );
     }
     // Keep all historical cases even when several exercise a single kind.
-    assert!(user_cases >= 49 && history.cases.len() - user_cases >= 26);
+    assert!(user_cases >= 49 && history.cases.len() - user_cases >= 25);
 }
 
 #[test]

@@ -381,6 +381,64 @@ return mp["name"]
     }
 
     #[test]
+    fn dynamic_pack_requires_bytecode_and_rejects_unproved_ir_arity() {
+        use vm::Bytecode::*;
+
+        let source = crate::testing::contracts::compo_deep_contract();
+        let (contract, _, _) = compile_contract(&source).unwrap();
+        let sto = contract.into_sto();
+        for (name, op) in [
+            ("op_packlist_zero", PACKLIST),
+            ("op_packtuple_zero", PACKTUPLE),
+            ("op_packmap_dup_key", PACKMAP),
+        ] {
+            let entry = sto
+                .userfuncs
+                .as_list()
+                .iter()
+                .find(|f| f.sign.to_vec() == vm::calc_func_sign(name).to_vec())
+                .expect("missing dynamic PACK probe");
+            let pkg = vm::CodePkg::try_from(&entry.code_stuff).unwrap();
+            assert_eq!(pkg.code_type().unwrap(), vm::CodeType::Bytecode);
+            let mut expected = if op == PACKMAP {
+                vec![
+                    ALLOC as u8,
+                    4,
+                    ROLL0 as u8,
+                    P0 as u8,
+                    UNPACK as u8,
+                    GET as u8,
+                    0,
+                    GET as u8,
+                    1,
+                    GET as u8,
+                    0,
+                    GET as u8,
+                    2,
+                    GET as u8,
+                    3,
+                ]
+            } else {
+                vec![ALLOC as u8, 1, ROLL0 as u8, PUT as u8, 0, GET as u8, 0]
+            };
+            expected.extend([op as u8, RET as u8]);
+            assert_eq!(pkg.data, expected, "{name}");
+
+            let ir = format!(
+                "use pragma 0.1.0\ncontract Probe {{ function external ircode f(n: u64) -> u64 \
+                 {{ bytecode {{ GET 0 {op:?} RET }} }} }}"
+            );
+            let err = compile_contract(&ir)
+                .err()
+                .expect("unknown PACK arity in IR");
+            assert!(
+                err.to_string().contains("unknown stack effect"),
+                "{name}: {err}"
+            );
+        }
+    }
+
+    #[test]
     fn coverage_gap_contracts_compile() {
         let sources = [
             (

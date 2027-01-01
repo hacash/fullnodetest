@@ -10,9 +10,19 @@ async fn sleep_mode_is_limited_to_the_pow_test_build() {
     let dir = std::env::temp_dir().join(format!("hacash-worker-test-{}", std::process::id()));
     std::fs::create_dir(&dir).unwrap();
     let config = format!(
-        "[default]\npending_dir = {}\nsupervene = 3\nnonce_chunk = 6000\n",
+        "[worker]\npending_dir = {}\nthreads = 3\nnonce_chunk = 4096\n",
         dir.display()
     );
+    for invalid in [
+        "[default]\nthreads=1",
+        "[worker]\nsupervene=1",
+        "[gpu]\nuse_opencl=false",
+        "[worker]\nnotice_wait_secs=301",
+        "[worker]\nnonce_chunk=4097",
+        "[gpu]\nlocal_size=invalid",
+    ] {
+        assert!(open(Miner::Block, invalid).await.is_err(), "{invalid}");
+    }
     for miner in [Miner::Block, Miner::Diamond] {
         let (interval, devices) = open(miner, &config).await.unwrap();
         let paced = cfg!(feature = "testsleep") && matches!(miner, Miner::Block);
@@ -27,7 +37,7 @@ async fn sleep_mode_is_limited_to_the_pow_test_build() {
     {
         let invalid = format!("{config}block_interval_ms = 0\n");
         assert!(open(Miner::Block, &invalid).await.is_err());
-        let custom = format!("{config}block_interval_ms = 2500\n[gpu]\nuse_opencl = true\n");
+        let custom = format!("{config}block_interval_ms = 2500\n[gpu]\nenable = true\n");
         let (interval, devices) = open(Miner::Block, &custom).await.unwrap();
         assert_eq!(interval, Some(Duration::from_millis(2500)));
         assert!(devices[0].is_some());

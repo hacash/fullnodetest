@@ -1,15 +1,12 @@
 use super::*;
 #[test]
 fn assembler_requires_serializable_ir() {
-    let node = VmIR::Empty(IRNodeEmpty {});
-    let error = ir_parts(&node)
-        .err()
-        .expect("an empty placeholder is not an assembly node");
-    assert!(
-        error
-            .to_string()
-            .contains("unsupported IR node for assembler print")
-    );
+    use crate::lang::asm::disassemble_ircode_asm;
+    // A stack-only operation must be wrapped in an IRBYTECODE fragment.
+    assert!(assemble_ircode_asm("ir_block { dup }").is_err());
+    let wire = [IRBYTECODE as u8, 0, 1, DUP as u8];
+    let asm = disassemble_ircode_asm(&wire).unwrap();
+    assert_eq!(assemble_ircode_asm(&asm).unwrap(), wire);
 }
 
 #[test]
@@ -56,5 +53,29 @@ fn block_exit_text_and_assembly_preserve_targets_and_values() {
         "ir_block { ir_block { ir_leave 1 } }",
     ] {
         assert!(assemble_ircode_asm(src).is_err(), "{src}");
+    }
+}
+
+#[test]
+fn list_assembly_preserves_result_flag_and_leave_depth() {
+    use crate::lang::asm::{assemble_ircode, disassemble_ircode_asm, disassemble_ircode_raw};
+    for (opcode, intro) in [(0xf1, "ir_list_expr"), (0xfa, "ir_list")] {
+        let bytes = [
+            IRBLOCK as u8,
+            0,
+            1,
+            opcode,
+            0,
+            2,
+            IRLEAVE as u8,
+            0,
+            if opcode == 0xf1 { P1 as u8 } else { NOP as u8 },
+            END as u8,
+        ];
+        let asm = disassemble_ircode_asm(&bytes).unwrap();
+        assert!(asm.contains(&format!("{intro} {{")), "{asm}");
+        assert_eq!(assemble_ircode_asm(&asm).unwrap(), bytes);
+        let raw = disassemble_ircode_raw(&bytes).unwrap();
+        assert_eq!(assemble_ircode(&raw).unwrap(), bytes);
     }
 }

@@ -139,6 +139,25 @@ mod flavor_tests {
         }
     }
 
+    #[test]
+    fn nested_value_blocks_stay_in_one_statement() {
+        // The canonical body of an inlined early return may have several
+        // statements inside an argument, followed by another field.
+        let statement = "var p = Pair { left: ({ var x = 1 if x == 1 { ir_leave(2, { x += 1 x }) } x }), right: 2 }";
+        let start = "pragma fitsh 1.0.0 contract C { function f() {";
+        let end = "return 9 } }";
+        let plain = format!("{start} {statement} {end}");
+        for flavor in [Flavor::Debug, Flavor::Release] {
+            assert_tokens_eq(&strip(&plain, flavor).unwrap().0, &plain);
+            let marked = format!("{start} debug {statement} release log(3) {end}");
+            let expected = match flavor {
+                Flavor::Debug => plain.clone(),
+                Flavor::Release => format!("{start} log(3) {end}"),
+            };
+            assert_tokens_eq(&strip(&marked, flavor).unwrap().0, &expected);
+        }
+    }
+
     /// the marked-function name extraction skips the `inline`
     /// modifier — `function inline debug a()` records the name `a` (the old
     /// first-identifier law recorded the modifier `inline`).
@@ -1042,6 +1061,19 @@ contract C {
             &dbg,
             "pragma fitsh 1.0.0 contract C { function f ( xs : list ) { var v = xs as list < u64 > log ( 'd' , v ) return v } }",
         );
+    }
+
+    #[test]
+    fn revert_is_a_complete_flavor_statement() {
+        let src =
+            "pragma fitsh 1.0.0 contract C { function f() { debug revert release return false } }";
+        for (flavor, body) in [(Flavor::Debug, "revert"), (Flavor::Release, "return false")] {
+            let (tokens, _) = strip(src, flavor).unwrap();
+            assert_tokens_eq(
+                &tokens,
+                &format!("pragma fitsh 1.0.0 contract C {{ function f() {{ {body} }} }}"),
+            );
+        }
     }
 
     /// The zero-extent belt: a boundary partition at statement position (the

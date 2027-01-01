@@ -78,7 +78,7 @@ pub fn register(r: &mut TestRegistry) {
             TestStep::Verify {
                 description: "fail".into(),
                 assertion: Assertion::TxFailure {
-                    error_contains: None,
+                    error_contains: Some("ActCallError(604): ThrowAbort(652): VM return failed: 99u8".into()),
                 },
             },
         ],

@@ -8,6 +8,20 @@ use field::{Address, DiamondName, DiamondNumber, Fixed8};
 use mainnet::{diamond::DiamondRound, Mainnet};
 
 #[test]
+fn diamond_index_is_local_and_has_no_vm_query() {
+    assert!(mainnet::MainnetAction::host_fn(0x0613).is_none());
+    let indexed = Mainnet { diamond_form: true };
+    for height in [1, 800_000, 802_500] {
+        let flags = Mainnet.flags_at(height).0;
+        assert_eq!(flags & hacash_params::DIAMOND_FORM_FLAG, 0);
+        assert_eq!(
+            indexed.flags_at(height).0,
+            flags | hacash_params::DIAMOND_FORM_FLAG
+        );
+    }
+}
+
+#[test]
 fn historical_duplicate_requires_the_recorded_hash_and_height() {
     let mainnet = Mainnet;
     let rules = mainnet.tx_rules();

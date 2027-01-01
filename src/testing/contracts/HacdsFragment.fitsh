@@ -131,13 +131,7 @@ pragma fitsh 1.0.0
 //        // direct to downstream: transfer_asset_from_to(pool, downstream, pack_asset(SERIAL, UNIT))
 //        return 0
 //
-//   To avoid picking redemption names yourself: read-only pick_names(n) returns the
-//   first n names in pool holding order, in the ACTION wire format ([count u8][6Bxn]);
-//   use it directly as leg 2's diamonds payload (via sandboxcall or callext in a
-//   script). To choose specific coins, fill the payload with your own list — the
-//   contract only requires "coins out == inbound amount / UNIT" and does not restrict
-//   which coins (any name that can leave the pool must belong to it; the ledger
-//   guarantees this). pick_names fails outright if fewer than n names exist.
+//   Supply the diamond names to redeem in the transfer request.
 //
 // Call constraints (short):
 //   a. Both legs must be in the same tx, and the first leg must be inbound
@@ -145,35 +139,9 @@ pragma fitsh 1.0.0
 //   b. from / to unrestricted: use transfer_*_from_to to plug into other contracts;
 //      destinations live in signed ACTIONs.
 //   c. One operation per pool per tx (a second inbound leg is rejected by duplicate defer).
-//   d. Read-only interfaces (pick_names / pool_status) can be called anytime, cost no tx.
+//   d. Read-only interface pool_status can be called anytime, cost no tx.
 //
 // -----------------------------------------------------------------------------
-// Local test-chain verification (2026-09-21, single-node test chain,
-// serial=11 / decimal=8 / supply=TOTAL):
-//   Deploy self-check: deliberately deploying with a supply=1e8 (short) asset +
-//     issuer=predicted address -> Construct rejects on the spot (ThrowAbort, no
-//     contract at that address); with supply=TOTAL the deploy succeeds and
-//     pool_status() == [TOTAL, 0].
-//   Positive: (1) bare two ACTIONs (no script, no main call) fragment 2 coins;
-//     (2) bare two ACTIONs redeem 1 named coin; (3) redeem 1 coin using a name from
-//     pick_names; (4) same two legs from the main-call script — all four reconcile
-//     exactly 1:1, the invariant holds throughout, ending back at [TOTAL, 0].
-//   Negative (rejected on submission, zero balance change): outbound leg only (steal
-//     100000000) / inbound leg only (donate 1 coin) / in 1 coin out 2 / asset of
-//     another serial in / HAC in / two inbound legs in one tx / overpay underdraw
-//     (ledger rejects insufficient balance first).
-//     (Outbound to a third party became a legitimate path once the counterparty
-//     restriction was lifted; no longer a negative case.)
-//   Read-only view gas: pool_status() = 303 (compute 228 / resource 75 / storage 0),
-//     pick_names(1) = 241; contract code 61 lines (from the contract line to EOF,
-//     excluding blanks and comments), deploy action 441 bytes (placeholder serial
-//     in this file) / 438 bytes (measured serial=11 version, byte-identical to the
-//     bytecode deployed on-chain at nonce 7).
-//   Comparison (compiled with the same harness): intent+seal version 79 lines / 587
-//     bytes, invariant+memory-logging version 61 lines / 446 bytes; this version
-//     (invariant, unrestricted counterparty) is judged by its compiled artifact.
-// =============================================================================
-
 contract HacdsFragment {
 
     // ---- Constants to verify before deploy (change only SERIAL; Construct catches
@@ -204,19 +172,6 @@ contract HacdsFragment {
     function _inv() {
         assert self._stock() + self._hacd() * UNIT == TOTAL
         return 0
-    }
-
-    // Return the first n diamond names in pool holding order, in DiamondNameListMax200
-    // wire format ([count u8][6Bxn]): for redemption, use it directly as the ACTION
-    // payload when you do not want to specify names. The caller is responsible for
-    // there being enough names: it fails outright if fewer than n exist, so you never
-    // get a short payload after paying. page is always 0, limit always = n <= 200;
-    // both are DiamondNumber(u24), so the payload must be 3 bytes.
-    function external pick_names(n: u64) -> bytes {
-        assert n > 0 && n <= MAXN
-        var names = hacd_name_list(context_address(), 0x000000, 0x0000 ++ (n as u8))
-        assert size(names) == n * 6
-        return (n as u8) ++ names
     }
 
     // [HACDS stock in pool, HACD coins in pool]: stock + coins*UNIT must always == TOTAL

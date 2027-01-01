@@ -241,6 +241,19 @@ fn overflow_preserves_exact_prior_writes_and_outer_rollback() {
 }
 
 #[test]
+fn insufficient_gas_escrow_faults_before_the_reverting_action() {
+    let tx = transaction(3, Amount::zhu(2), 42);
+    let mut recorder = Recorder::new(&tx, 1);
+    let error = recorder.run(&tx).unwrap_err();
+    assert!(
+        error.is_fault() && error.msg.contains("insufficient"),
+        "{error:?}"
+    );
+    assert!(recorder.events.is_empty());
+    assert_eq!(recorder.balance(), Amount::zhu(1));
+}
+
+#[test]
 fn failing_action_address_or_final_debit_cannot_emit_fee_or_burn() {
     for kind in [41, 42, 17] {
         let tx = transaction(2, Amount::zhu(2), kind);
@@ -250,8 +263,8 @@ fn failing_action_address_or_final_debit_cannot_emit_fee_or_burn() {
         let e = r.run(&tx).unwrap_err();
         match kind {
             41 => assert_eq!(e.msg, "addr ptr index 3 out of range"),
-            42 => assert_eq!(e, Error::revert("action failed")),
-            _ => assert!(e.is_revert() && e.msg.contains("insufficient")),
+            42 => assert_eq!(e, Error::fault("action failed")),
+            _ => assert!(e.is_fault() && e.msg.contains("insufficient")),
         }
         assert!(r.events.is_empty());
         assert_eq!(r.layer().get(&balance_key(&address(1))).unwrap(), balance);

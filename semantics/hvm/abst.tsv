@@ -1,0 +1,177 @@
+id	selector	name	entry_argv	provider	this	code	defer_auth	return_type_value	entry_status	decision	result	tries
+ABST-001	0	Construct	Bytes(aa)	A	A	A	∅	Nil	OK	ACCEPT	deploy r0, write A.k=7	0
+ABST-002	0	Construct	Bytes(aa)	A	A	A	∅	Bool(false)	OK	ACCEPT	deploy r0, write A.k=7	0
+ABST-003	0	Construct	Bytes(aa)	A	A	A	∅	U8(0)	OK	ACCEPT	deploy r0, write A.k=7	0
+ABST-004	0	Construct	Bytes(aa)	A	A	A	∅	Bytes(0000)	OK	ACCEPT	deploy r0, write A.k=7	0
+ABST-005	0	Construct	Bytes(aa)	A	A	A	∅	Bool(true)	CallExitInvalid	REJECT	no block commit	0
+ABST-006	0	Construct	Bytes(aa)	A	A	A	∅	U8(1)	CallExitInvalid	REJECT	no block commit	0
+ABST-007	0	Construct	Bytes(aa)	A	A	A	∅	Bytes(01)	CallExitInvalid	REJECT	no block commit	0
+ABST-008	0	Construct	Bytes(aa)	A	A	A	∅	Tuple(0,0)	CastBeFnRetvFail	REJECT	no block commit	0
+ABST-009	0	Construct	Bytes(aa)	U	A	U	∅	Nil	OK	ACCEPT	deploy r0, write A.k=7	0
+ABST-010	0	Construct	Bytes(aa)	U	A	U	∅	Bool(false)	OK	ACCEPT	deploy r0, write A.k=7	0
+ABST-011	0	Construct	Bytes(aa)	U	A	U	∅	U8(0)	OK	ACCEPT	deploy r0, write A.k=7	0
+ABST-012	0	Construct	Bytes(aa)	U	A	U	∅	Bytes(0000)	OK	ACCEPT	deploy r0, write A.k=7	0
+ABST-013	0	Construct	Bytes(aa)	U	A	U	∅	Bool(true)	CallExitInvalid	REJECT	no block commit	0
+ABST-014	0	Construct	Bytes(aa)	U	A	U	∅	U8(1)	CallExitInvalid	REJECT	no block commit	0
+ABST-015	0	Construct	Bytes(aa)	U	A	U	∅	Bytes(01)	CallExitInvalid	REJECT	no block commit	0
+ABST-016	0	Construct	Bytes(aa)	U	A	U	∅	Tuple(0,0)	CastBeFnRetvFail	REJECT	no block commit	0
+ABST-017	1	Change	Nil	A	A	A	∅	Nil	OK	ACCEPT	publish r1, old Change writes A.k=7	0
+ABST-018	1	Change	Nil	A	A	A	∅	Bool(false)	OK	ACCEPT	publish r1, old Change writes A.k=7	0
+ABST-019	1	Change	Nil	A	A	A	∅	U8(0)	OK	ACCEPT	publish r1, old Change writes A.k=7	0
+ABST-020	1	Change	Nil	A	A	A	∅	Bytes(0000)	OK	ACCEPT	publish r1, old Change writes A.k=7	0
+ABST-021	1	Change	Nil	A	A	A	∅	Bool(true)	CallExitInvalid	REJECT	no block commit	0
+ABST-022	1	Change	Nil	A	A	A	∅	U8(1)	CallExitInvalid	REJECT	no block commit	0
+ABST-023	1	Change	Nil	A	A	A	∅	Bytes(01)	CallExitInvalid	REJECT	no block commit	0
+ABST-024	1	Change	Nil	A	A	A	∅	Tuple(0,0)	CastBeFnRetvFail	REJECT	no block commit	0
+ABST-025	2	Append	Nil	A	A	A	∅	Nil	OK	ACCEPT	publish r1, old Append writes A.k=7	0
+ABST-026	2	Append	Nil	A	A	A	∅	Bool(false)	OK	ACCEPT	publish r1, old Append writes A.k=7	0
+ABST-027	2	Append	Nil	A	A	A	∅	U8(0)	OK	ACCEPT	publish r1, old Append writes A.k=7	0
+ABST-028	2	Append	Nil	A	A	A	∅	Bytes(0000)	OK	ACCEPT	publish r1, old Append writes A.k=7	0
+ABST-029	2	Append	Nil	A	A	A	∅	Bool(true)	CallExitInvalid	REJECT	no block commit	0
+ABST-030	2	Append	Nil	A	A	A	∅	U8(1)	CallExitInvalid	REJECT	no block commit	0
+ABST-031	2	Append	Nil	A	A	A	∅	Bytes(01)	CallExitInvalid	REJECT	no block commit	0
+ABST-032	2	Append	Nil	A	A	A	∅	Tuple(0,0)	CastBeFnRetvFail	REJECT	no block commit	0
+ABST-033	50	Deferred	Nil	A	A	A	∅	Nil	OK	ACCEPT	credit 3 HAC, write A.k=7	0
+ABST-034	50	Deferred	Nil	A	A	A	∅	Bool(false)	OK	ACCEPT	credit 3 HAC, write A.k=7	0
+ABST-035	50	Deferred	Nil	A	A	A	∅	U8(0)	OK	ACCEPT	credit 3 HAC, write A.k=7	0
+ABST-036	50	Deferred	Nil	A	A	A	∅	Bytes(0000)	OK	ACCEPT	credit 3 HAC, write A.k=7	0
+ABST-037	50	Deferred	Nil	A	A	A	∅	Bool(true)	CallExitInvalid	REJECT	no block commit	0
+ABST-038	50	Deferred	Nil	A	A	A	∅	U8(1)	CallExitInvalid	REJECT	no block commit	0
+ABST-039	50	Deferred	Nil	A	A	A	∅	Bytes(01)	CallExitInvalid	REJECT	no block commit	0
+ABST-040	50	Deferred	Nil	A	A	A	∅	Tuple(0,0)	CastBeFnRetvFail	REJECT	no block commit	0
+ABST-041	50	Deferred	Nil	U	A	U	∅	Nil	OK	ACCEPT	credit 3 HAC, write A.k=7	0
+ABST-042	50	Deferred	Nil	U	A	U	∅	Bool(false)	OK	ACCEPT	credit 3 HAC, write A.k=7	0
+ABST-043	50	Deferred	Nil	U	A	U	∅	U8(0)	OK	ACCEPT	credit 3 HAC, write A.k=7	0
+ABST-044	50	Deferred	Nil	U	A	U	∅	Bytes(0000)	OK	ACCEPT	credit 3 HAC, write A.k=7	0
+ABST-045	50	Deferred	Nil	U	A	U	∅	Bool(true)	CallExitInvalid	REJECT	no block commit	0
+ABST-046	50	Deferred	Nil	U	A	U	∅	U8(1)	CallExitInvalid	REJECT	no block commit	0
+ABST-047	50	Deferred	Nil	U	A	U	∅	Bytes(01)	CallExitInvalid	REJECT	no block commit	0
+ABST-048	50	Deferred	Nil	U	A	U	∅	Tuple(0,0)	CastBeFnRetvFail	REJECT	no block commit	0
+ABST-049	55	PermitHAC	Address+Bytes(encoded HAC)	A	A	A	A	Nil	OK	ACCEPT	primary delivery, write A.k=7	1
+ABST-050	55	PermitHAC	Address+Bytes(encoded HAC)	A	A	A	A	Bool(false)	OK	ACCEPT	primary delivery, write A.k=7	1
+ABST-051	55	PermitHAC	Address+Bytes(encoded HAC)	A	A	A	A	U8(0)	OK	ACCEPT	primary delivery, write A.k=7	1
+ABST-052	55	PermitHAC	Address+Bytes(encoded HAC)	A	A	A	A	Bytes(0000)	OK	ACCEPT	primary delivery, write A.k=7	1
+ABST-053	55	PermitHAC	Address+Bytes(encoded HAC)	A	A	A	A	Bool(true)	Revert	ACCEPT	undo primary delivery, P pays F 11 zhu	2
+ABST-054	55	PermitHAC	Address+Bytes(encoded HAC)	A	A	A	A	U8(1)	CallExitInvalid	REJECT	no block commit	1
+ABST-055	55	PermitHAC	Address+Bytes(encoded HAC)	A	A	A	A	Bytes(01)	CallExitInvalid	REJECT	no block commit	1
+ABST-056	55	PermitHAC	Address+Bytes(encoded HAC)	A	A	A	A	Tuple(0,0)	CastBeFnRetvFail	REJECT	no block commit	1
+ABST-057	55	PermitHAC	Address+Bytes(encoded HAC)	U	A	U	A	Nil	OK	ACCEPT	primary delivery, write A.k=7	1
+ABST-058	55	PermitHAC	Address+Bytes(encoded HAC)	U	A	U	A	Bool(false)	OK	ACCEPT	primary delivery, write A.k=7	1
+ABST-059	55	PermitHAC	Address+Bytes(encoded HAC)	U	A	U	A	U8(0)	OK	ACCEPT	primary delivery, write A.k=7	1
+ABST-060	55	PermitHAC	Address+Bytes(encoded HAC)	U	A	U	A	Bytes(0000)	OK	ACCEPT	primary delivery, write A.k=7	1
+ABST-061	55	PermitHAC	Address+Bytes(encoded HAC)	U	A	U	A	Bool(true)	Revert	ACCEPT	undo primary delivery, P pays F 11 zhu	2
+ABST-062	55	PermitHAC	Address+Bytes(encoded HAC)	U	A	U	A	U8(1)	CallExitInvalid	REJECT	no block commit	1
+ABST-063	55	PermitHAC	Address+Bytes(encoded HAC)	U	A	U	A	Bytes(01)	CallExitInvalid	REJECT	no block commit	1
+ABST-064	55	PermitHAC	Address+Bytes(encoded HAC)	U	A	U	A	Tuple(0,0)	CastBeFnRetvFail	REJECT	no block commit	1
+ABST-065	56	PermitSAT	Address+U64(3)	A	A	A	A	Nil	OK	ACCEPT	primary delivery, write A.k=7	1
+ABST-066	56	PermitSAT	Address+U64(3)	A	A	A	A	Bool(false)	OK	ACCEPT	primary delivery, write A.k=7	1
+ABST-067	56	PermitSAT	Address+U64(3)	A	A	A	A	U8(0)	OK	ACCEPT	primary delivery, write A.k=7	1
+ABST-068	56	PermitSAT	Address+U64(3)	A	A	A	A	Bytes(0000)	OK	ACCEPT	primary delivery, write A.k=7	1
+ABST-069	56	PermitSAT	Address+U64(3)	A	A	A	A	Bool(true)	Revert	ACCEPT	undo primary delivery, P pays F 11 zhu	2
+ABST-070	56	PermitSAT	Address+U64(3)	A	A	A	A	U8(1)	CallExitInvalid	REJECT	no block commit	1
+ABST-071	56	PermitSAT	Address+U64(3)	A	A	A	A	Bytes(01)	CallExitInvalid	REJECT	no block commit	1
+ABST-072	56	PermitSAT	Address+U64(3)	A	A	A	A	Tuple(0,0)	CastBeFnRetvFail	REJECT	no block commit	1
+ABST-073	56	PermitSAT	Address+U64(3)	U	A	U	A	Nil	OK	ACCEPT	primary delivery, write A.k=7	1
+ABST-074	56	PermitSAT	Address+U64(3)	U	A	U	A	Bool(false)	OK	ACCEPT	primary delivery, write A.k=7	1
+ABST-075	56	PermitSAT	Address+U64(3)	U	A	U	A	U8(0)	OK	ACCEPT	primary delivery, write A.k=7	1
+ABST-076	56	PermitSAT	Address+U64(3)	U	A	U	A	Bytes(0000)	OK	ACCEPT	primary delivery, write A.k=7	1
+ABST-077	56	PermitSAT	Address+U64(3)	U	A	U	A	Bool(true)	Revert	ACCEPT	undo primary delivery, P pays F 11 zhu	2
+ABST-078	56	PermitSAT	Address+U64(3)	U	A	U	A	U8(1)	CallExitInvalid	REJECT	no block commit	1
+ABST-079	56	PermitSAT	Address+U64(3)	U	A	U	A	Bytes(01)	CallExitInvalid	REJECT	no block commit	1
+ABST-080	56	PermitSAT	Address+U64(3)	U	A	U	A	Tuple(0,0)	CastBeFnRetvFail	REJECT	no block commit	1
+ABST-081	57	PermitHACD	Address+U32(2)+Bytes(D2‖D1)	A	A	A	A	Nil	OK	ACCEPT	primary delivery, write A.k=7	1
+ABST-082	57	PermitHACD	Address+U32(2)+Bytes(D2‖D1)	A	A	A	A	Bool(false)	OK	ACCEPT	primary delivery, write A.k=7	1
+ABST-083	57	PermitHACD	Address+U32(2)+Bytes(D2‖D1)	A	A	A	A	U8(0)	OK	ACCEPT	primary delivery, write A.k=7	1
+ABST-084	57	PermitHACD	Address+U32(2)+Bytes(D2‖D1)	A	A	A	A	Bytes(0000)	OK	ACCEPT	primary delivery, write A.k=7	1
+ABST-085	57	PermitHACD	Address+U32(2)+Bytes(D2‖D1)	A	A	A	A	Bool(true)	Revert	ACCEPT	undo primary delivery, P pays F 11 zhu	2
+ABST-086	57	PermitHACD	Address+U32(2)+Bytes(D2‖D1)	A	A	A	A	U8(1)	CallExitInvalid	REJECT	no block commit	1
+ABST-087	57	PermitHACD	Address+U32(2)+Bytes(D2‖D1)	A	A	A	A	Bytes(01)	CallExitInvalid	REJECT	no block commit	1
+ABST-088	57	PermitHACD	Address+U32(2)+Bytes(D2‖D1)	A	A	A	A	Tuple(0,0)	CastBeFnRetvFail	REJECT	no block commit	1
+ABST-089	57	PermitHACD	Address+U32(2)+Bytes(D2‖D1)	U	A	U	A	Nil	OK	ACCEPT	primary delivery, write A.k=7	1
+ABST-090	57	PermitHACD	Address+U32(2)+Bytes(D2‖D1)	U	A	U	A	Bool(false)	OK	ACCEPT	primary delivery, write A.k=7	1
+ABST-091	57	PermitHACD	Address+U32(2)+Bytes(D2‖D1)	U	A	U	A	U8(0)	OK	ACCEPT	primary delivery, write A.k=7	1
+ABST-092	57	PermitHACD	Address+U32(2)+Bytes(D2‖D1)	U	A	U	A	Bytes(0000)	OK	ACCEPT	primary delivery, write A.k=7	1
+ABST-093	57	PermitHACD	Address+U32(2)+Bytes(D2‖D1)	U	A	U	A	Bool(true)	Revert	ACCEPT	undo primary delivery, P pays F 11 zhu	2
+ABST-094	57	PermitHACD	Address+U32(2)+Bytes(D2‖D1)	U	A	U	A	U8(1)	CallExitInvalid	REJECT	no block commit	1
+ABST-095	57	PermitHACD	Address+U32(2)+Bytes(D2‖D1)	U	A	U	A	Bytes(01)	CallExitInvalid	REJECT	no block commit	1
+ABST-096	57	PermitHACD	Address+U32(2)+Bytes(D2‖D1)	U	A	U	A	Tuple(0,0)	CastBeFnRetvFail	REJECT	no block commit	1
+ABST-097	58	PermitAsset	Address+U64(1025)+U64(3)	A	A	A	A	Nil	OK	ACCEPT	primary delivery, write A.k=7	1
+ABST-098	58	PermitAsset	Address+U64(1025)+U64(3)	A	A	A	A	Bool(false)	OK	ACCEPT	primary delivery, write A.k=7	1
+ABST-099	58	PermitAsset	Address+U64(1025)+U64(3)	A	A	A	A	U8(0)	OK	ACCEPT	primary delivery, write A.k=7	1
+ABST-100	58	PermitAsset	Address+U64(1025)+U64(3)	A	A	A	A	Bytes(0000)	OK	ACCEPT	primary delivery, write A.k=7	1
+ABST-101	58	PermitAsset	Address+U64(1025)+U64(3)	A	A	A	A	Bool(true)	Revert	ACCEPT	undo primary delivery, P pays F 11 zhu	2
+ABST-102	58	PermitAsset	Address+U64(1025)+U64(3)	A	A	A	A	U8(1)	CallExitInvalid	REJECT	no block commit	1
+ABST-103	58	PermitAsset	Address+U64(1025)+U64(3)	A	A	A	A	Bytes(01)	CallExitInvalid	REJECT	no block commit	1
+ABST-104	58	PermitAsset	Address+U64(1025)+U64(3)	A	A	A	A	Tuple(0,0)	CastBeFnRetvFail	REJECT	no block commit	1
+ABST-105	58	PermitAsset	Address+U64(1025)+U64(3)	U	A	U	A	Nil	OK	ACCEPT	primary delivery, write A.k=7	1
+ABST-106	58	PermitAsset	Address+U64(1025)+U64(3)	U	A	U	A	Bool(false)	OK	ACCEPT	primary delivery, write A.k=7	1
+ABST-107	58	PermitAsset	Address+U64(1025)+U64(3)	U	A	U	A	U8(0)	OK	ACCEPT	primary delivery, write A.k=7	1
+ABST-108	58	PermitAsset	Address+U64(1025)+U64(3)	U	A	U	A	Bytes(0000)	OK	ACCEPT	primary delivery, write A.k=7	1
+ABST-109	58	PermitAsset	Address+U64(1025)+U64(3)	U	A	U	A	Bool(true)	Revert	ACCEPT	undo primary delivery, P pays F 11 zhu	2
+ABST-110	58	PermitAsset	Address+U64(1025)+U64(3)	U	A	U	A	U8(1)	CallExitInvalid	REJECT	no block commit	1
+ABST-111	58	PermitAsset	Address+U64(1025)+U64(3)	U	A	U	A	Bytes(01)	CallExitInvalid	REJECT	no block commit	1
+ABST-112	58	PermitAsset	Address+U64(1025)+U64(3)	U	A	U	A	Tuple(0,0)	CastBeFnRetvFail	REJECT	no block commit	1
+ABST-113	65	PayableHAC	Address+Bytes(encoded HAC)	A	A	A	A	Nil	OK	ACCEPT	primary delivery, write A.k=7	1
+ABST-114	65	PayableHAC	Address+Bytes(encoded HAC)	A	A	A	A	Bool(false)	OK	ACCEPT	primary delivery, write A.k=7	1
+ABST-115	65	PayableHAC	Address+Bytes(encoded HAC)	A	A	A	A	U8(0)	OK	ACCEPT	primary delivery, write A.k=7	1
+ABST-116	65	PayableHAC	Address+Bytes(encoded HAC)	A	A	A	A	Bytes(0000)	OK	ACCEPT	primary delivery, write A.k=7	1
+ABST-117	65	PayableHAC	Address+Bytes(encoded HAC)	A	A	A	A	Bool(true)	Revert	ACCEPT	undo primary delivery, P pays F 11 zhu	2
+ABST-118	65	PayableHAC	Address+Bytes(encoded HAC)	A	A	A	A	U8(1)	CallExitInvalid	REJECT	no block commit	1
+ABST-119	65	PayableHAC	Address+Bytes(encoded HAC)	A	A	A	A	Bytes(01)	CallExitInvalid	REJECT	no block commit	1
+ABST-120	65	PayableHAC	Address+Bytes(encoded HAC)	A	A	A	A	Tuple(0,0)	CastBeFnRetvFail	REJECT	no block commit	1
+ABST-121	65	PayableHAC	Address+Bytes(encoded HAC)	U	A	U	A	Nil	OK	ACCEPT	primary delivery, write A.k=7	1
+ABST-122	65	PayableHAC	Address+Bytes(encoded HAC)	U	A	U	A	Bool(false)	OK	ACCEPT	primary delivery, write A.k=7	1
+ABST-123	65	PayableHAC	Address+Bytes(encoded HAC)	U	A	U	A	U8(0)	OK	ACCEPT	primary delivery, write A.k=7	1
+ABST-124	65	PayableHAC	Address+Bytes(encoded HAC)	U	A	U	A	Bytes(0000)	OK	ACCEPT	primary delivery, write A.k=7	1
+ABST-125	65	PayableHAC	Address+Bytes(encoded HAC)	U	A	U	A	Bool(true)	Revert	ACCEPT	undo primary delivery, P pays F 11 zhu	2
+ABST-126	65	PayableHAC	Address+Bytes(encoded HAC)	U	A	U	A	U8(1)	CallExitInvalid	REJECT	no block commit	1
+ABST-127	65	PayableHAC	Address+Bytes(encoded HAC)	U	A	U	A	Bytes(01)	CallExitInvalid	REJECT	no block commit	1
+ABST-128	65	PayableHAC	Address+Bytes(encoded HAC)	U	A	U	A	Tuple(0,0)	CastBeFnRetvFail	REJECT	no block commit	1
+ABST-129	66	PayableSAT	Address+U64(3)	A	A	A	A	Nil	OK	ACCEPT	primary delivery, write A.k=7	1
+ABST-130	66	PayableSAT	Address+U64(3)	A	A	A	A	Bool(false)	OK	ACCEPT	primary delivery, write A.k=7	1
+ABST-131	66	PayableSAT	Address+U64(3)	A	A	A	A	U8(0)	OK	ACCEPT	primary delivery, write A.k=7	1
+ABST-132	66	PayableSAT	Address+U64(3)	A	A	A	A	Bytes(0000)	OK	ACCEPT	primary delivery, write A.k=7	1
+ABST-133	66	PayableSAT	Address+U64(3)	A	A	A	A	Bool(true)	Revert	ACCEPT	undo primary delivery, P pays F 11 zhu	2
+ABST-134	66	PayableSAT	Address+U64(3)	A	A	A	A	U8(1)	CallExitInvalid	REJECT	no block commit	1
+ABST-135	66	PayableSAT	Address+U64(3)	A	A	A	A	Bytes(01)	CallExitInvalid	REJECT	no block commit	1
+ABST-136	66	PayableSAT	Address+U64(3)	A	A	A	A	Tuple(0,0)	CastBeFnRetvFail	REJECT	no block commit	1
+ABST-137	66	PayableSAT	Address+U64(3)	U	A	U	A	Nil	OK	ACCEPT	primary delivery, write A.k=7	1
+ABST-138	66	PayableSAT	Address+U64(3)	U	A	U	A	Bool(false)	OK	ACCEPT	primary delivery, write A.k=7	1
+ABST-139	66	PayableSAT	Address+U64(3)	U	A	U	A	U8(0)	OK	ACCEPT	primary delivery, write A.k=7	1
+ABST-140	66	PayableSAT	Address+U64(3)	U	A	U	A	Bytes(0000)	OK	ACCEPT	primary delivery, write A.k=7	1
+ABST-141	66	PayableSAT	Address+U64(3)	U	A	U	A	Bool(true)	Revert	ACCEPT	undo primary delivery, P pays F 11 zhu	2
+ABST-142	66	PayableSAT	Address+U64(3)	U	A	U	A	U8(1)	CallExitInvalid	REJECT	no block commit	1
+ABST-143	66	PayableSAT	Address+U64(3)	U	A	U	A	Bytes(01)	CallExitInvalid	REJECT	no block commit	1
+ABST-144	66	PayableSAT	Address+U64(3)	U	A	U	A	Tuple(0,0)	CastBeFnRetvFail	REJECT	no block commit	1
+ABST-145	67	PayableHACD	Address+U32(2)+Bytes(D2‖D1)	A	A	A	A	Nil	OK	ACCEPT	primary delivery, write A.k=7	1
+ABST-146	67	PayableHACD	Address+U32(2)+Bytes(D2‖D1)	A	A	A	A	Bool(false)	OK	ACCEPT	primary delivery, write A.k=7	1
+ABST-147	67	PayableHACD	Address+U32(2)+Bytes(D2‖D1)	A	A	A	A	U8(0)	OK	ACCEPT	primary delivery, write A.k=7	1
+ABST-148	67	PayableHACD	Address+U32(2)+Bytes(D2‖D1)	A	A	A	A	Bytes(0000)	OK	ACCEPT	primary delivery, write A.k=7	1
+ABST-149	67	PayableHACD	Address+U32(2)+Bytes(D2‖D1)	A	A	A	A	Bool(true)	Revert	ACCEPT	undo primary delivery, P pays F 11 zhu	2
+ABST-150	67	PayableHACD	Address+U32(2)+Bytes(D2‖D1)	A	A	A	A	U8(1)	CallExitInvalid	REJECT	no block commit	1
+ABST-151	67	PayableHACD	Address+U32(2)+Bytes(D2‖D1)	A	A	A	A	Bytes(01)	CallExitInvalid	REJECT	no block commit	1
+ABST-152	67	PayableHACD	Address+U32(2)+Bytes(D2‖D1)	A	A	A	A	Tuple(0,0)	CastBeFnRetvFail	REJECT	no block commit	1
+ABST-153	67	PayableHACD	Address+U32(2)+Bytes(D2‖D1)	U	A	U	A	Nil	OK	ACCEPT	primary delivery, write A.k=7	1
+ABST-154	67	PayableHACD	Address+U32(2)+Bytes(D2‖D1)	U	A	U	A	Bool(false)	OK	ACCEPT	primary delivery, write A.k=7	1
+ABST-155	67	PayableHACD	Address+U32(2)+Bytes(D2‖D1)	U	A	U	A	U8(0)	OK	ACCEPT	primary delivery, write A.k=7	1
+ABST-156	67	PayableHACD	Address+U32(2)+Bytes(D2‖D1)	U	A	U	A	Bytes(0000)	OK	ACCEPT	primary delivery, write A.k=7	1
+ABST-157	67	PayableHACD	Address+U32(2)+Bytes(D2‖D1)	U	A	U	A	Bool(true)	Revert	ACCEPT	undo primary delivery, P pays F 11 zhu	2
+ABST-158	67	PayableHACD	Address+U32(2)+Bytes(D2‖D1)	U	A	U	A	U8(1)	CallExitInvalid	REJECT	no block commit	1
+ABST-159	67	PayableHACD	Address+U32(2)+Bytes(D2‖D1)	U	A	U	A	Bytes(01)	CallExitInvalid	REJECT	no block commit	1
+ABST-160	67	PayableHACD	Address+U32(2)+Bytes(D2‖D1)	U	A	U	A	Tuple(0,0)	CastBeFnRetvFail	REJECT	no block commit	1
+ABST-161	68	PayableAsset	Address+U64(1025)+U64(3)	A	A	A	A	Nil	OK	ACCEPT	primary delivery, write A.k=7	1
+ABST-162	68	PayableAsset	Address+U64(1025)+U64(3)	A	A	A	A	Bool(false)	OK	ACCEPT	primary delivery, write A.k=7	1
+ABST-163	68	PayableAsset	Address+U64(1025)+U64(3)	A	A	A	A	U8(0)	OK	ACCEPT	primary delivery, write A.k=7	1
+ABST-164	68	PayableAsset	Address+U64(1025)+U64(3)	A	A	A	A	Bytes(0000)	OK	ACCEPT	primary delivery, write A.k=7	1
+ABST-165	68	PayableAsset	Address+U64(1025)+U64(3)	A	A	A	A	Bool(true)	Revert	ACCEPT	undo primary delivery, P pays F 11 zhu	2
+ABST-166	68	PayableAsset	Address+U64(1025)+U64(3)	A	A	A	A	U8(1)	CallExitInvalid	REJECT	no block commit	1
+ABST-167	68	PayableAsset	Address+U64(1025)+U64(3)	A	A	A	A	Bytes(01)	CallExitInvalid	REJECT	no block commit	1
+ABST-168	68	PayableAsset	Address+U64(1025)+U64(3)	A	A	A	A	Tuple(0,0)	CastBeFnRetvFail	REJECT	no block commit	1
+ABST-169	68	PayableAsset	Address+U64(1025)+U64(3)	U	A	U	A	Nil	OK	ACCEPT	primary delivery, write A.k=7	1
+ABST-170	68	PayableAsset	Address+U64(1025)+U64(3)	U	A	U	A	Bool(false)	OK	ACCEPT	primary delivery, write A.k=7	1
+ABST-171	68	PayableAsset	Address+U64(1025)+U64(3)	U	A	U	A	U8(0)	OK	ACCEPT	primary delivery, write A.k=7	1
+ABST-172	68	PayableAsset	Address+U64(1025)+U64(3)	U	A	U	A	Bytes(0000)	OK	ACCEPT	primary delivery, write A.k=7	1
+ABST-173	68	PayableAsset	Address+U64(1025)+U64(3)	U	A	U	A	Bool(true)	Revert	ACCEPT	undo primary delivery, P pays F 11 zhu	2
+ABST-174	68	PayableAsset	Address+U64(1025)+U64(3)	U	A	U	A	U8(1)	CallExitInvalid	REJECT	no block commit	1
+ABST-175	68	PayableAsset	Address+U64(1025)+U64(3)	U	A	U	A	Bytes(01)	CallExitInvalid	REJECT	no block commit	1
+ABST-176	68	PayableAsset	Address+U64(1025)+U64(3)	U	A	U	A	Tuple(0,0)	CastBeFnRetvFail	REJECT	no block commit	1

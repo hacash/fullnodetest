@@ -341,3 +341,29 @@ fn supply_audit_includes_blocks_above_the_durable_root() -> Ret<()> {
     assert!(report.summary.contains("held: 3.109 HAC"));
     Ok(())
 }
+
+#[test]
+#[cfg(feature = "redb")]
+fn diamond_index_is_fixed_at_initialization_but_samples_can_change() -> sys::Rerr {
+    for enabled in [false, true] {
+        let dir = tempfile::tempdir().unwrap();
+        let open = |form, sample| {
+            let mut s = fullnode::FullnodeSettings::new(fullnode::StoragePlan::persistent(
+                dir.path(),
+                fullnode::Backend::Redb,
+            ));
+            s.p2p.enable = false;
+            s.chain.diamond_form = form;
+            s.chain.options.recent_blocks = sample;
+            s.chain.options.average_fee_purity = sample;
+            fullnode::FullnodeConfig::new(s)?.open(application())
+        };
+        open(enabled, false)?.start()?.shutdown()?;
+        let err = open(!enabled, true)
+            .err()
+            .expect("must reject changing the index");
+        assert!(err.is("diamond_form_mismatch"), "{err}");
+        open(enabled, true)?.start()?.shutdown()?;
+    }
+    Ok(())
+}

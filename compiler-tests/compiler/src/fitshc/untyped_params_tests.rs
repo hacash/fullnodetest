@@ -12,7 +12,6 @@ use super::tests_common::{
     compile_err_untyped as compile_err, compile_ok_with_warnings as compile_ok,
 };
 use crate::contract::ContractSto;
-use crate::ir::FitOps;
 use crate::rt::FnParamShape;
 use field::Encode;
 
@@ -35,6 +34,23 @@ const TAIL: &str = "\n}\n";
 
 fn contract_of(body: &str) -> String {
     format!("{HEAD}{body}{TAIL}")
+}
+
+#[test]
+fn revert_is_byte_identical_to_return_true_in_hooks_and_splices() {
+    for body in [
+        "abstract PermitHAC(to: address, amount: bytes) { revert }",
+        "function inline deny() -> bool { revert }
+         function external check() -> bool { return deny() }",
+        "function inline deny(x: bool) -> bool { if x { revert } return false }
+         function external check(x: bool) -> bool { return deny(x) }",
+    ] {
+        let src = contract_of(body);
+        assert_eq!(
+            sto_of(&src).encode(),
+            sto_of(&src.replace("revert", "return true")).encode()
+        );
+    }
 }
 
 /// `function entry(x)` and the hand-written `param { x }` form must produce
@@ -292,7 +308,7 @@ fn untyped_param_body_roundtrips_through_decompile() {
             Ok(out) => out,
             Err(e) => panic!("recompile {text}: {e}"),
         };
-        let next = crate::ir::drop_irblock_wrap(irnodes.serialize().unwrap()).unwrap();
+        let next = crate::ir::encode_body(&irnodes).unwrap();
         assert_eq!(next, ircodes, "round-trip mismatch for body {body:?}");
     }
 }
@@ -360,14 +376,14 @@ contract Untyped {
     }
 
     // Compare a copy on the VM stack so the original reaches the actual
-    // Construct return boundary. No parsing of the revert message is needed.
+    // Construct return boundary. No parsing of the rejection message is needed.
     fn check_rejected_return(mut body: Vec<u8>, expected: &[u8]) {
         body.push(DUP as u8);
         body.extend_from_slice(expected);
         body.extend([EQ as u8, AST as u8]);
         let err = run(body).unwrap_err();
-        assert!(err.is_revert(), "{err}");
-        assert_eq!(err.code, ItrErrCode::ActCallRevert.sys_code(), "{err}");
+        assert!(err.is_fault(), "{err}");
+        assert_eq!(err.code, ItrErrCode::CallExitInvalid.sys_code(), "{err}");
     }
 
     /// entry(x): a scalar call data binds to x whole.

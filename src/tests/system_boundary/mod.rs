@@ -296,24 +296,29 @@ fn sys8_contract() -> String {
         "Sys8Contract",
         r#"
     function external ircode depth_recursive(n: u64) -> u64 {
-        if n == 0 {
-            return 0
-        }
-        var m = n - 1
-        var inner_val = depth_recursive(m)
-        return inner_val + 1
-    }
-
-    function external ircode depth_shallow(n: u64) -> u64 {
-        if n == 0 {
-            return 0
-        }
-        var m = n - 1
-        var inner_val = depth_shallow(m)
-        return inner_val + 1
+        if n == 0 { return 0 }
+        return self.depth_recursive(n - 1) + 1
     }
 "#,
     )
+}
+
+fn boundary_call(contract: &str, label: &str, gas_max: u8, body: &str) -> TestStep {
+    TestStep::CallContractFitsh {
+        description: label.into(),
+        password: "123457".into(),
+        fee: "1:248".into(),
+        gas_max,
+        lib_bindings: vec![("C".into(), contract.into())],
+        fit_body: format!("{body}\nreturn 0"),
+    }
+}
+
+fn confirm_boundary_call(label: &str) -> TestStep {
+    TestStep::Verify {
+        description: label.into(),
+        assertion: Assertion::SubmittedTxMined { offset_from_end: 0 },
+    }
 }
 
 fn sys9_contract() -> String {
@@ -756,38 +761,59 @@ pub fn register(registry: &mut TestRegistry) {
             TestStep::MintBlockDrain {
                 description: "Drain pool".to_string(),
             },
-            TestStep::SandboxCall {
-                description: "Set initial state: write_check(99)".to_string(),
-                contract_key: "Sys6Contract".to_string(),
-                function: "write_check".to_string(),
-                params: "99:u64".to_string(),
-            },
-            TestStep::Verify {
-                description: "Initial write successful".to_string(),
-                assertion: Assertion::ReturnEquals {
-                    expected: "99".to_string(),
-                },
-            },
-            TestStep::CallContractFitsh {
-                description: "Call write_check(777) with gas_max=1 (insufficient)".to_string(),
-                password: "123457".to_string(),
-                fee: "1:248".to_string(),
-                gas_max: 1,
-                lib_bindings: vec![("C".to_string(), "Sys6Contract".to_string())],
-                fit_body: "C.write_check(777)\nreturn 0".to_string(),
-            },
+            boundary_call(
+                "Sys6Contract",
+                "Seed storage and confirm the write",
+                64,
+                r#"
+                assert C.write_check(777) == 777
+                assert C.read_check() == 777
+                assert C.write_check(99) == 99
+                assert C.read_check() == 99
+            "#,
+            ),
             TestStep::MintBlock {
-                description: "Mint block; MainCall should fail due to low gas".to_string(),
+                description: "Commit the baseline".into(),
             },
+            confirm_boundary_call("Verify the initial write was mined"),
+            TestStep::ExpectStepFailure {
+                description: "Reject a minimal gas budget".into(),
+                error_contains: Some("OutOfGas(401): gas has run out".into()),
+                step: Box::new(boundary_call(
+                    "Sys6Contract",
+                    "Write with gas_max=1",
+                    1,
+                    "C.write_check(777)",
+                )),
+            },
+            // The same budget covers the write and read. Exhaust it in the loop afterwards.
+            boundary_call(
+                "Sys6Contract",
+                "Exhaust gas after replacing the value",
+                64,
+                r#"
+                assert C.write_check(777) == 777
+                assert C.read_check() == 777
+                var i = 0 as u64
+                while i < 20000 { i += 1 }
+            "#,
+            ),
             TestStep::Verify {
-                description: "Low-gas MainCall failed".to_string(),
+                description: "Reject specifically for exhausted gas".into(),
                 assertion: Assertion::TxFailure {
-                    error_contains: Some("gas".to_string()),
+                    error_contains: Some("OutOfGas(401): gas has run out".into()),
                 },
             },
-            TestStep::MintBlockDrain {
-                description: "Drain pool after failed tx".to_string(),
+            boundary_call(
+                "Sys6Contract",
+                "Read the committed baseline after rejection",
+                64,
+                "assert C.read_check() == 99",
+            ),
+            TestStep::MintBlock {
+                description: "Mint the rollback check".into(),
             },
+            confirm_boundary_call("Confirm the rollback check was mined"),
             TestStep::SandboxCall {
                 description: "Read storage after failed low-gas call".to_string(),
                 contract_key: "Sys6Contract".to_string(),
@@ -880,50 +906,63 @@ pub fn register(registry: &mut TestRegistry) {
             ExpectedOutcome::Failure,
             TestPriority::P2,
         ),
-        contracts: vec![make_contract_source("Sys8Contract", &sys8_contract())],
+        contracts: vec![
+            make_contract_source(
+                "Sys8Unqualified",
+                &simple_contract(
+                    "Sys8Unqualified",
+                    r#"
+    function external ircode depth_recursive(n: u64) -> u64 {
+        if n == 0 { return 0 }
+        return depth_recursive(n - 1) + 1
+    }
+"#,
+                ),
+            ),
+            make_contract_source("Sys8Contract", &sys8_contract()),
+        ],
         steps: vec![
+            TestStep::ExpectStepFailure {
+                description: "Reject an unqualified recursive call at compile time".into(),
+                error_contains: Some("not found: depth_recursive".into()),
+                step: Box::new(TestStep::DeployContract {
+                    contract_name: "Sys8Unqualified".into(),
+                    description: "Compile unqualified recursion".into(),
+                    gas_max: None,
+                }),
+            },
             TestStep::DeployContract {
-                contract_name: "Sys8Contract".to_string(),
-                description: "Deploy SYS.8 contract".to_string(),
+                contract_name: "Sys8Contract".into(),
+                description: "Deploy self-qualified recursion".into(),
                 gas_max: None,
             },
-            TestStep::Verify {
-                description: "Verify rejection: depth_recursive reference refused".to_string(),
-                assertion: Assertion::TxFailure {
-                    error_contains: Some("not found: depth_recursive".to_string()),
-                },
-            },
             TestStep::MintBlock {
-                description: "Mint deployment".to_string(),
+                description: "Mint qualified recursion".into(),
             },
-            TestStep::MintBlockDrain {
-                description: "Drain pool".to_string(),
+            // MainCall is depth 0. The first external frame is 1, and the cap is exclusive.
+            boundary_call(
+                "Sys8Contract",
+                "Return from the last permitted frame",
+                255,
+                r#"
+                assert C.depth_recursive(10) == 10
+                assert C.depth_recursive(30) == 30
+            "#,
+            ),
+            TestStep::MintBlock {
+                description: "Mint the recursion control".into(),
             },
-            TestStep::SandboxCall {
-                description: "Recurse depth=10 (shallow, always succeeds)".to_string(),
-                contract_key: "Sys8Contract".to_string(),
-                function: "depth_shallow".to_string(),
-                params: "10:u64".to_string(),
-            },
+            confirm_boundary_call("Confirm successful recursion up to depth 31"),
+            boundary_call(
+                "Sys8Contract",
+                "Attempt frame 32",
+                255,
+                "C.depth_recursive(31)",
+            ),
             TestStep::Verify {
-                description: "Shallow recursion: depth(10) = 10".to_string(),
-                assertion: Assertion::ReturnEquals {
-                    expected: "10".to_string(),
-                },
-            },
-            TestStep::SandboxCallHighGas {
-                description: "Recurse depth=30 (near typical call-depth limit)".to_string(),
-                contract_key: "Sys8Contract".to_string(),
-                function: "depth_recursive".to_string(),
-                params: "30:u64".to_string(),
-                gas_max: Some(64),
-            },
-            TestStep::Verify {
-                description:
-                    "Deep recursion: depth(30) = 30 if within limit; else TxFailure accepted"
-                        .to_string(),
-                assertion: Assertion::ReturnEquals {
-                    expected: "30".to_string(),
+                description: "Reject the first over-limit frame".into(),
+                assertion: Assertion::TxFailure {
+                    error_contains: Some("OutOfCallDepth(407)".into()),
                 },
             },
         ],
@@ -990,6 +1029,24 @@ pub fn register(registry: &mut TestRegistry) {
                     expected: "0".to_string(),
                 },
             },
+            TestStep::CallContractFitsh {
+                description: "Check memory isolation and commit three storage entries".into(),
+                password: "123457".into(), fee: "1:248".into(), gas_max: 128,
+                lib_bindings: vec![("Sys".into(), "Sys9Contract".into())],
+                fit_body: "assert Sys.get_memory_count(3 as u64) == 0\nassert Sys.heavy_storage_puts(3 as u64) == 3\nreturn 0".into(),
+            },
+            TestStep::MintBlock { description: "Commit storage writes".into() },
+            TestStep::Verify { description: "Confirm storage write".into(),
+                assertion: Assertion::SubmittedTxMined {offset_from_end: 0} },
+            TestStep::CallContractFitsh {
+                description: "Check persistent storage across transactions".into(),
+                password: "123457".into(), fee: "1:248".into(), gas_max: 128,
+                lib_bindings: vec![("Sys".into(), "Sys9Contract".into())],
+                fit_body: "assert Sys:get_storage_count(3 as u64) == 3\nreturn 0".into(),
+            },
+            TestStep::MintBlock { description: "Commit persistence assertion".into() },
+            TestStep::Verify { description: "Confirm persistence assertion".into(),
+                assertion: Assertion::SubmittedTxMined {offset_from_end: 0} },
         ],
     }));
 

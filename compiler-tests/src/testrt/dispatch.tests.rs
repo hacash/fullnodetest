@@ -12,3 +12,7 @@ pub(super) fn pack_tuple(items: Vec<Value>) -> Value {
         },
     }
 }
+
+#[cfg(test)]
+#[path = "maincall_arity.rs"]
+mod maincall_arity;

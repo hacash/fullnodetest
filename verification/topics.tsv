@@ -1,0 +1,77 @@
+topic	subject	cases	MATCH	MISMATCH	INCOMPLETE	BLOCKED	MAIN	HIST	MODEL	LOCAL	focal_blocks
+HOOK	Transfer hooks and P2SH	52	52	0	0	0	49	0	3	0	51
+CODE	Deployment, upgrades and inheritance	52	52	0	0	0	51	0	1	0	51
+CALL	Contract calls, libraries and frames	52	52	0	0	0	46	0	6	0	52
+INT	Intents, volatile state and deferred execution	46	46	0	0	0	46	0	0	0	46
+STORE	Persistent state and storage leases	42	42	0	0	0	40	0	2	0	42
+ENV	Host queries and execution environment	42	42	0	0	0	42	0	0	0	42
+IR	IR control flow and computation	36	34	1	1	0	33	0	3	0	34
+NUM	Integer and financial operations	32	32	0	0	0	32	0	0	0	32
+AST	Conditions, selection and fallback	44	43	0	1	0	36	0	7	1	43
+GAS	Gas reservation, refund and burn	32	32	0	0	0	27	3	2	0	30
+TX	Identity, signatures and admission	77	76	0	1	0	67	7	3	0	77
+BLK	Block admission and settlement	36	36	0	0	0	23	8	5	0	36
+TEX	Exchange, escrow and settlement	44	44	0	0	0	43	1	0	0	44
+ASSET	Asset issuance and transfers	32	32	0	0	0	31	1	0	0	32
+CHN	Channels and interest	32	32	0	0	0	30	0	2	0	32
+DIA	Diamond minting and transfers	32	24	0	8	0	22	8	1	1	24
+INS	Inscriptions and charges	32	31	0	1	0	32	0	0	0	32
+PAY	Payments and balances	50	49	0	1	0	38	5	7	0	50
+CBK	Repeated payments, shared intents and deferred queues	65	65	0	0	0	65	0	0	0	65
+LNK	Provider changes and multiple revisions	64	64	0	0	0	64	0	0	0	64
+XIT	IR results across callback and payment boundaries	66	66	0	0	0	66	0	0	0	66
+SIG	Signature origins and dynamic payment authority	52	52	0	0	0	52	0	0	0	52
+ALS	Shared arguments across Pure calls and replacement	51	51	0	0	0	51	0	0	0	51
+SET	Script deposits, upgrades and contract release	60	60	0	0	0	0	0	60	0	60
+LSE	Rent, rollback and confirmation over time	56	56	0	0	0	56	0	0	0	56
+CAP	HVM limits and ordered resource failures	55	55	0	0	0	45	0	10	0	55
+NET	Split payments and rounded entitlements	54	54	0	0	0	54	0	0	0	54
+GAT	Nested asset guards and fee solvency	57	57	0	0	0	57	0	0	0	57
+MIX	Multi-asset clearing and ownership histories	60	60	0	0	0	60	0	0	0	60
+ERA	Authorization and settlement across height switches	54	54	0	0	0	20	34	0	0	54
+LIF	Script bookings, receipts and staggered upgrades	60	60	0	0	0	60	0	0	0	60
+RLY	Permission changes across a payment and its callbacks	82	82	0	0	0	0	0	82	0	82
+BUD	Block pricing, old approval and later consumers	58	58	0	0	0	0	0	58	0	58
+HLD	Contract custody, inscription and cooldown	64	64	0	0	0	64	0	0	0	64
+FRC	Channel interest, balance precision and callback timing	72	72	0	0	0	72	0	0	0	72
+RBT	Deletion, retry, gas and fee solvency	80	80	0	0	0	80	0	0	0	80
+MAP	Receipt migration at the status capacity boundary	72	72	0	0	0	0	0	72	0	72
+DRN	Callback cost after a whole payment group reverts	108	108	0	0	0	108	0	0	0	108
+CLM	Cumulative awards across successive settlements	84	84	0	0	0	84	0	0	0	84
+ENT	IR entry stacks and typed exits	66	66	0	0	0	0	0	66	0	66
+RNT	Recursive calls and overlapping allowance writes	88	88	0	0	0	0	0	88	0	88
+BND	Intent bindings during delegation and replacement	72	72	0	0	0	0	0	72	0	72
+LCK	Repeated script payments through a shared library	112	112	0	0	0	0	0	112	0	112
+PRV	Inherited approval and evolving quote providers	100	100	0	0	0	0	0	100	0	100
+FUS	Nested reservations and ordered settlement after an upgrade	80	80	0	0	0	0	0	80	0	80
+CLR	Reciprocal deliveries and published credit exposure	80	80	0	0	0	0	0	80	0	80
+MND	Beneficiary changes and separate authority to pay	84	84	0	0	0	0	0	84	0	84
+DUE	Filing rights across expiry and recovery	80	80	0	0	0	0	0	80	0	80
+VST	Historic entitlements and the price of a later claim	92	92	0	0	0	0	0	92	0	92
+TTL	Named title at exchange close and later collection	115	115	0	0	0	0	0	115	0	115
+TAG	Equal payments and distinct order identities	88	88	0	0	0	0	0	88	0	88
+RQA	Repeated recursive debits and service limits	74	74	0	0	0	0	0	74	0	74
+GRT	Revocation and renewal of a script payment grant	90	90	0	0	0	0	0	90	0	90
+EVO	Read continuity and receipt migration across dependent upgrades	72	72	0	0	0	0	0	72	0	72
+ORD	Callback order and payment priority across batches	94	94	0	0	0	0	0	94	0	94
+UPR	Reservation exercise inside an upgrade approval	73	73	0	0	0	0	0	73	0	73
+PEN	Script renewal and collection of funded invoices	80	80	0	0	0	0	0	80	0	80
+ATM	Atomic exchange and per-order compensation	68	68	0	0	0	0	0	68	0	68
+TRI	Three scripts sharing a changing capacity limit	101	101	0	0	0	0	0	101	0	101
+LMR	Lock retries and receiver settlement	81	81	0	0	0	0	0	81	0	81
+DMC	Two-sided asset receipts and reverse settlement	84	84	0	0	0	0	0	84	0	84
+RDM	Redemption credits and final fee liquidity	82	82	0	0	0	0	0	82	0	82
+RCL	Counter restoration and library call costs	84	26	0	0	58	0	0	84	0	84
+HFL	Wages, reimbursed payments and cash on hand	89	89	0	0	0	0	0	89	0	89
+EDT	Booked quantities across a selector change	72	72	0	0	0	0	0	72	0	72
+RXP	Lease renewal and check-in across expiry	72	72	0	0	0	0	0	72	0	72
+SGX	Script grants, payment windows and repeated proofs	74	74	0	0	0	0	0	74	0	74
+LIV	Live quotes and the last debit	100	100	0	0	0	0	0	100	0	100
+PIV	Script approval of a split payment	83	83	0	0	0	0	0	83	0	83
+RDR	Saved quantities and fresh library calls	78	78	0	0	0	0	0	78	0	78
+TIL	Message limits and the price paid at audit	74	74	0	0	0	0	0	74	0	74
+DBL	Named reservations after a recursive count	82	82	0	0	0	0	0	82	0	82
+RSP	One grant and two script payments	82	82	0	0	0	0	0	82	0	82
+HND	Inherited dispatch after a balance-sensitive edit	80	80	0	0	0	0	0	80	0	80
+RID	Fresh approval or a copied price stamp	83	83	0	0	0	0	0	83	0	83
+OBS	Live host predicates after a title transfer	64	64	0	0	0	0	0	64	0	64

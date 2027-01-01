@@ -105,8 +105,16 @@ fn call_fitsh(
     }
 }
 
-fn simulate_fitsh(description: &str, bindings: Vec<(&str, &str)>, fit_body: String) -> TestStep {
-    TestStep::SimulateContractFitsh {
+fn check_state(description: &str, bindings: Vec<(&str, &str)>, fit_body: String) -> Vec<TestStep> {
+    if !keep_sandbox() {
+        return super::chain_queries::signed_check(call_fitsh(
+            description,
+            MAIN_PWD,
+            bindings,
+            fit_body,
+        ));
+    }
+    vec![TestStep::SimulateContractFitsh {
         description: description.to_string(),
         password: MAIN_PWD.to_string(),
         fee: FEE.to_string(),
@@ -116,7 +124,7 @@ fn simulate_fitsh(description: &str, bindings: Vec<(&str, &str)>, fit_body: Stri
             .map(|(lib, contract)| (lib.to_string(), contract.to_string()))
             .collect(),
         fit_body,
-    }
+    }]
 }
 
 fn expect_step_failure(
@@ -257,8 +265,8 @@ fn check_hac_sat_state(
     zhu: u64,
     lp_a_shares: u64,
     lp_b_shares: u64,
-) -> TestStep {
-    simulate_fitsh(
+) -> Vec<TestStep> {
+    check_state(
         description,
         vec![("HacSwap", contract)],
         hac_sat_state_body(shares, sat, zhu, lp_a_shares, lp_b_shares),
@@ -297,8 +305,8 @@ return 0
     )
 }
 
-fn check_asset_pair_state(description: &str, asset: u64, zhu: u64, lp: u64) -> TestStep {
-    simulate_fitsh(
+fn check_asset_pair_state(description: &str, asset: u64, zhu: u64, lp: u64) -> Vec<TestStep> {
+    check_state(
         description,
         vec![("Pair", "Asset1001HacPair")],
         asset_pair_state_body(asset, zhu, lp),
@@ -316,7 +324,7 @@ fn seed_two_pools() -> Vec<TestStep> {
         hac_sat_add_liquidity_body(1_000, 100_000_000, 100_000_000),
     ));
     steps.extend(mint_ok("HAC/SAT seed liquidity"));
-    steps.push(check_hac_sat_state(
+    steps.extend(check_hac_sat_state(
         "HacSatAMM",
         "State after HAC/SAT seed",
         100_000_000,
@@ -334,7 +342,7 @@ fn seed_two_pools() -> Vec<TestStep> {
         asset_hac_seed_body(),
     ));
     steps.extend(mint_ok("Asset/HAC seed liquidity"));
-    steps.push(check_asset_pair_state(
+    steps.extend(check_asset_pair_state(
         "State after Asset/HAC seed",
         500_000_000,
         100_000_000,
@@ -356,7 +364,7 @@ fn multiuser_lp_case() -> SimpleTestCase {
         hac_sat_add_liquidity_body(1_000, 100_000_000, 100_000_000),
     ));
     steps.extend(mint_ok("LP A initial liquidity"));
-    steps.push(check_hac_sat_state(
+    steps.extend(check_hac_sat_state(
         "HacSatAMM",
         "State after LP A initial liquidity",
         100_000_000,
@@ -374,7 +382,7 @@ fn multiuser_lp_case() -> SimpleTestCase {
         hac_sat_add_liquidity_body(1_000, 100_000_000, 100_000_000),
     ));
     steps.extend(mint_ok("LP B equal-ratio liquidity"));
-    steps.push(check_hac_sat_state(
+    steps.extend(check_hac_sat_state(
         "HacSatAMM",
         "State after LP B equal-ratio liquidity",
         200_000_000,
@@ -399,7 +407,7 @@ fn multiuser_lp_case() -> SimpleTestCase {
         hac_sat_sell_body(50, 5_000_000, 5_381_109),
     ));
     steps.extend(mint_ok("trader sell 50 SAT"));
-    steps.push(check_hac_sat_state(
+    steps.extend(check_hac_sat_state(
         "HacSatAMM",
         "State after buy+sell fee accrual",
         200_000_000,
@@ -427,7 +435,7 @@ return 0
     steps.extend(admission_expected_failure(
         "direct donation without prepare",
     ));
-    steps.push(check_hac_sat_state(
+    steps.extend(check_hac_sat_state(
         "HacSatAMM",
         "Rollback state after rejected direct donation",
         200_000_000,
@@ -454,7 +462,7 @@ return 0
         .to_string(),
     ));
     steps.extend(mint_ok("LP A partial withdraw"));
-    steps.push(check_hac_sat_state(
+    steps.extend(check_hac_sat_state(
         "HacSatAMM",
         "State after LP A partial withdraw",
         150_000_000,
@@ -480,7 +488,7 @@ return 0
         .to_string(),
     ));
     steps.extend(mint_ok("LP B full withdraw"));
-    steps.push(check_hac_sat_state(
+    steps.extend(check_hac_sat_state(
         "HacSatAMM",
         "State after LP B full withdraw",
         50_000_000,
@@ -497,7 +505,7 @@ return 0
         hac_sat_buy_body(1, 200_000, 104_972),
     ));
     steps.extend(mint_ok("post-withdraw small-reserve swap"));
-    steps.push(check_hac_sat_state(
+    steps.extend(check_hac_sat_state(
         "HacSatAMM",
         "Final state after small-reserve swap",
         50_000_000,
@@ -550,7 +558,7 @@ return 0
         ),
     ));
     steps.extend(mint_ok("SAT-HAC-Asset route"));
-    steps.push(check_hac_sat_state(
+    steps.extend(check_hac_sat_state(
         "HacSatAMM",
         "HAC/SAT state after successful route",
         100_000_000,
@@ -559,7 +567,7 @@ return 0
         100_000_000,
         0,
     ));
-    steps.push(check_asset_pair_state(
+    steps.extend(check_asset_pair_state(
         "Asset/HAC state after successful route",
         450_000_000,
         111_144_545,
@@ -597,7 +605,7 @@ return 0
     steps.extend(admission_expected_failure(
         "route rollback probe after successful route",
     ));
-    steps.push(check_hac_sat_state(
+    steps.extend(check_hac_sat_state(
         "HacSatAMM",
         "HAC/SAT state unchanged after rollback probe",
         100_000_000,
@@ -606,7 +614,7 @@ return 0
         100_000_000,
         0,
     ));
-    steps.push(check_asset_pair_state(
+    steps.extend(check_asset_pair_state(
         "Asset/HAC state unchanged after rollback probe",
         450_000_000,
         111_144_545,
@@ -657,7 +665,7 @@ return 0
         None,
     ));
     steps.extend(admission_expected_failure("mid-route second-hop slippage"));
-    steps.push(check_hac_sat_state(
+    steps.extend(check_hac_sat_state(
         "HacSatAMM",
         "HAC/SAT state rolled back after failed route",
         100_000_000,
@@ -666,7 +674,7 @@ return 0
         100_000_000,
         0,
     ));
-    steps.push(check_asset_pair_state(
+    steps.extend(check_asset_pair_state(
         "Asset/HAC state rolled back after failed route",
         500_000_000,
         100_000_000,
@@ -696,7 +704,7 @@ fn sandwich_slippage_case() -> SimpleTestCase {
         hac_sat_add_liquidity_body(1_000, 100_000_000, 100_000_000),
     ));
     steps.extend(mint_ok("sandwich seed liquidity"));
-    steps.push(check_hac_sat_state(
+    steps.extend(check_hac_sat_state(
         "HacSatAMM",
         "State before attacker front-run",
         100_000_000,
@@ -713,7 +721,7 @@ fn sandwich_slippage_case() -> SimpleTestCase {
         hac_sat_buy_body(200, 25_000_000, 24_925_000),
     ));
     steps.extend(mint_ok("attacker front-run buy"));
-    steps.push(check_hac_sat_state(
+    steps.extend(check_hac_sat_state(
         "HacSatAMM",
         "State after attacker front-run",
         100_000_000,
@@ -743,7 +751,7 @@ return 0
         None,
     ));
     steps.extend(admission_expected_failure("victim slippage guard"));
-    steps.push(check_hac_sat_state(
+    steps.extend(check_hac_sat_state(
         "HacSatAMM",
         "Victim failure leaves front-run state unchanged",
         100_000_000,
@@ -761,7 +769,7 @@ return 0
         hac_sat_sell_body(200, 1, 24_910_045),
     ));
     steps.extend(mint_ok("attacker back-run sell"));
-    steps.push(check_hac_sat_state(
+    steps.extend(check_hac_sat_state(
         "HacSatAMM",
         "Final sandwich state keeps fee in pool",
         100_000_000,

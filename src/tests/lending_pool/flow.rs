@@ -1168,7 +1168,7 @@ pub fn register(registry: &mut TestRegistry) {
                 lib_bindings: vec![("LendingPool".into(), "LendingPool".into())],
                 fit_body: r#"
 var pool = {{LendingPool}}
-var names = hacd_name_list(tx_main_addr(), 0x000000, 0x000001)
+var names = "YWAINS"
 assert size(names) == (6 as u64)
 transfer_hacd_to(pool, 0x01 ++ names)
 assert LendingPool.get_collateral(tx_main_addr()) == (1 as u64)
@@ -1222,7 +1222,7 @@ return 0
 var pool = {{LendingPool}}
 var r = LendingPool.prepare_withdraw_collateral(1 as u32)
 assert r == (0 as u32)
-var names = hacd_name_list(pool, 0x000000, 0x000001)
+var names = "YWAINS"
 assert size(names) == (6 as u64)
 transfer_hacd_from(pool, 0x01 ++ names)
 assert hacd_owner_addrs(0x01 ++ names) == tx_main_addr()

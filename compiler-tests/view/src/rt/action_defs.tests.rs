@@ -2,6 +2,7 @@
 #[test]
 fn fitsh_host_bindings_match_mainnet() {
     let catalog = hvm::hosts::host_catalog();
+    assert!(catalog.get_kind(0x0613).is_none());
     let mut kinds = std::collections::BTreeSet::new();
     for (family, defs) in [
         (Bytecode::ACTION as u8, ACTION_DEFS.as_slice()),
@@ -88,7 +89,6 @@ fn fitsh_host_surface_golden() {
             (0x0B, "sigset_at_least", Bool, 2),
             (0x11, "hacd_insc_num", U8, 1),
             (0x12, "hacd_insc_get", Bytes, 2),
-            (0x13, "hacd_name_list", Bytes, 3),
             (0x14, "hacd_owner_addrs", Bytes, 1),
             (0x15, "hacd_smelt", Bytes, 1),
             (0x16, "hacd_number_batch", Bytes, 1),

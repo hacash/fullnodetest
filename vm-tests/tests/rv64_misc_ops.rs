@@ -17,9 +17,7 @@ use c3lib::{Interp, Rv64};
 use fitsh_compiler::Bytecode;
 use fitsh_compiler::LxLg;
 use fitsh_compiler::ir::rv64::{ARENA_SIZE_MAX, Rv64Mode, lower_body_mode_arena};
-use fitsh_compiler::ir::{
-    FitIR, FitOps, IRNodeArray, IRNodeParam1, IRNodeParam1Single, IRNodeSingle,
-};
+use fitsh_compiler::ir::{FitIR, IRNodeArray, IRNodeParam1, IRNodeParam1Single, IRNodeSingle};
 use vm::rt::xop::encode_local_logic_mark;
 
 const MODES: [Rv64Mode; 3] = [Rv64Mode::Im, Rv64Mode::Imc, Rv64Mode::ImcRemap];
@@ -63,7 +61,6 @@ fn swap_ir(repl: Box<FitIR>, tpl: &str, r_slot: u8) -> IRNodeArray {
         if let Some(p) = ir.subs[i].as_param1_single() {
             if p.inst == Bytecode::PUT && p.para == r_slot {
                 let np = IRNodeParam1Single {
-                    hrtv: p.hrtv,
                     inst: p.inst,
                     para: p.para,
                     subx: repl,
@@ -79,7 +76,8 @@ fn swap_ir(repl: Box<FitIR>, tpl: &str, r_slot: u8) -> IRNodeArray {
 }
 
 fn run_ir_interp(ir: &IRNodeArray, input: &[u8]) -> Result<Vec<u8>, c3lib::InterpFault> {
-    let codes = ir.codegen().expect("ir codegen");
+    let vm = fitsh_compiler::ir::lower_body(ir).expect("ir lowering");
+    let codes = fitsh_compiler::ir::codegen(&vm).expect("ir codegen");
     Interp::from_body_codes(codes).run(input)
 }
 
@@ -125,7 +123,6 @@ fn agree_ir(ir: &IRNodeArray, input: &[u8], label: &str) {
 
 fn get_node(para: u8) -> Box<FitIR> {
     fitsh_compiler::ir::boxed(IRNodeParam1 {
-        hrtv: true,
         inst: Bytecode::GET,
         para,
         text: String::new(),
@@ -372,7 +369,6 @@ fn t1_sqrt_u64_matrix() {
         for &inst in &[Bytecode::SQRT, Bytecode::SQRTUP] {
             let ir = swap_ir(
                 fitsh_compiler::ir::boxed(IRNodeSingle {
-                    hrtv: true,
                     inst,
                     subx: get_node(1),
                 }),
@@ -389,10 +385,8 @@ fn t1_sqrt_narrow_widths_and_faults() {
     // u8 operand: isqrt(255)=15 (the narrow result keeps the input width)
     let ir = swap_ir(
         fitsh_compiler::ir::boxed(IRNodeSingle {
-            hrtv: true,
             inst: Bytecode::SQRT,
             subx: fitsh_compiler::ir::boxed(IRNodeSingle {
-                hrtv: true,
                 inst: Bytecode::CU8,
                 subx: get_node(1),
             }),
@@ -405,13 +399,10 @@ fn t1_sqrt_narrow_widths_and_faults() {
     // operand fault order: div-by-zero inside the sqrt operand → 90 both
     let ir = swap_ir(
         fitsh_compiler::ir::boxed(IRNodeSingle {
-            hrtv: true,
             inst: Bytecode::SQRT,
             subx: fitsh_compiler::ir::boxed(fitsh_compiler::ir::IRNodeDouble {
-                hrtv: true,
                 inst: Bytecode::DIV,
                 subx: fitsh_compiler::ir::boxed(fitsh_compiler::ir::IRNodeLeaf {
-                    hrtv: true,
                     inst: Bytecode::P1,
                     text: String::new(),
                 }),
@@ -450,7 +441,6 @@ fn t1_sqrt_u128_pair() {
         for &inst in &[Bytecode::SQRT, Bytecode::SQRTUP] {
             let ir = swap_ir(
                 fitsh_compiler::ir::boxed(IRNodeSingle {
-                    hrtv: true,
                     inst,
                     subx: get_node(1),
                 }),
@@ -470,7 +460,6 @@ const TPL_AB: &str = "var a = (byte(data, 0) as u64)\nvar b = (byte(data, 1) as 
 fn xlg_node(lg: LxLg, idx: u8, rhs: Box<FitIR>) -> Box<FitIR> {
     let mark = encode_local_logic_mark(lg, idx).unwrap();
     fitsh_compiler::ir::boxed(IRNodeParam1Single {
-        hrtv: true,
         inst: Bytecode::XLG,
         para: mark,
         subx: rhs,
@@ -529,10 +518,8 @@ fn t9_xlg_may_nil_lhs() {
     // BOTH sides may-Nil (rhs = local_x of the same conditional slot):
     // Nil x Nil compares equal (no fault), u64 x u64 numeric
     let getx1 = fitsh_compiler::ir::boxed(IRNodeSingle {
-        hrtv: true,
         inst: Bytecode::GETX,
         subx: fitsh_compiler::ir::boxed(fitsh_compiler::ir::IRNodeLeaf {
-            hrtv: true,
             inst: Bytecode::P1,
             text: String::new(),
         }),

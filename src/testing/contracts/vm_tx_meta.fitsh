@@ -143,56 +143,17 @@ contract VmTxMeta {
         return 1
     }
 
-    // hacd_name_list is paged by a 3-byte page/limit pair over the address's own
-    // diamond names, each of which is 6 bytes. A contract address owns no
-    // diamonds, while the genesis account owns thousands of them, so both the
-    // empty answer and real paging are observable.
-    function external hacd_name_list_paging() -> u64 {
-        // page and limit are 3-byte Uint3 on the wire
-        var page0 = "\x00\x00\x00"
-        var page1 = "\x00\x00\x01"
-        var farpage = "\x00\xff\xff"
-        var limit0 = "\x00\x00\x00"
-        var limit1 = "\x00\x00\x01"
-        var limit7 = "\x00\x00\x07"
-        var limit8 = "\x00\x00\x08"
-        // an address that owns no diamonds answers with the empty list
-        assert size(hacd_name_list(context_address(), page0, limit7)) == 0
-        assert size(hacd_name_list(context_address(), page1, limit7)) == 0
-        assert size(hacd_name_list({stranger}, page0, limit7)) == 0
-        // a zero limit short-circuits to the empty list
-        assert size(hacd_name_list(context_address(), page0, limit0)) == 0
-        assert hacd_name_list(context_address(), page0, limit7) == hacd_name_list({stranger}, page1, limit1)
-
-        // the genesis account owns HACD, so its pages are full
-        var one = hacd_name_list(18dekVcACnj6Tbd69SsexVMQ5KLBZZfn5K, page0, limit1)
-        assert size(one) == 6
-        var seven = hacd_name_list(18dekVcACnj6Tbd69SsexVMQ5KLBZZfn5K, page0, limit7)
-        assert size(seven) == 42
-        assert buf_left(6, seven) == one
-        var eight = hacd_name_list(18dekVcACnj6Tbd69SsexVMQ5KLBZZfn5K, page0, limit8)
-        assert size(eight) == 48
-        assert buf_left(42, eight) == seven
-        // page 1 resumes right after page 0's limit-7 window
-        var next7 = hacd_name_list(18dekVcACnj6Tbd69SsexVMQ5KLBZZfn5K, page1, limit7)
-        assert size(next7) == 42
-        assert buf_left(6, next7) == buf_left_drop(42, eight)
-        // a window that starts past the end of the list is empty
-        assert size(hacd_name_list(18dekVcACnj6Tbd69SsexVMQ5KLBZZfn5K, farpage, limit7)) == 0
-        return 1
-    }
-
     // hacd_owner_addrs resolves a wire diamond name list (a one byte item count
     // followed by the 6 byte names) to the owners' raw 21 byte addresses.
     function external hacd_owner_addrs_resolves_owner() -> u64 {
-        var one = hacd_name_list(18dekVcACnj6Tbd69SsexVMQ5KLBZZfn5K, "\x00\x00\x00", "\x00\x00\x01")
+        var one = "MHINEU"
         assert size(one) == 6
         var owners = hacd_owner_addrs("\x01" ++ one)
         assert size(owners) == 21
         // the genesis account is the owner of the diamonds it minted
         assert owners == (18dekVcACnj6Tbd69SsexVMQ5KLBZZfn5K as bytes)
         // two names of the same owner resolve to that owner twice
-        var two = hacd_name_list(18dekVcACnj6Tbd69SsexVMQ5KLBZZfn5K, "\x00\x00\x00", "\x00\x00\x02")
+        var two = "MHINEUSMUHME"
         assert size(two) == 12
         var both = hacd_owner_addrs("\x02" ++ two)
         assert size(both) == 42

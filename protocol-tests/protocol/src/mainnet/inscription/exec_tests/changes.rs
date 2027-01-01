@@ -66,6 +66,47 @@ fn clean_clears_and_counts() {
         .contains("cost expected"));
 }
 
+#[test]
+fn edit_and_move_fault_on_missing_diamond_or_unfunded_protocol_cost() {
+    let main = addr(1);
+    let source = name("WTYUIA");
+    let target = name("HYXYHY");
+    let edit = HacdInscEdit {
+        diamond: source,
+        index: Uint1::from(0),
+        protocol_cost: Amount::mei(10),
+        engraved_type: Uint1::from(1),
+        engraved_content: content(b"new"),
+    };
+    let mv = HacdInscMove {
+        from_diamond: source,
+        to_diamond: target,
+        index: Uint1::from(0),
+        protocol_cost: Amount::mei(10),
+    };
+    for moving in [false, true] {
+        for funded in [false, true] {
+            let mut ctx = ctx_with(&main, if funded { 100 } else { 1 });
+            if !funded {
+                seed_diamond(&mut ctx, &source, &main, 10, 0, vec![insc(1, b"old")]);
+            }
+            seed_diamond(&mut ctx, &target, &main, 10, 0, vec![]);
+            let error = if moving {
+                mv.execute(&mut ctx)
+            } else {
+                edit.execute(&mut ctx)
+            }
+            .unwrap_err();
+            assert!(error.is_fault(), "{error:?}");
+            if funded {
+                assert!(error.is(sys::codes::NOT_FOUND), "{error:?}");
+            } else {
+                assert!(error.msg.contains("is insufficient"), "{error:?}");
+            }
+        }
+    }
+}
+
 /// Edit: replaces by index (owner signature required), costs the
 /// average bid burn once.
 #[test]

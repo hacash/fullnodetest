@@ -7,23 +7,6 @@ const ESCROW_ZHU: u64 = 50_000_000;
 
 const REFUND_ZHU: u64 = 30_000_000;
 
-fn push_filler_block(steps: &mut Vec<TestStep>, zhu: u64) {
-    steps.push(TestStep::SubmitTransaction {
-        description: format!("Submit advance-height filler tx ({} zhu)", zhu),
-        password: "123457".to_string(),
-        fee: "2:244".to_string(),
-        gas_max: 0,
-        actions: vec![ActionData::new(
-            1,
-            "HacToTrs",
-            serde_json::json!({ "to": BUYER_ADDRESS, "zhu": zhu }),
-        )],
-    });
-    steps.push(TestStep::MintBlock {
-        description: "Mint advance-height block".to_string(),
-    });
-}
-
 pub fn register(registry: &mut TestRegistry) {
     registry.register(Box::new(SimpleTestCase {
         metadata: TestMetadata::new(
@@ -328,8 +311,7 @@ return 0
                 },
             ];
 
-            push_filler_block(&mut steps, 9_001);
-            push_filler_block(&mut steps, 9_002);
+            steps.push(crate::tests::advance_height(2));
 
             steps.push(TestStep::CallContractFitsh {
                 description: "Buyer refunds the expired escrow 0".to_string(),

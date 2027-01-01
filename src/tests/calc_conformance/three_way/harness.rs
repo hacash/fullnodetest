@@ -282,8 +282,8 @@ fn extract_main_call_error_code(err: &str) -> Option<u32> {
     // Map only VM faults, never explicit return values from the contract.
     let code: u32 = err[open + 1..close].trim().parse().ok()?;
     Some(match code {
-        307 => 7,                            // CompileError
-        365 => 25,                           // InstParamsErr
+        107 => 7,                            // CompileError
+        225 => 25,                           // InstParamsErr
         401..=411 => code - 370,             // execution limits
         421..=427 => code - 380,             // stack / memory errors
         501..=509 => code - 430,             // value conversions

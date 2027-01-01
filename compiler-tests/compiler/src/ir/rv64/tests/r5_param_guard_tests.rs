@@ -248,8 +248,7 @@ return p as bytes"#;
             .parse(&crate::test_address_policy())
             .unwrap()
             .0;
-        let mut buf = Vec::new();
-        ir.codegen_into(&mut buf).unwrap();
+        let buf = hvm_codegen::codegen(&crate::ir::lower_body(&ir).unwrap()).unwrap();
         let err = crate::test_vm::main(buf)
             .expect_err("nonzero bytes return must revert")
             .to_string();

@@ -249,7 +249,7 @@ pub fn register(registry: &mut TestRegistry) {
             TestStep::Verify {
                 description: "Verify View mode write state failed".to_string(),
                 assertion: Assertion::TxFailure {
-                    error_contains: Some("InstDisabled(362)".to_string()),
+                    error_contains: Some("InstDisabled(222)".to_string()),
                 },
             },
         ],
@@ -362,7 +362,7 @@ pub fn register(registry: &mut TestRegistry) {
             TestStep::Verify {
                 description: "Verify Pure mode read state failed".to_string(),
                 assertion: Assertion::TxFailure {
-                    error_contains: Some("InstDisabled(362)".to_string()),
+                    error_contains: Some("InstDisabled(222)".to_string()),
                 },
             },
         ],

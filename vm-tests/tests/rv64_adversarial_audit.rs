@@ -71,9 +71,7 @@ use std::time::Instant;
 
 use fitsh_compiler::Bytecode;
 use fitsh_compiler::ir::rv64::{ARENA_SIZE_MAX, Rv64Mode, lower_body_mode_arena};
-use fitsh_compiler::ir::{
-    FitIR, FitOps, IRNodeArray, IRNodeParam1, IRNodeParam1Single, IRNodeSingle,
-};
+use fitsh_compiler::ir::{FitIR, IRNodeArray, IRNodeParam1, IRNodeParam1Single, IRNodeSingle};
 
 const MODES: [Rv64Mode; 3] = [Rv64Mode::Im, Rv64Mode::Imc, Rv64Mode::ImcRemap];
 
@@ -1415,7 +1413,6 @@ const TPL_U128: &str = "var a = 0u128\nvar i = 0u64\nwhile i < 16 { a = a * 256u
 
 fn get_node(para: u8) -> Box<FitIR> {
     fitsh_compiler::ir::boxed(IRNodeParam1 {
-        hrtv: true,
         inst: Bytecode::GET,
         para,
         text: String::new(),
@@ -1431,7 +1428,6 @@ fn swap_ir(repl: Box<FitIR>, tpl: &str, r_slot: u8) -> IRNodeArray {
         if let Some(p) = ir.subs[i].as_param1_single() {
             if p.inst == Bytecode::PUT && p.para == r_slot {
                 let np = IRNodeParam1Single {
-                    hrtv: p.hrtv,
                     inst: p.inst,
                     para: p.para,
                     subx: repl,
@@ -1447,7 +1443,8 @@ fn swap_ir(repl: Box<FitIR>, tpl: &str, r_slot: u8) -> IRNodeArray {
 }
 
 fn run_ir_interp(ir: &IRNodeArray, input: &[u8]) -> Result<Vec<u8>, c3lib::InterpFault> {
-    let codes = ir.codegen().expect("ir codegen");
+    let vm = fitsh_compiler::ir::lower_body(ir).expect("ir lowering");
+    let codes = fitsh_compiler::ir::codegen(&vm).expect("ir codegen");
     Interp::from_body_codes(codes).run(input)
 }
 
@@ -1672,7 +1669,6 @@ fn audit_sqrt_ir_bombardment() {
         for &inst in &[Bytecode::SQRT, Bytecode::SQRTUP] {
             let ir = swap_ir(
                 fitsh_compiler::ir::boxed(IRNodeSingle {
-                    hrtv: true,
                     inst,
                     subx: get_node(1),
                 }),
@@ -1688,7 +1684,6 @@ fn audit_sqrt_ir_bombardment() {
         for &inst in &[Bytecode::SQRT, Bytecode::SQRTUP] {
             let ir = swap_ir(
                 fitsh_compiler::ir::boxed(IRNodeSingle {
-                    hrtv: true,
                     inst,
                     subx: get_node(1),
                 }),

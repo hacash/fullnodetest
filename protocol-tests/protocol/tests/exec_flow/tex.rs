@@ -349,11 +349,13 @@ fn tex_diamond_payment_keeps_hard_errors_visible_in_either_order() {
     let main = acc(1);
     let maker = acc(7);
     let owner = addr_of(&maker);
-    let names = Batch::from_readable("WTYUIA,WTYUIH,HYXYHY,MEKBSZ").unwrap();
+    let names = Batch::from_readable("WTYUIA,WTYUIH,HYXYHY,MEKBSZ,VMEKBS").unwrap();
     let names = names.as_list();
-    for (order, soft) in [
-        ([1, 2], true),
-        ([2, 1], true),
+    for (order, only_wrong_owner) in [
+        ([1, 4], true),
+        ([4, 1], true),
+        ([1, 2], false),
+        ([2, 1], false),
         ([1, 3], false),
         ([3, 1], false),
         ([2, 3], false),
@@ -361,7 +363,12 @@ fn tex_diamond_payment_keeps_hard_errors_visible_in_either_order() {
     ] {
         let mut ctx = flow_ctx(&addr_of(&main), 1_000_000_000);
         hacd_add(ctx.layer(), &owner, &DiamondNumber::from(1)).unwrap();
-        for (i, addr) in [(0, owner), (1, addr_of(&main)), (3, owner)] {
+        for (i, addr) in [
+            (0, owner),
+            (1, addr_of(&main)),
+            (3, owner),
+            (4, addr_of(&main)),
+        ] {
             let status = if i == 3 {
                 Uint1::from(255)
             } else {
@@ -388,9 +395,13 @@ fn tex_diamond_payment_keeps_hard_errors_visible_in_either_order() {
             &[&main],
         );
         let e = run_flow(&tx, &mut ctx).unwrap_err();
-        assert_eq!(e.is_revert(), soft, "{e:?}");
-        if !soft {
+        assert!(e.is_fault(), "{e:?}");
+        if order.contains(&3) {
             assert!(e.msg.contains("unknown status 255"), "{e:?}");
+        } else if only_wrong_owner {
+            assert!(e.msg.contains("does not belong"), "{e:?}");
+        } else {
+            assert!(e.is(sys::codes::NOT_FOUND), "{e:?}");
         }
         assert_eq!(
             CoreState::wrap(ctx.layer())

@@ -441,9 +441,6 @@ fn hip5_depth_and_slots() {
     let mut uses = vec![0usize; fp.slot.len()];
     let mut writes = vec![0usize; fp.slot.len()];
     fn walkc(n: &FitIR, uses: &mut Vec<usize>, writes: &mut Vec<usize>) {
-        if let Some(w) = n.as_wrap_one() {
-            return walkc(&*w.node, uses, writes);
-        }
         let op = Bytecode::try_from_u8(n.bytecode()).unwrap();
         match op {
             Bytecode::GET | Bytecode::GET0 | Bytecode::GET1 | Bytecode::GET2 | Bytecode::GET3 => {

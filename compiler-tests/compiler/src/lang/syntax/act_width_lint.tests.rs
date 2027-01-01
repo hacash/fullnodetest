@@ -1,7 +1,7 @@
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::ir::push_num;
+    use crate::ir::draft::push_num;
 
     /// The lint is observationally pure: feeding it args and a warnings sink
     /// must not mutate the args (it cannot — it takes a shared slice), and
@@ -118,6 +118,6 @@ mod tests {
     /// A non-literal placeholder arg (empty bytes literal): skipped by the
     /// uint gate, proving the lint only reacts to bare integer literals.
     fn push_bytes_stub() -> Box<FitIR> {
-        crate::ir::push_bytes(&Vec::new()).unwrap()
+        crate::ir::draft::push_bytes(&Vec::new()).unwrap()
     }
 }

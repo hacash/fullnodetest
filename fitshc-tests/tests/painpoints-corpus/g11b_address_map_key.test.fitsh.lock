@@ -21,5 +21,5 @@ result = ok
 
 [G11bAddressMapKeyTests::g11b4_addr_bad_version_illegal]
 gas = compute 74 resource 36 storage 0
-failure = {"cause":462,"code":462,"exit":"fault","kind":"other","origin":5,"stage":"vm","vm":462}
+failure = {"cause":332,"code":332,"exit":"fault","kind":"other","origin":5,"stage":"vm","vm":332}
 result = ok

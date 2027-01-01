@@ -432,6 +432,17 @@ fn assert_frac_state(
     expected_balance: u64,
     expected_total: u64,
 ) -> Vec<TestStep> {
+    if !keep_sandbox() {
+        // Both observations must see the same signer and rent height.
+        let body = format!(
+            r#"
+assert Frac.balance() == ({expected_balance} as u64)
+assert Frac.total() == ({expected_total} as u64)
+return 0
+"#
+        );
+        return super::chain_queries::signed_check(call_frac_as(password, description, body));
+    }
     vec![
         simulate_frac_as(
             password,

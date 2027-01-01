@@ -139,3 +139,86 @@ fn payload_boundaries_and_action_rejection_precede_pending_jumps() {
     );
     assert!(verify_bytecodes_for_cap(short, 2).unwrap_err().1.is_empty());
 }
+
+#[test]
+fn runtime_stack_effects_are_independent_of_prefix_operands() {
+    use crate::rt::bytecode::StackEffect::*;
+    use Bytecode::*;
+    let fixed = |input, output| Fixed { input, output };
+    for (op, effect) in [
+        (DUP, fixed(1, 2)),
+        (POP, fixed(1, 0)),
+        (ROLL0, fixed(1, 1)),
+        (SWAP, fixed(2, 2)),
+        (DUPN, DupN),
+        (POPN, PopN),
+        (ROLL, Roll),
+        (REV, Reverse),
+        (JOIN, Join),
+        (PACKLIST, Pack),
+        (PACKMAP, Pack),
+        (PACKTUPLE, Pack),
+        (IRLIST, IrOnly),
+        (IRLISTR, IrOnly),
+        (IRBYTECODE, IrOnly),
+        (____________11, Reserved),
+    ] {
+        assert_eq!(op.stack_effect(), effect, "{op:?}");
+    }
+}
+
+#[test]
+fn infer_fragment_height_from_empty_stack_only() {
+    use Bytecode::*;
+    let infer = |code: &[u8]| infer_fragment_stack(code).unwrap();
+    assert_eq!(infer(&[]), Some(0));
+    assert_eq!(infer(&[P1 as u8, DUP as u8, AST as u8]), Some(1));
+    assert_eq!(infer(&[P1 as u8, POP as u8]), Some(0));
+    assert_eq!(infer(&[P1 as u8, P2 as u8, DUPN as u8, 2]), Some(4));
+    assert_eq!(infer(&[P1 as u8, P2 as u8, ROLL as u8, 1]), Some(2));
+    assert_eq!(infer(&[PBUF as u8, 2, END as u8, POP as u8]), Some(1));
+    for op in [PACKLIST, PACKMAP, PACKTUPLE] {
+        assert_eq!(infer(&[P1 as u8, P1 as u8, P2 as u8, op as u8]), Some(1));
+        assert_eq!(infer(&[GET0 as u8, op as u8]), None);
+    }
+    for code in [
+        &[END as u8][..],
+        &[P1 as u8, RET as u8],
+        &[JMPS as u8, 0],
+        &[ACTENV as u8, 0],
+        &[GGET as u8],
+        &[IRLIST as u8, 0, 0],
+    ] {
+        assert_eq!(infer(code), None, "{code:?}");
+    }
+    for code in [
+        &[DUP as u8][..],
+        &[POP as u8],
+        &[ROLL0 as u8],
+        &[P1 as u8, ROLL as u8, 1],
+        &[P1 as u8, DUPN as u8, 2],
+        &[P1 as u8, DUPN as u8, 1],
+        &[P1 as u8, P2 as u8, PACKLIST as u8],
+        &[P1 as u8, PACKMAP as u8],
+    ] {
+        assert_eq!(
+            infer_fragment_stack(code).unwrap_err().0,
+            ItrErrCode::StackError,
+            "{code:?}"
+        );
+    }
+    assert_eq!(
+        infer_fragment_stack(&[PU16 as u8, 1]).unwrap_err().0,
+        ItrErrCode::InstParamsErr
+    );
+}
+
+#[test]
+fn odd_map_count_still_has_a_known_stack_effect() {
+    use Bytecode::*;
+    // The executor checks key/value pairing. Height inference and admission
+    // check only that the declared count can be removed from the stack.
+    let code = [P0 as u8, P1 as u8, PACKMAP as u8, END as u8];
+    assert_eq!(infer_fragment_stack(&code[..3]).unwrap(), Some(1));
+    verify_bytecodes_with_limits(&code, 1280, VerifyEntryStack::Empty).unwrap();
+}

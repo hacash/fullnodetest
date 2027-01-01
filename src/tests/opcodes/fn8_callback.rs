@@ -468,7 +468,7 @@ pub fn register(r: &mut TestRegistry) {
             ));
             s.push(expect_reject(
                 "CALL out of PayableHAC abst context",
-                "ActCallError(604): CallInAbst(455)",
+                "ActCallError(604): CallInAbst(325)",
             ));
 
             s
@@ -493,7 +493,7 @@ pub fn register(r: &mut TestRegistry) {
             ));
             s.push(expect_reject(
                 "EXTACTION in PayableHAC abst context",
-                "ActDisabled(363): action not supported in current call context",
+                "ActDisabled(223): action not supported in current call context",
             ));
             s
         },

@@ -18,7 +18,7 @@ contract PrivacyMerkleRegistry {
         assert valid_until >= block_height()
 
         var root_key = "root_" ++ root
-        assert self.load_u64(root_key ++ "_known") == 0
+        if !(self.load_u64(root_key ++ "_known") == 0) { throw 604 }
 
         var id = self.status_u64("root_count")
         self.save_u64(root_key ++ "_known", 1)

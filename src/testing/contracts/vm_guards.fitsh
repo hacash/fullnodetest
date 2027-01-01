@@ -91,9 +91,8 @@ contract VmGuards {
     // check_hacd_wire validates a wire diamond list: a 6 byte name per entry,
     // every name from the name alphabet, no repeats, at most 200 entries.
     function external hacd_wire_accepts_real_names() -> u64 {
-        var owner = 18dekVcACnj6Tbd69SsexVMQ5KLBZZfn5K
-        var one = hacd_name_list(owner, "\x00\x00\x00", "\x00\x00\x01")
-        var two = hacd_name_list(owner, "\x00\x00\x00", "\x00\x00\x02")
+        var one = "MHINEU"
+        var two = "MHINEUSMUHME"
         assert size(one) == 6
         assert size(two) == 12
         assert check_hacd_wire(1 as u64, one)
@@ -103,9 +102,8 @@ contract VmGuards {
     }
 
     function external hacd_wire_rejects_invalid_lists() -> u64 {
-        var owner = 18dekVcACnj6Tbd69SsexVMQ5KLBZZfn5K
-        var one = hacd_name_list(owner, "\x00\x00\x00", "\x00\x00\x01")
-        var two = hacd_name_list(owner, "\x00\x00\x00", "\x00\x00\x02")
+        var one = "MHINEU"
+        var two = "MHINEUSMUHME"
         // the byte length must be exactly six per declared name
         assert check_hacd_wire(2 as u64, one) == false
         assert check_hacd_wire(1 as u64, two) == false

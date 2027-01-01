@@ -236,7 +236,7 @@ pub fn register(registry: &mut TestRegistry) {
                 description: "Verify re-entry EXTACTION is rejected".to_string(),
                 assertion: Assertion::TxFailure {
                     error_contains: Some(
-                        "ActDisabled(363): action not supported in current call context"
+                        "ActDisabled(223): action not supported in current call context"
                             .to_string(),
                     ),
                 },

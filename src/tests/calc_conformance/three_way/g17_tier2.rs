@@ -1059,17 +1059,8 @@ if i>=n {
            if s==59 {
             i+=1
            } else {
-            if s==125 {
-             i+=1
-             while i < n {
-              var cw6 = byte(data,i)
-              if cw6==9||cw6==10||cw6==13||cw6==32 { i+=1 } else { break }
-             }
-             if i!=n { errno = 1u64 }
-             closed = 1u64
-            } else {
-             errno = 1u64
-            }
+            // The loop head consumes the closing brace and trailing whitespace.
+            if s!=125 { errno = 1u64 }
            }
           }
          }
@@ -1209,6 +1200,8 @@ fn g17_semi_json_ab_golden() {
         (" { a , 1 ; b , 2 } ", 0, "a:1;b:2;"),
         ("{a,1;}", 0, "a:1;"),
         ("{a,1;b,2;}  ", 0, "a:1;b:2;"),
+        ("{a,1 \t}\r\n", 0, "a:1;"),
+        ("{a,1} \tx", 1, ""),
         ("{a,}", 2, ""),
         ("{,1}", 2, ""),
         ("{a,1;b,2", 1, ""),

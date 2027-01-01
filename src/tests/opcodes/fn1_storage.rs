@@ -479,7 +479,7 @@ pub fn register(r: &mut TestRegistry) {
             TestStep::Verify {
                 description: "second SNEW must fail".to_string(),
                 assertion: Assertion::TxFailure {
-                    error_contains: None,
+                    error_contains: Some("StorageKeyExists(560)".into()),
                 },
             },
         ],
@@ -521,7 +521,7 @@ pub fn register(r: &mut TestRegistry) {
             TestStep::Verify {
                 description: "SEDIT on missing key must fail".to_string(),
                 assertion: Assertion::TxFailure {
-                    error_contains: None,
+                    error_contains: Some("StorageKeyNotFind(553)".into()),
                 },
             },
         ],
@@ -563,7 +563,7 @@ pub fn register(r: &mut TestRegistry) {
             TestStep::Verify {
                 description: "period=0 must fail".to_string(),
                 assertion: Assertion::TxFailure {
-                    error_contains: None,
+                    error_contains: Some("StoragePeriodErr(556): period min is 1".into()),
                 },
             },
         ],

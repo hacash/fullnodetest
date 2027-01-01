@@ -1,0 +1,35 @@
+id	name	semantic	declaration
+1	ZhuPay	escrow, clear separately per asset and serial	protocol/protocol/src/actions/tex/cell.rs#L91
+2	ZhuGet	escrow, clear separately per asset and serial	protocol/protocol/src/actions/tex/cell.rs#L92
+3	SatPay	escrow, clear separately per asset and serial	protocol/protocol/src/actions/tex/cell.rs#L93
+4	SatGet	escrow, clear separately per asset and serial	protocol/protocol/src/actions/tex/cell.rs#L94
+5	DiaPay	escrow, clear separately per asset and serial	protocol/protocol/src/actions/tex/cell.rs#L95
+6	DiaGet	escrow, clear separately per asset and serial	protocol/protocol/src/actions/tex/cell.rs#L96
+7	AssetPay	escrow, clear separately per asset and serial	protocol/protocol/src/actions/tex/cell.rs#L97
+8	AssetGet	escrow, clear separately per asset and serial	protocol/protocol/src/actions/tex/cell.rs#L98
+11	CondZhuAtMost	predicate, leaves inspected balance unchanged	protocol/protocol/src/actions/tex/cell.rs#L99
+12	CondZhuAtLeast	predicate, leaves inspected balance unchanged	protocol/protocol/src/actions/tex/cell.rs#L100
+13	CondZhuEq	predicate, leaves inspected balance unchanged	protocol/protocol/src/actions/tex/cell.rs#L101
+14	CondSatAtMost	predicate, leaves inspected balance unchanged	protocol/protocol/src/actions/tex/cell.rs#L102
+15	CondSatAtLeast	predicate, leaves inspected balance unchanged	protocol/protocol/src/actions/tex/cell.rs#L103
+16	CondSatEq	predicate, leaves inspected balance unchanged	protocol/protocol/src/actions/tex/cell.rs#L104
+17	CondDiaActualAtMost	predicate, leaves inspected balance unchanged	protocol/protocol/src/actions/tex/cell.rs#L105
+18	CondDiaActualAtLeast	predicate, leaves inspected balance unchanged	protocol/protocol/src/actions/tex/cell.rs#L106
+19	CondDiaActualEq	predicate, leaves inspected balance unchanged	protocol/protocol/src/actions/tex/cell.rs#L107
+20	CondAssetAtMost	predicate, leaves inspected balance unchanged	protocol/protocol/src/actions/tex/cell.rs#L108
+21	CondAssetAtLeast	predicate, leaves inspected balance unchanged	protocol/protocol/src/actions/tex/cell.rs#L109
+22	CondAssetEq	predicate, leaves inspected balance unchanged	protocol/protocol/src/actions/tex/cell.rs#L110
+23	CondHeightAtMost	predicate, leaves inspected balance unchanged	protocol/protocol/src/actions/tex/cell.rs#L111
+24	CondHeightAtLeast	predicate, leaves inspected balance unchanged	protocol/protocol/src/actions/tex/cell.rs#L112
+25	CondChainIdEq	predicate, leaves inspected balance unchanged	protocol/protocol/src/actions/tex/cell.rs#L113
+26	CondDiaProjectedAtMost	predicate, leaves inspected balance unchanged	protocol/protocol/src/actions/tex/cell.rs#L114
+27	CondDiaProjectedAtLeast	predicate, leaves inspected balance unchanged	protocol/protocol/src/actions/tex/cell.rs#L115
+28	CondDiaProjectedEq	predicate, leaves inspected balance unchanged	protocol/protocol/src/actions/tex/cell.rs#L116
+29	DirectedZhuPay	direct delivery, record both parties	protocol/protocol/src/actions/tex/cell.rs#L117
+30	DirectedZhuGet	direct delivery, record both parties	protocol/protocol/src/actions/tex/cell.rs#L118
+31	DirectedSatPay	direct delivery, record both parties	protocol/protocol/src/actions/tex/cell.rs#L119
+32	DirectedSatGet	direct delivery, record both parties	protocol/protocol/src/actions/tex/cell.rs#L120
+33	DirectedDiaPay	direct delivery, record both parties	protocol/protocol/src/actions/tex/cell.rs#L121
+34	DirectedDiaGet	direct delivery, record both parties	protocol/protocol/src/actions/tex/cell.rs#L122
+35	DirectedAssetPay	direct delivery, record both parties	protocol/protocol/src/actions/tex/cell.rs#L123
+36	DirectedAssetGet	direct delivery, record both parties	protocol/protocol/src/actions/tex/cell.rs#L124

@@ -344,6 +344,10 @@ pub enum ComplexNestedScenario {
     P2shMultiLeafCanonicalUnlockSuccess,
 
     P2shWrongWitnessFail,
+    P2shEmptyWitnessFail,
+    P2shMixedWitnessFail,
+    P2shStatusTrue,
+    P2shStatusOne,
 
     P2shAbstCallbackSuccess,
 
@@ -1038,6 +1042,9 @@ pub struct TestContext {
     pub last_tx_id: Option<String>,
 
     pub submitted_tx_ids: Vec<String>,
+
+    /// Canonical tip before a competing-spend case submitted any transactions.
+    pub exclusion_start: Option<u64>,
 
     pub contract_revisions: HashMap<String, u16>,
 }

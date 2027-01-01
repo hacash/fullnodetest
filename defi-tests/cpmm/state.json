@@ -48,6 +48,8 @@
     }
   },
   "asset_metas": {
+    "11": { "issuer": "deployer", "cap": 1000000000000000000, "decimals": 8 },
+    "12": { "issuer": "deployer", "cap": 1000000000000000000, "decimals": 8 },
     "21": { "issuer": "Pair", "cap": 1000000000000, "decimals": 8 },
     "23": { "issuer": "PairSat", "cap": 1000000000000, "decimals": 8 }
   },

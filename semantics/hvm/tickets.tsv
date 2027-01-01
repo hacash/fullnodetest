@@ -1,0 +1,485 @@
+id	message	relay	pulse	audit	claim	ending	cut	attempts	A_slots	B_slots	discarded	T_selection	T_drain	J_path	stop	decision	retained	blocks	A_HAC	B_HAC	O_HAC	N_HAC	F_zhu	A_p	A_t	B_q	B_d	B_r	right	open_HAC	excess_HAC	uncovered_HAC	evidence	local_edges	local_entry_c	local_status_s	retained_status_s
+LABEL-001	xy	GLOBAL	keep	NOTE	O	go	0	1	x	x	0	01	BA	pay	-	ACCEPT	TJ	1	0	0	2	0	0	x	x	x	x	O	O	0	0	0	paid	2	496	328	328
+LABEL-002	xy	GLOBAL	keep	NOTE	O	go	1	1	x	x	0	01	BA	pay	-	ACCEPT	TJ	2	0	0	2	0	0	x	x	x	x	O	O	0	0	0	paid	2	496	328	328
+LABEL-003	xy	GLOBAL	keep	NOTE	O	hard	0	1	x	x	0	01	BA	fault	J Permit	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	2	496	328	0
+LABEL-004	xy	GLOBAL	keep	NOTE	O	hard	1	1	x	x	0	01	BA	fault	J Permit	REJECT	T	1	0	2	0	0	0	x	x	x	x	∅	O	2	0	0	pending	2	496	328	256
+LABEL-005	xy	GLOBAL	keep	NOTE	N	go	0	1	x	x	0	01	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	3	496	264	264
+LABEL-006	xy	GLOBAL	keep	NOTE	N	go	1	1	x	x	0	01	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	3	496	264	264
+LABEL-007	xy	GLOBAL	keep	NOTE	N	hard	0	1	x	x	0	01	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	3	496	264	264
+LABEL-008	xy	GLOBAL	keep	NOTE	N	hard	1	1	x	x	0	01	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	3	496	264	264
+LABEL-009	xy	GLOBAL	keep	NOW	O	go	0	1	x	x	0	01	BA	pay	-	ACCEPT	TJ	1	0	0	2	0	0	x	x	x	x	O	O	0	0	0	paid	2	496	328	328
+LABEL-010	xy	GLOBAL	keep	NOW	O	go	1	1	x	x	0	01	BA	pay	-	ACCEPT	TJ	2	0	0	2	0	0	x	x	x	x	O	O	0	0	0	paid	2	496	328	328
+LABEL-011	xy	GLOBAL	keep	NOW	O	hard	0	1	x	x	0	01	BA	fault	J Permit	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	2	496	328	0
+LABEL-012	xy	GLOBAL	keep	NOW	O	hard	1	1	x	x	0	01	BA	fault	J Permit	REJECT	T	1	0	2	0	0	0	x	x	x	x	∅	O	2	0	0	pending	2	496	328	256
+LABEL-013	xy	GLOBAL	keep	NOW	N	go	0	1	x	x	0	01	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	3	496	264	264
+LABEL-014	xy	GLOBAL	keep	NOW	N	go	1	1	x	x	0	01	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	3	496	264	264
+LABEL-015	xy	GLOBAL	keep	NOW	N	hard	0	1	x	x	0	01	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	3	496	264	264
+LABEL-016	xy	GLOBAL	keep	NOW	N	hard	1	1	x	x	0	01	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	3	496	264	264
+LABEL-017	xy	GLOBAL	keep	FINAL	O	go	0	1	x	x	0	01	BA	pay	-	ACCEPT	TJ	1	0	0	2	0	0	x	x	x	x	O	O	0	0	0	paid	2	496	328	328
+LABEL-018	xy	GLOBAL	keep	FINAL	O	go	1	1	x	x	0	01	BA	pay	-	ACCEPT	TJ	2	0	0	2	0	0	x	x	x	x	O	O	0	0	0	paid	2	496	328	328
+LABEL-019	xy	GLOBAL	keep	FINAL	O	hard	0	1	x	x	0	01	BA	fault	J Permit	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	2	496	328	0
+LABEL-020	xy	GLOBAL	keep	FINAL	O	hard	1	1	x	x	0	01	BA	fault	J Permit	REJECT	T	1	0	2	0	0	0	x	x	x	x	∅	O	2	0	0	pending	2	496	328	256
+LABEL-021	xy	GLOBAL	keep	FINAL	N	go	0	1	x	x	0	01	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	3	496	264	264
+LABEL-022	xy	GLOBAL	keep	FINAL	N	go	1	1	x	x	0	01	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	3	496	264	264
+LABEL-023	xy	GLOBAL	keep	FINAL	N	hard	0	1	x	x	0	01	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	3	496	264	264
+LABEL-024	xy	GLOBAL	keep	FINAL	N	hard	1	1	x	x	0	01	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	3	496	264	264
+LABEL-025	xy	GLOBAL	permit	NOTE	O	go	0	2	xy	y	1	02	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	4	624	328	328
+LABEL-026	xy	GLOBAL	permit	NOTE	O	go	1	2	xy	y	1	02	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	4	624	328	328
+LABEL-027	xy	GLOBAL	permit	NOTE	O	hard	0	2	xy	y	1	02	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	4	624	328	328
+LABEL-028	xy	GLOBAL	permit	NOTE	O	hard	1	2	xy	y	1	02	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	4	624	328	328
+LABEL-029	xy	GLOBAL	permit	NOTE	N	go	0	2	xy	y	1	02	BA	pay	-	ACCEPT	TJ	1	0	0	0	2	0	y	y	y	y	N	N	0	0	0	paid	3	624	392	392
+LABEL-030	xy	GLOBAL	permit	NOTE	N	go	1	2	xy	y	1	02	BA	pay	-	ACCEPT	TJ	2	0	0	0	2	0	y	y	y	y	N	N	0	0	0	paid	3	624	392	392
+LABEL-031	xy	GLOBAL	permit	NOTE	N	hard	0	2	xy	y	1	02	BA	fault	J Permit	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	3	624	392	0
+LABEL-032	xy	GLOBAL	permit	NOTE	N	hard	1	2	xy	y	1	02	BA	fault	J Permit	REJECT	T	1	0	2	0	0	0	y	y	y	y	∅	N	2	0	0	pending	3	624	392	320
+LABEL-033	xy	GLOBAL	permit	NOW	O	go	0	2	xy	y	1	02	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	4	624	328	328
+LABEL-034	xy	GLOBAL	permit	NOW	O	go	1	2	xy	y	1	02	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	4	624	328	328
+LABEL-035	xy	GLOBAL	permit	NOW	O	hard	0	2	xy	y	1	02	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	4	624	328	328
+LABEL-036	xy	GLOBAL	permit	NOW	O	hard	1	2	xy	y	1	02	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	4	624	328	328
+LABEL-037	xy	GLOBAL	permit	NOW	N	go	0	2	xy	y	1	02	BA	pay	-	ACCEPT	TJ	1	0	0	0	2	0	y	y	y	y	N	N	0	0	0	paid	3	624	392	392
+LABEL-038	xy	GLOBAL	permit	NOW	N	go	1	2	xy	y	1	02	BA	pay	-	ACCEPT	TJ	2	0	0	0	2	0	y	y	y	y	N	N	0	0	0	paid	3	624	392	392
+LABEL-039	xy	GLOBAL	permit	NOW	N	hard	0	2	xy	y	1	02	BA	fault	J Permit	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	3	624	392	0
+LABEL-040	xy	GLOBAL	permit	NOW	N	hard	1	2	xy	y	1	02	BA	fault	J Permit	REJECT	T	1	0	2	0	0	0	y	y	y	y	∅	N	2	0	0	pending	3	624	392	320
+LABEL-041	xy	GLOBAL	permit	FINAL	O	go	0	2	xy	y	1	02	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	4	624	328	328
+LABEL-042	xy	GLOBAL	permit	FINAL	O	go	1	2	xy	y	1	02	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	4	624	328	328
+LABEL-043	xy	GLOBAL	permit	FINAL	O	hard	0	2	xy	y	1	02	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	4	624	328	328
+LABEL-044	xy	GLOBAL	permit	FINAL	O	hard	1	2	xy	y	1	02	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	4	624	328	328
+LABEL-045	xy	GLOBAL	permit	FINAL	N	go	0	2	xy	y	1	02	BA	pay	-	ACCEPT	TJ	1	0	0	0	2	0	y	y	y	y	N	N	0	0	0	paid	3	624	392	392
+LABEL-046	xy	GLOBAL	permit	FINAL	N	go	1	2	xy	y	1	02	BA	pay	-	ACCEPT	TJ	2	0	0	0	2	0	y	y	y	y	N	N	0	0	0	paid	3	624	392	392
+LABEL-047	xy	GLOBAL	permit	FINAL	N	hard	0	2	xy	y	1	02	BA	fault	J Permit	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	3	624	392	0
+LABEL-048	xy	GLOBAL	permit	FINAL	N	hard	1	2	xy	y	1	02	BA	fault	J Permit	REJECT	T	1	0	2	0	0	0	y	y	y	y	∅	N	2	0	0	pending	3	624	392	320
+LABEL-049	xy	GLOBAL	payable	NOTE	O	go	0	2	xy	xy	2	02	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	4	704	392	392
+LABEL-050	xy	GLOBAL	payable	NOTE	O	go	1	2	xy	xy	2	02	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	4	704	392	392
+LABEL-051	xy	GLOBAL	payable	NOTE	O	hard	0	2	xy	xy	2	02	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	4	704	392	392
+LABEL-052	xy	GLOBAL	payable	NOTE	O	hard	1	2	xy	xy	2	02	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	4	704	392	392
+LABEL-053	xy	GLOBAL	payable	NOTE	N	go	0	2	xy	xy	2	02	BA	pay	-	ACCEPT	TJ	1	0	0	0	2	0	y	y	y	y	N	N	0	0	0	paid	3	704	456	456
+LABEL-054	xy	GLOBAL	payable	NOTE	N	go	1	2	xy	xy	2	02	BA	pay	-	ACCEPT	TJ	2	0	0	0	2	0	y	y	y	y	N	N	0	0	0	paid	3	704	456	456
+LABEL-055	xy	GLOBAL	payable	NOTE	N	hard	0	2	xy	xy	2	02	BA	fault	J Permit	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	3	704	456	0
+LABEL-056	xy	GLOBAL	payable	NOTE	N	hard	1	2	xy	xy	2	02	BA	fault	J Permit	REJECT	T	1	0	2	0	0	0	y	y	y	y	∅	N	2	0	0	pending	3	704	456	384
+LABEL-057	xy	GLOBAL	payable	NOW	O	go	0	2	xy	xy	2	02	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	4	704	392	392
+LABEL-058	xy	GLOBAL	payable	NOW	O	go	1	2	xy	xy	2	02	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	4	704	392	392
+LABEL-059	xy	GLOBAL	payable	NOW	O	hard	0	2	xy	xy	2	02	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	4	704	392	392
+LABEL-060	xy	GLOBAL	payable	NOW	O	hard	1	2	xy	xy	2	02	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	4	704	392	392
+LABEL-061	xy	GLOBAL	payable	NOW	N	go	0	2	xy	xy	2	02	BA	pay	-	ACCEPT	TJ	1	0	0	0	2	0	y	y	y	y	N	N	0	0	0	paid	3	704	456	456
+LABEL-062	xy	GLOBAL	payable	NOW	N	go	1	2	xy	xy	2	02	BA	pay	-	ACCEPT	TJ	2	0	0	0	2	0	y	y	y	y	N	N	0	0	0	paid	3	704	456	456
+LABEL-063	xy	GLOBAL	payable	NOW	N	hard	0	2	xy	xy	2	02	BA	fault	J Permit	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	3	704	456	0
+LABEL-064	xy	GLOBAL	payable	NOW	N	hard	1	2	xy	xy	2	02	BA	fault	J Permit	REJECT	T	1	0	2	0	0	0	y	y	y	y	∅	N	2	0	0	pending	3	704	456	384
+LABEL-065	xy	GLOBAL	payable	FINAL	O	go	0	2	xy	xy	2	02	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	4	704	392	392
+LABEL-066	xy	GLOBAL	payable	FINAL	O	go	1	2	xy	xy	2	02	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	4	704	392	392
+LABEL-067	xy	GLOBAL	payable	FINAL	O	hard	0	2	xy	xy	2	02	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	4	704	392	392
+LABEL-068	xy	GLOBAL	payable	FINAL	O	hard	1	2	xy	xy	2	02	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	4	704	392	392
+LABEL-069	xy	GLOBAL	payable	FINAL	N	go	0	2	xy	xy	2	02	BA	pay	-	ACCEPT	TJ	1	0	0	0	2	0	y	y	y	y	N	N	0	0	0	paid	3	704	456	456
+LABEL-070	xy	GLOBAL	payable	FINAL	N	go	1	2	xy	xy	2	02	BA	pay	-	ACCEPT	TJ	2	0	0	0	2	0	y	y	y	y	N	N	0	0	0	paid	3	704	456	456
+LABEL-071	xy	GLOBAL	payable	FINAL	N	hard	0	2	xy	xy	2	02	BA	fault	J Permit	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	3	704	456	0
+LABEL-072	xy	GLOBAL	payable	FINAL	N	hard	1	2	xy	xy	2	02	BA	fault	J Permit	REJECT	T	1	0	2	0	0	0	y	y	y	y	∅	N	2	0	0	pending	3	704	456	384
+LABEL-073	xy	GLOBAL	main	NOTE	O	go	0	2	xy	xy	2	02	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	4	704	392	392
+LABEL-074	xy	GLOBAL	main	NOTE	O	go	1	2	xy	xy	2	02	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	4	704	392	392
+LABEL-075	xy	GLOBAL	main	NOTE	O	hard	0	2	xy	xy	2	02	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	4	704	392	392
+LABEL-076	xy	GLOBAL	main	NOTE	O	hard	1	2	xy	xy	2	02	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	4	704	392	392
+LABEL-077	xy	GLOBAL	main	NOTE	N	go	0	2	xy	xy	2	02	BA	pay	-	ACCEPT	TJ	1	0	0	0	2	0	y	y	y	y	N	N	0	0	0	paid	3	704	456	456
+LABEL-078	xy	GLOBAL	main	NOTE	N	go	1	2	xy	xy	2	02	BA	pay	-	ACCEPT	TJ	2	0	0	0	2	0	y	y	y	y	N	N	0	0	0	paid	3	704	456	456
+LABEL-079	xy	GLOBAL	main	NOTE	N	hard	0	2	xy	xy	2	02	BA	fault	J Permit	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	3	704	456	0
+LABEL-080	xy	GLOBAL	main	NOTE	N	hard	1	2	xy	xy	2	02	BA	fault	J Permit	REJECT	T	1	0	2	0	0	0	y	y	y	y	∅	N	2	0	0	pending	3	704	456	384
+LABEL-081	xy	GLOBAL	main	NOW	O	go	0	2	xy	xy	2	02	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	4	704	392	392
+LABEL-082	xy	GLOBAL	main	NOW	O	go	1	2	xy	xy	2	02	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	4	704	392	392
+LABEL-083	xy	GLOBAL	main	NOW	O	hard	0	2	xy	xy	2	02	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	4	704	392	392
+LABEL-084	xy	GLOBAL	main	NOW	O	hard	1	2	xy	xy	2	02	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	4	704	392	392
+LABEL-085	xy	GLOBAL	main	NOW	N	go	0	2	xy	xy	2	02	BA	pay	-	ACCEPT	TJ	1	0	0	0	2	0	y	y	y	y	N	N	0	0	0	paid	3	704	456	456
+LABEL-086	xy	GLOBAL	main	NOW	N	go	1	2	xy	xy	2	02	BA	pay	-	ACCEPT	TJ	2	0	0	0	2	0	y	y	y	y	N	N	0	0	0	paid	3	704	456	456
+LABEL-087	xy	GLOBAL	main	NOW	N	hard	0	2	xy	xy	2	02	BA	fault	J Permit	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	3	704	456	0
+LABEL-088	xy	GLOBAL	main	NOW	N	hard	1	2	xy	xy	2	02	BA	fault	J Permit	REJECT	T	1	0	2	0	0	0	y	y	y	y	∅	N	2	0	0	pending	3	704	456	384
+LABEL-089	xy	GLOBAL	main	FINAL	O	go	0	2	xy	xy	2	02	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	4	704	392	392
+LABEL-090	xy	GLOBAL	main	FINAL	O	go	1	2	xy	xy	2	02	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	4	704	392	392
+LABEL-091	xy	GLOBAL	main	FINAL	O	hard	0	2	xy	xy	2	02	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	4	704	392	392
+LABEL-092	xy	GLOBAL	main	FINAL	O	hard	1	2	xy	xy	2	02	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	4	704	392	392
+LABEL-093	xy	GLOBAL	main	FINAL	N	go	0	2	xy	xy	2	02	BA	pay	-	ACCEPT	TJ	1	0	0	0	2	0	y	y	y	y	N	N	0	0	0	paid	3	704	456	456
+LABEL-094	xy	GLOBAL	main	FINAL	N	go	1	2	xy	xy	2	02	BA	pay	-	ACCEPT	TJ	2	0	0	0	2	0	y	y	y	y	N	N	0	0	0	paid	3	704	456	456
+LABEL-095	xy	GLOBAL	main	FINAL	N	hard	0	2	xy	xy	2	02	BA	fault	J Permit	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	3	704	456	0
+LABEL-096	xy	GLOBAL	main	FINAL	N	hard	1	2	xy	xy	2	02	BA	fault	J Permit	REJECT	T	1	0	2	0	0	0	y	y	y	y	∅	N	2	0	0	pending	3	704	456	384
+LABEL-097	xy	GLOBAL	group	NOTE	O	go	0	2	xy	xy	2	02	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	6	752	392	392
+LABEL-098	xy	GLOBAL	group	NOTE	O	go	1	2	xy	xy	2	02	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	6	752	392	392
+LABEL-099	xy	GLOBAL	group	NOTE	O	hard	0	2	xy	xy	2	02	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	6	752	392	392
+LABEL-100	xy	GLOBAL	group	NOTE	O	hard	1	2	xy	xy	2	02	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	6	752	392	392
+LABEL-101	xy	GLOBAL	group	NOTE	N	go	0	2	xy	xy	2	02	BA	pay	-	ACCEPT	TJ	1	0	0	0	2	0	y	y	y	y	N	N	0	0	0	paid	5	752	456	456
+LABEL-102	xy	GLOBAL	group	NOTE	N	go	1	2	xy	xy	2	02	BA	pay	-	ACCEPT	TJ	2	0	0	0	2	0	y	y	y	y	N	N	0	0	0	paid	5	752	456	456
+LABEL-103	xy	GLOBAL	group	NOTE	N	hard	0	2	xy	xy	2	02	BA	fault	J Permit	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	5	752	456	0
+LABEL-104	xy	GLOBAL	group	NOTE	N	hard	1	2	xy	xy	2	02	BA	fault	J Permit	REJECT	T	1	0	2	0	0	0	y	y	y	y	∅	N	2	0	0	pending	5	752	456	384
+LABEL-105	xy	GLOBAL	group	NOW	O	go	0	2	xy	xy	2	02	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	6	752	392	392
+LABEL-106	xy	GLOBAL	group	NOW	O	go	1	2	xy	xy	2	02	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	6	752	392	392
+LABEL-107	xy	GLOBAL	group	NOW	O	hard	0	2	xy	xy	2	02	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	6	752	392	392
+LABEL-108	xy	GLOBAL	group	NOW	O	hard	1	2	xy	xy	2	02	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	6	752	392	392
+LABEL-109	xy	GLOBAL	group	NOW	N	go	0	2	xy	xy	2	02	BA	pay	-	ACCEPT	TJ	1	0	0	0	2	0	y	y	y	y	N	N	0	0	0	paid	5	752	456	456
+LABEL-110	xy	GLOBAL	group	NOW	N	go	1	2	xy	xy	2	02	BA	pay	-	ACCEPT	TJ	2	0	0	0	2	0	y	y	y	y	N	N	0	0	0	paid	5	752	456	456
+LABEL-111	xy	GLOBAL	group	NOW	N	hard	0	2	xy	xy	2	02	BA	fault	J Permit	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	5	752	456	0
+LABEL-112	xy	GLOBAL	group	NOW	N	hard	1	2	xy	xy	2	02	BA	fault	J Permit	REJECT	T	1	0	2	0	0	0	y	y	y	y	∅	N	2	0	0	pending	5	752	456	384
+LABEL-113	xy	GLOBAL	group	FINAL	O	go	0	2	xy	xy	2	02	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	6	752	392	392
+LABEL-114	xy	GLOBAL	group	FINAL	O	go	1	2	xy	xy	2	02	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	6	752	392	392
+LABEL-115	xy	GLOBAL	group	FINAL	O	hard	0	2	xy	xy	2	02	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	6	752	392	392
+LABEL-116	xy	GLOBAL	group	FINAL	O	hard	1	2	xy	xy	2	02	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	6	752	392	392
+LABEL-117	xy	GLOBAL	group	FINAL	N	go	0	2	xy	xy	2	02	BA	pay	-	ACCEPT	TJ	1	0	0	0	2	0	y	y	y	y	N	N	0	0	0	paid	5	752	456	456
+LABEL-118	xy	GLOBAL	group	FINAL	N	go	1	2	xy	xy	2	02	BA	pay	-	ACCEPT	TJ	2	0	0	0	2	0	y	y	y	y	N	N	0	0	0	paid	5	752	456	456
+LABEL-119	xy	GLOBAL	group	FINAL	N	hard	0	2	xy	xy	2	02	BA	fault	J Permit	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	5	752	456	0
+LABEL-120	xy	GLOBAL	group	FINAL	N	hard	1	2	xy	xy	2	02	BA	fault	J Permit	REJECT	T	1	0	2	0	0	0	y	y	y	y	∅	N	2	0	0	pending	5	752	456	384
+LABEL-121	xy	HEAD	keep	NOTE	O	go	0	1	x	x	0	01	BA	pay	-	ACCEPT	TJ	1	0	0	2	0	0	x	x	x	x	O	O	0	0	0	paid	2	496	328	328
+LABEL-122	xy	HEAD	keep	NOTE	O	go	1	1	x	x	0	01	BA	pay	-	ACCEPT	TJ	2	0	0	2	0	0	x	x	x	x	O	O	0	0	0	paid	2	496	328	328
+LABEL-123	xy	HEAD	keep	NOTE	O	hard	0	1	x	x	0	01	BA	fault	J Permit	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	2	496	328	0
+LABEL-124	xy	HEAD	keep	NOTE	O	hard	1	1	x	x	0	01	BA	fault	J Permit	REJECT	T	1	0	2	0	0	0	x	x	x	x	∅	O	2	0	0	pending	2	496	328	256
+LABEL-125	xy	HEAD	keep	NOTE	N	go	0	1	x	x	0	01	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	3	496	264	264
+LABEL-126	xy	HEAD	keep	NOTE	N	go	1	1	x	x	0	01	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	3	496	264	264
+LABEL-127	xy	HEAD	keep	NOTE	N	hard	0	1	x	x	0	01	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	3	496	264	264
+LABEL-128	xy	HEAD	keep	NOTE	N	hard	1	1	x	x	0	01	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	3	496	264	264
+LABEL-129	xy	HEAD	keep	NOW	O	go	0	1	x	x	0	01	BA	pay	-	ACCEPT	TJ	1	0	0	2	0	0	x	x	x	x	O	O	0	0	0	paid	2	496	328	328
+LABEL-130	xy	HEAD	keep	NOW	O	go	1	1	x	x	0	01	BA	pay	-	ACCEPT	TJ	2	0	0	2	0	0	x	x	x	x	O	O	0	0	0	paid	2	496	328	328
+LABEL-131	xy	HEAD	keep	NOW	O	hard	0	1	x	x	0	01	BA	fault	J Permit	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	2	496	328	0
+LABEL-132	xy	HEAD	keep	NOW	O	hard	1	1	x	x	0	01	BA	fault	J Permit	REJECT	T	1	0	2	0	0	0	x	x	x	x	∅	O	2	0	0	pending	2	496	328	256
+LABEL-133	xy	HEAD	keep	NOW	N	go	0	1	x	x	0	01	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	3	496	264	264
+LABEL-134	xy	HEAD	keep	NOW	N	go	1	1	x	x	0	01	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	3	496	264	264
+LABEL-135	xy	HEAD	keep	NOW	N	hard	0	1	x	x	0	01	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	3	496	264	264
+LABEL-136	xy	HEAD	keep	NOW	N	hard	1	1	x	x	0	01	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	3	496	264	264
+LABEL-137	xy	HEAD	keep	FINAL	O	go	0	1	x	x	0	01	BA	pay	-	ACCEPT	TJ	1	0	0	2	0	0	x	x	x	x	O	O	0	0	0	paid	2	496	328	328
+LABEL-138	xy	HEAD	keep	FINAL	O	go	1	1	x	x	0	01	BA	pay	-	ACCEPT	TJ	2	0	0	2	0	0	x	x	x	x	O	O	0	0	0	paid	2	496	328	328
+LABEL-139	xy	HEAD	keep	FINAL	O	hard	0	1	x	x	0	01	BA	fault	J Permit	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	2	496	328	0
+LABEL-140	xy	HEAD	keep	FINAL	O	hard	1	1	x	x	0	01	BA	fault	J Permit	REJECT	T	1	0	2	0	0	0	x	x	x	x	∅	O	2	0	0	pending	2	496	328	256
+LABEL-141	xy	HEAD	keep	FINAL	N	go	0	1	x	x	0	01	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	3	496	264	264
+LABEL-142	xy	HEAD	keep	FINAL	N	go	1	1	x	x	0	01	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	3	496	264	264
+LABEL-143	xy	HEAD	keep	FINAL	N	hard	0	1	x	x	0	01	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	3	496	264	264
+LABEL-144	xy	HEAD	keep	FINAL	N	hard	1	1	x	x	0	01	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	3	496	264	264
+LABEL-145	xy	HEAD	permit	NOTE	O	go	0	2	xy	x	1	02	BA	pay	-	ACCEPT	TJ	1	0	0	2	0	0	y	y	x	x	O	N	2	2	2	diverted	3	624	392	392
+LABEL-146	xy	HEAD	permit	NOTE	O	go	1	2	xy	x	1	02	BA	pay	-	ACCEPT	TJ	2	0	0	2	0	0	y	y	x	x	O	N	2	2	2	diverted	3	624	392	392
+LABEL-147	xy	HEAD	permit	NOTE	O	hard	0	2	xy	x	1	02	BA	fault	J Permit	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	3	624	392	0
+LABEL-148	xy	HEAD	permit	NOTE	O	hard	1	2	xy	x	1	02	BA	fault	J Permit	REJECT	T	1	0	2	0	0	0	y	y	x	x	∅	N	2	0	0	wrong ticket	3	624	392	320
+LABEL-149	xy	HEAD	permit	NOTE	N	go	0	2	xy	x	1	02	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	y	y	x	x	∅	N	2	0	0	wrong ticket	4	624	328	328
+LABEL-150	xy	HEAD	permit	NOTE	N	go	1	2	xy	x	1	02	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	y	y	x	x	∅	N	2	0	0	wrong ticket	4	624	328	328
+LABEL-151	xy	HEAD	permit	NOTE	N	hard	0	2	xy	x	1	02	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	y	y	x	x	∅	N	2	0	0	wrong ticket	4	624	328	328
+LABEL-152	xy	HEAD	permit	NOTE	N	hard	1	2	xy	x	1	02	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	y	y	x	x	∅	N	2	0	0	wrong ticket	4	624	328	328
+LABEL-153	xy	HEAD	permit	NOW	O	go	0	2	xy	x	3	04	-	absent	-	ACCEPT	TJ	1	2	0	0	0	3	∅	∅	∅	∅	∅	∅	0	0	0	no funding	5	384	192	192
+LABEL-154	xy	HEAD	permit	NOW	O	go	1	2	xy	x	3	04	-	absent	-	ACCEPT	TJ	2	2	0	0	0	3	∅	∅	∅	∅	∅	∅	0	0	0	no funding	5	384	192	192
+LABEL-155	xy	HEAD	permit	NOW	O	hard	0	2	xy	x	3	04	-	absent	-	ACCEPT	TJ	1	2	0	0	0	3	∅	∅	∅	∅	∅	∅	0	0	0	no funding	5	384	192	192
+LABEL-156	xy	HEAD	permit	NOW	O	hard	1	2	xy	x	3	04	-	absent	-	ACCEPT	TJ	2	2	0	0	0	3	∅	∅	∅	∅	∅	∅	0	0	0	no funding	5	384	192	192
+LABEL-157	xy	HEAD	permit	NOW	N	go	0	2	xy	x	3	04	-	absent	-	ACCEPT	TJ	1	2	0	0	0	3	∅	∅	∅	∅	∅	∅	0	0	0	no funding	5	384	192	192
+LABEL-158	xy	HEAD	permit	NOW	N	go	1	2	xy	x	3	04	-	absent	-	ACCEPT	TJ	2	2	0	0	0	3	∅	∅	∅	∅	∅	∅	0	0	0	no funding	5	384	192	192
+LABEL-159	xy	HEAD	permit	NOW	N	hard	0	2	xy	x	3	04	-	absent	-	ACCEPT	TJ	1	2	0	0	0	3	∅	∅	∅	∅	∅	∅	0	0	0	no funding	5	384	192	192
+LABEL-160	xy	HEAD	permit	NOW	N	hard	1	2	xy	x	3	04	-	absent	-	ACCEPT	TJ	2	2	0	0	0	3	∅	∅	∅	∅	∅	∅	0	0	0	no funding	5	384	192	192
+LABEL-161	xy	HEAD	permit	FINAL	O	go	0	2	xy	x	1	02	BA	-	A Deferred	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	2	496	320	0
+LABEL-162	xy	HEAD	permit	FINAL	O	go	1	2	xy	x	1	02	BA	-	A Deferred	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	2	496	320	0
+LABEL-163	xy	HEAD	permit	FINAL	O	hard	0	2	xy	x	1	02	BA	-	A Deferred	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	2	496	320	0
+LABEL-164	xy	HEAD	permit	FINAL	O	hard	1	2	xy	x	1	02	BA	-	A Deferred	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	2	496	320	0
+LABEL-165	xy	HEAD	permit	FINAL	N	go	0	2	xy	x	1	02	BA	-	A Deferred	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	2	496	320	0
+LABEL-166	xy	HEAD	permit	FINAL	N	go	1	2	xy	x	1	02	BA	-	A Deferred	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	2	496	320	0
+LABEL-167	xy	HEAD	permit	FINAL	N	hard	0	2	xy	x	1	02	BA	-	A Deferred	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	2	496	320	0
+LABEL-168	xy	HEAD	permit	FINAL	N	hard	1	2	xy	x	1	02	BA	-	A Deferred	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	2	496	320	0
+LABEL-169	xy	HEAD	payable	NOTE	O	go	0	2	xy	xx	2	02	BA	pay	-	ACCEPT	TJ	1	0	0	2	0	0	y	y	x	x	O	N	2	2	2	diverted	3	704	456	456
+LABEL-170	xy	HEAD	payable	NOTE	O	go	1	2	xy	xx	2	02	BA	pay	-	ACCEPT	TJ	2	0	0	2	0	0	y	y	x	x	O	N	2	2	2	diverted	3	704	456	456
+LABEL-171	xy	HEAD	payable	NOTE	O	hard	0	2	xy	xx	2	02	BA	fault	J Permit	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	3	704	456	0
+LABEL-172	xy	HEAD	payable	NOTE	O	hard	1	2	xy	xx	2	02	BA	fault	J Permit	REJECT	T	1	0	2	0	0	0	y	y	x	x	∅	N	2	0	0	wrong ticket	3	704	456	384
+LABEL-173	xy	HEAD	payable	NOTE	N	go	0	2	xy	xx	2	02	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	y	y	x	x	∅	N	2	0	0	wrong ticket	4	704	392	392
+LABEL-174	xy	HEAD	payable	NOTE	N	go	1	2	xy	xx	2	02	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	y	y	x	x	∅	N	2	0	0	wrong ticket	4	704	392	392
+LABEL-175	xy	HEAD	payable	NOTE	N	hard	0	2	xy	xx	2	02	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	y	y	x	x	∅	N	2	0	0	wrong ticket	4	704	392	392
+LABEL-176	xy	HEAD	payable	NOTE	N	hard	1	2	xy	xx	2	02	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	y	y	x	x	∅	N	2	0	0	wrong ticket	4	704	392	392
+LABEL-177	xy	HEAD	payable	NOW	O	go	0	2	xy	xx	4	04	-	absent	-	ACCEPT	TJ	1	2	0	0	0	3	∅	∅	∅	∅	∅	∅	0	0	0	no funding	5	464	256	256
+LABEL-178	xy	HEAD	payable	NOW	O	go	1	2	xy	xx	4	04	-	absent	-	ACCEPT	TJ	2	2	0	0	0	3	∅	∅	∅	∅	∅	∅	0	0	0	no funding	5	464	256	256
+LABEL-179	xy	HEAD	payable	NOW	O	hard	0	2	xy	xx	4	04	-	absent	-	ACCEPT	TJ	1	2	0	0	0	3	∅	∅	∅	∅	∅	∅	0	0	0	no funding	5	464	256	256
+LABEL-180	xy	HEAD	payable	NOW	O	hard	1	2	xy	xx	4	04	-	absent	-	ACCEPT	TJ	2	2	0	0	0	3	∅	∅	∅	∅	∅	∅	0	0	0	no funding	5	464	256	256
+LABEL-181	xy	HEAD	payable	NOW	N	go	0	2	xy	xx	4	04	-	absent	-	ACCEPT	TJ	1	2	0	0	0	3	∅	∅	∅	∅	∅	∅	0	0	0	no funding	5	464	256	256
+LABEL-182	xy	HEAD	payable	NOW	N	go	1	2	xy	xx	4	04	-	absent	-	ACCEPT	TJ	2	2	0	0	0	3	∅	∅	∅	∅	∅	∅	0	0	0	no funding	5	464	256	256
+LABEL-183	xy	HEAD	payable	NOW	N	hard	0	2	xy	xx	4	04	-	absent	-	ACCEPT	TJ	1	2	0	0	0	3	∅	∅	∅	∅	∅	∅	0	0	0	no funding	5	464	256	256
+LABEL-184	xy	HEAD	payable	NOW	N	hard	1	2	xy	xx	4	04	-	absent	-	ACCEPT	TJ	2	2	0	0	0	3	∅	∅	∅	∅	∅	∅	0	0	0	no funding	5	464	256	256
+LABEL-185	xy	HEAD	payable	FINAL	O	go	0	2	xy	xx	2	02	BA	-	A Deferred	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	2	576	384	0
+LABEL-186	xy	HEAD	payable	FINAL	O	go	1	2	xy	xx	2	02	BA	-	A Deferred	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	2	576	384	0
+LABEL-187	xy	HEAD	payable	FINAL	O	hard	0	2	xy	xx	2	02	BA	-	A Deferred	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	2	576	384	0
+LABEL-188	xy	HEAD	payable	FINAL	O	hard	1	2	xy	xx	2	02	BA	-	A Deferred	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	2	576	384	0
+LABEL-189	xy	HEAD	payable	FINAL	N	go	0	2	xy	xx	2	02	BA	-	A Deferred	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	2	576	384	0
+LABEL-190	xy	HEAD	payable	FINAL	N	go	1	2	xy	xx	2	02	BA	-	A Deferred	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	2	576	384	0
+LABEL-191	xy	HEAD	payable	FINAL	N	hard	0	2	xy	xx	2	02	BA	-	A Deferred	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	2	576	384	0
+LABEL-192	xy	HEAD	payable	FINAL	N	hard	1	2	xy	xx	2	02	BA	-	A Deferred	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	2	576	384	0
+LABEL-193	xy	HEAD	main	NOTE	O	go	0	2	xy	xx	2	02	BA	pay	-	ACCEPT	TJ	1	0	0	2	0	0	y	y	x	x	O	N	2	2	2	diverted	3	704	456	456
+LABEL-194	xy	HEAD	main	NOTE	O	go	1	2	xy	xx	2	02	BA	pay	-	ACCEPT	TJ	2	0	0	2	0	0	y	y	x	x	O	N	2	2	2	diverted	3	704	456	456
+LABEL-195	xy	HEAD	main	NOTE	O	hard	0	2	xy	xx	2	02	BA	fault	J Permit	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	3	704	456	0
+LABEL-196	xy	HEAD	main	NOTE	O	hard	1	2	xy	xx	2	02	BA	fault	J Permit	REJECT	T	1	0	2	0	0	0	y	y	x	x	∅	N	2	0	0	wrong ticket	3	704	456	384
+LABEL-197	xy	HEAD	main	NOTE	N	go	0	2	xy	xx	2	02	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	y	y	x	x	∅	N	2	0	0	wrong ticket	4	704	392	392
+LABEL-198	xy	HEAD	main	NOTE	N	go	1	2	xy	xx	2	02	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	y	y	x	x	∅	N	2	0	0	wrong ticket	4	704	392	392
+LABEL-199	xy	HEAD	main	NOTE	N	hard	0	2	xy	xx	2	02	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	y	y	x	x	∅	N	2	0	0	wrong ticket	4	704	392	392
+LABEL-200	xy	HEAD	main	NOTE	N	hard	1	2	xy	xx	2	02	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	y	y	x	x	∅	N	2	0	0	wrong ticket	4	704	392	392
+LABEL-201	xy	HEAD	main	NOW	O	go	0	2	xy	xx	4	04	-	absent	-	ACCEPT	TJ	1	2	0	0	0	3	∅	∅	∅	∅	∅	∅	0	0	0	no funding	5	464	256	256
+LABEL-202	xy	HEAD	main	NOW	O	go	1	2	xy	xx	4	04	-	absent	-	ACCEPT	TJ	2	2	0	0	0	3	∅	∅	∅	∅	∅	∅	0	0	0	no funding	5	464	256	256
+LABEL-203	xy	HEAD	main	NOW	O	hard	0	2	xy	xx	4	04	-	absent	-	ACCEPT	TJ	1	2	0	0	0	3	∅	∅	∅	∅	∅	∅	0	0	0	no funding	5	464	256	256
+LABEL-204	xy	HEAD	main	NOW	O	hard	1	2	xy	xx	4	04	-	absent	-	ACCEPT	TJ	2	2	0	0	0	3	∅	∅	∅	∅	∅	∅	0	0	0	no funding	5	464	256	256
+LABEL-205	xy	HEAD	main	NOW	N	go	0	2	xy	xx	4	04	-	absent	-	ACCEPT	TJ	1	2	0	0	0	3	∅	∅	∅	∅	∅	∅	0	0	0	no funding	5	464	256	256
+LABEL-206	xy	HEAD	main	NOW	N	go	1	2	xy	xx	4	04	-	absent	-	ACCEPT	TJ	2	2	0	0	0	3	∅	∅	∅	∅	∅	∅	0	0	0	no funding	5	464	256	256
+LABEL-207	xy	HEAD	main	NOW	N	hard	0	2	xy	xx	4	04	-	absent	-	ACCEPT	TJ	1	2	0	0	0	3	∅	∅	∅	∅	∅	∅	0	0	0	no funding	5	464	256	256
+LABEL-208	xy	HEAD	main	NOW	N	hard	1	2	xy	xx	4	04	-	absent	-	ACCEPT	TJ	2	2	0	0	0	3	∅	∅	∅	∅	∅	∅	0	0	0	no funding	5	464	256	256
+LABEL-209	xy	HEAD	main	FINAL	O	go	0	2	xy	xx	2	02	BA	-	A Deferred	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	2	576	384	0
+LABEL-210	xy	HEAD	main	FINAL	O	go	1	2	xy	xx	2	02	BA	-	A Deferred	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	2	576	384	0
+LABEL-211	xy	HEAD	main	FINAL	O	hard	0	2	xy	xx	2	02	BA	-	A Deferred	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	2	576	384	0
+LABEL-212	xy	HEAD	main	FINAL	O	hard	1	2	xy	xx	2	02	BA	-	A Deferred	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	2	576	384	0
+LABEL-213	xy	HEAD	main	FINAL	N	go	0	2	xy	xx	2	02	BA	-	A Deferred	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	2	576	384	0
+LABEL-214	xy	HEAD	main	FINAL	N	go	1	2	xy	xx	2	02	BA	-	A Deferred	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	2	576	384	0
+LABEL-215	xy	HEAD	main	FINAL	N	hard	0	2	xy	xx	2	02	BA	-	A Deferred	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	2	576	384	0
+LABEL-216	xy	HEAD	main	FINAL	N	hard	1	2	xy	xx	2	02	BA	-	A Deferred	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	2	576	384	0
+LABEL-217	xy	HEAD	group	NOTE	O	go	0	2	xy	xx	2	02	BA	pay	-	ACCEPT	TJ	1	0	0	2	0	0	y	y	x	x	O	N	2	2	2	diverted	5	752	456	456
+LABEL-218	xy	HEAD	group	NOTE	O	go	1	2	xy	xx	2	02	BA	pay	-	ACCEPT	TJ	2	0	0	2	0	0	y	y	x	x	O	N	2	2	2	diverted	5	752	456	456
+LABEL-219	xy	HEAD	group	NOTE	O	hard	0	2	xy	xx	2	02	BA	fault	J Permit	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	5	752	456	0
+LABEL-220	xy	HEAD	group	NOTE	O	hard	1	2	xy	xx	2	02	BA	fault	J Permit	REJECT	T	1	0	2	0	0	0	y	y	x	x	∅	N	2	0	0	wrong ticket	5	752	456	384
+LABEL-221	xy	HEAD	group	NOTE	N	go	0	2	xy	xx	2	02	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	y	y	x	x	∅	N	2	0	0	wrong ticket	6	752	392	392
+LABEL-222	xy	HEAD	group	NOTE	N	go	1	2	xy	xx	2	02	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	y	y	x	x	∅	N	2	0	0	wrong ticket	6	752	392	392
+LABEL-223	xy	HEAD	group	NOTE	N	hard	0	2	xy	xx	2	02	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	y	y	x	x	∅	N	2	0	0	wrong ticket	6	752	392	392
+LABEL-224	xy	HEAD	group	NOTE	N	hard	1	2	xy	xx	2	02	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	y	y	x	x	∅	N	2	0	0	wrong ticket	6	752	392	392
+LABEL-225	xy	HEAD	group	NOW	O	go	0	2	xy	xx	4	04	-	absent	-	ACCEPT	TJ	1	2	0	0	0	3	∅	∅	∅	∅	∅	∅	0	0	0	no funding	7	512	256	256
+LABEL-226	xy	HEAD	group	NOW	O	go	1	2	xy	xx	4	04	-	absent	-	ACCEPT	TJ	2	2	0	0	0	3	∅	∅	∅	∅	∅	∅	0	0	0	no funding	7	512	256	256
+LABEL-227	xy	HEAD	group	NOW	O	hard	0	2	xy	xx	4	04	-	absent	-	ACCEPT	TJ	1	2	0	0	0	3	∅	∅	∅	∅	∅	∅	0	0	0	no funding	7	512	256	256
+LABEL-228	xy	HEAD	group	NOW	O	hard	1	2	xy	xx	4	04	-	absent	-	ACCEPT	TJ	2	2	0	0	0	3	∅	∅	∅	∅	∅	∅	0	0	0	no funding	7	512	256	256
+LABEL-229	xy	HEAD	group	NOW	N	go	0	2	xy	xx	4	04	-	absent	-	ACCEPT	TJ	1	2	0	0	0	3	∅	∅	∅	∅	∅	∅	0	0	0	no funding	7	512	256	256
+LABEL-230	xy	HEAD	group	NOW	N	go	1	2	xy	xx	4	04	-	absent	-	ACCEPT	TJ	2	2	0	0	0	3	∅	∅	∅	∅	∅	∅	0	0	0	no funding	7	512	256	256
+LABEL-231	xy	HEAD	group	NOW	N	hard	0	2	xy	xx	4	04	-	absent	-	ACCEPT	TJ	1	2	0	0	0	3	∅	∅	∅	∅	∅	∅	0	0	0	no funding	7	512	256	256
+LABEL-232	xy	HEAD	group	NOW	N	hard	1	2	xy	xx	4	04	-	absent	-	ACCEPT	TJ	2	2	0	0	0	3	∅	∅	∅	∅	∅	∅	0	0	0	no funding	7	512	256	256
+LABEL-233	xy	HEAD	group	FINAL	O	go	0	2	xy	xx	2	02	BA	-	A Deferred	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	4	624	384	0
+LABEL-234	xy	HEAD	group	FINAL	O	go	1	2	xy	xx	2	02	BA	-	A Deferred	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	4	624	384	0
+LABEL-235	xy	HEAD	group	FINAL	O	hard	0	2	xy	xx	2	02	BA	-	A Deferred	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	4	624	384	0
+LABEL-236	xy	HEAD	group	FINAL	O	hard	1	2	xy	xx	2	02	BA	-	A Deferred	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	4	624	384	0
+LABEL-237	xy	HEAD	group	FINAL	N	go	0	2	xy	xx	2	02	BA	-	A Deferred	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	4	624	384	0
+LABEL-238	xy	HEAD	group	FINAL	N	go	1	2	xy	xx	2	02	BA	-	A Deferred	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	4	624	384	0
+LABEL-239	xy	HEAD	group	FINAL	N	hard	0	2	xy	xx	2	02	BA	-	A Deferred	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	4	624	384	0
+LABEL-240	xy	HEAD	group	FINAL	N	hard	1	2	xy	xx	2	02	BA	-	A Deferred	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	4	624	384	0
+LABEL-241	yx	GLOBAL	keep	NOTE	O	go	0	1	y	y	0	01	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	3	496	264	264
+LABEL-242	yx	GLOBAL	keep	NOTE	O	go	1	1	y	y	0	01	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	3	496	264	264
+LABEL-243	yx	GLOBAL	keep	NOTE	O	hard	0	1	y	y	0	01	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	3	496	264	264
+LABEL-244	yx	GLOBAL	keep	NOTE	O	hard	1	1	y	y	0	01	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	3	496	264	264
+LABEL-245	yx	GLOBAL	keep	NOTE	N	go	0	1	y	y	0	01	BA	pay	-	ACCEPT	TJ	1	0	0	0	2	0	y	y	y	y	N	N	0	0	0	paid	2	496	328	328
+LABEL-246	yx	GLOBAL	keep	NOTE	N	go	1	1	y	y	0	01	BA	pay	-	ACCEPT	TJ	2	0	0	0	2	0	y	y	y	y	N	N	0	0	0	paid	2	496	328	328
+LABEL-247	yx	GLOBAL	keep	NOTE	N	hard	0	1	y	y	0	01	BA	fault	J Permit	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	2	496	328	0
+LABEL-248	yx	GLOBAL	keep	NOTE	N	hard	1	1	y	y	0	01	BA	fault	J Permit	REJECT	T	1	0	2	0	0	0	y	y	y	y	∅	N	2	0	0	pending	2	496	328	256
+LABEL-249	yx	GLOBAL	keep	NOW	O	go	0	1	y	y	0	01	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	3	496	264	264
+LABEL-250	yx	GLOBAL	keep	NOW	O	go	1	1	y	y	0	01	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	3	496	264	264
+LABEL-251	yx	GLOBAL	keep	NOW	O	hard	0	1	y	y	0	01	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	3	496	264	264
+LABEL-252	yx	GLOBAL	keep	NOW	O	hard	1	1	y	y	0	01	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	3	496	264	264
+LABEL-253	yx	GLOBAL	keep	NOW	N	go	0	1	y	y	0	01	BA	pay	-	ACCEPT	TJ	1	0	0	0	2	0	y	y	y	y	N	N	0	0	0	paid	2	496	328	328
+LABEL-254	yx	GLOBAL	keep	NOW	N	go	1	1	y	y	0	01	BA	pay	-	ACCEPT	TJ	2	0	0	0	2	0	y	y	y	y	N	N	0	0	0	paid	2	496	328	328
+LABEL-255	yx	GLOBAL	keep	NOW	N	hard	0	1	y	y	0	01	BA	fault	J Permit	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	2	496	328	0
+LABEL-256	yx	GLOBAL	keep	NOW	N	hard	1	1	y	y	0	01	BA	fault	J Permit	REJECT	T	1	0	2	0	0	0	y	y	y	y	∅	N	2	0	0	pending	2	496	328	256
+LABEL-257	yx	GLOBAL	keep	FINAL	O	go	0	1	y	y	0	01	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	3	496	264	264
+LABEL-258	yx	GLOBAL	keep	FINAL	O	go	1	1	y	y	0	01	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	3	496	264	264
+LABEL-259	yx	GLOBAL	keep	FINAL	O	hard	0	1	y	y	0	01	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	3	496	264	264
+LABEL-260	yx	GLOBAL	keep	FINAL	O	hard	1	1	y	y	0	01	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	3	496	264	264
+LABEL-261	yx	GLOBAL	keep	FINAL	N	go	0	1	y	y	0	01	BA	pay	-	ACCEPT	TJ	1	0	0	0	2	0	y	y	y	y	N	N	0	0	0	paid	2	496	328	328
+LABEL-262	yx	GLOBAL	keep	FINAL	N	go	1	1	y	y	0	01	BA	pay	-	ACCEPT	TJ	2	0	0	0	2	0	y	y	y	y	N	N	0	0	0	paid	2	496	328	328
+LABEL-263	yx	GLOBAL	keep	FINAL	N	hard	0	1	y	y	0	01	BA	fault	J Permit	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	2	496	328	0
+LABEL-264	yx	GLOBAL	keep	FINAL	N	hard	1	1	y	y	0	01	BA	fault	J Permit	REJECT	T	1	0	2	0	0	0	y	y	y	y	∅	N	2	0	0	pending	2	496	328	256
+LABEL-265	yx	GLOBAL	permit	NOTE	O	go	0	2	yx	x	1	02	BA	pay	-	ACCEPT	TJ	1	0	0	2	0	0	x	x	x	x	O	O	0	0	0	paid	3	624	392	392
+LABEL-266	yx	GLOBAL	permit	NOTE	O	go	1	2	yx	x	1	02	BA	pay	-	ACCEPT	TJ	2	0	0	2	0	0	x	x	x	x	O	O	0	0	0	paid	3	624	392	392
+LABEL-267	yx	GLOBAL	permit	NOTE	O	hard	0	2	yx	x	1	02	BA	fault	J Permit	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	3	624	392	0
+LABEL-268	yx	GLOBAL	permit	NOTE	O	hard	1	2	yx	x	1	02	BA	fault	J Permit	REJECT	T	1	0	2	0	0	0	x	x	x	x	∅	O	2	0	0	pending	3	624	392	320
+LABEL-269	yx	GLOBAL	permit	NOTE	N	go	0	2	yx	x	1	02	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	4	624	328	328
+LABEL-270	yx	GLOBAL	permit	NOTE	N	go	1	2	yx	x	1	02	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	4	624	328	328
+LABEL-271	yx	GLOBAL	permit	NOTE	N	hard	0	2	yx	x	1	02	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	4	624	328	328
+LABEL-272	yx	GLOBAL	permit	NOTE	N	hard	1	2	yx	x	1	02	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	4	624	328	328
+LABEL-273	yx	GLOBAL	permit	NOW	O	go	0	2	yx	x	1	02	BA	pay	-	ACCEPT	TJ	1	0	0	2	0	0	x	x	x	x	O	O	0	0	0	paid	3	624	392	392
+LABEL-274	yx	GLOBAL	permit	NOW	O	go	1	2	yx	x	1	02	BA	pay	-	ACCEPT	TJ	2	0	0	2	0	0	x	x	x	x	O	O	0	0	0	paid	3	624	392	392
+LABEL-275	yx	GLOBAL	permit	NOW	O	hard	0	2	yx	x	1	02	BA	fault	J Permit	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	3	624	392	0
+LABEL-276	yx	GLOBAL	permit	NOW	O	hard	1	2	yx	x	1	02	BA	fault	J Permit	REJECT	T	1	0	2	0	0	0	x	x	x	x	∅	O	2	0	0	pending	3	624	392	320
+LABEL-277	yx	GLOBAL	permit	NOW	N	go	0	2	yx	x	1	02	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	4	624	328	328
+LABEL-278	yx	GLOBAL	permit	NOW	N	go	1	2	yx	x	1	02	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	4	624	328	328
+LABEL-279	yx	GLOBAL	permit	NOW	N	hard	0	2	yx	x	1	02	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	4	624	328	328
+LABEL-280	yx	GLOBAL	permit	NOW	N	hard	1	2	yx	x	1	02	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	4	624	328	328
+LABEL-281	yx	GLOBAL	permit	FINAL	O	go	0	2	yx	x	1	02	BA	pay	-	ACCEPT	TJ	1	0	0	2	0	0	x	x	x	x	O	O	0	0	0	paid	3	624	392	392
+LABEL-282	yx	GLOBAL	permit	FINAL	O	go	1	2	yx	x	1	02	BA	pay	-	ACCEPT	TJ	2	0	0	2	0	0	x	x	x	x	O	O	0	0	0	paid	3	624	392	392
+LABEL-283	yx	GLOBAL	permit	FINAL	O	hard	0	2	yx	x	1	02	BA	fault	J Permit	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	3	624	392	0
+LABEL-284	yx	GLOBAL	permit	FINAL	O	hard	1	2	yx	x	1	02	BA	fault	J Permit	REJECT	T	1	0	2	0	0	0	x	x	x	x	∅	O	2	0	0	pending	3	624	392	320
+LABEL-285	yx	GLOBAL	permit	FINAL	N	go	0	2	yx	x	1	02	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	4	624	328	328
+LABEL-286	yx	GLOBAL	permit	FINAL	N	go	1	2	yx	x	1	02	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	4	624	328	328
+LABEL-287	yx	GLOBAL	permit	FINAL	N	hard	0	2	yx	x	1	02	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	4	624	328	328
+LABEL-288	yx	GLOBAL	permit	FINAL	N	hard	1	2	yx	x	1	02	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	4	624	328	328
+LABEL-289	yx	GLOBAL	payable	NOTE	O	go	0	2	yx	yx	2	02	BA	pay	-	ACCEPT	TJ	1	0	0	2	0	0	x	x	x	x	O	O	0	0	0	paid	3	704	456	456
+LABEL-290	yx	GLOBAL	payable	NOTE	O	go	1	2	yx	yx	2	02	BA	pay	-	ACCEPT	TJ	2	0	0	2	0	0	x	x	x	x	O	O	0	0	0	paid	3	704	456	456
+LABEL-291	yx	GLOBAL	payable	NOTE	O	hard	0	2	yx	yx	2	02	BA	fault	J Permit	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	3	704	456	0
+LABEL-292	yx	GLOBAL	payable	NOTE	O	hard	1	2	yx	yx	2	02	BA	fault	J Permit	REJECT	T	1	0	2	0	0	0	x	x	x	x	∅	O	2	0	0	pending	3	704	456	384
+LABEL-293	yx	GLOBAL	payable	NOTE	N	go	0	2	yx	yx	2	02	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	4	704	392	392
+LABEL-294	yx	GLOBAL	payable	NOTE	N	go	1	2	yx	yx	2	02	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	4	704	392	392
+LABEL-295	yx	GLOBAL	payable	NOTE	N	hard	0	2	yx	yx	2	02	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	4	704	392	392
+LABEL-296	yx	GLOBAL	payable	NOTE	N	hard	1	2	yx	yx	2	02	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	4	704	392	392
+LABEL-297	yx	GLOBAL	payable	NOW	O	go	0	2	yx	yx	2	02	BA	pay	-	ACCEPT	TJ	1	0	0	2	0	0	x	x	x	x	O	O	0	0	0	paid	3	704	456	456
+LABEL-298	yx	GLOBAL	payable	NOW	O	go	1	2	yx	yx	2	02	BA	pay	-	ACCEPT	TJ	2	0	0	2	0	0	x	x	x	x	O	O	0	0	0	paid	3	704	456	456
+LABEL-299	yx	GLOBAL	payable	NOW	O	hard	0	2	yx	yx	2	02	BA	fault	J Permit	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	3	704	456	0
+LABEL-300	yx	GLOBAL	payable	NOW	O	hard	1	2	yx	yx	2	02	BA	fault	J Permit	REJECT	T	1	0	2	0	0	0	x	x	x	x	∅	O	2	0	0	pending	3	704	456	384
+LABEL-301	yx	GLOBAL	payable	NOW	N	go	0	2	yx	yx	2	02	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	4	704	392	392
+LABEL-302	yx	GLOBAL	payable	NOW	N	go	1	2	yx	yx	2	02	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	4	704	392	392
+LABEL-303	yx	GLOBAL	payable	NOW	N	hard	0	2	yx	yx	2	02	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	4	704	392	392
+LABEL-304	yx	GLOBAL	payable	NOW	N	hard	1	2	yx	yx	2	02	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	4	704	392	392
+LABEL-305	yx	GLOBAL	payable	FINAL	O	go	0	2	yx	yx	2	02	BA	pay	-	ACCEPT	TJ	1	0	0	2	0	0	x	x	x	x	O	O	0	0	0	paid	3	704	456	456
+LABEL-306	yx	GLOBAL	payable	FINAL	O	go	1	2	yx	yx	2	02	BA	pay	-	ACCEPT	TJ	2	0	0	2	0	0	x	x	x	x	O	O	0	0	0	paid	3	704	456	456
+LABEL-307	yx	GLOBAL	payable	FINAL	O	hard	0	2	yx	yx	2	02	BA	fault	J Permit	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	3	704	456	0
+LABEL-308	yx	GLOBAL	payable	FINAL	O	hard	1	2	yx	yx	2	02	BA	fault	J Permit	REJECT	T	1	0	2	0	0	0	x	x	x	x	∅	O	2	0	0	pending	3	704	456	384
+LABEL-309	yx	GLOBAL	payable	FINAL	N	go	0	2	yx	yx	2	02	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	4	704	392	392
+LABEL-310	yx	GLOBAL	payable	FINAL	N	go	1	2	yx	yx	2	02	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	4	704	392	392
+LABEL-311	yx	GLOBAL	payable	FINAL	N	hard	0	2	yx	yx	2	02	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	4	704	392	392
+LABEL-312	yx	GLOBAL	payable	FINAL	N	hard	1	2	yx	yx	2	02	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	4	704	392	392
+LABEL-313	yx	GLOBAL	main	NOTE	O	go	0	2	yx	yx	2	02	BA	pay	-	ACCEPT	TJ	1	0	0	2	0	0	x	x	x	x	O	O	0	0	0	paid	3	704	456	456
+LABEL-314	yx	GLOBAL	main	NOTE	O	go	1	2	yx	yx	2	02	BA	pay	-	ACCEPT	TJ	2	0	0	2	0	0	x	x	x	x	O	O	0	0	0	paid	3	704	456	456
+LABEL-315	yx	GLOBAL	main	NOTE	O	hard	0	2	yx	yx	2	02	BA	fault	J Permit	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	3	704	456	0
+LABEL-316	yx	GLOBAL	main	NOTE	O	hard	1	2	yx	yx	2	02	BA	fault	J Permit	REJECT	T	1	0	2	0	0	0	x	x	x	x	∅	O	2	0	0	pending	3	704	456	384
+LABEL-317	yx	GLOBAL	main	NOTE	N	go	0	2	yx	yx	2	02	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	4	704	392	392
+LABEL-318	yx	GLOBAL	main	NOTE	N	go	1	2	yx	yx	2	02	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	4	704	392	392
+LABEL-319	yx	GLOBAL	main	NOTE	N	hard	0	2	yx	yx	2	02	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	4	704	392	392
+LABEL-320	yx	GLOBAL	main	NOTE	N	hard	1	2	yx	yx	2	02	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	4	704	392	392
+LABEL-321	yx	GLOBAL	main	NOW	O	go	0	2	yx	yx	2	02	BA	pay	-	ACCEPT	TJ	1	0	0	2	0	0	x	x	x	x	O	O	0	0	0	paid	3	704	456	456
+LABEL-322	yx	GLOBAL	main	NOW	O	go	1	2	yx	yx	2	02	BA	pay	-	ACCEPT	TJ	2	0	0	2	0	0	x	x	x	x	O	O	0	0	0	paid	3	704	456	456
+LABEL-323	yx	GLOBAL	main	NOW	O	hard	0	2	yx	yx	2	02	BA	fault	J Permit	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	3	704	456	0
+LABEL-324	yx	GLOBAL	main	NOW	O	hard	1	2	yx	yx	2	02	BA	fault	J Permit	REJECT	T	1	0	2	0	0	0	x	x	x	x	∅	O	2	0	0	pending	3	704	456	384
+LABEL-325	yx	GLOBAL	main	NOW	N	go	0	2	yx	yx	2	02	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	4	704	392	392
+LABEL-326	yx	GLOBAL	main	NOW	N	go	1	2	yx	yx	2	02	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	4	704	392	392
+LABEL-327	yx	GLOBAL	main	NOW	N	hard	0	2	yx	yx	2	02	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	4	704	392	392
+LABEL-328	yx	GLOBAL	main	NOW	N	hard	1	2	yx	yx	2	02	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	4	704	392	392
+LABEL-329	yx	GLOBAL	main	FINAL	O	go	0	2	yx	yx	2	02	BA	pay	-	ACCEPT	TJ	1	0	0	2	0	0	x	x	x	x	O	O	0	0	0	paid	3	704	456	456
+LABEL-330	yx	GLOBAL	main	FINAL	O	go	1	2	yx	yx	2	02	BA	pay	-	ACCEPT	TJ	2	0	0	2	0	0	x	x	x	x	O	O	0	0	0	paid	3	704	456	456
+LABEL-331	yx	GLOBAL	main	FINAL	O	hard	0	2	yx	yx	2	02	BA	fault	J Permit	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	3	704	456	0
+LABEL-332	yx	GLOBAL	main	FINAL	O	hard	1	2	yx	yx	2	02	BA	fault	J Permit	REJECT	T	1	0	2	0	0	0	x	x	x	x	∅	O	2	0	0	pending	3	704	456	384
+LABEL-333	yx	GLOBAL	main	FINAL	N	go	0	2	yx	yx	2	02	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	4	704	392	392
+LABEL-334	yx	GLOBAL	main	FINAL	N	go	1	2	yx	yx	2	02	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	4	704	392	392
+LABEL-335	yx	GLOBAL	main	FINAL	N	hard	0	2	yx	yx	2	02	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	4	704	392	392
+LABEL-336	yx	GLOBAL	main	FINAL	N	hard	1	2	yx	yx	2	02	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	4	704	392	392
+LABEL-337	yx	GLOBAL	group	NOTE	O	go	0	2	yx	yx	2	02	BA	pay	-	ACCEPT	TJ	1	0	0	2	0	0	x	x	x	x	O	O	0	0	0	paid	5	752	456	456
+LABEL-338	yx	GLOBAL	group	NOTE	O	go	1	2	yx	yx	2	02	BA	pay	-	ACCEPT	TJ	2	0	0	2	0	0	x	x	x	x	O	O	0	0	0	paid	5	752	456	456
+LABEL-339	yx	GLOBAL	group	NOTE	O	hard	0	2	yx	yx	2	02	BA	fault	J Permit	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	5	752	456	0
+LABEL-340	yx	GLOBAL	group	NOTE	O	hard	1	2	yx	yx	2	02	BA	fault	J Permit	REJECT	T	1	0	2	0	0	0	x	x	x	x	∅	O	2	0	0	pending	5	752	456	384
+LABEL-341	yx	GLOBAL	group	NOTE	N	go	0	2	yx	yx	2	02	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	6	752	392	392
+LABEL-342	yx	GLOBAL	group	NOTE	N	go	1	2	yx	yx	2	02	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	6	752	392	392
+LABEL-343	yx	GLOBAL	group	NOTE	N	hard	0	2	yx	yx	2	02	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	6	752	392	392
+LABEL-344	yx	GLOBAL	group	NOTE	N	hard	1	2	yx	yx	2	02	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	6	752	392	392
+LABEL-345	yx	GLOBAL	group	NOW	O	go	0	2	yx	yx	2	02	BA	pay	-	ACCEPT	TJ	1	0	0	2	0	0	x	x	x	x	O	O	0	0	0	paid	5	752	456	456
+LABEL-346	yx	GLOBAL	group	NOW	O	go	1	2	yx	yx	2	02	BA	pay	-	ACCEPT	TJ	2	0	0	2	0	0	x	x	x	x	O	O	0	0	0	paid	5	752	456	456
+LABEL-347	yx	GLOBAL	group	NOW	O	hard	0	2	yx	yx	2	02	BA	fault	J Permit	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	5	752	456	0
+LABEL-348	yx	GLOBAL	group	NOW	O	hard	1	2	yx	yx	2	02	BA	fault	J Permit	REJECT	T	1	0	2	0	0	0	x	x	x	x	∅	O	2	0	0	pending	5	752	456	384
+LABEL-349	yx	GLOBAL	group	NOW	N	go	0	2	yx	yx	2	02	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	6	752	392	392
+LABEL-350	yx	GLOBAL	group	NOW	N	go	1	2	yx	yx	2	02	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	6	752	392	392
+LABEL-351	yx	GLOBAL	group	NOW	N	hard	0	2	yx	yx	2	02	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	6	752	392	392
+LABEL-352	yx	GLOBAL	group	NOW	N	hard	1	2	yx	yx	2	02	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	6	752	392	392
+LABEL-353	yx	GLOBAL	group	FINAL	O	go	0	2	yx	yx	2	02	BA	pay	-	ACCEPT	TJ	1	0	0	2	0	0	x	x	x	x	O	O	0	0	0	paid	5	752	456	456
+LABEL-354	yx	GLOBAL	group	FINAL	O	go	1	2	yx	yx	2	02	BA	pay	-	ACCEPT	TJ	2	0	0	2	0	0	x	x	x	x	O	O	0	0	0	paid	5	752	456	456
+LABEL-355	yx	GLOBAL	group	FINAL	O	hard	0	2	yx	yx	2	02	BA	fault	J Permit	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	5	752	456	0
+LABEL-356	yx	GLOBAL	group	FINAL	O	hard	1	2	yx	yx	2	02	BA	fault	J Permit	REJECT	T	1	0	2	0	0	0	x	x	x	x	∅	O	2	0	0	pending	5	752	456	384
+LABEL-357	yx	GLOBAL	group	FINAL	N	go	0	2	yx	yx	2	02	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	6	752	392	392
+LABEL-358	yx	GLOBAL	group	FINAL	N	go	1	2	yx	yx	2	02	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	6	752	392	392
+LABEL-359	yx	GLOBAL	group	FINAL	N	hard	0	2	yx	yx	2	02	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	6	752	392	392
+LABEL-360	yx	GLOBAL	group	FINAL	N	hard	1	2	yx	yx	2	02	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	x	x	x	x	∅	O	2	0	0	pending	6	752	392	392
+LABEL-361	yx	HEAD	keep	NOTE	O	go	0	1	y	y	0	01	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	3	496	264	264
+LABEL-362	yx	HEAD	keep	NOTE	O	go	1	1	y	y	0	01	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	3	496	264	264
+LABEL-363	yx	HEAD	keep	NOTE	O	hard	0	1	y	y	0	01	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	3	496	264	264
+LABEL-364	yx	HEAD	keep	NOTE	O	hard	1	1	y	y	0	01	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	3	496	264	264
+LABEL-365	yx	HEAD	keep	NOTE	N	go	0	1	y	y	0	01	BA	pay	-	ACCEPT	TJ	1	0	0	0	2	0	y	y	y	y	N	N	0	0	0	paid	2	496	328	328
+LABEL-366	yx	HEAD	keep	NOTE	N	go	1	1	y	y	0	01	BA	pay	-	ACCEPT	TJ	2	0	0	0	2	0	y	y	y	y	N	N	0	0	0	paid	2	496	328	328
+LABEL-367	yx	HEAD	keep	NOTE	N	hard	0	1	y	y	0	01	BA	fault	J Permit	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	2	496	328	0
+LABEL-368	yx	HEAD	keep	NOTE	N	hard	1	1	y	y	0	01	BA	fault	J Permit	REJECT	T	1	0	2	0	0	0	y	y	y	y	∅	N	2	0	0	pending	2	496	328	256
+LABEL-369	yx	HEAD	keep	NOW	O	go	0	1	y	y	0	01	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	3	496	264	264
+LABEL-370	yx	HEAD	keep	NOW	O	go	1	1	y	y	0	01	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	3	496	264	264
+LABEL-371	yx	HEAD	keep	NOW	O	hard	0	1	y	y	0	01	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	3	496	264	264
+LABEL-372	yx	HEAD	keep	NOW	O	hard	1	1	y	y	0	01	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	3	496	264	264
+LABEL-373	yx	HEAD	keep	NOW	N	go	0	1	y	y	0	01	BA	pay	-	ACCEPT	TJ	1	0	0	0	2	0	y	y	y	y	N	N	0	0	0	paid	2	496	328	328
+LABEL-374	yx	HEAD	keep	NOW	N	go	1	1	y	y	0	01	BA	pay	-	ACCEPT	TJ	2	0	0	0	2	0	y	y	y	y	N	N	0	0	0	paid	2	496	328	328
+LABEL-375	yx	HEAD	keep	NOW	N	hard	0	1	y	y	0	01	BA	fault	J Permit	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	2	496	328	0
+LABEL-376	yx	HEAD	keep	NOW	N	hard	1	1	y	y	0	01	BA	fault	J Permit	REJECT	T	1	0	2	0	0	0	y	y	y	y	∅	N	2	0	0	pending	2	496	328	256
+LABEL-377	yx	HEAD	keep	FINAL	O	go	0	1	y	y	0	01	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	3	496	264	264
+LABEL-378	yx	HEAD	keep	FINAL	O	go	1	1	y	y	0	01	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	3	496	264	264
+LABEL-379	yx	HEAD	keep	FINAL	O	hard	0	1	y	y	0	01	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	3	496	264	264
+LABEL-380	yx	HEAD	keep	FINAL	O	hard	1	1	y	y	0	01	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	y	y	y	y	∅	N	2	0	0	pending	3	496	264	264
+LABEL-381	yx	HEAD	keep	FINAL	N	go	0	1	y	y	0	01	BA	pay	-	ACCEPT	TJ	1	0	0	0	2	0	y	y	y	y	N	N	0	0	0	paid	2	496	328	328
+LABEL-382	yx	HEAD	keep	FINAL	N	go	1	1	y	y	0	01	BA	pay	-	ACCEPT	TJ	2	0	0	0	2	0	y	y	y	y	N	N	0	0	0	paid	2	496	328	328
+LABEL-383	yx	HEAD	keep	FINAL	N	hard	0	1	y	y	0	01	BA	fault	J Permit	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	2	496	328	0
+LABEL-384	yx	HEAD	keep	FINAL	N	hard	1	1	y	y	0	01	BA	fault	J Permit	REJECT	T	1	0	2	0	0	0	y	y	y	y	∅	N	2	0	0	pending	2	496	328	256
+LABEL-385	yx	HEAD	permit	NOTE	O	go	0	2	yx	y	1	02	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	x	x	y	y	∅	O	2	0	0	wrong ticket	4	624	328	328
+LABEL-386	yx	HEAD	permit	NOTE	O	go	1	2	yx	y	1	02	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	x	x	y	y	∅	O	2	0	0	wrong ticket	4	624	328	328
+LABEL-387	yx	HEAD	permit	NOTE	O	hard	0	2	yx	y	1	02	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	x	x	y	y	∅	O	2	0	0	wrong ticket	4	624	328	328
+LABEL-388	yx	HEAD	permit	NOTE	O	hard	1	2	yx	y	1	02	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	x	x	y	y	∅	O	2	0	0	wrong ticket	4	624	328	328
+LABEL-389	yx	HEAD	permit	NOTE	N	go	0	2	yx	y	1	02	BA	pay	-	ACCEPT	TJ	1	0	0	0	2	0	x	x	y	y	N	O	2	2	2	diverted	3	624	392	392
+LABEL-390	yx	HEAD	permit	NOTE	N	go	1	2	yx	y	1	02	BA	pay	-	ACCEPT	TJ	2	0	0	0	2	0	x	x	y	y	N	O	2	2	2	diverted	3	624	392	392
+LABEL-391	yx	HEAD	permit	NOTE	N	hard	0	2	yx	y	1	02	BA	fault	J Permit	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	3	624	392	0
+LABEL-392	yx	HEAD	permit	NOTE	N	hard	1	2	yx	y	1	02	BA	fault	J Permit	REJECT	T	1	0	2	0	0	0	x	x	y	y	∅	O	2	0	0	wrong ticket	3	624	392	320
+LABEL-393	yx	HEAD	permit	NOW	O	go	0	2	yx	y	3	04	-	absent	-	ACCEPT	TJ	1	2	0	0	0	3	∅	∅	∅	∅	∅	∅	0	0	0	no funding	5	384	192	192
+LABEL-394	yx	HEAD	permit	NOW	O	go	1	2	yx	y	3	04	-	absent	-	ACCEPT	TJ	2	2	0	0	0	3	∅	∅	∅	∅	∅	∅	0	0	0	no funding	5	384	192	192
+LABEL-395	yx	HEAD	permit	NOW	O	hard	0	2	yx	y	3	04	-	absent	-	ACCEPT	TJ	1	2	0	0	0	3	∅	∅	∅	∅	∅	∅	0	0	0	no funding	5	384	192	192
+LABEL-396	yx	HEAD	permit	NOW	O	hard	1	2	yx	y	3	04	-	absent	-	ACCEPT	TJ	2	2	0	0	0	3	∅	∅	∅	∅	∅	∅	0	0	0	no funding	5	384	192	192
+LABEL-397	yx	HEAD	permit	NOW	N	go	0	2	yx	y	3	04	-	absent	-	ACCEPT	TJ	1	2	0	0	0	3	∅	∅	∅	∅	∅	∅	0	0	0	no funding	5	384	192	192
+LABEL-398	yx	HEAD	permit	NOW	N	go	1	2	yx	y	3	04	-	absent	-	ACCEPT	TJ	2	2	0	0	0	3	∅	∅	∅	∅	∅	∅	0	0	0	no funding	5	384	192	192
+LABEL-399	yx	HEAD	permit	NOW	N	hard	0	2	yx	y	3	04	-	absent	-	ACCEPT	TJ	1	2	0	0	0	3	∅	∅	∅	∅	∅	∅	0	0	0	no funding	5	384	192	192
+LABEL-400	yx	HEAD	permit	NOW	N	hard	1	2	yx	y	3	04	-	absent	-	ACCEPT	TJ	2	2	0	0	0	3	∅	∅	∅	∅	∅	∅	0	0	0	no funding	5	384	192	192
+LABEL-401	yx	HEAD	permit	FINAL	O	go	0	2	yx	y	1	02	BA	-	A Deferred	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	2	496	320	0
+LABEL-402	yx	HEAD	permit	FINAL	O	go	1	2	yx	y	1	02	BA	-	A Deferred	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	2	496	320	0
+LABEL-403	yx	HEAD	permit	FINAL	O	hard	0	2	yx	y	1	02	BA	-	A Deferred	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	2	496	320	0
+LABEL-404	yx	HEAD	permit	FINAL	O	hard	1	2	yx	y	1	02	BA	-	A Deferred	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	2	496	320	0
+LABEL-405	yx	HEAD	permit	FINAL	N	go	0	2	yx	y	1	02	BA	-	A Deferred	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	2	496	320	0
+LABEL-406	yx	HEAD	permit	FINAL	N	go	1	2	yx	y	1	02	BA	-	A Deferred	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	2	496	320	0
+LABEL-407	yx	HEAD	permit	FINAL	N	hard	0	2	yx	y	1	02	BA	-	A Deferred	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	2	496	320	0
+LABEL-408	yx	HEAD	permit	FINAL	N	hard	1	2	yx	y	1	02	BA	-	A Deferred	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	2	496	320	0
+LABEL-409	yx	HEAD	payable	NOTE	O	go	0	2	yx	yy	2	02	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	x	x	y	y	∅	O	2	0	0	wrong ticket	4	704	392	392
+LABEL-410	yx	HEAD	payable	NOTE	O	go	1	2	yx	yy	2	02	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	x	x	y	y	∅	O	2	0	0	wrong ticket	4	704	392	392
+LABEL-411	yx	HEAD	payable	NOTE	O	hard	0	2	yx	yy	2	02	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	x	x	y	y	∅	O	2	0	0	wrong ticket	4	704	392	392
+LABEL-412	yx	HEAD	payable	NOTE	O	hard	1	2	yx	yy	2	02	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	x	x	y	y	∅	O	2	0	0	wrong ticket	4	704	392	392
+LABEL-413	yx	HEAD	payable	NOTE	N	go	0	2	yx	yy	2	02	BA	pay	-	ACCEPT	TJ	1	0	0	0	2	0	x	x	y	y	N	O	2	2	2	diverted	3	704	456	456
+LABEL-414	yx	HEAD	payable	NOTE	N	go	1	2	yx	yy	2	02	BA	pay	-	ACCEPT	TJ	2	0	0	0	2	0	x	x	y	y	N	O	2	2	2	diverted	3	704	456	456
+LABEL-415	yx	HEAD	payable	NOTE	N	hard	0	2	yx	yy	2	02	BA	fault	J Permit	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	3	704	456	0
+LABEL-416	yx	HEAD	payable	NOTE	N	hard	1	2	yx	yy	2	02	BA	fault	J Permit	REJECT	T	1	0	2	0	0	0	x	x	y	y	∅	O	2	0	0	wrong ticket	3	704	456	384
+LABEL-417	yx	HEAD	payable	NOW	O	go	0	2	yx	yy	4	04	-	absent	-	ACCEPT	TJ	1	2	0	0	0	3	∅	∅	∅	∅	∅	∅	0	0	0	no funding	5	464	256	256
+LABEL-418	yx	HEAD	payable	NOW	O	go	1	2	yx	yy	4	04	-	absent	-	ACCEPT	TJ	2	2	0	0	0	3	∅	∅	∅	∅	∅	∅	0	0	0	no funding	5	464	256	256
+LABEL-419	yx	HEAD	payable	NOW	O	hard	0	2	yx	yy	4	04	-	absent	-	ACCEPT	TJ	1	2	0	0	0	3	∅	∅	∅	∅	∅	∅	0	0	0	no funding	5	464	256	256
+LABEL-420	yx	HEAD	payable	NOW	O	hard	1	2	yx	yy	4	04	-	absent	-	ACCEPT	TJ	2	2	0	0	0	3	∅	∅	∅	∅	∅	∅	0	0	0	no funding	5	464	256	256
+LABEL-421	yx	HEAD	payable	NOW	N	go	0	2	yx	yy	4	04	-	absent	-	ACCEPT	TJ	1	2	0	0	0	3	∅	∅	∅	∅	∅	∅	0	0	0	no funding	5	464	256	256
+LABEL-422	yx	HEAD	payable	NOW	N	go	1	2	yx	yy	4	04	-	absent	-	ACCEPT	TJ	2	2	0	0	0	3	∅	∅	∅	∅	∅	∅	0	0	0	no funding	5	464	256	256
+LABEL-423	yx	HEAD	payable	NOW	N	hard	0	2	yx	yy	4	04	-	absent	-	ACCEPT	TJ	1	2	0	0	0	3	∅	∅	∅	∅	∅	∅	0	0	0	no funding	5	464	256	256
+LABEL-424	yx	HEAD	payable	NOW	N	hard	1	2	yx	yy	4	04	-	absent	-	ACCEPT	TJ	2	2	0	0	0	3	∅	∅	∅	∅	∅	∅	0	0	0	no funding	5	464	256	256
+LABEL-425	yx	HEAD	payable	FINAL	O	go	0	2	yx	yy	2	02	BA	-	A Deferred	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	2	576	384	0
+LABEL-426	yx	HEAD	payable	FINAL	O	go	1	2	yx	yy	2	02	BA	-	A Deferred	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	2	576	384	0
+LABEL-427	yx	HEAD	payable	FINAL	O	hard	0	2	yx	yy	2	02	BA	-	A Deferred	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	2	576	384	0
+LABEL-428	yx	HEAD	payable	FINAL	O	hard	1	2	yx	yy	2	02	BA	-	A Deferred	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	2	576	384	0
+LABEL-429	yx	HEAD	payable	FINAL	N	go	0	2	yx	yy	2	02	BA	-	A Deferred	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	2	576	384	0
+LABEL-430	yx	HEAD	payable	FINAL	N	go	1	2	yx	yy	2	02	BA	-	A Deferred	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	2	576	384	0
+LABEL-431	yx	HEAD	payable	FINAL	N	hard	0	2	yx	yy	2	02	BA	-	A Deferred	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	2	576	384	0
+LABEL-432	yx	HEAD	payable	FINAL	N	hard	1	2	yx	yy	2	02	BA	-	A Deferred	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	2	576	384	0
+LABEL-433	yx	HEAD	main	NOTE	O	go	0	2	yx	yy	2	02	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	x	x	y	y	∅	O	2	0	0	wrong ticket	4	704	392	392
+LABEL-434	yx	HEAD	main	NOTE	O	go	1	2	yx	yy	2	02	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	x	x	y	y	∅	O	2	0	0	wrong ticket	4	704	392	392
+LABEL-435	yx	HEAD	main	NOTE	O	hard	0	2	yx	yy	2	02	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	x	x	y	y	∅	O	2	0	0	wrong ticket	4	704	392	392
+LABEL-436	yx	HEAD	main	NOTE	O	hard	1	2	yx	yy	2	02	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	x	x	y	y	∅	O	2	0	0	wrong ticket	4	704	392	392
+LABEL-437	yx	HEAD	main	NOTE	N	go	0	2	yx	yy	2	02	BA	pay	-	ACCEPT	TJ	1	0	0	0	2	0	x	x	y	y	N	O	2	2	2	diverted	3	704	456	456
+LABEL-438	yx	HEAD	main	NOTE	N	go	1	2	yx	yy	2	02	BA	pay	-	ACCEPT	TJ	2	0	0	0	2	0	x	x	y	y	N	O	2	2	2	diverted	3	704	456	456
+LABEL-439	yx	HEAD	main	NOTE	N	hard	0	2	yx	yy	2	02	BA	fault	J Permit	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	3	704	456	0
+LABEL-440	yx	HEAD	main	NOTE	N	hard	1	2	yx	yy	2	02	BA	fault	J Permit	REJECT	T	1	0	2	0	0	0	x	x	y	y	∅	O	2	0	0	wrong ticket	3	704	456	384
+LABEL-441	yx	HEAD	main	NOW	O	go	0	2	yx	yy	4	04	-	absent	-	ACCEPT	TJ	1	2	0	0	0	3	∅	∅	∅	∅	∅	∅	0	0	0	no funding	5	464	256	256
+LABEL-442	yx	HEAD	main	NOW	O	go	1	2	yx	yy	4	04	-	absent	-	ACCEPT	TJ	2	2	0	0	0	3	∅	∅	∅	∅	∅	∅	0	0	0	no funding	5	464	256	256
+LABEL-443	yx	HEAD	main	NOW	O	hard	0	2	yx	yy	4	04	-	absent	-	ACCEPT	TJ	1	2	0	0	0	3	∅	∅	∅	∅	∅	∅	0	0	0	no funding	5	464	256	256
+LABEL-444	yx	HEAD	main	NOW	O	hard	1	2	yx	yy	4	04	-	absent	-	ACCEPT	TJ	2	2	0	0	0	3	∅	∅	∅	∅	∅	∅	0	0	0	no funding	5	464	256	256
+LABEL-445	yx	HEAD	main	NOW	N	go	0	2	yx	yy	4	04	-	absent	-	ACCEPT	TJ	1	2	0	0	0	3	∅	∅	∅	∅	∅	∅	0	0	0	no funding	5	464	256	256
+LABEL-446	yx	HEAD	main	NOW	N	go	1	2	yx	yy	4	04	-	absent	-	ACCEPT	TJ	2	2	0	0	0	3	∅	∅	∅	∅	∅	∅	0	0	0	no funding	5	464	256	256
+LABEL-447	yx	HEAD	main	NOW	N	hard	0	2	yx	yy	4	04	-	absent	-	ACCEPT	TJ	1	2	0	0	0	3	∅	∅	∅	∅	∅	∅	0	0	0	no funding	5	464	256	256
+LABEL-448	yx	HEAD	main	NOW	N	hard	1	2	yx	yy	4	04	-	absent	-	ACCEPT	TJ	2	2	0	0	0	3	∅	∅	∅	∅	∅	∅	0	0	0	no funding	5	464	256	256
+LABEL-449	yx	HEAD	main	FINAL	O	go	0	2	yx	yy	2	02	BA	-	A Deferred	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	2	576	384	0
+LABEL-450	yx	HEAD	main	FINAL	O	go	1	2	yx	yy	2	02	BA	-	A Deferred	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	2	576	384	0
+LABEL-451	yx	HEAD	main	FINAL	O	hard	0	2	yx	yy	2	02	BA	-	A Deferred	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	2	576	384	0
+LABEL-452	yx	HEAD	main	FINAL	O	hard	1	2	yx	yy	2	02	BA	-	A Deferred	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	2	576	384	0
+LABEL-453	yx	HEAD	main	FINAL	N	go	0	2	yx	yy	2	02	BA	-	A Deferred	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	2	576	384	0
+LABEL-454	yx	HEAD	main	FINAL	N	go	1	2	yx	yy	2	02	BA	-	A Deferred	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	2	576	384	0
+LABEL-455	yx	HEAD	main	FINAL	N	hard	0	2	yx	yy	2	02	BA	-	A Deferred	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	2	576	384	0
+LABEL-456	yx	HEAD	main	FINAL	N	hard	1	2	yx	yy	2	02	BA	-	A Deferred	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	2	576	384	0
+LABEL-457	yx	HEAD	group	NOTE	O	go	0	2	yx	yy	2	02	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	x	x	y	y	∅	O	2	0	0	wrong ticket	6	752	392	392
+LABEL-458	yx	HEAD	group	NOTE	O	go	1	2	yx	yy	2	02	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	x	x	y	y	∅	O	2	0	0	wrong ticket	6	752	392	392
+LABEL-459	yx	HEAD	group	NOTE	O	hard	0	2	yx	yy	2	02	BA	decline	-	ACCEPT	TJ	1	0	2	0	0	2	x	x	y	y	∅	O	2	0	0	wrong ticket	6	752	392	392
+LABEL-460	yx	HEAD	group	NOTE	O	hard	1	2	yx	yy	2	02	BA	decline	-	ACCEPT	TJ	2	0	2	0	0	2	x	x	y	y	∅	O	2	0	0	wrong ticket	6	752	392	392
+LABEL-461	yx	HEAD	group	NOTE	N	go	0	2	yx	yy	2	02	BA	pay	-	ACCEPT	TJ	1	0	0	0	2	0	x	x	y	y	N	O	2	2	2	diverted	5	752	456	456
+LABEL-462	yx	HEAD	group	NOTE	N	go	1	2	yx	yy	2	02	BA	pay	-	ACCEPT	TJ	2	0	0	0	2	0	x	x	y	y	N	O	2	2	2	diverted	5	752	456	456
+LABEL-463	yx	HEAD	group	NOTE	N	hard	0	2	yx	yy	2	02	BA	fault	J Permit	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	5	752	456	0
+LABEL-464	yx	HEAD	group	NOTE	N	hard	1	2	yx	yy	2	02	BA	fault	J Permit	REJECT	T	1	0	2	0	0	0	x	x	y	y	∅	O	2	0	0	wrong ticket	5	752	456	384
+LABEL-465	yx	HEAD	group	NOW	O	go	0	2	yx	yy	4	04	-	absent	-	ACCEPT	TJ	1	2	0	0	0	3	∅	∅	∅	∅	∅	∅	0	0	0	no funding	7	512	256	256
+LABEL-466	yx	HEAD	group	NOW	O	go	1	2	yx	yy	4	04	-	absent	-	ACCEPT	TJ	2	2	0	0	0	3	∅	∅	∅	∅	∅	∅	0	0	0	no funding	7	512	256	256
+LABEL-467	yx	HEAD	group	NOW	O	hard	0	2	yx	yy	4	04	-	absent	-	ACCEPT	TJ	1	2	0	0	0	3	∅	∅	∅	∅	∅	∅	0	0	0	no funding	7	512	256	256
+LABEL-468	yx	HEAD	group	NOW	O	hard	1	2	yx	yy	4	04	-	absent	-	ACCEPT	TJ	2	2	0	0	0	3	∅	∅	∅	∅	∅	∅	0	0	0	no funding	7	512	256	256
+LABEL-469	yx	HEAD	group	NOW	N	go	0	2	yx	yy	4	04	-	absent	-	ACCEPT	TJ	1	2	0	0	0	3	∅	∅	∅	∅	∅	∅	0	0	0	no funding	7	512	256	256
+LABEL-470	yx	HEAD	group	NOW	N	go	1	2	yx	yy	4	04	-	absent	-	ACCEPT	TJ	2	2	0	0	0	3	∅	∅	∅	∅	∅	∅	0	0	0	no funding	7	512	256	256
+LABEL-471	yx	HEAD	group	NOW	N	hard	0	2	yx	yy	4	04	-	absent	-	ACCEPT	TJ	1	2	0	0	0	3	∅	∅	∅	∅	∅	∅	0	0	0	no funding	7	512	256	256
+LABEL-472	yx	HEAD	group	NOW	N	hard	1	2	yx	yy	4	04	-	absent	-	ACCEPT	TJ	2	2	0	0	0	3	∅	∅	∅	∅	∅	∅	0	0	0	no funding	7	512	256	256
+LABEL-473	yx	HEAD	group	FINAL	O	go	0	2	yx	yy	2	02	BA	-	A Deferred	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	4	624	384	0
+LABEL-474	yx	HEAD	group	FINAL	O	go	1	2	yx	yy	2	02	BA	-	A Deferred	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	4	624	384	0
+LABEL-475	yx	HEAD	group	FINAL	O	hard	0	2	yx	yy	2	02	BA	-	A Deferred	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	4	624	384	0
+LABEL-476	yx	HEAD	group	FINAL	O	hard	1	2	yx	yy	2	02	BA	-	A Deferred	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	4	624	384	0
+LABEL-477	yx	HEAD	group	FINAL	N	go	0	2	yx	yy	2	02	BA	-	A Deferred	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	4	624	384	0
+LABEL-478	yx	HEAD	group	FINAL	N	go	1	2	yx	yy	2	02	BA	-	A Deferred	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	4	624	384	0
+LABEL-479	yx	HEAD	group	FINAL	N	hard	0	2	yx	yy	2	02	BA	-	A Deferred	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	4	624	384	0
+LABEL-480	yx	HEAD	group	FINAL	N	hard	1	2	yx	yy	2	02	BA	-	A Deferred	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	4	624	384	0
+LABEL-481	xy	FOREIGN	keep	NOTE	O	go	0	1	x	-	0	-	-	-	B foreign	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	1	208	64	0
+LABEL-482	xy	FOREIGN	permit	NOTE	O	go	0	2	xy	-	1	-	-	-	B foreign	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	2	336	128	0
+LABEL-483	yx	FOREIGN	keep	NOTE	O	go	0	1	y	-	0	-	-	-	B foreign	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	1	208	64	0
+LABEL-484	yx	FOREIGN	permit	NOTE	O	go	0	2	yx	-	1	-	-	-	B foreign	REJECT	∅	0	2	0	0	0	0	∅	∅	∅	∅	∅	∅	0	0	0	no funding	2	336	128	0

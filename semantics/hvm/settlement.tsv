@@ -1,0 +1,385 @@
+id	order	cuts	limit	policy	mode	t	w	local_T	local_W	stop	decision	surviving_ids	rewards	revision	issued	S_atoms	B_atoms	C_atoms	B_q	B_d	B_r	F_zhu	G_zhu	ordinary_fees_zhu	local_entry_base	local_ast_gas	local_status_s
+SETTLE-001	IUTW	000	1	live	ok	2	-	pay F	no deposit, pay G	-	ACCEPT	IUTW	1	1	1	6	0	0	∅	∅	∅	11	13	40000	240	160	0
+SETTLE-002	IUTW	000	1	live	update	-	-	-	-	U	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	80	0	0
+SETTLE-003	IUTW	000	1	live	cleanup	2	-	pay F	no deposit, pay G	-	ACCEPT	IUTW	1	1	1	6	0	0	∅	∅	∅	11	13	40000	240	160	0
+SETTLE-004	IUTW	000	1	live	permit	2	-	pay F	no deposit, pay G	-	ACCEPT	IUTW	1	1	1	6	0	0	∅	∅	∅	11	13	40000	240	160	0
+SETTLE-005	IUTW	000	1	recorded	ok	2	-	pay F	no deposit, pay G	-	ACCEPT	IUTW	1	1	1	6	0	0	∅	∅	∅	11	13	40000	240	160	0
+SETTLE-006	IUTW	000	1	recorded	update	-	-	-	-	U	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	80	0	0
+SETTLE-007	IUTW	000	1	recorded	cleanup	2	-	pay F	no deposit, pay G	-	ACCEPT	IUTW	1	1	1	6	0	0	∅	∅	∅	11	13	40000	240	160	0
+SETTLE-008	IUTW	000	1	recorded	permit	2	-	pay F	no deposit, pay G	-	ACCEPT	IUTW	1	1	1	6	0	0	∅	∅	∅	11	13	40000	240	160	0
+SETTLE-009	IUTW	000	2	live	ok	2	2	deposit	release	-	ACCEPT	IUTW	1	1	1	2	1	3	2	2	2	0	0	40000	480	80	192
+SETTLE-010	IUTW	000	2	live	update	-	-	-	-	U	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	80	0	0
+SETTLE-011	IUTW	000	2	live	cleanup	2	-	cleanup fault	-	T	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	352	40	128
+SETTLE-012	IUTW	000	2	live	permit	2	2	deposit	permit fault	W	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	480	80	192
+SETTLE-013	IUTW	000	2	recorded	ok	2	2	deposit	release	-	ACCEPT	IUTW	1	1	1	2	1	3	2	2	2	0	0	40000	480	80	192
+SETTLE-014	IUTW	000	2	recorded	update	-	-	-	-	U	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	80	0	0
+SETTLE-015	IUTW	000	2	recorded	cleanup	2	-	cleanup fault	-	T	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	352	40	128
+SETTLE-016	IUTW	000	2	recorded	permit	2	2	deposit	permit fault	W	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	480	80	192
+SETTLE-017	IUTW	001	1	live	ok	2	-	pay F	no deposit, pay G	-	ACCEPT	IUTW	2	1	1	6	0	0	∅	∅	∅	11	13	40000	240	160	0
+SETTLE-018	IUTW	001	1	live	update	-	-	-	-	U	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	80	0	0
+SETTLE-019	IUTW	001	1	live	cleanup	2	-	pay F	no deposit, pay G	-	ACCEPT	IUTW	2	1	1	6	0	0	∅	∅	∅	11	13	40000	240	160	0
+SETTLE-020	IUTW	001	1	live	permit	2	-	pay F	no deposit, pay G	-	ACCEPT	IUTW	2	1	1	6	0	0	∅	∅	∅	11	13	40000	240	160	0
+SETTLE-021	IUTW	001	1	recorded	ok	2	-	pay F	no deposit, pay G	-	ACCEPT	IUTW	2	1	1	6	0	0	∅	∅	∅	11	13	40000	240	160	0
+SETTLE-022	IUTW	001	1	recorded	update	-	-	-	-	U	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	80	0	0
+SETTLE-023	IUTW	001	1	recorded	cleanup	2	-	pay F	no deposit, pay G	-	ACCEPT	IUTW	2	1	1	6	0	0	∅	∅	∅	11	13	40000	240	160	0
+SETTLE-024	IUTW	001	1	recorded	permit	2	-	pay F	no deposit, pay G	-	ACCEPT	IUTW	2	1	1	6	0	0	∅	∅	∅	11	13	40000	240	160	0
+SETTLE-025	IUTW	001	2	live	ok	2	2	deposit	release	-	ACCEPT	IUTW	2	1	1	2	1	3	2	2	2	0	0	40000	480	80	192
+SETTLE-026	IUTW	001	2	live	update	-	-	-	-	U	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	80	0	0
+SETTLE-027	IUTW	001	2	live	cleanup	2	-	cleanup fault	-	T	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	352	40	128
+SETTLE-028	IUTW	001	2	live	permit	2	2	deposit	permit fault	W	REJECT	IUT	1	1	1	2	4	0	2	2	∅	0	0	30000	480	80	192
+SETTLE-029	IUTW	001	2	recorded	ok	2	2	deposit	release	-	ACCEPT	IUTW	2	1	1	2	1	3	2	2	2	0	0	40000	480	80	192
+SETTLE-030	IUTW	001	2	recorded	update	-	-	-	-	U	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	80	0	0
+SETTLE-031	IUTW	001	2	recorded	cleanup	2	-	cleanup fault	-	T	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	352	40	128
+SETTLE-032	IUTW	001	2	recorded	permit	2	2	deposit	permit fault	W	REJECT	IUT	1	1	1	2	4	0	2	2	∅	0	0	30000	480	80	192
+SETTLE-033	IUTW	010	1	live	ok	2	-	pay F	no deposit, pay G	-	ACCEPT	IUTW	2	1	1	6	0	0	∅	∅	∅	11	13	40000	240	160	0
+SETTLE-034	IUTW	010	1	live	update	-	-	-	-	U	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	80	0	0
+SETTLE-035	IUTW	010	1	live	cleanup	2	-	pay F	no deposit, pay G	-	ACCEPT	IUTW	2	1	1	6	0	0	∅	∅	∅	11	13	40000	240	160	0
+SETTLE-036	IUTW	010	1	live	permit	2	-	pay F	no deposit, pay G	-	ACCEPT	IUTW	2	1	1	6	0	0	∅	∅	∅	11	13	40000	240	160	0
+SETTLE-037	IUTW	010	1	recorded	ok	2	-	pay F	no deposit, pay G	-	ACCEPT	IUTW	2	1	1	6	0	0	∅	∅	∅	11	13	40000	240	160	0
+SETTLE-038	IUTW	010	1	recorded	update	-	-	-	-	U	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	80	0	0
+SETTLE-039	IUTW	010	1	recorded	cleanup	2	-	pay F	no deposit, pay G	-	ACCEPT	IUTW	2	1	1	6	0	0	∅	∅	∅	11	13	40000	240	160	0
+SETTLE-040	IUTW	010	1	recorded	permit	2	-	pay F	no deposit, pay G	-	ACCEPT	IUTW	2	1	1	6	0	0	∅	∅	∅	11	13	40000	240	160	0
+SETTLE-041	IUTW	010	2	live	ok	2	2	deposit	release	-	ACCEPT	IUTW	2	1	1	2	1	3	2	2	2	0	0	40000	480	80	192
+SETTLE-042	IUTW	010	2	live	update	-	-	-	-	U	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	80	0	0
+SETTLE-043	IUTW	010	2	live	cleanup	2	-	cleanup fault	-	T	REJECT	IU	1	1	1	6	0	0	∅	∅	∅	0	0	20000	352	40	128
+SETTLE-044	IUTW	010	2	live	permit	2	2	deposit	permit fault	W	REJECT	IU	1	1	1	6	0	0	∅	∅	∅	0	0	20000	480	80	192
+SETTLE-045	IUTW	010	2	recorded	ok	2	2	deposit	release	-	ACCEPT	IUTW	2	1	1	2	1	3	2	2	2	0	0	40000	480	80	192
+SETTLE-046	IUTW	010	2	recorded	update	-	-	-	-	U	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	80	0	0
+SETTLE-047	IUTW	010	2	recorded	cleanup	2	-	cleanup fault	-	T	REJECT	IU	1	1	1	6	0	0	∅	∅	∅	0	0	20000	352	40	128
+SETTLE-048	IUTW	010	2	recorded	permit	2	2	deposit	permit fault	W	REJECT	IU	1	1	1	6	0	0	∅	∅	∅	0	0	20000	480	80	192
+SETTLE-049	IUTW	011	1	live	ok	2	-	pay F	no deposit, pay G	-	ACCEPT	IUTW	3	1	1	6	0	0	∅	∅	∅	11	13	40000	240	160	0
+SETTLE-050	IUTW	011	1	live	update	-	-	-	-	U	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	80	0	0
+SETTLE-051	IUTW	011	1	live	cleanup	2	-	pay F	no deposit, pay G	-	ACCEPT	IUTW	3	1	1	6	0	0	∅	∅	∅	11	13	40000	240	160	0
+SETTLE-052	IUTW	011	1	live	permit	2	-	pay F	no deposit, pay G	-	ACCEPT	IUTW	3	1	1	6	0	0	∅	∅	∅	11	13	40000	240	160	0
+SETTLE-053	IUTW	011	1	recorded	ok	2	-	pay F	no deposit, pay G	-	ACCEPT	IUTW	3	1	1	6	0	0	∅	∅	∅	11	13	40000	240	160	0
+SETTLE-054	IUTW	011	1	recorded	update	-	-	-	-	U	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	80	0	0
+SETTLE-055	IUTW	011	1	recorded	cleanup	2	-	pay F	no deposit, pay G	-	ACCEPT	IUTW	3	1	1	6	0	0	∅	∅	∅	11	13	40000	240	160	0
+SETTLE-056	IUTW	011	1	recorded	permit	2	-	pay F	no deposit, pay G	-	ACCEPT	IUTW	3	1	1	6	0	0	∅	∅	∅	11	13	40000	240	160	0
+SETTLE-057	IUTW	011	2	live	ok	2	2	deposit	release	-	ACCEPT	IUTW	3	1	1	2	1	3	2	2	2	0	0	40000	480	80	192
+SETTLE-058	IUTW	011	2	live	update	-	-	-	-	U	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	80	0	0
+SETTLE-059	IUTW	011	2	live	cleanup	2	-	cleanup fault	-	T	REJECT	IU	1	1	1	6	0	0	∅	∅	∅	0	0	20000	352	40	128
+SETTLE-060	IUTW	011	2	live	permit	2	2	deposit	permit fault	W	REJECT	IUT	2	1	1	2	4	0	2	2	∅	0	0	30000	480	80	192
+SETTLE-061	IUTW	011	2	recorded	ok	2	2	deposit	release	-	ACCEPT	IUTW	3	1	1	2	1	3	2	2	2	0	0	40000	480	80	192
+SETTLE-062	IUTW	011	2	recorded	update	-	-	-	-	U	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	80	0	0
+SETTLE-063	IUTW	011	2	recorded	cleanup	2	-	cleanup fault	-	T	REJECT	IU	1	1	1	6	0	0	∅	∅	∅	0	0	20000	352	40	128
+SETTLE-064	IUTW	011	2	recorded	permit	2	2	deposit	permit fault	W	REJECT	IUT	2	1	1	2	4	0	2	2	∅	0	0	30000	480	80	192
+SETTLE-065	IUTW	100	1	live	ok	2	-	pay F	no deposit, pay G	-	ACCEPT	IUTW	2	1	1	6	0	0	∅	∅	∅	11	13	40000	240	160	0
+SETTLE-066	IUTW	100	1	live	update	-	-	-	-	U	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	80	0	0
+SETTLE-067	IUTW	100	1	live	cleanup	2	-	pay F	no deposit, pay G	-	ACCEPT	IUTW	2	1	1	6	0	0	∅	∅	∅	11	13	40000	240	160	0
+SETTLE-068	IUTW	100	1	live	permit	2	-	pay F	no deposit, pay G	-	ACCEPT	IUTW	2	1	1	6	0	0	∅	∅	∅	11	13	40000	240	160	0
+SETTLE-069	IUTW	100	1	recorded	ok	2	-	pay F	no deposit, pay G	-	ACCEPT	IUTW	2	1	1	6	0	0	∅	∅	∅	11	13	40000	240	160	0
+SETTLE-070	IUTW	100	1	recorded	update	-	-	-	-	U	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	80	0	0
+SETTLE-071	IUTW	100	1	recorded	cleanup	2	-	pay F	no deposit, pay G	-	ACCEPT	IUTW	2	1	1	6	0	0	∅	∅	∅	11	13	40000	240	160	0
+SETTLE-072	IUTW	100	1	recorded	permit	2	-	pay F	no deposit, pay G	-	ACCEPT	IUTW	2	1	1	6	0	0	∅	∅	∅	11	13	40000	240	160	0
+SETTLE-073	IUTW	100	2	live	ok	2	2	deposit	release	-	ACCEPT	IUTW	2	1	1	2	1	3	2	2	2	0	0	40000	480	80	192
+SETTLE-074	IUTW	100	2	live	update	-	-	-	-	U	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	80	0	0
+SETTLE-075	IUTW	100	2	live	cleanup	2	-	cleanup fault	-	T	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	352	40	128
+SETTLE-076	IUTW	100	2	live	permit	2	2	deposit	permit fault	W	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	480	80	192
+SETTLE-077	IUTW	100	2	recorded	ok	2	2	deposit	release	-	ACCEPT	IUTW	2	1	1	2	1	3	2	2	2	0	0	40000	480	80	192
+SETTLE-078	IUTW	100	2	recorded	update	-	-	-	-	U	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	80	0	0
+SETTLE-079	IUTW	100	2	recorded	cleanup	2	-	cleanup fault	-	T	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	352	40	128
+SETTLE-080	IUTW	100	2	recorded	permit	2	2	deposit	permit fault	W	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	480	80	192
+SETTLE-081	IUTW	101	1	live	ok	2	-	pay F	no deposit, pay G	-	ACCEPT	IUTW	3	1	1	6	0	0	∅	∅	∅	11	13	40000	240	160	0
+SETTLE-082	IUTW	101	1	live	update	-	-	-	-	U	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	80	0	0
+SETTLE-083	IUTW	101	1	live	cleanup	2	-	pay F	no deposit, pay G	-	ACCEPT	IUTW	3	1	1	6	0	0	∅	∅	∅	11	13	40000	240	160	0
+SETTLE-084	IUTW	101	1	live	permit	2	-	pay F	no deposit, pay G	-	ACCEPT	IUTW	3	1	1	6	0	0	∅	∅	∅	11	13	40000	240	160	0
+SETTLE-085	IUTW	101	1	recorded	ok	2	-	pay F	no deposit, pay G	-	ACCEPT	IUTW	3	1	1	6	0	0	∅	∅	∅	11	13	40000	240	160	0
+SETTLE-086	IUTW	101	1	recorded	update	-	-	-	-	U	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	80	0	0
+SETTLE-087	IUTW	101	1	recorded	cleanup	2	-	pay F	no deposit, pay G	-	ACCEPT	IUTW	3	1	1	6	0	0	∅	∅	∅	11	13	40000	240	160	0
+SETTLE-088	IUTW	101	1	recorded	permit	2	-	pay F	no deposit, pay G	-	ACCEPT	IUTW	3	1	1	6	0	0	∅	∅	∅	11	13	40000	240	160	0
+SETTLE-089	IUTW	101	2	live	ok	2	2	deposit	release	-	ACCEPT	IUTW	3	1	1	2	1	3	2	2	2	0	0	40000	480	80	192
+SETTLE-090	IUTW	101	2	live	update	-	-	-	-	U	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	80	0	0
+SETTLE-091	IUTW	101	2	live	cleanup	2	-	cleanup fault	-	T	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	352	40	128
+SETTLE-092	IUTW	101	2	live	permit	2	2	deposit	permit fault	W	REJECT	IUT	2	1	1	2	4	0	2	2	∅	0	0	30000	480	80	192
+SETTLE-093	IUTW	101	2	recorded	ok	2	2	deposit	release	-	ACCEPT	IUTW	3	1	1	2	1	3	2	2	2	0	0	40000	480	80	192
+SETTLE-094	IUTW	101	2	recorded	update	-	-	-	-	U	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	80	0	0
+SETTLE-095	IUTW	101	2	recorded	cleanup	2	-	cleanup fault	-	T	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	352	40	128
+SETTLE-096	IUTW	101	2	recorded	permit	2	2	deposit	permit fault	W	REJECT	IUT	2	1	1	2	4	0	2	2	∅	0	0	30000	480	80	192
+SETTLE-097	IUTW	110	1	live	ok	2	-	pay F	no deposit, pay G	-	ACCEPT	IUTW	3	1	1	6	0	0	∅	∅	∅	11	13	40000	240	160	0
+SETTLE-098	IUTW	110	1	live	update	-	-	-	-	U	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	80	0	0
+SETTLE-099	IUTW	110	1	live	cleanup	2	-	pay F	no deposit, pay G	-	ACCEPT	IUTW	3	1	1	6	0	0	∅	∅	∅	11	13	40000	240	160	0
+SETTLE-100	IUTW	110	1	live	permit	2	-	pay F	no deposit, pay G	-	ACCEPT	IUTW	3	1	1	6	0	0	∅	∅	∅	11	13	40000	240	160	0
+SETTLE-101	IUTW	110	1	recorded	ok	2	-	pay F	no deposit, pay G	-	ACCEPT	IUTW	3	1	1	6	0	0	∅	∅	∅	11	13	40000	240	160	0
+SETTLE-102	IUTW	110	1	recorded	update	-	-	-	-	U	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	80	0	0
+SETTLE-103	IUTW	110	1	recorded	cleanup	2	-	pay F	no deposit, pay G	-	ACCEPT	IUTW	3	1	1	6	0	0	∅	∅	∅	11	13	40000	240	160	0
+SETTLE-104	IUTW	110	1	recorded	permit	2	-	pay F	no deposit, pay G	-	ACCEPT	IUTW	3	1	1	6	0	0	∅	∅	∅	11	13	40000	240	160	0
+SETTLE-105	IUTW	110	2	live	ok	2	2	deposit	release	-	ACCEPT	IUTW	3	1	1	2	1	3	2	2	2	0	0	40000	480	80	192
+SETTLE-106	IUTW	110	2	live	update	-	-	-	-	U	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	80	0	0
+SETTLE-107	IUTW	110	2	live	cleanup	2	-	cleanup fault	-	T	REJECT	IU	2	1	1	6	0	0	∅	∅	∅	0	0	20000	352	40	128
+SETTLE-108	IUTW	110	2	live	permit	2	2	deposit	permit fault	W	REJECT	IU	2	1	1	6	0	0	∅	∅	∅	0	0	20000	480	80	192
+SETTLE-109	IUTW	110	2	recorded	ok	2	2	deposit	release	-	ACCEPT	IUTW	3	1	1	2	1	3	2	2	2	0	0	40000	480	80	192
+SETTLE-110	IUTW	110	2	recorded	update	-	-	-	-	U	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	80	0	0
+SETTLE-111	IUTW	110	2	recorded	cleanup	2	-	cleanup fault	-	T	REJECT	IU	2	1	1	6	0	0	∅	∅	∅	0	0	20000	352	40	128
+SETTLE-112	IUTW	110	2	recorded	permit	2	2	deposit	permit fault	W	REJECT	IU	2	1	1	6	0	0	∅	∅	∅	0	0	20000	480	80	192
+SETTLE-113	IUTW	111	1	live	ok	2	-	pay F	no deposit, pay G	-	ACCEPT	IUTW	4	1	1	6	0	0	∅	∅	∅	11	13	40000	240	160	0
+SETTLE-114	IUTW	111	1	live	update	-	-	-	-	U	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	80	0	0
+SETTLE-115	IUTW	111	1	live	cleanup	2	-	pay F	no deposit, pay G	-	ACCEPT	IUTW	4	1	1	6	0	0	∅	∅	∅	11	13	40000	240	160	0
+SETTLE-116	IUTW	111	1	live	permit	2	-	pay F	no deposit, pay G	-	ACCEPT	IUTW	4	1	1	6	0	0	∅	∅	∅	11	13	40000	240	160	0
+SETTLE-117	IUTW	111	1	recorded	ok	2	-	pay F	no deposit, pay G	-	ACCEPT	IUTW	4	1	1	6	0	0	∅	∅	∅	11	13	40000	240	160	0
+SETTLE-118	IUTW	111	1	recorded	update	-	-	-	-	U	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	80	0	0
+SETTLE-119	IUTW	111	1	recorded	cleanup	2	-	pay F	no deposit, pay G	-	ACCEPT	IUTW	4	1	1	6	0	0	∅	∅	∅	11	13	40000	240	160	0
+SETTLE-120	IUTW	111	1	recorded	permit	2	-	pay F	no deposit, pay G	-	ACCEPT	IUTW	4	1	1	6	0	0	∅	∅	∅	11	13	40000	240	160	0
+SETTLE-121	IUTW	111	2	live	ok	2	2	deposit	release	-	ACCEPT	IUTW	4	1	1	2	1	3	2	2	2	0	0	40000	480	80	192
+SETTLE-122	IUTW	111	2	live	update	-	-	-	-	U	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	80	0	0
+SETTLE-123	IUTW	111	2	live	cleanup	2	-	cleanup fault	-	T	REJECT	IU	2	1	1	6	0	0	∅	∅	∅	0	0	20000	352	40	128
+SETTLE-124	IUTW	111	2	live	permit	2	2	deposit	permit fault	W	REJECT	IUT	3	1	1	2	4	0	2	2	∅	0	0	30000	480	80	192
+SETTLE-125	IUTW	111	2	recorded	ok	2	2	deposit	release	-	ACCEPT	IUTW	4	1	1	2	1	3	2	2	2	0	0	40000	480	80	192
+SETTLE-126	IUTW	111	2	recorded	update	-	-	-	-	U	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	80	0	0
+SETTLE-127	IUTW	111	2	recorded	cleanup	2	-	cleanup fault	-	T	REJECT	IU	2	1	1	6	0	0	∅	∅	∅	0	0	20000	352	40	128
+SETTLE-128	IUTW	111	2	recorded	permit	2	2	deposit	permit fault	W	REJECT	IUT	3	1	1	2	4	0	2	2	∅	0	0	30000	480	80	192
+SETTLE-129	ITUW	000	1	live	ok	1	2	deposit	quote miss, pay G	-	ACCEPT	ITUW	1	1	1	2	4	0	1	1	∅	0	13	40000	480	120	192
+SETTLE-130	ITUW	000	1	live	update	1	-	deposit	-	U	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	352	40	128
+SETTLE-131	ITUW	000	1	live	cleanup	1	-	cleanup fault	-	T	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	272	40	128
+SETTLE-132	ITUW	000	1	live	permit	1	2	deposit	permit fault	W	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	480	80	192
+SETTLE-133	ITUW	000	1	recorded	ok	1	2	deposit	release	-	ACCEPT	ITUW	1	1	1	2	1	3	1	1	2	0	0	40000	480	80	192
+SETTLE-134	ITUW	000	1	recorded	update	1	-	deposit	-	U	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	352	40	128
+SETTLE-135	ITUW	000	1	recorded	cleanup	1	-	cleanup fault	-	T	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	272	40	128
+SETTLE-136	ITUW	000	1	recorded	permit	1	2	deposit	permit fault	W	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	480	80	192
+SETTLE-137	ITUW	000	2	live	ok	1	2	deposit	quote miss, pay G	-	ACCEPT	ITUW	1	1	1	2	4	0	1	1	∅	0	13	40000	480	120	192
+SETTLE-138	ITUW	000	2	live	update	1	-	deposit	-	U	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	352	40	128
+SETTLE-139	ITUW	000	2	live	cleanup	1	-	cleanup fault	-	T	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	272	40	128
+SETTLE-140	ITUW	000	2	live	permit	1	2	deposit	permit fault	W	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	480	80	192
+SETTLE-141	ITUW	000	2	recorded	ok	1	2	deposit	release	-	ACCEPT	ITUW	1	1	1	2	1	3	1	1	2	0	0	40000	480	80	192
+SETTLE-142	ITUW	000	2	recorded	update	1	-	deposit	-	U	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	352	40	128
+SETTLE-143	ITUW	000	2	recorded	cleanup	1	-	cleanup fault	-	T	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	272	40	128
+SETTLE-144	ITUW	000	2	recorded	permit	1	2	deposit	permit fault	W	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	480	80	192
+SETTLE-145	ITUW	001	1	live	ok	1	2	deposit	quote miss, pay G	-	ACCEPT	ITUW	2	1	1	2	4	0	1	1	∅	0	13	40000	480	120	192
+SETTLE-146	ITUW	001	1	live	update	1	-	deposit	-	U	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	352	40	128
+SETTLE-147	ITUW	001	1	live	cleanup	1	-	cleanup fault	-	T	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	272	40	128
+SETTLE-148	ITUW	001	1	live	permit	1	2	deposit	permit fault	W	REJECT	ITU	1	1	1	2	4	0	1	1	∅	0	0	30000	480	80	192
+SETTLE-149	ITUW	001	1	recorded	ok	1	2	deposit	release	-	ACCEPT	ITUW	2	1	1	2	1	3	1	1	2	0	0	40000	480	80	192
+SETTLE-150	ITUW	001	1	recorded	update	1	-	deposit	-	U	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	352	40	128
+SETTLE-151	ITUW	001	1	recorded	cleanup	1	-	cleanup fault	-	T	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	272	40	128
+SETTLE-152	ITUW	001	1	recorded	permit	1	2	deposit	permit fault	W	REJECT	ITU	1	1	1	2	4	0	1	1	∅	0	0	30000	480	80	192
+SETTLE-153	ITUW	001	2	live	ok	1	2	deposit	quote miss, pay G	-	ACCEPT	ITUW	2	1	1	2	4	0	1	1	∅	0	13	40000	480	120	192
+SETTLE-154	ITUW	001	2	live	update	1	-	deposit	-	U	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	352	40	128
+SETTLE-155	ITUW	001	2	live	cleanup	1	-	cleanup fault	-	T	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	272	40	128
+SETTLE-156	ITUW	001	2	live	permit	1	2	deposit	permit fault	W	REJECT	ITU	1	1	1	2	4	0	1	1	∅	0	0	30000	480	80	192
+SETTLE-157	ITUW	001	2	recorded	ok	1	2	deposit	release	-	ACCEPT	ITUW	2	1	1	2	1	3	1	1	2	0	0	40000	480	80	192
+SETTLE-158	ITUW	001	2	recorded	update	1	-	deposit	-	U	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	352	40	128
+SETTLE-159	ITUW	001	2	recorded	cleanup	1	-	cleanup fault	-	T	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	272	40	128
+SETTLE-160	ITUW	001	2	recorded	permit	1	2	deposit	permit fault	W	REJECT	ITU	1	1	1	2	4	0	1	1	∅	0	0	30000	480	80	192
+SETTLE-161	ITUW	010	1	live	ok	1	2	deposit	quote miss, pay G	-	ACCEPT	ITUW	2	1	1	2	4	0	1	1	∅	0	13	40000	480	120	192
+SETTLE-162	ITUW	010	1	live	update	1	-	deposit	-	U	REJECT	IT	1	0	1	2	4	0	1	1	∅	0	0	20000	352	40	128
+SETTLE-163	ITUW	010	1	live	cleanup	1	-	cleanup fault	-	T	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	272	40	128
+SETTLE-164	ITUW	010	1	live	permit	1	2	deposit	permit fault	W	REJECT	IT	1	0	1	2	4	0	1	1	∅	0	0	20000	480	80	192
+SETTLE-165	ITUW	010	1	recorded	ok	1	2	deposit	release	-	ACCEPT	ITUW	2	1	1	2	1	3	1	1	2	0	0	40000	480	80	192
+SETTLE-166	ITUW	010	1	recorded	update	1	-	deposit	-	U	REJECT	IT	1	0	1	2	4	0	1	1	∅	0	0	20000	352	40	128
+SETTLE-167	ITUW	010	1	recorded	cleanup	1	-	cleanup fault	-	T	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	272	40	128
+SETTLE-168	ITUW	010	1	recorded	permit	1	2	deposit	permit fault	W	REJECT	IT	1	0	1	2	4	0	1	1	∅	0	0	20000	480	80	192
+SETTLE-169	ITUW	010	2	live	ok	1	2	deposit	quote miss, pay G	-	ACCEPT	ITUW	2	1	1	2	4	0	1	1	∅	0	13	40000	480	120	192
+SETTLE-170	ITUW	010	2	live	update	1	-	deposit	-	U	REJECT	IT	1	0	1	2	4	0	1	1	∅	0	0	20000	352	40	128
+SETTLE-171	ITUW	010	2	live	cleanup	1	-	cleanup fault	-	T	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	272	40	128
+SETTLE-172	ITUW	010	2	live	permit	1	2	deposit	permit fault	W	REJECT	IT	1	0	1	2	4	0	1	1	∅	0	0	20000	480	80	192
+SETTLE-173	ITUW	010	2	recorded	ok	1	2	deposit	release	-	ACCEPT	ITUW	2	1	1	2	1	3	1	1	2	0	0	40000	480	80	192
+SETTLE-174	ITUW	010	2	recorded	update	1	-	deposit	-	U	REJECT	IT	1	0	1	2	4	0	1	1	∅	0	0	20000	352	40	128
+SETTLE-175	ITUW	010	2	recorded	cleanup	1	-	cleanup fault	-	T	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	272	40	128
+SETTLE-176	ITUW	010	2	recorded	permit	1	2	deposit	permit fault	W	REJECT	IT	1	0	1	2	4	0	1	1	∅	0	0	20000	480	80	192
+SETTLE-177	ITUW	011	1	live	ok	1	2	deposit	quote miss, pay G	-	ACCEPT	ITUW	3	1	1	2	4	0	1	1	∅	0	13	40000	480	120	192
+SETTLE-178	ITUW	011	1	live	update	1	-	deposit	-	U	REJECT	IT	1	0	1	2	4	0	1	1	∅	0	0	20000	352	40	128
+SETTLE-179	ITUW	011	1	live	cleanup	1	-	cleanup fault	-	T	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	272	40	128
+SETTLE-180	ITUW	011	1	live	permit	1	2	deposit	permit fault	W	REJECT	ITU	2	1	1	2	4	0	1	1	∅	0	0	30000	480	80	192
+SETTLE-181	ITUW	011	1	recorded	ok	1	2	deposit	release	-	ACCEPT	ITUW	3	1	1	2	1	3	1	1	2	0	0	40000	480	80	192
+SETTLE-182	ITUW	011	1	recorded	update	1	-	deposit	-	U	REJECT	IT	1	0	1	2	4	0	1	1	∅	0	0	20000	352	40	128
+SETTLE-183	ITUW	011	1	recorded	cleanup	1	-	cleanup fault	-	T	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	272	40	128
+SETTLE-184	ITUW	011	1	recorded	permit	1	2	deposit	permit fault	W	REJECT	ITU	2	1	1	2	4	0	1	1	∅	0	0	30000	480	80	192
+SETTLE-185	ITUW	011	2	live	ok	1	2	deposit	quote miss, pay G	-	ACCEPT	ITUW	3	1	1	2	4	0	1	1	∅	0	13	40000	480	120	192
+SETTLE-186	ITUW	011	2	live	update	1	-	deposit	-	U	REJECT	IT	1	0	1	2	4	0	1	1	∅	0	0	20000	352	40	128
+SETTLE-187	ITUW	011	2	live	cleanup	1	-	cleanup fault	-	T	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	272	40	128
+SETTLE-188	ITUW	011	2	live	permit	1	2	deposit	permit fault	W	REJECT	ITU	2	1	1	2	4	0	1	1	∅	0	0	30000	480	80	192
+SETTLE-189	ITUW	011	2	recorded	ok	1	2	deposit	release	-	ACCEPT	ITUW	3	1	1	2	1	3	1	1	2	0	0	40000	480	80	192
+SETTLE-190	ITUW	011	2	recorded	update	1	-	deposit	-	U	REJECT	IT	1	0	1	2	4	0	1	1	∅	0	0	20000	352	40	128
+SETTLE-191	ITUW	011	2	recorded	cleanup	1	-	cleanup fault	-	T	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	272	40	128
+SETTLE-192	ITUW	011	2	recorded	permit	1	2	deposit	permit fault	W	REJECT	ITU	2	1	1	2	4	0	1	1	∅	0	0	30000	480	80	192
+SETTLE-193	ITUW	100	1	live	ok	1	2	deposit	quote miss, pay G	-	ACCEPT	ITUW	2	1	1	2	4	0	1	1	∅	0	13	40000	480	120	192
+SETTLE-194	ITUW	100	1	live	update	1	-	deposit	-	U	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	352	40	128
+SETTLE-195	ITUW	100	1	live	cleanup	1	-	cleanup fault	-	T	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	272	40	128
+SETTLE-196	ITUW	100	1	live	permit	1	2	deposit	permit fault	W	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	480	80	192
+SETTLE-197	ITUW	100	1	recorded	ok	1	2	deposit	release	-	ACCEPT	ITUW	2	1	1	2	1	3	1	1	2	0	0	40000	480	80	192
+SETTLE-198	ITUW	100	1	recorded	update	1	-	deposit	-	U	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	352	40	128
+SETTLE-199	ITUW	100	1	recorded	cleanup	1	-	cleanup fault	-	T	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	272	40	128
+SETTLE-200	ITUW	100	1	recorded	permit	1	2	deposit	permit fault	W	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	480	80	192
+SETTLE-201	ITUW	100	2	live	ok	1	2	deposit	quote miss, pay G	-	ACCEPT	ITUW	2	1	1	2	4	0	1	1	∅	0	13	40000	480	120	192
+SETTLE-202	ITUW	100	2	live	update	1	-	deposit	-	U	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	352	40	128
+SETTLE-203	ITUW	100	2	live	cleanup	1	-	cleanup fault	-	T	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	272	40	128
+SETTLE-204	ITUW	100	2	live	permit	1	2	deposit	permit fault	W	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	480	80	192
+SETTLE-205	ITUW	100	2	recorded	ok	1	2	deposit	release	-	ACCEPT	ITUW	2	1	1	2	1	3	1	1	2	0	0	40000	480	80	192
+SETTLE-206	ITUW	100	2	recorded	update	1	-	deposit	-	U	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	352	40	128
+SETTLE-207	ITUW	100	2	recorded	cleanup	1	-	cleanup fault	-	T	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	272	40	128
+SETTLE-208	ITUW	100	2	recorded	permit	1	2	deposit	permit fault	W	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	480	80	192
+SETTLE-209	ITUW	101	1	live	ok	1	2	deposit	quote miss, pay G	-	ACCEPT	ITUW	3	1	1	2	4	0	1	1	∅	0	13	40000	480	120	192
+SETTLE-210	ITUW	101	1	live	update	1	-	deposit	-	U	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	352	40	128
+SETTLE-211	ITUW	101	1	live	cleanup	1	-	cleanup fault	-	T	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	272	40	128
+SETTLE-212	ITUW	101	1	live	permit	1	2	deposit	permit fault	W	REJECT	ITU	2	1	1	2	4	0	1	1	∅	0	0	30000	480	80	192
+SETTLE-213	ITUW	101	1	recorded	ok	1	2	deposit	release	-	ACCEPT	ITUW	3	1	1	2	1	3	1	1	2	0	0	40000	480	80	192
+SETTLE-214	ITUW	101	1	recorded	update	1	-	deposit	-	U	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	352	40	128
+SETTLE-215	ITUW	101	1	recorded	cleanup	1	-	cleanup fault	-	T	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	272	40	128
+SETTLE-216	ITUW	101	1	recorded	permit	1	2	deposit	permit fault	W	REJECT	ITU	2	1	1	2	4	0	1	1	∅	0	0	30000	480	80	192
+SETTLE-217	ITUW	101	2	live	ok	1	2	deposit	quote miss, pay G	-	ACCEPT	ITUW	3	1	1	2	4	0	1	1	∅	0	13	40000	480	120	192
+SETTLE-218	ITUW	101	2	live	update	1	-	deposit	-	U	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	352	40	128
+SETTLE-219	ITUW	101	2	live	cleanup	1	-	cleanup fault	-	T	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	272	40	128
+SETTLE-220	ITUW	101	2	live	permit	1	2	deposit	permit fault	W	REJECT	ITU	2	1	1	2	4	0	1	1	∅	0	0	30000	480	80	192
+SETTLE-221	ITUW	101	2	recorded	ok	1	2	deposit	release	-	ACCEPT	ITUW	3	1	1	2	1	3	1	1	2	0	0	40000	480	80	192
+SETTLE-222	ITUW	101	2	recorded	update	1	-	deposit	-	U	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	352	40	128
+SETTLE-223	ITUW	101	2	recorded	cleanup	1	-	cleanup fault	-	T	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	272	40	128
+SETTLE-224	ITUW	101	2	recorded	permit	1	2	deposit	permit fault	W	REJECT	ITU	2	1	1	2	4	0	1	1	∅	0	0	30000	480	80	192
+SETTLE-225	ITUW	110	1	live	ok	1	2	deposit	quote miss, pay G	-	ACCEPT	ITUW	3	1	1	2	4	0	1	1	∅	0	13	40000	480	120	192
+SETTLE-226	ITUW	110	1	live	update	1	-	deposit	-	U	REJECT	IT	2	0	1	2	4	0	1	1	∅	0	0	20000	352	40	128
+SETTLE-227	ITUW	110	1	live	cleanup	1	-	cleanup fault	-	T	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	272	40	128
+SETTLE-228	ITUW	110	1	live	permit	1	2	deposit	permit fault	W	REJECT	IT	2	0	1	2	4	0	1	1	∅	0	0	20000	480	80	192
+SETTLE-229	ITUW	110	1	recorded	ok	1	2	deposit	release	-	ACCEPT	ITUW	3	1	1	2	1	3	1	1	2	0	0	40000	480	80	192
+SETTLE-230	ITUW	110	1	recorded	update	1	-	deposit	-	U	REJECT	IT	2	0	1	2	4	0	1	1	∅	0	0	20000	352	40	128
+SETTLE-231	ITUW	110	1	recorded	cleanup	1	-	cleanup fault	-	T	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	272	40	128
+SETTLE-232	ITUW	110	1	recorded	permit	1	2	deposit	permit fault	W	REJECT	IT	2	0	1	2	4	0	1	1	∅	0	0	20000	480	80	192
+SETTLE-233	ITUW	110	2	live	ok	1	2	deposit	quote miss, pay G	-	ACCEPT	ITUW	3	1	1	2	4	0	1	1	∅	0	13	40000	480	120	192
+SETTLE-234	ITUW	110	2	live	update	1	-	deposit	-	U	REJECT	IT	2	0	1	2	4	0	1	1	∅	0	0	20000	352	40	128
+SETTLE-235	ITUW	110	2	live	cleanup	1	-	cleanup fault	-	T	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	272	40	128
+SETTLE-236	ITUW	110	2	live	permit	1	2	deposit	permit fault	W	REJECT	IT	2	0	1	2	4	0	1	1	∅	0	0	20000	480	80	192
+SETTLE-237	ITUW	110	2	recorded	ok	1	2	deposit	release	-	ACCEPT	ITUW	3	1	1	2	1	3	1	1	2	0	0	40000	480	80	192
+SETTLE-238	ITUW	110	2	recorded	update	1	-	deposit	-	U	REJECT	IT	2	0	1	2	4	0	1	1	∅	0	0	20000	352	40	128
+SETTLE-239	ITUW	110	2	recorded	cleanup	1	-	cleanup fault	-	T	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	272	40	128
+SETTLE-240	ITUW	110	2	recorded	permit	1	2	deposit	permit fault	W	REJECT	IT	2	0	1	2	4	0	1	1	∅	0	0	20000	480	80	192
+SETTLE-241	ITUW	111	1	live	ok	1	2	deposit	quote miss, pay G	-	ACCEPT	ITUW	4	1	1	2	4	0	1	1	∅	0	13	40000	480	120	192
+SETTLE-242	ITUW	111	1	live	update	1	-	deposit	-	U	REJECT	IT	2	0	1	2	4	0	1	1	∅	0	0	20000	352	40	128
+SETTLE-243	ITUW	111	1	live	cleanup	1	-	cleanup fault	-	T	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	272	40	128
+SETTLE-244	ITUW	111	1	live	permit	1	2	deposit	permit fault	W	REJECT	ITU	3	1	1	2	4	0	1	1	∅	0	0	30000	480	80	192
+SETTLE-245	ITUW	111	1	recorded	ok	1	2	deposit	release	-	ACCEPT	ITUW	4	1	1	2	1	3	1	1	2	0	0	40000	480	80	192
+SETTLE-246	ITUW	111	1	recorded	update	1	-	deposit	-	U	REJECT	IT	2	0	1	2	4	0	1	1	∅	0	0	20000	352	40	128
+SETTLE-247	ITUW	111	1	recorded	cleanup	1	-	cleanup fault	-	T	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	272	40	128
+SETTLE-248	ITUW	111	1	recorded	permit	1	2	deposit	permit fault	W	REJECT	ITU	3	1	1	2	4	0	1	1	∅	0	0	30000	480	80	192
+SETTLE-249	ITUW	111	2	live	ok	1	2	deposit	quote miss, pay G	-	ACCEPT	ITUW	4	1	1	2	4	0	1	1	∅	0	13	40000	480	120	192
+SETTLE-250	ITUW	111	2	live	update	1	-	deposit	-	U	REJECT	IT	2	0	1	2	4	0	1	1	∅	0	0	20000	352	40	128
+SETTLE-251	ITUW	111	2	live	cleanup	1	-	cleanup fault	-	T	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	272	40	128
+SETTLE-252	ITUW	111	2	live	permit	1	2	deposit	permit fault	W	REJECT	ITU	3	1	1	2	4	0	1	1	∅	0	0	30000	480	80	192
+SETTLE-253	ITUW	111	2	recorded	ok	1	2	deposit	release	-	ACCEPT	ITUW	4	1	1	2	1	3	1	1	2	0	0	40000	480	80	192
+SETTLE-254	ITUW	111	2	recorded	update	1	-	deposit	-	U	REJECT	IT	2	0	1	2	4	0	1	1	∅	0	0	20000	352	40	128
+SETTLE-255	ITUW	111	2	recorded	cleanup	1	-	cleanup fault	-	T	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	272	40	128
+SETTLE-256	ITUW	111	2	recorded	permit	1	2	deposit	permit fault	W	REJECT	ITU	3	1	1	2	4	0	1	1	∅	0	0	30000	480	80	192
+SETTLE-257	ITWU	000	1	live	ok	1	1	deposit	release	-	ACCEPT	ITWU	1	1	1	2	1	3	1	1	1	0	0	40000	480	80	192
+SETTLE-258	ITWU	000	1	live	update	1	1	deposit	release	U	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	480	80	192
+SETTLE-259	ITWU	000	1	live	cleanup	1	-	cleanup fault	-	T	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	272	40	128
+SETTLE-260	ITWU	000	1	live	permit	1	1	deposit	permit fault	W	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	400	80	192
+SETTLE-261	ITWU	000	1	recorded	ok	1	1	deposit	release	-	ACCEPT	ITWU	1	1	1	2	1	3	1	1	1	0	0	40000	480	80	192
+SETTLE-262	ITWU	000	1	recorded	update	1	1	deposit	release	U	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	480	80	192
+SETTLE-263	ITWU	000	1	recorded	cleanup	1	-	cleanup fault	-	T	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	272	40	128
+SETTLE-264	ITWU	000	1	recorded	permit	1	1	deposit	permit fault	W	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	400	80	192
+SETTLE-265	ITWU	000	2	live	ok	1	1	deposit	release	-	ACCEPT	ITWU	1	1	1	2	1	3	1	1	1	0	0	40000	480	80	192
+SETTLE-266	ITWU	000	2	live	update	1	1	deposit	release	U	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	480	80	192
+SETTLE-267	ITWU	000	2	live	cleanup	1	-	cleanup fault	-	T	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	272	40	128
+SETTLE-268	ITWU	000	2	live	permit	1	1	deposit	permit fault	W	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	400	80	192
+SETTLE-269	ITWU	000	2	recorded	ok	1	1	deposit	release	-	ACCEPT	ITWU	1	1	1	2	1	3	1	1	1	0	0	40000	480	80	192
+SETTLE-270	ITWU	000	2	recorded	update	1	1	deposit	release	U	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	480	80	192
+SETTLE-271	ITWU	000	2	recorded	cleanup	1	-	cleanup fault	-	T	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	272	40	128
+SETTLE-272	ITWU	000	2	recorded	permit	1	1	deposit	permit fault	W	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	400	80	192
+SETTLE-273	ITWU	001	1	live	ok	1	1	deposit	release	-	ACCEPT	ITWU	2	1	1	2	1	3	1	1	1	0	0	40000	480	80	192
+SETTLE-274	ITWU	001	1	live	update	1	1	deposit	release	U	REJECT	ITW	1	0	1	2	1	3	1	1	1	0	0	30000	480	80	192
+SETTLE-275	ITWU	001	1	live	cleanup	1	-	cleanup fault	-	T	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	272	40	128
+SETTLE-276	ITWU	001	1	live	permit	1	1	deposit	permit fault	W	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	400	80	192
+SETTLE-277	ITWU	001	1	recorded	ok	1	1	deposit	release	-	ACCEPT	ITWU	2	1	1	2	1	3	1	1	1	0	0	40000	480	80	192
+SETTLE-278	ITWU	001	1	recorded	update	1	1	deposit	release	U	REJECT	ITW	1	0	1	2	1	3	1	1	1	0	0	30000	480	80	192
+SETTLE-279	ITWU	001	1	recorded	cleanup	1	-	cleanup fault	-	T	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	272	40	128
+SETTLE-280	ITWU	001	1	recorded	permit	1	1	deposit	permit fault	W	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	400	80	192
+SETTLE-281	ITWU	001	2	live	ok	1	1	deposit	release	-	ACCEPT	ITWU	2	1	1	2	1	3	1	1	1	0	0	40000	480	80	192
+SETTLE-282	ITWU	001	2	live	update	1	1	deposit	release	U	REJECT	ITW	1	0	1	2	1	3	1	1	1	0	0	30000	480	80	192
+SETTLE-283	ITWU	001	2	live	cleanup	1	-	cleanup fault	-	T	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	272	40	128
+SETTLE-284	ITWU	001	2	live	permit	1	1	deposit	permit fault	W	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	400	80	192
+SETTLE-285	ITWU	001	2	recorded	ok	1	1	deposit	release	-	ACCEPT	ITWU	2	1	1	2	1	3	1	1	1	0	0	40000	480	80	192
+SETTLE-286	ITWU	001	2	recorded	update	1	1	deposit	release	U	REJECT	ITW	1	0	1	2	1	3	1	1	1	0	0	30000	480	80	192
+SETTLE-287	ITWU	001	2	recorded	cleanup	1	-	cleanup fault	-	T	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	272	40	128
+SETTLE-288	ITWU	001	2	recorded	permit	1	1	deposit	permit fault	W	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	400	80	192
+SETTLE-289	ITWU	010	1	live	ok	1	1	deposit	release	-	ACCEPT	ITWU	2	1	1	2	1	3	1	1	1	0	0	40000	480	80	192
+SETTLE-290	ITWU	010	1	live	update	1	1	deposit	release	U	REJECT	IT	1	0	1	2	4	0	1	1	∅	0	0	20000	480	80	192
+SETTLE-291	ITWU	010	1	live	cleanup	1	-	cleanup fault	-	T	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	272	40	128
+SETTLE-292	ITWU	010	1	live	permit	1	1	deposit	permit fault	W	REJECT	IT	1	0	1	2	4	0	1	1	∅	0	0	20000	400	80	192
+SETTLE-293	ITWU	010	1	recorded	ok	1	1	deposit	release	-	ACCEPT	ITWU	2	1	1	2	1	3	1	1	1	0	0	40000	480	80	192
+SETTLE-294	ITWU	010	1	recorded	update	1	1	deposit	release	U	REJECT	IT	1	0	1	2	4	0	1	1	∅	0	0	20000	480	80	192
+SETTLE-295	ITWU	010	1	recorded	cleanup	1	-	cleanup fault	-	T	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	272	40	128
+SETTLE-296	ITWU	010	1	recorded	permit	1	1	deposit	permit fault	W	REJECT	IT	1	0	1	2	4	0	1	1	∅	0	0	20000	400	80	192
+SETTLE-297	ITWU	010	2	live	ok	1	1	deposit	release	-	ACCEPT	ITWU	2	1	1	2	1	3	1	1	1	0	0	40000	480	80	192
+SETTLE-298	ITWU	010	2	live	update	1	1	deposit	release	U	REJECT	IT	1	0	1	2	4	0	1	1	∅	0	0	20000	480	80	192
+SETTLE-299	ITWU	010	2	live	cleanup	1	-	cleanup fault	-	T	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	272	40	128
+SETTLE-300	ITWU	010	2	live	permit	1	1	deposit	permit fault	W	REJECT	IT	1	0	1	2	4	0	1	1	∅	0	0	20000	400	80	192
+SETTLE-301	ITWU	010	2	recorded	ok	1	1	deposit	release	-	ACCEPT	ITWU	2	1	1	2	1	3	1	1	1	0	0	40000	480	80	192
+SETTLE-302	ITWU	010	2	recorded	update	1	1	deposit	release	U	REJECT	IT	1	0	1	2	4	0	1	1	∅	0	0	20000	480	80	192
+SETTLE-303	ITWU	010	2	recorded	cleanup	1	-	cleanup fault	-	T	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	272	40	128
+SETTLE-304	ITWU	010	2	recorded	permit	1	1	deposit	permit fault	W	REJECT	IT	1	0	1	2	4	0	1	1	∅	0	0	20000	400	80	192
+SETTLE-305	ITWU	011	1	live	ok	1	1	deposit	release	-	ACCEPT	ITWU	3	1	1	2	1	3	1	1	1	0	0	40000	480	80	192
+SETTLE-306	ITWU	011	1	live	update	1	1	deposit	release	U	REJECT	ITW	2	0	1	2	1	3	1	1	1	0	0	30000	480	80	192
+SETTLE-307	ITWU	011	1	live	cleanup	1	-	cleanup fault	-	T	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	272	40	128
+SETTLE-308	ITWU	011	1	live	permit	1	1	deposit	permit fault	W	REJECT	IT	1	0	1	2	4	0	1	1	∅	0	0	20000	400	80	192
+SETTLE-309	ITWU	011	1	recorded	ok	1	1	deposit	release	-	ACCEPT	ITWU	3	1	1	2	1	3	1	1	1	0	0	40000	480	80	192
+SETTLE-310	ITWU	011	1	recorded	update	1	1	deposit	release	U	REJECT	ITW	2	0	1	2	1	3	1	1	1	0	0	30000	480	80	192
+SETTLE-311	ITWU	011	1	recorded	cleanup	1	-	cleanup fault	-	T	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	272	40	128
+SETTLE-312	ITWU	011	1	recorded	permit	1	1	deposit	permit fault	W	REJECT	IT	1	0	1	2	4	0	1	1	∅	0	0	20000	400	80	192
+SETTLE-313	ITWU	011	2	live	ok	1	1	deposit	release	-	ACCEPT	ITWU	3	1	1	2	1	3	1	1	1	0	0	40000	480	80	192
+SETTLE-314	ITWU	011	2	live	update	1	1	deposit	release	U	REJECT	ITW	2	0	1	2	1	3	1	1	1	0	0	30000	480	80	192
+SETTLE-315	ITWU	011	2	live	cleanup	1	-	cleanup fault	-	T	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	272	40	128
+SETTLE-316	ITWU	011	2	live	permit	1	1	deposit	permit fault	W	REJECT	IT	1	0	1	2	4	0	1	1	∅	0	0	20000	400	80	192
+SETTLE-317	ITWU	011	2	recorded	ok	1	1	deposit	release	-	ACCEPT	ITWU	3	1	1	2	1	3	1	1	1	0	0	40000	480	80	192
+SETTLE-318	ITWU	011	2	recorded	update	1	1	deposit	release	U	REJECT	ITW	2	0	1	2	1	3	1	1	1	0	0	30000	480	80	192
+SETTLE-319	ITWU	011	2	recorded	cleanup	1	-	cleanup fault	-	T	REJECT	∅	0	0	0	0	0	0	∅	∅	∅	0	0	0	272	40	128
+SETTLE-320	ITWU	011	2	recorded	permit	1	1	deposit	permit fault	W	REJECT	IT	1	0	1	2	4	0	1	1	∅	0	0	20000	400	80	192
+SETTLE-321	ITWU	100	1	live	ok	1	1	deposit	release	-	ACCEPT	ITWU	2	1	1	2	1	3	1	1	1	0	0	40000	480	80	192
+SETTLE-322	ITWU	100	1	live	update	1	1	deposit	release	U	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	480	80	192
+SETTLE-323	ITWU	100	1	live	cleanup	1	-	cleanup fault	-	T	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	272	40	128
+SETTLE-324	ITWU	100	1	live	permit	1	1	deposit	permit fault	W	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	400	80	192
+SETTLE-325	ITWU	100	1	recorded	ok	1	1	deposit	release	-	ACCEPT	ITWU	2	1	1	2	1	3	1	1	1	0	0	40000	480	80	192
+SETTLE-326	ITWU	100	1	recorded	update	1	1	deposit	release	U	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	480	80	192
+SETTLE-327	ITWU	100	1	recorded	cleanup	1	-	cleanup fault	-	T	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	272	40	128
+SETTLE-328	ITWU	100	1	recorded	permit	1	1	deposit	permit fault	W	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	400	80	192
+SETTLE-329	ITWU	100	2	live	ok	1	1	deposit	release	-	ACCEPT	ITWU	2	1	1	2	1	3	1	1	1	0	0	40000	480	80	192
+SETTLE-330	ITWU	100	2	live	update	1	1	deposit	release	U	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	480	80	192
+SETTLE-331	ITWU	100	2	live	cleanup	1	-	cleanup fault	-	T	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	272	40	128
+SETTLE-332	ITWU	100	2	live	permit	1	1	deposit	permit fault	W	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	400	80	192
+SETTLE-333	ITWU	100	2	recorded	ok	1	1	deposit	release	-	ACCEPT	ITWU	2	1	1	2	1	3	1	1	1	0	0	40000	480	80	192
+SETTLE-334	ITWU	100	2	recorded	update	1	1	deposit	release	U	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	480	80	192
+SETTLE-335	ITWU	100	2	recorded	cleanup	1	-	cleanup fault	-	T	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	272	40	128
+SETTLE-336	ITWU	100	2	recorded	permit	1	1	deposit	permit fault	W	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	400	80	192
+SETTLE-337	ITWU	101	1	live	ok	1	1	deposit	release	-	ACCEPT	ITWU	3	1	1	2	1	3	1	1	1	0	0	40000	480	80	192
+SETTLE-338	ITWU	101	1	live	update	1	1	deposit	release	U	REJECT	ITW	2	0	1	2	1	3	1	1	1	0	0	30000	480	80	192
+SETTLE-339	ITWU	101	1	live	cleanup	1	-	cleanup fault	-	T	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	272	40	128
+SETTLE-340	ITWU	101	1	live	permit	1	1	deposit	permit fault	W	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	400	80	192
+SETTLE-341	ITWU	101	1	recorded	ok	1	1	deposit	release	-	ACCEPT	ITWU	3	1	1	2	1	3	1	1	1	0	0	40000	480	80	192
+SETTLE-342	ITWU	101	1	recorded	update	1	1	deposit	release	U	REJECT	ITW	2	0	1	2	1	3	1	1	1	0	0	30000	480	80	192
+SETTLE-343	ITWU	101	1	recorded	cleanup	1	-	cleanup fault	-	T	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	272	40	128
+SETTLE-344	ITWU	101	1	recorded	permit	1	1	deposit	permit fault	W	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	400	80	192
+SETTLE-345	ITWU	101	2	live	ok	1	1	deposit	release	-	ACCEPT	ITWU	3	1	1	2	1	3	1	1	1	0	0	40000	480	80	192
+SETTLE-346	ITWU	101	2	live	update	1	1	deposit	release	U	REJECT	ITW	2	0	1	2	1	3	1	1	1	0	0	30000	480	80	192
+SETTLE-347	ITWU	101	2	live	cleanup	1	-	cleanup fault	-	T	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	272	40	128
+SETTLE-348	ITWU	101	2	live	permit	1	1	deposit	permit fault	W	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	400	80	192
+SETTLE-349	ITWU	101	2	recorded	ok	1	1	deposit	release	-	ACCEPT	ITWU	3	1	1	2	1	3	1	1	1	0	0	40000	480	80	192
+SETTLE-350	ITWU	101	2	recorded	update	1	1	deposit	release	U	REJECT	ITW	2	0	1	2	1	3	1	1	1	0	0	30000	480	80	192
+SETTLE-351	ITWU	101	2	recorded	cleanup	1	-	cleanup fault	-	T	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	272	40	128
+SETTLE-352	ITWU	101	2	recorded	permit	1	1	deposit	permit fault	W	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	400	80	192
+SETTLE-353	ITWU	110	1	live	ok	1	1	deposit	release	-	ACCEPT	ITWU	3	1	1	2	1	3	1	1	1	0	0	40000	480	80	192
+SETTLE-354	ITWU	110	1	live	update	1	1	deposit	release	U	REJECT	IT	2	0	1	2	4	0	1	1	∅	0	0	20000	480	80	192
+SETTLE-355	ITWU	110	1	live	cleanup	1	-	cleanup fault	-	T	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	272	40	128
+SETTLE-356	ITWU	110	1	live	permit	1	1	deposit	permit fault	W	REJECT	IT	2	0	1	2	4	0	1	1	∅	0	0	20000	400	80	192
+SETTLE-357	ITWU	110	1	recorded	ok	1	1	deposit	release	-	ACCEPT	ITWU	3	1	1	2	1	3	1	1	1	0	0	40000	480	80	192
+SETTLE-358	ITWU	110	1	recorded	update	1	1	deposit	release	U	REJECT	IT	2	0	1	2	4	0	1	1	∅	0	0	20000	480	80	192
+SETTLE-359	ITWU	110	1	recorded	cleanup	1	-	cleanup fault	-	T	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	272	40	128
+SETTLE-360	ITWU	110	1	recorded	permit	1	1	deposit	permit fault	W	REJECT	IT	2	0	1	2	4	0	1	1	∅	0	0	20000	400	80	192
+SETTLE-361	ITWU	110	2	live	ok	1	1	deposit	release	-	ACCEPT	ITWU	3	1	1	2	1	3	1	1	1	0	0	40000	480	80	192
+SETTLE-362	ITWU	110	2	live	update	1	1	deposit	release	U	REJECT	IT	2	0	1	2	4	0	1	1	∅	0	0	20000	480	80	192
+SETTLE-363	ITWU	110	2	live	cleanup	1	-	cleanup fault	-	T	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	272	40	128
+SETTLE-364	ITWU	110	2	live	permit	1	1	deposit	permit fault	W	REJECT	IT	2	0	1	2	4	0	1	1	∅	0	0	20000	400	80	192
+SETTLE-365	ITWU	110	2	recorded	ok	1	1	deposit	release	-	ACCEPT	ITWU	3	1	1	2	1	3	1	1	1	0	0	40000	480	80	192
+SETTLE-366	ITWU	110	2	recorded	update	1	1	deposit	release	U	REJECT	IT	2	0	1	2	4	0	1	1	∅	0	0	20000	480	80	192
+SETTLE-367	ITWU	110	2	recorded	cleanup	1	-	cleanup fault	-	T	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	272	40	128
+SETTLE-368	ITWU	110	2	recorded	permit	1	1	deposit	permit fault	W	REJECT	IT	2	0	1	2	4	0	1	1	∅	0	0	20000	400	80	192
+SETTLE-369	ITWU	111	1	live	ok	1	1	deposit	release	-	ACCEPT	ITWU	4	1	1	2	1	3	1	1	1	0	0	40000	480	80	192
+SETTLE-370	ITWU	111	1	live	update	1	1	deposit	release	U	REJECT	ITW	3	0	1	2	1	3	1	1	1	0	0	30000	480	80	192
+SETTLE-371	ITWU	111	1	live	cleanup	1	-	cleanup fault	-	T	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	272	40	128
+SETTLE-372	ITWU	111	1	live	permit	1	1	deposit	permit fault	W	REJECT	IT	2	0	1	2	4	0	1	1	∅	0	0	20000	400	80	192
+SETTLE-373	ITWU	111	1	recorded	ok	1	1	deposit	release	-	ACCEPT	ITWU	4	1	1	2	1	3	1	1	1	0	0	40000	480	80	192
+SETTLE-374	ITWU	111	1	recorded	update	1	1	deposit	release	U	REJECT	ITW	3	0	1	2	1	3	1	1	1	0	0	30000	480	80	192
+SETTLE-375	ITWU	111	1	recorded	cleanup	1	-	cleanup fault	-	T	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	272	40	128
+SETTLE-376	ITWU	111	1	recorded	permit	1	1	deposit	permit fault	W	REJECT	IT	2	0	1	2	4	0	1	1	∅	0	0	20000	400	80	192
+SETTLE-377	ITWU	111	2	live	ok	1	1	deposit	release	-	ACCEPT	ITWU	4	1	1	2	1	3	1	1	1	0	0	40000	480	80	192
+SETTLE-378	ITWU	111	2	live	update	1	1	deposit	release	U	REJECT	ITW	3	0	1	2	1	3	1	1	1	0	0	30000	480	80	192
+SETTLE-379	ITWU	111	2	live	cleanup	1	-	cleanup fault	-	T	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	272	40	128
+SETTLE-380	ITWU	111	2	live	permit	1	1	deposit	permit fault	W	REJECT	IT	2	0	1	2	4	0	1	1	∅	0	0	20000	400	80	192
+SETTLE-381	ITWU	111	2	recorded	ok	1	1	deposit	release	-	ACCEPT	ITWU	4	1	1	2	1	3	1	1	1	0	0	40000	480	80	192
+SETTLE-382	ITWU	111	2	recorded	update	1	1	deposit	release	U	REJECT	ITW	3	0	1	2	1	3	1	1	1	0	0	30000	480	80	192
+SETTLE-383	ITWU	111	2	recorded	cleanup	1	-	cleanup fault	-	T	REJECT	I	1	0	1	6	0	0	∅	∅	∅	0	0	10000	272	40	128
+SETTLE-384	ITWU	111	2	recorded	permit	1	1	deposit	permit fault	W	REJECT	IT	2	0	1	2	4	0	1	1	∅	0	0	20000	400	80	192

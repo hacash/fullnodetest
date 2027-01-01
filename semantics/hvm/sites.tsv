@@ -1,0 +1,23 @@
+site	entry	depth	effect	this	context	code	table	route
+M0	Main	0	Edit	-	P	-	T	Transaction Main entry
+M1	Main	1	Edit	A	A	A	A	M0→Ext(A,f)
+M2	Main	1	Edit	A	A	U	U	M0→Ext(A,g), A lacks g, parent U supplies it
+M3	Main	2	Edit	A	A	L	L	M1→Use(L)
+M4	Main	1	View	L	L	L	L	M0→ExtView(L)
+M5	Main	1	Pure	-	P	L	L	M0→UsePure(L)
+M6	Main	1	Edit	-	P	L	L	M0→CODE_CALL(L)
+M7	Main	2	View	A	A	L	L	M2→UseView(L), U lists L as a library
+M8	Main	2	Edit	L	L	L	L	M2→Ext(L), U lists L as a library
+S0	P2sh	0	Edit	-	S	-	W	Script of transfer sender
+S1	P2sh	1	Edit	-	S	L	L	S0→Use(L)
+S2	P2sh	1	View	L	L	L	L	S0→ExtView(L)
+S3	P2sh	1	Pure	-	S	L	L	S0→UsePure(L)
+S4	P2sh	1	Edit	-	S	L	L	S0→CODE_CALL(L)
+A0	Abst	1	Edit	A	A	A	A	A defines Permit or Payable
+A1	Abst	1	Edit	A	A	U	U	A inherits Permit or Payable from U
+A2	Abst	2	Edit	A	A	L	L	A1→Use(L)
+A3	Abst	2	View	A	A	A	A	A0→SelfView
+A4	Abst	2	Pure	A	A	L	L	A0→UsePure(L)
+A5	Abst	2	Edit	A	A	L	L	A1→CODE_CALL(L)
+A6	Abst	1	Edit	A	A	A	A	A defines Construct, Change or Append
+A7	Abst	1	Edit	A	A	U	U	A inherits Deferred from U

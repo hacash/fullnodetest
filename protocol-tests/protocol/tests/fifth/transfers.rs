@@ -169,7 +169,7 @@ fn diamond_batch_preflights_every_record_before_writing() {
                     diamond_owned_push_one(&mut st, &to, &name(pos)).unwrap();
                 }
                 st.take();
-                let result = hacd_transfer(&mut st, &from, &to, &list, form);
+                let result = hacd_transfer_revertible(&mut st, &from, &to, &list, form);
                 let ops = st.take();
                 if case == "ok"
                     || (!form && matches!(case, "no_index" | "stale_recipient" | "duplicate"))
@@ -190,8 +190,7 @@ fn diamond_batch_preflights_every_record_before_writing() {
                     ops.iter().all(|op| matches!(op, Op::Read(_))),
                     "{case}: {ops:?}"
                 );
-                let soft =
-                    matches!(case, "missing" | "wrong_owner") || (!form && case == "stale_sender");
+                let soft = case == "wrong_owner";
                 assert_eq!(
                     err.is_revert(),
                     soft,
@@ -241,7 +240,7 @@ fn hac_nonself_keeps_debit_credit_burn_order_and_prior_writes() {
                 .any(|op| matches!(op,Op::Set(k,_) if k==&balance_key(&from)));
             assert_eq!(debited, fault != "short");
             if fault == "short" {
-                assert!(res.unwrap_err().is_revert());
+                assert!(res.unwrap_err().is_fault());
             } else if !to
                 .is_supported_by(field::AddressPolicy::new(fixtures::ADDRESS_VERSIONS).unwrap())
                 || fault == "corrupt"

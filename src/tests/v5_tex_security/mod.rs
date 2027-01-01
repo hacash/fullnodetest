@@ -56,7 +56,7 @@ fn act_asset_to(to: &str, serial: u64, amount: u64) -> ActionData {
 
 fn act_tex(addr_password: &str, cells: Vec<serde_json::Value>) -> ActionData {
     ActionData::new(
-        35,
+        22,
         "TexCellAct",
         serde_json::json!({
             "addr_password": addr_password,

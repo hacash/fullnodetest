@@ -41,11 +41,7 @@ mod unit_tests {
     #[test]
     fn h8a_reg() {
         use vm::rt::ACTION_VIEW_DEFS;
-        assert!(
-            ACTION_VIEW_DEFS
-                .iter()
-                .any(|(_, n, _, _)| *n == "hacd_name_list")
-        );
+        assert!(!ACTION_VIEW_DEFS.iter().any(|(id, ..)| *id == 0x13));
     }
     #[test]
     fn h8b_reg() {
@@ -118,7 +114,7 @@ pub fn register(r: &mut TestRegistry) {
         metadata: TestMetadata::new(
             "HACD.VIEW.8",
             "HACD view queries",
-            "hacd_name_list + hacd_owner_addrs via ACTVIEW",
+            "hacd_owner_addrs via ACTVIEW",
             TestCategory::Opcode,
             ExpectedOutcome::Success,
             TestPriority::P2,

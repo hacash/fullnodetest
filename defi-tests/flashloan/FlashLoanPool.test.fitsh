@@ -56,9 +56,9 @@ debug pool {
         assert r["ok"] == false
         assert test.fail_stage(r) == "vm"
         assert test.fail_host(r) is nil
-        assert test.fail_cause(r) == 451
+        assert test.fail_cause(r) == 321
         assert test.fail_kind(r) == "other"
-        assert test.fail_code(r) == 451
+        assert test.fail_code(r) == 321
         assert test.fail_value(r) is nil
     }
 

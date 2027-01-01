@@ -59,7 +59,11 @@ fn reject_bad_constant_domains_and_suffixes() {
         "outside the same-cluster domain",
     );
     reject(
-        cast_const_node_same_cluster(push_num(1), ValueTy::Compo, &crate::test_address_policy()),
+        cast_const_node_same_cluster(
+            crate::ir::push_num(1),
+            ValueTy::Compo,
+            &crate::test_address_policy(),
+        ),
         "is not supported",
     );
     reject(
@@ -784,7 +788,7 @@ fn reject_value_struct_leaving_as_reference() {
     });
     let mut p = syntax("", &crate::test_address_policy());
     p.structs.ret_l1 = Some(L1Ty::RefStruct(schema.clone()));
-    let value = crate::ir::boxed(IRNodeTyped::new(true, push_num(0), L1Ty::Struct(schema)));
+    let value = draft::boxed(draft::Convert::new(push_num(0), L1Ty::Struct(schema)));
     reject(
         p.apply_fn_exit_guard(value),
         "cannot decode value-form struct 'P' directly as `ref P`",

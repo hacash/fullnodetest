@@ -34,7 +34,7 @@ result = ok
 
 [fragment::hac_in_rejected]
 gas = compute 196 resource 51 storage 0
-failure = {"cause":451,"code":604,"exit":"fault","host":{"action":1,"class":null,"code":451,"origin":5,"revert":false},"kind":"other","origin":5,"stage":"host","vm":604}
+failure = {"cause":321,"code":604,"exit":"fault","host":{"action":1,"class":null,"code":321,"origin":5,"revert":false},"kind":"other","origin":5,"stage":"host","vm":604}
 result = ok
 
 [fragment::hacd_out_only#1]
@@ -84,12 +84,12 @@ result = ok
 
 [fragment::redeem_in_only]
 gas = compute 127 resource 19 storage 0
-failure = {"cause":605,"code":605,"exit":"revert","host":{"action":17,"class":null,"code":0,"origin":0,"revert":true},"kind":"other","origin":5,"stage":"host","vm":605}
+failure = {"cause":1,"code":1,"exit":"fault","host":{"action":17,"class":null,"code":0,"origin":0,"revert":true},"kind":"other","origin":5,"stage":"host","vm":1}
 result = ok
 
 [fragment::redeem_subcoin]
 gas = compute 136 resource 20 storage 0
-failure = {"cause":605,"code":605,"exit":"revert","host":{"action":17,"class":null,"code":0,"origin":0,"revert":true},"kind":"other","origin":5,"stage":"host","vm":605}
+failure = {"cause":1,"code":1,"exit":"fault","host":{"action":17,"class":null,"code":0,"origin":0,"revert":true},"kind":"other","origin":5,"stage":"host","vm":1}
 result = ok
 
 [fragment::sat_in_rejected]

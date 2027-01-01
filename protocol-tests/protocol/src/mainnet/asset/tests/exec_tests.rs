@@ -53,7 +53,7 @@ fn ctx_with(main: &Address) -> base::context::TestContext {
 fn execute_registers_and_debits() {
     let main = addr(9);
     let mut ctx = ctx_with(&main);
-    crate::mainnet::state::balance_hac_set(&mut ctx.state, &main, &Amount::mei(50));
+    crate::mainnet::state::balance_hac_set(&mut ctx.state, &main, &Amount::mei(50)).unwrap();
 
     let act = sample();
     let out = act
@@ -99,7 +99,7 @@ fn execute_registers_and_debits() {
 fn execute_enforces_rules() {
     let main = addr(1);
     let mut ctx = ctx_with(&main);
-    crate::mainnet::state::balance_hac_set(&mut ctx.state, &main, &Amount::mei(50));
+    crate::mainnet::state::balance_hac_set(&mut ctx.state, &main, &Amount::mei(50)).unwrap();
 
     // Before the alive height.
     ctx.env.height = TEST_ASSET_RULES.alive_height - 1;
@@ -219,7 +219,7 @@ fn execute_enforces_rules() {
 fn execute_requires_reward_sized_fee() {
     let main = addr(2);
     let mut ctx = ctx_with(&main);
-    crate::mainnet::state::balance_hac_set(&mut ctx.state, &main, &Amount::mei(50));
+    crate::mainnet::state::balance_hac_set(&mut ctx.state, &main, &Amount::mei(50)).unwrap();
     let wrong = AssetCreate {
         protocol_cost: Amount::mei(10),
         ..sample()
@@ -243,7 +243,7 @@ fn fast_sync_skips_windows_but_debits() {
     let mut ctx = ctx_with(&main);
     ctx.env.height = 1_000;
     ctx.env.mode = ExecMode::Sync;
-    crate::mainnet::state::balance_hac_set(&mut ctx.state, &main, &Amount::mei(1_000));
+    crate::mainnet::state::balance_hac_set(&mut ctx.state, &main, &Amount::mei(1_000)).unwrap();
 
     let weird = AssetCreate {
         metadata: AssetSmelt {
@@ -265,9 +265,8 @@ fn fast_sync_skips_windows_but_debits() {
     assert_eq!(tt.created_asset.uint(), 1);
 }
 
-/// Insufficient balance for the fee is a REVERT (old hac_sub).
 #[test]
-fn insufficient_fee_is_revert() {
+fn insufficient_protocol_fee_balance_is_fault() {
     let main = addr(4);
     let mut ctx = ctx_with(&main);
     let poor = AssetCreate {
@@ -275,7 +274,10 @@ fn insufficient_fee_is_revert() {
         ..sample()
     };
     let e = poor.execute(&mut ctx).unwrap_err();
-    assert!(e.is_revert(), "got {:?}", e);
+    assert!(
+        e.is_fault() && e.msg.contains("is insufficient"),
+        "got {e:?}"
+    );
 }
 
 /// A missing section (no `mint.asset_rules`) is

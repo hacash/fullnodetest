@@ -51,7 +51,7 @@ contract PrivacyCommitReveal {
     function external reveal(slot: bytes, secret: bytes, salt: bytes, payload: bytes, opened_commitment: bytes) -> u32 {
         assert size(slot) > 0
         assert size(opened_commitment) > 0
-        assert self.load_u64(slot ++ "_status") == 1
+        if !(self.load_u64(slot ++ "_status") == 1) { throw 601 }
         assert block_height() >= self.load_u64(slot ++ "_reveal_after")
         assert block_height() <= self.load_u64(slot ++ "_expire_after")
         assert tx_main_addr() == self.load_address(slot ++ "_owner")

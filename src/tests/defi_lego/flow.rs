@@ -1355,7 +1355,7 @@ return 0
             lib_bindings: vec![("LendingPool".into(), "LendingPool".into())],
             fit_body: r#"
 var lender = {{LendingPool}}
-var names = hacd_name_list(tx_main_addr(), 0x000000, 0x000001)
+var names = "VIVSNZ"
 assert size(names) == (6 as u64)
 transfer_hacd_to(lender, 0x01 ++ names)
 assert LendingPool.get_collateral(tx_main_addr()) == (1 as u64)
@@ -1739,6 +1739,9 @@ return 0
             description: "Snapshot source liquidity, swap market, empty destination, and signer before rebalance".into(),
             snapshot: "rebalance-before".into(),
             balances: vec![
+                BalanceTarget { address: route_user.clone(), asset: "hacash".into() },
+                BalanceTarget { address: "{{PoolE}}".into(), asset: format!("asset:{LP_MIGRATION}") },
+                BalanceTarget { address: "{{PoolD}}".into(), asset: format!("asset:{LP_ZAP}") },
                 BalanceTarget { address: route_user.clone(), asset: format!("asset:{LP_MIGRATION}") },
                 BalanceTarget { address: route_user.clone(), asset: format!("asset:{LP_ZAP}") },
                 BalanceTarget { address: route_user.clone(), asset: format!("asset:{HUSD}") },
@@ -1751,7 +1754,7 @@ return 0
             ],
         },
         TestStep::CallContractFitsh {
-            description: "Rebalance liquidity across pools by remove, route swap, and destination add in one maincall".into(),
+            description: "Reject three-pool rebalance beyond the resource limit".into(),
             password: ROUTE_PASSWORD.into(),
             fee: "1:248".into(),
             gas_max: CALL_GAS,
@@ -1778,11 +1781,67 @@ transfer_asset_from(d, PoolD.pack_amount(2, add[1] as u64))
 return 0
 "#),
         },
-        TestStep::MintBlock { description: "Confirm atomic source-remove/swap/destination-add rebalance".into() },
-        TestStep::Verify { description: "Three-pool rebalance succeeded in one maincall".into(), assertion: Assertion::TxSuccess },
+        TestStep::MintBlock { description: "Mine after over-budget three-pool rebalance".into() },
+        TestStep::Verify { description: "Full rebalance exceeds the resource limit".into(), assertion: Assertion::TxFailure { error_contains: Some("OutOfGas(401): resource gas limit exceeded: used 6101 > limit 6100".into()) } },
+        TestStep::VerifyBalancesUnchanged { description: "Rejected rebalance restored all three pools and the signer".into(), snapshot: "rebalance-before".into() },
+        // With the 6100 resource cap the two signed transactions below each
+        // settle independently. Floor both withdrawals from 159948028 LP in
+        // circulation. Splitting 12504061 zhu leaves 1 zhu with the signer.
+        TestStep::CallContractFitsh {
+            description: "Remove PoolE liquidity and swap half of its HAC through PoolA atomically".into(),
+            password: ROUTE_PASSWORD.into(),
+            fee: "1:248".into(),
+            gas_max: CALL_GAS,
+            lib_bindings: vec![("PoolE".into(), "PoolE".into()), ("PoolA".into(), "PoolA".into())],
+            fit_body: format!(r#"
+var e = {{{{PoolE}}}}
+var a = {{{{PoolA}}}}
+var to = tx_main_addr()
+var deadline = block_height() + 100
+var re = PoolE.quote_remove(10000000 as u64)
+assert (re[0] as u64) == (12504061 as u64)
+assert (re[1] as u64) == (7997401 as u64)
+assert PoolA.quote_swap(0, (re[0] as u64) / (2 as u64)) == (3047630 as u64)
+PoolE.prepare_remove(10000000 as u64, 12504061 as u64, 7997401 as u64, to, deadline)
+PoolA.prepare_swap(0, 6252030 as u64, 3047630 as u64, to, deadline)
+transfer_asset_to(e, pack_asset({LP_MIGRATION} as u64, 10000000 as u64))
+transfer_hac_from(e, zhu_to_hac(12504061 as u64))
+transfer_asset_from(e, pack_asset({HUSD} as u64, 7997401 as u64))
+transfer_hac_to(a, zhu_to_hac(6252030 as u64))
+transfer_asset_from(a, pack_asset({HUSD} as u64, 3047630 as u64))
+return 0
+"#),
+        },
+        TestStep::MintBlock { description: "Confirm atomic source removal and swap".into() },
+        TestStep::Verify { description: "Source removal and swap entered the chain".into(), assertion: Assertion::SubmittedTxMined { offset_from_end: 0 } },
         TestStep::Verify { description: "Rebalance consumed exactly the pinned source LP amount".into(), assertion: Assertion::BalanceEquals { address: route_user.clone(), asset: format!("asset:{LP_MIGRATION}"), expected: "149948028".into() } },
         TestStep::Verify { description: "Rebalance left the old zap LP fully migrated".into(), assertion: Assertion::BalanceEquals { address: route_user.clone(), asset: format!("asset:{LP_ZAP}"), expected: "0".into() } },
-        TestStep::Verify { description: "Destination pool received a positive HAC reserve".into(), assertion: Assertion::BalanceEquals { address: "{{PoolD}}".into(), asset: "hacash".into(), expected: "6250000:240".into() } },
+        TestStep::Verify { description: "PoolE paid the full HAC withdrawal".into(), assertion: Assertion::BalanceEquals { address: "{{PoolE}}".into(), asset: "hacash".into(), expected: "18749594:241".into() } },
+        TestStep::Verify { description: "PoolE paid the full HUSD withdrawal".into(), assertion: Assertion::BalanceEquals { address: "{{PoolE}}".into(), asset: format!("asset:{HUSD}"), expected: "119919460".into() } },
+        TestStep::Verify { description: "PoolA received half of the HAC withdrawal rounded down".into(), assertion: Assertion::BalanceEquals { address: "{{PoolA}}".into(), asset: "hacash".into(), expected: "146252029:240".into() } },
+        TestStep::Verify { description: "PoolA paid exactly the swap quote".into(), assertion: Assertion::BalanceEquals { address: "{{PoolA}}".into(), asset: format!("asset:{HUSD}"), expected: "68450113".into() } },
+        TestStep::CallContractFitsh {
+            description: "Seed PoolD with the other half of HAC and the combined HUSD proceeds".into(),
+            password: ROUTE_PASSWORD.into(), fee: "1:248".into(), gas_max: CALL_GAS,
+            lib_bindings: vec![("PoolD".into(), "PoolD".into())],
+            fit_body: format!(r#"
+var d = {{{{PoolD}}}}
+var q = PoolD.quote_add(0, 6252030 as u64, (7997401 as u64) + (3047630 as u64))
+assert (q[0] as u64) == (11045031 as u64)
+assert (q[1] as u64) == (8309865 as u64)
+PoolD.prepare_add(0, 6252030 as u64, 11045031 as u64, 8309865 as u64, tx_main_addr(), block_height() + 100)
+transfer_hac_to(d, zhu_to_hac(6252030 as u64))
+transfer_asset_to(d, pack_asset({HUSD} as u64, 11045031 as u64))
+transfer_asset_from(d, pack_asset({LP_ZAP} as u64, 8309865 as u64))
+return 0
+"#),
+        },
+        TestStep::MintBlock { description: "Confirm destination deposit".into() },
+        TestStep::Verify { description: "Destination deposit entered the chain".into(), assertion: Assertion::SubmittedTxMined { offset_from_end: 0 } },
+        TestStep::Verify { description: "Rebalance minted the exact destination LP".into(), assertion: Assertion::BalanceEquals { address: route_user.clone(), asset: format!("asset:{LP_ZAP}"), expected: "8309865".into() } },
+        TestStep::Verify { description: "Destination pool received the exact HAC reserve".into(), assertion: Assertion::BalanceEquals { address: "{{PoolD}}".into(), asset: "hacash".into(), expected: "625203:241".into() } },
+        TestStep::Verify { description: "Destination pool received both HUSD proceeds".into(), assertion: Assertion::BalanceEquals { address: "{{PoolD}}".into(), asset: format!("asset:{HUSD}"), expected: "11045031".into() } },
+        TestStep::VerifyBalancesUnchanged { description: "No HUSD remains with the signer from either leg".into(), snapshot: "migration-husd".into() },
         TestStep::SnapshotBalances {
             description: "Snapshot destination pool and signer before max-input rejection".into(),
             snapshot: "rebalance-max-input-before".into(),
@@ -1795,14 +1854,16 @@ return 0
                 BalanceTarget { address: "{{PoolD}}".into(), asset: format!("asset:{LP_ZAP}") },
             ],
         },
+        // At this ratio the HUSD quote for 100000 zhu is below the pool's
+        // 1000000-unit minimum. Use 1000000 zhu to isolate the max-input check.
         TestStep::CallContractFitsh {
             description: "Reject a destination add whose maximum HUSD input is one unit below the quote".into(),
             password: ROUTE_PASSWORD.into(), fee: "1:248".into(), gas_max: CALL_GAS,
             lib_bindings: vec![("PoolD".into(), "PoolD".into())],
             fit_body: r#"
-var q = PoolD.quote_add(0, 100000 as u64, 1000000000 as u64)
+var q = PoolD.quote_add(0, 1000000 as u64, 1000000000 as u64)
 assert (q[0] as u64) > (1 as u64)
-PoolD.prepare_add(0, 100000 as u64, (q[0] as u64) - (1 as u64), 0 as u64, tx_main_addr(), block_height() + 100)
+PoolD.prepare_add(0, 1000000 as u64, (q[0] as u64) - (1 as u64), 0 as u64, tx_main_addr(), block_height() + 100)
 return 0
 "#.into(),
         },
@@ -1818,11 +1879,11 @@ return 0
             fit_body: format!(r#"
 var a = {{{{PoolA}}}}
 var f = {{{{PoolF}}}}
-PoolA.prepare_swap(0, 5000000 as u64, 2458297 as u64, {split_recipient}, block_height() + 100)
+PoolA.prepare_swap(0, 5000000 as u64, 2256218 as u64, {split_recipient}, block_height() + 100)
 PoolF.prepare_swap(0, 5000000 as u64, 9496594 as u64, {split_recipient}, block_height() + 100)
 transfer_hac_to(a, zhu_to_hac(5000000 as u64))
 transfer_hac_to(f, zhu_to_hac(5000000 as u64))
-transfer_asset_from_to(a, {split_recipient}, pack_asset({HUSD} as u64, 2458297 as u64))
+transfer_asset_from_to(a, {split_recipient}, pack_asset({HUSD} as u64, 2256218 as u64))
 transfer_asset_from_to(f, {split_recipient}, pack_asset({HUSD} as u64, 9496594 as u64))
 return 0
 "#,
@@ -1832,11 +1893,11 @@ return 0
         TestStep::MintBlock { description: "Confirm split-route execution".into() },
         TestStep::Verify {
             description: "Two-pool split route paid the exact merged HUSD output".into(),
-            assertion: Assertion::BalanceEquals { address: address_of("defi_lego_split_route_recipient"), asset: format!("asset:{HUSD}"), expected: "11954891".into() },
+            assertion: Assertion::BalanceEquals { address: address_of("defi_lego_split_route_recipient"), asset: format!("asset:{HUSD}"), expected: "11752812".into() },
         },
         TestStep::Verify {
             description: "PoolA reserve reflects its split-route branch".into(),
-            assertion: Assertion::BalanceEquals { address: "{{PoolA}}".into(), asset: format!("asset:{HUSD}"), expected: "69039446".into() },
+            assertion: Assertion::BalanceEquals { address: "{{PoolA}}".into(), asset: format!("asset:{HUSD}"), expected: "66193895".into() },
         },
         TestStep::Verify {
             description: "PoolF reserve reflects its split-route branch".into(),
@@ -1900,11 +1961,11 @@ var f = {{{{PoolF}}}}
 var a = {{{{PoolA}}}}
 FlashRoute.prepare_flash(10000000 as u64, {route_user}, block_height() + 100)
 PoolF.prepare_swap(0, 10000000 as u64, 16520126 as u64, a, block_height() + 100)
-PoolA.prepare_swap(1, 16520126 as u64, 27929267 as u64, {route_user}, block_height() + 100)
+PoolA.prepare_swap(1, 16520126 as u64, 30136366 as u64, {route_user}, block_height() + 100)
 transfer_hac_from(flash, zhu_to_hac(10000000 as u64))
 transfer_hac_to(f, zhu_to_hac(10000000 as u64))
 transfer_asset_from_to(f, a, pack_asset({HUSD} as u64, 16520126 as u64))
-transfer_hac_from_to(a, {route_user}, zhu_to_hac(27929267 as u64))
+transfer_hac_from_to(a, {route_user}, zhu_to_hac(30136366 as u64))
 transfer_hac_to(flash, zhu_to_hac(10050000 as u64))
 return 0
 "#),
@@ -1917,7 +1978,7 @@ return 0
         },
         TestStep::Verify {
             description: "Second pool paid the pinned HAC output".into(),
-            assertion: Assertion::BalanceEquals { address: "{{PoolA}}".into(), asset: "hacash".into(), expected: "117070732:240".into() },
+            assertion: Assertion::BalanceEquals { address: "{{PoolA}}".into(), asset: "hacash".into(), expected: "121115663:240".into() },
         },
         TestStep::SnapshotBalances {
             description: "Snapshot flash reserve and recipient before a missing-repayment attempt".into(),
@@ -1968,7 +2029,7 @@ transfer_hac_from(lender, zhu_to_hac(loan))
 var husd = PoolF.quote_swap(0, loan)
 var hac_out = PoolA.quote_swap(1, husd)
 assert husd == (13880237 as u64)
-assert hac_out == (16571604 as u64)
+assert hac_out == (17359143 as u64)
 assert hac_out > loan
 PoolF.prepare_swap(0, loan, husd, a, block_height() + 100)
 PoolA.prepare_swap(1, husd, hac_out, tx_main_addr(), block_height() + 100)
@@ -1989,7 +2050,7 @@ return 0
         },
         TestStep::MintBlock { description: "Confirm lending arbitrage, exact repayment, and Vault deposit".into() },
         TestStep::Verify { description: "Lending-to-two-pool-to-Vault maincall succeeded atomically".into(), assertion: Assertion::TxSuccess },
-        TestStep::Verify { description: "Vault received the exact arbitrage profit".into(), assertion: Assertion::BalanceEquals { address: "{{Vault}}".into(), asset: "hacash".into(), expected: "6571604:240".into() } },
+        TestStep::Verify { description: "Vault received the exact arbitrage profit".into(), assertion: Assertion::BalanceEquals { address: "{{Vault}}".into(), asset: "hacash".into(), expected: "7359143:240".into() } },
         TestStep::SnapshotBalances {
             description: "Snapshot Vault before a different signer attempts to withdraw another user's shares".into(),
             snapshot: "vault-withdraw-auth-before".into(),
@@ -2003,7 +2064,7 @@ return 0
             password: "123456".into(), fee: "1:248".into(), gas_max: CALL_GAS,
             lib_bindings: vec![("Vault".into(), "Vault".into())],
             fit_body: r#"
-Vault.withdraw(6571604 as u128)
+Vault.withdraw(7359143 as u128)
 return 0
 "#.into(),
         },
@@ -2019,14 +2080,14 @@ var vault = {{{{Vault}}}}
 var a = {{{{PoolA}}}}
 var b = {{{{PoolB}}}}
 var recipient = {vault_route_recipient}
-var shares = 6571604 as u128
+var shares = 7359143 as u128
 var withdrawal = (shares as u64) - ((shares as u64) * (50 as u64) / (10000 as u64))
 Vault.withdraw(shares)
-assert withdrawal == (6538746 as u64)
+assert withdrawal == (7322348 as u64)
 var husd = PoolA.quote_swap(0, withdrawal)
 var token = PoolB.quote_swap(0, husd)
-assert husd == (5951947 as u64)
-assert token == (3660211 as u64)
+assert husd == (6349671 as u64)
+assert token == (4416853 as u64)
 PoolA.prepare_swap(0, withdrawal, husd, b, block_height() + 100)
 PoolB.prepare_swap(0, husd, token, recipient, block_height() + 100)
 transfer_hac_from(vault, zhu_to_hac(withdrawal))
@@ -2035,7 +2096,7 @@ transfer_asset_from_to(a, b, pack_asset({HUSD} as u64, husd))
 transfer_asset_from_to(b, recipient, pack_asset({TOKEN} as u64, token))
 assert Vault.get_shares(tx_main_addr()) == (0 as u128)
 assert Vault.get_total_assets() == (0 as u128)
-assert Vault.get_total_fees() == (32858 as u128)
+assert Vault.get_total_fees() == (36795 as u128)
 return 0
 "#,
                 vault_route_recipient = address_of("defi_lego_vault_route_recipient"),
@@ -2043,8 +2104,8 @@ return 0
         },
         TestStep::MintBlock { description: "Confirm beneficiary Vault withdrawal and two-pool route".into() },
         TestStep::Verify { description: "Vault-withdrawal-to-two-pool route succeeded".into(), assertion: Assertion::TxSuccess },
-        TestStep::Verify { description: "The beneficiary received the fixed TOKEN route output".into(), assertion: Assertion::BalanceEquals { address: address_of("defi_lego_vault_route_recipient"), asset: format!("asset:{TOKEN}"), expected: "3660211".into() } },
-        TestStep::Verify { description: "Vault retained only the pinned withdrawal fee".into(), assertion: Assertion::BalanceEquals { address: "{{Vault}}".into(), asset: "hacash".into(), expected: "32858:240".into() } },
+        TestStep::Verify { description: "The beneficiary received the fixed TOKEN route output".into(), assertion: Assertion::BalanceEquals { address: address_of("defi_lego_vault_route_recipient"), asset: format!("asset:{TOKEN}"), expected: "4416853".into() } },
+        TestStep::Verify { description: "Vault retained only the pinned withdrawal fee".into(), assertion: Assertion::BalanceEquals { address: "{{Vault}}".into(), asset: "hacash".into(), expected: "36795:240".into() } },
         TestStep::SnapshotBalances {
             description: "Snapshot route balances before the expired-deadline attempt".into(),
             snapshot: "expired-route-before".into(),

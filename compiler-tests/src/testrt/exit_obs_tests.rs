@@ -363,7 +363,7 @@ fn throw_receipt_carries_the_throw_trap() {
 }
 
 // ---------------------------------------------------------------------------
-// Class 4: non-zero return rejection — Revert with `returned`, no trap.
+// Class 4: non-zero return rejection — Fault with `returned`, no trap.
 // ---------------------------------------------------------------------------
 
 #[test]
@@ -379,7 +379,8 @@ fn nonzero_return_rejection_records_returned() {
     );
 
     let obs = receipt.exit_obs.expect("rejection carries the record");
-    assert_eq!(obs.kind, ExitKind::Revert, "rejected return = Revert");
+    assert_eq!(obs.kind, ExitKind::Fault);
+    assert!(!receipt.reverted);
     assert_eq!(
         obs.trap, None,
         "no trap: the entry ran to completion and was rejected at the boundary"

@@ -26,13 +26,13 @@ return 0
     )
 }
 
-fn withdraw_hacd_fit_body(count: u64) -> String {
+fn withdraw_hacd_fit_body(count: u64, name: &str) -> String {
     format!(
         r#"
 var pool = {{{{HacdFrac}}}}
 var cnt = {} as u64
 HacdFrac.withdraw_hacd(cnt)
-var names = hacd_name_list(pool, 0x000000, 0x000001)
+var names = "{name}"
 assert size(names) == (6 as u64)
 transfer_hacd_from(pool, 0x01 ++ names)
 assert HacdFrac.balance() == (0 as u64)
@@ -87,7 +87,7 @@ assert HacdFrac.balance() == (10000 as u64)
 assert HacdFrac.total() == (10000 as u64)
 assert HacdFrac.has_balance() == (1 as u64)
 assert balance_fungible({{{{HacdFrac}}}}, u64_to_fold64(3)) == (1 as u64)
-assert hacd_name_list({{{{HacdFrac}}}}, 0x000000, 0x000001) == "{}"
+assert hacd_owner_addrs(0x01 ++ "{}") == ({{{{HacdFrac}}}} as bytes)
 return 0
 "#,
         name
@@ -248,7 +248,7 @@ pub fn register(registry: &mut TestRegistry) {
                 fee: "1:248".into(),
                 gas_max: HACD_CALL_GAS_MAX,
                 lib_bindings: vec![("HacdFrac".into(), "HacdFrac".into())],
-                fit_body: withdraw_hacd_fit_body(1),
+                fit_body: withdraw_hacd_fit_body(1, "HUAMZE"),
             },
             TestStep::MintBlock {
                 description: "Mint withdraw block".to_string(),
@@ -592,7 +592,7 @@ return 0
                 fee: "1:248".into(),
                 gas_max: HACD_CALL_GAS_MAX,
                 lib_bindings: vec![("HacdFrac".into(), "HacdFrac".into())],
-                fit_body: withdraw_hacd_fit_body(1),
+                fit_body: withdraw_hacd_fit_body(1, "IYBWHB"),
             },
             TestStep::MintBlock {
                 description: "Mint withdraw block".to_string(),
@@ -734,7 +734,7 @@ return 0
                 fee: "1:248".into(),
                 gas_max: HACD_CALL_GAS_MAX,
                 lib_bindings: vec![("HacdFrac".into(), "HacdFrac".into())],
-                fit_body: withdraw_hacd_fit_body(1),
+                fit_body: withdraw_hacd_fit_body(1, "IEISIX"),
             },
             TestStep::MintBlock {
                 description: "Mint withdraw block".to_string(),

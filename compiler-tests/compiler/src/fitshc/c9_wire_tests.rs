@@ -25,11 +25,20 @@ fn compile_unit(
     src: &str,
     overrides: &[(String, ConstOverride)],
 ) -> (ContractSto, BurnSources, String) {
+    compile_unit_with_flags(src, overrides, false)
+}
+
+fn compile_unit_with_flags(
+    src: &str,
+    overrides: &[(String, ConstOverride)],
+    require_as_assert: bool,
+) -> (ContractSto, BurnSources, String) {
     let (tokens, spans) = Tokenizer::new(src.as_bytes(), crate::test_address_policy())
         .parse_with_spans()
         .map_err(|e| e.to_string())
         .expect("tokenize");
     let mut state = ParseState::with_spans(tokens, spans, None);
+    state.require_as_assert = require_as_assert;
     state.const_overrides = overrides.to_vec();
     super::parse_top::parse_top_level(&mut state, &crate::test_address_policy()).expect("compile");
     // unit bucketing: flush the last block's address tables FIRST (the
@@ -132,6 +141,102 @@ fn encode_x(v: u128) -> Vec<u8> {
         &crate::test_address_policy(),
     )
     .expect("encode X")
+}
+
+#[test]
+fn relocation_counts_expanded_uses_once_per_occurrence() {
+    // bind clones its argument at each use. A second type-inference pass
+    // over a loop, in contrast, replaces the previous syntax tree.
+    for (body, n) in [
+        ("bind a = X return a + a", 2),
+        ("bind a = X bind b = a return b + a", 2),
+        ("bind a = X return X", 1),
+        ("var k = 0 while false { k = true var t = X } return 1", 1),
+    ] {
+        let src = format!(
+            "pragma fitsh 1.0.0\ncontract C {{ const X: u64 = 200 function f() -> u64 {{ {body} }} }}"
+        );
+        let (sto, sources, unit) = compile_unit(&src, &[]);
+        let record = &sources.burn_records[0].2;
+        assert_eq!(record.ref_counts.get("X"), Some(&n), "{body}");
+        assert_eq!(record.regions.len(), n, "{body}");
+        let rel = build_relocation(&unit, &sto, &sources);
+        assert_eq!(rel.slots[0].regions, n);
+        for value in [1, 65_536] {
+            let burned = burn_x(&rel, value).unwrap().sto.encode();
+            let rebuilt = recompile_sto(&src, &[("X".into(), ConstOverride::Int(value))]);
+            assert_eq!(burned, rebuilt, "{body} with X={value}");
+            assert_ne!(burned, sto.encode());
+        }
+    }
+}
+
+#[test]
+fn body_literals_do_not_create_contract_slots_or_alias_an_equal_external_value() {
+    let local = "pragma fitsh 1.0.0\ncontract C { \
+                 function f() -> u64 { const K: u64 = 200 return K } }";
+    let (sto, sources, unit) = compile_unit(local, &[]);
+    let rel = build_relocation(&unit, &sto, &sources);
+    assert!(rel.slots.is_empty());
+    assert!(rel.template.consts.is_empty());
+
+    // The two values have identical encodings. Only the contract declaration
+    // participates in overrides, including when a bind duplicates the pair.
+    let mixed = "pragma fitsh 1.0.0\ncontract C { const X: u64 = 200 \
+                 function f() -> u64 { const K: u64 = 200 bind a = X + K return a + a } }";
+    let (sto, sources, unit) = compile_unit(mixed, &[]);
+    let rel = build_relocation(&unit, &sto, &sources);
+    assert_eq!(rel.slots.len(), 1);
+    assert_eq!(rel.slots[0].name, "X");
+    assert_eq!(rel.slots[0].regions, 2);
+    for v in [1, 65_536] {
+        let patched = burn_x(&rel, v).unwrap().sto.encode();
+        assert_eq!(
+            patched,
+            recompile_sto(mixed, &[("X".into(), ConstOverride::Int(v))])
+        );
+        assert_ne!(patched, sto.encode());
+    }
+}
+
+#[test]
+fn an_allocation_after_the_parameter_prelude_keeps_its_immediate() {
+    // Unlike a bare body, a contract function consumes its argument first.
+    // Frame sizing cannot replace the explicit ALLOC beyond that prelude.
+    let src = "pragma fitsh 1.0.0\ncontract C { const X: u8 = 8 \
+               function f() -> u8 { local_alloc(X) var n = 1 return X } }";
+    let (sto, sources, unit) = compile_unit(src, &[]);
+    let record = &sources.burn_records[0].2;
+    assert!(!record.erased_refs.contains("X"));
+    assert_eq!(record.imm_retires.get("X"), Some(&1));
+    assert_eq!(record.ref_counts.get("X"), Some(&2));
+    assert_eq!(record.regions.len(), 1);
+    let rel = build_relocation(&unit, &sto, &sources);
+    let x = rel.slots.iter().find(|s| s.name == "X").unwrap();
+    assert!(!x.has_compile_time_face);
+    assert!(!x.burnable);
+    assert!(burn_x(&rel, 12).is_err());
+}
+
+#[test]
+fn an_erased_require_operand_keeps_only_a_compile_time_dependency() {
+    for (result, live_uses) in [("n", 0), ("X", 1)] {
+        let src = format!(
+            "pragma fitsh 1.0.0\ncontract C {{ const X: u8 = 8 \
+             function f() -> u8 {{ require X, true var n = 1 return {result} }} }}"
+        );
+        let (sto, sources, unit) = compile_unit_with_flags(&src, &[], true);
+        let record = &sources.burn_records[0].2;
+        assert!(record.erased_refs.contains("X"));
+        assert!(!record.imm_retires.contains_key("X"));
+        assert_eq!(record.ref_counts.get("X").copied().unwrap_or(0), live_uses);
+        let rel = build_relocation(&unit, &sto, &sources);
+        let x = rel.slots.iter().find(|s| s.name == "X").unwrap();
+        assert_eq!(x.regions, live_uses);
+        assert!(x.has_compile_time_face);
+        assert!(!x.burnable);
+        assert!(burn_x(&rel, 12).is_err());
+    }
 }
 
 /// Growing region: the operand encoding widens, the regions grow, every

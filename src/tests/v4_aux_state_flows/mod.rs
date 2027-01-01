@@ -428,7 +428,7 @@ return 0
             steps.push(TestStep::Verify {
                 description: "Verify rejection: slash entrypoint does not exist".to_string(),
                 assertion: Assertion::TxFailure {
-                    error_contains: Some("CallNotExist(451)".to_string()),
+                    error_contains: Some("CallNotExist(321)".to_string()),
                 },
             });
             steps

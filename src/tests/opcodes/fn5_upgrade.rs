@@ -479,13 +479,17 @@ pub fn register(r: &mut TestRegistry) {
     r.register(Box::new(SimpleTestCase {
         metadata: TestMetadata::new(
             "FN.UPD.5",
-            "Upgrade to non-existent contract fails",
+            "Updating an undeployed contract fails",
             "",
             TestCategory::Contract,
             ExpectedOutcome::Failure,
             TestPriority::P2,
         ),
-        contracts: vec![make_contract_source("Upd5V1", &upd3_v1())],
+        contracts: vec![
+            make_contract_source("Upd5V1", &upd3_v1()),
+            make_contract_source("Undeployed", &upd3_v1()),
+            make_contract_source("Upd5V2", &upd3_v2()),
+        ],
         steps: vec![
             TestStep::DeployContract {
                 contract_name: "Upd5V1".into(),
@@ -499,9 +503,9 @@ pub fn register(r: &mut TestRegistry) {
                 description: "Drain".into(),
             },
             TestStep::UpdateContract {
-                description: "Upd5V1 -> NonExistentV2 (must fail)".into(),
-                contract_key: "Upd5V1".into(),
-                new_contract_name: "NonExistentV2".into(),
+                description: "Submit a valid update to an undeployed address".into(),
+                contract_key: "Undeployed".into(),
+                new_contract_name: "Upd5V2".into(),
                 gas_max: None,
             },
             TestStep::MintBlock {
@@ -510,7 +514,7 @@ pub fn register(r: &mut TestRegistry) {
             TestStep::Verify {
                 description: "Update must fail".into(),
                 assertion: Assertion::TxFailure {
-                    error_contains: None,
+                    error_contains: Some("does not exist".into()),
                 },
             },
         ],

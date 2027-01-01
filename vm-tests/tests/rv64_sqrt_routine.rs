@@ -49,8 +49,7 @@ use c3lib::{Interp, InterpFault, Rng};
 use fitsh_compiler::Bytecode;
 use fitsh_compiler::ir::rv64::{ARENA_SIZE_MAX, Rv64Lowered, Rv64Mode, lower_body_mode_arena};
 use fitsh_compiler::ir::{
-    FitIR, FitOps, IRNodeArray, IRNodeDouble, IRNodeLeaf, IRNodeParam1, IRNodeParam1Single,
-    IRNodeSingle,
+    FitIR, IRNodeArray, IRNodeDouble, IRNodeLeaf, IRNodeParam1, IRNodeParam1Single, IRNodeSingle,
 };
 use rv64::{CalcFnObj, CalcHostConfig, CalcRunLimits};
 use vm::rt::calc::SpaceCap;
@@ -61,7 +60,6 @@ const MODES: [Rv64Mode; 3] = [Rv64Mode::Im, Rv64Mode::Imc, Rv64Mode::ImcRemap];
 
 fn get_node(para: u8) -> Box<FitIR> {
     fitsh_compiler::ir::boxed(IRNodeParam1 {
-        hrtv: true,
         inst: Bytecode::GET,
         para,
         text: String::new(),
@@ -70,7 +68,6 @@ fn get_node(para: u8) -> Box<FitIR> {
 
 fn lit(k: u8) -> Box<FitIR> {
     fitsh_compiler::ir::boxed(IRNodeLeaf {
-        hrtv: true,
         inst: match k {
             0 => Bytecode::P0,
             1 => Bytecode::P1,
@@ -83,7 +80,6 @@ fn lit(k: u8) -> Box<FitIR> {
 
 fn add(a: Box<FitIR>, b: Box<FitIR>) -> Box<FitIR> {
     fitsh_compiler::ir::boxed(IRNodeDouble {
-        hrtv: true,
         inst: Bytecode::ADD,
         subx: a,
         suby: b,
@@ -92,7 +88,6 @@ fn add(a: Box<FitIR>, b: Box<FitIR>) -> Box<FitIR> {
 
 fn sqrt_node(inst: Bytecode, operand: Box<FitIR>) -> Box<FitIR> {
     fitsh_compiler::ir::boxed(IRNodeSingle {
-        hrtv: true,
         inst,
         subx: operand,
     })
@@ -129,7 +124,6 @@ const X_C: &str = "340282366920938463463374607431768211455u128 - (a as u128)";
 /// narrow-width operand casts (the result keeps the input width)
 fn cast_node(inst: Bytecode, slot: u8) -> Box<FitIR> {
     fitsh_compiler::ir::boxed(IRNodeSingle {
-        hrtv: true,
         inst,
         subx: get_node(slot),
     })
@@ -142,7 +136,6 @@ fn swap_r(repl: Box<FitIR>, tpl: &str, r_slot: u8) -> IRNodeArray {
         if let Some(p) = ir.subs[i].as_param1_single() {
             if p.inst == Bytecode::PUT && p.para == r_slot {
                 let np = IRNodeParam1Single {
-                    hrtv: p.hrtv,
                     inst: p.inst,
                     para: p.para,
                     subx: repl,
@@ -160,7 +153,8 @@ fn swap_r(repl: Box<FitIR>, tpl: &str, r_slot: u8) -> IRNodeArray {
 /* ---------------- engines --------------------------------------------- */
 
 fn run_ir_interp(ir: &IRNodeArray, input: &[u8]) -> Result<Vec<u8>, InterpFault> {
-    let codes = ir.codegen().expect("ir codegen");
+    let vm = fitsh_compiler::ir::lower_body(ir).expect("ir lowering");
+    let codes = fitsh_compiler::ir::codegen(&vm).expect("ir codegen");
     Interp::from_body_codes(codes).run(input)
 }
 
@@ -562,7 +556,6 @@ fn a8_sqrt_fault_faces_stay_at_site() {
     // faulting operand evaluation (1/0 inside the operand) → 90, both
     // engines, fault order preserved (the operand fault precedes sqrt)
     let div0 = fitsh_compiler::ir::boxed(IRNodeDouble {
-        hrtv: true,
         inst: Bytecode::DIV,
         subx: lit(1),
         suby: lit(0),

@@ -1,0 +1,45 @@
+pragma fitsh 1.0.0
+contract CtxHost {
+    library [Peer: {{CtxPeer}}]
+
+    function pick() -> u64 { return 10 }
+    function external enter(peer: address) -> u64 {
+        storage_new("same", "host", 100)
+        storage_new("host", context_address(), 100)
+        global_put("shared", "host")
+        memory_once("local", "host")
+        assert Peer.enter() == peer
+        assert Peer:read() == "peer"
+        assert Peer::pure_pick() == 20
+        assert global_get("shared") == "peer"
+        assert memory_get("local") == "host"
+        var digest = memory_patch("local", "host", patches([0, 1, "p"]))
+        assert digest == sha2("post")
+        assert memory_take("local") == "post"
+        assert memory_get("local") is nil
+        memory_once("local", "ephemeral")
+        return 1
+    }
+    function external run_splice() {
+        codecall Peer.replace_host
+        end
+    }
+    function external read_both() -> u64 {
+        assert storage_load("same") == "spliced"
+        assert Peer:read() == "peer"
+        return 1
+    }
+    function external fresh() -> u64 {
+        assert global_get("shared") is nil
+        assert memory_get("local") is nil
+        return Peer.fresh()
+    }
+    function external illegal_view() -> u64 {
+        storage_edit("same", "dirty")
+        return Peer:bad_edit()
+    }
+    function external illegal_pure() -> u64 {
+        storage_edit("same", "dirty")
+        return Peer::bad_edit()
+    }
+}

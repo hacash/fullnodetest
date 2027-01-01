@@ -1,5 +1,62 @@
 use super::*;
 
+#[test]
+fn lifecycle_rejections_are_faults_before_transaction_finalization() {
+    use Bytecode::{PTRUE, RET};
+    use base::TxExtension;
+
+    for selector in [AbstCall::Construct, AbstCall::Append, AbstCall::Deferred] {
+        let mut ctx = sync_ctx();
+        let mut tx = HvmTx::new(test_config());
+        let mut sto = ContractSto::default();
+        sto.abstcalls
+            .push(abstfunc(selector.as_u8(), &[PTRUE as u8, RET as u8]))
+            .unwrap();
+        let addr = ContractAddress::calculate(
+            &main_addr(),
+            &Uint4::from(7),
+            &crate::test_address_policy(),
+        )
+        .unwrap();
+        let req = deploy_req(7, sto, Amount::zero(), vec![]);
+        let deploy = contract_deploy(tx.machine(), &mut ctx, req);
+        let err = match selector {
+            AbstCall::Construct => deploy.unwrap_err(),
+            AbstCall::Append => {
+                deploy.unwrap();
+                let mut edit = vmwire::rt::ContractEdit::default();
+                edit.new_revision = Uint2::from(1);
+                edit.userfuncs
+                    .push(func([1; 4], vec![], None, &[0xef]))
+                    .unwrap();
+                let update = ContractUpdate {
+                    marks: Fixed2::default(),
+                    protocol_cost: Amount::zero(),
+                    address: addr.to_addr(),
+                    edit,
+                };
+                contract_update(tx.machine(), &mut ctx, update).unwrap_err()
+            }
+            AbstCall::Deferred => {
+                deploy.unwrap();
+                let registry = &mut tx.machine().runtime.volatile.deferred_registry;
+                registry.replace_defer_auth(Some(addr));
+                registry.register_current(&addr, None).unwrap();
+                registry.replace_defer_auth(None);
+                let (ledger, gas) = ctx.split();
+                tx.after_actions(ledger, gas).unwrap_err()
+            }
+            _ => unreachable!(),
+        };
+        assert!(err.is_fault() && !err.is_fatal(), "{err:?}");
+        assert!(
+            err.msg
+                .contains(&format!("{selector:?} return error code 1")),
+            "{err:?}"
+        );
+    }
+}
+
 /// End-to-end deploy leg (fast-sync face): the Construct hook runs under
 /// the CONTRACT context (its SPUT lands in the contract's storage
 /// namespace), the edition writes, the totals book, and the on-chain
@@ -46,7 +103,7 @@ fn deploy_leg_runs_construct_and_books_state() {
     assert_eq!(total.contracts.charge_bytes_total.uint(), 0);
 }
 
-/// A zero result accepts the main call. A nonzero code reverts it.
+/// A zero result accepts the main call. Integer 1 faults and true reverts.
 #[test]
 fn main_call_leg_zero_return_faces() {
     let mut ctx = sync_ctx();
@@ -82,7 +139,17 @@ fn main_call_leg_zero_return_faces() {
         "got {}",
         e.msg
     );
-    assert!(e.is_revert(), "expected a revert-class error, got {:?}", e);
+    assert!(e.is_fault(), "{e:?}");
+    let err = execute_main_call(
+        &mut machine(),
+        &mut ctx,
+        ContractMainCallLeg {
+            codeconf: 0,
+            codes: vec![Bytecode::PTRUE as u8, Bytecode::RET as u8],
+        },
+    )
+    .unwrap_err();
+    assert!(err.is_revert(), "{err:?}");
 }
 
 /// Admission prepares the IR once. The frame charges the raw length.
@@ -332,8 +399,8 @@ fn deploy_leg_static_call_target_rejected() {
 
 #[test]
 fn update_replaces_warm_code_and_library_together_and_rollback_restores_both() {
-    use vmwire::rt::{ContractAddrReplaceAt, ContractEdit};
     use Bytecode::*;
+    use vmwire::rt::{ContractAddrReplaceAt, ContractEdit};
 
     let mut ctx = priced_ctx();
     ctx.env.mode = ExecMode::Replay;
@@ -410,7 +477,7 @@ fn update_replaces_warm_code_and_library_together_and_rollback_restores_both() {
         // The new Change hook rejects subsequent updates.
         abstcalls: vmwire::rt::ContractAbstCallList::from(vec![abstfunc(
             AbstCall::Change.as_u8(),
-            &[P1 as u8, RET as u8],
+            &[Bytecode::PTRUE as u8, RET as u8],
         )])
         .unwrap(),
         userfuncs: vmwire::rt::ContractUserFuncList::from(vec![wrapper(2)]).unwrap(),
@@ -439,7 +506,7 @@ fn update_replaces_warm_code_and_library_together_and_rollback_restores_both() {
     rejected.userfuncs = vmwire::rt::ContractUserFuncList::from(vec![wrapper(3)]).unwrap();
     let error = contract_update(&mut vm, &mut ctx, update(rejected)).unwrap_err();
     assert!(
-        error.is_revert() && error.msg.contains("Change"),
+        error.is_fault() && error.msg.contains("Change return error code 1"),
         "{error:?}"
     );
     assert_eq!(
@@ -489,8 +556,8 @@ fn container_data_crosses_sandbox_and_simulation_but_cannot_be_a_main_status() {
         assert!(matches!(raw, Value::Compo(_) | Value::Tuple(_)));
         let call = ContractMainCallLeg { codeconf: 0, codes };
         let (ledger, gas) = ctx.split();
-        let simulated = simulate_main(call.clone(), ledger, gas, &mut HvmTx::new(test_config()))
-            .unwrap();
+        let simulated =
+            simulate_main(call.clone(), ledger, gas, &mut HvmTx::new(test_config())).unwrap();
         assert!(vmwire::rt::value::value_content_eq(&simulated.value, &raw).unwrap());
         let code = ItrErrCode::CastBeFnRetvFail;
         assert_eq!(
@@ -505,4 +572,41 @@ fn container_data_crosses_sandbox_and_simulation_but_cannot_be_a_main_status() {
         assert_eq!(obs.code, code.sys_code());
         assert!(obs.returned.is_none() && obs.gas.is_some());
     }
+}
+
+#[test]
+fn vm_status_checks_preserve_zero_values_and_reject_non_boolean_codes_as_faults() {
+    use vmwire::rt::ItrErrCode;
+    for v in [
+        Value::Nil,
+        Value::Bool(false),
+        Value::U8(0),
+        Value::U16(0),
+        Value::U32(0),
+        Value::U64(0),
+        Value::U128(0),
+        Value::Bytes(vec![]),
+        Value::Bytes(vec![0, 0]),
+        Value::Address(Address::from([0u8; 21])),
+    ] {
+        VmEntry::check_vm_return_value(&v, "main").unwrap();
+    }
+    for v in [
+        Value::U8(1),
+        Value::U16(1),
+        Value::U32(1),
+        Value::U64(1),
+        Value::U128(u128::MAX),
+        Value::Bytes(vec![0, 1]),
+        Value::Address(main_addr()),
+    ] {
+        let err = VmEntry::check_vm_return_value(&v, "main").unwrap_err();
+        assert_eq!(err.0, ItrErrCode::CallExitInvalid, "{v:?}");
+    }
+    assert_eq!(
+        VmEntry::check_vm_return_value(&Value::Bool(true), "main")
+            .unwrap_err()
+            .0,
+        ItrErrCode::ActCallRevert
+    );
 }

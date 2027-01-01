@@ -96,8 +96,8 @@ debug bridge {
         transfer_asset_to(Bridge, pack_asset(122, 5000001000000))
     }
 
-    function dep_husd_serial123() {
-        transfer_asset_to(Bridge, pack_asset(123, 1000000))
+    function dep_husd_serial124() {
+        transfer_asset_to(Bridge, pack_asset(124, 1000000))
     }
 
     function dep_hacd_1() {
@@ -1021,7 +1021,7 @@ debug bridge {
         test.new_tx()
         test.by(user); test.gas(99)
         test.message(0x4842443100007a69111111111111111111111111111111111111111101)
-        var r = main.dep_husd_serial123()
+        var r = main.dep_husd_serial124()
         assert r["ok"] == false
     }
 

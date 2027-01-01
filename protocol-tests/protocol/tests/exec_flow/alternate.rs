@@ -64,8 +64,41 @@ impl TxExtension for Registers {
         Ok(())
     }
     fn after_actions(&mut self, _: &mut dyn Ledger, _: Gas<'_>) -> Rerr {
+        if self.value == 254 {
+            return Err(Error::revert("register finalization failed"));
+        }
         self.settled.push(self.value);
         Ok(())
+    }
+}
+
+#[test]
+fn transaction_hardens_uncaught_action_ast_and_finalization_rejections() {
+    let signer = acc(1);
+    let main = addr_of(&signer);
+    let add = |n: u8| RegisterAction::Add(Add::new(Uint1::from(n)));
+    let select = RegisterAction::AstSelect(AstSelect {
+        exe_min: 1,
+        exe_max: 1,
+        actions: vec![add(255)],
+    });
+    for (action, message) in [
+        (add(255), "reserved register value"),
+        (
+            select,
+            "action ast select must succeed at least 1 but only 0",
+        ),
+        (add(254), "register finalization failed"),
+    ] {
+        let tx = build_tx(3, &main, Amount::zhu(2), 99, vec![action], &[&signer]);
+        let mut ctx = flow_ctx(&main, 1_000_000_000);
+        ctx.env.tx.addrs = tx.addrs();
+        ctx.env.tx.fee = tx.fee().clone();
+        ctx.sign = Some(field::Sign::default());
+        let mut ext = Registers::default();
+        let error =
+            protocol::exec::execute_standard(&tx, &mut ctx.session_with(&mut ext)).unwrap_err();
+        assert_eq!(error, Error::fault(message));
     }
 }
 

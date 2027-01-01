@@ -423,19 +423,19 @@ return 0
         self.build_maincall_action(&fitsh)
     }
 
-    pub(super) fn build_probe_maincall_fail(
+    // Only a boolean true is a catchable MainCall status. Nonzero integers are faults.
+    pub(super) fn build_probe_maincall_revert(
         &self,
         contract_addr_str: &str,
         body: &str,
-        code: u64,
     ) -> Result<::vmwire::contract::ContractMainCall, String> {
         let fitsh = format!(
             r#"
 lib Probe = 1: {}
 {}
-return {}
+return true
 "#,
-            contract_addr_str, body, code
+            contract_addr_str, body
         );
         self.build_maincall_action(&fitsh)
     }

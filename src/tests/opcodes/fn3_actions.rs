@@ -104,6 +104,7 @@ fn stxf(
     kind: u16,
     aname: &str,
     payload: serde_json::Value,
+    expected: &str,
 ) {
     rg.register(Box::new(SimpleTestCase {
         metadata: TestMetadata::new(
@@ -129,7 +130,7 @@ fn stxf(
             TestStep::Verify {
                 description: "must fail".to_string(),
                 assertion: Assertion::TxFailure {
-                    error_contains: None,
+                    error_contains: Some(expected.into()),
                 },
             },
         ],
@@ -277,11 +278,12 @@ pub fn register(r: &mut TestRegistry) {
         r,
         "FN.ACT.14",
         "hacd_insc_edit",
-        "Current fullnodedev rejects edit when the diamond has no existing inscription",
+        "Editing an uninscribed genesis diamond fails",
         TestPriority::P2,
-        9,
+        34,
         "DiaInscEdit",
-        serde_json::json!({"number":1u64,"data":[0x48,0x65,0x6c,0x6c,0x6f]}),
+        serde_json::json!({"diamond":"MMKEKZ","index":0,"engraved_type":1,"engraved_content":"Hello","protocol_cost":"1:246"}),
+        "no inscriptions in diamond MMKEKZ",
     );
 
     stxf(
@@ -292,7 +294,8 @@ pub fn register(r: &mut TestRegistry) {
         TestPriority::P1,
         1,
         "HacToTrs",
-        serde_json::json!({"to":"1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9","zhu":"99999999:248"}),
+        serde_json::json!({"to":"1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9","zhu":"999999999:248"}),
+        "is insufficient, at least 999999999:248",
     );
     stxf(
         r,
@@ -302,6 +305,7 @@ pub fn register(r: &mut TestRegistry) {
         TestPriority::P2,
         7,
         "DiaToTrs",
-        serde_json::json!({"to":"1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9","numbers":[999999u64]}),
+        serde_json::json!({"to":"1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9","diamonds":"AAAAAA"}),
+        "diamond status AAAAAA not found",
     );
 }

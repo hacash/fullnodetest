@@ -22,7 +22,9 @@ fn balances(funds: &[(u8, u64)]) -> LayeredState {
             hacash: Amount::zhu(value),
             ..Balance::default()
         };
-        CoreState::wrap(&mut state).balance_set(&bidder(id), &balance);
+        CoreState::wrap(&mut state)
+            .balance_set(&bidder(id), &balance)
+            .unwrap();
     }
     state
 }

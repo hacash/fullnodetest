@@ -1,0 +1,20 @@
+hypothesis	cases	change	expected_difference	decisive_evidence
+Flag a successful function as a failed entry	XIT-035,XIT-036	Consume Bool(true) as data or forward it	Keep A.k=7 or replace first child with fallback	Typed value, consumer, final key, selection
+Recover after finalization	XIT-041,XIT-042	Reject at resume or in cleanup	Pay fallback or reject whole block	Queue and whether Deferred entered
+Use any quorum as debit permission	SIG-018,SIG-020,SIG-022	Move identical threshold to three sites	Main and lock can refuse. Missing U stops PAY before B	Signature set, first query and debit attempt
+Assume every list argument is independent	ALS-001,ALS-002	Use the same aliased lists in Payable and Deferred	Same h and vote, fallback in NOW and total rejection in FINAL	List contents and last live selection scope
+Treat a denied invocation as a completed refusal	ALS-002,ALS-005	Self Pure versus Ext Pure from Deferred	Both reject, only the first mutates arguments and writes h	Body entry, attempted SPUT and typed return
+Pin a price by address	SET-005,SET-006	Use the current quote or the recorded receipt at release	G receives 13 zhu or C receives three atoms	B.d, B.r, C token balance, G zhu
+Undo a confirmed update	SET-016,SET-026	Confirm only I,T or also U before W faults	B retains four atoms in both, revision 0 versus 1	Surviving markers, L revision and B.d
+Reuse the old slot provider	LNK-016,LNK-017	Change provider and slot order between reads	B/C read 11/31 or 31/21	Code owner and slot table at each read
+Equate structural capacity with executable capacity	CBK-059,CBK-060	Same eight pairs and 128 creations via Main or direct	Batch rejects while Direct settles	Entry count and resources at last cleanup
+Ignore an additional registration	CBK-063,CBK-064	Last admissible Batch size followed by one more kind	Ten pairs settle at 120 and reject at 121	First unpaid callback and queue length
+Move surcharge between resource domains	CAP-006,CAP-007	Host action versus top-level asset action	Both reject. Paid local prefixes 5914 and 5913 differ	Compute and resource deltas, action dispatch
+Merge charge failures	GAT-025,GAT-026,GAT-027	Change one quantity or opening balance at fixed budget	Success, unpaid final floor, or unpaid fallback	Balance after X, first charge exceeding 748
+Treat absence at query time as deletion	LSE-008,LSE-009,LSE-010	Commit a read, revert it or reject after it	Same projected Nil, physical deletion only for KEEP	Physical key, fee, F payment, marker
+Ignore a block crossing on renewal	LSE-006,LSE-007	One block later before recreation	Existing slot prevents N or has expired	First K observation, creation block and new credit
+Replace all rounding with one final conversion	NET-001,NET-002,NET-004	Round each unit down, aggregate first, or round each up	Quotes 0, 3 and 6 on six equal payments	Stored U64, release amount, alternative recipient
+Collapse all exact failures	NET-037,NET-043	Same 2+1+3 with and without a confirmation	Part 2 fails both. Earlier two atoms survive only across blocks	Physical k, token holdings, retained fee and IDs
+Check supply before clearing without escrow	MIX-015,MIX-016	Vary serial amount at an intermediate credit	Temporary holdings can exceed supply within account width	Signed escrow plus holdings and burns, final zero escrow
+Compare diamonds as sets	MIX-042,MIX-043	Combine or split a receipt	Same owners and counts, different order in sender index	Read ordered names and individual gas charges
+Treat a temporary pause as permanent	ERA-017,ERA-020	Same previously rejected Route at resumed height	Unavailable BUFSET or successful second branch	Candidate height, old ID absence, branch bitmap

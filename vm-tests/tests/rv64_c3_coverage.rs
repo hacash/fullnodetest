@@ -7,7 +7,7 @@
 //! * `DENOM` — the denominator as an explicit item table across SIX
 //!   dimensions (each with a file:line-sourced universe):
 //!     ① IR opcodes of the pinned translatable subset (rv64.rs:82-96 —
-//!        79 opcodes) × ② the three lowering modes {Im, Imc, ImcRemap}
+//!        80 opcodes) × ② the three lowering modes {Im, Imc, ImcRemap}
 //!        (rv64.rs:231-233) → `op:<OP>:<MODE>` items;
 //!     ③ guard/trap classes (interpreter fault sites, 30-c1 E2 + P2-F2
 //!        doc 13 §6.1 consumer table) → `g:<class>` items;
@@ -90,7 +90,7 @@ fn mode_profile(m: Rv64Mode) -> u8 {
 /// context.rs build_param_prelude; rv64.rs:78-80 documents the binding is
 /// consumed by the lowerer). ROLL0 appears in the IR of every body with an
 /// input parameter, so it belongs to the executable-subset universe.
-const SUBSET_OPS: [&str; 79] = [
+const SUBSET_OPS: [&str; 80] = [
     // literals/casts (18) — WP-R7: PNIL joins the denominator (the corpus
     // generator's hoisted `var X = nil` declarations exercise it) and TNIL
     // rides the nil-probe consumer
@@ -157,9 +157,10 @@ const SUBSET_OPS: [&str; 79] = [
     "GET3",
     "PUT",
     "XOP",
-    // control (18) — the frame prelude ALLOC/POP included (ALLOC is an IR
+    // control (19) — the frame prelude ALLOC/POP included (ALLOC is an IR
     // node; POP is bytecodegen-only, see UNREACHABLE)
     "IRLIST",
+    "IRLISTR",
     // Only the compiler-generated compound-assignment fragment is admitted.
     "IRBYTECODE",
     "IRBLOCK",
@@ -399,12 +400,7 @@ const UNREACHABLE: &[(&str, &str)] = &[
         "op:POP:ImcRemap",
         "Same bytecodegen-artifact argument as op:POP:Im — POP never appears as an IRNode in any fitsh body, in any lowering mode.",
     ),
-    // op:IRLIST×3 was REMOVED from the unreachable registry by P3-V2IMPL
-    // (A-25 M1): the compo-list literal wrapper now LOWERS in-shape (the
-    // v2 shape set admits `[e0..eN-1]` creation + append/item_get/...), so
-    // IRLIST is an ordinary hit-able denominator item (opcode_probe's
-    // IRLIST shape is the list-literal body) — the same refuted-argument
-    // pattern as t:cldsd:Imc below.
+    // IRLIST covers compound updates, IRLISTR covers packed literals.
     (
         "t:poolld:Im",
         "The literal-pool scheme (pool base register + pooled loads/stores) is constructed ONLY inside the `if mode == Rv64Mode::ImcRemap` block (rv64.rs:2077, pool_base_reg set at :2141-2145 when lit_sites >= 4) — Im/Imc never activate a pool, so no PoolLd/PoolOff emission can exist in them.",
@@ -480,7 +476,7 @@ fn denom_items() -> Vec<&'static str> {
 // aud-vmfix (fsr G4/C2): fe 17→18 — fe:cross-cluster-arith joins the
 // frontend-reject universe (the runtime cannot-compare faces moved behind
 // the compile-time G4/C2 wall)
-pub const DENOM_LEN: usize = 79 * 3 + 38 + 27 + SITE_ITEMS.len() + 18 + 9 + 2;
+pub const DENOM_LEN: usize = 80 * 3 + 38 + 27 + SITE_ITEMS.len() + 18 + 9 + 2;
 
 /* ================================================================== */
 /* Section 2: detectors (IR walk, listing decode, LowerDbg, knocks).   */
@@ -549,7 +545,7 @@ fn ir_facts(ir: &FitIR) -> IrFacts {
         }
         // the `[e0..eN-1, count, PACKLIST]` wrapper: all-literal elements
         // mean the rodata class (the plan-side ListKind decision)
-        if name == "IRLIST" {
+        if name == "IRLISTR" {
             if let Some(arr) = node.as_array() {
                 if arr.subs.len() >= 2 {
                     let last = &*arr.subs[arr.subs.len() - 1];
@@ -589,7 +585,7 @@ fn ir_facts(ir: &FitIR) -> IrFacts {
             }
         }
         if let Some(arr) = node.as_array() {
-            // the container's own opcode (IRLIST/IRBLOCK/IRBLOCKR) counts
+            // the container's own opcode (IRLIST/IRLISTR/IRBLOCK/IRBLOCKR) counts
             // P3-PAIRPKG: statement-array sibling adjacency — REMOVE at i
             // with INSERT at i+1 is the pair shape (the corpus generates
             // only recognizer-valid pairs; a hypothetical invalid pair
@@ -807,11 +803,9 @@ fn measure_wire_compound(hits: &mut Hits, body: &str) {
     let mut seek = 0;
     let parsed = vm::rt::ir::parse_ir_block(&bytes, &mut seek).unwrap();
     assert_eq!(seek, bytes.len());
-    let lifted = vm::rt::ir::VmIR::Array(parsed).lift();
+    let lifted = vm::rt::ir::VmIR::from(parsed).lift();
     assert!(ir_facts(&lifted).ops.contains("IRBYTECODE"));
-    let FitIR::Array(raw) = lifted else {
-        unreachable!()
-    };
+    let raw = lifted.into_array().expect("expected program block");
     for mode in MODES {
         let original =
             lower_body_mode_arena(&typed, true, mode, ARENA_SIZE_MAX, &test_address_policy())
@@ -832,11 +826,9 @@ fn measure_wire_compound(hits: &mut Hits, body: &str) {
 /// items, LowerDbg site items. `label` is the provenance string.
 fn measure_compile(hits: &mut Hits, body: &str, label: &str) -> Result<(), String> {
     let (ir, _) = frontend(body)?;
-    let tree = FitIR::Array(ir);
+    let tree = FitIR::from(ir);
     let facts = ir_facts(&tree);
-    let FitIR::Array(ir) = tree else {
-        unreachable!()
-    };
+    let ir = tree.into_array().expect("expected program block");
     for mode in MODES {
         let m = mode_name(mode);
         // production lowering (the same call Rv64::try_build makes)
@@ -1384,10 +1376,10 @@ fn opcode_probe(op: &str) -> Option<&'static str> {
         }
         // High slots cannot use XOP. The lowerer recognizes the compiler's
         // GET/SWAP/ADD/PUT fragment inside IRLIST, never an arbitrary splice.
-        "IRBYTECODE" => "var a $100 = (byte(data,0) as u64)\na += 1u64\nreturn a as bytes",
-        // P3-V2IMPL: IRLIST lowers in-shape as the compo-list literal
+        "IRBYTECODE" | "IRLIST" => "var a $100 = (byte(data,0) as u64)\na += 1u64\nreturn a as bytes",
+        // P3-V2IMPL: IRLISTR lowers in-shape as the compo-list literal
         // wrapper ([e0..eN-1, count, PACKLIST], context.rs build_list_node)
-        "IRLIST" => {
+        "IRLISTR" => {
             "var k = [3u64, 5u64, 7u64]\nvar i = (byte(data,0) as u64) % 3u64\nvar r = k[i] + k[0]\nreturn (r as u64) as bytes"
         }
         "IRBLOCK" | "IRBLOCKR" | "IRIF" | "IRIFR" | "IRWHILE" | "IRBREAK" | "IRCONTINUE" => {
@@ -1778,9 +1770,9 @@ fn c3_denominator_pinned() {
         .filter(|i| i.starts_with("fe:") || i.starts_with("rx:") || i.starts_with("rt:"))
         .count();
     println!(
-        "DENOM total {DENOM_LEN} = ops {ops} (79×3) + guards {guards} + tiers {tiers} + sites {sites} + error-paths {errs}"
+        "DENOM total {DENOM_LEN} = ops {ops} (80×3) + guards {guards} + tiers {tiers} + sites {sites} + error-paths {errs}"
     );
-    assert_eq!(ops, 79 * 3);
+    assert_eq!(ops, 80 * 3);
     assert_eq!(guards, GUARD_CLASSES.len());
     assert_eq!(tiers, 27);
     assert_eq!(errs, 18 + 9 + 2);

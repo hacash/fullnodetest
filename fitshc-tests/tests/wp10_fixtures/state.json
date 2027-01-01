@@ -5,6 +5,9 @@
     "alice": { "pass": "wp10-alice-pass" },
     "bob": { "pass": "wp10-bob-pass" }
   },
+  "asset_metas": {
+    "36": { "issuer": "alice", "cap": 100, "decimals": 8 }
+  },
   "balances": {
     "alice": { "hac": "1000:248", "sat": 1000, "assets": [{ "serial": 36, "amount": 100 }] },
     "bob": { "hac": "10:248", "sat": 5 },

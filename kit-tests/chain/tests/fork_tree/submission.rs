@@ -208,6 +208,11 @@ fn typed_seal_uses_configured_hash_and_known_block_checks_the_published_index() 
 
 #[test]
 fn cached_stats_follow_reselection_stable_windows_and_reopening() {
+    let open = |storage: Arc<dyn Storage>, hooks| {
+        let engine = Engine::open(LeafEngineConfig::new(), storage).unwrap();
+        Chain::<LiveChain>::open_with_options(engine, TestRules::new(), hooks, BranchScore,
+            chain::ChainOptions { recent_blocks: true, average_fee_purity: true, ..Default::default() }).unwrap()
+    };
     let storage = MemStorage::new();
     let mut chain = open(storage.clone(), TestHooks::new()).with_confirmation_window(1);
     let genesis = genesis_ref().unwrap();

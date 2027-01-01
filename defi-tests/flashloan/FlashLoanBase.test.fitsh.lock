@@ -23,7 +23,7 @@ result = ok
 
 [flash::codehost_rejects_hac_no_hook]
 gas = compute 197 resource 57 storage 0
-failure = {"cause":451,"code":604,"exit":"fault","host":{"action":1,"class":null,"code":451,"origin":5,"revert":false},"kind":"other","origin":5,"stage":"host","vm":604}
+failure = {"cause":321,"code":604,"exit":"fault","host":{"action":1,"class":null,"code":321,"origin":5,"revert":false},"kind":"other","origin":5,"stage":"host","vm":604}
 result = ok
 
 [flash::codehost_remove_nil_status]

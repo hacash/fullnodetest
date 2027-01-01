@@ -789,12 +789,12 @@ pub(super) static D2_BUILD_ROWS: &[Row] = &[
     ),
     row!(
         "syntax-splice-param",
-        "compiler/src/lang/syntax/splice.rs@inline function '{}': parameter '{}' expects '{}', got '{}'",
+        "compiler/src/lang/syntax/splice.rs@splice call requires exact type match",
         "inline (splice) parameter exact-type law; untyped literal widens to u16.",
         "s07_framed_lit_overflow.fitsh",
         1,
         ["inline function 'g'", DIAG_SPLICE_PARAM],
-        Some("s07_framed_lit_overflow.fitsh:3:32:"),
+        Some("s07_framed_lit_overflow.fitsh:4:45:"),
         "s07_framed_lit_overflow_ok.fitsh",
         "expects 'u8', got 'u16'"
     ),

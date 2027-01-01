@@ -45,7 +45,7 @@ contract PrivacyPrivateVoting {
     function external commit_vote(poll_id: bytes, voter_tag: bytes, commitment: bytes) -> u32 {
         assert self.load_u64(poll_id ++ "_created") == 1
         assert block_height() <= self.load_u64(poll_id ++ "_commit_end")
-        assert self.load_u64(poll_id ++ "_cv_" ++ voter_tag) == 0
+        if !(self.load_u64(poll_id ++ "_cv_" ++ voter_tag) == 0) { throw 605 }
 
         self.save_u64(poll_id ++ "_cv_" ++ voter_tag, 1)
         self.save_bytes(poll_id ++ "_cm_" ++ voter_tag, commitment)

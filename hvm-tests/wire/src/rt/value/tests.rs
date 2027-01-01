@@ -347,3 +347,15 @@ fn call_data_checks_item_types_before_total_size_and_keeps_scalar_width() {
     let map = Compo(CompoItem::from_map(Default::default()).unwrap());
     assert_eq!(map.extract_call_data(&cap).unwrap_err().0, ec);
 }
+
+#[test]
+fn handle_tuple_only_short_circuits_for_shared_identity() {
+    let handle = Value::handle(7u32);
+    let tuple = TupleItem::new(vec![handle.clone()]).unwrap();
+    let distinct = TupleItem::new(vec![handle]).unwrap();
+    assert!(tuple.content_eq(&tuple.clone()).unwrap());
+    assert_eq!(
+        tuple.content_eq(&distinct).unwrap_err().0,
+        ItrErrCode::Arithmetic
+    );
+}

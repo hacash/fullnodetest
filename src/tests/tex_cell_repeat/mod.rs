@@ -1,3 +1,4 @@
+mod matrix;
 use crate::testing::diamonds;
 use crate::testing::*;
 use field::Address;
@@ -835,13 +836,17 @@ pub fn register(registry: &mut TestRegistry) {
     register_diff_flat_vs_repeat(registry);
     register_diff_flat_vs_repeat_asset(registry);
     register_diff_revert_equivalence(registry);
+    matrix::register(registry);
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    const IDS: [&str; 11] = [
+    const IDS: [&str; 14] = [
+        "TEXREPEAT.MATRIX.1",
+        "TEXREPEAT.FIFO.1",
+        "TEXREPEAT.CAPS.1",
         "TEXREPEAT.BASIC.1",
         "TEXREPEAT.BEARER.DIGEST.1",
         "TEXREPEAT.REJECT.TIMES1.1",

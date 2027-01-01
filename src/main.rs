@@ -36,7 +36,7 @@ fn main() {
     let test_config = AutoTestConfig::from_ini(&cnfpath);
 
     let node = Simulation::start(&cnfpath).expect("start test node");
-    deploy::run(&test_config.api_base);
+    let startup = deploy::start_deploy(&test_config.api_base);
 
     let registry = web::api::init_registry();
 
@@ -51,7 +51,7 @@ fn main() {
     if !automation::runner::wait_for_api_ready(&test_config.api_base, Duration::from_secs(12)) {
         panic!("test API readiness timed out");
     }
-    thread::sleep(Duration::from_millis(800));
+    startup.join().expect("startup deployment failed");
 
     if run_tests {
         eprintln!("[AutoTest] Auto-running tests...");
@@ -71,27 +71,33 @@ fn main() {
         // Stream results so a long campaign still leaves useful diagnostics
         // if interrupted. Keep one copy until the report is requested.
         let mut results = Vec::with_capacity(all_tests.len());
-        for test in all_tests {
-            let result = runner.run_single(test);
-            eprintln!(
-                "[AutoTest] {} - {}",
-                result.metadata.id,
-                if result.success { "PASS" } else { "FAIL" }
-            );
-            if !result.success {
-                if let Some(msg) = &result.error_message {
-                    eprintln!("    error: {}", msg);
-                }
-                for step in &result.steps {
-                    if !step.success {
-                        eprintln!(
-                            "    step {} [{}] {}: {}",
-                            step.step_index, step.step_type, step.description, step.output
-                        );
+        let width = std::env::var("FULLNODETEST_BATCH_SIZE")
+            .ok()
+            .and_then(|s| s.parse::<usize>().ok())
+            .unwrap_or(16)
+            .max(1);
+        for chunk in all_tests.chunks(width) {
+            for result in runner.run_grouped(chunk, width) {
+                eprintln!(
+                    "[AutoTest] {} - {}",
+                    result.metadata.id,
+                    if result.success { "PASS" } else { "FAIL" }
+                );
+                if !result.success {
+                    if let Some(msg) = &result.error_message {
+                        eprintln!("    error: {}", msg);
+                    }
+                    for step in &result.steps {
+                        if !step.success {
+                            eprintln!(
+                                "    step {} [{}] {}: {}",
+                                step.step_index, step.step_type, step.description, step.output
+                            );
+                        }
                     }
                 }
+                results.push(result);
             }
-            results.push(result);
         }
         let failed = results.is_empty() || results.iter().any(|r| !r.success);
         // Keep one owner of the step details (contract source, transactions

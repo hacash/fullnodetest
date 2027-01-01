@@ -57,7 +57,7 @@ fn act_asset_to(to: &str, serial: u64, amount: u64) -> ActionData {
 
 fn act_tex(addr_password: &str, cells: Vec<serde_json::Value>) -> ActionData {
     ActionData::new(
-        35,
+        22,
         "TexCellAct",
         serde_json::json!({
             "addr_password": addr_password,
@@ -769,6 +769,14 @@ fn register_same_block_order_competition(registry: &mut TestRegistry) {
     ));
     steps.push(mint("Mint same-block TEX competition"));
     steps.push(drain("Drain after same-block TEX competition"));
+    steps.push(TestStep::Verify {
+        description: "The higher fee transaction won the shared balance".into(),
+        assertion: Assertion::SubmittedTxMined { offset_from_end: 1 },
+    });
+    steps.push(TestStep::Verify {
+        description: "The competing spend must be absent from the chain".into(),
+        assertion: Assertion::SubmittedTxNotMined { offset_from_end: 0 },
+    });
     steps.push(balance(&owner, "sat", 40));
     steps.push(balance(&first, "sat", 60));
     steps.push(balance(&second, "sat", 0));

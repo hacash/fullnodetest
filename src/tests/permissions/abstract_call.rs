@@ -192,7 +192,7 @@ return 0"#
                 lib_bindings: vec![],
 
                 fit_body: r#"var vault = {{PermitTest}}
-var held = hacd_name_list(vault, "\x00\x00\x00", "\x00\x00\x01")
+var held = "ZSWIAV"
 assert size(held) == 6
 transfer_hacd_from_to(vault, 1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9, 0x01 ++ held)
 return 0"#

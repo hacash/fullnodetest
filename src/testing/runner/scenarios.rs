@@ -40,7 +40,7 @@ impl TestRunner {
         contract_addr_str: &str,
     ) -> Result<Action, String> {
         let cond =
-            self.build_probe_maincall_fail(contract_addr_str, "Probe.set_s1(111 as u64)", 9)?;
+            self.build_probe_maincall_revert(contract_addr_str, "Probe.set_s1(111 as u64)")?;
         let br_if = self.build_probe_maincall_ok(contract_addr_str, "Probe.set_s2(222 as u64)")?;
         let br_else =
             self.build_probe_maincall_ok(contract_addr_str, "Probe.set_s3(333 as u64)")?;
@@ -60,7 +60,7 @@ impl TestRunner {
         let outer_cond =
             self.build_probe_maincall_ok(contract_addr_str, "Probe.set_s1(1 as u64)")?;
         let inner_cond =
-            self.build_probe_maincall_fail(contract_addr_str, "Probe.set_s2(2 as u64)", 8)?;
+            self.build_probe_maincall_revert(contract_addr_str, "Probe.set_s2(2 as u64)")?;
         let inner_if = self.build_probe_maincall_ok(contract_addr_str, "Probe.set_s3(3 as u64)")?;
         let inner_else =
             self.build_probe_maincall_ok(contract_addr_str, "Probe.set_s3(33 as u64)")?;
@@ -86,9 +86,9 @@ impl TestRunner {
         contract_addr_str: &str,
     ) -> Result<Action, String> {
         let fail1 =
-            self.build_probe_maincall_fail(contract_addr_str, "Probe.set_s1(1 as u64)", 9)?;
+            self.build_probe_maincall_revert(contract_addr_str, "Probe.set_s1(1 as u64)")?;
         let fail2 =
-            self.build_probe_maincall_fail(contract_addr_str, "Probe.set_s2(2 as u64)", 8)?;
+            self.build_probe_maincall_revert(contract_addr_str, "Probe.set_s2(2 as u64)")?;
         let act = protocol::action::AstSelect::create_by(0, 2, vec![typed(fail1), typed(fail2)]);
         Ok(typed(act))
     }
@@ -98,10 +98,10 @@ impl TestRunner {
         contract_addr_str: &str,
     ) -> Result<Action, String> {
         let fail1 =
-            self.build_probe_maincall_fail(contract_addr_str, "Probe.set_s1(10 as u64)", 9)?;
+            self.build_probe_maincall_revert(contract_addr_str, "Probe.set_s1(10 as u64)")?;
         let ok = self.build_probe_maincall_ok(contract_addr_str, "Probe.set_s2(20 as u64)")?;
         let fail3 =
-            self.build_probe_maincall_fail(contract_addr_str, "Probe.set_s3(30 as u64)", 7)?;
+            self.build_probe_maincall_revert(contract_addr_str, "Probe.set_s3(30 as u64)")?;
         let act = protocol::action::AstSelect::create_by(
             1,
             3,
@@ -116,7 +116,7 @@ impl TestRunner {
     ) -> Result<Action, String> {
         let ok1 = self.build_probe_maincall_ok(contract_addr_str, "Probe.set_s1(11 as u64)")?;
         let fail2 =
-            self.build_probe_maincall_fail(contract_addr_str, "Probe.set_s2(22 as u64)", 6)?;
+            self.build_probe_maincall_revert(contract_addr_str, "Probe.set_s2(22 as u64)")?;
         let ok3 = self.build_probe_maincall_ok(contract_addr_str, "Probe.set_s3(33 as u64)")?;
         let act = protocol::action::AstSelect::create_by(
             2,
@@ -154,7 +154,7 @@ return 0
         let inner_cond =
             self.build_probe_maincall_ok(contract_addr_str, "Probe.set_s2(20 as u64)")?;
         let inner_if_fail =
-            self.build_probe_maincall_fail(contract_addr_str, "Probe.set_s3(30 as u64)", 5)?;
+            self.build_probe_maincall_revert(contract_addr_str, "Probe.set_s3(30 as u64)")?;
         let inner_if = protocol::action::AstIf::create_by(
             protocol::action::AstSelect::create_list(vec![typed(inner_cond)]),
             protocol::action::AstSelect::create_by(1, 1, vec![typed(inner_if_fail)]),
@@ -200,7 +200,7 @@ if Probe:probe_view() != 7 { return 84 }
         contract_addr: &Address,
         contract_addr_str: &str,
     ) -> Result<Vec<Action>, String> {
-        let fail_main = self.build_probe_maincall_fail(
+        let fail_main = self.build_probe_maincall_revert(
             contract_addr_str,
             &format!(
                 r#"
@@ -211,7 +211,6 @@ transfer_hac_to({}, zhu_to_hac(1))
 "#,
                 contract_addr_str
             ),
-            9,
         )?;
         let p2sh_actions = self.build_probe_p2sh_transfer_action(
             contract_addr,
@@ -452,7 +451,7 @@ return 0
         let inner_cond =
             self.build_probe_maincall_ok(contract_addr_str, "Probe.set_s2(22 as u64)")?;
         let inner_if_fail =
-            self.build_probe_maincall_fail(contract_addr_str, "Probe.set_s3(33 as u64)", 5)?;
+            self.build_probe_maincall_revert(contract_addr_str, "Probe.set_s3(33 as u64)")?;
         let inner_else =
             self.build_probe_maincall_ok(contract_addr_str, "Probe.set_s4(44 as u64)")?;
         let inner_if = protocol::action::AstIf::create_by(
@@ -474,9 +473,9 @@ return 0
         contract_addr_str: &str,
     ) -> Result<Action, String> {
         let fail1 =
-            self.build_probe_maincall_fail(contract_addr_str, "Probe.set_s1(99 as u64)", 7)?;
+            self.build_probe_maincall_revert(contract_addr_str, "Probe.set_s1(99 as u64)")?;
         let fail2 =
-            self.build_probe_maincall_fail(contract_addr_str, "Probe.set_s2(88 as u64)", 8)?;
+            self.build_probe_maincall_revert(contract_addr_str, "Probe.set_s2(88 as u64)")?;
         let act = protocol::action::AstSelect::create_by(0, 2, vec![typed(fail1), typed(fail2)]);
         Ok(typed(act))
     }
@@ -485,7 +484,7 @@ return 0
         &self,
         contract_addr_str: &str,
     ) -> Result<Action, String> {
-        let fail = self.build_probe_maincall_fail(
+        let fail = self.build_probe_maincall_revert(
             contract_addr_str,
             &format!(
                 r#"
@@ -493,7 +492,6 @@ transfer_hac_to({}, zhu_to_hac(42))
 "#,
                 contract_addr_str
             ),
-            7,
         )?;
         let act = protocol::action::AstSelect::create_by(0, 1, vec![typed(fail)]);
         Ok(typed(act))
@@ -528,7 +526,7 @@ Probe.set_s2(202 as u64)
         contract_addr_str: &str,
     ) -> Result<Action, String> {
         let fail1 =
-            self.build_probe_maincall_fail(contract_addr_str, "Probe.set_s1(10 as u64)", 7)?;
+            self.build_probe_maincall_revert(contract_addr_str, "Probe.set_s1(10 as u64)")?;
         let ok2 = self.build_probe_maincall_ok(contract_addr_str, "Probe.set_s2(20 as u64)")?;
         let ok3 = self.build_probe_maincall_ok(contract_addr_str, "Probe.set_s3(30 as u64)")?;
         let ok4 = self.build_probe_maincall_ok(contract_addr_str, "Probe.set_s4(40 as u64)")?;
@@ -577,7 +575,7 @@ transfer_hac_to({}, zhu_to_hac(1))
         contract_addr_str: &str,
     ) -> Result<Vec<Action>, String> {
         let fail_main =
-            self.build_probe_maincall_fail(contract_addr_str, "Probe.set_s1(99 as u64)", 9)?;
+            self.build_probe_maincall_revert(contract_addr_str, "Probe.set_s1(99 as u64)")?;
         let rollback_guard = protocol::action::AstSelect::create_by(0, 1, vec![typed(fail_main)]);
 
         let p2sh_ok = self.build_probe_p2sh_transfer_action(
@@ -760,6 +758,70 @@ return 0
         let (script_addr, unlock_action) =
             self.p2sh_checked_unlock(&tree_ba, idx_b, b"leaf-B".to_vec())?;
         self.build_p2sh_unlock_flow_action(script_addr, unlock_action, contract_addr, 8, 2)
+    }
+
+    fn build_p2sh_edge_flow(
+        &self,
+        contract_addr: &Address,
+        contract_addr_str: &str,
+        scenario: &ComplexNestedScenario,
+    ) -> Result<Vec<Action>, String> {
+        use ComplexNestedScenario::*;
+        let (witness, check): (&[u8], &str) = match scenario {
+            P2shEmptyWitnessFail => (b"", r#"if witness == "" { return 404 }"#),
+            P2shMixedWitnessFail => (b"wrong", r#"if witness != "correct" { return 405 }"#),
+            P2shStatusTrue => (b"status", r#"if witness == "status" { return true }"#),
+            P2shStatusOne => (b"status", r#"if witness == "status" { return 1 }"#),
+            _ => unreachable!("P2SH edge flow"),
+        };
+        let lockbox = self.compile_lockbox_from_fitsh(&format!(
+            r#"
+param {{ witness kind to arg1 arg2 }}
+if kind != (14 as u64) {{ return 401 }}
+if to != {contract_addr_str} {{ return 402 }}
+{check}
+return 0
+"#,
+        ))?;
+        let leaf = vm::action::P2shLeafSpec {
+            adrlibs: self.p2sh_empty_libs()?,
+            codeconf: vm::CodeConf::from_type(vm::CodeType::Bytecode),
+            lockbox,
+        };
+        let tree = vm::action::P2shTool::build_canonical_tree(
+            vec![leaf],
+            &mainnet::params::address_policy(),
+        )
+        .map_err(|e| format!("P2SH edge tree: {e}"))?;
+        let (addr, proof) = self.p2sh_checked_unlock(&tree, 0, witness.to_vec())?;
+        let mut flow = self.build_p2sh_unlock_flow_action(addr, proof, contract_addr, 6, 2)?;
+        if matches!(scenario, P2shMixedWitnessFail) {
+            let mut valid = self.build_scenario_p2sh_single_simple_unlock_success(
+                contract_addr,
+                contract_addr_str,
+            )?;
+            valid.extend(flow);
+            return Ok(valid);
+        }
+        if matches!(scenario, P2shStatusTrue | P2shStatusOne) {
+            // Proof registration is top-level. Only the attempted spend is conditional.
+            let spend = flow.pop().ok_or("missing P2SH spend")?;
+            let fallback =
+                self.build_probe_maincall_ok(contract_addr_str, "Probe.set_s1(71 as u64)")?;
+            flow.push(typed(protocol::action::AstSelect::create_by(
+                1,
+                1,
+                vec![spend, typed(fallback)],
+            )));
+            flow.push(typed(self.build_probe_maincall_ok(
+                contract_addr_str,
+                r#"
+if Probe.get_s1() != (71 as u64) { return 407 }
+if Probe.cb_count() != (0 as u64) { return 408 }
+"#,
+            )?));
+        }
+        Ok(flow)
     }
 
     pub(super) fn build_scenario_p2sh_wrong_witness_fail(
@@ -1336,6 +1398,7 @@ codecall L.cc_write_marker()
         &self,
         contract_addr: &Address,
         action_bundles: Vec<Vec<Action>>,
+        context: &mut TestContext,
         fee: &str,
         gas_max: u8,
     ) -> Result<(SubmitTxResult, u64, String, Option<VmGasStats>), String> {
@@ -1350,6 +1413,7 @@ codecall L.cc_write_marker()
         for actions in action_bundles {
             let (submitted, height, vm_gas_used) =
                 self.submit_complex_scenario_actions(contract_addr, actions, fee, gas_max)?;
+            record_submitted_tx(context, submitted.tx_id.clone());
             txs += 1;
             last_submitted = Some(submitted);
             last_height = height;
@@ -1413,9 +1477,8 @@ codecall L.cc_write_marker()
                 _ => unreachable!("handled by matches! guard"),
             };
             let (submitted, height, mint_resp, vm_gas_used) =
-                self.run_complex_nested_scenario_multi_tx(&contract_addr, actions, fee, gas_max)?;
+                self.run_complex_nested_scenario_multi_tx(&contract_addr, actions, context, fee, gas_max)?;
             context.last_tx_hex = Some(submitted.tx_hex.clone());
-            record_submitted_tx(context, submitted.tx_id.clone());
             return Ok((submitted.tx_json, height, mint_resp, vm_gas_used));
         }
 
@@ -1428,6 +1491,10 @@ codecall L.cc_write_marker()
                 | ComplexNestedScenario::P2shSingleComplexUnlockSuccess
                 | ComplexNestedScenario::P2shMultiLeafCanonicalUnlockSuccess
                 | ComplexNestedScenario::P2shWrongWitnessFail
+                | ComplexNestedScenario::P2shEmptyWitnessFail
+                | ComplexNestedScenario::P2shMixedWitnessFail
+                | ComplexNestedScenario::P2shStatusTrue
+                | ComplexNestedScenario::P2shStatusOne
                 | ComplexNestedScenario::P2shAbstCallbackSuccess
                 | ComplexNestedScenario::P2shToolEdgeChecksSuccess
                 | ComplexNestedScenario::P2shUsecodeStorageContext
@@ -1464,6 +1531,12 @@ codecall L.cc_write_marker()
                         &contract_addr,
                         &contract_addr_str,
                     )?,
+                ComplexNestedScenario::P2shEmptyWitnessFail
+                | ComplexNestedScenario::P2shMixedWitnessFail
+                | ComplexNestedScenario::P2shStatusTrue
+                | ComplexNestedScenario::P2shStatusOne => self.build_p2sh_edge_flow(
+                    &contract_addr, &contract_addr_str, scenario,
+                )?,
                 ComplexNestedScenario::P2shWrongWitnessFail => {
                     self.build_scenario_p2sh_wrong_witness_fail(&contract_addr, &contract_addr_str)?
                 }
@@ -1576,6 +1649,10 @@ codecall L.cc_write_marker()
             | ComplexNestedScenario::P2shSingleComplexUnlockSuccess
             | ComplexNestedScenario::P2shMultiLeafCanonicalUnlockSuccess
             | ComplexNestedScenario::P2shWrongWitnessFail
+            | ComplexNestedScenario::P2shEmptyWitnessFail
+            | ComplexNestedScenario::P2shMixedWitnessFail
+            | ComplexNestedScenario::P2shStatusTrue
+            | ComplexNestedScenario::P2shStatusOne
             | ComplexNestedScenario::P2shAbstCallbackSuccess
             | ComplexNestedScenario::P2shToolEdgeChecksSuccess
             | ComplexNestedScenario::P2shUsecodeStorageContext

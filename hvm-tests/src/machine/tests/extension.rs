@@ -213,7 +213,15 @@ fn diagnostics_keep_spent_gas_but_discard_reverted_failure() {
         let call = ContractMainCall {
             marks: Fixed3::default(),
             codeconf: Uint1::from(0),
-            codes: BytesW2::from(vec![Bytecode::PU8 as u8, v, Bytecode::RET as u8]).unwrap(),
+            codes: BytesW2::from(vec![
+                if v == 0 {
+                    Bytecode::PFALSE
+                } else {
+                    Bytecode::PTRUE
+                } as u8,
+                Bytecode::RET as u8,
+            ])
+            .unwrap(),
         };
         crate::main_call(&call, ledger, gas, tx)
     };
@@ -221,6 +229,7 @@ fn diagnostics_keep_spent_gas_but_discard_reverted_failure() {
     let accepted = tx.machine().gas_buckets();
     tx.begin_scope().unwrap();
     let err = run(&mut tx, &mut ctx, 2).unwrap_err();
+    assert!(err.is_revert());
     let failed = observe.take();
     assert_eq!(failed.failure, Some(err));
     assert!(failed.exit.is_some());
@@ -248,8 +257,8 @@ fn diagnostics_keep_spent_gas_but_discard_reverted_failure() {
 /// wrapping but must stop on the same hook and visit the same contracts.
 #[test]
 fn permission_order_matches_reentry_for_all_transfer_assets() {
-    use field::{AssetAmt, DiamondName, DiamondNameListMax200, Fold64, Satoshi};
     use AbstCall::*;
+    use field::{AssetAmt, DiamondName, DiamondNameListMax200, Fold64, Satoshi};
     fn asset(tag: u8) -> (TransferAsset, AbstCall, AbstCall) {
         match tag {
             1 => (TransferAsset::Hac(Amount::zhu(9)), PermitHAC, PayableHAC),
@@ -300,7 +309,7 @@ fn permission_order_matches_reentry_for_all_transfer_assets() {
     .unwrap();
     for tag in 1..=4 {
         let (_, permit, payable) = asset(tag);
-        for (sender, receiver) in [(11, 12), (0, 12), (0, 0)] {
+        for (sender, receiver) in [(11, 12), (0, 12), (1, 12), (0, 1), (0, 0)] {
             for reenter in [false, true] {
                 let mut tx = HvmTx::new(shared.clone());
                 let mut ctx = sync_ctx();
@@ -312,7 +321,11 @@ fn permission_order_matches_reentry_for_all_transfer_assets() {
                     sto.abstcalls
                         .push(abstfunc(
                             selector.as_u8(),
-                            &[Bytecode::PU8 as u8, code, Bytecode::RET as u8],
+                            &if code == 1 {
+                                vec![Bytecode::PTRUE as u8, Bytecode::RET as u8]
+                            } else {
+                                vec![Bytecode::PU8 as u8, code, Bytecode::RET as u8]
+                            },
                         ))
                         .unwrap();
                     VMState::wrap(ctx.layer()).contract_set_sync_edition(&addr, &sto);
@@ -339,18 +352,19 @@ fn permission_order_matches_reentry_for_all_transfer_assets() {
                 if sender != 0 || receiver != 0 {
                     let err = result.unwrap_err();
                     let label = if sender != 0 { permit } else { payable };
-                    assert!(
-                        err.is_revert() && err.msg.contains(&format!("{label:?}")),
-                        "{err:?}"
-                    );
+                    let status = if sender != 0 { sender } else { receiver };
+                    assert_eq!(err.is_revert(), status == 1, "{err:?}");
+                    assert!(err.msg.contains(&format!("{label:?}")), "{err:?}");
                 } else {
                     result.unwrap();
                 }
                 let warm = &tx.machine().runtime.warm.contracts;
-                assert!(warm.contains_key(
-                    &ContractAddress::from_addr(caddr_bytes(1), &crate::test_address_policy())
-                        .unwrap()
-                ));
+                assert!(
+                    warm.contains_key(
+                        &ContractAddress::from_addr(caddr_bytes(1), &crate::test_address_policy())
+                            .unwrap()
+                    )
+                );
                 assert_eq!(
                     warm.contains_key(
                         &ContractAddress::from_addr(caddr_bytes(2), &crate::test_address_policy())
@@ -451,7 +465,7 @@ fn alternate_backend_keeps_entry_and_rollback_semantics() {
         .session_with(&mut tx)
         .run_ast(|s| {
             let (ledger, gas, tx) = s.split();
-            crate::main_call(&act(P1), ledger, gas, tx)
+            crate::main_call(&act(PTRUE), ledger, gas, tx)
         })
         .unwrap_err();
     assert!(err.is_revert() && err.msg.contains("main call return error code 1"));

@@ -1,0 +1,33 @@
+pragma fitsh 1.0.0
+contract BoundaryTypes {
+    function external mark() -> u64 {
+        storage_new("attempt", "dirty", 100)
+        return 1
+    }
+    function external clean() -> u64 {
+        assert storage_load("attempt") is nil
+        return 1
+    }
+    function external no_args() -> u64 { return 91 }
+    function external narrow(x: u8) -> u8 {
+        assert type_id(x) == 2
+        return x
+    }
+    function external join_fields(x: u8, tag: bytes, y: u64) -> u64 {
+        assert type_id(x) == 2
+        assert type_id(tag) == 8
+        assert tag == "mid"
+        assert type_id(y) == 5
+        return (x as u64) * 1000 + y
+    }
+    function external return_byte(x: u16) -> u8 { return x }
+    function external expand(tail: bytes) -> bytes {
+        var b = "XXXXXXXXXXXXXXXX"
+        var i = 0
+        while i < 4 {
+            b = b ++ b
+            i += 1
+        }
+        return b ++ b ++ b ++ b ++ b ++ tail
+    }
+}

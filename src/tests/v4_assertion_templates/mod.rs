@@ -82,7 +82,7 @@ const ASSERT_PWD: &str = "123457";
 const ASSERT_FEE: &str = "1:248";
 const ASSERT_GAS: u8 = 128;
 
-fn assertion_probe_contract() -> String {
+pub(super) fn assertion_probe_contract() -> String {
     r#"
 pragma fitsh 1.0.0
 

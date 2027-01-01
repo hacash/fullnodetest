@@ -52,12 +52,96 @@ mod unit_tests {
     }
 }
 
+fn unpaid_script_target() -> TestStep {
+    TestStep::Verify {
+        description: "No script payment remains at the target".into(),
+        assertion: Assertion::BalanceEquals {
+            address: "{{P2shScript20}}".into(),
+            asset: "HAC".into(),
+            expected: "0:0".into(),
+        },
+    }
+}
+
+fn register_status_cases(registry: &mut TestRegistry) {
+    for (id, scenario, caught) in [
+        (
+            "CHVM.P2SH.TRUE",
+            ComplexNestedScenario::P2shStatusTrue,
+            true,
+        ),
+        ("CHVM.P2SH.ONE", ComplexNestedScenario::P2shStatusOne, false),
+    ] {
+        let title = if caught {
+            "P2SH true rolls back the spend and selects the fallback"
+        } else {
+            "P2SH integer one aborts the transaction before the fallback"
+        };
+        registry.register(Box::new(SimpleTestCase {
+            metadata: TestMetadata::new(
+                id,
+                title,
+                "Fund the script and try a conditional payment with a storage marker",
+                TestCategory::CallLogic,
+                if caught {
+                    ExpectedOutcome::Success
+                } else {
+                    ExpectedOutcome::Failure
+                },
+                TestPriority::P1,
+            ),
+            contracts: vec![make_contract_source("P2shScript20", &script_contract())],
+            steps: vec![
+                TestStep::DeployContract {
+                    contract_name: "P2shScript20".into(),
+                    description: "Deploy payment target".into(),
+                    gas_max: None,
+                },
+                TestStep::MintBlock {
+                    description: "Mint deployment".into(),
+                },
+                TestStep::RunComplexNestedScenario {
+                    description: title.into(),
+                    contract_key: "P2shScript20".into(),
+                    scenario,
+                    fee: "24:244".into(),
+                    gas_max: 255,
+                },
+                TestStep::Verify {
+                    description: title.into(),
+                    assertion: if caught {
+                        Assertion::SubmittedTxMined { offset_from_end: 0 }
+                    } else {
+                        Assertion::TxFailure {
+                            error_contains: Some("return error code 1".into()),
+                        }
+                    },
+                },
+                unpaid_script_target(),
+                TestStep::SandboxCall {
+                    description: "Read the fallback marker".into(),
+                    contract_key: "P2shScript20".into(),
+                    function: "get_s1".into(),
+                    params: String::new(),
+                },
+                TestStep::Verify {
+                    description: "Only the caught boolean updates storage".into(),
+                    assertion: Assertion::ReturnEquals {
+                        expected: if caught { "71" } else { "0" }.into(),
+                    },
+                },
+            ],
+        }));
+    }
+}
+
 pub fn register(registry: &mut TestRegistry) {
+    register_status_cases(registry);
     registry.register(Box::new(SimpleTestCase {
         metadata: TestMetadata::new(
             "P2SH.EDGE.1",
             "P2SH empty witness",
-            "Unlock with empty/invalid witness -must fail",
+            "An empty witness reaches the script empty-bytes guard",
             TestCategory::CallLogic,
             ExpectedOutcome::Failure,
             TestPriority::P1,
@@ -77,18 +161,19 @@ pub fn register(registry: &mut TestRegistry) {
                 description: "Drain".into(),
             },
             TestStep::RunComplexNestedScenario {
-                description: "wrong witness P2SH".into(),
+                description: "Pass a zero-length witness".into(),
                 contract_key: "P2shScript20".into(),
-                scenario: ComplexNestedScenario::P2shWrongWitnessFail,
+                scenario: ComplexNestedScenario::P2shEmptyWitnessFail,
                 fee: "24:244".into(),
                 gas_max: 255,
             },
             TestStep::Verify {
                 description: "must fail".into(),
                 assertion: Assertion::TxFailure {
-                    error_contains: None,
+                    error_contains: Some("return error code 404".into()),
                 },
             },
+            unpaid_script_target(),
         ],
     }));
 
@@ -133,7 +218,7 @@ pub fn register(registry: &mut TestRegistry) {
         metadata: TestMetadata::new(
             "P2SH.EDGE.3",
             "P2SH wrong witness among many",
-            "Multi-witness with one invalid -must fail",
+            "The second script rejects its witness and rolls back the first payment",
             TestCategory::CallLogic,
             ExpectedOutcome::Failure,
             TestPriority::P1,
@@ -153,18 +238,19 @@ pub fn register(registry: &mut TestRegistry) {
                 description: "Drain".into(),
             },
             TestStep::RunComplexNestedScenario {
-                description: "wrong witness".into(),
+                description: "Valid first witness followed by wrong second witness".into(),
                 contract_key: "P2shScript20".into(),
-                scenario: ComplexNestedScenario::P2shWrongWitnessFail,
+                scenario: ComplexNestedScenario::P2shMixedWitnessFail,
                 fee: "24:244".into(),
                 gas_max: 255,
             },
             TestStep::Verify {
                 description: "must fail".into(),
                 assertion: Assertion::TxFailure {
-                    error_contains: None,
+                    error_contains: Some("return error code 405".into()),
                 },
             },
+            unpaid_script_target(),
         ],
     }));
 

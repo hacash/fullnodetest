@@ -3,6 +3,16 @@ use crate::state::{LayeredState, MemState};
 use field::{Amount, AssetAmt, Satoshi};
 use std::sync::Arc;
 
+fn assert_rejection_pair<T: std::fmt::Debug>(default: sys::Ret<T>, explicit: sys::Ret<T>) {
+    let fault = default.unwrap_err();
+    let rejection = explicit.unwrap_err();
+    assert!(
+        fault.is_fault() && rejection.is_revert(),
+        "{fault:?}, {rejection:?}"
+    );
+    assert_eq!(fault, rejection.into_fault());
+}
+
 fn privkey(n: u8) -> Address {
     let mut b = [0u8; 21];
     b[0] = 0u8;
@@ -12,6 +22,29 @@ fn privkey(n: u8) -> Address {
 
 fn state() -> LayeredState {
     LayeredState::new(Arc::new(MemState::new(crate::test_policy().context())))
+}
+
+#[test]
+fn negative_hac_is_rejected_on_write_and_fatal_on_read() {
+    use crate::state::StateLayer;
+    use field::Encode;
+    let mut st = state();
+    let addr = privkey(1);
+    let invalid = Balance::hac(Amount::from("-1:240").unwrap());
+    let mut core = CoreState::wrap(&mut st);
+    assert!(core.balance_set(&addr, &invalid).unwrap_err().is_fault());
+    assert_eq!(core.balance(&addr).unwrap(), None);
+
+    // Simulate a corrupt persisted record, bypassing the typed setter.
+    st.set(&balance_key(&addr), invalid.encode());
+    let amount = Amount::zhu(1);
+    for err in [
+        hac_check_revertible(&mut st, &addr, &amount).unwrap_err(),
+        hac_sub_revertible(&mut st, &addr, &amount).unwrap_err(),
+    ] {
+        assert!(err.is_fault() && err.is_fatal(), "{err:?}");
+        assert!(err.is(sys::codes::STATE_DECODE_FAILED));
+    }
 }
 
 /// The balance key is the old mainnet layout: `0x0b || address(21)`, and
@@ -24,7 +57,7 @@ fn balance_key_and_value_bytes_match_the_old_layout() {
         hacash: Amount::zhu(123),
         ..Default::default()
     };
-    CoreState::wrap(&mut st).balance_set(&a, &bal);
+    CoreState::wrap(&mut st).balance_set(&a, &bal).unwrap();
     let mut key = Vec::with_capacity(22);
     key.push(0x0b);
     key.extend_from_slice(a.as_bytes());
@@ -103,8 +136,18 @@ fn transfer_legs_move_the_composite_record() {
     assert!(asset_sub(&mut st, &b, &four).unwrap_err().is_fault());
     issuance.serial = asset.serial;
     CoreState::wrap(&mut st).asset_set(&asset.serial, &issuance);
-    assert!(asset_check(&mut st, &b, &four).unwrap_err().is_revert());
-    assert!(asset_sub(&mut st, &b, &four).unwrap_err().is_revert());
+    assert_rejection_pair(
+        asset_check(&mut st, &b, &four),
+        asset_check_revertible(&mut st, &b, &four),
+    );
+    assert_rejection_pair(
+        asset_sub(&mut st, &b, &four),
+        asset_sub_revertible(&mut st, &b, &four),
+    );
+    assert_rejection_pair(
+        asset_transfer(&mut st, &b, &a, &four),
+        asset_transfer_revertible(&mut st, &b, &a, &four),
+    );
     let zero = AssetAmt {
         serial: Default::default(),
         amount: four.amount,
@@ -135,22 +178,41 @@ fn transfer_legs_move_the_composite_record() {
     );
 }
 
-/// Insufficient funds are REVERT-grade on hac/sat/asset sub; the HAC
-/// self-transfer uses the policy selected by the chain.
 #[test]
-fn insufficient_legs_revert() {
+fn insufficient_legs_only_revert_when_requested() {
     let mut st = state();
     let a = privkey(5);
     let b = privkey(6);
     hac_add(&mut st, &a, &Amount::zhu(5)).unwrap();
-    let e = hac_transfer(&mut st, &a, &b, &Amount::zhu(6), true).unwrap_err();
-    assert!(e.is_revert(), "got {:?}", e);
-    assert!(e.msg.contains("is insufficient"), "{}", e.msg);
     sat_add(&mut st, &a, &Satoshi::from(1)).unwrap();
-    let e = sat_transfer(&mut st, &a, &b, &Satoshi::from(2)).unwrap_err();
-    assert!(e.is_revert(), "sat sub must revert, got {:?}", e);
-    let e = hac_transfer(&mut st, &a, &a, &Amount::zhu(6), false).unwrap_err();
-    assert!(e.is_revert(), "got {:?}", e);
+    let amt = Amount::zhu(6);
+    let sat = Satoshi::from(2);
+    assert_rejection_pair(
+        hac_check(&mut st, &a, &amt),
+        hac_check_revertible(&mut st, &a, &amt),
+    );
+    assert_rejection_pair(
+        hac_sub(&mut st, &a, &amt),
+        hac_sub_revertible(&mut st, &a, &amt),
+    );
+    for to in [a, b] {
+        assert_rejection_pair(
+            hac_transfer(&mut st, &a, &to, &amt, false),
+            hac_transfer_revertible(&mut st, &a, &to, &amt, false),
+        );
+    }
+    assert_rejection_pair(
+        sat_check(&mut st, &a, &sat),
+        sat_check_revertible(&mut st, &a, &sat),
+    );
+    assert_rejection_pair(
+        sat_sub(&mut st, &a, &sat),
+        sat_sub_revertible(&mut st, &a, &sat),
+    );
+    assert_rejection_pair(
+        sat_transfer(&mut st, &a, &b, &sat),
+        sat_transfer_revertible(&mut st, &a, &b, &sat),
+    );
     hac_transfer(&mut st, &a, &a, &Amount::zhu(6), true).unwrap();
     assert_eq!(
         CoreStateRead::wrap(&st)
@@ -197,8 +259,7 @@ fn blackhole_engulf_books_burn_totals() {
     );
 }
 
-/// The hacd count legs move the diamond counter segment; a count under
-/// the balance reverts.
+/// The count legs only touch the diamond counter segment.
 #[test]
 fn hacd_count_legs() {
     let mut st = state();
@@ -208,8 +269,11 @@ fn hacd_count_legs() {
     hacd_add(&mut st, &a, &DiamondNumber::from(2)).unwrap();
     let read = CoreStateRead::wrap(&st);
     assert_eq!(read.balance(&a).unwrap().unwrap().diamond.uint(), 7);
-    let e = hacd_sub(&mut st, &a, &DiamondNumber::from(8)).unwrap_err();
-    assert!(e.is_revert(), "got {:?}", e);
+    let too_many = DiamondNumber::from(8);
+    assert_rejection_pair(
+        hacd_sub(&mut st, &a, &too_many),
+        hacd_sub_revertible(&mut st, &a, &too_many),
+    );
     hacd_add(&mut st, &b, &DiamondNumber::from(1)).unwrap();
     hacd_sub(&mut st, &a, &DiamondNumber::from(7)).unwrap();
     hacd_add(&mut st, &a, &DiamondNumber::from(7)).unwrap();
@@ -226,7 +290,9 @@ fn hacd_count_legs() {
 fn corrupted_persisted_bytes_decode_as_fatal() {
     let mut st = state();
     let a = privkey(9);
-    CoreState::wrap(&mut st).balance_set(&a, &Balance::default());
+    CoreState::wrap(&mut st)
+        .balance_set(&a, &Balance::default())
+        .unwrap();
     st.set(&numeric_state_key(0x0b, &a), vec![0xff, 0x01, 0x02]);
     let read = CoreStateRead::wrap(&st);
     let e = read.balance(&a).unwrap_err();
@@ -358,4 +424,49 @@ fn protocol_burn_and_interest_ignore_statistical_tables_and_revert_together() {
     st.discard_to(token).unwrap();
     assert_eq!(CoreStateRead::wrap(&st).balance_hac(&payer).unwrap(), dust);
     assert!(st.get(HacReconciliation::KEY).unwrap().is_none());
+}
+
+#[test]
+fn wrong_owner_only_reverts_when_requested() {
+    let mut st = state();
+    let (owner, from, to) = (privkey(4), privkey(5), privkey(6));
+    let name = field::DiamondName::from(*b"WTYUIA");
+    let names = field::DiamondNameListMax200::one(name).unwrap();
+    let item = field::DiamondSto {
+        address: owner,
+        status: DIAMOND_STATUS_NORMAL,
+        ..Default::default()
+    };
+    CoreState::wrap(&mut st).diamond_set(&name, &item);
+    assert_rejection_pair(
+        check_diamond_owner(&item, &from, &name),
+        check_diamond_owner_revertible(&item, &from, &name),
+    );
+    assert_rejection_pair(
+        check_diamond_status(&mut st, &from, &name),
+        check_diamond_status_revertible(&mut st, &from, &name),
+    );
+    assert_rejection_pair(
+        check_diamonds_ownership(&mut st, &from, &names),
+        check_diamonds_ownership_revertible(&mut st, &from, &names),
+    );
+    assert_rejection_pair(
+        check_diamond_payment(&mut st, &from, &names, false),
+        check_diamond_payment_revertible(&mut st, &from, &names, false),
+    );
+    for target in [from, to] {
+        assert_rejection_pair(
+            check_diamond_delivery(&mut st, &from, &target, &names, false),
+            check_diamond_delivery_revertible(&mut st, &from, &target, &names, false),
+        );
+    }
+    assert_rejection_pair(
+        hacd_transfer(&mut st, &from, &to, &names, false),
+        hacd_transfer_revertible(&mut st, &from, &to, &names, false),
+    );
+    assert_rejection_pair(
+        hacd_move_one_diamond(&mut st, &from, &to, &name),
+        hacd_move_one_diamond_revertible(&mut st, &from, &to, &name),
+    );
+    assert_eq!(load_diamond(&st, &name).unwrap().address, owner);
 }

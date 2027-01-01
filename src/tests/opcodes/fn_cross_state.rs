@@ -27,10 +27,13 @@ function external ircode create_intent(tag: bytes) -> u64 {
     // creator only reports success and tx2 must fail by isolation design.
     return 0
 }
-function external ircode try_use_intent(handle: bytes) -> u64 {
-    intent_use(handle)
-    var v = intent_get("secret")
-    if v is nil { return 0 }
+function external ircode assert_no_intent() -> u64 {
+    assert intent_bound() == false
+    assert length(item_get(intent_open_page(nil, 8), 1)) == 0
+    return 0
+}
+function external ircode try_use_intent(kind: bytes) -> u64 {
+    intent_use_kind(kind)
     return 1
 }
 function external ircode ping() -> u64 { return 1 }
@@ -696,7 +699,7 @@ fn register_d11(r: &mut TestRegistry) {
         metadata: TestMetadata::new(
             "CROSS.CONC.INTENT",
             "Same-block intent isolation",
-            "Tx1 creates intent, Tx2 uses in same block ->Tx2 fails (tx-local intent)",
+            "The next transaction sees no open intent, and binding by kind is rejected",
             TestCategory::CallLogic,
             ExpectedOutcome::Failure,
             TestPriority::P1,
@@ -705,7 +708,20 @@ fn register_d11(r: &mut TestRegistry) {
         steps: {
             let mut s = d_steps("Store");
 
-            s.push(cc("Store", r#"C.create_intent("conc_test")"#));
+            let mut creator = cc("Store", r#"C.create_intent("conc_test")"#);
+            if let TestStep::CallContractFitsh { fee, .. } = &mut creator {
+                *fee = "2:248".into();
+            }
+            s.push(creator);
+            s.push(cc("Store", "C.assert_no_intent()"));
+            s.push(TestStep::MintBlock { description: "Mine creator then observer".into() });
+            s.push(TestStep::Verify {
+                description: "Confirm intent isolation in the same block".into(),
+                assertion: Assertion::SubmittedTxsInBlockOrder {
+                    offsets_from_end: vec![1, 0],
+                    block_height: None,
+                },
+            });
 
             s.push(cc("Store", r#"C.try_use_intent("conc_test")"#));
             s.push(TestStep::MintBlock {
@@ -714,7 +730,7 @@ fn register_d11(r: &mut TestRegistry) {
             s.push(TestStep::Verify {
                 description: "tx2 check".into(),
                 assertion: Assertion::TxFailure {
-                    error_contains: None,
+                    error_contains: Some("IntentNotOpen(705): intent_use_kind found no open intent of this kind".into()),
                 },
             });
             s

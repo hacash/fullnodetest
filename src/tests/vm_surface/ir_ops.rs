@@ -3,8 +3,8 @@ use crate::testing::contracts::vm_ir_ops_contract;
 
 const CONTRACT: &str = "VmIrOps";
 
-fn contract() -> Vec<ContractSource> {
-    vec![make_contract_source(CONTRACT, &vm_ir_ops_contract())]
+fn contract() -> ContractSource {
+    make_contract_source(CONTRACT, &vm_ir_ops_contract())
 }
 
 pub fn register(registry: &mut TestRegistry) {
@@ -102,9 +102,7 @@ pub fn register(registry: &mut TestRegistry) {
     ];
 
     for (id, name, description, function) in cases {
-        let mut steps = deploy_steps(CONTRACT, "Deploy VmIrOps");
-        steps.extend(assert_returns_one(CONTRACT, function, description));
-        register_success(registry, id, name, description, contract(), steps);
+        chain::success(registry, id, name, description, contract(), function);
     }
 
     let revert_cases: Vec<(&str, &str, &str, &str, &str)> = vec![
@@ -188,8 +186,14 @@ pub fn register(registry: &mut TestRegistry) {
     ];
 
     for (id, name, description, function, expected) in revert_cases {
-        let mut steps = deploy_steps(CONTRACT, "Deploy VmIrOps");
-        steps.push(sandbox_step(CONTRACT, function, description));
-        register_revert(registry, id, name, description, contract(), steps, expected);
+        chain::rejection(
+            registry,
+            id,
+            name,
+            description,
+            contract(),
+            function,
+            expected,
+        );
     }
 }

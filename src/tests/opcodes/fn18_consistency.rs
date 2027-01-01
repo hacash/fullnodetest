@@ -230,7 +230,7 @@ pub fn register(r: &mut TestRegistry) {
     r.register(Box::new(SimpleTestCase {
         metadata: TestMetadata::new(
             "FN.UPD.CONSIST.3",
-            "Deleted f1 fails",
+            "Rejected update preserves f1",
             "",
             TestCategory::Contract,
             ExpectedOutcome::Failure,
@@ -251,9 +251,18 @@ pub fn register(r: &mut TestRegistry) {
                 "update whose hook is missing on the old code",
                 "abst call Append not found in",
             ),
+            TestStep::CallContractFitsh {
+                description: "Old f1 still returns 10 after the rejected update".into(),
+                password: "123457".into(),
+                fee: "1:248".into(),
+                gas_max: 64,
+                lib_bindings: vec![("C".into(), "C3V1".into())],
+                fit_body: "assert C.f1() == (10 as u64)\nreturn 0".into(),
+            },
             m(),
             dr(),
             sb("C3V1", "f1"),
+            eq("10"),
         ],
     }));
 

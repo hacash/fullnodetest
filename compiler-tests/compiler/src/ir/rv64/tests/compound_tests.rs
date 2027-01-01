@@ -2,28 +2,37 @@
 //! the same kernel, including read/write ordering in the register allocator.
 use super::super::*;
 use super::helpers::{compile, exec_ir_mode};
-use crate::ir::{CompoundKind, FitOps, lower_body as lower_vm};
+use crate::ir::{FitExt, lower_body as lower_vm};
+use crate::rt::LxOp;
 
 fn compare(source: &str, expected: &[u8], local: bool) {
     let (typed, _) = compile(source);
-    let assignments: Vec<_> = typed.iter().filter_map(|n| n.as_compound()).collect();
-    assert_eq!(assignments.len(), 4);
-    for c in assignments {
-        match &c.kind {
-            CompoundKind::Local { slot, .. } => {
+    let mut assignments = Vec::new();
+    for node in typed.iter() {
+        let op = match node.as_ref() {
+            FitIR::Ext(FitExt::LocalUpdate(update)) => {
                 assert!(local);
-                assert_eq!(*slot, 64);
+                assert_eq!(update.slot, 64);
+                update.op
             }
-            CompoundKind::Item { .. } => assert!(!local),
-        }
+            FitIR::Ext(FitExt::ItemUpdate(update)) => {
+                assert!(!local);
+                update.op
+            }
+            _ => continue,
+        };
+        assert!(!node.return_value());
+        assignments.push(op);
     }
+    assert_eq!(assignments, [LxOp::Add, LxOp::Mul, LxOp::Sub, LxOp::Div]);
     let wire = lower_vm(&typed).unwrap();
-    let FitIR::Array(lifted) = wire.lift() else {
-        panic!("expected program block")
-    };
+    let lifted = wire.lift().into_array().expect("expected program block");
     assert_eq!(lifted.len(), typed.len());
     for (before, after) in typed.iter().zip(lifted.iter()) {
-        assert_eq!(stmt_walk_count(before), stmt_walk_count(after));
+        assert_eq!(
+            stmt_walk_count(before, &crate::test_address_policy()),
+            stmt_walk_count(after, &crate::test_address_policy())
+        );
     }
     for mode in [Rv64Mode::Im, Rv64Mode::Imc, Rv64Mode::ImcRemap] {
         let native = lower_body_mode(&typed, false, mode, &crate::test_address_policy()).unwrap();
@@ -69,21 +78,33 @@ fn high_slot_assignment_matches_lifted_vm_ir() {
 }
 
 #[test]
-fn invalid_typed_local_assignment_has_no_vm_or_rv64_encoding() {
-    for (slot, op) in [(63, Bytecode::POP), (64, Bytecode::POP)] {
-        let node: FitIR = crate::ir::Compound {
-            op,
-            kind: CompoundKind::Local {
-                slot,
-                value: crate::ir::push_num(7),
-            },
+fn invalid_assignment_opcodes_cannot_enter_typed_updates_or_raw_fragments() {
+    use crate::lang::compound::*;
+    // Typed updates only store LxOp. Check the conversion boundary and both
+    // fragment readers, including malformed inputs from lifted VM code.
+    for byte in 0..=u8::MAX {
+        let expected = match Bytecode::try_from_u8(byte) {
+            Ok(Bytecode::ADD) => Some(LxOp::Add),
+            Ok(Bytecode::SUB) => Some(LxOp::Sub),
+            Ok(Bytecode::MUL) => Some(LxOp::Mul),
+            Ok(Bytecode::DIV) => Some(LxOp::Div),
+            _ => None,
+        };
+        if let Ok(op) = Bytecode::try_from_u8(byte) {
+            assert_eq!(assignment_op(op), expected);
+            assert!(local_compound_raw(op, 63).is_none());
+            assert_eq!(local_compound_raw(op, 64).is_some(), expected.is_some());
+            assert_eq!(item_compound_raw(op).is_some(), expected.is_some());
         }
-        .into();
-        assert!(local_compound_assign_parts(&node).is_none());
-        let mut ir = IRNodeArray::new_block();
-        ir.push(node.boxed());
-        assert!(lower_vm(&ir).is_err());
-        assert!(lower_body_mode(&ir, false, Rv64Mode::Im, &crate::test_address_policy()).is_err());
+        let mut local = local_compound_raw(Bytecode::ADD, 64).unwrap();
+        local[3] = byte;
+        assert_eq!(
+            local_compound_parts(&local),
+            expected.map(|op| (64, op.bytecode()))
+        );
+        let mut item = item_compound_raw(Bytecode::ADD).unwrap();
+        item[5] = byte;
+        assert_eq!(item_compound_op(&item), expected.map(LxOp::bytecode));
     }
 }
 
@@ -126,14 +147,13 @@ fn compound_write_width_is_independent_of_slot_encoding() {
                 &crate::test_address_policy(),
             )
             .unwrap();
-            let code = typed.codegen().unwrap();
+            let vm = lower_vm(&typed).unwrap();
+            let code = hvm_codegen::codegen(&vm).unwrap();
             let crate::Value::Bytes(bytes) = crate::test_vm::sandbox(code, None).unwrap() else {
                 panic!("expected HVM bytes");
             };
             assert_eq!(bytes, expected);
-            let FitIR::Array(lifted) = lower_vm(&typed).unwrap().lift() else {
-                unreachable!()
-            };
+            let lifted = vm.lift().into_array().expect("expected program block");
             for mode in [Rv64Mode::Im, Rv64Mode::Imc, Rv64Mode::ImcRemap] {
                 for ir in [&typed, &lifted] {
                     assert_eq!(
@@ -176,13 +196,13 @@ fn local_list_compound_keeps_admission_and_runtime_fault_order() {
                  l += {rhs}
                  return 0x00"
             ));
-            let compound = typed.iter().find_map(|n| n.as_compound()).unwrap();
-            assert!(
-                matches!(compound.kind, CompoundKind::Local {slot: actual,..} if actual == slot)
-            );
-            let FitIR::Array(lifted) = lower_vm(&typed).unwrap().lift() else {
-                unreachable!()
-            };
+            let update = typed.iter().find_map(|n| n.as_local_update()).unwrap();
+            assert_eq!(update.slot, slot);
+            let lifted = lower_vm(&typed)
+                .unwrap()
+                .lift()
+                .into_array()
+                .expect("expected program block");
             for ir in [&typed, &lifted] {
                 for mode in [Rv64Mode::Im, Rv64Mode::Imc, Rv64Mode::ImcRemap] {
                     if slot == 63 {

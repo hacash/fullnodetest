@@ -578,7 +578,7 @@ contract IntentPartA {
 fn cross_creator_contract() -> String {
     // P3b: create_intent used to declare `-> bytes` while returning the raw
     // intent Handle, which trips the engine's cross-contract output check
-    // (CallArgvTypeFail(462)). The lenient runner silently swallowed that
+    // (CallArgvTypeFail(332)). The lenient runner silently swallowed that
     // rejection, so the scenario below never actually ran its second phase.
     // Returning u64 keeps the handle internal to the Creator and lets the
     // stated scenario (create ok -> foreign use rejected) execute under the

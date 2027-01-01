@@ -1045,11 +1045,11 @@ mod token_t {
     fn test_empty_map_vs_nonempty_map_structure() {
         use super::irnode_to_lang;
         use super::lang_to_irnode;
-        use crate::ir::FitOps;
+        use crate::ir::lower_body;
 
         let empty_ir = lang_to_irnode("map { }", &crate::test_address_policy())
             .expect("Failed to compile empty map");
-        let empty_serialized = empty_ir.serialize().unwrap();
+        let empty_serialized = lower_body(&empty_ir).unwrap().serialize().unwrap();
 
         let nonempty_ir = lang_to_irnode("map { \"k\": \"v\" }", &crate::test_address_policy())
             .expect("Failed to compile non-empty map");
@@ -1064,7 +1064,7 @@ mod token_t {
 
         let ir_after = lang_to_irnode(&empty_decompiled, &crate::test_address_policy())
             .expect("Failed to compile decompiled");
-        let after_serialized = ir_after.serialize().unwrap();
+        let after_serialized = lower_body(&ir_after).unwrap().serialize().unwrap();
 
         println!("Empty map serialized: {:02x?}", empty_serialized);
         println!("After roundtrip serialized: {:02x?}", after_serialized);
@@ -1079,12 +1079,12 @@ mod token_t {
     fn test_empty_list_vs_empty_map_comparison() {
         use super::irnode_to_lang;
         use super::lang_to_irnode;
-        use crate::ir::FitOps;
+        use crate::ir::lower_body;
 
         let list_original = "list { }";
         let list_ir = lang_to_irnode(list_original, &crate::test_address_policy())
             .expect("Failed to compile empty list");
-        let list_serialized = list_ir.serialize().unwrap();
+        let list_serialized = lower_body(&list_ir).unwrap().serialize().unwrap();
         let list_decompiled = irnode_to_lang(list_ir, &crate::test_address_policy())
             .expect("Failed to decompile empty list");
         let list_ir2 = lang_to_irnode(&list_decompiled, &crate::test_address_policy())
@@ -1095,7 +1095,7 @@ mod token_t {
         let map_original = "map { }";
         let map_ir = lang_to_irnode(map_original, &crate::test_address_policy())
             .expect("Failed to compile empty map");
-        let map_serialized = map_ir.serialize().unwrap();
+        let map_serialized = lower_body(&map_ir).unwrap().serialize().unwrap();
         let map_decompiled = irnode_to_lang(map_ir, &crate::test_address_policy())
             .expect("Failed to decompile empty map");
         let map_ir2 = lang_to_irnode(&map_decompiled, &crate::test_address_policy())
@@ -2314,7 +2314,7 @@ mod token_t {
 
 #[cfg(test)]
 mod ternary_t {
-    use crate::FitOps;
+    use crate::ir::lower_body;
     use crate::rt::Token;
 
     fn assert_ternary_matches_choose(ternary: &str, choose: &str) {
@@ -2324,8 +2324,8 @@ mod ternary_t {
         let ir_c = lang_to_irnode(choose, &crate::test_address_policy())
             .unwrap_or_else(|e| panic!("{choose}: {e}"));
         assert_eq!(
-            ir_t.serialize().unwrap(),
-            ir_c.serialize().unwrap(),
+            lower_body(&ir_t).unwrap().serialize().unwrap(),
+            lower_body(&ir_c).unwrap().serialize().unwrap(),
             "serialize mismatch:\n  {ternary}\n  {choose}"
         );
         let bc_t = lang_to_bytecode(ternary, &crate::test_address_policy())
@@ -2355,8 +2355,8 @@ mod ternary_t {
         let ternary =
             lang_to_irnode("return 1 + 2 ? 3 : 4", &crate::test_address_policy()).unwrap();
         assert_ne!(
-            add_choose.serialize().unwrap(),
-            ternary.serialize().unwrap()
+            lower_body(&add_choose).unwrap().serialize().unwrap(),
+            lower_body(&ternary).unwrap().serialize().unwrap()
         );
         assert_ne!(
             lang_to_bytecode("return 1 + choose(2, 3, 4)", &crate::test_address_policy()).unwrap(),
@@ -3276,7 +3276,7 @@ return big"##,
             if depth == 0 {
                 return vec![Bytecode::P1 as u8];
             }
-            let mut v = vec![Bytecode::IRLIST as u8, 0, 1];
+            let mut v = vec![Bytecode::IRLISTR as u8, 0, 1];
             v.extend(nest(depth - 1));
             v
         }

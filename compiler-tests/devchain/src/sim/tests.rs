@@ -156,9 +156,19 @@ fn signed_transactions_preserve_observations_but_only_publish_success() {
     assert_eq!(trap.value, Some(Value::U8(1)));
     assert_eq!(trap.code_id, sys::calculate_hash(code));
     assert_eq!(obs.chain[0].frames[0].pc, 6);
+    let soft = chain.execute_signed(body(sender, vec![PTRUE as u8, RET as u8]), &signer, &[]);
+    let failure = soft.failure.unwrap();
+    assert_eq!(
+        (failure.stage, failure.kind),
+        (FailureStage::Vm, ExitKind::Fault)
+    );
+    let obs = soft.exit_obs.unwrap();
+    assert_eq!(obs.kind, ExitKind::Revert);
+    assert_eq!(obs.returned, Some(Value::Bool(true)));
+    assert_eq!(chain.state_root(), original);
     let rejected = chain.execute_signed(body(sender, vec![P1 as u8, RET as u8]), &signer, &[]);
     let obs = rejected.exit_obs.unwrap();
-    assert_eq!(obs.kind, ExitKind::Revert);
+    assert_eq!(obs.kind, ExitKind::Fault);
     assert_eq!(obs.returned, Some(Value::U8(1)));
     assert_eq!(chain.state_root(), original);
     assert!(rejected.gas_buckets.compute > 0);
@@ -352,10 +362,12 @@ fn sandbox_trap_is_not_visible_when_the_step_exhausts_the_budget() {
     assert!(failed.is_err());
     assert_eq!(obs.unwrap().trap.unwrap().kind, TrapKind::Abort);
     let (failed, obs) = sandbox.run_root(codes, vec![], 0, &mut host);
-    assert!(failed
-        .unwrap_err()
-        .msg
-        .contains("sandbox budget exhausted (guard: 0)"));
+    assert!(
+        failed
+            .unwrap_err()
+            .msg
+            .contains("sandbox budget exhausted (guard: 0)")
+    );
     assert!(obs.unwrap().trap.is_none());
     let (value, obs) = sandbox.run_root(Arc::from([P1 as u8, RET as u8]), vec![], 1000, &mut host);
     assert_eq!(value.unwrap(), Value::U8(1));
@@ -722,7 +734,7 @@ fn caught_ast_revert_charges_the_successful_transaction() {
         // Keep the byte length, fee, result and selected action identical.
         // Only the work done by the reverting child changes.
         let mut code = [P2 as u8, P2 as u8, op, POP as u8].repeat(32);
-        code.extend([P1 as u8, RET as u8]);
+        code.extend([PTRUE as u8, RET as u8]);
         let children = vec![main_call(code), main_call(vec![P0 as u8, RET as u8])];
         let select =
             crate::ChainAction::AstSelect(crate::actions::AstSelect::new(1, 1, children).unwrap());
@@ -747,10 +759,20 @@ fn caught_ast_reverts_cannot_supply_another_actions_diagnostic() {
     chain
         .set_balance_hac(&sender, Amount::mei(1_000_000))
         .unwrap();
-    let child = || main_call(vec![P1 as u8, P2 as u8, LOG1 as u8, P1 as u8, RET as u8]);
+    let child = || main_call(vec![P1 as u8, P2 as u8, LOG1 as u8, PTRUE as u8, RET as u8]);
     let select = |actions| {
         crate::ChainAction::AstSelect(crate::actions::AstSelect::new(1, 1, actions).unwrap())
     };
+    // Integer 1 faults before the fallback, unlike Bool(true).
+    let plan = select(vec![
+        main_call(vec![P1 as u8, RET as u8]),
+        main_call(vec![END as u8]),
+    ]);
+    let result = chain.execute_signed(actions(sender, vec![plan]), &signer, &[]);
+    assert!(!result.success);
+    let obs = result.exit_obs.unwrap();
+    assert_eq!(obs.kind, ExitKind::Fault);
+    assert_eq!(obs.returned, Some(Value::U8(1)));
     for warm in [false, true] {
         let mut prefix = vec![];
         if warm {
@@ -762,7 +784,7 @@ fn caught_ast_reverts_cannot_supply_another_actions_diagnostic() {
         let failure = result.failure.unwrap();
         assert_eq!(
             (failure.stage, failure.kind, failure.code),
-            (FailureStage::Transaction, ExitKind::Revert, 0)
+            (FailureStage::Transaction, ExitKind::Fault, 0)
         );
         assert!(result.exit_obs.is_none());
         assert!(result.logs.is_empty());

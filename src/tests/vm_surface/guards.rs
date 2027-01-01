@@ -3,8 +3,16 @@ use crate::testing::contracts::vm_guards_contract;
 
 const CONTRACT: &str = "VmGuards";
 
-fn contract() -> Vec<ContractSource> {
-    vec![make_contract_source(CONTRACT, &vm_guards_contract())]
+fn contract() -> ContractSource {
+    // The signed caller owns the genesis diamonds. Use a distinct, unfunded
+    // signing address for the two-entry set in both the sandbox and MainCall.
+    let outsider = sys::Account::create_by_password("vm_surface_outsider").unwrap();
+    let address = field::Address::from(*outsider.address()).to_readable();
+    let source = vm_guards_contract().replace(
+        "var outsider_1 = 18dekVcACnj6Tbd69SsexVMQ5KLBZZfn5K",
+        &format!("var outsider_1 = {address}"),
+    );
+    make_contract_source(CONTRACT, &source)
 }
 
 pub fn register(registry: &mut TestRegistry) {
@@ -66,9 +74,7 @@ pub fn register(registry: &mut TestRegistry) {
     ];
 
     for (id, name, description, function) in cases {
-        let mut steps = deploy_steps(CONTRACT, "Deploy VmGuards");
-        steps.extend(assert_returns_one(CONTRACT, function, description));
-        register_success(registry, id, name, description, contract(), steps);
+        chain::success(registry, id, name, description, contract(), function);
     }
 
     let revert_cases: Vec<(&str, &str, &str, &str)> = vec![
@@ -105,8 +111,6 @@ pub fn register(registry: &mut TestRegistry) {
     ];
 
     for (id, name, function, expected) in revert_cases {
-        let mut steps = deploy_steps(CONTRACT, "Deploy VmGuards");
-        steps.push(sandbox_step(CONTRACT, function, name));
-        register_revert(registry, id, name, name, contract(), steps, expected);
+        chain::rejection(registry, id, name, name, contract(), function, expected);
     }
 }

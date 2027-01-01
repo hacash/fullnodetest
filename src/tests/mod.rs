@@ -2,6 +2,9 @@ pub mod abstract_callbacks;
 pub mod amm;
 pub mod calc_conformance;
 pub mod call_mode_matrix;
+pub mod chain_actions;
+pub mod chain_opcodes;
+pub mod chain_state;
 pub mod contract_update;
 pub mod contracts;
 pub mod data_structures;
@@ -52,6 +55,19 @@ pub mod vault;
 pub mod vm_surface;
 
 use crate::testing::*;
+
+mod chain_queries;
+
+/// The transfer fields are used only by the legacy height runner.
+fn advance_height(blocks: u64) -> crate::testing::TestStep {
+    crate::testing::TestStep::EnsureHeightAdvance {
+        description: format!("Advance {blocks} blocks"),
+        blocks,
+        password: "123457".into(),
+        fee: "2:244".into(),
+        to: "1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9".into(),
+    }
+}
 
 pub fn register_all_tests(registry: &mut TestRegistry) {
     amm::register(registry);
@@ -132,6 +148,12 @@ pub fn register_all_tests(registry: &mut TestRegistry) {
     v5_tex_security::register(registry);
     v5_tx_admission_guards::register(registry);
     v5_update_cross_layer::register(registry);
+    chain_state::register(registry);
+    chain_opcodes::register(registry);
+    chain_actions::register(registry);
+    if !crate::testing::keep_sandbox() {
+        registry.rewrite_steps(chain_queries::on_chain);
+    }
 }
 
 pub fn create_registry() -> TestRegistry {

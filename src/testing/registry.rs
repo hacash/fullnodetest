@@ -38,6 +38,21 @@ impl TestRegistry {
         }
     }
 
+    pub(crate) fn rewrite_steps(
+        &mut self,
+        rewrite: impl Fn(&str, Vec<TestStep>) -> Option<Vec<TestStep>>,
+    ) {
+        for (id, test) in &mut self.tests {
+            if let Some(steps) = rewrite(id, test.steps()) {
+                *test = Box::new(SimpleTestCase {
+                    metadata: test.metadata(),
+                    contracts: test.contracts(),
+                    steps,
+                });
+            }
+        }
+    }
+
     pub fn register(&mut self, test: Box<dyn TestCase>) {
         let metadata = test.metadata();
         let id = metadata.id.clone();

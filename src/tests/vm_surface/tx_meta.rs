@@ -125,13 +125,6 @@ pub fn register(registry: &mut TestRegistry) {
             "env_layout",
             false,
         ),
-        (
-            "VMS.4.8",
-            "hacd_name_list paging",
-            "hacd_name_list pages the owner's 6 byte diamond names and returns empty for an owner with none",
-            "hacd_name_list_paging",
-            false,
-        ),
     ];
 
     for (id, name, description, function, with_cosigner) in caller_only_cases {

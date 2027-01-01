@@ -935,7 +935,7 @@ pub fn register(registry: &mut TestRegistry) {
                     "DiaToTrs",
                     serde_json::json!({
                         "to": "1MzNY1oA3kfgYi75zquj3SRUPYztzXHzK9",
-                        "numbers": [999999]
+                        "diamonds": "AAAAAA"
                     }),
                 )],
             },
@@ -945,7 +945,7 @@ pub fn register(registry: &mut TestRegistry) {
             TestStep::Verify {
                 description: "Must fail".to_string(),
                 assertion: Assertion::TxFailure {
-                    error_contains: None,
+                    error_contains: Some("diamond status AAAAAA not found".into()),
                 },
             },
         ],
@@ -955,7 +955,7 @@ pub fn register(registry: &mut TestRegistry) {
         metadata: TestMetadata::new(
             "ACT.FAIL.4",
             "transfer_asset_to invalid serial",
-            "Send asset with serial 0 -may fail",
+            "Building a transfer with asset serial zero is rejected",
             TestCategory::Transfer,
             ExpectedOutcome::Failure,
             TestPriority::P2,
@@ -982,7 +982,7 @@ pub fn register(registry: &mut TestRegistry) {
             TestStep::Verify {
                 description: "Must fail".to_string(),
                 assertion: Assertion::TxFailure {
-                    error_contains: None,
+                    error_contains: Some("AssetAmt.serial cannot be zero".into()),
                 },
             },
         ],
@@ -992,12 +992,14 @@ pub fn register(registry: &mut TestRegistry) {
         metadata: TestMetadata::new(
             "ERR.CODE.2",
             "NotFindContract",
-            "SandboxCall to non-existent contract -must fail",
+            "Signed MainCall to a planned but undeployed contract address",
             TestCategory::EdgeCase,
             ExpectedOutcome::Failure,
             TestPriority::P2,
         ),
-        contracts: vec![],
+        contracts: vec![make_contract_source("NonExistentContract", &simple_contract(
+            "NonExistentContract", "function external ping() -> u64 { return 1 }",
+        ))],
         steps: vec![
             TestStep::CallContractFitsh {
                 description: "Call non-existent".to_string(),
@@ -1013,7 +1015,7 @@ pub fn register(registry: &mut TestRegistry) {
             TestStep::Verify {
                 description: "Must fail".to_string(),
                 assertion: Assertion::TxFailure {
-                    error_contains: None,
+                    error_contains: Some("NotFindContract(102)".into()),
                 },
             },
         ],

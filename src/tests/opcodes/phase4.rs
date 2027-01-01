@@ -26,12 +26,8 @@ mod unit_tests {
         );
     }
     #[test]
-    fn act_hacd_3_name_list_registered() {
-        assert!(
-            ACTION_VIEW_DEFS
-                .iter()
-                .any(|(_, n, _, _)| *n == "hacd_name_list")
-        );
+    fn act_hacd_3_unregistered() {
+        assert!(!ACTION_VIEW_DEFS.iter().any(|(id, ..)| *id == 0x13));
     }
     #[test]
     fn act_hacd_4_owner_addrs_registered() {
@@ -47,11 +43,11 @@ mod unit_tests {
         assert_eq!(ACTION_DEFS.len(), 14);
     }
     #[test]
-    // VM def tables grew: view 7 -> 21 (sigset_*, hacd_*, tx_message*, ...),
+    // VM def tables grew: view 7 -> 20 (sigset_*, hacd_*, tx_message*, ...),
     // env 3 -> 5 (tx_message_num, tx_blob_num). Mirrors
     // vm/src/rt/action_defs.rs (registration-integrity pass 2026-11-28).
-    fn all_21_action_view_defs() {
-        assert_eq!(ACTION_VIEW_DEFS.len(), 21);
+    fn all_20_action_view_defs() {
+        assert_eq!(ACTION_VIEW_DEFS.len(), 20);
     }
     #[test]
     fn all_5_action_env_defs() {

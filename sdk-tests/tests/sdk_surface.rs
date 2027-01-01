@@ -42,7 +42,7 @@ fn retained_action_vectors_match_next_sdk_codecs() {
         "../../../sdk/tests/fixtures/action-descriptions.json"
     ))
     .unwrap();
-    assert_eq!(fixture.catalog_total, 62);
+    assert_eq!(fixture.catalog_total, 61);
     assert_eq!(fixture.sdk_profile_total, 36);
     assert!(fixture.cases.len() >= fixture.catalog_total);
     let mut tested = std::collections::HashSet::new();

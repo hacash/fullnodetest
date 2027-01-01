@@ -50,7 +50,7 @@ contract S3Param {
 
     // ---------------- the callable boundary ----------------
     // The test track's main_call only reaches `external` entries
-    // (CallNotExternal(461) otherwise) — the S1/S2 pack pattern: thin
+    // (CallNotExternal(331) otherwise) — the S1/S2 pack pattern: thin
     // external wrappers splicing the kernel through `self::`. The typed
     // wrapper parameter is the framed boundary the guard pipeline arms
     // (L2 external / L3 all); the kernel's own param guard rides the same

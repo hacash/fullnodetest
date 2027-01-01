@@ -462,9 +462,9 @@ debug cpmm {
         assert r["ok"] == false
         assert test.fail_stage(r) == "vm"
         assert test.fail_host(r) is nil
-        assert test.fail_cause(r) == 461
+        assert test.fail_cause(r) == 331
         assert test.fail_kind(r) == "other"
-        assert test.fail_code(r) == 461
+        assert test.fail_code(r) == 331
         assert test.fail_value(r) is nil
     }
 
