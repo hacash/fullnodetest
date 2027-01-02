@@ -32,5 +32,6 @@ fi
     cargo build --bin fullnode --locked "$@"
     python3 "$contracts/api_contract.py" "$target_dir/debug/fullnode"
     python3 "$contracts/p2p_contract.py" "$target_dir/debug/fullnode"
+    python3 "$contracts/memory_profile.py" "$target_dir/debug/fullnode"
     python3 "$contracts/receipt_restart.py" "$target_dir/debug/fullnode"
 )

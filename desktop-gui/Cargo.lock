@@ -1878,31 +1878,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "explorer-http"
-version = "0.1.0"
-dependencies = [
- "explorer",
- "futures",
- "http1",
- "runtime",
- "rustls",
- "ureq",
-]
-
-[[package]]
-name = "explorer-tokio"
-version = "0.1.0"
-dependencies = [
- "clap",
- "explorer-http",
- "explorer",
- "futures",
- "reqwest 0.12.28",
- "runtime-tokio",
- "tokio",
-]
-
-[[package]]
 name = "explorer"
 version = "0.1.0"
 dependencies = [
@@ -1921,6 +1896,32 @@ dependencies = [
  "thiserror 2.0.21",
  "url",
  "wasmi",
+]
+
+[[package]]
+name = "explorer-http"
+version = "0.1.0"
+dependencies = [
+ "explorer",
+ "futures",
+ "http1",
+ "runtime",
+ "rustls",
+ "ureq",
+]
+
+[[package]]
+name = "explorer-tokio"
+version = "0.1.0"
+dependencies = [
+ "clap",
+ "explorer",
+ "explorer-http",
+ "futures",
+ "reqwest 0.12.28",
+ "runtime-tokio",
+ "site-config",
+ "tokio",
 ]
 
 [[package]]
@@ -2707,9 +2708,9 @@ dependencies = [
  "devchain",
  "eframe",
  "engine",
+ "explorer",
  "explorer-http",
  "explorer-tokio",
- "explorer",
  "field",
  "fontdb",
  "fs2",
@@ -5804,6 +5805,14 @@ name = "siphasher"
 version = "1.0.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "54b968a05db2b6e4775083dace666558c5ebb5fce602385006c48dfe8d68454e"
+
+[[package]]
+name = "site-config"
+version = "0.1.0"
+dependencies = [
+ "clap",
+ "hacash-sys",
+]
 
 [[package]]
 name = "skrifa"
